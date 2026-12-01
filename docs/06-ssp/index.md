@@ -13,14 +13,14 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.7 |
-| Date | 2027-02-15 |
+| SSP Version | 0.8 |
+| Date | 2027-03-15 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
 | Source SADD Version | 0.11 |
 | Source SIP Version | 0.13 |
-| Board Status Snapshot | 2026-11-30, from the project board |
+| Board Status Snapshot | 2026-12-01, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
 ### Version History
@@ -34,6 +34,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.5 | 2026-11-30 | KESTREL ISSM | Described the datalink antenna and transmit power settings, for the AC-18(5) claim |
 | 0.6 | 2027-02-15 | KESTREL ISSM | Recorded the first delivered work. Security Roles and Responsibilities and Secure Configurations now currently do, and the cryptographic module baseline partially does. Added the responsibility matrix to Section 2 |
 | 0.7 | 2027-02-15 | KESTREL ISSM | Named STIG Manager as where STIG reviews are held, following SIP 0.13 |
+| 0.8 | 2027-03-15 | KESTREL ISSM | Recorded the identity platform's directory structure and the AMP's approval as version 1.0 |
 
 ---
 
@@ -43,7 +44,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 361 planned, 1 partially does, 2 currently does. The board snapshot was taken on 2026-11-30.
+**Status today.** 364 in-scope outcomes: 359 planned, 1 partially does, 4 currently does. The board snapshot was taken on 2026-12-01.
 
 ---
 
@@ -501,7 +502,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 32 | 0 | 0 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 30 | 0 | 2 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 28 | 0 | 1 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 28 | 0 | 0 | 0 |
 | [AP: Application](05-application.md) | 55 | 55 | 0 | 0 | 0 |
@@ -513,7 +514,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 33 | 32 | 0 | 1 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **361** | **1** | **2** | **0** |
+| **Total** | **364** | **359** | **1** | **4** | **0** |
 
 ---
 
