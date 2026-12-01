@@ -1,0 +1,43 @@
+# Publishes the governing documents to the wiki, which stands in for KESTREL's Confluence.
+# tools/github/wiki/ is the source, and the wiki is a mirror of it: every page there is
+# copied over, and a page removed there is removed from the wiki. Edit the sources, not
+# the wiki, since a change made only in the wiki is overwritten on the next sync.
+name: Wiki sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/github/wiki/**
+      - .github/workflows/wiki-sync.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mirror the page sources into the wiki
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+          find wiki -maxdepth 1 -name '*.md' -delete
+          cp tools/github/wiki/*.md wiki/
+          cd wiki
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki already matches its sources."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Sync from ${GITHUB_SHA::7}: $(git -C .. log -1 --format=%s)"
+          git push -q
+          git show --stat --format='Pushed %h' HEAD

@@ -18,7 +18,7 @@ KESTREL's real tools would be self-hosted inside its authorization boundary. Her
 | [Issues](https://github.com/jessestarkey/Kestrel/issues) | Jira issues | The same work as initiative, epics, stories, and sub-tasks, with blocked-by links between stories |
 | [Wiki](https://github.com/jessestarkey/Kestrel/wiki) | Confluence | The governing plans and charters, the runbooks that carry them out, and records such as Security Impact Analyses |
 
-The pinned issue [About this demonstration](https://github.com/jessestarkey/Kestrel/issues/179) explains the mapping in more detail.
+The wiki is published from [`tools/github/wiki/`](tools/github/wiki/) by the Wiki sync workflow on every push to main, so edit the page sources there rather than in the wiki. The pinned issue [About this demonstration](https://github.com/jessestarkey/Kestrel/issues/179) explains the mapping in more detail.
 
 ## Why a notional system
 
