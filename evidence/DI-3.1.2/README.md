@@ -25,8 +25,19 @@ On premises, the RHEL 9 STIG is applied through the SCAP Security Guide's STIG p
 | [CMP, Section 4, Frameworks](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) | Real, in this repository |
 | [The RHEL 9 STIG role, `infra/ansible/roles/stig_rhel9`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/stig_rhel9) | Real, in this repository |
 | [The IL5 secure configuration initiative](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/initiatives/kestrel-il5-secure-configuration.json) | Real, in this repository |
-| ARF results from the first data center servers hardened with the role | Notional, would exist in a live system |
+| [STIG report](https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.2/stig-rhel9-report.html) and [ARF results](https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.2/stig-rhel9-arf.xml.gz) from a test run of the role, described below | Real, in this repository |
+| [Decision CCB-2027-002](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
+| ARF results from each data center server once it is built | Notional, would exist in a live system |
 
 ## How It Was Verified
 
 - The role passes ansible-lint at its strictest profile in the Validate infrastructure workflow.
+- The role ran end to end against a test host, as the results below show.
+
+## Test Run Results
+
+The role was run with its own playbook against a Rocky Linux 9 container, standing in for a RHEL 9 server. It used OpenSCAP 1.3.16 and the DISA STIG profile from the SCAP Security Guide 0.1.82. Every task succeeded, including writing the tailoring file and collecting the results.
+
+A container is not a full host, so the STIG profile marked 402 rules not applicable, such as kernel, boot, partition, and audit rules. Of the rules that applied, 62 passed, and 6 failed and were fixed by the remediation in the role on this run. Two need a manual check, and one ended in an error.
+
+Four still fail, and all four come from the test host rather than the role. The installed operating system is Rocky rather than RHEL, the container has no SSH server for the two SSH crypto policy rules, and Docker manages its name resolution. On a RHEL 9 server built from the data center image, the operating system rule passes and the role remediates the SSH settings. The program resolvers provide its name resolution. Each server is scanned the same way once it exists.

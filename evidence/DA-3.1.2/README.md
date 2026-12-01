@@ -25,6 +25,8 @@ The baseline is enforced twice. The cryptographic baseline initiative in Azure P
 | [KMP, Section 1, TLS and Algorithm Baselines](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#1-tls-and-algorithm-baselines) | Real, in this repository |
 | [The cryptographic baseline initiative](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/initiatives/kestrel-crypto-baseline.json) | Real, in this repository |
 | [The plan rules, `infra/policy/opa/crypto.rego`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/opa/crypto.rego), with tests | Real, in this repository |
+| [Decision CCB-2027-004](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
+| [Decision CCB-2027-001](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 | A compliance export showing the initiative assigned at the management group | Notional, would exist in a live system |
 
 ## How It Was Verified

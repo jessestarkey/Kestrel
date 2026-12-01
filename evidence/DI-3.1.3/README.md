@@ -25,6 +25,7 @@ Each spoke peers only with the cloud hub, routes all traffic through the hub fir
 | [The landing zone, `infra/landing-zone`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone) | Real, in this repository |
 | [The policy definitions and initiatives, `infra/policy/azure`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure) | Real, in this repository |
 | [The ten spokes' values, `infra/landing-zone/spokes`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/spokes) | Real, in this repository |
+| [Decision CCB-2027-001](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 | Apply output from Azure Government, and a compliance export showing both initiatives assigned at the management group | Notional, would exist in a live system |
 
 ## How It Was Verified

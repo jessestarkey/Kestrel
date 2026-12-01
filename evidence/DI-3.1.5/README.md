@@ -24,6 +24,7 @@ Two fleet behaviors fail safe rather than secure, because failing closed would p
 |---|---|
 | [CMP, Section 4, Fail-secure states](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) | Real, in this repository |
 | The `failurePolicy: Fail` setting on the admission webhook, and the deny-by-default plan rules | Real, in this repository |
+| [Decision CCB-2027-003](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 | Failover test records for the cloud hub firewall pair, from stage | Notional, would exist in a live system |
 
 ## How It Was Verified

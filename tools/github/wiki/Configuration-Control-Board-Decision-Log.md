@@ -1,0 +1,33 @@
+> **Notional system.** KESTREL is fictional. This page stands in for the Configuration Control Board's decision log in KESTREL's self-hosted Jira. Its decisions are invented to show the record a live board keeps, and its dates follow the demo clock.
+
+# KESTREL Configuration Control Board Decision Log
+
+This log records every change and document the Configuration Control Board approved, rejected, or escalated, with its rationale and the process that brought it. The board's charter is [Section 4 of the Governance Program Charter](Governance-Program-Charter#4-configuration-control-board). The log runs from Phase 1, since the board approves the first guardrails, rule base, and plan sections.
+
+**NIST Control Mapping:** CM-3 (partial), held through GV-1.5.
+
+*Traces to GV-1.5.3.*
+
+**How to read an entry.** Each decision has an ID, the meeting it was made at, the item and where it came from, the decision, and the reason. Conditions are tracked to closure in Jira. An escalation names who it went to. Entries are never edited after the meeting. A correction is a new entry that cites the one it corrects.
+
+---
+
+## Decisions
+
+| ID | Meeting | Item | Source | Decision | Rationale and conditions |
+|---|---|---|---|---|---|
+| CCB-2027-001 | 2027-01-13 | The landing zone's policy baseline: the IL5 secure configuration and cryptographic baseline initiatives, assigned at the KESTREL management group | DI-3.1.3, through the infrastructure merge request | Approved | The guardrails match the CMP and KMP, and the plan rules and policy checks pass in the Validate infrastructure workflow. Required tags run in Audit for Phase 1. **Condition:** switch the tag effect to Deny at the start of Phase 2, through a new entry. |
+| CCB-2027-002 | 2027-02-10 | The RHEL 9 STIG role, with no approved deviations, for the data center and alternate site servers | DI-3.1.2 | Approved | The role applied the STIG to a test host without failures, and its results are filed as evidence. Any future deviation comes back here before it enters the tailoring file. |
+| CCB-2027-003 | 2027-02-10 | The CMP's Section 4 additions: the reference architecture, baselines as code, and fail-secure states | DI-3.1.1, DI-3.1.4, and DI-3.1.5 | Approved | The additions describe what the landing zone code builds. The two fleet fail-safe behaviors are accepted as deliberate exceptions. The whole plan still goes through its own review for approval (DI-6.1). |
+| CCB-2027-004 | 2027-02-10 | The KMP's Section 1 additions: the module inventory and the enforcement of the algorithm baseline | DA-3.1.1 and DA-3.1.2 | Approved | The inventory's Level 3 check passes, and the enforcement matches the cryptographic baseline initiative. The whole plan still goes through its own review for approval (DA-3.13). |
+| CCB-2027-005 | 2027-02-10 | The responsibility matrix in the SSP, and the annual review of roles and responsibilities | GV-1.2.2 and GV-1.2.3 | Recorded | The program manager approved the matrix, as its own row requires. The board records it here so the approval sits with the other governance decisions. The first review is due 2028-02-15. |
+
+## Escalations
+
+None so far. A change Security Impact Analysis finds significant goes to the SCA and the AO before it is built. A dispute the board cannot settle, or a change needing a risk acceptance above Low, goes to the steering committee.
+
+## Open conditions
+
+| From | Condition | Owner | Due |
+|---|---|---|---|
+| CCB-2027-001 | Switch the required tags policy from Audit to Deny | Platform Team | 2027-10-01, the start of Phase 2 |

@@ -250,7 +250,7 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The leadership dashboard in Splunk. It draws on the risk register, the POA&M, compliance status, the AI inventory, and the detection and response metrics.
 
-**Board Decision and Escalation Log** *(GV-1.5.3)*: Every change the Configuration Control Board approved, rejected, or escalated, held in Jira with its rationale and source process. It runs from Phase 1, since the board approves the first rule base and plans.
+**Board Decision and Escalation Log** *(GV-1.5.3)*: Every change the Configuration Control Board approved, rejected, or escalated, held in Jira with its rationale and source process. It runs from Phase 1, since the board approves the first rule base and plans. The log is kept at [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log).
 
 **Policy Exception Register and Trend Report** *(GV-2.2.2 and GV-2.2.3)*: Every granted exception with its scope, compensating measures, and end date, held in Jira Service Management. The ISSM reports exception trends to the steering committee each quarter.
 

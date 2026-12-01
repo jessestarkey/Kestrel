@@ -27,6 +27,7 @@
 **Records**
 
 - [SIA-2026-0001: Coding Agent Memory](SIA-2026-0001-Coding-Agent-Memory)
+- [CCB Decision Log](Configuration-Control-Board-Decision-Log)
 
 **Runbooks**
 

@@ -24,6 +24,7 @@ The first cycle is its own board issue, [#1625](https://github.com/jessestarkey/
 |---|---|
 | [Governance Program Charter, Section 2](https://github.com/jessestarkey/Kestrel/wiki/Governance-Program-Charter#2-governance-roles-responsibilities-and-appointments), which sets the cadence and triggers | Real, in this repository |
 | The first cycle issue, [#1625](https://github.com/jessestarkey/Kestrel/issues/1625), created by [`tools/github/recurring.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/github/recurring.py) | Real, in this repository |
+| [Decision CCB-2027-005](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 
 ## How It Was Verified
 

@@ -123,7 +123,8 @@ for path in sorted(glob.glob(os.path.join(WIKI_SRC, '*.md'))):
         elif heading and heading.startswith('Appendix'):
             ids = re.findall(r'\*\(([A-Z]{2}-\d+\.\d+\.\d+)', line)
         for i in ids:
-            label = 'its appendix' if heading.startswith('Appendix') else 'Section ' + heading.split('.')[0]
+            # A trace line above the first section traces the page as a whole, such as a log.
+            label = 'the page' if heading is None else 'its appendix' if heading.startswith('Appendix') else 'Section ' + heading.split('.')[0]
             plans.setdefault(i, []).append((short, title, page, heading, label))
 
 
@@ -143,7 +144,7 @@ def config_detail(oid):
         if key in seen:
             continue
         seen.add(key)
-        by_plan.setdefault((short, page), []).append(f'[{label}]({WIKI_URL}/{page}#{slug(heading)})')
+        by_plan.setdefault((short, page), []).append(f'[{label}]({WIKI_URL}/{page}{'#' + slug(heading) if heading else ''})')
     parts = [f"the {s}, {' and '.join(ls)}" for (s, _), ls in by_plan.items()]
     if parts:
         out.append('Details: ' + (parts[0] if len(parts) == 1 else '; '.join(parts[:-1]) + '; and ' + parts[-1]) + '.')
@@ -187,7 +188,7 @@ def details_cell(oid):
         if (short, page, heading) in seen:
             continue
         seen.add((short, page, heading))
-        by_plan.setdefault((short, page), []).append(f'[{label}]({WIKI_URL}/{page}#{slug(heading)})')
+        by_plan.setdefault((short, page), []).append(f'[{label}]({WIKI_URL}/{page}{'#' + slug(heading) if heading else ''})')
     out += [f"{s} {', '.join(ls)}" for (s, _), ls in by_plan.items()]
     return '<br>'.join(out)
 

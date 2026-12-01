@@ -24,7 +24,7 @@ It binds positions rather than people, so it survives a change of role holder. I
 |---|---|
 | [SSP, Section 2, Responsibility Matrix](https://github.com/jessestarkey/Kestrel/blob/main/docs/06-ssp/index.md#responsibility-matrix) | Real, in this repository |
 | [Its source, `tools/ssp/raci.md`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ssp/raci.md) | Real, in this repository |
-| The program manager's approval of the matrix, in the Configuration Control Board decision log | Notional, would exist in a live system |
+| [Decision CCB-2027-005](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 
 ## How It Was Verified
 

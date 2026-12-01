@@ -25,7 +25,7 @@ The CMP names it as the architecture every baseline is built to, and a change to
 | [CMP, Section 4, Reference architecture](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) | Real, in this repository |
 | [System description, Network Architecture](https://github.com/jessestarkey/Kestrel/blob/main/docs/01-system-description.md) | Real, in this repository |
 | [The SADD](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/index.md) | Real, in this repository |
-| The Configuration Control Board's approval of CMP version 0.3, in its decision log | Notional, would exist in a live system |
+| [Decision CCB-2027-003](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 
 ## How It Was Verified
 

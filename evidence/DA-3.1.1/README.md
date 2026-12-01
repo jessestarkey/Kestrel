@@ -24,6 +24,7 @@ The KMP requires Level 3 for the HSMs, Key Vault Premium's HSM-backed keys, and 
 |---|---|
 | [The module inventory, `infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), and [its check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check.py) | Real, in this repository |
 | [KMP, Section 1, Modules](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#1-tls-and-algorithm-baselines) | Real, in this repository |
+| [Decision CCB-2027-004](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 | Each module's CMVP certificate, checked against the CMVP listing at procurement | Notional, would exist in a live system |
 
 ## How It Was Verified
