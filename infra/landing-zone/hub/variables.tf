@@ -1,0 +1,71 @@
+variable "subscription_id" {
+  description = "The hub's own subscription."
+  type        = string
+}
+
+variable "location" {
+  type    = string
+  default = "usgovvirginia"
+}
+
+variable "address_space" {
+  type = string
+}
+
+variable "subnets" {
+  description = "The hub's subnets. GatewaySubnet must keep Azure's required name."
+  type        = map(string)
+
+  validation {
+    condition     = alltrue([for s in ["management", "untrust", "trust", "GatewaySubnet"] : contains(keys(var.subnets), s)])
+    error_message = "The hub needs management, untrust, trust, and GatewaySubnet subnets."
+  }
+}
+
+variable "firewall_ip" {
+  description = "The load balancer's address on the trust subnet, every spoke's next hop."
+  type        = string
+}
+
+variable "firewall_size" {
+  description = "An isolated VM size, separating the firewalls from non-DoD tenants as IL5 requires."
+  type        = string
+}
+
+variable "vmseries_version" {
+  description = "The VM-Series image version, pinned to the release the Configuration Control Board approved."
+  type        = string
+}
+
+variable "bootstrap" {
+  description = "VM-Series bootstrap settings that register each firewall with Panorama. Supplied by the pipeline."
+  type        = string
+  sensitive   = true
+}
+
+variable "admin_ssh_public_key" {
+  description = "The break-glass administrator's public key. Day-to-day administration goes through Panorama and CyberArk."
+  type        = string
+}
+
+variable "dns_servers" {
+  type = list(string)
+}
+
+variable "spokes" {
+  description = "Each spoke's subscription and address range, from its file in ../spokes."
+  type = map(object({
+    subscription_id = string
+    address_space   = string
+  }))
+}
+
+variable "tags" {
+  type = map(string)
+}
+
+variable "state_passphrase" {
+  description = "Encrypts state and plans. Supplied by the pipeline from Key Vault."
+  type        = string
+  sensitive   = true
+}

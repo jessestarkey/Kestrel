@@ -1,0 +1,81 @@
+# Tests for the cloud hub, against a mock provider so they need no tenant.
+# Run from infra/landing-zone/hub: tofu test
+
+mock_provider "azurerm" {
+  mock_resource "azurerm_subnet" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/virtualNetworks/vnet-hub/subnets/trust" }
+  }
+  mock_resource "azurerm_lb" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/loadBalancers/lb-hub-firewalls" }
+  }
+  mock_resource "azurerm_lb_backend_address_pool" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/loadBalancers/lb-hub-firewalls/backendAddressPools/firewall-trust" }
+  }
+  mock_resource "azurerm_lb_probe" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/loadBalancers/lb-hub-firewalls/probes/firewall-health" }
+  }
+  mock_resource "azurerm_network_interface" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/networkInterfaces/nic" }
+  }
+  mock_resource "azurerm_route_table" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/routeTables/rt-hub-gateway" }
+  }
+}
+
+variables {
+  state_passphrase = "test-only-passphrase"
+  bootstrap        = "test-only"
+  # A throwaway key generated for the tests. Its private half was never kept.
+  admin_ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDQj5yx4jsHHzhkqYaW77b8i4cL5gHd4Ro1ywsVGoYT9UWA+99oIlvbfuC8iQVSljLFjsKAjV8wrV839fGCAiKhA67fVUv5Qvmwm0tREAjQIl5szXHzbJLk25U7eBTEYbk89hRujQI+im80dBw0flmSgO5GFWpQQqzZbi+iXWYnuAeQiVwnb1WpkkN3elTfmCVxRvCSaYVK/YhwvJBx1GzgKpE4xD51CitGjsZzvojcldS5J5evlOC96pmI7wBFW5GIPjPS8d9cLn49ZvLFBBeU9Ciou52c7MkQetOpZ4TQMLscegZJk6HHgfb5t+cZpes1n7+NHfyg2BnQto9NYSYbpsBSEI1zETsRROZT6kceJpKQpqaFQiw8+pwugy48V9BeYcR3GylqibfDui5u/uxtKMNcHSawSXkMgBCjlgv5Y0QAGwYoEAg0crn/LTcKBeFBA1e0FjqNoRb8s7BHr6vE2l18H5uBYjSnMEpyM5Zqoni4j6/sVEndYzUxS0SuPq8= kestrel-test-only"
+}
+
+run "every_spoke_is_peered_from_the_hub_only_for_forwarding" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_virtual_network_peering.to_spoke) == 10
+    error_message = "The hub peers with all ten spokes."
+  }
+  assert {
+    condition     = alltrue([for p in values(azurerm_virtual_network_peering.to_spoke) : p.allow_forwarded_traffic && !p.allow_gateway_transit && !p.use_remote_gateways])
+    error_message = "Hub peerings forward traffic but never offer the gateway, so spokes reach the circuits only through the firewalls."
+  }
+}
+
+run "circuit_traffic_reaches_spokes_only_through_the_firewalls" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_route_table.gateway.route) == length(var.spokes)
+    error_message = "The gateway subnet needs a route for every spoke."
+  }
+  assert {
+    condition     = alltrue([for r in azurerm_route_table.gateway.route : r.next_hop_type == "VirtualAppliance" && r.next_hop_in_ip_address == var.firewall_ip])
+    error_message = "Every spoke route from the gateway must go to the firewalls."
+  }
+}
+
+run "the_firewall_pair_spans_zones_behind_ha_ports" {
+  command = plan
+
+  assert {
+    condition     = toset([for v in values(azurerm_linux_virtual_machine.firewall) : v.zone]) == toset(["1", "2"])
+    error_message = "The two firewalls sit in different availability zones."
+  }
+  assert {
+    condition     = azurerm_lb_rule.ha_ports.protocol == "All" && azurerm_lb_rule.ha_ports.frontend_port == 0 && azurerm_lb_rule.ha_ports.backend_port == 0
+    error_message = "The load balancer forwards every protocol and port, HA ports, to the pair."
+  }
+  assert {
+    condition     = azurerm_lb.firewalls.frontend_ip_configuration[0].private_ip_address == var.firewall_ip
+    error_message = "The load balancer's address is the spokes' next hop."
+  }
+  assert {
+    condition     = alltrue([for k, n in azurerm_network_interface.firewall : n.ip_forwarding_enabled == !endswith(k, "-management")])
+    error_message = "Only the untrust and trust interfaces forward traffic, never management."
+  }
+  assert {
+    condition     = alltrue([for v in values(azurerm_linux_virtual_machine.firewall) : v.disable_password_authentication && v.encryption_at_host_enabled])
+    error_message = "Firewalls allow no password sign-in, and encrypt at the host."
+  }
+}

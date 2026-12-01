@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.4 |
-| Date | 2026-11-25 |
+| CMP Version | 0.5 |
+| Date | 2027-07-14 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -31,6 +31,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.2 | 2026-11-30 | Platform Team lead | Added the datalink antenna and transmit power check to Section 9 |
 | 0.3 | 2027-02-15 | Platform Team lead | Added the reference architecture, baselines as code, and fail-secure states to Section 4 |
 | 0.4 | 2027-02-15 | Platform Team lead | Named STIG Manager as the system of record for STIG reviews, in Section 4 |
+| 0.5 | 2027-07-14 | Platform Team lead | Added the rule base as code, rule base change governance, URL filtering, segment allocation, and out-of-band management to Section 8 |
 
 ---
 
@@ -224,9 +225,35 @@ Hosts running payload vendor software stay in audit mode until the Security Team
 
 ## 8. Network Architecture and Segmentation
 
-*Traces to NE-1.1.2, NE-1.6.1, NE-2.4.1, and NE-2.9.1.*
+*Traces to NE-1.1.1 to NE-1.1.3, NE-1.4.1 to NE-1.4.4, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
 
 **Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. The pipeline compares every firewall's running policy with its repository and alerts the Platform Team and the Security Team on any difference. An unapproved difference is reverted within one business day.
+
+**The rule base as code.** The shared rule base is declared in [`rulebase.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml), and the [Panorama root](https://github.com/jessestarkey/Kestrel/tree/main/infra/network/panorama) builds it in the `kestrel-hubs` device group. The baseline has the following properties:
+
+- Every allow rule cites the data flows it carries, and every cited flow exists in the system description's flow table.
+- Every allow rule names its applications, is never open at both ends, and carries the strict security profile group.
+- Dev/test zones reach production only for F25's shared services, and nothing crosses between the two mission teams.
+- Traffic leaves to the outside only for the outbound flows, and only to named URL categories, the DoD time servers, or the dynamic lists Microsoft and the CSSP publish.
+- The last rule denies everything else, and every rule logs at session end.
+
+A check in the Validate infrastructure workflow tests each property, and a test proves nine broken rule bases are rejected.
+
+**Changing the rule base.** A rule change is a merge request to the file with a second reviewer from the Platform Team. A change to the shared rule base also goes to the Configuration Control Board before it merges, under Section 2. The pipeline applies the merged file through Panorama over F35, and nothing is changed on a firewall directly.
+
+**URL filtering.** Every allow rule's profile group blocks the malware, phishing, command-and-control, grayware, newly registered domain, dynamic DNS, and proxy avoidance categories. Allowed outside destinations are set by the rules themselves, never by category.
+
+**Segment allocation.** The macro segments outside the cloud spokes are declared in [`segments.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segments.yaml). The address ranges below are illustrative, from the notional plan.
+
+| Site | Segments | Range |
+|---|---|---|
+| Cloud | The hub, and ten spokes, one subscription each | 10.20.0.0/16 |
+| Mission data center | Infrastructure, Tier 0, each mission team's data lake zone, the ML training zone, shared reports, security monitoring, application hosts, backup, the IT/OT DMZ, and out-of-band management | 10.10.0.0/16 |
+| Alternate site | Infrastructure, Tier 0, backup, and out-of-band management | 10.30.0.0/16 |
+
+Tier 0, the DMZ, and the VDI spoke are each isolated behind their own managed interface. Each mission team's data lake zone is reachable only from that team's spokes and the ML training zone. A check tests the plan for overlaps, isolation, and reachability, and confirms the rule base's addresses and the hub's spoke entries agree with it.
+
+**Out-of-band management.** Each site's management interfaces sit on their own network, cabled apart from the production data planes and reachable only from the privileged access platform's session hosts.
 
 **Hub and spoke.** The cloud hub's VM-Series pair sits at the center of the ten spokes, and every spoke peers only with it. User-defined routes send all spoke traffic through the hub. Its rules deny traffic from any dev/test spoke to any prod spoke, apart from F25's shared services. They also deny traffic between the two mission teams' spokes. A PA-Series pair fronts the data center's ACI fabric.
 

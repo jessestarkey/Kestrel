@@ -1,0 +1,215 @@
+# KESTREL's shared firewall rule base. NE-1.1.2, NE-2.4.6, and NE-2.4.7.
+#
+# One rule base, deployed through Panorama to the device group that holds the cloud
+# hub's VM-Series pair, the data center hub's PA-Series pair, and the alternate site
+# firewall. The panorama root builds it from this file, and check.py tests it: every
+# allow rule cites the data flows it carries from the system description, and the last
+# rule denies everything else.
+#
+# Addresses inside the data center and alternate site are illustrative, from the same
+# notional plan as hybrid-connectivity.yaml. Each spoke's range comes from its file in
+# landing-zone/spokes, and the check confirms they match.
+
+device_group: kestrel-hubs
+
+zones:
+  spokes: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod]
+  sites: [datacenter, alternate-site, it-ot-dmz]
+  external: [outside]
+
+addresses:
+  dmz: 10.20.16.0/20
+  vdi: 10.20.32.0/20
+  plat-devtest: 10.20.48.0/20
+  plat-prod: 10.20.64.0/20
+  ml-devtest: 10.20.80.0/20
+  ml-prod: 10.20.96.0/20
+  mt1-devtest: 10.20.112.0/20
+  mt1-prod: 10.20.128.0/20
+  mt2-devtest: 10.20.144.0/20
+  mt2-prod: 10.20.160.0/20
+  plat-prod-shared-services: 10.20.72.0/23
+  plat-prod-resolvers: 10.20.74.0/28
+  plat-prod-runners: 10.20.64.0/21
+  ml-prod-foundation-model: 10.20.104.0/24
+  datacenter: 10.10.0.0/16
+  dc-mission-data-lake: 10.10.20.0/22
+  dc-security-monitoring: 10.10.30.0/24
+  dc-time: 10.10.5.0/28
+  alternate-site: 10.30.0.0/16
+  it-ot-dmz: 10.10.200.0/24
+
+# Outside destinations. Package sources and revocation are named by URL. Microsoft's
+# DoD tenant endpoints and the CSSP's addresses change on their owners' schedule, so
+# they come from external dynamic lists the owners publish.
+url_categories:
+  kestrel-package-sources:
+    flows: [F30]
+    urls: [registry1.dso.mil, pypi.org, files.pythonhosted.org, registry.npmjs.org, repo.maven.apache.org]
+  kestrel-revocation:
+    flows: [F29]
+    urls: [crl.disa.mil, ocsp.disa.mil]
+
+dynamic_lists:
+  m365-dod-endpoints:
+    flows: [F29]
+    source: Microsoft's published endpoint list for the DoD environment
+  cssp-endpoints:
+    flows: [F11, F31]
+    source: The CSSP's published addresses, under its service agreement
+
+fqdn_addresses:
+  dod-time-1: tick.usno.navy.mil
+  dod-time-2: tock.usno.navy.mil
+
+# Known-bad categories are blocked outright, and everything not on an allow-list is
+# denied by the rules below rather than by category.
+url_filtering:
+  block: [malware, phishing, command-and-control, grayware, newly-registered-domain, dynamic-dns, proxy-avoidance-and-anonymizers]
+
+rules:
+  - name: f25-devtest-to-shared-services
+    flows: [F25]
+    from: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]
+    to: [plat-prod]
+    source: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]
+    destination: [plat-prod-shared-services, plat-prod-resolvers]
+    applications: [ssl, dns]
+    action: allow
+
+  - name: f24-runners-to-devtest
+    flows: [F24]
+    from: [plat-prod]
+    to: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]
+    source: [plat-prod-runners]
+    destination: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]
+    applications: [ssl]
+    action: allow
+
+  - name: f27-mission-stage-to-ml-devtest
+    flows: [F27]
+    from: [mt1-devtest, mt2-devtest]
+    to: [ml-devtest]
+    source: [mt1-devtest, mt2-devtest]
+    destination: [ml-devtest]
+    applications: [ssl]
+    action: allow
+
+  - name: deny-devtest-to-prod
+    flows: []
+    from: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]
+    to: [plat-prod, ml-prod, mt1-prod, mt2-prod, dmz, vdi]
+    source: [any]
+    destination: [any]
+    applications: [any]
+    action: deny
+
+  - name: deny-mt1-to-mt2
+    flows: []
+    from: [mt1-devtest, mt1-prod]
+    to: [mt2-devtest, mt2-prod]
+    source: [any]
+    destination: [any]
+    applications: [any]
+    action: deny
+
+  - name: deny-mt2-to-mt1
+    flows: []
+    from: [mt2-devtest, mt2-prod]
+    to: [mt1-devtest, mt1-prod]
+    source: [any]
+    destination: [any]
+    applications: [any]
+    action: deny
+
+  - name: f4-f23-data-lake-to-cloud
+    flows: [F4, F23]
+    from: [datacenter]
+    to: [ml-devtest, mt1-devtest, mt2-devtest]
+    source: [dc-mission-data-lake]
+    destination: [ml-devtest, mt1-devtest, mt2-devtest]
+    applications: [ssl]
+    action: allow
+
+  - name: f32-triage-to-foundation-model
+    flows: [F32]
+    from: [datacenter]
+    to: [ml-prod]
+    source: [dc-security-monitoring]
+    destination: [ml-prod-foundation-model]
+    applications: [ssl]
+    action: allow
+
+  - name: f35-releases-to-datacenter
+    flows: [F35]
+    from: [plat-prod]
+    to: [datacenter, alternate-site, it-ot-dmz]
+    source: [plat-prod-runners]
+    destination: [datacenter, alternate-site, it-ot-dmz]
+    applications: [ssl, ssh]
+    action: allow
+
+  - name: f19-datacenter-to-alternate-site
+    flows: [F19]
+    from: [datacenter]
+    to: [alternate-site]
+    source: [datacenter]
+    destination: [alternate-site]
+    applications: [ssl, ldap, kerberos, msrpc]
+    action: allow
+
+  - name: f30-mirror-to-package-sources
+    flows: [F30]
+    from: [plat-prod]
+    to: [outside]
+    source: [plat-prod-shared-services]
+    destination: [any]
+    url_category: kestrel-package-sources
+    applications: [ssl]
+    action: allow
+
+  - name: f29-revocation
+    flows: [F29]
+    from: [datacenter, plat-prod]
+    to: [outside]
+    source: [datacenter, plat-prod]
+    destination: [any]
+    url_category: kestrel-revocation
+    applications: [ocsp, web-browsing]
+    action: allow
+
+  - name: f29-time
+    flows: [F29]
+    from: [datacenter]
+    to: [outside]
+    source: [dc-time]
+    destination: [dod-time-1, dod-time-2]
+    applications: [ntp]
+    action: allow
+
+  - name: f29-m365-dod
+    flows: [F29]
+    from: [datacenter, vdi, plat-prod]
+    to: [outside]
+    source: [datacenter, vdi, plat-prod]
+    destination: [m365-dod-endpoints]
+    applications: [ssl]
+    action: allow
+
+  - name: f11-f31-cssp
+    flows: [F11, F31]
+    from: [datacenter]
+    to: [outside]
+    source: [dc-security-monitoring]
+    destination: [cssp-endpoints]
+    applications: [ssl]
+    action: allow
+
+  - name: deny-everything-else
+    flows: []
+    from: [any]
+    to: [any]
+    source: [any]
+    destination: [any]
+    applications: [any]
+    action: deny

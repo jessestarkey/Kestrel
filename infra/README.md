@@ -14,7 +14,8 @@ This is the code behind the baselines the Configuration Management Plan and the 
 | [`crypto/`](crypto/) | The cryptographic module inventory, with the FIPS 140-3 level the KMP requires of each. | DA-3.1.1 |
 | [`crypto/pki/`](crypto/pki/) | KESTREL's certificate authorities, external trust anchors, and certificate profiles, with a check against KMP Section 4 and a test of broken settings. The `adcs_templates` Ansible role builds the AD CS templates from the same file. | DA-3.7.1, DA-3.7.2 |
 | [`landing-zone/private-dns/`](landing-zone/private-dns/) | Azure DNS private zones: the Government private endpoint zones and one internal zone per spoke, each linked only to the resolvers' network, with tests. | NE-3.4.1, NE-3.4.2 |
-| [`network/`](network/) | The circuits and the BGP sessions over them: carrier and meet-me diversity, CNSA tunnels, authenticated sessions, and prefix limits, with a check and a test of broken designs. | NE-2.1.4, NE-2.1.5 |
+| [`network/`](network/) | The circuits and BGP sessions, the shared rule base with each allow rule traced to its data flow, and the macro segment plan. Each has a check and a test of broken versions. The `panorama` root builds the rule base through Panorama. | NE-1.1.1 to NE-1.1.3, NE-1.4.1 to NE-1.4.4, NE-2.1.4, NE-2.1.5, NE-2.4.6, NE-2.4.7 |
+| [`landing-zone/hub/`](landing-zone/hub/) | The cloud hub: the VM-Series pair across two zones behind an HA ports load balancer, the hub side of every spoke peering, and gateway routes that send circuit traffic through the firewalls, with tests. | NE-2.4.1 to NE-2.4.4 |
 
 **The landing zone.** The `management` root defines the policies once at the KESTREL management group and assigns both initiatives there, so every spoke inherits them. The `spoke` root then builds one spoke per subscription, run once per spoke:
 
@@ -30,5 +31,5 @@ Each spoke peers only with the cloud hub, routes everything through the hub fire
 python infra/policy/azure/check.py
 python infra/crypto/check.py
 docker run --rm -v "$PWD/infra/policy/opa:/p" openpolicyagent/opa:1.4.2 test /p
-docker run --rm -v "$PWD/infra:/infra" -w /infra/landing-zone/spoke ghcr.io/opentofu/opentofu:1.9.1 init -backend=false
+docker run --rm -v "$PWD/infra:/infra" -w /infra/landing-zone/spoke ghcr.io/opentofu/opentofu:1.10.10 init -backend=false
 ```

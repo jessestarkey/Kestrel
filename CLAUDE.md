@@ -36,7 +36,7 @@ The board commands need the GitHub CLI on `PATH` (on Windows, `export PATH="$PAT
 - `python tools/github/issues.py status` writes the board snapshot to `tools/ssp/status.json`, which the SSP, SCTM, and homepage read.
 - `python tools/github/recurring.py` creates one issue per cycle of a periodic control.
 
-Infrastructure tool versions are pinned in `.github/workflows/validate.yml`: OpenTofu 1.9.1, OPA 1.4.2, ansible-core 2.18.3 with ansible-lint 25.1.3. Run them locally through their container images rather than installing them.
+Infrastructure tool versions are pinned in `.github/workflows/validate.yml`: OpenTofu 1.10.10, OPA 1.4.2, ansible-core 2.18.3 with ansible-lint 25.1.3. Run them locally through their container images rather than installing them.
 
 ## Phase work
 

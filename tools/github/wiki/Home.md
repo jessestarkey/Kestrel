@@ -37,7 +37,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Record | Executes | Status |
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Ten decisions through 2027-06-09, one condition open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Eleven decisions through 2027-07-14, two conditions open |
 
 ## Runbooks
 

@@ -1,0 +1,108 @@
+# KESTREL's macro segments outside the cloud spokes. NE-1.4.1 to NE-1.4.4.
+#
+# The ten cloud spokes are segments of their own, built by the landing zone. These are
+# the data center's ACI endpoint groups, the alternate site's firewall zones, and the
+# out-of-band management networks. Ranges are illustrative, from the same notional plan
+# as hybrid-connectivity.yaml. check_segments.py tests the plan.
+
+high_risk_classes:
+  dmz: [dmz]
+  vdi: [vdi]
+  tier0: [dc-tier0, alt-tier0]
+
+segments:
+  # Mission data center, one ACI endpoint group per segment.
+  - id: dc-infrastructure
+    site: data_center
+    range: 10.10.4.0/22
+    holds: Resolvers, time servers, and directory sync
+    managed_interface: data center hub PA-Series pair
+
+  - id: dc-tier0
+    site: data_center
+    range: 10.10.8.0/22
+    holds: Domain controllers, the issuing authorities, the HSMs' clients, and the privileged access workstations
+    managed_interface: data center hub PA-Series pair, Tier 0 rules only
+
+  - id: dc-mt1-data-lake
+    site: data_center
+    range: 10.10.20.0/24
+    holds: Mission Team 1's data lake zone, under Payload Vendor A's terms
+    managed_interface: data center hub PA-Series pair
+    reachable_from: [mt1-devtest, mt1-prod, dc-ml-training-zone]
+
+  - id: dc-mt2-data-lake
+    site: data_center
+    range: 10.10.21.0/24
+    holds: Mission Team 2's data lake zone, under Payload Vendor B's terms
+    managed_interface: data center hub PA-Series pair
+    reachable_from: [mt2-devtest, mt2-prod, dc-ml-training-zone]
+
+  - id: dc-ml-training-zone
+    site: data_center
+    range: 10.10.22.0/24
+    holds: Data released for training under F18
+    managed_interface: data center hub PA-Series pair
+
+  - id: dc-shared-reports
+    site: data_center
+    range: 10.10.23.0/24
+    holds: Reports every team can read
+    managed_interface: data center hub PA-Series pair
+
+  - id: dc-security-monitoring
+    site: data_center
+    range: 10.10.30.0/24
+    holds: The security monitoring platform
+    managed_interface: data center hub PA-Series pair
+
+  - id: dc-app-hosts
+    site: data_center
+    range: 10.10.40.0/22
+    holds: Data center application hosts and the Data Team's pipelines
+    managed_interface: data center hub PA-Series pair
+
+  - id: dc-backup
+    site: data_center
+    range: 10.10.60.0/24
+    holds: The backup repository
+    managed_interface: data center hub PA-Series pair
+
+  - id: it-ot-dmz
+    site: data_center
+    range: 10.10.200.0/24
+    holds: Staging servers between the operating sites and the data center
+    managed_interface: data center hub PA-Series pair, and each site's ground segment firewall
+
+  - id: dc-oob-management
+    site: data_center
+    range: 10.10.250.0/24
+    holds: Management interfaces of every device in the data center
+    out_of_band: true
+    reachable_from: [privileged-access-platform]
+
+  # Alternate site, one firewall zone per segment.
+  - id: alt-infrastructure
+    site: alternate_site
+    range: 10.30.4.0/22
+    holds: The standby resolvers and time server
+    managed_interface: alternate site firewall pair
+
+  - id: alt-tier0
+    site: alternate_site
+    range: 10.30.8.0/22
+    holds: The standby directory, issuing authority, CyberArk vault, and HSM client
+    managed_interface: alternate site firewall pair, Tier 0 rules only
+
+  - id: alt-backup
+    site: alternate_site
+    range: 10.30.40.0/24
+    holds: Backup copies
+    managed_interface: alternate site firewall pair
+
+  - id: alt-oob-management
+    site: alternate_site
+    range: 10.30.250.0/24
+    holds: Management interfaces of every device at the alternate site
+    out_of_band: true
+    reachable_from: [privileged-access-platform]
