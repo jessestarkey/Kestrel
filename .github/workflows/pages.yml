@@ -20,6 +20,9 @@ on:
       - infra/**
       - evidence/**/*.html
       - evidence/**/*.cklb
+      - evidence/*/README.md
+      - tools/clock.json
+      - tools/ssp/status.json
       - .github/workflows/pages.yml
   workflow_dispatch:
 

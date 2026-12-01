@@ -1,5 +1,8 @@
 """Build KESTREL's GitHub Pages site: a homepage and the dependency graph.
 
+The homepage opens with progress: the current phase's activities done against the demo
+clock, and the latest evidence records.
+
 The homepage links to the core documents in the repository, the governing documents
 in the wiki, and the tools. It reads each document's title and version from the
 document itself, and lists every wiki page source in tools/github/wiki, so a new plan
@@ -164,10 +167,56 @@ rings = ''.join(f'<circle cx="300" cy="300" r="{70 + p * 52 + 9}" />' for p in (
 art = (f'<svg class="art" viewBox="0 0 600 600" aria-hidden="true"><g class="rings">{rings}</g>'
        f'<g class="links">{lines}</g><g>{dots}</g></svg>')
 
+# Progress: Phase 1 activities done against how far the demo clock is into the phase,
+# and the latest work, read from the evidence records so each new record appears here.
+clock = json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']
+board = json.load(open(os.path.join(ROOT, 'tools', 'ssp', 'status.json'), encoding='utf-8'))['status']
+cur = next((k for k, v in sorted(ph.items()) if v['start'] <= clock <= v['end']), '1')
+in_phase = [a for a, v in deps['activities'].items() if str(v['phase']) == cur and board.get(a) != 'Closed']
+# Work finished ahead of its phase counts toward the current one, and is called out.
+ahead = [a for a, v in deps['activities'].items() if int(v['phase']) > int(cur) and board.get(a) == 'Done']
+in_phase += ahead
+done_phase = sum(board.get(a) == 'Done' for a in in_phase)
+p0, p1 = date.fromisoformat(ph[cur]['start']), date.fromisoformat(ph[cur]['end'])
+elapsed = max(0, min(100, 100 * (date.fromisoformat(clock) - p0).days / (p1 - p0).days))
+pct = 100 * done_phase / len(in_phase) if in_phase else 0
+recs = []
+for f in glob.glob(os.path.join(ROOT, 'evidence', '*', 'README.md')):
+    t = read(f)
+    m, d, s = re.search(r'^# (\S+): (.+)$', t, re.M), re.search(r'\| As of \| (\d{4}-\d{2}-\d{2})', t), re.search(r'\| Story \| \[([^\]]+)\]', t)
+    if m and d:
+        recs.append((d.group(1), m.group(1), m.group(2), s.group(1) if s else '', os.path.basename(os.path.dirname(f))))
+recs.sort(key=lambda r: (r[0], [int(x) if x.isdigit() else x for x in re.split(r'[.-]', r[1])]), reverse=True)
+latest = [r for r in recs if r[0] == recs[0][0]] if recs else []
+earlier = len(recs) - len(latest)
+items = ''.join(
+    f'<li><a href="{REPO_URL}/tree/main/evidence/{html.escape(d)}"><span class="rid">{html.escape(i)}</span>'
+    f'<span class="rt">{html.escape(t)}</span></a></li>' for _, i, t, _, d in sorted(latest, key=lambda r: r[1]))
+progress = f"""<section class="progress" aria-labelledby="progress-h">
+<h2 id="progress-h">Progress</h2>
+<p class="lede">Where the build stands on the demo clock, {clock}, read from the board and the evidence records.</p>
+<div class="prog">
+  <div class="meter-box">
+    <p class="big"><b>{done_phase}</b> of {len(in_phase)} Phase {cur} activities done</p>
+    <div class="meter" role="img" aria-label="{pct:.0f}% of Phase {cur} activities done, {elapsed:.0f}% of the phase elapsed">
+      <div class="fill" style="width:{max(pct, 0.6):.2f}%"></div>
+      <div class="now" style="left:{elapsed:.2f}%"><span>{clock}</span></div>
+    </div>
+    <div class="ends"><span>{ph[cur]['start']}</span><span>Phase {cur}, {html.escape(ph[cur]['name'])}</span><span>{ph[cur]['end']}</span></div>
+    <p class="note">The bar is activities done. The marker is how far the clock is into the phase.{f' Includes {len(ahead)} activit{"y" if len(ahead) == 1 else "ies"} from a later phase, finished early.' if ahead else ''}</p>
+  </div>
+  <div class="recent">
+    <p class="big">Latest work, {latest[0][0] if latest else ''}</p>
+    <ul>{items}</ul>
+    <p class="note"><a href="{REPO_URL}/tree/main/evidence">All {len(recs)} evidence records</a>{f', including {earlier} from earlier' if earlier else ''}.</p>
+  </div>
+</div>
+</section>"""
+
 sections = [('Core documents', 'The authorization documents, in the order the RMF produces them.', core)]
 sections += [(g, '', groups[g]) for g, _ in GROUPS if groups[g]]
 sections.append(('Tools', '', tools))
-body = '\n'.join(
+body = progress + '\n' + '\n'.join(
     f'<section><h2>{html.escape(h)}</h2>' + (f'<p class="lede">{html.escape(l)}</p>' if l else '') +
     f'<ul class="cards">{"".join(items)}</ul></section>' for h, l, items in sections)
 
@@ -239,6 +288,23 @@ h1 small {{ display: block; font-size: 17px; font-weight: 500; letter-spacing: .
 .ato span {{ position: absolute; left: 6px; top: 52px; font-size: 11px; color: #e3a83a; white-space: nowrap; line-height: 1.3; }}
 .ends {{ display: flex; justify-content: space-between; font-size: 11px; color: #c9b99c; margin-top: 30px; }}
 .notional {{ color: #a99a7f; font-size: 12px; margin: 18px 0 0; }}
+.progress .prog {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }}
+.meter-box, .recent {{ background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }}
+.big {{ margin: 0 0 12px; font-weight: 600; }}
+.big b {{ font-size: 28px; font-variant-numeric: tabular-nums; margin-right: 2px; }}
+.meter {{ position: relative; height: 12px; border-radius: 6px; background: var(--border); margin: 26px 0 0; }}
+.meter .fill {{ height: 100%; border-radius: 6px; background: var(--accent); }}
+.meter .now {{ position: absolute; top: -6px; bottom: -6px; border-left: 2px solid var(--text-primary); }}
+.meter .now span {{ position: absolute; bottom: 20px; left: 0; transform: translateX(-50%); font-size: 11px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }}
+.progress .ends {{ display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); margin-top: 8px; font-size: 12px; }}
+.note {{ color: var(--text-muted); font-size: 12px; margin: 12px 0 0; }}
+.note a {{ color: var(--accent); }}
+.recent ul {{ list-style: none; padding: 0; margin: 0; }}
+.recent li + li {{ border-top: 1px solid var(--border); }}
+.recent li a {{ display: flex; gap: 12px; padding: 6px 0; text-decoration: none; color: var(--text-primary); font-size: 14px; }}
+.recent li a:hover .rt {{ text-decoration: underline; text-underline-offset: 3px; }}
+.recent li a:focus-visible {{ outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }}
+.rid {{ flex: none; width: 70px; color: var(--text-secondary); font-variant-numeric: tabular-nums; font-size: 13px; }}
 section {{ margin-top: 28px; }}
 h2 {{ font-size: 17px; margin: 0 0 4px; }}
 .lede {{ color: var(--text-secondary); margin: 0 0 10px; font-size: 14px; }}
@@ -254,6 +320,8 @@ footer {{ margin-top: 36px; color: var(--text-muted); font-size: 12px; }}
 @media (max-width: 600px) {{
   main {{ padding: 8px 16px 40px; }}
   .cards {{ grid-template-columns: minmax(0, 1fr); }}
+  .progress .prog {{ grid-template-columns: minmax(0, 1fr); }}
+  .progress .ends span:nth-child(2) {{ display: none; }}
   .hero-in {{ padding: 32px 16px 26px; }}
   .art {{ right: -260px; opacity: .3; }}
   .brand img {{ width: 64px; height: 64px; }}
