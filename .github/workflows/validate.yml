@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, .github/workflows/validate.yml]
+    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, evidence/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, .github/workflows/validate.yml]
+    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, evidence/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,10 @@ jobs:
           python3 tools/inherited/check.py
           python3 tools/inherited/test_check.py
           python3 tools/inherited/wiki.py --check
+      - name: Check the board's decision log
+        run: |
+          python3 tools/ccb/check.py
+          python3 tools/ccb/test_check.py
 
   policy:
     name: Azure Policy and crypto inventory
@@ -50,6 +54,13 @@ jobs:
         run: |
           python3 infra/network/check.py
           python3 infra/network/test_check.py
+      - name: Check the build runners
+        run: |
+          python3 infra/pipeline/render.py --check
+          python3 infra/pipeline/check.py
+          python3 infra/pipeline/test_check.py
+      - name: Validate the runner manifests
+        run: docker run --rm -v "$PWD/infra/pipeline:/p" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /p/manifests
       - name: Check the rule base and segments
         run: |
           python3 infra/network/check_rulebase.py

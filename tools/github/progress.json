@@ -1,4 +1,16 @@
 {
+ "AP-2.21": {
+  "status": "Done",
+  "as_of": "2027-08-05"
+ },
+ "AP-2.21.1": {
+  "status": "Done",
+  "as_of": "2027-08-05"
+ },
+ "AP-2.21.2": {
+  "status": "Done",
+  "as_of": "2027-08-05"
+ },
  "DA-3.1": {
   "status": "In Progress",
   "as_of": "2027-02-15"
@@ -90,6 +102,22 @@
  "GV-1.2.3": {
   "status": "Done",
   "as_of": "2027-02-15"
+ },
+ "GV-1.5": {
+  "status": "Done",
+  "as_of": "2027-08-05"
+ },
+ "GV-1.5.1": {
+  "status": "Done",
+  "as_of": "2027-08-05"
+ },
+ "GV-1.5.2": {
+  "status": "Done",
+  "as_of": "2027-08-05"
+ },
+ "GV-1.5.3": {
+  "status": "Done",
+  "as_of": "2027-08-05"
  },
  "GV-5.12": {
   "status": "In Progress",

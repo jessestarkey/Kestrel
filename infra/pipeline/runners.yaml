@@ -1,0 +1,56 @@
+# KESTREL's GitLab runners on Platform Prod's AKS cluster. AP-2.21.1 and AP-2.21.2.
+#
+# Each runner gets its own namespace, so concurrent jobs from different teams never share
+# one. Every job runs in a fresh pod the Kubernetes executor creates and deletes, from an
+# image in Artifactory only, unprivileged and non-root with every capability dropped.
+# Job pods accept no inbound connections, so concurrent jobs cannot reach each other.
+# render.py writes each runner's Helm values and its namespace's manifests from this
+# file, and check.py tests it.
+#
+# Scope, tags, and the release runner's protected-branch restriction are set when each
+# runner is created in GitLab. They are recorded here so the review can compare them.
+
+defaults:
+  image: artifactory.kestrel.mil/platform/build-base:2027.07
+  helper_image: artifactory.kestrel.mil/gitlab/gitlab-runner-helper:x86_64-v17.11.0
+  allowed_images: [artifactory.kestrel.mil/*]
+  run_as_user: 10001
+  cpu_limit: "4"
+  memory_limit: 8Gi
+  cleanup_grace_period_seconds: 10
+  node_pool: runners
+  registry: artifactory.kestrel.mil
+  resolvers: [10.20.74.4/32, 10.20.74.5/32]
+  egress: [10.20.0.0/16]
+
+runners:
+  - id: platform
+    scope: group, Platform Team
+    tags: [platform]
+    protected: false
+    limit: 10
+  - id: data
+    scope: group, Data Team
+    tags: [data]
+    protected: false
+    limit: 6
+  - id: ml
+    scope: group, ML Team
+    tags: [ml]
+    protected: false
+    limit: 6
+  - id: mt1
+    scope: group, Mission Team 1
+    tags: [mt1]
+    protected: false
+    limit: 8
+  - id: mt2
+    scope: group, Mission Team 2
+    tags: [mt2]
+    protected: false
+    limit: 8
+  - id: release
+    scope: project, the release project
+    tags: [release]
+    protected: true
+    limit: 2

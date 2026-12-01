@@ -42,6 +42,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.13 | 2027-07-22 | KESTREL ISSM | Recorded the CCSD's consistency check |
 | 0.14 | 2027-07-22 | KESTREL ISSM | Recorded the provider authorization register and its quarterly check |
 | 0.15 | 2027-07-29 | KESTREL ISSM | Recorded the DMZ edge and managed service integration |
+| 0.16 | 2027-08-05 | KESTREL ISSM | Recorded the Configuration Control Board's charter and log, and the isolated build runners |
 
 ---
 

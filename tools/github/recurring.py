@@ -79,6 +79,18 @@ CYCLES = {
         'triggers': 'a new managed service, a retired application, or a change to a documented data flow',
         'due': [('2027-Q4', '2027-09-28', '2027-10-20')],
     },
+    'GV-1.5.3': {
+        'title': 'Board decision log review',
+        'outcome': 'GV-1.5',
+        'conmon': 'Periodic (Monthly)',
+        'team': 'Program Office (chief engineer)',
+        'procedure': f'{WIKI}/Configuration-Control-Board-Decision-Log',
+        'scope': ('Confirm every change the board coordinated or escalated this month is in the decision log with '
+                  'its source and rationale, and that each open condition is still tracked or has been closed by '
+                  'a later decision. Report the month\'s decisions to the program manager.'),
+        'triggers': 'an escalation to the steering committee or the AO',
+        'due': [('2027-08', '2027-08-25', '2027-08-31')],
+    },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')
 

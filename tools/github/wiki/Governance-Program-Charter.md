@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.1 |
-| Date | 2026-11-25 |
+| Charter Version | 0.2 |
+| Date | 2027-08-04 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -26,6 +26,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
+| 0.2 | 2027-08-04 | PMO ISSE | Recorded the approval of Sections 2 and 4. Section 4 is approved by the program manager until the steering committee first meets, since the board had to be chartered before its first decision. |
 
 ---
 
@@ -263,9 +264,9 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 | Section | Approved by | Status |
 |---|---|---|
 | 1. Policy Framework | The program manager | Pending |
-| 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Pending |
+| 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Approved 2027-02-10 |
 | 3. Steering Committee | The program manager, with the AO's concurrence | Pending |
-| 4. Configuration Control Board | The steering committee | Pending |
+| 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06. Ratification is due when the steering committee first meets, in Phase 2. |
 | 5. Policy Exception Authority | The AO, who sets the delegation | Pending |
 | 6. Zero Trust Maturity and Roadmap | The PMO ISSE, reported to the steering committee | Pending |
 | 7. Rules of Behavior and Acceptable Use | The AO | Pending |

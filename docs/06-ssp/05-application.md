@@ -61,7 +61,9 @@ Releases that pass are signed. Cosign signs every release image and package in t
 
 Vendor images are signed again once the mirror has scanned them. The fleet signing key never leaves the nShield HSMs in the data center. Before it signs anything for the fleet, the signing host checks the cloud signature, the build provenance, and the Certification to Field approval.
 
-The pipeline itself is protected as carefully as what it builds. Every job runs on a fresh GitLab Runner pod in Platform Prod's AKS cluster, isolated from other jobs and destroyed when it ends. No build runs on a performer laptop or a long-lived host. Each team's jobs run under that team's own runner service account, federated to Entra ID through AKS workload identity, with short-lived tokens scoped to the team. Any secret a job still needs is fetched at run time from the Key Vault of the spoke the job targets. No long-lived credential sits in a pipeline variable or a repository.
+The pipeline itself is protected as carefully as what it builds. Every job runs on a fresh GitLab Runner pod in Platform Prod's AKS cluster, isolated from other jobs and destroyed when it ends. No build runs on a performer laptop or a long-lived host.
+
+Each team's runner has its own namespace, and its job pods accept no inbound connections, so concurrent jobs cannot reach each other. Jobs run unprivileged and as non-root, drop every capability, and may use only images from Artifactory. The runners are declared in one file, and a check in the Validate infrastructure workflow tests each of these settings. Each team's jobs run under that team's own job service account, federated to Entra ID through AKS workload identity, with short-lived tokens scoped to the team. Any secret a job still needs is fetched at run time from the Key Vault of the spoke the job targets. No long-lived credential sits in a pipeline variable or a repository.
 
 Each team's pipeline identity reaches only its own repositories, registry namespace, and dev/test spoke. Only the release identity can deploy to a release target, which means the production spokes, the edge release path, the IL6 transfer gateway, and the on-premises targets. That identity runs on a separate protected runner, unlocked only by Certification to Field's approval.
 
@@ -93,7 +95,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.18: Pre-Merge Sensitive Repo File Change Detection | Planned | CM-3(1), CM-3(4) | [AP-2.18](../04-sip/05-application.md#ap-218-pre-merge-sensitive-repo-file-change-detection) |  |
 | AP-2.19: Policy-as-Code Evaluation | Planned | CM-3(1), SA-15, PL-9 | [AP-2.19](../04-sip/05-application.md#ap-219-policy-as-code-evaluation) |  |
 | AP-2.20: Threat Model Staleness Check | Planned | SA-11(2) | [AP-2.20](../04-sip/05-application.md#ap-220-threat-model-staleness-check) |  |
-| AP-2.21: Ephemeral/Isolated Build Environments | Planned | CM-2(6), SA-3(1), SC-39 | [AP-2.21](../04-sip/05-application.md#ap-221-ephemeralisolated-build-environments) |  |
+| AP-2.21: Ephemeral/Isolated Build Environments | Currently Does | CM-2(6), SA-3(1), SC-39 | [AP-2.21](../04-sip/05-application.md#ap-221-ephemeralisolated-build-environments) |  |
 | AP-2.22: Least-Privilege CI/Build Infrastructure Access | Planned | AC-6, CM-5, CM-5(5), SA-3(1) | [AP-2.22](../04-sip/05-application.md#ap-222-least-privilege-cibuild-infrastructure-access) |  |
 | AP-2.23: Signed/Verified Pipeline Definitions | Planned | CM-14, SA-10 | [AP-2.23](../04-sip/05-application.md#ap-223-signedverified-pipeline-definitions) |  |
 | AP-2.24: Build Provenance and Attestation (SLSA) | Planned | SR-4, SR-4(3) | [AP-2.24](../04-sip/05-application.md#ap-224-build-provenance-and-attestation-slsa) |  |
