@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.8 |
-| Date | 2027-03-15 |
+| SSP Version | 0.9 |
+| Date | 2027-04-15 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
@@ -35,6 +35,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.6 | 2027-02-15 | KESTREL ISSM | Recorded the first delivered work. Security Roles and Responsibilities and Secure Configurations now currently do, and the cryptographic module baseline partially does. Added the responsibility matrix to Section 2 |
 | 0.7 | 2027-02-15 | KESTREL ISSM | Named STIG Manager as where STIG reviews are held, following SIP 0.13 |
 | 0.8 | 2027-03-15 | KESTREL ISSM | Recorded the identity platform's directory structure and the AMP's approval as version 1.0 |
+| 0.9 | 2027-04-15 | KESTREL ISSM | Restructured every capability narrative to the program's writing style, and recorded each spoke's Key Vault |
 
 ---
 
@@ -44,7 +45,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 359 planned, 1 partially does, 4 currently does. The board snapshot was taken on 2026-12-01.
+**Status today.** 364 in-scope outcomes: 358 planned, 1 partially does, 5 currently does. The board snapshot was taken on 2026-12-01.
 
 ---
 
@@ -507,14 +508,14 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 28 | 0 | 0 | 0 |
 | [AP: Application](05-application.md) | 55 | 55 | 0 | 0 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 26 | 1 | 0 | 0 |
+| [DA: Data](07-data.md) | 27 | 25 | 1 | 1 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 20 | 0 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 32 | 0 | 1 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **359** | **1** | **4** | **0** |
+| **Total** | **364** | **358** | **1** | **5** | **0** |
 
 ---
 

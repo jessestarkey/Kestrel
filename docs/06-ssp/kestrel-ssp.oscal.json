@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-03-15T00:00:00Z",
-      "version": "0.8",
+      "last-modified": "2027-04-15T00:00:00Z",
+      "version": "0.9",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -13010,13 +13010,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.3.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.3.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.3.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1d563551-0e26-5658-b63f-b8f84c1c4d96",
-              "description": "Implemented through DA-2.5 (Planned), DA-3.3 (Planned), DA-3.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DA-2.5 (Planned), DA-3.3 (Currently Does), DA-3.5 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

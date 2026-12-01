@@ -35,6 +35,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.6 | 2027-02-15 | KESTREL ISSM | Recorded the first delivered work. Security Roles and Responsibilities and Secure Configurations now currently do, and the cryptographic module baseline partially does. Added the responsibility matrix to Section 2 |
 | 0.7 | 2027-02-15 | KESTREL ISSM | Named STIG Manager as where STIG reviews are held, following SIP 0.13 |
 | 0.8 | 2027-03-15 | KESTREL ISSM | Recorded the identity platform's directory structure and the AMP's approval as version 1.0 |
+| 0.9 | 2027-04-15 | KESTREL ISSM | Restructured every capability narrative to the program's writing style, and recorded each spoke's Key Vault |
 
 ---
 

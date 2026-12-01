@@ -40,6 +40,19 @@ CYCLES = {
                      'or a change to a governing requirement'),
         'due': [('2028', '2028-02-10', '2028-03-10')],
     },
+    'DA-3.3.2': {
+        'title': 'Vault service tier review',
+        'outcome': 'DA-3.3',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Platform Team (Tier 0 administrators)',
+        'procedure': f'{WIKI}/Key-Management-Plan#2-key-ownership-and-vault-infrastructure',
+        'scope': ('Review the vault tiers in KMP Section 2 against the required FIPS 140-3 validation level, hardware '
+                  'protection, availability, and the year\'s throttling record in Splunk. Record the result, and send any '
+                  'change of tier to the Configuration Control Board.'),
+        'triggers': ('a change to the provider\'s Key Vault tiers or their validation, sustained throttling, or a new '
+                     'workload whose key traffic the current tier cannot carry'),
+        'due': [('2028', '2028-03-14', '2028-04-14')],
+    },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')
 
