@@ -39,7 +39,7 @@ test_vault_compliant if {
 }
 
 test_ai_key_auth_denied if {
-	count(deny) == 1 with input as plan("azurerm_cognitive_account", {"local_auth_enabled": true})
+	count(deny) == 1 with input as plan("azurerm_cognitive_account", {"local_auth_enabled": true, "public_network_access_enabled": false})
 }
 
 test_untagged_group_denied if {
@@ -51,7 +51,7 @@ test_tagged_group_allowed if {
 }
 
 test_sql_tls_denied if {
-	count(deny) == 1 with input as plan("azurerm_mssql_server", {"minimum_tls_version": "1.1"})
+	count(deny) == 1 with input as plan("azurerm_mssql_server", {"minimum_tls_version": "1.1", "public_network_access_enabled": false})
 }
 
 test_small_rsa_denied if {
@@ -72,4 +72,24 @@ test_p384_allowed if {
 
 test_deletes_ignored if {
 	count(deny) == 0 with input as {"resource_changes": [{"address": "azurerm_public_ip.old", "type": "azurerm_public_ip", "change": {"actions": ["delete"], "after": null}}]}
+}
+
+test_public_sql_denied if {
+	count(deny) == 1 with input as plan("azurerm_mssql_server", {"public_network_access_enabled": true, "minimum_tls_version": "1.2"})
+}
+
+test_public_ai_account_denied if {
+	count(deny) == 1 with input as plan("azurerm_cognitive_account", {"public_network_access_enabled": true, "local_auth_enabled": false})
+}
+
+test_private_registry_allowed if {
+	count(deny) == 0 with input as plan("azurerm_container_registry", {"public_network_access_enabled": false})
+}
+
+test_public_search_denied if {
+	count(deny) == 1 with input as plan("azurerm_search_service", {"public_network_access_enabled": true})
+}
+
+test_omitted_public_access_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"min_tls_version": "TLS1_2"})
 }

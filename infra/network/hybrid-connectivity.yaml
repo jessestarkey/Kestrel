@@ -1,0 +1,89 @@
+# KESTREL's circuits between its sites and the cloud, and the routing over them.
+# NE-2.1.4 and NE-2.1.5. check.py tests the design against the rules in its docstring,
+# and the firewall configuration is built from these values.
+#
+# The cloud range is the address plan the spoke files use. The data center and
+# alternate site ranges are illustrative, from the same notional plan.
+
+address_ranges:
+  cloud: 10.20.0.0/16
+  data_center: 10.10.0.0/16
+  alternate_site: 10.30.0.0/16
+
+# Every tunnel uses CNSA algorithms under CNSSP 15, and the firewalls run in FIPS-CC mode.
+tunnel_profile:
+  ike_version: 2
+  encryption: aes-256-gcm
+  integrity: sha384
+  dh_group: 20          # ECP 384-bit, P-384
+  pfs_group: 20
+  firewall_mode: FIPS-CC
+
+circuits:
+  - id: dc-a
+    site: data_center
+    carrier: Carrier A
+    meet_me: Meet-me point 1
+    path: path 1
+    via: [DISN, Boundary Cloud Access Point]
+    local_end: data center hub PA-Series pair
+    cloud_end: cloud hub VM-Series active/passive pair
+    encrypted_tunnel: true
+
+  - id: dc-b
+    site: data_center
+    carrier: Carrier B
+    meet_me: Meet-me point 2
+    path: path 2
+    via: [DISN, Boundary Cloud Access Point]
+    local_end: data center hub PA-Series pair
+    cloud_end: cloud hub VM-Series active/passive pair
+    encrypted_tunnel: true
+
+  - id: alt-a
+    site: alternate_site
+    carrier: Carrier A
+    meet_me: Meet-me point 2
+    path: path 3
+    via: [DISN, Boundary Cloud Access Point]
+    local_end: alternate site firewall pair
+    cloud_end: cloud hub VM-Series active/passive pair
+    encrypted_tunnel: true
+
+# BGP runs inside each tunnel between the firewalls. Each session's password is a
+# secret in Platform Prod's Key Vault, named here, and never written in this file.
+# MD5 session authentication is not a FIPS-approved algorithm. It only authenticates the
+# peer here, while the CNSA tunnel around it protects the traffic.
+bgp:
+  sessions:
+    - id: dc-a
+      circuit: dc-a
+      local_asn: 65010
+      peer_asn: 65020
+      auth: { method: md5, secret: bgp-dc-a }
+      accept: [cloud]
+      advertise: [data_center]
+      max_prefix: 64
+    - id: dc-b
+      circuit: dc-b
+      local_asn: 65010
+      peer_asn: 65020
+      auth: { method: md5, secret: bgp-dc-b }
+      accept: [cloud]
+      advertise: [data_center]
+      max_prefix: 64
+    - id: alt-a
+      circuit: alt-a
+      local_asn: 65030
+      peer_asn: 65020
+      auth: { method: md5, secret: bgp-alt-a }
+      accept: [cloud]
+      advertise: [alternate_site]
+      max_prefix: 64
+
+  # Route origin authorizations apply to publicly routed address space. KESTREL's
+  # ranges are private and never reach the public routing table, and the
+  # DoD-registered addresses behind the access point are DISA's to publish.
+  route_origin_authorization:
+    applies: false
+    reason: KESTREL's own ranges are private, and DISA publishes ROAs for the DoD-registered addresses behind the access point.

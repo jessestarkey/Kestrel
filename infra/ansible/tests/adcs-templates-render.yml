@@ -1,0 +1,31 @@
+---
+# Renders the template settings the adcs_templates role would apply, without AD CS.
+# Run from infra/ansible: ansible-playbook tests/adcs-templates-render.yml
+- name: Check the certificate templates
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/adcs_templates/defaults/main.yml
+  tasks:
+    - name: Read the certificate profiles
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../crypto/pki/certificate-profiles.yaml"
+        name: pki
+    - name: Collect the templates the role builds
+      ansible.builtin.set_fact:
+        templated: "{{ pki.profiles | selectattr('template', 'defined') | list }}"
+    - name: Every template is RSA 3072 or larger, since AD CS templates set only a key size
+      ansible.builtin.assert:
+        that: templated | map(attribute='key') | selectattr('size', 'lt', 3072) | list | length == 0
+    - name: Every extended key usage maps to an OID
+      ansible.builtin.assert:
+        that: templated | map(attribute='eku') | flatten | difference(adcs_templates_eku_oids.keys() | list) | length == 0
+    - name: Every template is published to an issuing authority, never the root
+      ansible.builtin.assert:
+        that: >-
+          templated | map(attribute='issuer') | difference(pki.authorities | selectattr('kind', 'equalto', 'issuing')
+          | map(attribute='id') | list) | length == 0
+    - name: Show the templates
+      ansible.builtin.debug:
+        msg: "{{ templated | map(attribute='template.name') | list }}"

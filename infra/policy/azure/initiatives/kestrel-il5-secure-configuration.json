@@ -62,6 +62,26 @@
         "policyDefinitionReferenceId": "kestrel-ai-local-auth-disabled",
         "policyDefinitionName": "kestrel-ai-local-auth-disabled",
         "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-sql-public-network-disabled",
+        "policyDefinitionName": "kestrel-sql-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-ai-public-network-disabled",
+        "policyDefinitionName": "kestrel-ai-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-acr-public-network-disabled",
+        "policyDefinitionName": "kestrel-acr-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-search-public-network-disabled",
+        "policyDefinitionName": "kestrel-search-public-network-disabled",
+        "parameters": {}
       }
     ]
   }

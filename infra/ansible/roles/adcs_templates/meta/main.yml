@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  role_name: adcs_templates
+  namespace: kestrel
+  author: KESTREL Platform Team (Tier 0 administrators)
+  description: Builds KESTREL's AD CS certificate templates from the certificate profiles file.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Windows
+      versions:
+        - "2022"
+dependencies: []

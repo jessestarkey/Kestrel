@@ -5,5 +5,6 @@ hub_firewall_ip             = "10.20.0.4"
 dns_servers                 = ["10.20.74.4", "10.20.74.5"]
 log_analytics_workspace_id  = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
 tenant_id                   = "00000000-0000-0000-0000-000000000000"
+# From the private-dns root's private_endpoint_zone_ids output.
 vault_private_dns_zone_id   = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.usgovcloudapi.net"
 tier0_admin_group_object_id = "00000000-0000-0000-0000-000000000099"

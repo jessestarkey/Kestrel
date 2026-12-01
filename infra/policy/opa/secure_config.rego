@@ -14,8 +14,13 @@ deny contains msg if {
 
 deny contains msg if {
 	some r in changed
-	r.type in {"azurerm_storage_account", "azurerm_key_vault"}
-	after(r).public_network_access_enabled != false
+	r.type in {
+		"azurerm_storage_account", "azurerm_key_vault", "azurerm_mssql_server",
+		"azurerm_cognitive_account", "azurerm_container_registry", "azurerm_search_service",
+	}
+
+	# Azure defaults these services to public access, so a plan that omits the setting is public.
+	object.get(after(r), "public_network_access_enabled", true) != false
 	msg := sprintf("%s: public network access must be disabled", [r.address])
 }
 

@@ -1,0 +1,137 @@
+# KESTREL's certificate authorities, trust anchors, and certificate profiles.
+# DA-3.7.1 and DA-3.7.2, under KMP Section 4. check.py tests it against the KMP's rules,
+# and the adcs_templates Ansible role builds the AD CS templates from it.
+
+authorities:
+  - id: kestrel-root-ca
+    kind: root
+    online: false
+    key: { algorithm: RSA, size: 4096 }
+    held_in: nShield HSMs, under the root-ca operator card set
+    certificate_years: 20
+    issues: [kestrel-issuing-ca-1, kestrel-issuing-ca-2, kestrel-breakglass-ca, kestrel-mesh-ca]
+
+  - id: kestrel-issuing-ca-1
+    kind: issuing
+    online: true
+    host: dc-ca-01.kestrel.mil
+    adcs_name: KESTREL-ISSUING-CA-1
+    key: { algorithm: RSA, size: 3072 }
+    held_in: nShield HSMs, under the issuing-ca operator card set
+    certificate_years: 5
+    revocation_publish_minutes: 60
+    crl_url: http://pki.kestrel.mil/crl/kestrel-issuing-ca-1.crl
+    ocsp_url: http://ocsp.kestrel.mil
+
+  - id: kestrel-issuing-ca-2
+    kind: issuing
+    online: true
+    host: dc-ca-02.kestrel.mil
+    adcs_name: KESTREL-ISSUING-CA-2
+    key: { algorithm: RSA, size: 3072 }
+    held_in: nShield HSMs, under the issuing-ca operator card set
+    certificate_years: 5
+    revocation_publish_minutes: 60
+    crl_url: http://pki.kestrel.mil/crl/kestrel-issuing-ca-2.crl
+    ocsp_url: http://ocsp.kestrel.mil
+
+  - id: kestrel-breakglass-ca
+    kind: issuing
+    online: false
+    adcs_name: KESTREL-BREAKGLASS-CA
+    key: { algorithm: RSA, size: 3072 }
+    held_in: nShield HSMs, under the root-ca operator card set
+    certificate_years: 5
+    crl_validity_days: 7
+    crl_url: http://pki.kestrel.mil/crl/kestrel-breakglass-ca.crl
+
+  - id: kestrel-mesh-ca
+    kind: intermediate
+    online: true
+    key: { algorithm: EC, curve: P-384 }
+    held_in: Key Vault Premium in Platform Prod, as istiod's plug-in CA
+    certificate_years: 2
+
+# Authorities KESTREL relies on but does not run. The identity provider holds their
+# anchors, and each is trusted only for the purposes listed.
+external_anchors:
+  - id: dod-pki
+    anchors: [DoD Root CA 3, DoD Root CA 4, DoD Root CA 5, DoD Root CA 6]
+    trusted_for: [user authentication, edge server TLS]
+  - id: eca
+    anchors: [ECA Root CA 4]
+    trusted_for: [vendor and partner authentication]
+  - id: partner-pkis
+    anchors: [each partner nation's root, named in its memorandum of agreement]
+    trusted_for: [partner API mutual TLS]
+
+profiles:
+  - id: workload-tls
+    purpose: Workload and service TLS
+    issuer: kestrel-issuing-ca-1
+    template: { name: KESTRELWorkloadTLS, display_name: KESTREL Workload TLS, source: Web Server }
+    key: { algorithm: RSA, size: 3072 }
+    validity_days: 90
+    renewal_days: 30
+    eku: [server_auth, client_auth]
+    san: DNS names in KESTREL's own zones only
+    wildcards: false
+    renewal: cert-manager, through Keyfactor's issuer
+
+  - id: mesh-workload
+    purpose: Mesh workload identity
+    issuer: kestrel-mesh-ca
+    key: { algorithm: EC, curve: P-384 }
+    validity_days: 1
+    eku: [server_auth, client_auth]
+    san: The workload's SPIFFE ID only
+    wildcards: false
+    renewal: istiod, automatic
+
+  - id: device-8021x
+    purpose: Device, for 802.1X
+    issuer: kestrel-issuing-ca-2
+    template: { name: KESTRELDevice8021X, display_name: KESTREL Device 802.1X, source: Workstation Authentication }
+    key: { algorithm: RSA, size: 3072 }
+    validity_days: 365
+    renewal_days: 42
+    eku: [client_auth]
+    san: The device's Assets record name
+    wildcards: false
+    renewal: automatic enrollment
+
+  - id: aircraft-station
+    purpose: Aircraft and station
+    issuer: kestrel-issuing-ca-2
+    template: { name: KESTRELFleetDevice, display_name: KESTREL Fleet Device, source: Workstation Authentication }
+    key: { algorithm: RSA, size: 3072 }
+    validity_days: 730
+    renewal_days: 90
+    eku: [client_auth]
+    san: The tail number or station ID
+    wildcards: false
+    renewal: loaded in a maintenance window
+
+  - id: code-signing
+    purpose: Code signing
+    issuer: kestrel-issuing-ca-1
+    template: { name: KESTRELCodeSigning, display_name: KESTREL Code Signing, source: Code Signing }
+    key: { algorithm: RSA, size: 3072 }
+    validity_days: 365
+    renewal_days: 30
+    eku: [code_signing]
+    san: none
+    wildcards: false
+    renewal: manual, with a second Tier 0 approver
+
+  - id: breakglass
+    purpose: Break-glass
+    issuer: kestrel-breakglass-ca
+    template: { name: KESTRELBreakGlass, display_name: KESTREL Break-Glass, source: Smartcard Logon }
+    key: { algorithm: RSA, size: 3072 }
+    validity_days: 365
+    renewal_days: 30
+    eku: [client_auth, smartcard_logon]
+    san: The break-glass account only
+    wildcards: false
+    renewal: manual, under the AMP

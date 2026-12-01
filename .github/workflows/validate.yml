@@ -26,6 +26,14 @@ jobs:
         run: |
           python3 infra/crypto/hsm/check.py
           python3 infra/crypto/hsm/test_check.py
+      - name: Check the certificate profiles
+        run: |
+          python3 infra/crypto/pki/check.py
+          python3 infra/crypto/pki/test_check.py
+      - name: Check the circuits and routing
+        run: |
+          python3 infra/network/check.py
+          python3 infra/network/test_check.py
 
   opa:
     name: Plan rules (OPA)
@@ -49,12 +57,14 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke identity/entra; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/private-dns identity/entra; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
       - name: Test the identity segmentation
         run: tofu -chdir=infra/identity/entra test
+      - name: Test the private DNS zones
+        run: tofu -chdir=infra/landing-zone/private-dns test
       - name: Test the spoke Key Vault
         run: |
           tofu -chdir=infra/landing-zone/modules/key-vault init -backend=false -input=false
@@ -75,4 +85,7 @@ jobs:
         working-directory: infra/ansible
       - name: Test the HSM log forwarding
         run: ansible-playbook tests/hsm-audit-render.yml
+        working-directory: infra/ansible
+      - name: Test the certificate templates
+        run: ansible-playbook tests/adcs-templates-render.yml
         working-directory: infra/ansible

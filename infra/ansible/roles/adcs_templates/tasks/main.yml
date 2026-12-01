@@ -1,0 +1,23 @@
+---
+- name: Read the certificate profiles
+  ansible.builtin.include_vars:
+    file: "{{ adcs_templates_profiles_file }}"
+    name: adcs_templates_pki
+
+- name: Build each AD CS template from its profile
+  microsoft.ad.cs_template:
+    name: "{{ item.template.name }}"
+    display_name: "{{ item.template.display_name }}"
+    source_template: "{{ item.template.source }}"
+    schema_version: 4
+    key_size: "{{ item.key.size }}"
+    key_usage: [digital_signature]
+    extended_key_usages: "{{ item.eku | map('extract', adcs_templates_eku_oids) | list }}"
+    validity_period_days: "{{ item.validity_days }}"
+    renewal_period_days: "{{ item.renewal_days }}"
+    publish_to_ca: ["{{ (adcs_templates_pki.authorities | selectattr('id', 'equalto', item.issuer) | first).adcs_name }}"]
+    domain_server: "{{ adcs_templates_domain_server }}"
+    state: present
+  loop: "{{ adcs_templates_pki.profiles | selectattr('template', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.template.name }}"
