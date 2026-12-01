@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.5 |
-| Date | 2027-07-14 |
+| CMP Version | 0.6 |
+| Date | 2027-07-28 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -32,6 +32,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.3 | 2027-02-15 | Platform Team lead | Added the reference architecture, baselines as code, and fail-secure states to Section 4 |
 | 0.4 | 2027-02-15 | Platform Team lead | Named STIG Manager as the system of record for STIG reviews, in Section 4 |
 | 0.5 | 2027-07-14 | Platform Team lead | Added the rule base as code, rule base change governance, URL filtering, segment allocation, and out-of-band management to Section 8 |
+| 0.6 | 2027-07-28 | Platform Team lead | Added the edge listeners, managed service integration, and internal connection review to Section 10 |
 
 ---
 
@@ -291,9 +292,22 @@ Stations and launch equipment that cannot run a supplicant are admitted by regis
 
 ## 10. Boundary and API Protection
 
-*Traces to NE-2.6.7, NE-2.7.2, and NE-2.7.7.*
+*Traces to NE-2.2.1 to NE-2.2.4, NE-2.6.7, NE-2.7.2, and NE-2.7.7.*
 
 **API schemas.** API Management loads each partner API's published schema as its protection policy. It rejects any call outside the schema and admits only registered partner clients. It also admits only routes in the runtime API inventory (`AP-5.7`). The schema rules catch broken object-level authorization and mass assignment by rejecting unknown fields and checking object ownership. Application Gateway WAF v2 adds managed and custom rules in front.
+
+**Edge listeners.** Application Gateway WAF v2 is a private deployment in the DMZ's edge subnet, with no public IP, and is built by the [`edge` root](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/edge). Its configuration follows four rules:
+
+- Each user-facing application gets one HTTPS listener for its own host name, and plain HTTP is only ever redirected to it.
+- TLS accepts version 1.2 and later, with only the CNSA suites, AES-256-GCM with SHA-384.
+- Backends are reached over HTTPS, by internal names in their spoke's private zone.
+- The WAF blocks in Prevention mode under the OWASP 3.2 rule set, and each application has its own request rate limit.
+
+The root's tests check each rule, and reject a non-CNSA suite or a public backend.
+
+**Managed service integration.** Each managed service is injected into a dedicated subnet, delegated a subnet, or reached only through a private endpoint, as [`service-integration.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-integration.yaml) records. Each entry states the service's interface and every connection it makes out of its spoke, with the ports and the data flows each carries. A check confirms every such connection is allowed by the shared rule base for those flows, so a service cannot depend on a path the firewalls would refuse.
+
+**Internal connection review.** Each service's owner reviews its connections every quarter and ends any that no longer match a documented flow. The register records the date of each review, and each ended connection with its date and reason. The check fails once a service goes a quarter without review.
 
 **Just-in-time port access.** Defender for Servers opens a cloud management port only for a just-in-time window. A request qualifies when a Tier 1 administrator names an approved change or an open incident. The window opens for one source address and closes automatically after 3 hours at most. On-premises management ports accept only CyberArk's session hosts, so they need no window.
 

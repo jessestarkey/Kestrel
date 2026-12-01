@@ -8,6 +8,7 @@ subnets = {
   vdi-brokers       = "10.20.17.0/24"
   cds-gateway       = "10.20.18.0/27"
   private-endpoints = "10.20.19.0/24"
+  apim              = "10.20.20.0/27"
 }
 
 tags = {

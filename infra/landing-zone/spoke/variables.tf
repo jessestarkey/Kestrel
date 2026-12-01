@@ -20,6 +20,11 @@ variable "subnets" {
   type = map(string)
 }
 
+variable "delegations" {
+  type    = map(string)
+  default = {}
+}
+
 variable "dns_servers" {
   type = list(string)
 }

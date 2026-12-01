@@ -38,6 +38,10 @@ addresses:
   dc-time: 10.10.5.0/28
   alternate-site: 10.30.0.0/16
   it-ot-dmz: 10.10.200.0/24
+  dmz-edge: 10.20.16.0/24
+  dmz-vdi-brokers: 10.20.17.0/24
+  dmz-cds-gateway: 10.20.18.0/27
+  dmz-apim: 10.20.20.0/27
 
 # Outside destinations. Package sources and revocation are named by URL. Microsoft's
 # DoD tenant endpoints and the CSSP's addresses change on their owners' schedule, so
@@ -203,6 +207,69 @@ rules:
     source: [dc-security-monitoring]
     destination: [cssp-endpoints]
     applications: [ssl]
+    action: allow
+
+  - name: inbound-to-the-edge
+    flows: [F7, F14, F15, F37, F38, F40]
+    from: [outside]
+    to: [dmz]
+    source: [any]
+    destination: [dmz-edge, dmz-vdi-brokers]
+    applications: [ssl]
+    action: allow
+
+  - name: f7-edge-to-mission-prod
+    flows: [F7]
+    from: [dmz]
+    to: [mt1-prod, mt2-prod]
+    source: [dmz-edge, dmz-apim]
+    destination: [mt1-prod, mt2-prod]
+    applications: [ssl]
+    action: allow
+
+  - name: f14-f38-f40-edge-to-platform
+    flows: [F14, F38, F40]
+    from: [dmz]
+    to: [plat-prod]
+    source: [dmz-edge]
+    destination: [plat-prod]
+    applications: [ssl]
+    action: allow
+
+  - name: f13-cds-to-feedback-endpoints
+    flows: [F13]
+    from: [dmz]
+    to: [mt1-prod, mt2-prod]
+    source: [dmz-cds-gateway]
+    destination: [mt1-prod, mt2-prod]
+    applications: [ssl]
+    action: allow
+
+  - name: f9-f16-mission-to-models
+    flows: [F9, F16]
+    from: [mt1-prod, mt2-prod]
+    to: [ml-prod]
+    source: [mt1-prod, mt2-prod]
+    destination: [ml-prod]
+    applications: [ssl]
+    action: allow
+
+  - name: f8-mission-to-data-lake
+    flows: [F8]
+    from: [mt1-prod, mt2-prod]
+    to: [datacenter]
+    source: [mt1-prod, mt2-prod]
+    destination: [dc-mission-data-lake]
+    applications: [ssl]
+    action: allow
+
+  - name: f10-telemetry-to-monitoring
+    flows: [F10]
+    from: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, alternate-site, it-ot-dmz]
+    to: [datacenter]
+    source: [any]
+    destination: [dc-security-monitoring]
+    applications: [ssl, syslog]
     action: allow
 
   - name: deny-everything-else

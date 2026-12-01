@@ -66,6 +66,19 @@ CYCLES = {
                      'KESTREL would inherit from'),
         'due': [('2027-Q4', '2027-09-15', '2027-10-07')],
     },
+    'NE-2.2.4': {
+        'title': 'Internal connection review',
+        'outcome': 'NE-2.2',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Platform Team',
+        'procedure': f'{WIKI}/Configuration-Management-Plan#10-boundary-and-api-protection',
+        'scope': ('With each managed service\'s owner, review every connection the service makes out of its spoke '
+                  'against the documented data flows. End any that no longer carries a required flow, record the '
+                  'review date and any ended connection in service-integration.yaml, and remove rule base entries '
+                  'nothing uses.'),
+        'triggers': 'a new managed service, a retired application, or a change to a documented data flow',
+        'due': [('2027-Q4', '2027-09-28', '2027-10-20')],
+    },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')
 

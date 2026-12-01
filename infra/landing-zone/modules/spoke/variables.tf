@@ -29,6 +29,17 @@ variable "subnets" {
   type        = map(string)
 }
 
+variable "delegations" {
+  description = "Subnets delegated to a managed service, by subnet name. NE-2.2.1."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for k, v in var.delegations : contains(keys(var.subnets), k)])
+    error_message = "Every delegated subnet must be one of the spoke's subnets."
+  }
+}
+
 variable "dns_servers" {
   description = "The Platform Prod resolvers. Hosts may use no other resolver."
   type        = list(string)

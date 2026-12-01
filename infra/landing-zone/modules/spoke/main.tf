@@ -25,6 +25,17 @@ resource "azurerm_subnet" "this" {
   address_prefixes                  = [each.value]
   default_outbound_access_enabled   = false
   private_endpoint_network_policies = "Enabled"
+
+  # A managed service that needs its own subnet gets it by delegation. NE-2.2.1.
+  dynamic "delegation" {
+    for_each = contains(keys(var.delegations), each.key) ? [var.delegations[each.key]] : []
+    content {
+      name = "delegation"
+      service_delegation {
+        name = delegation.value
+      }
+    }
+  }
 }
 
 # Every subnet sends everything leaving it to the hub firewall, which inspects

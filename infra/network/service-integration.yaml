@@ -1,0 +1,148 @@
+# How each managed service joins KESTREL's network, and the connections it may make.
+# NE-2.2.1, NE-2.2.2, and NE-2.2.4. check_services.py tests it.
+#
+# A service is injected into a dedicated subnet, delegated a subnet, or reached through
+# a private endpoint. Every connection out of the service's own spoke names the data
+# flows it carries, and the shared rule base must allow it for those flows. Each service
+# has an owner who reviews its connections every quarter and ends any that no longer
+# match a documented flow.
+
+services:
+  - id: app-gateway
+    service: Application Gateway WAF v2
+    spoke: dmz
+    subnet: edge
+    mode: injected
+    interface: HTTPS on 443 at a private frontend, with HTTP on 80 only redirected
+    connections:
+      - { to: mt1-prod, flows: [F7], ports: [443] }
+      - { to: mt2-prod, flows: [F7], ports: [443] }
+      - { to: plat-prod, flows: [F14, F38, F40], ports: [443] }
+    owner: Platform Team
+    reviewed: 2027-07-20
+
+  - id: api-management
+    service: API Management
+    spoke: dmz
+    subnet: apim
+    mode: injected
+    interface: HTTPS on 443, admitting only routes in the runtime API inventory
+    connections:
+      - { to: mt2-prod, flows: [F7], ports: [443] }
+    owner: Platform Team
+    reviewed: 2027-07-20
+
+  - id: aks-plat-prod
+    service: AKS, the shared services and pipeline runners
+    spoke: plat-prod
+    subnet: aks
+    mode: injected
+    interface: A private API server, with workloads on the spoke's network
+    connections:
+      - { to: plat-devtest, flows: [F24], ports: [443] }
+      - { to: ml-devtest, flows: [F24], ports: [443] }
+      - { to: mt1-devtest, flows: [F24], ports: [443] }
+      - { to: mt2-devtest, flows: [F24], ports: [443] }
+      - { to: datacenter, flows: [F35, F10], ports: [443, 22] }
+    owner: Platform Team
+    reviewed: 2027-07-20
+
+  - id: aks-ml-prod
+    service: AKS, model serving with KServe
+    spoke: ml-prod
+    subnet: aks
+    mode: injected
+    interface: A private API server, with model endpoints reached only by mutual TLS
+    connections:
+      - { to: datacenter, flows: [F10], ports: [443] }
+    owner: ML Team
+    reviewed: 2027-07-20
+
+  - id: aks-mt1-prod
+    service: AKS, the analyst portal and the LLM analyst assistant
+    spoke: mt1-prod
+    subnet: aks
+    mode: injected
+    interface: A private API server, with internal listeners only
+    connections:
+      - { to: ml-prod, flows: [F9, F16], ports: [443] }
+      - { to: datacenter, flows: [F8, F10], ports: [443] }
+    owner: Mission Team 1
+    reviewed: 2027-07-20
+
+  - id: aks-mt2-prod
+    service: AKS, the signals workbench, the partner API, and the mission-planning agent
+    spoke: mt2-prod
+    subnet: aks
+    mode: injected
+    interface: A private API server, with internal listeners only
+    connections:
+      - { to: ml-prod, flows: [F9, F16], ports: [443] }
+      - { to: datacenter, flows: [F8, F10], ports: [443] }
+    owner: Mission Team 2
+    reviewed: 2027-07-20
+
+  - id: aml-training
+    service: Azure Machine Learning compute clusters
+    spoke: ml-devtest
+    subnet: training
+    mode: injected
+    interface: No public IP on any node, with job traffic on the spoke's network
+    connections:
+      - { to: plat-prod, flows: [F25], ports: [443] }
+    owner: ML Team
+    reviewed: 2027-07-20
+
+  - id: aci-agent-tools
+    service: Container Instances, the mission-planning agent's tools
+    spoke: mt2-prod
+    subnet: agent-tools
+    mode: delegated
+    delegation: Microsoft.ContainerInstance/containerGroups
+    interface: HTTPS from the agent only, inside its own spoke
+    connections: []
+    owner: Mission Team 2
+    reviewed: 2027-07-20
+
+  - id: foundation-model
+    service: Azure OpenAI
+    spoke: ml-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: HTTPS on 443 at a private endpoint, with workload identity and no local keys
+    connections: []
+    owner: ML Team
+    reviewed: 2027-07-20
+
+  - id: report-index
+    service: Azure AI Search
+    spoke: mt1-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: HTTPS on 443 at a private endpoint, reached only from its own spoke
+    connections: []
+    owner: Mission Team 1
+    reviewed: 2027-07-20
+
+  - id: portal-database
+    service: Azure SQL Database
+    spoke: mt1-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: TDS on 1433 at a private endpoint, reached only from its own spoke
+    connections: []
+    owner: Mission Team 1
+    reviewed: 2027-07-20
+
+  - id: spoke-vaults
+    service: Key Vault Premium, one per spoke
+    spoke: each
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: HTTPS on 443 at a private endpoint, reached only from its own spoke
+    connections: []
+    owner: Platform Team (Tier 0 administrators)
+    reviewed: 2027-07-20
+
+# Connections ended at a review, with the reason. None have been ended yet.
+terminated: []

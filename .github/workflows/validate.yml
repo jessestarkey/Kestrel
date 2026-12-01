@@ -56,6 +56,8 @@ jobs:
           python3 infra/network/test_check_rulebase.py
           python3 infra/network/check_segments.py
           python3 infra/network/test_check_segments.py
+          python3 infra/network/check_services.py
+          python3 infra/network/test_check_services.py
 
   opa:
     name: Plan rules (OPA)
@@ -79,7 +81,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/private-dns identity/entra network/panorama; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns identity/entra network/panorama; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -87,6 +89,8 @@ jobs:
         run: tofu -chdir=infra/identity/entra test
       - name: Test the cloud hub
         run: tofu -chdir=infra/landing-zone/hub test
+      - name: Test the DMZ edge
+        run: tofu -chdir=infra/landing-zone/edge test
       - name: Test the Panorama rule base
         run: tofu -chdir=infra/network/panorama test
       - name: Test the private DNS zones

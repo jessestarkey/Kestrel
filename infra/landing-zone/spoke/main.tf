@@ -14,6 +14,7 @@ module "spoke" {
   location                   = var.location
   address_space              = var.address_space
   subnets                    = var.subnets
+  delegations                = var.delegations
   dns_servers                = var.dns_servers
   hub_vnet_id                = var.hub_vnet_id
   hub_firewall_ip            = var.hub_firewall_ip
