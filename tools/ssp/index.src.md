@@ -40,6 +40,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.11 | 2027-06-15 | KESTREL ISSM | Recorded private DNS, the certificate authorities and profiles, and private connectivity |
 | 0.12 | 2027-07-15 | KESTREL ISSM | Recorded the shared rule base, the macro segments, and the cloud hub |
 | 0.13 | 2027-07-22 | KESTREL ISSM | Recorded the CCSD's consistency check |
+| 0.14 | 2027-07-22 | KESTREL ISSM | Recorded the provider authorization register and its quarterly check |
 
 ---
 

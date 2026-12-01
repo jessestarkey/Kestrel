@@ -13,7 +13,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.13 |
+| SSP Version | 0.14 |
 | Date | 2027-07-22 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
@@ -40,6 +40,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.11 | 2027-06-15 | KESTREL ISSM | Recorded private DNS, the certificate authorities and profiles, and private connectivity |
 | 0.12 | 2027-07-15 | KESTREL ISSM | Recorded the shared rule base, the macro segments, and the cloud hub |
 | 0.13 | 2027-07-22 | KESTREL ISSM | Recorded the CCSD's consistency check |
+| 0.14 | 2027-07-22 | KESTREL ISSM | Recorded the provider authorization register and its quarterly check |
 
 ---
 
@@ -49,7 +50,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 350 planned, 5 partially does, 9 currently does. The board snapshot was taken on 2026-12-01.
+**Status today.** 364 in-scope outcomes: 349 planned, 6 partially does, 9 currently does. The board snapshot was taken on 2026-12-01.
 
 ---
 
@@ -516,10 +517,10 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DE: Detection](08-detection.md) | 20 | 20 | 0 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
-| [GV: Governance](11-governance.md) | 33 | 31 | 0 | 2 | 0 |
+| [GV: Governance](11-governance.md) | 33 | 30 | 1 | 2 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **350** | **5** | **9** | **0** |
+| **Total** | **364** | **349** | **6** | **9** | **0** |
 
 ---
 

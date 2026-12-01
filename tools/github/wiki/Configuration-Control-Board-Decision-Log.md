@@ -27,6 +27,7 @@ This log records every change and document the Configuration Control Board appro
 | CCB-2027-009 | 2027-05-05 | The HSM security world file, the HSM audit forwarding role, and the KMP's Section 3 additions on the security world, attestation, and HSM audit | DA-3.4.1, DA-3.4.2, and DA-3.4.3 | Approved | The world's rules match the KMP, and the check and its tests pass in the Validate infrastructure workflow. The ISSM approved the ceremony runbook on the same date. The ceremony may proceed once its change record is approved. |
 | CCB-2027-010 | 2027-06-09 | The private DNS zones, the certificate profiles and AD CS templates with the KMP's Section 4 additions, the public network denial for four more services, and the circuit and routing design | NE-3.4.1, NE-3.4.2, DA-3.7.1, DA-3.7.2, NE-2.1.1, NE-2.1.2, NE-2.1.4, and NE-2.1.5 | Approved | Each change passes its check and tests in the Validate infrastructure workflow. The plan rule now treats an omitted public access setting as public, which closes a gap in the first guardrails. BGP's MD5 authentication is accepted because it only authenticates the peer inside a CNSA tunnel. |
 | CCB-2027-011 | 2027-07-14 | The shared rule base, the segment plan, the cloud hub, and the CMP's Section 8 additions | NE-1.1.1 to NE-1.1.3, NE-1.4.1 to NE-1.4.4, and NE-2.4.1 to NE-2.4.7 | Approved | Every allow rule traces to a documented flow, and the rule base, segment plan, and hub pass their checks and tests in the Validate infrastructure workflow. The infrastructure checks move to OpenTofu 1.10.10, since 1.9.1 cannot test the PAN-OS provider. **Condition:** the inherited control check (GV-5.12) confirms the VM-Series offer and SKU in Azure Government before the hub is built. |
+| CCB-2027-012 | 2027-07-21 | The condition on CCB-2027-011: the VM-Series offer and SKU in Azure Government | GV-5.12.1 | Recorded | The ISSM confirmed the offer and SKU on 2027-07-14, as the [Provider Authorization Register](Provider-Authorization-Register) records, so the condition is met and the hub may be built. |
 
 ## Escalations
 
@@ -37,4 +38,3 @@ None so far. A change Security Impact Analysis finds significant goes to the SCA
 | From | Condition | Owner | Due |
 |---|---|---|---|
 | CCB-2027-001 | Switch the required tags policy from Audit to Deny | Platform Team | 2027-10-01, the start of Phase 2 |
-| CCB-2027-011 | Confirm the VM-Series offer and SKU in Azure Government through the inherited control check, before the hub is built | ISSM | Before the hub's first apply |

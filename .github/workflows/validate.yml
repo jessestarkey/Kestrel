@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, tools/ccsd/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, tools/ccsd/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -15,14 +15,20 @@ permissions:
 
 jobs:
   ccsd:
-    name: CCSD consistency
+    name: CCSD and inherited controls
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install pyyaml==6.0.2
       - name: Check the CCSD against itself and the SCTM
         run: |
           python3 tools/ccsd/check.py
           python3 tools/ccsd/test_check.py
+      - name: Check the provider authorization register
+        run: |
+          python3 tools/inherited/check.py
+          python3 tools/inherited/test_check.py
+          python3 tools/inherited/wiki.py --check
 
   policy:
     name: Azure Policy and crypto inventory

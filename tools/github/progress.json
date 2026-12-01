@@ -91,6 +91,22 @@
   "status": "Done",
   "as_of": "2027-02-15"
  },
+ "GV-5.12": {
+  "status": "In Progress",
+  "as_of": "2027-07-22"
+ },
+ "GV-5.12.1": {
+  "status": "Done",
+  "as_of": "2027-07-22"
+ },
+ "GV-5.12.2": {
+  "status": "Done",
+  "as_of": "2027-07-22"
+ },
+ "GV-5.12.3": {
+  "status": "Done",
+  "as_of": "2027-07-22"
+ },
  "GV-5.4": {
   "status": "Done",
   "as_of": "2027-07-22"

@@ -4,7 +4,7 @@
     "metadata": {
       "title": "KESTREL System Security Plan",
       "last-modified": "2027-07-22T00:00:00Z",
-      "version": "0.13",
+      "version": "0.14",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -12153,13 +12153,30 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.12.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.12.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.12.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.12.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.12.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.12.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "6666faaf-9e45-5b4f-a3d8-7c587f8ed949",
-              "description": "Implemented through ID-3.3 (Planned), AP-2.9 (Planned), AI-8.3 (Planned), GV-3.2 (Planned), GV-5.12 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-3.3 (Planned), AP-2.9 (Planned), AI-8.3 (Planned), GV-3.2 (Planned), GV-5.12 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

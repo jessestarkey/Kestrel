@@ -2248,10 +2248,10 @@
   "GV-5.11.2": "Backlog",
   "GV-5.11.3": "Backlog",
   "GV-5.11.4": "Backlog",
-  "GV-5.12": "Blocked",
-  "GV-5.12.1": "Blocked",
-  "GV-5.12.2": "Blocked",
-  "GV-5.12.3": "Blocked",
+  "GV-5.12": "In Progress",
+  "GV-5.12.1": "Done",
+  "GV-5.12.2": "Done",
+  "GV-5.12.3": "Done",
   "GV-5.12.4": "Backlog"
  }
 }

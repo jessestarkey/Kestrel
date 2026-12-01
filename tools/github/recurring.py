@@ -53,6 +53,19 @@ CYCLES = {
                      'workload whose key traffic the current tier cannot carry'),
         'due': [('2028', '2028-03-14', '2028-04-14')],
     },
+    'GV-5.12.3': {
+        'title': 'Provider authorization status check',
+        'outcome': 'GV-5.12',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Provider-Authorization-Register',
+        'scope': ('Confirm each provider\'s authorization is still current, record the date in providers.yaml, and '
+                  'regenerate the register page. Integrate any new customer responsibility matrix into the SCTM, and '
+                  'chase each open provider item before its needed-by date.'),
+        'triggers': ('a provider changing its authorization, scope, or responsibility matrix, or a new service '
+                     'KESTREL would inherit from'),
+        'due': [('2027-Q4', '2027-09-15', '2027-10-07')],
+    },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')
 
