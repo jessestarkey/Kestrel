@@ -38,6 +38,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.9 | 2027-04-15 | KESTREL ISSM | Restructured every capability narrative to the program's writing style, and recorded each spoke's Key Vault |
 | 0.10 | 2027-05-15 | KESTREL ISSM | Recorded the HSM security world, key attestation, and HSM audit forwarding |
 | 0.11 | 2027-06-15 | KESTREL ISSM | Recorded private DNS, the certificate authorities and profiles, and private connectivity |
+| 0.12 | 2027-07-15 | KESTREL ISSM | Recorded the shared rule base, the macro segments, and the cloud hub |
 
 ---
 
