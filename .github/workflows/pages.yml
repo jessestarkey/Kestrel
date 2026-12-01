@@ -1,6 +1,7 @@
 # Publishes KESTREL's GitHub Pages site: a homepage linking to every program document,
-# the outcome dependency graph under dependencies/, and the landing zone console under
-# landing-zone/. tools/site/build.py builds all three.
+# the outcome dependency graph under dependencies/, the landing zone console under
+# landing-zone/, and the STIG checklist viewer under checklists/. tools/site/build.py
+# builds them all.
 name: Pages site
 
 on:
@@ -18,6 +19,7 @@ on:
       - tools/github/wiki/**
       - infra/**
       - evidence/**/*.html
+      - evidence/**/*.cklb
       - .github/workflows/pages.yml
   workflow_dispatch:
 

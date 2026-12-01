@@ -103,6 +103,7 @@ for name in pages:
 
 tools = [card('dependencies/', 'Outcome Dependency Graph', '', 'Every outcome as a node, with arrows to the outcomes that wait on it.'),
          card('landing-zone/', 'Landing Zone Console', '', 'The policies, spokes, and guardrail tests the infrastructure code defines, read from the code itself.'),
+         card('checklists/', 'STIG Checklists', '', 'Every DISA STIG checklist filed as evidence, with the status, finding, and controls of each rule.'),
          card(BOARD_URL, 'Project Board', '', 'The work items, standing in for Jira, with each one\'s phase, team, and status.'),
          card(WIKI_URL, 'Program Wiki', '', 'The program space, standing in for Confluence, where the governing documents live.'),
          card(REPO_URL, 'Repository', '', 'The configuration-controlled documents, and the sources and build scripts behind them.')]
@@ -304,4 +305,5 @@ for r in reports:
     shutil.copy(r, dest)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sip', 'graph.py'), os.path.join(OUT, 'dependencies')], check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'landing_zone.py'), os.path.join(OUT, 'landing-zone', 'index.html')], check=True)
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'checklists.py'), os.path.join(OUT, 'checklists', 'index.html')], check=True)
 print(f'{OUT}: homepage with {len(core)} core documents and {len(pages)} wiki pages')

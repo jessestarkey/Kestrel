@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../kestrel-mark.svg">
+<title>KESTREL STIG Checklists</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: the console shell. A brand bar, a rail of checklists, and one working pane. */
+:root {
+  --band: #1d2733; --band-ink: #f2e4cc; --band-muted: #a99a7f;
+  --bg: #f3f4f6; --panel: #ffffff; --panel-2: #f7f8fa; --line: #dde1e7;
+  --ink: #141a21; --ink-2: #4a5563; --ink-3: #6f7a88;
+  --accent: #2f6fb3; --accent-soft: #e3eefa;
+  --open: #b4441d; --open-soft: #fbe7de; --naf: #1d7a4d; --naf-soft: #dcf3e6;
+  --na: #5a6675; --na-soft: #e8ebef; --nr: #9a6b00; --nr-soft: #fbf0d4;
+  --cat1: #b4441d; --cat2: #9a6b00; --cat3: #2f6fb3;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --panel: #171e26; --panel-2: #1c242e; --line: #2b3542;
+    --ink: #e8edf3; --ink-2: #b3bfcc; --ink-3: #8794a3;
+    --accent: #6ea6e6; --accent-soft: #1d3149;
+    --open: #f0875e; --open-soft: #3d2117; --naf: #5cc995; --naf-soft: #15301f;
+    --na: #a3aebb; --na-soft: #252e39; --nr: #e0b24a; --nr-soft: #3a2f13;
+    --cat1: #f0875e; --cat2: #e0b24a; --cat3: #6ea6e6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --panel: #171e26; --panel-2: #1c242e; --line: #2b3542;
+  --ink: #e8edf3; --ink-2: #b3bfcc; --ink-3: #8794a3;
+  --accent: #6ea6e6; --accent-soft: #1d3149;
+  --open: #f0875e; --open-soft: #3d2117; --naf: #5cc995; --naf-soft: #15301f;
+  --na: #a3aebb; --na-soft: #252e39; --nr: #e0b24a; --nr-soft: #3a2f13;
+  --cat1: #f0875e; --cat2: #e0b24a; --cat3: #6ea6e6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.bar { background: var(--band); color: var(--band-ink); padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid #c2552b; }
+.bar a.home { color: var(--band-ink); text-decoration: none; font-weight: 700; letter-spacing: .08em; }
+.bar a.home:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bar .crumb { color: var(--band-muted); font-size: 13px; }
+.bar .crumb span { color: var(--band-ink); }
+.bar .note { margin-left: auto; font-size: 12px; color: var(--band-muted); }
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: calc(100vh - 52px); }
+nav { background: var(--panel); border-right: 1px solid var(--line); padding: 14px 10px; }
+nav .label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 6px 10px; }
+nav a { display: block; padding: 8px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+nav a b { display: block; font-weight: 600; color: var(--ink); }
+nav a small { color: var(--ink-3); font-size: 12px; }
+nav a:hover { background: var(--panel-2); }
+nav a[aria-current="page"] { background: var(--accent-soft); }
+nav a[aria-current="page"] b { color: var(--accent); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding-block: 22px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); min-width: 0; }
+main > section { max-width: 1180px; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+.sub { color: var(--ink-2); margin: 0 0 18px; max-width: 80ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.bar-chart { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; background: var(--panel); margin: 10px 0 12px; }
+.bar-chart span { display: block; height: 100%; }
+.counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.count b { display: block; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.count span { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.cats { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 8px 14px; align-items: center; font-variant-numeric: tabular-nums; }
+.cats .h { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.cats b { font-size: 20px; font-weight: 600; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.filters label { font-size: 13px; color: var(--ink-2); display: flex; gap: 6px; align-items: center; }
+select, input[type=search] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+input[type=search] { width: 240px; max-width: 100%; }
+.shown { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+tr.rule { cursor: pointer; }
+tr.rule:hover td { background: var(--panel-2); }
+tr.detail td { background: var(--panel-2); }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.s-open { background: var(--open-soft); color: var(--open); }
+.s-not_a_finding { background: var(--naf-soft); color: var(--naf); }
+.s-not_applicable { background: var(--na-soft); color: var(--na); }
+.s-not_reviewed { background: var(--nr-soft); color: var(--nr); }
+.cat { font-weight: 600; font-size: 12px; }
+.cat-high { color: var(--cat1); } .cat-medium { color: var(--cat2); } .cat-low { color: var(--cat3); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.detail-grid h3 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 4px; }
+.detail-grid p, .detail-grid pre { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.detail-grid pre { font: 12px/1.5 var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.muted { color: var(--ink-3); }
+.foot { color: var(--ink-3); font-size: 12px; margin-top: 12px; }
+.foot a, .sub a { color: var(--accent); }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); display: flex; gap: 4px; overflow-x: auto; padding: 8px; }
+  nav .label { display: none; }
+  nav a { white-space: nowrap; }
+  .grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar .note { margin-left: 0; }
+  .shown { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="home" href="../">KESTREL</a>
+  <span class="crumb">STIG checklists / <span id="crumb"></span></span>
+  <span class="note">Exported from STIG Manager and filed as evidence. Notional system.</span>
+</div>
+<div class="shell">
+  <nav aria-label="Checklists"><div class="label">Checklists</div><div id="list"></div></nav>
+  <main><section id="view"></section></main>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const REPO = 'https://github.com/jessestarkey/Kestrel/blob/main/';
+const STATUS = { open: 'Open', not_a_finding: 'Not a finding', not_applicable: 'Not applicable', not_reviewed: 'Not reviewed' };
+const ORDER = ['not_a_finding', 'open', 'not_applicable', 'not_reviewed'];
+const COLOR = { open: 'var(--open)', not_a_finding: 'var(--naf)', not_applicable: 'var(--na)', not_reviewed: 'var(--nr)' };
+const CAT = { high: 'CAT I', medium: 'CAT II', low: 'CAT III' };
+const SEV_RANK = { high: 0, medium: 1, low: 2 };
+// The table leads with what needs action: open findings, then rules awaiting review.
+const FIRST = { open: 0, not_reviewed: 1, not_a_finding: 2, not_applicable: 3 };
+
+$('#list').innerHTML = D.checklists.map(c => `<a href="#${esc(c.id)}" data-id="${esc(c.id)}"><b>${esc(c.asset)}</b>
+  <small>${esc(c.stigId.replace(/_/g, ' '))}, V${esc(c.version)}R${esc((c.release.match(/Release: (\d+)/) || [])[1] || '')}</small></a>`).join('');
+
+let current = null, filter = { status: '', sev: '', q: '' };
+function render() {
+  const c = current;
+  const counts = Object.fromEntries(ORDER.map(s => [s, c.rules.filter(r => r.status === s).length]));
+  const total = c.rules.length, reviewed = total - counts.not_reviewed;
+  const bySev = s => ['high', 'medium', 'low'].map(v => c.rules.filter(r => r.status === s && r.severity === v).length);
+  const openSev = bySev('open'), nrSev = bySev('not_reviewed');
+  $('#crumb').textContent = `${c.asset} / ${c.stigId}`;
+  $('#view').innerHTML = `
+    <h1>${esc(c.asset)}</h1>
+    <p class="sub">${esc(c.stig)}, ${esc(c.release.replace('Release: ', 'release ').replace(' Benchmark Date: ', ', benchmark date '))}. Exported from STIG Manager as a DISA checklist and filed with <a href="${REPO}evidence/${esc(c.activity)}/README.md">${esc(c.activity)}'s evidence</a>. Select a rule to see the finding and the check.</p>
+    <div class="grid">
+      <div class="card"><h2>${Math.round(100 * reviewed / total)}% reviewed, ${reviewed} of ${total} rules</h2>
+        <div class="bar-chart" role="img" aria-label="${ORDER.map(s => `${counts[s]} ${STATUS[s].toLowerCase()}`).join(', ')}">
+          ${ORDER.map(s => counts[s] ? `<span style="width:${100 * counts[s] / total}%;background:${COLOR[s]}"></span>` : '').join('')}</div>
+        <div class="counts">${ORDER.map(s => `<div class="count"><b>${counts[s]}</b><span><i class="dot" style="background:${COLOR[s]}"></i>${STATUS[s]}</span></div>`).join('')}</div></div>
+      <div class="card"><h2>Open and not reviewed, by severity</h2>
+        <div class="cats"><span></span><span class="h">CAT I</span><span class="h">CAT II</span><span class="h">CAT III</span>
+          <span class="badge s-open">Open</span>${openSev.map(n => `<b>${n}</b>`).join('')}
+          <span class="badge s-not_reviewed">Not reviewed</span>${nrSev.map(n => `<b>${n}</b>`).join('')}</div>
+        <p class="foot">Open rules become POA&amp;M items. Rules not reviewed wait for an ISSO's manual check.</p></div>
+    </div>
+    <div class="card">
+      <div class="filters">
+        <label>Status <select id="f-status"><option value="">All</option>${ORDER.map(s => `<option value="${s}">${STATUS[s]}</option>`).join('')}</select></label>
+        <label>Severity <select id="f-sev"><option value="">All</option><option value="high">CAT I</option><option value="medium">CAT II</option><option value="low">CAT III</option></select></label>
+        <label>Find <input type="search" id="f-q" placeholder="V-ID, STIG ID, or title"></label>
+        <span class="shown" id="shown"></span>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>CAT</th><th>Group</th><th>STIG ID</th><th>Rule</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <p class="foot">CCI to NIST SP 800-53 Rev 5 mapping from the ${esc(D.cciSource)}. Download the <a href="${REPO}${esc(c.file)}">checklist (CKLB)</a> to open it in STIG Viewer.</p>`;
+  $('#f-status').value = filter.status; $('#f-sev').value = filter.sev; $('#f-q').value = filter.q;
+  [['#f-status', 'status'], ['#f-sev', 'sev'], ['#f-q', 'q']].forEach(([id, k]) => $(id).addEventListener('input', e => { filter[k] = e.target.value; rows(); }));
+  rows();
+}
+function rows() {
+  const q = filter.q.trim().toLowerCase();
+  const list = current.rules.filter(r => (!filter.status || r.status === filter.status) && (!filter.sev || r.severity === filter.sev) &&
+    (!q || [r.group_id, r.rule_version, r.rule_title].some(x => (x || '').toLowerCase().includes(q))))
+    .sort((a, b) => (FIRST[a.status] - FIRST[b.status]) || (SEV_RANK[a.severity] - SEV_RANK[b.severity]));
+  $('#shown').textContent = `${list.length} of ${current.rules.length} rules`;
+  $('#rows').innerHTML = list.map((r, i) => `<tr class="rule" tabindex="0" data-i="${i}" aria-expanded="false">
+      <td class="cat cat-${esc(r.severity)}">${CAT[r.severity] || ''}</td><td class="mono">${esc(r.group_id)}</td>
+      <td class="mono">${esc(r.rule_version)}</td><td>${esc(r.rule_title)}</td>
+      <td><span class="badge s-${esc(r.status)}">${STATUS[r.status] || esc(r.status)}</span></td></tr>
+    <tr class="detail" hidden><td colspan="5"><div class="detail-grid">
+      <div><h3>Finding details</h3><pre>${esc(r.finding_details || 'None recorded. This rule waits for a manual review.')}</pre>
+        <h3>Check</h3><p>${esc(r.check_content)}</p></div>
+      <div><h3>Fix</h3><p>${esc(r.fix_text)}</p><h3>Discussion</h3><p>${esc(r.discussion)}</p>
+        <h3>CCIs and controls</h3><p>${(r.ccis || []).map(x => `<b class="mono">${esc(x)}</b> ${esc((D.cci[x] || [])[0] || '')}: <span class="muted">${esc((D.cci[x] || [])[1] || '')}</span>`).join('<br>') || 'None'}</p>
+        <p class="mono muted">${esc(r.rule_id)}</p></div></div></td></tr>`).join('');
+  document.querySelectorAll('tr.rule').forEach(tr => {
+    const toggle = () => { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.setAttribute('aria-expanded', String(!d.hidden)); };
+    tr.addEventListener('click', toggle);
+    tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+}
+function show() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  current = D.checklists.find(c => c.id === id) || D.checklists[0];
+  document.querySelectorAll('#list a').forEach(a => { if (a.dataset.id === current.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  render();
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
