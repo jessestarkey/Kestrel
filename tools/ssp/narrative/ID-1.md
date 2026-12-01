@@ -39,5 +39,3 @@ At the end of the lifecycle, KESTREL will retire each account when the person no
 Dormant accounts are handled separately. Each day Splunk will work out who has gone quiet, using Active Directory, Entra ID, and station sign-ins. Ansible Automation Platform then disables anyone dormant past the AMP's threshold. Break-glass accounts are excluded, since they are meant to stay unused.
 
 Two parts of this lifecycle stay incomplete until the fleet integrates. First, badge correlation starts only in Phase 3, so until then a sign-in from someone who is not physically on site raises no alert of its own. Second, a revoked person keeps station access until the station's next refresh, up to 24 hours later. The operating sites' physical controls bound both gaps, since no one reaches a station without badging into its site. Phase 3 closes the first, and the second is the revocation grace period the AMP accepts so that an outage never blocks an operator in flight.
-
-Ultimately, every KESTREL identity traces back to one proofed person or one sponsored partner, holds only the access its role bundle grants, and ends when that person leaves.

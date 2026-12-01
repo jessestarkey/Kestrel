@@ -23,5 +23,3 @@ The fleet is the last population. Before any fleet equipment is fielded, its ven
 Some equipment cannot authenticate itself, such as launch and recovery gear with fixed controllers. That equipment is identified by where it sits in the zone and conduit design. Fleet Operations will prove the approach on the spares in Phase 2, then apply it across the fleet in Phase 3.
 
 Even so, two gaps remain in this design. First, equipment identified by location is trusted for where it sits, not for what it proves, so a rogue device placed in the right zone would be accepted. The operating sites' physical controls and the conduit's firewall rules bound that risk, and only replacing that equipment with controllers that support device certificates would close it. Second, a static credential found in a cloud spoke stays until a native identity can replace it, so a few may persist where a product lacks native identity support. Secret scanning finds them wherever they are stored.
-
-Thus, almost every non-person identity in KESTREL proves itself with a platform identity or a program PKI certificate rather than a secret, and the exceptions are few, named, and watched.

@@ -46,8 +46,6 @@ Dormant accounts are handled separately. Each day Splunk will work out who has g
 
 Two parts of this lifecycle stay incomplete until the fleet integrates. First, badge correlation starts only in Phase 3, so until then a sign-in from someone who is not physically on site raises no alert of its own. Second, a revoked person keeps station access until the station's next refresh, up to 24 hours later. The operating sites' physical controls bound both gaps, since no one reaches a station without badging into its site. Phase 3 closes the first, and the second is the revocation grace period the AMP accepts so that an outage never blocks an operator in flight.
 
-Ultimately, every KESTREL identity traces back to one proofed person or one sponsored partner, holds only the access its role bundle grants, and ends when that person leaves.
-
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | ID-1.1: Identity Proofing and Enrollment | Planned | IA-12, IA-12(1), IA-12(2), IA-12(3), IA-4, IA-4(4), AC-2(1), IA-12(5) | [ID-1.1](../04-sip/02-identity.md#id-11-identity-proofing-and-enrollment) | AMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#1-identity-proofing-and-population-management), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#appendix-reference-catalogs-and-configuration-data) |
@@ -124,8 +122,6 @@ Some equipment cannot authenticate itself, such as launch and recovery gear with
 
 Even so, two gaps remain in this design. First, equipment identified by location is trusted for where it sits, not for what it proves, so a rogue device placed in the right zone would be accepted. The operating sites' physical controls and the conduit's firewall rules bound that risk, and only replacing that equipment with controllers that support device certificates would close it. Second, a static credential found in a cloud spoke stays until a native identity can replace it, so a few may persist where a product lacks native identity support. Secret scanning finds them wherever they are stored.
 
-Thus, almost every non-person identity in KESTREL proves itself with a platform identity or a program PKI certificate rather than a secret, and the exceptions are few, named, and watched.
-
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | ID-3.1: Cloud Workload Identities | Planned | IA-9, AC-6, IA-5(7) | [ID-3.1](../04-sip/02-identity.md#id-31-cloud-workload-identities) |  |
@@ -163,8 +159,6 @@ Finally, KESTREL will keep break-glass accounts for the cloud tenant, the direct
 Using any break-glass account alerts the Security Team and the CSSP at once, and its password is changed afterward. A directory session ends after four hours, and a station session ends once no aircraft under that station is airborne. The cloud and directory sets are sealed at the data center and the alternate site from Phase 1. The station accounts follow at each operating site from Phase 3.
 
 The weak point is the directory and station break-glass accounts, which rely on console-only passwords, the weakest authenticator KESTREL allows anywhere. They cannot use a second factor, because their recovery cannot depend on the PKI or the directory they may be recovering. Physical presence at a named console, a password split between two custodians, an alert on every use, and rotation after every use compensate for it. This is CCSD tailoring action 6, which still awaits the AO's decision. If the AO declines it, offline smart cards in the same seals take the passwords' place.
-
-In the end, no administrator holds standing privilege, every privileged session is brokered or bounded, and the one password-based exception is sealed, alerted, and before the AO.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
