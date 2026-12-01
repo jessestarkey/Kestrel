@@ -44,7 +44,7 @@ At the end of the lifecycle, KESTREL will retire each account when the person no
 
 Dormant accounts are handled separately. Each day Splunk will work out who has gone quiet, using Active Directory, Entra ID, and station sign-ins. Ansible Automation Platform then disables anyone dormant past the AMP's threshold. Break-glass accounts are excluded, since they are meant to stay unused.
 
-Two parts of this lifecycle stay incomplete until the fleet integrates. First, badge correlation starts only in Phase 3, so until then a sign-in from someone who is not physically on site raises no alert of its own. Second, a revoked person keeps station access until the station's next refresh, up to 24 hours later. The operating sites' physical controls bound both gaps, since no one reaches a station without badging into its site. Phase 3 closes the first, and the second is the revocation grace period the AMP accepts so that an outage never blocks an operator in flight.
+Two parts of this lifecycle stay incomplete until the fleet integrates. First, badge correlation starts only in Phase 3, so until then a sign-in from someone who is not physically on site raises no alert of its own. Second, a revoked person keeps station access until the station's next refresh, up to 24 hours later. Until then, the compensating control for both is the operating sites' physical access, since no one reaches a station without badging into its site. Phase 3 closes the first, and the second is the revocation grace period the AMP accepts so that an outage never blocks an operator in flight.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ KESTREL will keep checking sessions after sign-in. Cloud and VDI sessions are re
 
 The ground control stations are the exception again. A station locks after 15 minutes of inactivity, except while its aircraft is airborne, when it neither locks nor logs the operator out. CCSD tailoring action 2 records that decision. Both station rules take effect when the fleet integrates in Phase 3.
 
-Nevertheless, the station exceptions trade some authentication strength for flight safety. A station that never locks out while airborne lets an attacker keep guessing, slowed only by the prompt delay, and a station that never idles out stays signed in while unattended. Additionally, a revoked credential keeps working for up to 24 hours wherever a cached revocation response is in use. The stations' controlled operating areas and the operator's continuous presence bound these risks, and every failed attempt raises an alert. The AO accepted them through tailoring action 2, and the AMP's grace period keeps the revocation window from growing.
+Nevertheless, the station exceptions trade some authentication strength for flight safety. A station that never locks out while airborne lets an attacker keep guessing, slowed only by the prompt delay, and a station that never idles out stays signed in while unattended. Additionally, a revoked credential keeps working for up to 24 hours wherever a cached revocation response is in use. The compensating controls are the stations' controlled operating areas, the operator's continuous presence, and an alert on every failed attempt. The AO accepted these risks through tailoring action 2, and the AMP fixes the revocation grace period at 24 hours.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ The fleet is the last population. Before any fleet equipment is fielded, its ven
 
 Some equipment cannot authenticate itself, such as launch and recovery gear with fixed controllers. That equipment is identified by where it sits in the zone and conduit design. Fleet Operations will prove the approach on the spares in Phase 2, then apply it across the fleet in Phase 3.
 
-Even so, two gaps remain in this design. First, equipment identified by location is trusted for where it sits, not for what it proves, so a rogue device placed in the right zone would be accepted. The operating sites' physical controls and the conduit's firewall rules bound that risk, and only replacing that equipment with controllers that support device certificates would close it. Second, a static credential found in a cloud spoke stays until a native identity can replace it, so a few may persist where a product lacks native identity support. Secret scanning finds them wherever they are stored.
+Even so, two gaps remain in this design. First, equipment identified by location is trusted for where it sits, not for what it proves, so a rogue device placed in the right zone would be accepted. The operating sites' physical controls and the conduit's firewall rules stand in for device authentication there, and only replacing that equipment with controllers that support device certificates would close it. Second, a static credential found in a cloud spoke stays until a native identity can replace it, so a few may persist where a product lacks native identity support. Secret scanning finds them wherever they are stored.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|

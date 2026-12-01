@@ -16,7 +16,7 @@ Every asset will also carry required tags. They name its owning team, its spoke 
 
 The Security Team will read the inventory without the right to change it. That separation keeps the team that investigates assets from also editing the record of them. The same data reaches Splunk Enterprise Security as a lookup, so each alert there carries its asset's owner, team, and criticality. That is how the CSSP's analysts see the context too, from their host pool. The inventory also feeds vulnerability prioritization and incident response.
 
-Having said that, the inventory is only as complete as its feeds. A host at the alternate site without a working agent, or a fleet device that never transmits, would not appear on its own. Two things bound that gap. Every server is built by the same playbooks that install its agent, and Fleet Operations' maintenance records list fleet equipment whether it transmits or not. Additionally, tags are only audited in Phase 1, so an untagged cloud resource can be deployed until the Phase 2 switch to blocking, which the Configuration Control Board has set as a condition.
+Having said that, the inventory is only as complete as its feeds. A host at the alternate site without a working agent, or a fleet device that never transmits, would not appear on its own. Two things reduce that gap. Every server is built by the same playbooks that install its agent, and Fleet Operations' maintenance records list fleet equipment whether it transmits or not. Additionally, tags are only audited in Phase 1, so an untagged cloud resource can be deployed until the Phase 2 switch to blocking, which the Configuration Control Board has set as a condition.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ For the fleet, Fleet Operations will adopt each manufacturer's hardening guidanc
 
 Fleet Operations proves each baseline on the spare stations and the simulator in Phase 2, and the fleet is built to them when it integrates. An asset that cannot reach a current baseline gets a compensating control baseline instead. Today that would apply only to the payload processing workstation, and only if its replacement slips.
 
-However, three baselines rest on someone other than DISA. Disabling the provider's abuse monitoring, which stores prompts, is an exemption Microsoft approves rather than a setting KESTREL controls, so the approval is filed as the baseline's evidence and confirmed each year. The fleet and COTS baselines come from manufacturers and vendors, whose guidance varies in depth and is not written to DoD requirements. Where it falls short, the DISA STIG fills in for Windows-based stations, and the compensating control baseline covers anything that still cannot reach its baseline.
+However, three baselines rest on someone other than DISA. Disabling the provider's abuse monitoring, which stores prompts, is an exemption Microsoft approves rather than a setting KESTREL controls, so the approval is filed as the baseline's evidence and confirmed each year. The fleet and COTS baselines come from manufacturers and vendors, whose guidance varies in depth and is not written to DoD requirements. Where it falls short, the DISA STIG fills in for Windows-based stations, and an asset that still cannot reach its baseline gets a compensating control baseline.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
