@@ -1,0 +1,44 @@
+# Publishes the outcome dependency graph to GitHub Pages. The SIP build writes
+# docs/04-sip/dependencies.json, and tools/sip/graph.py embeds it in one page.
+name: Dependency graph
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/04-sip/dependencies.json
+      - tools/sip/graph.html
+      - tools/sip/graph.py
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 tools/sip/graph.py _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

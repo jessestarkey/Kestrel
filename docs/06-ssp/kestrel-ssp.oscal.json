@@ -20,7 +20,7 @@
         {
           "name": "source-sip",
           "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-          "value": "0.11"
+          "value": "0.12"
         },
         {
           "name": "board-snapshot",

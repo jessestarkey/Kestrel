@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KESTREL Outcome Dependencies</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f3f0;
+  --surface-1: #fcfcfb;
+  --surface-2: #efeeea;
+  --border: #dddcd6;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #77766f;
+  --up: #2a78d6;
+  --up-tint: #cde2fb;
+  --down: #eb6834;
+  --down-tint: #fbdccd;
+  --focus: #0b0b0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-0: #121211;
+    --surface-1: #1a1a19;
+    --surface-2: #242422;
+    --border: #3a3a37;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #9a998f;
+    --up: #3987e5;
+    --up-tint: #1d3a5e;
+    --down: #d95926;
+    --down-tint: #4e2a1a;
+    --focus: #f0efec;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #121211;
+  --surface-1: #1a1a19;
+  --surface-2: #242422;
+  --border: #3a3a37;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --text-muted: #9a998f;
+  --up: #3987e5;
+  --up-tint: #1d3a5e;
+  --down: #d95926;
+  --down-tint: #4e2a1a;
+  --focus: #f0efec;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+header { padding: 20px 24px 8px; max-width: 1600px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 0 0 4px; font-weight: 650; }
+.sub { color: var(--text-secondary); margin: 0; max-width: 80ch; }
+.controls {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  padding: 12px 24px; max-width: 1600px; margin: 0 auto;
+}
+.controls label { color: var(--text-secondary); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+input[type=search], select {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; min-width: 0;
+}
+input[type=search] { width: 220px; }
+.legend { display: flex; gap: 14px; margin-left: auto; color: var(--text-secondary); font-size: 13px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+.layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px;
+  padding: 0 24px 24px; max-width: 1600px; margin: 0 auto; align-items: start;
+}
+.board-wrap {
+  position: relative; overflow: auto; background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 10px; max-height: calc(100vh - 150px);
+}
+.board { position: relative; display: grid; grid-template-columns: 150px repeat(4, minmax(170px, 1fr)); min-width: 830px; }
+.colhead, .rowhead, .cell { border-bottom: 1px solid var(--border); }
+.colhead {
+  position: sticky; top: 0; z-index: 5; background: var(--surface-1);
+  padding: 10px 10px 8px; border-left: 1px solid var(--border);
+}
+.colhead b { display: block; font-size: 13px; }
+.colhead small { color: var(--text-muted); font-size: 12px; }
+.corner { position: sticky; top: 0; left: 0; z-index: 6; background: var(--surface-1); border-bottom: 1px solid var(--border); padding: 10px; color: var(--text-muted); font-size: 12px; }
+.pillar {
+  grid-column: 1 / -1; padding: 6px 10px; font-size: 12px; font-weight: 650;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary);
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.rowhead {
+  position: sticky; left: 0; z-index: 4; background: var(--surface-1);
+  padding: 8px 10px; font-size: 13px;
+}
+.rowhead b { display: block; }
+.rowhead small { color: var(--text-muted); }
+.cell { border-left: 1px solid var(--border); padding: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; min-height: 40px; }
+.chip {
+  font: 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  padding: 5px 6px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); cursor: pointer;
+  position: relative;
+}
+.chip:hover { border-color: var(--text-secondary); }
+.chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.chip.dim { opacity: .28; }
+.chip.sel { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.chip.up { background: var(--up-tint); border-color: var(--up); }
+.chip.down { background: var(--down-tint); border-color: var(--down); }
+.chip.up::before { content: "\25C2 "; color: var(--up); }
+.chip.down::after { content: " \25B8"; color: var(--down); }
+svg.edges { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; overflow: visible; }
+.cell .chip.up, .cell .chip.down, .cell .chip.sel { z-index: 3; }
+svg.edges path { fill: none; stroke-width: 2; }
+aside {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px; position: sticky; top: 12px; max-height: calc(100vh - 150px); overflow: auto;
+}
+aside h2 { font-size: 16px; margin: 0 0 2px; }
+aside .meta { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
+aside h3 { font-size: 13px; margin: 14px 0 6px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+aside ul { list-style: none; margin: 0; padding: 0; }
+aside li { padding: 5px 0; border-top: 1px solid var(--border); font-size: 13px; }
+aside li:first-child { border-top: 0; }
+aside li button { all: unset; cursor: pointer; font: 12px ui-monospace, Consolas, monospace; text-decoration: underline; text-underline-offset: 2px; }
+aside li button:focus-visible { outline: 2px solid var(--focus); }
+aside .note { color: var(--text-muted); font-size: 12px; display: block; }
+aside .empty { color: var(--text-muted); font-size: 13px; }
+.tip {
+  position: fixed; z-index: 10; pointer-events: none; max-width: 300px;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.18); display: none;
+}
+details.table { padding: 0 24px 32px; max-width: 1600px; margin: 0 auto; }
+details.table summary { cursor: pointer; color: var(--text-secondary); padding: 6px 0; }
+.tablewrap { overflow: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+@media (max-width: 900px) {
+  header, .controls, .layout, details.table { padding-left: 16px; padding-right: 16px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; max-height: none; }
+  .legend { margin-left: 0; }
+  input[type=search] { width: 100%; }
+  .controls label { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>KESTREL Outcome Dependencies</h1>
+  <p class="sub" id="sub"></p>
+</header>
+<div class="controls">
+  <label>Find <input type="search" id="q" placeholder="Outcome ID or title"></label>
+  <label>Focus area <select id="fa"><option value="">All</option></select></label>
+  <label>Team <select id="team"><option value="">All</option></select></label>
+  <label><input type="checkbox" id="chain"> Full chain</label>
+  <div class="legend">
+    <span><i class="swatch" style="border-color:var(--up)"></i>&#9666; Waits on</span>
+    <span><i class="swatch" style="border-color:var(--down)"></i>Needed by &#9656;</span>
+  </div>
+</div>
+<div class="layout">
+  <div class="board-wrap" id="wrap">
+    <div class="board" id="board"></div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</div>
+<details class="table">
+  <summary>Every dependency as a table</summary>
+  <div class="tablewrap"><table id="tbl"></table></div>
+</details>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const O = {}; DATA.outcomes.forEach(o => O[o.id] = o);
+const ORDER = DATA.outcomes.map(o => o.id);
+const PILLARS = ['Protect', 'Operate', 'Manage'];
+
+// Resolve each reference to the outcomes it points at. An activity reference keeps
+// its activity IDs, and a capability reference stands for every outcome in it.
+const up = {}, down = {};
+ORDER.forEach(id => { up[id] = []; down[id] = []; });
+const edges = [];
+DATA.outcomes.forEach(o => {
+  const seen = {};
+  o.deps.forEach(ref => {
+    const parts = ref.split('.');
+    let targets = [], via = null;
+    if (parts.length === 3) { targets = [parts[0] + '.' + parts[1]]; via = ref; }
+    else if (parts.length === 2) targets = [ref];
+    else { targets = ORDER.filter(x => O[x].cap === ref); via = 'capability ' + ref; }
+    targets.filter(t => O[t] && t !== o.id).forEach(t => {
+      if (!seen[t]) { seen[t] = { from: t, to: o.id, via: [] }; up[o.id].push(t); down[t].push(o.id); edges.push(seen[t]); }
+      if (via) seen[t].via.push(via);
+    });
+  });
+});
+const edgeOf = (from, to) => edges.find(e => e.from === from && e.to === to);
+const phaseName = p => `Phase ${p}, ${DATA.phases[p].name}`;
+
+function closure(id, map) {
+  const out = new Set(), stack = [...map[id]];
+  while (stack.length) { const x = stack.pop(); if (!out.has(x)) { out.add(x); stack.push(...map[x]); } }
+  return out;
+}
+
+const REACH = {}; ORDER.forEach(id => REACH[id] = closure(id, down).size);
+
+// Board: pillar bands, a row per focus area, a column per starting phase.
+const board = $('board');
+const chips = {};
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+function buildBoard() {
+  board.innerHTML = '';
+  board.appendChild(el('div', 'corner', 'Starts in'));
+  [1, 2, 3, 4].forEach(p => board.appendChild(el('div', 'colhead',
+    `<b>${phaseName(p)}</b><small>${DATA.phases[p].start} to ${DATA.phases[p].end}</small>`)));
+  const faSel = $('fa').value;
+  PILLARS.forEach(pl => {
+    const fas = Object.keys(DATA.focus_areas).filter(c => DATA.focus_areas[c].pillar === pl && (!faSel || faSel === c));
+    if (!fas.length) return;
+    board.appendChild(el('div', 'pillar', pl));
+    fas.forEach(code => {
+      const n = DATA.outcomes.filter(o => o.fa === code).length;
+      board.appendChild(el('div', 'rowhead', `<b>${code}</b><small>${esc(DATA.focus_areas[code].title)}, ${n}</small>`));
+      [1, 2, 3, 4].forEach(p => {
+        const cell = el('div', 'cell');
+        DATA.outcomes.filter(o => o.fa === code && o.start === p).forEach(o => {
+          const c = el('button', 'chip', o.id);
+          c.type = 'button';
+          c.dataset.id = o.id;
+          c.setAttribute('aria-label', `${o.id} ${o.title}`);
+          c.addEventListener('click', () => select(o.id === current ? null : o.id));
+          c.addEventListener('mouseenter', ev => showTip(ev, o));
+          c.addEventListener('mousemove', moveTip);
+          c.addEventListener('mouseleave', hideTip);
+          chips[o.id] = c;
+          cell.appendChild(c);
+        });
+        board.appendChild(cell);
+      });
+    });
+  });
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'edges'); svg.setAttribute('aria-hidden', 'true'); svg.id = 'edges';
+  board.appendChild(svg);
+}
+
+const tip = $('tip');
+function showTip(ev, o) {
+  tip.innerHTML = `<b>${o.id}: ${esc(o.title)}</b><br>${esc(o.team)}<br>Waits on ${up[o.id].length}, needed by ${down[o.id].length}`;
+  tip.style.display = 'block'; moveTip(ev);
+}
+function moveTip(ev) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+let current = null;
+function select(id) {
+  current = id;
+  if (id) history.replaceState(null, '', '#' + id); else history.replaceState(null, '', location.pathname);
+  paint();
+  if (id && chips[id]) chips[id].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+}
+
+function matches(o) {
+  const q = $('q').value.trim().toLowerCase(), team = $('team').value;
+  return (!q || o.id.toLowerCase().includes(q) || o.title.toLowerCase().includes(q)) && (!team || o.team === team);
+}
+
+function paint() {
+  const chain = $('chain').checked;
+  const ups = current ? (chain ? closure(current, up) : new Set(up[current])) : new Set();
+  const downs = current ? (chain ? closure(current, down) : new Set(down[current])) : new Set();
+  Object.entries(chips).forEach(([id, c]) => {
+    c.classList.toggle('sel', id === current);
+    c.classList.toggle('up', ups.has(id));
+    c.classList.toggle('down', downs.has(id));
+    const related = id === current || ups.has(id) || downs.has(id);
+    c.classList.toggle('dim', current ? !related : !matches(O[id]));
+  });
+  drawEdges(ups, downs);
+  renderPanel(ups, downs, chain);
+}
+
+function drawEdges(ups, downs) {
+  const svg = $('edges');
+  svg.setAttribute('width', board.scrollWidth); svg.setAttribute('height', board.scrollHeight);
+  svg.innerHTML = '';
+  if (!current) return;
+  const base = board.getBoundingClientRect();
+  const pt = (id, side) => {
+    const r = chips[id].getBoundingClientRect();
+    return { x: (side === 'r' ? r.right : r.left) - base.left, y: r.top + r.height / 2 - base.top };
+  };
+  const members = new Set([current, ...ups, ...downs]);
+  const ns = 'http://www.w3.org/2000/svg';
+  edges.forEach(e => {
+    if (!members.has(e.from) || !members.has(e.to) || !chips[e.from] || !chips[e.to]) return;
+    const isUp = (e.to === current || ups.has(e.to)) && (e.from === current || ups.has(e.from)) && e.from !== current;
+    const isDown = (e.from === current || downs.has(e.from)) && (e.to === current || downs.has(e.to)) && e.to !== current;
+    if (!isUp && !isDown) return;
+    const a = pt(e.from, 'r'), b = pt(e.to, 'l');
+    const dx = Math.max(40, Math.abs(b.x - a.x) / 2);
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`);
+    p.setAttribute('stroke', isUp ? 'var(--up)' : 'var(--down)');
+    p.setAttribute('stroke-opacity', '.75');
+    svg.appendChild(p);
+  });
+}
+
+function item(id, extra) {
+  const o = O[id];
+  return `<li><button type="button" data-go="${id}">${id}</button> ${esc(o.title)}<span class="note">${phaseName(o.start)}${extra ? '. ' + extra : ''}</span></li>`;
+}
+function renderPanel(ups, downs, chain) {
+  const panel = $('panel');
+  if (!current) {
+    const ext = DATA.outcomes.filter(o => o.external.length).length;
+    const most = [...ORDER].sort((a, b) => REACH[b] - REACH[a]).slice(0, 8);
+    panel.innerHTML = `<h2>Select an outcome</h2><p class="meta">Click any outcome to see what it waits on and what waits on it. Turn on Full chain to follow the dependencies all the way through.</p>
+      <h3>Most depended on</h3><ul>${most.map(id => item(id, `${REACH[id]} outcomes wait on it, directly or through others`)).join('')}</ul>
+      <p class="meta" style="margin-top:12px">${ext} outcomes also wait on something outside the program.</p>`;
+  } else {
+    const o = O[current];
+    const upList = chain ? [...ups] : up[current];
+    const downList = chain ? [...downs] : down[current];
+    const sortP = l => [...l].sort((a, b) => O[a].start - O[b].start || ORDER.indexOf(a) - ORDER.indexOf(b));
+    const via = (id, dir) => { const e = dir === 'down' ? edgeOf(current, id) : edgeOf(id, current); if (!e || !e.via.length) return ''; return e.via.map(v => v.startsWith('capability') ? 'Through ' + v : `Needs only ${v}, ${DATA.activities[v] ? esc(DATA.activities[v].title) + ', Phase ' + DATA.activities[v].phase : ''}`).join('. '); };
+    const span = o.last > o.start ? `starts in ${phaseName(o.start)}, open through Phase ${o.last}` : `runs in ${phaseName(o.start)}`;
+    panel.innerHTML = `<h2>${o.id}: ${esc(o.title)}</h2>
+      <p class="meta">${esc(DATA.capabilities[o.cap])}, ${esc(o.team)}. It ${span}.</p>
+      <h3><i class="swatch" style="border-color:var(--up)"></i>Waits on (${upList.length})</h3>
+      <ul>${upList.length ? sortP(upList).map(id => item(id, chain && !up[current].includes(id) ? 'Indirect' : via(id))).join('') : '<li class="empty">Nothing inside the program</li>'}</ul>
+      ${o.external.length ? `<h3>Outside the program (${o.external.length})</h3><ul>${o.external.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <h3><i class="swatch" style="border-color:var(--down)"></i>Needed by (${downList.length})</h3>
+      <ul>${downList.length ? sortP(downList).map(id => item(id, chain && !down[current].includes(id) ? 'Indirect' : via(id, 'down'))).join('') : '<li class="empty">No outcome waits on it</li>'}</ul>`;
+  }
+  panel.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => select(b.dataset.go)));
+}
+
+function buildTable() {
+  const rows = edges.slice().sort((a, b) => ORDER.indexOf(a.to) - ORDER.indexOf(b.to));
+  $('tbl').innerHTML = '<thead><tr><th>Outcome</th><th>Starts</th><th>Waits on</th><th>Starts</th><th>Only for</th></tr></thead><tbody>' +
+    rows.map(e => `<tr><td>${e.to}: ${esc(O[e.to].title)}</td><td>Phase ${O[e.to].start}</td><td>${e.from}: ${esc(O[e.from].title)}</td><td>Phase ${O[e.from].start}</td><td>${e.via.join(', ')}</td></tr>`).join('') +
+    DATA.outcomes.filter(o => o.external.length).map(o => o.external.map(x => `<tr><td>${o.id}: ${esc(o.title)}</td><td>Phase ${o.start}</td><td>${esc(x)}</td><td>Outside</td><td></td></tr>`).join('')).join('') + '</tbody>';
+}
+
+// Controls
+Object.keys(DATA.focus_areas).forEach(c => $('fa').add(new Option(`${c}: ${DATA.focus_areas[c].title}`, c)));
+[...new Set(DATA.outcomes.map(o => o.team))].sort().forEach(t => $('team').add(new Option(t, t)));
+$('fa').addEventListener('change', () => { buildBoard(); paint(); });
+['q', 'team'].forEach(id => $(id).addEventListener('input', () => { if (current) select(null); else paint(); }));
+$('chain').addEventListener('change', paint);
+addEventListener('resize', () => paint());
+addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
+$('sub').textContent = `${DATA.outcomes.length} outcomes and ${edges.length} dependencies from the Security Implementation Plan, placed by the phase each outcome starts in. ` +
+  `A dependency that names specific activities waits only on those. Generated ${DATA.generated}.`;
+buildBoard(); buildTable();
+const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); if ((O[h] ? h : null) !== current) select(O[h] ? h : null); };
+addEventListener('hashchange', fromHash);
+fromHash(); paint();
+</script>
+</body>
+</html>

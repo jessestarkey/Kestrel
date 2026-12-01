@@ -7,7 +7,7 @@ Scoping comes from tools/saberlib.py, so the plan carries exactly the SADD's
 in-scope outcomes. Product, team, phase, and dependency choices come from
 selections.py and catalog.py. Activity metadata is carried from the SABER.
 """
-import argparse, collections, os, re, sys
+import argparse, collections, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -96,6 +96,7 @@ os.makedirs(DOCS, exist_ok=True)
 inherited = collections.defaultdict(list)
 used_na = set(); used_pins = set(); act_count = collections.Counter()
 starts = {}; dep_refs = {}; l1_last = {}; act_phase = {}
+graph = {'outcomes': [], 'focus_areas': {}, 'capabilities': {}, 'activities': {}}
 stats = []; contract_use = collections.defaultdict(list); phase_count = collections.Counter()
 phase_fa = collections.defaultdict(collections.Counter); warnings = []
 for fname in sorted(os.listdir(S.FW)):
@@ -139,6 +140,7 @@ for fname in sorted(os.listdir(S.FW)):
                 if lv == 1 and p > 3:
                     sys.exit(f'{aid} is Maturity Level 1, required for ATO, but lands in Phase {p}')
                 aph[aid] = p; act_phase[aid] = p
+                graph['activities'][aid] = {'title': a['title'].split(':', 1)[1].strip(), 'phase': p, 'level': lv}
                 act_count[p] += 1
                 # A yearly review pinned past the first build doesn't hold up dependents.
                 if lv == 1 and PINS.get(aid, (0, ''))[1] != REVIEW:
@@ -149,6 +151,8 @@ for fname in sorted(os.listdir(S.FW)):
         if not recs:
             continue
         body += [f"## {cap['title']}", '']
+        graph['focus_areas'][code] = {'title': fa.split(':', 1)[1].strip(), 'pillar': pillar}
+        graph['capabilities'][cid] = cap['title'].split(':', 1)[1].strip()
         for o, oid, ot, sel, phase, aph in recs:
             n += 1; phase_count[phase] += 1; phase_fa[phase][code] += 1
             for k in sel['tools']:
@@ -158,6 +162,14 @@ for fname in sorted(os.listdir(S.FW)):
             pname = PHASES[phase][0]
             # A record whose fleet slice waits for Phase 3 stays open through it, via 'through'.
             last = max(max(aph.values()), sel.get('through', 0)); end = sel.get('target') or (ASSESS_READY if last == 3 else PHASES[last][2])
+            # The dependency graph page reads these from docs/04-sip/dependencies.json.
+            ext = [] if sel['deps'].strip().startswith('None') else [
+                x.strip() for x in sel['deps'].split(',')
+                if x.strip() and not re.fullmatch(r'[A-Z]{2}-\d+(?:\.\d+){0,2}', x.strip())
+                and not x.strip().startswith("The SADD's")]
+            graph['outcomes'].append({'id': oid, 'title': ot, 'fa': code, 'cap': cid, 'team': sel['team'],
+                                      'start': phase, 'last': last, 'l1': l1_last.get(oid, phase),
+                                      'deps': dep_refs[oid], 'external': ext, 'deps_text': sel['deps']})
             span = f'Phase {phase}, {pname}' + (f', with work through Phase {last}' if last > phase else '')
             fys = sorted({y for p in list(aph.values()) + [last] for y in FY[p]})
             body += [f'### {oid}: {ot}', '',
@@ -232,6 +244,8 @@ src = (src.replace('{{PHASES}}', '\n'.join(ph)).replace('{{STATUS}}', '\n'.join(
           .replace('{{CONTRACTS}}', '\n'.join(c6)).replace('{{GOV}}', ', '.join(gf))
           .replace('{{OSS}}', ', '.join(os_)).replace('{{SRC}}', ', '.join(sa)).replace('{{NREC}}', str(sum(s[4] for s in stats))))
 open(os.path.join(DOCS, 'index.md'), 'w', encoding='utf-8', newline='\n').write(src)
+graph['phases'] = {p: {'name': v[0], 'start': v[1], 'end': v[2]} for p, v in PHASES.items()}
+json.dump(graph, open(os.path.join(DOCS, 'dependencies.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
 unused = [c for c in CONTRACTS if not contract_use[c]]
 print(f"{sum(phase_count.values())} records by starting phase: {dict(sorted(phase_count.items()))}")
 print(f"activities by phase: {dict(sorted(act_count.items()))}")
