@@ -2,7 +2,7 @@
 
 # KESTREL: The SABER Applied
 
-KESTREL is a **notional system** built to show the SABER (Security Architecture and Baseline Engineering Reference) applied in practice. It follows a PMO ISSE through the whole path the SABER is designed to support: categorizing a system, tailoring the framework to it, producing a Security Architecture and Design Document (SADD), and carrying that design into an issue-tracker Implementation Plan.
+KESTREL is a **notional system** built to show the SABER (Security Architecture and Baseline Engineering Reference) applied in practice. It follows a PMO ISSE through the whole path the SABER is designed to support. That path runs from categorizing a system and tailoring the framework to it, through a Security Architecture and Design Document (SADD), to an issue-tracker Implementation Plan.
 
 > **KESTREL is fictional.** It is not a real program, it holds no real data, and any resemblance to an actual system is coincidental. Its architecture is realistic so that every SABER decision made against it is a decision a real program would face, but nothing here describes an operational capability.
 
@@ -10,7 +10,7 @@ KESTREL is a **notional system** built to show the SABER (Security Architecture 
 
 KESTREL's real tools would be self-hosted inside its authorization boundary. Here, GitHub stands in for them:
 
-| Open | Stands in for | What you'll find |
+| Open | Stands in for | Contents |
 |---|---|---|
 | [Program site](https://jessestarkey.github.io/Kestrel/) | The program's document portal | Links to every document below, the [outcome dependency graph](https://jessestarkey.github.io/Kestrel/dependencies/), the [landing zone console](https://jessestarkey.github.io/Kestrel/landing-zone/), and the [STIG checklists](https://jessestarkey.github.io/Kestrel/checklists/) |
 | [`docs/`](docs/) | Configuration-controlled documents | The system description, CCSD, SADD, Security Implementation Plan, SCTM, and SSP |
@@ -22,7 +22,7 @@ The wiki is published from [`tools/github/wiki/`](tools/github/wiki/) by the Wik
 
 ## Why a notional system
 
-The SABER is a framework: it defines outcomes, activities, control mappings, and metadata, but it deliberately stops short of any one program's design. A framework that only exists in the abstract is hard to evaluate. KESTREL gives it something concrete to act on, chosen so that most of the SABER applies and the parts that get tailored out are excluded for a stated reason, not because the example was too small to need them.
+The SABER is a framework: it defines outcomes, activities, control mappings, and metadata, but it stops short of any one program's design. A framework that only exists in the abstract is hard to evaluate. KESTREL gives it something concrete to act on, chosen so that most of the SABER applies. The parts tailored out are excluded for a stated reason, not because the example was too small to need them.
 
 ## The system
 

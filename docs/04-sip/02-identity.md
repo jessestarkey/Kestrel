@@ -286,7 +286,7 @@
 
 **Selected Tool / Product / Service:** the PSO's physical access control system, Splunk Enterprise Security
 
-**Environment-Specific Tailoring:** The PSO runs the physical access control systems at the data center and each operating site, and the parent organization's facility runs the one at the alternate site. KESTREL's account lifecycle events drive the PSO's badge provisioning and removal from Phase 2, and the correlation that alerts on an operator signed in at a station without a badge-in starts in Phase 3, when the fleet's logs arrive.
+**Environment-Specific Tailoring:** The PSO runs the physical access control systems at the data center and each operating site, and the parent organization's facility runs the one at the alternate site. KESTREL's account lifecycle events drive the PSO's badge provisioning and removal from Phase 2. The correlation that alerts on an operator signed in at a station without a badge-in starts in Phase 3, when the fleet's logs arrive.
 
 **Accountable Team:** Security Team, with the PSO
 
@@ -728,7 +728,7 @@
 
 **Selected Tool / Product / Service:** CyberArk Privileged Access Manager, CyberArk Privileged Session Manager, Microsoft Entra Privileged Identity Management, Windows 11 Enterprise, hardened to the DISA STIG
 
-**Environment-Specific Tailoring:** Privileged roles are defined per administrative surface, namely the cloud hub, each spoke, the clusters, the data center, the alternate site, the PKI and HSMs, and the ground segment, in Entra PIM for the cloud and CyberArk for everything else.
+**Environment-Specific Tailoring:** Privileged roles are defined in Entra PIM for the cloud and CyberArk for everything else. Each administrative surface has its own, namely the cloud hub, each spoke, the clusters, the data center, the alternate site, the PKI and HSMs, and the ground segment.
 
 **Accountable Team:** Platform Team (Tier 0 administrators)
 
@@ -881,7 +881,7 @@
 
 **Selected Tool / Product / Service:** Microsoft Entra ID, YubiKey 5 FIPS Series, Active Directory Certificate Services, Active Directory Domain Services, the aircraft and ground equipment manufacturer's tools, Splunk Enterprise, Azure Monitor and VNet flow logs
 
-**Environment-Specific Tailoring:** The two cloud accounts use different sign-in methods, the cloud certificate comes from a dedicated break-glass CA, and cloud and alternate-site use alerts directly through Azure Monitor as well as Splunk. The directory set holds a domain account, each domain controller's DSRM password, and a local administrator per privileged access workstation, and every station has its own local account, all console-only under CCSD tailoring action 6, still pending AO approval, with offline smart cards as the fallback if it is declined. Cloud and directory sets are sealed in the data center and at the alternate site from Phase 1, and station accounts at each operating site when the fleet integrates in Phase 3.
+**Environment-Specific Tailoring:** The two cloud accounts use different sign-in methods, the cloud certificate comes from a dedicated break-glass CA, and cloud and alternate-site use alerts directly through Azure Monitor as well as Splunk. The directory set holds a domain account, each domain controller's DSRM password, and a local administrator per privileged access workstation, and every station has its own local account. All are console-only under CCSD tailoring action 6, which is still pending AO approval. If the AO declines it, offline smart cards are the fallback. Cloud and directory sets are sealed in the data center and at the alternate site from Phase 1, and station accounts at each operating site when the fleet integrates in Phase 3.
 
 **Accountable Team:** Platform Team (Tier 0 administrators), with Fleet Operations
 

@@ -172,7 +172,7 @@ OUT = {
                 deps='ID-1.3, ID-1.7',
                 tailoring="Entra ID Governance runs the campaigns for cloud and directory access, and CyberArk's reviews cover vaulted privileged accounts. Operator access is reviewed with Fleet Operations' operations lead."),
 'ID-1.10': dict(tools=['pacs', 'splunkes'], team='Security Team, with the PSO', phase=2, deps='DE-3.1, the PSO physical access control system',
-                tailoring="The PSO runs the physical access control systems at the data center and each operating site, and the parent organization's facility runs the one at the alternate site. KESTREL's account lifecycle events drive the PSO's badge provisioning and removal from Phase 2, and the correlation that alerts on an operator signed in at a station without a badge-in starts in Phase 3, when the fleet's logs arrive."),
+                tailoring="The PSO runs the physical access control systems at the data center and each operating site, and the parent organization's facility runs the one at the alternate site. KESTREL's account lifecycle events drive the PSO's badge provisioning and removal from Phase 2. The correlation that alerts on an operator signed in at a station without a badge-in starts in Phase 3, when the fleet's logs arrive."),
 'ID-2.1': dict(tools=['entracba', 'adds', 'adcs', 'oem'], team='Platform Team, with Fleet Operations for the stations',
                 tailoring='People sign in with CACs through Entra certificate-based authentication in the cloud and Active Directory smart card logon on premises. Stations check the CAC locally against a cached revocation list. At a station whose aircraft is airborne, failed logons delay and alert rather than lock, as the AMP records.'),
 'ID-2.2': dict(tools=['adcs', 'keyfactor', 'nshield', 'entracba', 'cpr'], team='Platform Team (Tier 0 administrators), with IT Operations for CAC PIN resets', deps='ID-1.3, DA-3.4, DA-3.7, DA-3.8',
@@ -205,7 +205,7 @@ OUT = {
                 tailoring="Each spoke's Key Vault holds only that spoke's secrets and rotates them automatically. CyberArk vaults the data center, alternate site, and fleet secrets. Datalink and root keys stay in the nShield HSMs and the datalink crypto modules."),
 'ID-3.7': dict(tools=['oem', 'oemcrypto', 'adcs'], deps='DA-3.7, NE-1.6', **FLEET,
                tailoring="Each aircraft and station authenticates on the datalinks with a program PKI device identity loaded by the manufacturer's tools. Equipment that cannot hold one is identified by its zone and conduit placement."),
-'ID-4.1': dict(tailoring="Privileged roles are defined per administrative surface, namely the cloud hub, each spoke, the clusters, the data center, the alternate site, the PKI and HSMs, and the ground segment, in Entra PIM for the cloud and CyberArk for everything else."),
+'ID-4.1': dict(tailoring="Privileged roles are defined in Entra PIM for the cloud and CyberArk for everything else. Each administrative surface has its own, namely the cloud hub, each spoke, the clusters, the data center, the alternate site, the PKI and HSMs, and the ground segment."),
 'ID-4.2': dict(tools=['win11', 'avd', 'psm'], deps='ID-1.3, ID-2.1, DE-3.1',
                tailoring="Tier 0 is administered only from the Windows 11 privileged access workstations in the data center and at the alternate site. Tier 1 runs from the platform Azure Virtual Desktop host pool, and the CSSP's pool reaches only the security monitoring platform and its playbooks."),
 'ID-4.3': dict(tools=['cyberark', 'psm', 'entrapim', 'avd'], tailoring="Cloud roles are activated through Entra PIM and on-premises and fleet roles through CyberArk, each for a bounded window, with a second approver for the PKI and HSMs."),
@@ -215,7 +215,7 @@ OUT = {
 'ID-4.5': dict(tools=['cyberark', 'psm', 'jsm'], deps='ID-1.3, ID-2.1, ID-4.4, ID-3.7', **FLEET,
                tailoring="Each operating site has a weekly maintenance window, never held while an aircraft under its stations is airborne, opened against an approved change record. Extensions need Fleet Operations' operations lead and an ISSO."),
 'ID-4.6': dict(tools=['entra', 'yubikey', 'adcs', 'adds', 'oem', 'splunk', 'azmon'], team='Platform Team (Tier 0 administrators), with Fleet Operations', deps='ID-1.3, ID-2.1, DE-3.1', through=3,
-               tailoring="The two cloud accounts use different sign-in methods, the cloud certificate comes from a dedicated break-glass CA, and cloud and alternate-site use alerts directly through Azure Monitor as well as Splunk. The directory set holds a domain account, each domain controller's DSRM password, and a local administrator per privileged access workstation, and every station has its own local account, all console-only under CCSD tailoring action 6, still pending AO approval, with offline smart cards as the fallback if it is declined. Cloud and directory sets are sealed in the data center and at the alternate site from Phase 1, and station accounts at each operating site when the fleet integrates in Phase 3."),
+               tailoring="The two cloud accounts use different sign-in methods, the cloud certificate comes from a dedicated break-glass CA, and cloud and alternate-site use alerts directly through Azure Monitor as well as Splunk. The directory set holds a domain account, each domain controller's DSRM password, and a local administrator per privileged access workstation, and every station has its own local account. All are console-only under CCSD tailoring action 6, which is still pending AO approval. If the AO declines it, offline smart cards are the fallback. Cloud and directory sets are sealed in the data center and at the alternate site from Phase 1, and station accounts at each operating site when the fleet integrates in Phase 3."),
 'ID-4.7': dict(tools=['cyberark', 'psm', 'jsm', 'avd'], team='Platform Team, with each system-owning team lead as sponsor', deps='ID-1.2, ID-1.3, ID-2.1, DE-3.1',
                 tailoring='Vendor engineers connect from a dedicated vendor host pool in Azure Virtual Desktop, on ECA Medium Hardware credentials, through CyberArk only for an open Jira Service Management case. Sessions last at most eight hours and are recorded. Fleet vendors work only within a maintenance window, on site under escort or through that path.'),
 'ID-5.1': dict(tailoring="One AMP covers every identity population in the cloud, the data center, the alternate site, and the fleet, and it names the products this plan selects."),
@@ -1290,7 +1290,7 @@ RERATE = {
 }
 
 # Focus areas whose records have been reviewed one by one. Their build fails if a record
-# still carries its capability's tailoring, unless SHARED lists it as deliberately shared.
+# still carries its capability's tailoring, unless SHARED lists it.
 STRICT = {'ID', 'DI', 'NE', 'AP', 'AI', 'DA', 'DE', 'RS', 'RC', 'GV', 'RK', 'CO'}
 SHARED = set()
 

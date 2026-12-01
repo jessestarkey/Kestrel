@@ -284,7 +284,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 **Tuning command rules.** Fleet Operations and the Security Team tune the command rules after each maintenance window, against the traffic seen in it. A tuning change may narrow a rule or fix a false positive. It may never add a command a station is not approved to send.
 
-**Intrusion prevention modes.** Threat Prevention blocks at the DMZ's inbound paths, the circuits, and each operating site's conduit. East-west rule sets between spokes start in alert mode. A rule set moves to blocking after 30 days without an unexplained false positive, with the Security Team's approval. Today no rule set is held in alert mode on purpose.
+**Intrusion prevention modes.** Threat Prevention blocks at the DMZ's inbound paths, the circuits, and each operating site's conduit. East-west rule sets between spokes start in alert mode. A rule set moves to blocking after 30 days without an unexplained false positive, with the Security Team's approval. No rule set is currently kept in alert mode past its 30 days.
 
 **Signature tuning.** A signature that fires on known-good behavior is narrowed to exclude that source and destination. It is never disabled outright. The Security Team reviews every exclusion each quarter and removes any whose cause has gone.
 

@@ -14,7 +14,7 @@
 
 ## What Was Done
 
-The KMP publishes the approved algorithms by cryptographic use, under CNSA as CNSSP 15 requires: AES-256 at rest, TLS 1.2 or later in transit with named suites, P-384 or RSA-3072 for key establishment and signatures, and SHA-384 or SHA-512 for hashing. Its exception path runs through the policy exception process.
+The KMP publishes the approved algorithms by cryptographic use, under CNSA as CNSSP 15 requires. They are AES-256 at rest, TLS 1.2 or later in transit with named suites, P-384 or RSA-3072 for key establishment and signatures, and SHA-384 or SHA-512 for hashing. Its exception path runs through the policy exception process.
 
 The baseline is enforced twice. The cryptographic baseline initiative in Azure Policy denies storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies. Scanning for anything that slips past both is Phase 2 work.
 

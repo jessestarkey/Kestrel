@@ -142,7 +142,7 @@ for fname in sorted(os.listdir(S.FW)):
                 aph[aid] = p; act_phase[aid] = p
                 graph['activities'][aid] = {'title': a['title'].split(':', 1)[1].strip(), 'phase': p, 'level': lv}
                 act_count[p] += 1
-                # A yearly review pinned past the first build doesn't hold up dependents.
+                # A yearly review pinned past the first build does not hold up dependents.
                 if lv == 1 and PINS.get(aid, (0, ''))[1] != REVIEW:
                     l1_last[oid] = max(l1_last.get(oid, 0), p)
             phase = min(aph.values())
