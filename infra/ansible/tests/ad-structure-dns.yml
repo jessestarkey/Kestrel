@@ -1,0 +1,42 @@
+---
+# Tests the OU names the ad_structure role would create, without a domain controller.
+# Run from infra/ansible: ansible-playbook tests/ad-structure-dns.yml
+- name: Check the directory structure's distinguished names
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/ad_structure/defaults/main.yml
+  vars:
+    base: "OU={{ ad_structure_root }},{{ ad_structure_domain_dn }}"
+  tasks:
+    - name: Start with the KESTREL OU
+      ansible.builtin.set_fact:
+        dns: "{{ [base] }}"
+    - name: Add the OUs outside the teams
+      ansible.builtin.set_fact:
+        dns: "{{ dns + ['OU=' ~ item.name ~ ',' ~ (('OU=' ~ item.parent ~ ',') if item.parent is defined else '') ~ base] }}"
+      loop: "{{ ad_structure_other }}"
+      loop_control:
+        label: "{{ item.name }}"
+    - name: Add each team's OU and its children
+      ansible.builtin.set_fact:
+        dns: >-
+          {{ dns + ['OU=' ~ item ~ ',OU=Teams,' ~ base]
+             + (ad_structure_team_children | map('regex_replace', '^(.*)$', 'OU=\1,OU=' ~ item ~ ',OU=Teams,' ~ base) | list) }}
+      loop: "{{ ad_structure_teams }}"
+    - name: Every OU is unique
+      ansible.builtin.assert:
+        that: dns | length == dns | unique | length
+        fail_msg: "Two OUs share a distinguished name: {{ dns | difference(dns | unique) }}"
+    - name: Tier 0 sits directly under KESTREL, apart from the teams
+      ansible.builtin.assert:
+        that:
+          - ('OU=Tier 0,' ~ base) in dns
+          - dns | select('search', 'OU=Tier 0,OU=Teams') | list | length == 0
+    - name: Every team has users, groups, and service accounts
+      ansible.builtin.assert:
+        that: dns | select('search', ',OU=Teams,') | list | length == ad_structure_teams | length * (1 + ad_structure_team_children | length)
+    - name: Show the structure
+      ansible.builtin.debug:
+        msg: "{{ dns | length }} OUs, for example {{ dns[2] }}"

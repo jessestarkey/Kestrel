@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 0.4 |
-| Date | 2026-11-11 |
+| AMP Version | 1.0 |
+| Date | 2027-03-10 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -30,6 +30,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 0.3 | 2026-11-12 | KESTREL ISSM | Replaced temporary fallback keys with CAC PIN reset and reissue, and redesigned break-glass around method diversity in the cloud and console-only passwords for the directory and stations, under a tailored exception |
 | 0.4 | 2026-11-12 | KESTREL ISSM | Added DSRM and workstation local administrators to the directory break-glass set, a local account per station, direct cloud alerting, automatic session end, AD-owned group membership, and Splunk-computed dormancy, and recorded the exception as CCSD tailoring action 6. Then scoped the seven-day revocation list to a dedicated break-glass CA, kept station sessions open while aircraft fly, and excluded break-glass from dormancy |
 | 0.5 | 2026-11-20 | KESTREL ISSM | Added capability composition review, narrowing delegation, and expiring tool approvals for AI agents, under SABER v2.0, and registered the coding agent |
+| 0.6 | 2027-03-01 | KESTREL ISSM | Added the directory structure to Section 1, from the identity platform's build |
+| 1.0 | 2027-03-10 | KESTREL ISSM | Approved by the Configuration Control Board, decision CCB-2027-006 |
 
 ---
 
@@ -58,6 +60,19 @@ An identity is re-proofed when any of the following occurs:
 - The person returns after more than 12 months without a KESTREL account.
 - A partner nation's agreement is renewed, which re-proofs every user from that nation.
 - The person's name or citizenship record changes.
+
+*Traces to ID-1.3.1 and ID-1.3.2.*
+
+**Directory structure.** Active Directory in the mission data center is the system of record for every identity, with a warm standby at the alternate site. Entra Connect Sync copies it into Entra ID, which handles federation and access policy for cloud sign-in. KESTREL was built new, so there were no older identity stores to consolidate.
+
+The directory is divided so that no administrator reaches further than their job requires:
+
+- **Tier 0** sits in its own OU directly under the KESTREL OU, holding the Tier 0 administrators, the directory break-glass account, the privileged access workstations, and the Tier 0 servers. Its Entra ID administrative unit hides its membership and is administered only by the Tier 0 identity administrators.
+- **Each team** has its own OU, with child OUs for its users, role groups, and service accounts, mirrored in Entra ID as its own administrative unit. IT Operations administers these accounts through roles scoped to each unit, so it never holds tenant-wide account administration.
+- **Outside parties** sit apart again, with coalition partners in one OU and vendors, the CSSP, and penetration testers in another.
+- **Departed accounts** move to a Disabled OU for the retention period before removal.
+
+The structure is held as code. The OU tree is the [`ad_structure`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/ad_structure) Ansible role, and the administrative units and scoped roles are the [`identity/entra`](https://github.com/jessestarkey/Kestrel/tree/main/infra/identity/entra) OpenTofu root. The Validate infrastructure workflow tests both, including that only the Tier 0 administrators can manage Tier 0.
 
 ---
 
@@ -286,11 +301,11 @@ AMP Compliance Verification (ID-5.2) compares the identity provider's and the pr
 
 ## Approval
 
-**Approved By:** Pending. The Configuration Control Board reviews version 0.4.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the PSO, and the CSSP.
 
-**Approval Date:** Pending.
+**Approval Date:** 2027-03-10.
 
 ---
 

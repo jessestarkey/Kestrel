@@ -1,0 +1,38 @@
+---
+- name: Create the KESTREL OU
+  microsoft.ad.ou:
+    name: "{{ ad_structure_root }}"
+    path: "{{ ad_structure_domain_dn }}"
+    description: KESTREL's directory. Notional.
+    protect_from_accidental_deletion: true
+    state: present
+
+- name: Create the Tier 0, team, external, and server OUs
+  microsoft.ad.ou:
+    name: "{{ item.name }}"
+    path: "{{ ('OU=' ~ item.parent ~ ',') if item.parent is defined else '' }}OU={{ ad_structure_root }},{{ ad_structure_domain_dn }}"
+    description: "{{ item.description }}"
+    protect_from_accidental_deletion: true
+    state: present
+  loop: "{{ ad_structure_other }}"
+  loop_control:
+    label: "{{ item.parent ~ '/' if item.parent is defined else '' }}{{ item.name }}"
+
+- name: Create one OU per team
+  microsoft.ad.ou:
+    name: "{{ item }}"
+    path: "OU=Teams,OU={{ ad_structure_root }},{{ ad_structure_domain_dn }}"
+    description: "{{ item }} accounts, role groups, and service accounts"
+    protect_from_accidental_deletion: true
+    state: present
+  loop: "{{ ad_structure_teams }}"
+
+- name: Create each team's users, groups, and service accounts OUs
+  microsoft.ad.ou:
+    name: "{{ item.1 }}"
+    path: "OU={{ item.0 }},OU=Teams,OU={{ ad_structure_root }},{{ ad_structure_domain_dn }}"
+    protect_from_accidental_deletion: true
+    state: present
+  loop: "{{ ad_structure_teams | product(ad_structure_team_children) | list }}"
+  loop_control:
+    label: "{{ item.0 }}/{{ item.1 }}"

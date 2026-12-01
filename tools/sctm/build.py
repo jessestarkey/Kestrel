@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
 
-VERSION, DATE = '0.6', '2027-02-15'
+VERSION, DATE = '0.7', '2027-03-15'
 SOURCES = {'CCSD': '1.0, with 1.1 pending', 'SADD': '0.11', 'SIP': '0.13'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
@@ -327,7 +327,8 @@ def main():
           f'| 0.3 | {DATE} | KESTREL ISSM | Wrote an implementation narrative for every control KESTREL implements in whole or in part |',
           f'| 0.4 | {DATE} | KESTREL ISSM | Moved the 21 held-but-unclaimed controls to their new SABER v2.0 claims, and recorded MP-6(3) as not applicable |',
           f'| 0.5 | {DATE} | KESTREL ISSM | Assigned AC-18(5) to Wireless Network Access Control, leaving no control without an owner |',
-          f'| 0.6 | {DATE} | KESTREL ISSM | Recorded the first implemented controls, and linked each control to its evidence records |', '',
+          f'| 0.6 | {DATE} | KESTREL ISSM | Recorded the first implemented controls, and linked each control to its evidence records |',
+          f'| 0.7 | {DATE} | KESTREL ISSM | Recorded the identity platform and the approved AMP |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '

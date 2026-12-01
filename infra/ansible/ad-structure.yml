@@ -1,0 +1,8 @@
+---
+# Builds KESTREL's Active Directory OU structure. ID-1.3.2. Run against one domain
+# controller, which replicates the structure to the rest.
+- name: Build the directory structure
+  hosts: domain_controllers[0]
+  gather_facts: false
+  roles:
+    - ad_structure

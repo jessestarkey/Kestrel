@@ -7,7 +7,8 @@ This is the code behind the baselines the Configuration Management Plan and the 
 | [`landing-zone/`](landing-zone/) | OpenTofu modules for the policy baseline and each spoke, with a root for the management group and one for spokes. [`spokes/`](landing-zone/spokes/) holds each of the ten spokes' values. | DI-3.1.3, DI-3.1.4 |
 | [`policy/azure/`](policy/azure/) | Azure Policy definitions, grouped into the IL5 secure configuration initiative and the cryptographic baseline initiative. | DI-3.1.3, DA-3.1.2 |
 | [`policy/opa/`](policy/opa/) | Rego rules Conftest runs against each OpenTofu plan, so a change is stopped before it reaches Azure Policy, with tests. | DI-3.1.4, DA-3.1.2 |
-| [`ansible/`](ansible/) | The RHEL 9 STIG role, applied through OpenSCAP with approved deviations as a tailoring file. | DI-3.1.2 |
+| [`identity/entra/`](identity/entra/) | OpenTofu for Entra ID's administrative units, one per team plus Tier 0 and outside parties, with account administration scoped to each. Tests prove only the Tier 0 administrators can manage Tier 0. | ID-1.3.2 |
+| [`ansible/`](ansible/) | The RHEL 9 STIG role, applied through OpenSCAP with approved deviations as a tailoring file, and the Active Directory OU structure the administrative units mirror, with a test of its names. | DI-3.1.2, ID-1.3.2 |
 | [`crypto/`](crypto/) | The cryptographic module inventory, with the FIPS 140-3 level the KMP requires of each. | DA-3.1.1 |
 
 **The landing zone.** The `management` root defines the policies once at the KESTREL management group and assigns both initiatives there, so every spoke inherits them. The `spoke` root then builds one spoke per subscription, run once per spoke:

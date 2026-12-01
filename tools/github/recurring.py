@@ -27,6 +27,19 @@ CYCLES = {
         'triggers': 'any change of role holder, organization, contract, or boundary',
         'due': [('2028', '2028-01-15', '2028-02-15')],
     },
+    'ID-5.1.3': {
+        'title': 'Account Management Plan annual review',
+        'outcome': 'ID-5.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Account-Management-Plan#periodic-review-and-revision',
+        'scope': ('Review the Account Management Plan against the identity platform as it runs, the account management '
+                  'procedures, and the governing requirements, and revise anything that no longer matches. A revision '
+                  'goes back to the Configuration Control Board for approval.'),
+        'triggers': ('a change to the identity platform, a new identity population such as a new partner nation, '
+                     'or a change to a governing requirement'),
+        'due': [('2028', '2028-02-10', '2028-03-10')],
+    },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')
 

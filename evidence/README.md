@@ -6,4 +6,4 @@ Each record states what was done, by which role, and as of which date on the dem
 
 A periodic activity is Done once its procedure is in place and its first cycle is scheduled. Each cycle then files its own record beside the activity's, as `evidence/<activity-id>/<cycle>.md`.
 
-**Demo clock:** 2027-02-15. KESTREL's Phase 1 runs from 2027-01-01, so evidence carries a notional date that advances as the work does, while commits keep their real dates. The current date is in [`tools/clock.json`](../tools/clock.json).
+**Demo clock.** KESTREL's Phase 1 runs from 2027-01-01, so evidence carries a notional date that advances as the work does, while commits keep their real dates. The current date is in [`tools/clock.json`](../tools/clock.json).

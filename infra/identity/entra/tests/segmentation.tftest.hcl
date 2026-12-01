@@ -1,0 +1,63 @@
+# Tests for KESTREL's Entra ID segmentation, run against a mock provider so they need
+# no tenant: tofu test, from infra/identity/entra.
+
+mock_provider "azuread" {
+  mock_resource "azuread_group" {
+    defaults = { object_id = "11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_directory_role" {
+    defaults = { object_id = "22222222-2222-2222-2222-222222222222" }
+  }
+  mock_resource "azuread_administrative_unit" {
+    defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
+  }
+}
+
+variables {
+  tenant_id        = "00000000-0000-0000-0000-000000000000"
+  state_passphrase = "test-only-passphrase"
+}
+
+run "every_unit_gets_scoped_account_roles" {
+  command = plan
+
+  assert {
+    condition     = length(azuread_administrative_unit_role_member.scoped) == length(var.units) * 3
+    error_message = "Each unit should get User, Groups, and Authentication Administrator, scoped to it."
+  }
+}
+
+run "tier0_is_administered_only_by_tier0" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for k, g in local.grants : g.group == "KESTREL Tier 0 Identity Administrators" if g.unit == "Tier 0"
+    ])
+    error_message = "Only the Tier 0 identity administrators may administer the Tier 0 unit."
+  }
+
+  assert {
+    condition = alltrue([
+      for k, g in local.grants : g.group != "KESTREL Tier 0 Identity Administrators" if g.unit != "Tier 0"
+    ])
+    error_message = "The Tier 0 administrators should not be used for everyday team accounts."
+  }
+
+  assert {
+    condition     = azuread_administrative_unit.team["Tier 0"].hidden_membership_enabled == true
+    error_message = "Tier 0 membership should be hidden from everyone but its administrators."
+  }
+}
+
+run "it_operations_cannot_be_given_tier0" {
+  command = plan
+
+  variables {
+    units = {
+      "Tier 0" = { description = "Tier 0", administered_by = "KESTREL IT Operations Account Administrators" }
+    }
+  }
+
+  expect_failures = [var.units]
+}
