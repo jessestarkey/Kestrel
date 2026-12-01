@@ -24,7 +24,7 @@
     group: splunkfwd
     mode: "0750"
 
-- name: Forward the audit and hardserver logs to Splunk
+- name: Forward the audit records to Splunk
   ansible.builtin.template:
     src: inputs.conf.j2
     dest: "{{ hsm_audit_forwarder_home }}/etc/apps/kestrel_hsm_inputs/local/inputs.conf"

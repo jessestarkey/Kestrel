@@ -1,11 +1,11 @@
 ---
 # Forwarding for the nShield HSMs' logs. DA-3.4.3.
 #
-# The security world's audit logging sends each module's signed audit records to the
-# client's local syslog, as the ceremony runbook sets it. rsyslog writes them to a file,
-# and the Splunk universal forwarder sends that file and the hardserver log to Splunk.
+# Each client's hardserver sends the modules' audit records as UDP syslog to the
+# address and port in its [auditlog_settings], which the ceremony runbook sets to this
+# listener. rsyslog writes them to a file, and the Splunk universal forwarder sends
+# that file to Splunk.
 hsm_audit_listen_port: 5514
 hsm_audit_log: /var/log/nshield/audit.log
-hsm_audit_hardserver_log: /opt/nfast/log/hardserver.log
 hsm_audit_index: hsm
 hsm_audit_forwarder_home: /opt/splunkforwarder

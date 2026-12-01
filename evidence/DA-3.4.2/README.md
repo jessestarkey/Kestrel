@@ -16,7 +16,7 @@
 
 KESTREL’s most consequential keys are generated inside the HSMs and never exported in the clear. These are the root CA key, the fleet signing key, and the datalink key-encryption key, each under its own operator card set.
 
-Each key is verified with `nfkmverify` before first use. The check reads the module’s key generation certificate, which shows the key was made inside a module of this world under its recorded protection, and the result goes into the ceremony record.
+Each key is verified with `nfkmverify` before first use. In its default mode, the check compares the key’s original access rules with the key generation certificate the module issued when it made the key, and the result goes into the ceremony record.
 
 In the cloud, Key Vault keys must be HSM-backed types. The vault module rejects a software key, and the plan rules check every key’s type, size, and curve again.
 

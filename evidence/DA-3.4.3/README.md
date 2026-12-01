@@ -16,7 +16,7 @@
 
 Every operator authenticates to the HSMs with a smart card from the card set for their role. Administrative operations need two of the four administrator cards, and use of a row 13 key needs two cards from its operator set.
 
-Each module’s signed audit log reaches Splunk’s `hsm` index. The `hsm_audit` Ansible role routes the records arriving on each client’s loopback interface into their own file, and the Splunk forwarder sends that file and the hardserver log. A scheduled search alerts when a client host sends no audit records for an hour.
+Each client’s hardserver sends the modules’ audit records as UDP syslog to its own loopback interface. The `hsm_audit` Ansible role writes those records to their own file, and the Splunk forwarder sends that file to Splunk’s `hsm` index. A scheduled search alerts when a client host sends no audit records for an hour. The nShield Audit Log Service also keeps the modules’ signed logs in a local database, since UDP gives no delivery guarantee.
 
 ## Artifacts
 

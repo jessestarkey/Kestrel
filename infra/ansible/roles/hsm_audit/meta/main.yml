@@ -3,7 +3,7 @@ galaxy_info:
   role_name: hsm_audit
   namespace: kestrel
   author: KESTREL Platform Team (Tier 0 administrators)
-  description: Forwards the nShield HSMs' audit and hardserver logs to Splunk, and alerts when an HSM client goes quiet.
+  description: Forwards the nShield HSMs' audit records to Splunk, and alerts when an HSM client goes quiet.
   license: Apache-2.0
   min_ansible_version: "2.15"
   platforms:

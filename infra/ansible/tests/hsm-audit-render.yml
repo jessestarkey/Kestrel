@@ -17,12 +17,11 @@
         that:
           - rsyslog is search('address="127.0.0.1"')
           - rsyslog is not search('address="0.0.0.0"')
-    - name: Both logs go to the HSM index
+    - name: The audit records go to the HSM index
       ansible.builtin.assert:
         that:
-          - inputs | regex_findall('index = hsm') | length == 2
+          - inputs | regex_findall('index = hsm') | length == 1
           - inputs is search('sourcetype = nshield:audit')
-          - inputs is search('sourcetype = nshield:hardserver')
     - name: The gap alert is scheduled
       ansible.builtin.assert:
         that:

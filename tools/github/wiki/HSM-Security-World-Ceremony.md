@@ -35,20 +35,21 @@ These steps run once, when the HSMs are first provisioned. The nShield utilities
 
 1. **Initialize each module.** Put each module into initialization mode and confirm it reports the expected serial number with `enquiry`.
 2. **Create the world.** Run `new-world` with the settings in the security world file: FIPS 140-3 Level 3 mode, audit logging on, remote administration off, and key recovery on. Write the administrator card set at its quorum, two of four, one card per named holder.
-3. **Set the audit destination.** Point each module's audit logging at its client's local syslog listener, which the `hsm_audit` Ansible role configures to forward to Splunk. Confirm the first audit record arrives in Splunk's `hsm` index before continuing.
-4. **Enroll the other modules.** Enroll the second data center module and the alternate site's standby into the same world, then return each to operational mode.
+3. **Set the audit destination.** On each client host, set the hardserver configuration's `[auditlog_settings]` section to `auditlog_addr=127.0.0.1` and `auditlog_port=5514`, the listener the `hsm_audit` Ansible role configures, and restart the hardserver. Entrust requires the transport to be set before audit logging is enabled. The hardserver sends the records as UDP syslog. Confirm the first audit record arrives in Splunk's `hsm` index before continuing, since the loopback destination is KESTREL's choice and not a setting Entrust documents.
+4. **Enroll the other modules.** Run `new-world` in its add mode to enroll the second data center module into the same world, then return both data center modules to operational mode.
 5. **Create the operator card sets.** Run `createocs` for each set in the file, at its quorum, writing one card per named holder. Only the issuing authorities' set is persistent.
 
 ## Generating hardware-held keys
 
 1. **Generate in the module.** Run `generatekey` for each key, protected by the operator card set the security world file names. The key is generated inside the module and is never exported in the clear.
-2. **Prove where it was made.** Run `nfkmverify` on each new key. It checks the module's key generation certificate, which shows the key was generated inside a module of this world, under the protection and access rules recorded. A key that fails verification is destroyed and generated again.
+2. **Check how it was made.** Run `nfkmverify` on each new key. In its default mode, it checks the key's original access rules against the key generation certificate the module issued when it made the key, and it checks the soundness of the world itself. A key that fails verification is destroyed and generated again.
 3. **Record each key.** The recorder writes each key's name, protection, card set, and the verification result into the ceremony record.
 
 ## Backing up the world
 
-1. Synchronize the world and key files to the alternate site's remote file system host over F19 with `rfs-sync`. The files are encrypted under the world's keys and are useless outside a module of this world.
-2. At the alternate site, confirm the standby module loads the world and can see each key, without using any of them.
+1. At the alternate site, run `rfs-sync` on `alt-rfs-01` over F19 to update its key management data from the data center's remote file system. The files are encrypted under the world's keys and are useless outside a module of this world.
+2. Run `new-world` in its add mode at the alternate site to enroll the standby module into the world.
+3. Confirm the standby module loads the world and can see each key, without using any of them.
 
 ## Closing the ceremony
 
