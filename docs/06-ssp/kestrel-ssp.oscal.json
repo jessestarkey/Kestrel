@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-05-15T00:00:00Z",
-      "version": "0.10",
+      "last-modified": "2027-06-15T00:00:00Z",
+      "version": "0.11",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -12699,13 +12699,35 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-2.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-2.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-2.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-2.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-2.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-2.1.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-2.1.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-2.1.5"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0a8ef4a2-1cdc-5f7a-8b04-363ad4616da4",
-              "description": "Implemented through NE-2.1 (Planned), NE-2.13 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.1 (Partially Does), NE-2.13 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             },
             {
@@ -13165,13 +13187,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.7.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.7.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.7.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.7.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b214d047-1ab6-50b1-9098-673f1d2b386a",
-              "description": "Implemented through ID-3.4 (Planned), DA-3.7 (Planned), DA-3.9 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-3.4 (Planned), DA-3.7 (Currently Does), DA-3.9 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             },
             {
@@ -13301,9 +13335,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "cf8e411e-e59b-55f2-bb4b-e5043ad942f1",
-              "description": "Implemented through NE-3.3 (Planned), NE-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-3.3 (Planned), NE-3.4 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

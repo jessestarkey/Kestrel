@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.4 |
-| Date | 2027-05-05 |
+| KMP Version | 0.5 |
+| Date | 2027-06-09 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -31,6 +31,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.2 | 2027-02-15 | KESTREL Tier 0 administrators | Linked the module inventory and stated how the algorithm baseline is enforced |
 | 0.3 | 2027-04-14 | KESTREL Tier 0 administrators | Added the vault infrastructure built in every spoke, and the yearly review of the tier selection |
 | 0.4 | 2027-05-05 | KESTREL Tier 0 administrators | Added the HSM security world, key attestation, and HSM audit forwarding to Section 3 |
+| 0.5 | 2027-06-09 | KESTREL Tier 0 administrators | Added the authorities by purpose and the profiles held as code to Section 4 |
 
 ---
 
@@ -171,9 +172,24 @@ A check in the Validate infrastructure workflow tests the file against each rule
 
 ## 4. Certificate Management
 
-*Traces to DA-3.7.1 and DA-3.9.3.*
+*Traces to DA-3.7.1, DA-3.7.2, and DA-3.9.3.*
 
 **Issuers.** Active Directory Certificate Services issues KESTREL's device, workload, and code-signing certificates under the HSM-held root. Keyfactor Command distributes them and keeps the inventory. The PMO ISSE confirms the root's approval under DoDI 8520.02. User, partner, and edge server certificates come from DoD PKI and External Certificate Authorities, whose trust anchors the identity provider holds.
+
+**Authorities by purpose.** Each purpose has one issuer, and each external anchor is trusted only for named purposes:
+
+| Authority | Kind | Issues or is trusted for |
+|---|---|---|
+| KESTREL root CA | Root, offline in the HSMs | Only KESTREL's own authorities |
+| Issuing CA 1 | Online, in AD CS | Workload and service TLS, and code signing |
+| Issuing CA 2 | Online, in AD CS | Device certificates for 802.1X, and aircraft and station certificates |
+| Break-glass CA | Offline, in AD CS | Break-glass smart card certificates only |
+| Mesh CA | Intermediate, key in Key Vault | Mesh workload identities, through istiod |
+| DoD PKI | External | User authentication and edge server TLS |
+| ECA | External | Vendor and partner authentication |
+| Partner nation PKIs | External | Partner API mutual TLS, each under its memorandum of agreement |
+
+**Held as code.** The authorities, anchors, and profiles are declared in [`certificate-profiles.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/pki/certificate-profiles.yaml). A check in the Validate infrastructure workflow tests it against this section, and a test proves that nine broken settings are rejected. The [`adcs_templates`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/adcs_templates) Ansible role builds the AD CS templates from the same file. AD CS templates set only a minimum key size, so they use RSA-3072, and P-384 keys stay with the HSMs, Key Vault, and the mesh.
 
 **Profiles.**
 

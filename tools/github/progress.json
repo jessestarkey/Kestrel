@@ -39,6 +39,18 @@
   "status": "Done",
   "as_of": "2027-05-15"
  },
+ "DA-3.7": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
+ "DA-3.7.1": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
+ "DA-3.7.2": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
  "DI-3.1": {
   "status": "Done",
   "as_of": "2027-02-15"
@@ -106,5 +118,37 @@
  "ID-5.1.3": {
   "status": "Done",
   "as_of": "2027-03-15"
+ },
+ "NE-2.1": {
+  "status": "In Progress",
+  "as_of": "2027-06-15"
+ },
+ "NE-2.1.1": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
+ "NE-2.1.2": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
+ "NE-2.1.4": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
+ "NE-2.1.5": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
+ "NE-3.4": {
+  "status": "In Progress",
+  "as_of": "2027-06-15"
+ },
+ "NE-3.4.1": {
+  "status": "Done",
+  "as_of": "2027-06-15"
+ },
+ "NE-3.4.2": {
+  "status": "Done",
+  "as_of": "2027-06-15"
  }
 }

@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
 
-VERSION, DATE = '0.9', '2027-05-15'
+VERSION, DATE = '0.10', '2027-06-15'
 SOURCES = {'CCSD': '1.0, with 1.1 pending', 'SADD': '0.11', 'SIP': '0.13'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
@@ -330,7 +330,8 @@ def main():
           f'| 0.6 | 2027-02-15 | KESTREL ISSM | Recorded the first implemented controls, and linked each control to its evidence records |',
           f'| 0.7 | 2027-03-15 | KESTREL ISSM | Recorded the identity platform and the approved AMP |',
           f'| 0.8 | 2027-04-15 | KESTREL ISSM | Recorded the centralized key management infrastructure |',
-          f'| 0.9 | {DATE} | KESTREL ISSM | Recorded the HSMs and their security world |', '',
+          f'| 0.9 | 2027-05-15 | KESTREL ISSM | Recorded the HSMs and their security world |',
+          f'| 0.10 | {DATE} | KESTREL ISSM | Recorded private DNS, certificates, and private connectivity |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '
