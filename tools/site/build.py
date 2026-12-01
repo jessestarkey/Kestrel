@@ -52,6 +52,7 @@ DESC = {
     'SIA-2026-0001-Coding-Agent-Memory': 'Security impact analysis of persistent memory for the coding agent.',
     'Configuration-Control-Board-Decision-Log': 'Every change and document the Configuration Control Board approved, rejected, or escalated.',
     'Break-Glass-Account-Retrieval': 'Restoring administrative access when the normal identity path has failed.',
+    'HSM-Security-World-Ceremony': 'Creating the HSM security world, generating hardware-held keys, and later changes to it.',
 }
 GROUPS = [('Plans', lambda n: n.endswith('-Plan')),
           ('Charters and policy', lambda n: 'Charter' in n),

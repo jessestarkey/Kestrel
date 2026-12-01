@@ -1,0 +1,34 @@
+---
+- name: Create the audit log directory
+  ansible.builtin.file:
+    path: "{{ hsm_audit_log | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Route the modules' audit records to their own file
+  ansible.builtin.template:
+    src: 30-nshield-audit.conf.j2
+    dest: /etc/rsyslog.d/30-nshield-audit.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart rsyslog
+
+- name: Create the forwarder's HSM app
+  ansible.builtin.file:
+    path: "{{ hsm_audit_forwarder_home }}/etc/apps/kestrel_hsm_inputs/local"
+    state: directory
+    owner: splunkfwd
+    group: splunkfwd
+    mode: "0750"
+
+- name: Forward the audit and hardserver logs to Splunk
+  ansible.builtin.template:
+    src: inputs.conf.j2
+    dest: "{{ hsm_audit_forwarder_home }}/etc/apps/kestrel_hsm_inputs/local/inputs.conf"
+    owner: splunkfwd
+    group: splunkfwd
+    mode: "0640"
+  notify: Restart the Splunk forwarder

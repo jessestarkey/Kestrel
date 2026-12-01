@@ -1,0 +1,8 @@
+# Managed by Ansible (hsm_audit). DA-3.4.3.
+# The nShield audit records arrive on the loopback interface only, and go to their own file.
+module(load="imudp")
+input(type="imudp" address="127.0.0.1" port="{{ hsm_audit_listen_port }}" ruleset="nshield_audit")
+
+ruleset(name="nshield_audit") {
+  action(type="omfile" file="{{ hsm_audit_log }}" fileCreateMode="0640")
+}

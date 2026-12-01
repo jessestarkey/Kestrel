@@ -1,0 +1,10 @@
+---
+- name: Install the HSM alerts app on the search head
+  ansible.builtin.copy:
+    src: kestrel_hsm_alerts
+    dest: /opt/splunk/etc/apps/
+    owner: splunk
+    group: splunk
+    mode: "0640"
+    directory_mode: "0750"
+  notify: Restart Splunk

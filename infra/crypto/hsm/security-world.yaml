@@ -1,0 +1,78 @@
+# KESTREL's nShield security world, as the provisioning ceremony creates it.
+# DA-3.4.1 and DA-3.4.3, under KMP Section 3. check.py tests it against the KMP's rules.
+#
+# Card holders are named by role, not by person. The ceremony record maps each card to
+# its named holder, and the privileged access platform records each holder's alternate.
+
+world:
+  name: kestrel-world-1
+  mode: FIPS 140-3 Level 3
+  audit_logging: true            # the modules sign their audit log, forwarded to Splunk
+  remote_administration: false   # every administrative action is taken at the module
+  key_recovery: true             # lets the administrator quorum recover escrowed keys
+
+administrator_card_set:
+  quorum: 2
+  cards: 4
+  holders:
+    - Tier 0 administrator 1
+    - Tier 0 administrator 2
+    - Tier 0 administrator 3
+    - ISSM
+
+modules:
+  - id: hsm-dc-1
+    site: mission data center
+    role: primary
+  - id: hsm-dc-2
+    site: mission data center
+    role: primary, paired with hsm-dc-1
+  - id: hsm-alt-1
+    site: alternate site
+    role: standby, receives the world files over F19
+
+# Operator card sets protect the keys whose use itself needs people present. Online
+# services, which must sign without a ceremony, use a persistent set kept inserted in
+# the module, and are named as exceptions with a reason.
+operator_card_sets:
+  - name: root-ca
+    protects: [root certificate authority]
+    ccsd_row: 13
+    quorum: 2
+    cards: 3
+    persistent: false
+    holders: [Tier 0 administrator 4, Tier 0 administrator 5, ISSO 1]
+
+  - name: fleet-signing
+    protects: [fleet signing key]
+    ccsd_row: 13
+    quorum: 2
+    cards: 3
+    persistent: false
+    holders: [Fleet Operations key officer 1, Fleet Operations key officer 2, ISSO 2]
+
+  - name: datalink
+    protects: [datalink key-encryption keys, datalink traffic key generation]
+    ccsd_row: 13
+    quorum: 2
+    cards: 3
+    persistent: false
+    holders: [Fleet Operations key officer 1, Fleet Operations key officer 3, ISSO 2]
+
+  - name: issuing-ca
+    protects: [program PKI issuing authorities]
+    ccsd_row: 12
+    quorum: 1
+    cards: 2
+    persistent: true
+    online: true
+    reason: The issuing authorities sign certificates and revocation lists around the clock, so the set stays inserted while the cards' holders keep the second card in the data center safe.
+    holders: [Tier 0 administrator 4, Tier 0 administrator 5]
+
+  - name: kek-export
+    protects: [customer-managed keys wrapped for import into Key Vault]
+    ccsd_row: 12
+    quorum: 2
+    cards: 3
+    persistent: false
+    holders: [Tier 0 administrator 4, Tier 0 administrator 5, ISSO 1]

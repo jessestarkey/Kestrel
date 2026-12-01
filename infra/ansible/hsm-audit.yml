@@ -1,0 +1,16 @@
+---
+# Forwards the nShield HSMs' logs to Splunk. DA-3.4.3.
+- name: Forward HSM logs from each nShield client
+  hosts: hsm_clients
+  become: true
+  roles:
+    - hsm_audit
+
+- name: Install the HSM alerts on the search head
+  hosts: splunk_search_heads
+  become: true
+  tasks:
+    - name: Install the alerts
+      ansible.builtin.include_role:
+        name: hsm_audit
+        tasks_from: search_head

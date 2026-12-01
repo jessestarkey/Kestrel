@@ -32,6 +32,7 @@
 **Runbooks**
 
 - [Break-Glass Account Retrieval](Break-Glass-Account-Retrieval)
+- [HSM Security World Ceremony](HSM-Security-World-Ceremony)
 
 **Authorization documents**
 

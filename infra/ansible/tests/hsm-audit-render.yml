@@ -1,0 +1,30 @@
+---
+# Renders the hsm_audit templates without an HSM host and checks what they configure.
+# Run from infra/ansible: ansible-playbook tests/hsm-audit-render.yml
+- name: Check the HSM log forwarding configuration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/hsm_audit/defaults/main.yml
+  vars:
+    rsyslog: "{{ lookup('ansible.builtin.template', '../roles/hsm_audit/templates/30-nshield-audit.conf.j2') }}"
+    inputs: "{{ lookup('ansible.builtin.template', '../roles/hsm_audit/templates/inputs.conf.j2') }}"
+    alerts: "{{ lookup('ansible.builtin.file', '../roles/hsm_audit/files/kestrel_hsm_alerts/default/savedsearches.conf') }}"
+  tasks:
+    - name: The audit listener accepts records only from the host itself
+      ansible.builtin.assert:
+        that:
+          - rsyslog is search('address="127.0.0.1"')
+          - rsyslog is not search('address="0.0.0.0"')
+    - name: Both logs go to the HSM index
+      ansible.builtin.assert:
+        that:
+          - inputs | regex_findall('index = hsm') | length == 2
+          - inputs is search('sourcetype = nshield:audit')
+          - inputs is search('sourcetype = nshield:hardserver')
+    - name: The gap alert is scheduled
+      ansible.builtin.assert:
+        that:
+          - alerts is search('enableSched = 1')
+          - alerts is search('index=hsm sourcetype=nshield:audit')
