@@ -121,7 +121,8 @@ edge = [dict(name=n, **dict(re.findall(r'([a-z_]+)\s*=\s*"?([^",}]+?)"?\s*(?:,|$
 
 data = {'definitions': defs, 'initiatives': inits, 'assignments': assigns, 'common': common, 'spokes': spokes, 'tests': tests,
         'hub': hub, 'rulebase': rulebase, 'flows': {f: flows[f] for r in rulebase['rules'] for f in r['flows'] if f in flows},
-        'network': network, 'dns': dns, 'services': services, 'edge': edge}
+        'network': network, 'dns': dns, 'services': services, 'edge': edge,
+        'runners': yaml.safe_load(open(os.path.join(INFRA, 'pipeline', 'runners.yaml'), encoding='utf-8'))}
 blob = json.dumps(data, separators=(',', ':'), default=str).replace('</', '<\\/')
 tpl = open(os.path.join(ROOT, 'tools', 'site', 'landing-zone.html'), encoding='utf-8').read()
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)

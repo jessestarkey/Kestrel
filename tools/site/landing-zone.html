@@ -262,7 +262,11 @@ function spokeServices(s) {
   const edge = s.name !== 'dmz' ? '' : `<h2 style="margin-top:16px">Edge listeners</h2>
     <p class="muted" style="margin:0 0 8px;font-size:13px">Application Gateway WAF v2, private only. One HTTPS listener per application, HTTP only redirected, TLS 1.2 and later with CNSA suites, and the WAF blocking in Prevention mode.</p>
     <ul class="lines">${D.edge.map(a => `<li><code>${esc(a.host)}</code> to <code>${esc(a.backend)}</code><div class="muted">Phase ${esc(a.phase)}, at most ${esc(a.requests_per_minute)} requests a minute from one address</div></li>`).join('')}</ul>`;
-  return (svcs.length ? `<h2 style="margin-top:16px">Managed services</h2><ul class="lines">${list}</ul>` : '') + edge;
+  const R = D.runners;
+  const runners = s.name !== 'plat-prod' ? '' : `<h2 style="margin-top:16px">Build runners</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Every job runs in a fresh pod on this spoke's AKS cluster, deleted when the job ends. Pods are unprivileged and non-root, drop every capability, accept no inbound traffic, and use only images from <code>${esc(R.defaults.registry)}</code>.</p>
+    <ul class="lines">${R.runners.map(r => `<li><code>gitlab-runner-${esc(r.id)}</code> ${r.protected ? '<span class="badge Deny">protected</span>' : ''}<div class="muted">${esc(r.scope)}, tags ${r.tags.map(esc).join(', ')}, at most ${r.limit} jobs at once</div></li>`).join('')}</ul>`;
+  return (svcs.length ? `<h2 style="margin-top:16px">Managed services</h2><ul class="lines">${list}</ul>` : '') + edge + runners;
 }
 
 // A site's card: its circuits, the BGP sessions over them, and its segments.
