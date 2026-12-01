@@ -249,6 +249,16 @@ function renderTopology() {
           <dt>Peering</dt><dd>To the hub only, forwarded traffic allowed, no gateway transit</dd>
           <dt>Logs</dt><dd>NSG logs to the security workspace</dd>
         </dl>
+        <h2 style="margin-top:16px">Key Vault</h2>
+        <dl>
+          <dt>Vault</dt><dd class="mono">kv-kestrel-${esc(s.name)}</dd>
+          <dt>Tier</dt><dd>Premium, HSM-backed keys at FIPS 140-3 Level 3</dd>
+          <dt>Access</dt><dd>Private endpoint only, public access off, Entra ID roles</dd>
+          <dt>Protection</dt><dd>Purge protection, 90-day soft delete, every operation logged</dd>
+          <dt>Administration</dt><dd>Tier 0, eligible only through PIM, and unable to read secrets or use keys</dd>
+          <dt>Generated keys</dt><dd>${s.keys.length ? s.keys.map(k => `<code>${esc(k.name)}</code> ${esc(k.type)}, rotates every ${esc(k.rotate_days)} days`).join('<br>') : 'None. Customer-managed keys are imported from the nShield HSMs.'}</dd>
+          <dt>Grants</dt><dd>${s.grants.length ? s.grants.map(g => `<code>${esc(g.role)}</code> on ${esc(g.object_kind)} <code>${esc(g.object_name)}</code>`).join('<br>') : 'None yet. Each workload is granted one key or secret by name.'}</dd>
+        </dl>
         <h2 style="margin-top:16px">Subnets</h2>
         <div class="tablewrap"><table><thead><tr><th>Subnet</th><th>Prefix</th></tr></thead><tbody>
         ${Object.entries(s.subnets).map(([k, v]) => `<tr><td>snet-${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')}

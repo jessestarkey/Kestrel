@@ -40,6 +40,28 @@ variable "tags" {
   type = map(string)
 }
 
+variable "tenant_id" {
+  type = string
+}
+
+variable "vault_private_dns_zone_id" {
+  type = string
+}
+
+variable "tier0_admin_group_object_id" {
+  type = string
+}
+
+variable "generated_keys" {
+  type    = any
+  default = {}
+}
+
+variable "workload_grants" {
+  type    = any
+  default = {}
+}
+
 variable "state_passphrase" {
   description = "Encrypts state and plans. Supplied by the pipeline from Key Vault."
   type        = string

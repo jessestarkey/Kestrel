@@ -47,6 +47,13 @@ def tfvars(path):
     m = re.search(r'^dns_servers\s*=\s*\[(.*?)\]', t, re.M)
     if m:
         out['dns'] = re.findall(r'"([^"]+)"', m.group(1))
+    # The spoke's Key Vault keys and grants, one line each.
+    out['keys'], out['grants'] = [], []
+    for block, field in (('generated_keys', 'keys'), ('workload_grants', 'grants')):
+        m = re.search(rf'^{block}\s*=\s*\{{(.*?)^\}}', t, re.M | re.S)
+        if m:
+            for name, body in re.findall(r'^\s*([a-z0-9-]+)\s*=\s*\{(.*?)\}\s*$', m.group(1), re.M):
+                out[field].append({'name': name, **dict(re.findall(r'([a-z_]+)\s*=\s*"?([^",\]]+?)"?(?:,|\s*$)', body))})
     return out
 
 

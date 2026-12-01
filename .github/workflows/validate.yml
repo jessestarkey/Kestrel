@@ -51,6 +51,10 @@ jobs:
           done
       - name: Test the identity segmentation
         run: tofu -chdir=infra/identity/entra test
+      - name: Test the spoke Key Vault
+        run: |
+          tofu -chdir=infra/landing-zone/modules/key-vault init -backend=false -input=false
+          tofu -chdir=infra/landing-zone/modules/key-vault test
 
   ansible:
     name: Hardening roles (ansible-lint)

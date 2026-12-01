@@ -17,3 +17,12 @@ tags = {
   criticality    = "tier3"
   end-of-support = "service-managed"
 }
+
+# The pipeline's dev/test signing key, used by the team runners. Generated in the vault's HSMs, P-384 under CNSA, rotated yearly (KMP, Section 3).
+generated_keys = {
+  devtest-signing = { type = "EC-HSM", operations = ["sign", "verify"], rotate_days = 365 }
+}
+
+workload_grants = {
+  devtest-signing-signer = { principal_id = "00000000-0000-0000-0000-000000000202", object_kind = "key", object_name = "devtest-signing", role = "Key Vault Crypto User" }
+}

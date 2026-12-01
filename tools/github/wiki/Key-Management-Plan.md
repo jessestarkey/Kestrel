@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.2 |
-| Date | 2026-11-25 |
+| KMP Version | 0.3 |
+| Date | 2027-04-14 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -29,6 +29,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 |---|---|---|---|
 | 0.1 | 2026-11-25 | KESTREL Tier 0 administrators | Initial draft for Configuration Control Board review |
 | 0.2 | 2027-02-15 | KESTREL Tier 0 administrators | Linked the module inventory and stated how the algorithm baseline is enforced |
+| 0.3 | 2027-04-14 | KESTREL Tier 0 administrators | Added the vault infrastructure built in every spoke, and the yearly review of the tier selection |
 
 ---
 
@@ -86,7 +87,7 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.5.1, DA-3.1.4, and DA-3.3.2.*
+*Traces to DA-2.5.1, DA-3.1.4, DA-3.3.1, and DA-3.3.2.*
 
 **Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups.
 
@@ -110,7 +111,18 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 | Root keys | nShield HSMs in the data center | The root certificate authority, the issuing authorities, the fleet signing key, and the datalink key material | FIPS 140-3 Level 3, under KESTREL's own security world |
 | Standby | nShield HSM at the alternate site | Backups of the root keys and escrowed keys | Survives the loss of the data center |
 
-Key Vault Premium's throughput covers KESTREL's peak, which is training runs unwrapping data keys. The Platform Team checks throttling in Splunk each quarter. The HSMs run as a pair in the data center, so one can fail without stopping signing or issuance.
+Key Vault Premium's throughput covers KESTREL's peak, which is training runs unwrapping data keys. The Platform Team checks throttling in Splunk each quarter. The HSMs run as a pair in the data center, so one can fail without stopping signing or issuance. The tier selection is reviewed each year against the required validation level, throughput, and availability.
+
+**Vault infrastructure.** Every spoke's vault is built by the same OpenTofu module, so no spoke has a key store of its own design. Each vault has the following properties:
+
+- It is reached only through a private endpoint in its own spoke, with public network access off and its firewall denying everything else.
+- It authorizes through Entra ID roles rather than access policies, so the identity platform decides who may use it.
+- It sends every operation to the security logging workspace, which forwards to Splunk.
+- It has purge protection and 90-day soft delete on.
+- Its key administrator role is a custom role that manages keys and secrets but cannot read a secret's value or use a key. Tier 0 holds it only as an eligible assignment in PIM.
+- Workloads are granted one key or one secret each, by name, and only key user roles.
+
+The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/modules/key-vault). Its tests, run in the Validate infrastructure workflow, check each of these properties and reject a weak or software key, an administrative role for a workload, and a grant to a whole vault.
 
 ---
 

@@ -18,3 +18,12 @@ tags = {
   criticality    = "tier1"
   end-of-support = "service-managed"
 }
+
+# The pipeline's release signing key, used by the protected release runner. Generated in the vault's HSMs, P-384 under CNSA, rotated yearly (KMP, Section 3).
+generated_keys = {
+  release-signing = { type = "EC-HSM", operations = ["sign", "verify"], rotate_days = 365 }
+}
+
+workload_grants = {
+  release-signing-signer = { principal_id = "00000000-0000-0000-0000-000000000201", object_kind = "key", object_name = "release-signing", role = "Key Vault Crypto User" }
+}
