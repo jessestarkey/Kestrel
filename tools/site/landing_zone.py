@@ -94,8 +94,28 @@ for row in re.findall(r'^\| (F\d+) \|(.*)\|\s*$', open(os.path.join(ROOT, 'docs'
     cells = [c.strip() for c in row[1].split('|')]
     flows[row[0]] = {'from': cells[0], 'to': cells[1], 'data': cells[2]}
 
+# The sites beyond the cloud: their circuits and BGP sessions, and their segments.
+hybrid = yaml.safe_load(open(os.path.join(INFRA, 'network', 'hybrid-connectivity.yaml'), encoding='utf-8'))
+seg = yaml.safe_load(open(os.path.join(INFRA, 'network', 'segments.yaml'), encoding='utf-8'))
+by_circuit = {s['circuit']: s for s in hybrid['bgp']['sessions']}
+sites = {}
+for key, label in (('data_center', 'Mission data center'), ('alternate_site', 'Alternate site')):
+    circuits = [c for c in hybrid['circuits'] if c['site'] == key]
+    sites[key] = {'label': label, 'range': hybrid['address_ranges'][key], 'circuits': circuits,
+                  'sessions': [by_circuit[c['id']] for c in circuits if c['id'] in by_circuit],
+                  'segments': [s for s in seg['segments'] if s['site'] == key]}
+network = {'sites': sites, 'tunnel': hybrid['tunnel_profile'], 'roa': hybrid['bgp']['route_origin_authorization'],
+           'high_risk': seg['high_risk_classes']}
+
+# Private DNS: the private endpoint zones and each spoke's internal zone suffix.
+dns_t = open(os.path.join(INFRA, 'landing-zone', 'private-dns', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+dns_vars = open(os.path.join(INFRA, 'landing-zone', 'private-dns', 'variables.tf'), encoding='utf-8').read()
+dns = {'zones': re.findall(r'"(privatelink[^"]*|[a-z0-9]+\.privatelink[^"]*)"', re.search(r'private_endpoint_zones\s*=\s*\[(.*?)\]', dns_t, re.S).group(1)),
+       'suffix': re.search(r'variable "internal_suffix".*?default\s*=\s*"([^"]+)"', dns_vars, re.S).group(1)}
+
 data = {'definitions': defs, 'initiatives': inits, 'assignments': assigns, 'common': common, 'spokes': spokes, 'tests': tests,
-        'hub': hub, 'rulebase': rulebase, 'flows': {f: flows[f] for r in rulebase['rules'] for f in r['flows'] if f in flows}}
+        'hub': hub, 'rulebase': rulebase, 'flows': {f: flows[f] for r in rulebase['rules'] for f in r['flows'] if f in flows},
+        'network': network, 'dns': dns}
 blob = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
 tpl = open(os.path.join(ROOT, 'tools', 'site', 'landing-zone.html'), encoding='utf-8').read()
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)

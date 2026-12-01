@@ -102,6 +102,9 @@ pre { margin: 8px 0 0; padding: 12px; background: var(--panel); border: 1px soli
 .topo svg text { font-family: var(--sans); fill: var(--ink); }
 .spoke-node { cursor: pointer; outline: none; }
 #rules table { min-width: 900px; }
+ul.lines { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+ul.lines li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+ul.lines li code { margin-right: 4px; }
 #rules td code { white-space: nowrap; }
 #rules tr.detail p { margin: 0 0 6px; }
 .spoke-node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
@@ -240,7 +243,38 @@ function hubCard() {
     <h2 style="margin-top:16px">Gateway routes</h2>
     <div class="tablewrap"><table><thead><tr><th>Destination</th><th>Next hop</th></tr></thead><tbody>
     ${D.spokes.map(sp => `<tr><td>${esc(sp.tags.segment)} <span class="muted mono">${esc(sp.address_space)}</span></td><td class="mono">${esc(h.firewall)}</td></tr>`).join('')}
-    </tbody></table></div></div>`;
+    </tbody></table></div>
+    <h2 style="margin-top:16px">Private endpoint zones</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">${D.dns.zones.length} zones, named as Microsoft publishes them for Azure Government, each linked only to Platform Prod's resolvers, with registration off.</p>
+    <div class="node">${D.dns.zones.map(z => `<span class="chip mono">${esc(z)}</span>`).join(' ')}</div></div>`;
+}
+
+// A site's card: its circuits, the BGP sessions over them, and its segments.
+function siteCard(key) {
+  const st = D.network.sites[key], t = D.network.tunnel;
+  const risk = new Set(Object.values(D.network.high_risk).flat());
+  const rangeName = r => ({ cloud: 'the cloud range', data_center: 'the data center range', alternate_site: 'the alternate site range' })[r] || r;
+  const circuits = st.circuits.map(c => `<li><code>${esc(c.id)}</code> ${esc(c.carrier)}, ${esc(c.meet_me.toLowerCase())}, ${esc(c.path)}</li>`).join('');
+  const sessions = st.sessions.map(b => `<li><code>${esc(b.id)}</code> AS ${b.local_asn} to AS ${b.peer_asn}, ${esc(b.auth.method.toUpperCase())} with the Key Vault secret <code>${esc(b.auth.secret)}</code>.
+    Accepts ${b.accept.map(rangeName).join(' and ')}, advertises ${b.advertise.map(rangeName).join(' and ')}, at most ${b.max_prefix} prefixes.</li>`).join('');
+  const segs = st.segments.map(g => {
+    const tags = [g.out_of_band ? '<span class="badge Audit">out of band</span>' : '', risk.has(g.id) ? '<span class="badge Deny">high risk</span>' : ''].join(' ');
+    const reach = g.reachable_from ? `<div class="muted">Reachable only from ${g.reachable_from.map(r => `<code>${esc(r)}</code>`).join(', ')}</div>` : '';
+    return `<tr><td><b class="mono">${esc(g.id)}</b> ${tags}<div class="muted">${esc(g.holds)}</div>${reach}</td><td class="mono">${esc(g.range)}</td></tr>`;
+  }).join('');
+  return `<div class="card"><h2>${esc(st.label)}</h2>
+    <dl>
+      <dt>Address range</dt><dd class="mono">${esc(st.range)}, illustrative</dd>
+      <dt>Path</dt><dd>${st.circuits.length === 1 ? 'Its circuit rides' : 'Its circuits ride'} DISN through the Boundary Cloud Access Point to the cloud hub, ending on the ${esc(st.circuits[0].local_end)}</dd>
+      <dt>Tunnel</dt><dd>IKEv${t.ike_version}, ${esc(t.encryption.toUpperCase())}, ${esc(t.integrity.toUpperCase())}, group ${t.dh_group} (P-384) with PFS, firewalls in ${esc(t.firewall_mode)} mode</dd>
+      <dt>Route origin</dt><dd>${esc(D.network.roa.reason)}</dd>
+    </dl>
+    <h2 style="margin-top:16px">Circuits</h2>
+    <ul class="lines">${circuits}</ul>
+    <h2 style="margin-top:16px">BGP sessions</h2>
+    <ul class="lines">${sessions}</ul>
+    <h2 style="margin-top:16px">Segments</h2>
+    <div class="tablewrap"><table><thead><tr><th>Segment</th><th>Range</th></tr></thead><tbody>${segs}</tbody></table></div></div>`;
 }
 
 // Firewall rules: the shared rule base, in order, each allow traced to its flows.
@@ -289,9 +323,22 @@ renderRules();
 // Topology: the hub at the center, each spoke peered only to it.
 let selected = 'mt1-prod';
 function renderTopology() {
-  const W = 860, H = 580, cx = W / 2, cy = H / 2, R = 215;
+  const W = 1060, H = 580, cx = W / 2, cy = H / 2, R = 215;
   const pos = D.spokes.map((s, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / D.spokes.length; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
   const lines = pos.map(([x, y]) => `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--edge)" stroke-width="2"/>`).join('');
+  // The sites beyond the cloud, joined to the hub by their circuits.
+  const sitePos = { data_center: 82, alternate_site: W - 82 };
+  const siteNodes = Object.entries(D.network.sites).map(([key, st]) => {
+    const x = sitePos[key], n = st.circuits.length, sel = selected === key;
+    const toward = x < cx ? cx - 34 : cx + 34, edge = x < cx ? x + 62 : x - 62;
+    const wires = st.circuits.map((c, i) => { const dy = (i - (n - 1) / 2) * 9;
+      return `<line x1="${edge}" y1="${cy + dy}" x2="${toward}" y2="${cy + dy}" stroke="var(--hub)" stroke-width="2.5"/>`; }).join('');
+    return `${wires}<g class="spoke-node" tabindex="0" role="button" aria-label="${esc(st.label)}" data-name="${key}">
+      <rect x="${x - 62}" y="${cy - 28}" width="124" height="56" rx="8" fill="${sel ? 'var(--accent-soft)' : 'var(--panel)'}" stroke="var(--hub)" stroke-width="${sel ? 3 : 2}"/>
+      <text x="${x}" y="${cy - 6}" text-anchor="middle" font-size="12" font-weight="${sel ? 600 : 500}">${esc(st.label)}</text>
+      <text x="${x}" y="${cy + 10}" text-anchor="middle" font-size="10.5" style="fill:var(--ink-3)" font-family="var(--mono)">${esc(st.range)}</text>
+      <text x="${(edge + toward) / 2}" y="${cy - (n - 1) * 4.5 - 7}" text-anchor="middle" font-size="10.5" style="fill:var(--ink-2)">${n} circuit${n === 1 ? '' : 's'}</text></g>`;
+  }).join('');
   const nodes = D.spokes.map((s, i) => {
     const [x, y] = pos[i], sel = s.name === selected, prod = s.tags.environment === 'prod';
     const anchor = x < cx - 10 ? 'end' : x > cx + 10 ? 'start' : 'middle';
@@ -301,25 +348,26 @@ function renderTopology() {
       <text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" font-size="12.5" font-weight="${sel ? 600 : 500}">${esc(s.tags.segment)}</text>
       <text x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}" font-size="11" style="fill:var(--ink-3)" font-family="var(--mono)">${esc(s.address_space)}</text></g>`;
   }).join('');
-  const hubSel = selected === 'hub';
-  const s = hubSel ? D.spokes[0] : D.spokes.find(x => x.name === selected);
+  const hubSel = selected === 'hub', siteSel = D.network.sites[selected];
+  const s = (hubSel || siteSel) ? D.spokes[0] : D.spokes.find(x => x.name === selected);
   $('#topology').innerHTML = `<h1>Network topology</h1>
-    <p class="sub">Hub and spoke. Every spoke peers only with the cloud hub, and each subnet routes all traffic to the hub firewall, which inspects east-west and north-south alike. Select the hub or a spoke to see what the code builds.</p>
+    <p class="sub">Hub and spoke. Every spoke peers only with the cloud hub, and each subnet routes all traffic to the hub firewall, which inspects east-west and north-south alike. The data center and the alternate site reach the hub over dedicated circuits. Select the hub, a spoke, or a site to see what the code builds.</p>
     <div class="topo">
-      <div class="card"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The cloud hub at the center, peered with ten spokes">
-        ${lines}
+      <div class="card"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The cloud hub at the center, peered with ten spokes, with the data center and alternate site joined by circuits">
+        ${lines}${siteNodes}
         <g class="spoke-node" tabindex="0" role="button" aria-label="Cloud hub" data-name="hub">
         <circle cx="${cx}" cy="${cy}" r="34" fill="var(--hub)" stroke="var(--ink)" stroke-width="${hubSel ? 3 : 0}"/>
         <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" font-weight="600" style="fill:#fff">Hub</text>
         <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" style="fill:#fff" font-family="var(--mono)">FW ${esc(D.hub.firewall)}</text></g>
         ${nodes}</svg>
-        <div class="legend"><span><i></i>peering to the hub only</span><span>Solid ring: production. Dashed ring: dev/test.</span></div></div>
-      ${hubSel ? hubCard() : `<div class="card"><h2>${esc(s.tags.segment)}</h2>
+        <div class="legend"><span><i></i>peering to the hub only</span><span><i style="border-top-color:var(--hub)"></i>circuit, carried in a CNSA tunnel</span><span>Solid ring: production. Dashed ring: dev/test.</span></div></div>
+      ${hubSel ? hubCard() : siteSel ? siteCard(selected) : `<div class="card"><h2>${esc(s.tags.segment)}</h2>
         <dl>
           <dt>Subscription</dt><dd class="mono">${esc(s.subscription_id)}</dd>
           <dt>Address space</dt><dd class="mono">${esc(s.address_space)}</dd>
           <dt>Owner</dt><dd>${esc(s.tags['owner-team'])}, ${esc(s.tags.environment)}, ${esc(s.tags.criticality)}</dd>
-          <dt>DNS</dt><dd class="mono">${esc((D.common.dns || []).join(', '))}</dd>
+          <dt>DNS</dt><dd><span class="mono">${esc((D.common.dns || []).join(', '))}</span>, the Platform Prod resolvers</dd>
+          <dt>Private zone</dt><dd><code>${esc(s.name)}.${esc(D.dns.suffix)}</code>, internal only, never delegated publicly</dd>
           <dt>Route</dt><dd><code>0.0.0.0/0</code> to the hub firewall <code>${esc(D.hub.firewall)}</code>, learned routes off</dd>
           <dt>Inbound</dt><dd>Denied at priority 4096 unless a mapped flow allows it</dd>
           <dt>Peering</dt><dd>To the hub only, forwarded traffic allowed, no gateway transit</dd>
