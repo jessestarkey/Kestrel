@@ -1,14 +1,20 @@
-# Publishes the outcome dependency graph to GitHub Pages. The SIP build writes
-# docs/04-sip/dependencies.json, and tools/sip/graph.py embeds it in one page.
-name: Dependency graph
+# Publishes KESTREL's GitHub Pages site: a homepage linking to every program document,
+# and the outcome dependency graph under dependencies/. tools/site/build.py builds both.
+name: Pages site
 
 on:
   push:
     branches: [main]
     paths:
+      - docs/01-system-description.md
+      - docs/02-ccsd.md
+      - docs/*/index.md
+      - docs/assets/**
       - docs/04-sip/dependencies.json
       - tools/sip/graph.html
       - tools/sip/graph.py
+      - tools/site/**
+      - tools/github/wiki/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -28,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: python3 tools/sip/graph.py _site
+      - run: python3 tools/site/build.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

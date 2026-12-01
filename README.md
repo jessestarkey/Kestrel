@@ -12,12 +12,13 @@ KESTREL's real tools would be self-hosted inside its authorization boundary. Her
 
 | Open | Stands in for | What you'll find |
 |---|---|---|
-| [`docs/`](docs/) | Configuration-controlled documents | The system description, CCSD, SADD, and Security Implementation Plan |
-| [Project board](https://github.com/users/jessestarkey/projects/3) | Jira board | The Identity focus area's work, with each item's phase, team, dates, and activity metadata, moving through Backlog, Ready, In Progress, Blocked, In Review, and Done |
+| [Program site](https://jessestarkey.github.io/Kestrel/) | The program's document portal | Links to every document below, and the [outcome dependency graph](https://jessestarkey.github.io/Kestrel/dependencies/) |
+| [`docs/`](docs/) | Configuration-controlled documents | The system description, CCSD, SADD, Security Implementation Plan, SCTM, and SSP |
+| [Project board](https://github.com/users/jessestarkey/projects/3) | Jira board | Every focus area's work, with each item's phase, team, dates, and activity metadata, moving through Backlog, Ready, In Progress, Blocked, In Review, and Done |
 | [Issues](https://github.com/jessestarkey/Kestrel/issues) | Jira issues | The same work as initiative, epics, stories, and sub-tasks, with blocked-by links between stories |
 | [Wiki](https://github.com/jessestarkey/Kestrel/wiki) | Confluence | The governing plans and charters, the runbooks that carry them out, and records such as Security Impact Analyses |
 
-The pinned issue [About this demonstration](https://github.com/jessestarkey/Kestrel/issues/179) explains the mapping in more detail. Only the Identity focus area is loaded on the board and in the issues so far.
+The pinned issue [About this demonstration](https://github.com/jessestarkey/Kestrel/issues/179) explains the mapping in more detail.
 
 ## Why a notional system
 
