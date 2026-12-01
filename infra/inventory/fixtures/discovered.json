@@ -1,0 +1,54 @@
+[
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-mt1-prod",
+  "name": "vnet-mt1-prod",
+  "type": "microsoft.network/virtualnetworks",
+  "location": "usgovvirginia",
+  "subscription": "mt1-prod",
+  "owner_team": "Mission Team 1",
+  "segment": "Mission Team 1 Prod",
+  "environment": "prod",
+  "classification": "CUI",
+  "criticality": "tier1",
+  "end_of_support": "service-managed"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-keys/providers/Microsoft.KeyVault/vaults/kv-kestrel-mt1-prod",
+  "name": "kv-kestrel-mt1-prod",
+  "type": "microsoft.keyvault/vaults",
+  "location": "usgovvirginia",
+  "subscription": "mt1-prod",
+  "owner_team": "Mission Team 1",
+  "segment": "Mission Team 1 Prod",
+  "environment": "prod",
+  "classification": "CUI",
+  "criticality": "tier2",
+  "end_of_support": "service-managed"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-portal/providers/Microsoft.Sql/servers/sql-mt1-portal",
+  "name": "sql-mt1-portal",
+  "type": "microsoft.sql/servers",
+  "location": "usgovvirginia",
+  "subscription": "mt1-prod",
+  "owner_team": "Mission Team 1",
+  "segment": "Mission Team 1 Prod",
+  "environment": "prod",
+  "classification": "CUI",
+  "criticality": "tier1",
+  "end_of_support": "service-managed"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-scratch/providers/Microsoft.Storage/storageAccounts/stmt1scratch",
+  "name": "stmt1scratch",
+  "type": "microsoft.storage/storageaccounts",
+  "location": "usgovvirginia",
+  "subscription": "mt1-prod",
+  "owner_team": "Mission Team 1",
+  "segment": "",
+  "environment": "prod",
+  "classification": "",
+  "criticality": "",
+  "end_of_support": ""
+ }
+]

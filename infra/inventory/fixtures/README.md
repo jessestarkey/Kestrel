@@ -1,0 +1,1 @@
+These exports are a notional sample, shaped like the output of the two queries and of a Jira Service Management Assets export. They exist so `test_reconcile.py` can prove the reconciler sorts each case correctly. KESTREL is fictional, and none of these resources exist.

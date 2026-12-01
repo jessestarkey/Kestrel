@@ -1,0 +1,44 @@
+[
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-mt1-prod",
+  "name": "vnet-mt1-prod",
+  "type": "microsoft.network/virtualnetworks",
+  "location": "usgovvirginia",
+  "subscription": "mt1-prod",
+  "owner-team": "Mission Team 1",
+  "segment": "Mission Team 1 Prod",
+  "environment": "prod",
+  "classification": "CUI",
+  "criticality": "tier1",
+  "end-of-support": "service-managed",
+  "status": "in service"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-keys/providers/Microsoft.KeyVault/vaults/kv-kestrel-mt1-prod",
+  "name": "kv-kestrel-mt1-prod",
+  "type": "microsoft.keyvault/vaults",
+  "location": "usgovvirginia",
+  "subscription": "mt1-prod",
+  "owner-team": "Mission Team 1",
+  "segment": "Mission Team 1 Prod",
+  "environment": "prod",
+  "classification": "CUI",
+  "criticality": "tier1",
+  "end-of-support": "service-managed",
+  "status": "in service"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-old/providers/Microsoft.Compute/virtualMachines/vm-mt1-legacy",
+  "name": "vm-mt1-legacy",
+  "type": "microsoft.compute/virtualmachines",
+  "location": "usgovvirginia",
+  "subscription": "mt1-prod",
+  "owner-team": "Mission Team 1",
+  "segment": "Mission Team 1 Prod",
+  "environment": "prod",
+  "classification": "CUI",
+  "criticality": "tier1",
+  "end-of-support": "service-managed",
+  "status": "in service"
+ }
+]

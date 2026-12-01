@@ -54,6 +54,11 @@ jobs:
         run: |
           python3 infra/network/check.py
           python3 infra/network/test_check.py
+      - name: Check the asset inventory and licenses
+        run: |
+          python3 infra/inventory/check.py
+          python3 infra/inventory/test_check.py
+          python3 infra/inventory/test_reconcile.py
       - name: Check the build runners
         run: |
           python3 infra/pipeline/render.py --check

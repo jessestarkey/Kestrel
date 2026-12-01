@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.6 |
-| Date | 2027-07-28 |
+| CMP Version | 0.7 |
+| Date | 2027-08-11 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -33,6 +33,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.4 | 2027-02-15 | Platform Team lead | Named STIG Manager as the system of record for STIG reviews, in Section 4 |
 | 0.5 | 2027-07-14 | Platform Team lead | Added the rule base as code, rule base change governance, URL filtering, segment allocation, and out-of-band management to Section 8 |
 | 0.6 | 2027-07-28 | Platform Team lead | Added the edge listeners, managed service integration, and internal connection review to Section 10 |
+| 0.7 | 2027-08-11 | Platform Team lead | Added the asset inventory, subscriptions outside the landing zone, and license tracking to Section 1 |
 
 ---
 
@@ -46,7 +47,7 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 
 ## 1. Provisioning and Secure Defaults
 
-*Traces to DI-2.1.1 and DI-2.1.2.*
+*Traces to DI-1.1.1 to DI-1.1.3, DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
 
 **Cloud.** Every cloud resource is created by OpenTofu through GitLab, from the Platform Team's landing zone modules. The modules apply secure settings at creation. Azure Policy and the pipeline's Conftest checks block any resource that departs from them or lacks its required tags. Azure Policy denies creation in the portal outside break-glass.
 
@@ -55,6 +56,18 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 **Fleet.** Fleet Operations builds each station and launch system to its manufacturer's baseline under Section 4, from Phase 3.
 
 **Approval.** Every provisioning change is a GitLab merge request. A second reviewer from the owning team approves it, checking it against the module's secure defaults and the required tags. The merged request is the provisioning record. Policy checks must pass before the merge button is available.
+
+**Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the six required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
+
+- Azure Resource Graph, hourly, for every resource in KESTREL's subscriptions.
+- Defender for Endpoint's device inventory, for every server and workstation, through Azure Arc on premises.
+- The Cisco APIC, for the data center's network devices.
+
+The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/reconcile.py) compares each discovery run with the inventory. It adds new assets, updates changed ones, and marks as retired any asset discovery no longer finds. An asset missing a required tag opens a ticket to its owning team.
+
+**Subscriptions outside the landing zone.** A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/unsanctioned-subscriptions.kql) finds any subscription in KESTREL's tenant outside the KESTREL management group. Each one opens a ticket, and the Platform Team either enrolls it under the landing zone or decommissions it.
+
+**Licenses.** The [license register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/licenses.yaml) records each contract's license metric, quantity, and how usage is measured against it. Open source products take their license from their SBOMs, and source-available products record their terms. The register is reviewed each quarter, and any usage outside its terms is licensed or removed. Peer-to-peer file sharing software is prohibited, enforced by application allow-listing on every host, the shared firewall rule base, and Defender for Endpoint.
 
 ---
 

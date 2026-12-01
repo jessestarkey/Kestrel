@@ -1,0 +1,24 @@
+# KESTREL's asset inventory schema in Jira Service Management Assets. DI-1.1.1.
+#
+# Every asset carries the six required tags as attributes, the same six the spoke
+# module validates and Azure Policy requires, so an asset's record and its tags agree.
+# check.py confirms the three lists match.
+
+required_attributes: [owner-team, segment, environment, classification, criticality, end-of-support]
+
+object_types:
+  Cloud subscription:
+    source: Azure Resource Graph, resourcecontainers
+    key: subscription ID
+  Cloud resource:
+    source: Azure Resource Graph, resources
+    key: resource ID
+  Server or workstation:
+    source: Defender for Endpoint device inventory, through Azure Arc for on-premises hosts
+    key: device ID
+  Network device:
+    source: Cisco APIC fabric inventory
+    key: serial number
+  Software product:
+    source: The license register and each build's SBOM
+    key: product key in the Security Implementation Plan's catalog

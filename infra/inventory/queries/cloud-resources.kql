@@ -1,0 +1,14 @@
+// Every resource in KESTREL's subscriptions, with the six required tags. DI-1.1.2.
+// The inventory sync runs it hourly with az graph query and reconciles the result
+// against Jira Service Management Assets.
+resources
+| join kind=inner (
+    resourcecontainers
+    | where type == 'microsoft.resources/subscriptions'
+    | where properties.managementGroupAncestorsChain has 'kestrel'
+    | project subscriptionId, subscription = name
+  ) on subscriptionId
+| project id, name, type, location, subscription,
+    owner_team = tostring(tags['owner-team']), segment = tostring(tags['segment']),
+    environment = tostring(tags['environment']), classification = tostring(tags['classification']),
+    criticality = tostring(tags['criticality']), end_of_support = tostring(tags['end-of-support'])

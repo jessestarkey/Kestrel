@@ -1,0 +1,60 @@
+# KESTREL's license register. DI-1.1.5.
+#
+# One entry per contract in the Security Implementation Plan's catalog, with the license
+# metric, the quantity bought, how usage is measured against it, and who owns it. Open
+# source products take their license from each package's SBOM in Dependency-Track,
+# source-available products record their terms below, and government-furnished products
+# carry no license. check.py confirms every product in the catalog falls under one of
+# the four, and that the register was reviewed this quarter.
+#
+# NOTIONAL: KESTREL is fictional, so these quantities and dates are invented.
+
+reviewed: 2027-08-03
+
+contracts:
+  C01: { kind: service, metric: consumption, quantity: annual commitment, usage: Azure Cost Management by subscription, owner: Platform Team }
+  C02: { kind: software, metric: per user and per device, quantity: 450 users, usage: Microsoft 365 admin center license report, owner: IT Operations }
+  C03: { kind: software, metric: per user, quantity: 500 users, usage: Atlassian license page and Jira user directory, owner: IT Operations }
+  C04: { kind: software, metric: per user, quantity: 200 users, usage: GitLab billable users report, owner: Platform Team }
+  C05: { kind: software, metric: per server, quantity: 4 servers, usage: Artifactory license usage page, owner: Platform Team }
+  C06: { kind: software, metric: ingest per day, quantity: 600 GB a day, usage: Splunk license usage report, owner: Security Team }
+  C07: { kind: software, metric: per privileged user, quantity: 60 users, usage: CyberArk license report, owner: Platform Team (Tier 0 administrators) }
+  C08: { kind: software, metric: per firewall and per Panorama, quantity: 2 VM-Series, 2 PA-Series pairs, 1 Panorama pair, usage: Panorama license management, owner: Platform Team }
+  C09: { kind: hardware, metric: per device and per endpoint, quantity: 1 fabric, 2,000 ISE endpoints, usage: APIC and ISE license dashboards, owner: Platform Team }
+  C10: { kind: hardware, metric: per module, quantity: 3 modules, usage: The security world's module list, owner: Platform Team (Tier 0 administrators) }
+  C11: { kind: software, metric: per certificate, quantity: 20,000 certificates, usage: Keyfactor certificate inventory, owner: Platform Team (Tier 0 administrators) }
+  C12: { kind: software, metric: per appliance and per query rate, quantity: 6 appliances, usage: Infoblox Grid license report, owner: Platform Team }
+  C13: { kind: hardware, metric: per sensor, quantity: 8 sensors, usage: Central Management Console sensor list, owner: Fleet Operations }
+  C14: { kind: hardware, metric: per sensor, quantity: 4 sensors, usage: Corelight fleet manager, owner: Security Team }
+  C15: { kind: software, metric: per workload, quantity: 400 workloads, usage: Veeam license usage report, owner: Platform Team }
+  C16: { kind: hardware, metric: per terabyte, quantity: 2 PB, usage: StorageGRID capacity report, owner: Data Team }
+  C17: { kind: software, metric: per protected subnet, quantity: 40 subnets, usage: ShadowPlus deployment report, owner: Security Team }
+  C18: { kind: software, metric: per agent, quantity: 100 agents, usage: AttackIQ agent list, owner: Security Team }
+  C19: { kind: software, metric: per application, quantity: 8 applications, usage: Contrast application list, owner: Platform Team }
+  C20: { kind: hardware, metric: per unit, quantity: 2 units in the data center, 1 at the alternate site, 1 per operating site, usage: The asset inventory, owner: Platform Team }
+  C21: { kind: software, metric: per host, quantity: 300 hosts, usage: Red Hat subscription watch and Automation Platform host count, owner: Platform Team }
+  C22: { kind: software, metric: per user, quantity: 250 users, usage: Pomerium console user count, owner: Platform Team }
+  C23: { kind: hardware, metric: per sensor, quantity: 6 sensors, usage: Bastille sensor list, owner: Security Team }
+  C24: { kind: hardware, metric: per key, quantity: 12 keys, usage: The break-glass custody log, owner: Platform Team (Tier 0 administrators) }
+  C25: { kind: service, metric: per circuit, quantity: 3 circuits, usage: The carriers' circuit inventory, owner: Platform Team }
+  C26: { kind: service, metric: per aircraft and per station, quantity: 12 aircraft and their stations, usage: Fleet Operations' fleet records, owner: Fleet Operations }
+  C27: { kind: software, metric: per conversion host, quantity: Each mission team's conversion hosts, usage: The asset inventory, owner: Data Team }
+  C28: { kind: service, metric: per engagement, quantity: 2 engagements a year, usage: The engagement schedule, owner: Security Team (ISSM) }
+  C29: { kind: software, metric: per monitored asset and per developer, quantity: 50 public assets, 200 developers, usage: Each service's usage report, owner: Security Team }
+  C30: { kind: software, metric: per erasure, quantity: 500 erasures, usage: Blancco erasure reports, owner: IT Operations }
+  C31: { kind: service, metric: per agreement, quantity: One service agreement, usage: The service agreement's terms, owner: Security Team (ISSM) }
+  C32: { kind: software, metric: per endpoint, quantity: 1 endpoint, usage: Trellix ePO endpoint list, owner: Fleet Operations }
+  C33: { kind: service, metric: per user, quantity: 40 on-call users, usage: The paging service's user list, owner: Security Team }
+
+# Source-available products, whose license is neither open source nor a purchased contract.
+# Each records the license and why KESTREL's use falls within it.
+source_available:
+  packer: { license: Business Source License 1.1, use: Building KESTREL's own images, which the license permits since KESTREL offers no competing service, owner: Platform Team }
+
+# Peer-to-peer file sharing is prohibited. Each control below enforces it.
+peer_to_peer:
+  prohibited: [bittorrent, emule, gnutella, ares, soulseek]
+  enforced_by:
+    - App Control for Business and fapolicyd allow only listed software on every host
+    - The shared firewall rule base names its applications and denies everything else
+    - Defender for Endpoint alerts on any peer-to-peer client it detects

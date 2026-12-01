@@ -1,0 +1,8 @@
+// Subscriptions in KESTREL's tenant that sit outside the KESTREL management group.
+// DI-1.1.3. Any row is a subscription the landing zone never enrolled, so its
+// resources run outside KESTREL's policy. The sync opens a ticket for each one.
+resourcecontainers
+| where type == 'microsoft.resources/subscriptions'
+| where not(properties.managementGroupAncestorsChain has 'kestrel')
+| project subscriptionId, name, state = tostring(properties.state),
+    chain = properties.managementGroupAncestorsChain

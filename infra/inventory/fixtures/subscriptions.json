@@ -1,0 +1,23 @@
+[
+ {
+  "subscriptionId": "00000000-0000-0000-0000-000000000008",
+  "name": "mt1-prod",
+  "chain": [
+   {
+    "name": "kestrel"
+   },
+   {
+    "name": "tenant-root"
+   }
+  ]
+ },
+ {
+  "subscriptionId": "00000000-0000-0000-0000-0000000000ff",
+  "name": "sandbox-trial",
+  "chain": [
+   {
+    "name": "tenant-root"
+   }
+  ]
+ }
+]
