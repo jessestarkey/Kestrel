@@ -106,7 +106,7 @@ for name in pages:
                           DESC.get(name) or first_sentence(text)))
 
 tools = [card('dependencies/', 'Outcome Dependency Graph', '', 'Every outcome as a node, with arrows to the outcomes that wait on it.'),
-         card('landing-zone/', 'Landing Zone Console', '', 'The policies, spokes, and guardrail tests the infrastructure code defines, read from the code itself.'),
+         card('landing-zone/', 'Landing Zone Console', '', 'The policies, the hub and spokes, the firewall rules with the data flows they carry, and the guardrail tests, read from the code itself.'),
          card('checklists/', 'STIG Checklists', '', 'Every DISA STIG checklist filed as evidence, with the status, finding, and controls of each rule.'),
          card(BOARD_URL, 'Project Board', '', 'The work items, standing in for Jira, with each one\'s phase, team, and status.'),
          card(WIKI_URL, 'Program Wiki', '', 'The program space, standing in for Confluence, where the governing documents live.'),

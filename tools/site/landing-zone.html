@@ -100,7 +100,10 @@ pre { margin: 8px 0 0; padding: 12px; background: var(--panel); border: 1px soli
 .topo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
 .topo svg { width: 100%; height: auto; display: block; }
 .topo svg text { font-family: var(--sans); fill: var(--ink); }
-.spoke-node { cursor: pointer; }
+.spoke-node { cursor: pointer; outline: none; }
+#rules table { min-width: 900px; }
+#rules td code { white-space: nowrap; }
+#rules tr.detail p { margin: 0 0 6px; }
 .spoke-node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
 dt { color: var(--ink-3); }
@@ -132,12 +135,14 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
     <a href="#overview" data-view="overview">Overview</a>
     <a href="#policies" data-view="policies">Policies <span class="n" id="n-pol"></span></a>
     <a href="#topology" data-view="topology">Network topology <span class="n" id="n-spk"></span></a>
+    <a href="#rules" data-view="rules">Firewall rules <span class="n" id="n-rul"></span></a>
     <a href="#tests" data-view="tests">Guardrail tests <span class="n" id="n-tst"></span></a>
   </nav>
   <main>
     <section id="overview"></section>
     <section id="policies" hidden></section>
     <section id="topology" hidden></section>
+    <section id="rules" hidden></section>
     <section id="tests" hidden></section>
   </main>
 </div>
@@ -153,6 +158,7 @@ const effectIn = (def, init) => init && init.overrides[def.name] ? 'Audit' : def
 $('#n-pol').textContent = D.definitions.length;
 $('#n-spk').textContent = D.spokes.length;
 $('#n-tst').textContent = D.tests.length;
+$('#n-rul').textContent = D.rulebase.rules.length;
 
 // Overview: what is assigned where, and what every subscription inherits.
 const assignChips = D.assignments.map(a => `<span class="chip assign" title="${esc(initOf[a.initiative].display)}">&#9670; ${esc(a.name)}</span>`).join(' ');
@@ -212,6 +218,74 @@ function renderPolicies() {
 }
 renderPolicies();
 
+// The cloud hub's card, from the hub's values file.
+function hubCard() {
+  const h = D.hub;
+  return `<div class="card"><h2>Cloud hub</h2>
+    <dl>
+      <dt>Address space</dt><dd class="mono">${esc(h.address_space)}</dd>
+      <dt>Firewalls</dt><dd>Two VM-Series firewalls, version ${esc(h.version)}, in availability zones 1 and 2, on the isolated size <code>${esc(h.size)}</code></dd>
+      <dt>Load balancer</dt><dd>Internal, HA ports, every protocol and port to the pair, at <code>${esc(h.firewall)}</code>, every spoke's next hop</dd>
+      <dt>Interfaces</dt><dd>Management, untrust, and trust on each firewall. Only untrust and trust forward traffic.</dd>
+      <dt>Peering</dt><dd>The hub side of all ${D.spokes.length} spokes, forwarding traffic, never offering the gateway</dd>
+      <dt>Circuit routes</dt><dd>Traffic arriving over the circuits goes to the firewalls before any spoke</dd>
+      <dt>Public addresses</dt><dd>None. Outbound traffic leaves over the circuits to the Boundary Cloud Access Point.</dd>
+      <dt>Sign-in</dt><dd>No passwords, encryption at the host, and a break-glass key supplied by the pipeline</dd>
+      <dt>Policy</dt><dd>From Panorama's <code>${esc(D.rulebase.device_group)}</code> device group. <a href="#rules">See the firewall rules</a>.</dd>
+    </dl>
+    <h2 style="margin-top:16px">Subnets</h2>
+    <div class="tablewrap"><table><thead><tr><th>Subnet</th><th>Prefix</th></tr></thead><tbody>
+    ${Object.entries(h.subnets).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <h2 style="margin-top:16px">Gateway routes</h2>
+    <div class="tablewrap"><table><thead><tr><th>Destination</th><th>Next hop</th></tr></thead><tbody>
+    ${D.spokes.map(sp => `<tr><td>${esc(sp.tags.segment)} <span class="muted mono">${esc(sp.address_space)}</span></td><td class="mono">${esc(h.firewall)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+// Firewall rules: the shared rule base, in order, each allow traced to its flows.
+function renderRules() {
+  const R = D.rulebase, rules = R.rules;
+  const allows = rules.filter(r => r.action === 'allow');
+  const cited = new Set(allows.flatMap(r => r.flows));
+  const list = xs => xs.map(x => `<code>${esc(x)}</code>`).join(' ');
+  const rows = rules.map((r, k) => {
+    const allow = r.action === 'allow';
+    const flowChips = r.flows.map(f => `<span class="chip" title="${esc(D.flows[f] ? D.flows[f].data : '')}">${esc(f)}</span>`).join(' ');
+    const detail = r.flows.length ? r.flows.map(f => { const x = D.flows[f]; return x ? `<p><b>${esc(f)}</b>: ${esc(x.from)} to ${esc(x.to)}. ${esc(x.data)}.</p>` : ''; }).join('')
+      : `<p>${k === rules.length - 1 ? 'Denies everything the rules above do not allow.' : 'Denies this traffic outright, ahead of any later allow.'}</p>`;
+    const cat = r.url_category ? `<p><b>URL category</b> <code>${esc(r.url_category)}</code>: ${list(R.url_categories[r.url_category].urls)}</p>` : '';
+    const dyn = r.destination.filter(d => R.dynamic_lists[d]).map(d => `<p><b>Dynamic list</b> <code>${esc(d)}</code>: ${esc(R.dynamic_lists[d].source)}</p>`).join('');
+    return `<tr class="def" tabindex="0" aria-expanded="false">
+      <td class="mono muted">${k + 1}</td>
+      <td><b>${esc(r.name)}</b><div>${flowChips}</div></td>
+      <td>${list(r.from)}<div class="muted">to</div>${list(r.to)}</td>
+      <td>${list(r.source)}<div class="muted">to</div>${list(r.destination)}</td>
+      <td>${list(r.applications)}</td>
+      <td><span class="badge ${allow ? 'Allowed' : 'Deny'}">${allow ? 'Allow' : 'Deny'}</span></td></tr>
+      <tr class="detail" hidden><td colspan="6">${detail}${cat}${dyn}
+        <p class="muted">${allow ? 'Carries the kestrel-strict profile group: antivirus, anti-spyware, vulnerability protection, URL filtering, and WildFire analysis. ' : ''}Logs at session end.</p></td></tr>`;
+  }).join('');
+  $('#rules').innerHTML = `<h1>Firewall rules</h1>
+    <p class="sub">One shared rule base, applied through Panorama to the <code>${esc(R.device_group)}</code> device group: the cloud hub's VM-Series pair, the data center hub's PA-Series pair, and the alternate site firewall. Every rule that allows traffic names the documented data flow it carries, and the last rule denies everything else. Select a rule to see its flows.</p>
+    <div class="tiles">
+      <div class="tile"><b>${rules.length}</b><span>rules, in order</span></div>
+      <div class="tile"><b>${allows.length}</b><span>allow, each traced to a flow</span></div>
+      <div class="tile"><b>${rules.length - allows.length}</b><span>deny</span></div>
+      <div class="tile"><b>${cited.size}</b><span>data flows carried</span></div>
+      <div class="tile"><b>${R.url_filtering.block.length}</b><span>URL categories blocked</span></div>
+    </div>
+    <div class="card tablewrap"><table><thead><tr><th>#</th><th>Rule and flows</th><th>Zones</th><th>Addresses</th><th>Applications</th><th>Action</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    <div class="card"><h2>Blocked URL categories</h2><div class="node">${R.url_filtering.block.map(c => `<span class="chip">${esc(c)}</span>`).join(' ')}</div></div>`;
+  document.querySelectorAll('#rules tr.def').forEach(tr => {
+    const toggle = () => { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.setAttribute('aria-expanded', String(!d.hidden)); };
+    tr.addEventListener('click', toggle);
+    tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+}
+renderRules();
+
 // Topology: the hub at the center, each spoke peered only to it.
 let selected = 'mt1-prod';
 function renderTopology() {
@@ -227,18 +301,20 @@ function renderTopology() {
       <text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" font-size="12.5" font-weight="${sel ? 600 : 500}">${esc(s.tags.segment)}</text>
       <text x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}" font-size="11" style="fill:var(--ink-3)" font-family="var(--mono)">${esc(s.address_space)}</text></g>`;
   }).join('');
-  const s = D.spokes.find(x => x.name === selected);
+  const hubSel = selected === 'hub';
+  const s = hubSel ? D.spokes[0] : D.spokes.find(x => x.name === selected);
   $('#topology').innerHTML = `<h1>Network topology</h1>
-    <p class="sub">Hub and spoke. Every spoke peers only with the cloud hub, and each subnet routes all traffic to the hub firewall, which inspects east-west and north-south alike. Select a spoke to see what the module builds.</p>
+    <p class="sub">Hub and spoke. Every spoke peers only with the cloud hub, and each subnet routes all traffic to the hub firewall, which inspects east-west and north-south alike. Select the hub or a spoke to see what the code builds.</p>
     <div class="topo">
       <div class="card"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The cloud hub at the center, peered with ten spokes">
         ${lines}
-        <circle cx="${cx}" cy="${cy}" r="34" fill="var(--hub)"/>
+        <g class="spoke-node" tabindex="0" role="button" aria-label="Cloud hub" data-name="hub">
+        <circle cx="${cx}" cy="${cy}" r="34" fill="var(--hub)" stroke="var(--ink)" stroke-width="${hubSel ? 3 : 0}"/>
         <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" font-weight="600" style="fill:#fff">Hub</text>
-        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" style="fill:#fff" font-family="var(--mono)">FW ${esc(D.hub.firewall)}</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" style="fill:#fff" font-family="var(--mono)">FW ${esc(D.hub.firewall)}</text></g>
         ${nodes}</svg>
         <div class="legend"><span><i></i>peering to the hub only</span><span>Solid ring: production. Dashed ring: dev/test.</span></div></div>
-      <div class="card"><h2>${esc(s.tags.segment)}</h2>
+      ${hubSel ? hubCard() : `<div class="card"><h2>${esc(s.tags.segment)}</h2>
         <dl>
           <dt>Subscription</dt><dd class="mono">${esc(s.subscription_id)}</dd>
           <dt>Address space</dt><dd class="mono">${esc(s.address_space)}</dd>
@@ -265,7 +341,7 @@ function renderTopology() {
         </tbody></table></div>
         <h2 style="margin-top:16px">Tags</h2>
         <div class="node">${Object.entries(s.tags).map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> ${esc(v)}</span>`).join(' ')}</div>
-      </div></div>`;
+      </div>`}</div>`;
   document.querySelectorAll('.spoke-node').forEach(g => {
     const pick = () => { selected = g.dataset.name; renderTopology(); const n = document.querySelector(`.spoke-node[data-name="${selected}"]`); if (n) n.focus(); };
     g.addEventListener('click', pick);
@@ -284,7 +360,7 @@ $('#tests').innerHTML = `<h1>Guardrail tests</h1>
   </tbody></table></div>`;
 
 // Views by hash, so each can be linked.
-const views = ['overview', 'policies', 'topology', 'tests'];
+const views = ['overview', 'policies', 'topology', 'rules', 'tests'];
 function show() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
   views.forEach(x => { $('#' + x).hidden = x !== v; });

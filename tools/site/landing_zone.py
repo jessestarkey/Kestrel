@@ -1,13 +1,15 @@
 """Build the landing zone console page from KESTREL's infra/ code.
 
 Reads the Azure Policy definitions and initiatives, the management root's assignments,
-each spoke's values, and the OPA plan tests, and embeds them in the page template
+each spoke's values, the hub's values, the shared firewall rule base with the data
+flows it cites, and the OPA plan tests, and embeds them in the page template
 tools/site/landing-zone.html. Nothing here is deployed, so the page shows the code's
 intended configuration rather than a live tenant.
 
 Run from the repository root: python tools/site/landing_zone.py <out.html>
 """
 import glob, json, os, re, sys
+import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = sys.argv[1]
@@ -78,10 +80,24 @@ for name, body in re.findall(r'^test_(\w+) if \{\n(.*?)^\}', rego, re.M | re.S):
     else:
         tests.append({'name': name.replace('_', ' '), 'type': 'azurerm_public_ip', 'values': {}, 'expect': 'Allowed', 'action': 'delete'})
 
+# The cloud hub, from its values file.
+hub_t = open(os.path.join(INFRA, 'landing-zone', 'hub', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+hub_v = lambda k: (re.search(rf'^{k}\s*=\s*"([^"]+)"', hub_t, re.M) or [None, ''])[1]
+hub_subnets = dict(re.findall(r'^\s*([A-Za-z]+)\s*=\s*"([0-9./]+)"', re.search(r'^subnets\s*=\s*\{(.*?)^\}', hub_t, re.M | re.S).group(1), re.M))
+hub = {'address_space': hub_v('address_space'), 'firewall': hub_v('firewall_ip'), 'size': hub_v('firewall_size'),
+       'version': hub_v('vmseries_version'), 'subnets': hub_subnets}
+
+# The shared rule base, with each cited flow's row from the system description.
+rulebase = yaml.safe_load(open(os.path.join(INFRA, 'network', 'rulebase.yaml'), encoding='utf-8'))
+flows = {}
+for row in re.findall(r'^\| (F\d+) \|(.*)\|\s*$', open(os.path.join(ROOT, 'docs', '01-system-description.md'), encoding='utf-8').read(), re.M):
+    cells = [c.strip() for c in row[1].split('|')]
+    flows[row[0]] = {'from': cells[0], 'to': cells[1], 'data': cells[2]}
+
 data = {'definitions': defs, 'initiatives': inits, 'assignments': assigns, 'common': common, 'spokes': spokes, 'tests': tests,
-        'hub': {'address_space': '10.20.0.0/22', 'firewall': common.get('hub_firewall_ip', '')}}
+        'hub': hub, 'rulebase': rulebase, 'flows': {f: flows[f] for r in rulebase['rules'] for f in r['flows'] if f in flows}}
 blob = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
 tpl = open(os.path.join(ROOT, 'tools', 'site', 'landing-zone.html'), encoding='utf-8').read()
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 open(OUT, 'w', encoding='utf-8', newline='\n').write(tpl.replace('/*__DATA__*/null', blob))
-print(f'{len(defs)} policies, {len(inits)} initiatives, {len(assigns)} assignments, {len(spokes)} spokes, {len(tests)} tests')
+print(f"{len(defs)} policies, {len(inits)} initiatives, {len(assigns)} assignments, {len(spokes)} spokes, {len(tests)} tests, {len(rulebase['rules'])} firewall rules")
