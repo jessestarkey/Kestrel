@@ -17,6 +17,7 @@ on:
       - tools/site/**
       - tools/github/wiki/**
       - infra/**
+      - evidence/**/*.html
       - .github/workflows/pages.yml
   workflow_dispatch:
 

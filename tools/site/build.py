@@ -9,7 +9,7 @@ tools/site/landing_zone.py into landing-zone/.
 
 Run from the repository root: python tools/site/build.py _site
 """
-import html, os, re, shutil, subprocess, sys
+import glob, html, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_site'))
@@ -295,6 +295,13 @@ footer {{ margin-top: 36px; color: var(--text-muted); font-size: 12px; }}
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8', newline='\n').write(page)
 shutil.copy(os.path.join(ROOT, 'docs', 'assets', 'kestrel-mark.svg'), OUT)
+# Evidence reports that are web pages, such as an OpenSCAP report, are served from the site,
+# since GitHub shows large files only as raw text.
+reports = glob.glob(os.path.join(ROOT, 'evidence', '*', '*.html'))
+for r in reports:
+    dest = os.path.join(OUT, 'evidence', os.path.basename(os.path.dirname(r)))
+    os.makedirs(dest, exist_ok=True)
+    shutil.copy(r, dest)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sip', 'graph.py'), os.path.join(OUT, 'dependencies')], check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'landing_zone.py'), os.path.join(OUT, 'landing-zone', 'index.html')], check=True)
 print(f'{OUT}: homepage with {len(core)} core documents and {len(pages)} wiki pages')
