@@ -95,7 +95,9 @@ AI suppliers are assessed too. From Phase 2, the review board decides how to tre
 
 ## GV-5: Authorization Management
 
-This capability carries KESTREL through authorization and keeps the authorization current afterward. It starts with the CCSD, which records KESTREL's 18 information types, their impact values, and its tailoring actions. Version 1.0 is approved, and version 1.1 is in SCA review. It is revised whenever an information type, an interconnection, or the boundary changes, including a slip of tailoring action 3. KESTREL's categorization is High for confidentiality and integrity, and Moderate for availability, by CNSSI 1253's high-water mark over those information types. The AO concurred in it on 2026-08-28, and it is reassessed with every CCSD revision.
+This capability carries KESTREL through authorization and keeps the authorization current afterward. It starts with the CCSD, which records KESTREL's 18 information types, their impact values, and its tailoring actions. Version 1.0 is approved, and version 1.1 is in SCA review. It is revised whenever an information type, an interconnection, or the boundary changes, including a slip of tailoring action 3. A check in the Validate infrastructure workflow tests every revision, confirming the categorization is the high-water mark of the information types and each tailoring action agrees with the SCTM.
+
+KESTREL's categorization is High for confidentiality and integrity, and Moderate for availability, by CNSSI 1253's high-water mark over those information types. The AO concurred in it on 2026-08-28, and it is reassessed with every CCSD revision.
 
 The design and planning documents follow from the CCSD. The SADD is built from the CCSD and the SABER in GitLab, with each outcome's design intent written by hand. The AO approves it as KESTREL's design basis, and it is rebuilt whenever the CCSD, the system description, or the SABER version changes. The Security Implementation Plan is built from the SADD in GitLab, and its records load into Jira as stories and sub-tasks. The program manager approves each revision, since only the program manager commits the staff, contracts, and budget it assumes. It is revised each quarter from Phase 1.
 
@@ -116,7 +118,7 @@ Every change process also feeds one Security Impact Analysis intake in Jira Serv
 | GV-5.1: Security Architecture and Design Document (SADD) | Planned | PL-8, PL-8(1), PM-7 | [GV-5.1](../04-sip/11-governance.md#gv-51-security-architecture-and-design-document-sadd) |  |
 | GV-5.2: Security Implementation Plan | Planned | None | [GV-5.2](../04-sip/11-governance.md#gv-52-security-implementation-plan) |  |
 | GV-5.3: System Security Plan (SSP) | Planned | PL-2, PL-1, PL-7 | [GV-5.3](../04-sip/11-governance.md#gv-53-system-security-plan-ssp) |  |
-| GV-5.4: Categorization and Control Selection Document (CCSD) | Planned | RA-2, PL-11 | [GV-5.4](../04-sip/11-governance.md#gv-54-categorization-and-control-selection-document-ccsd) |  |
+| GV-5.4: Categorization and Control Selection Document (CCSD) | Currently Does | RA-2, PL-11 | [GV-5.4](../04-sip/11-governance.md#gv-54-categorization-and-control-selection-document-ccsd) |  |
 | GV-5.5: Security Categorization | Planned | RA-2, PL-10 | [GV-5.5](../04-sip/11-governance.md#gv-55-security-categorization) |  |
 | GV-5.6: System Interconnection Agreements (ISA/MOU/MOA) | Planned | CA-3, CA-3(7) | [GV-5.6](../04-sip/11-governance.md#gv-56-system-interconnection-agreements-isamoumoa) |  |
 | GV-5.7: Authorization to Operate (ATO) Process | Planned | CA-6, PM-10 | [GV-5.7](../04-sip/11-governance.md#gv-57-authorization-to-operate-ato-process) |  |

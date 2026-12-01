@@ -5,15 +5,25 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, tools/ccsd/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, tools/ccsd/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  ccsd:
+    name: CCSD consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the CCSD against itself and the SCTM
+        run: |
+          python3 tools/ccsd/check.py
+          python3 tools/ccsd/test_check.py
+
   policy:
     name: Azure Policy and crypto inventory
     runs-on: ubuntu-latest
