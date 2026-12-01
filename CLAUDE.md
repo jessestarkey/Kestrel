@@ -48,6 +48,7 @@ Phase 1 runs from 2027-01-01 and is worked in small batches of stories. Each bat
 4. **Advance the demo clock** in `tools/clock.json`, and date evidence and approvals on it.
 5. **Close the work on the board** with `issues.py progress Done`, closing the story once all its activities are Done, since the SSP marks an outcome Currently Does only when its story is Done. Then run `status`, rebuild the SCTM and SSP, and move the affected SSP narratives from future to present tense.
 6. **Schedule periodic controls.** A periodic activity is Done once its procedure is in place and its first cycle is scheduled through `recurring.py`.
+7. **Check the site.** Once a batch is finished, decide whether its work should appear on the Pages site, and report the decision either way. Something belongs on the site when it meets two criteria: (1) a reviewer would want to see it without browsing `infra/`, and (2) the site can build it from the repository's own files, so it stays current. Prefer extending an existing page, such as a new view in the landing zone console or the checklist viewer, over adding a card to the Tools section. A short file with a check, such as a quorum policy or a circuit design, stays in the repository, where the infra README indexes it. The progress section on the homepage picks up every batch's evidence on its own.
 
 Fake data is produced only where it shows something useful, such as a real STIG scan or a decision log. Exports from systems that do not exist here are not fabricated.
 
