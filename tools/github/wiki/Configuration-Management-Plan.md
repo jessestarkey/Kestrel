@@ -15,7 +15,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.3 |
+| CMP Version | 0.4 |
 | Date | 2026-11-25 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -30,6 +30,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.1 | 2026-11-25 | Platform Team lead | Initial draft for Configuration Control Board review |
 | 0.2 | 2026-11-30 | Platform Team lead | Added the datalink antenna and transmit power check to Section 9 |
 | 0.3 | 2027-02-15 | Platform Team lead | Added the reference architecture, baselines as code, and fail-secure states to Section 4 |
+| 0.4 | 2027-02-15 | Platform Team lead | Named STIG Manager as the system of record for STIG reviews, in Section 4 |
 
 ---
 
@@ -132,6 +133,8 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 - The RHEL 9 STIG is applied through OpenSCAP, with each approved deviation listed in the role's tailoring file.
 
 Tags audit in Phase 1 and deny from Phase 2. Every change passes the Validate infrastructure workflow before it merges.
+
+**Recording STIG results.** STIG Manager is the system of record for every asset's STIG reviews. Results from the SCAP Compliance Checker and from the Ansible role's OpenSCAP scans are imported against the DISA STIG, keyed by DISA's vulnerability IDs. The ISSOs review the checks a scanner cannot decide and accept each asset's checklist, and STIG Manager exports checklists for eMASS. It runs in Platform Prod, with Azure Database for MySQL and sign-in through Entra ID.
 
 **Fail-secure states.** Each component class that protects a boundary has a defined state it fails to, and keeps the information it needs to recover. Each behavior is tested in stage, or on the spares for the fleet, before KESTREL relies on it.
 

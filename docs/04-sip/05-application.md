@@ -916,9 +916,9 @@
 
 ### AP-3.3: Application Security and Development (ASD) STIG Compliance
 
-**Selected Tool / Product / Service:** DISA SCAP Compliance Checker and STIG Viewer, GitLab DAST, GitLab SAST, Confluence Data Center
+**Selected Tool / Product / Service:** DISA SCAP Compliance Checker and STIG Viewer, STIG Manager, from NIWC Atlantic, GitLab DAST, GitLab SAST, Confluence Data Center
 
-**Environment-Specific Tailoring:** Every first-party application, including the Data Team's ingest code and the Platform Team's automation, is evaluated against the ASD STIG before Certification to Field. The SCAP Compliance Checker has no ASD content, so automated checks come from SAST and DAST findings mapped to ASD IDs. The rest are reviewed by hand in STIG Viewer, and open findings carry into STIG Risk Tracking.
+**Environment-Specific Tailoring:** Every first-party application, including the Data Team's ingest code and the Platform Team's automation, is evaluated against the ASD STIG before Certification to Field. The SCAP Compliance Checker has no ASD content, so automated checks come from SAST and DAST findings mapped to ASD IDs. The rest are reviewed by hand in STIG Manager, and open findings carry into STIG Risk Tracking.
 
 **Accountable Team:** Mission teams and ML Team, on Platform Team tooling
 
@@ -930,7 +930,7 @@
 
 **Target Date / Sprint:** 2028-03-31
 
-**Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
+**Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
 **Status:** Not Started
 
@@ -1259,9 +1259,9 @@
 
 ### AP-5.2: STIG Risk Tracking
 
-**Selected Tool / Product / Service:** eMASS, Jira Software Data Center
+**Selected Tool / Product / Service:** STIG Manager, from NIWC Atlantic, eMASS, Jira Software Data Center
 
-**Environment-Specific Tailoring:** Each open ASD STIG finding against a fielded application is bound to a POA&M item in eMASS with a remediation milestone. The Security Team reports the open findings with each continuous monitoring cycle.
+**Environment-Specific Tailoring:** STIG Manager lists each fielded application's open ASD STIG findings. Each one is bound to a POA&M item in eMASS with a remediation milestone. The Security Team reports the open findings with each continuous monitoring cycle.
 
 **Accountable Team:** Security Team
 
@@ -1273,7 +1273,7 @@
 
 **Target Date / Sprint:** 2028-03-31
 
-**Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
+**Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
 **Status:** Not Started
 

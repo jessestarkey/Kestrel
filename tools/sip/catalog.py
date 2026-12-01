@@ -170,6 +170,7 @@ PRODUCTS = {
     # Government-furnished
     'acas': ('Tenable Security Center (ACAS)', GOV),
     'scap': ('DISA SCAP Compliance Checker and STIG Viewer', GOV),
+    'stigman': ('STIG Manager, from NIWC Atlantic', OSS),
     'ironbank': ('Iron Bank hardened images from Platform One', GOV),
     'emass': ('eMASS', GOV),
     'ppsm': ('the DoD PPSM registry', GOV),

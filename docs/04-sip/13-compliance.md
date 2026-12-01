@@ -34,9 +34,9 @@
 
 ### CO-1.2: Automated Technical Control Compliance Monitoring
 
-**Selected Tool / Product / Service:** Tenable Security Center (ACAS), DISA SCAP Compliance Checker and STIG Viewer, Defender for Cloud CSPM, Splunk Enterprise
+**Selected Tool / Product / Service:** Tenable Security Center (ACAS), DISA SCAP Compliance Checker and STIG Viewer, STIG Manager, from NIWC Atlantic, Defender for Cloud CSPM, Splunk Enterprise
 
-**Environment-Specific Tailoring:** The Platform Team holds the ACAS scan credentials and runs authenticated scans with DISA SCAP content. Defender for Cloud checks the cloud and containers. The Security Team reads the results in Splunk and tracks each finding. Fleet equipment is checked against its manufacturer baseline only in maintenance windows, with no automated correction.
+**Environment-Specific Tailoring:** The Platform Team holds the ACAS scan credentials and runs authenticated scans with DISA SCAP content. Defender for Cloud checks the cloud and containers. The Security Team reads the results in Splunk and tracks each finding. STIG results are reviewed and accepted in STIG Manager, which exports each checklist for eMASS. Fleet equipment is checked against its manufacturer baseline only in maintenance windows, with no automated correction.
 
 **Accountable Team:** Platform Team, with the Security Team for results
 
@@ -48,7 +48,7 @@
 
 **Target Date / Sprint:** 2028-07-31
 
-**Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
+**Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
 **Status:** Not Started
 

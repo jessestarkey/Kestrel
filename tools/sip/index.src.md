@@ -11,7 +11,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.12 |
+| SIP Version | 0.13 |
 | Date | 2026-11-25 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
@@ -34,6 +34,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.10 | 2026-11-26 | KESTREL PMO ISSE | Narrowed eleven dependencies to the activities each outcome waits on, and pinned the DMP and IRP reviews past the first build |
 | 0.11 | 2026-11-30 | KESTREL PMO ISSE | Added Antenna Selection and Transmission Power Calibration, which SABER v2.0 added for AC-18(5) |
 | 0.12 | 2026-11-30 | KESTREL PMO ISSE | Published the dependency graph, and removed the accepted dependency warnings the activity-level dependencies replaced |
+| 0.13 | 2027-02-15 | KESTREL PMO ISSE | Selected STIG Manager as the system of record for STIG reviews, in six records |
 
 ---
 

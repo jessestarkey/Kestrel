@@ -11,7 +11,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Plan | SADD outcome | Status |
 |---|---|---|
 | [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Draft 0.5, in Configuration Control Board review |
-| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.3, in Configuration Control Board review |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.4, in Configuration Control Board review |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Draft 0.1, in Configuration Control Board review |
 | [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Draft 0.1, in Configuration Control Board review |
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Draft 0.2, in review board and Configuration Control Board review |

@@ -35,9 +35,9 @@
 
 ### NE-1.2: Network Infrastructure Device Hardening
 
-**Selected Tool / Product / Service:** DISA SCAP Compliance Checker and STIG Viewer, Panorama with the PAN-OS provider for OpenTofu, Cisco ACI and APIC, CyberArk Privileged Access Manager
+**Selected Tool / Product / Service:** DISA SCAP Compliance Checker and STIG Viewer, STIG Manager, from NIWC Atlantic, Panorama with the PAN-OS provider for OpenTofu, Cisco ACI and APIC, CyberArk Privileged Access Manager
 
-**Environment-Specific Tailoring:** DISA STIGs harden the VM-Series cloud hub, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, checked with the SCAP Compliance Checker. Ground segment switches are hardened on the spares in Phase 2 and at each operating site when the fleet integrates. Management interfaces accept only CyberArk-brokered sessions from the out-of-band network. The cloud and data center run dual-stack, and the ground segment drops IPv6 at its conduit.
+**Environment-Specific Tailoring:** DISA STIGs harden the VM-Series cloud hub, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, checked with the SCAP Compliance Checker, and every network device's checklist is kept in STIG Manager. Ground segment switches are hardened on the spares in Phase 2 and at each operating site when the fleet integrates. Management interfaces accept only CyberArk-brokered sessions from the out-of-band network. The cloud and data center run dual-stack, and the ground segment drops IPv6 at its conduit.
 
 **Accountable Team:** Platform Team
 
@@ -49,7 +49,7 @@
 
 **Target Date / Sprint:** 2028-07-31
 
-**Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C07](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
+**Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C07](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
 **Status:** Not Started
 

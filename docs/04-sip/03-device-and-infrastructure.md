@@ -248,9 +248,9 @@
 
 ### DI-3.1: Secure Configurations
 
-**Selected Tool / Product / Service:** the Platform Team's landing zone modules derived from Mission Landing Zone, OpenTofu, Azure Policy, Ansible Automation Platform, DISA SCAP Compliance Checker and STIG Viewer
+**Selected Tool / Product / Service:** the Platform Team's landing zone modules derived from Mission Landing Zone, OpenTofu, Azure Policy, Ansible Automation Platform, DISA SCAP Compliance Checker and STIG Viewer, STIG Manager, from NIWC Atlantic
 
-**Environment-Specific Tailoring:** DISA STIGs and SRGs set every baseline, with the Cloud Computing SRG's IL5 requirements in the cloud. The landing zone modules build the hub and ten spokes as subscriptions guarded by Azure Policy. Ansible roles carry the STIGs to the data center and alternate site.
+**Environment-Specific Tailoring:** DISA STIGs and SRGs set every baseline, with the Cloud Computing SRG's IL5 requirements in the cloud. The landing zone modules build the hub and ten spokes as subscriptions guarded by Azure Policy. Ansible roles carry the STIGs to the data center and alternate site. STIG Manager holds every asset's STIG reviews, imported from the SCAP Compliance Checker and from the Ansible role's OpenSCAP results.
 
 **Accountable Team:** Platform Team
 
@@ -485,9 +485,9 @@
 
 ### DI-4.4: Compute Configuration Monitoring
 
-**Selected Tool / Product / Service:** Tenable Security Center (ACAS), DISA SCAP Compliance Checker and STIG Viewer, Azure Machine Configuration, Defender for Cloud CSPM, Gatekeeper and Conftest, Splunk Enterprise
+**Selected Tool / Product / Service:** Tenable Security Center (ACAS), DISA SCAP Compliance Checker and STIG Viewer, STIG Manager, from NIWC Atlantic, Azure Machine Configuration, Defender for Cloud CSPM, Gatekeeper and Conftest, Splunk Enterprise
 
-**Environment-Specific Tailoring:** Azure Machine Configuration and Defender for Cloud CSPM check cloud machines, and ACAS STIG audits check data center and alternate site hosts. Gatekeeper rejects workloads that depart from the cluster baseline. A Splunk dashboard shows posture by team and spoke for the Platform Team, the Security Team, the PMO ISSE, and the CSSP.
+**Environment-Specific Tailoring:** Azure Machine Configuration and Defender for Cloud CSPM check cloud machines, and ACAS STIG audits check data center and alternate site hosts. Their results go to STIG Manager, which runs in Platform Prod with Azure Database for MySQL and Entra ID sign-in, and where the ISSOs review the manual checks and accept each checklist. Gatekeeper rejects workloads that depart from the cluster baseline. A Splunk dashboard shows posture by team and spoke for the Platform Team, the Security Team, the PMO ISSE, and the CSSP.
 
 **Accountable Team:** Platform Team
 
