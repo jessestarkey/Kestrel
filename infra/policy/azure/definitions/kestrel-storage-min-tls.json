@@ -1,0 +1,53 @@
+{
+  "name": "kestrel-storage-min-tls",
+  "properties": {
+    "displayName": "KESTREL: storage TLS 1.2 or later",
+    "description": "Deny a storage account that accepts TLS below 1.2.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-3.1.2",
+      "nistControls": [
+        "SC-8",
+        "SC-13"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+            "notIn": [
+              "TLS1_2",
+              "TLS1_3"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

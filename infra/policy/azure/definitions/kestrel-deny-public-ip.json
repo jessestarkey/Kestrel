@@ -1,0 +1,42 @@
+{
+  "name": "kestrel-deny-public-ip",
+  "properties": {
+    "displayName": "KESTREL: no public IP addresses",
+    "description": "Deny public IP resources in every spoke. The DMZ is reached only through DISA's access points and the Boundary Cloud Access Point.",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.1.3",
+      "nistControls": [
+        "SC-7",
+        "SC-7(5)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.Network/publicIPAddresses"
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

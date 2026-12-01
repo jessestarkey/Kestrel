@@ -1,0 +1,62 @@
+{
+  "name": "kestrel-required-tags",
+  "properties": {
+    "displayName": "KESTREL: required tags",
+    "description": "Require the tags the asset inventory reads: owning team, segment, environment, classification, criticality, and end of support.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.1.3",
+      "nistControls": [
+        "CM-8"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Audit",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      },
+      "tagNames": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Required tag names"
+        },
+        "defaultValue": [
+          "owner-team",
+          "segment",
+          "environment",
+          "classification",
+          "criticality",
+          "end-of-support"
+        ]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "count": {
+          "value": "[parameters('tagNames')]",
+          "name": "tag",
+          "where": {
+            "field": "[concat('tags[', current('tag'), ']')]",
+            "exists": "false"
+          }
+        },
+        "greater": 0
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

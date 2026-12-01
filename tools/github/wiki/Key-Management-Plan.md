@@ -15,7 +15,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.1 |
+| KMP Version | 0.2 |
 | Date | 2026-11-25 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -28,6 +28,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | KESTREL Tier 0 administrators | Initial draft for Configuration Control Board review |
+| 0.2 | 2027-02-15 | KESTREL Tier 0 administrators | Linked the module inventory and stated how the algorithm baseline is enforced |
 
 ---
 
@@ -41,9 +42,9 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 ## 1. TLS and Algorithm Baselines
 
-*Traces to DA-2.2.1, DA-3.1.2, and DA-3.2.2.*
+*Traces to DA-2.2.1, DA-3.1.1, DA-3.1.2, and DA-3.2.2.*
 
-**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs and the datalink crypto modules must be validated at Level 3.
+**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes.
 
 **Algorithms.** KESTREL is a national security system, so it uses the CNSA algorithms CNSSP 15 requires.
 
@@ -64,6 +65,8 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 | TLS 1.2 | TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 and TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 |
 
 Key exchange uses P-384, and certificates sign with ECDSA on P-384 or RSA-3072 or larger. Service-to-service connections use mutual TLS with program PKI certificates. User-facing edge services present DoD PKI server certificates. Corelight flags plaintext attempts on premises, and the firewalls block and log them.
+
+**Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies. Scanning for anything that slips past both starts in Phase 2.
 
 **Provider endpoints.** A provider-managed endpoint presents the provider's certificates under its own minimum TLS setting. Azure Policy enforces TLS 1.2 as that minimum. Where a provider's suites fall outside the table, the cryptographic inventory records them, and the ISSM tracks them as a known exception.
 

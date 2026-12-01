@@ -1,0 +1,97 @@
+# One KESTREL spoke: its own resource group and virtual network, peered only to the
+# cloud hub, with every subnet's traffic routed through the hub firewall and denied
+# inbound unless a team's mapped flow allows it. The hub builds the reverse peering.
+
+resource "azurerm_resource_group" "network" {
+  name     = "rg-${var.name}-network"
+  location = var.location
+  tags     = var.tags
+}
+
+resource "azurerm_virtual_network" "this" {
+  name                = "vnet-${var.name}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.network.name
+  address_space       = [var.address_space]
+  dns_servers         = var.dns_servers
+  tags                = var.tags
+}
+
+resource "azurerm_subnet" "this" {
+  for_each                          = var.subnets
+  name                              = "snet-${each.key}"
+  resource_group_name               = azurerm_resource_group.network.name
+  virtual_network_name              = azurerm_virtual_network.this.name
+  address_prefixes                  = [each.value]
+  default_outbound_access_enabled   = false
+  private_endpoint_network_policies = "Enabled"
+}
+
+# Every subnet sends everything leaving it to the hub firewall, which inspects
+# east-west and north-south traffic alike. Learned routes cannot bypass it.
+resource "azurerm_route_table" "this" {
+  name                          = "rt-${var.name}"
+  location                      = var.location
+  resource_group_name           = azurerm_resource_group.network.name
+  bgp_route_propagation_enabled = false
+  tags                          = var.tags
+
+  route {
+    name                   = "default-via-hub"
+    address_prefix         = "0.0.0.0/0"
+    next_hop_type          = "VirtualAppliance"
+    next_hop_in_ip_address = var.hub_firewall_ip
+  }
+}
+
+resource "azurerm_subnet_route_table_association" "this" {
+  for_each       = azurerm_subnet.this
+  subnet_id      = each.value.id
+  route_table_id = azurerm_route_table.this.id
+}
+
+# Inbound is denied unless a team's mapped flow adds a rule above this one.
+resource "azurerm_network_security_group" "this" {
+  name                = "nsg-${var.name}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.network.name
+  tags                = var.tags
+
+  security_rule {
+    name                       = "deny-all-inbound"
+    priority                   = 4096
+    direction                  = "Inbound"
+    access                     = "Deny"
+    protocol                   = "*"
+    source_port_range          = "*"
+    destination_port_range     = "*"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+}
+
+resource "azurerm_subnet_network_security_group_association" "this" {
+  for_each                  = azurerm_subnet.this
+  subnet_id                 = each.value.id
+  network_security_group_id = azurerm_network_security_group.this.id
+}
+
+resource "azurerm_virtual_network_peering" "to_hub" {
+  name                      = "peer-${var.name}-to-hub"
+  resource_group_name       = azurerm_resource_group.network.name
+  virtual_network_name      = azurerm_virtual_network.this.name
+  remote_virtual_network_id = var.hub_vnet_id
+  allow_forwarded_traffic   = true
+  allow_gateway_transit     = false
+  use_remote_gateways       = false
+}
+
+resource "azurerm_monitor_diagnostic_setting" "nsg" {
+  name                       = "to-security-logging"
+  target_resource_id         = azurerm_network_security_group.this.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  enabled_log {
+    category_group = "allLogs"
+  }
+}

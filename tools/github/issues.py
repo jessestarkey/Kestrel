@@ -9,8 +9,14 @@ Usage (from the kestrel repo root):
     python tools/github/issues.py plan  ID    # write the local plan, create nothing
     python tools/github/issues.py apply ID    # create what the state file lacks
     python tools/github/issues.py status      # snapshot board statuses for the SSP build
+    python tools/github/issues.py progress Done GV-1.2.1 GV-1.2.2 --as-of 2027-02-15
+                                              # record work, move its cards, close it with its evidence
 
 `plan` writes tools/github/out/<code>-plan.json and prints a summary.
+`progress` records an item's status in tools/github/progress.json, which every later
+`apply` respects, so a card moved by the work is never moved back by the generator.
+An item marked Done is closed as completed, with a comment linking its evidence
+record in evidence/<key>/.
 `apply` creates labels, milestones, issues, sub-issue links, and project items,
 recording each in tools/github/state/<code>.json so a re-run never duplicates.
 The project and the pinned About issue are shared by every focus area, so they are
@@ -33,6 +39,7 @@ FILES = {'ID': ('02', 'identity'), 'DI': ('03', 'device-and-infrastructure'), 'N
          'AP': ('05', 'application'), 'AI': ('06', 'artificial-intelligence'), 'DA': ('07', 'data'),
          'DE': ('08', 'detection'), 'RS': ('09', 'response'), 'RC': ('10', 'recovery'),
          'GV': ('11', 'governance'), 'RK': ('12', 'risk'), 'CO': ('13', 'compliance')}
+PROGRESS = os.path.join(HERE, 'progress.json')
 # Target dates for sub-tasks. Phase 3 work is due two months before the ATO decision, for SCA assessment.
 TARGET = {1: '2027-09-30', 2: '2028-03-31', 3: '2028-07-31', 4: '2029-03-31'}
 PHASE_START = {1: '2027-01-01', 2: '2027-10-01', 3: '2028-04-01', 4: '2028-10-01'}
@@ -207,7 +214,19 @@ def build_plan(code):
             f = it.setdefault('fields', {})
             f['Start Date'] = min(k['fields']['Start Date'] for k in kids if 'Start Date' in k['fields'])
             f['Target Date'] = max(k['fields']['Target Date'] for k in kids if 'Target Date' in k['fields'])
+    # Recorded progress outranks the plan: a Done item stays closed, and a card in progress stays there.
+    progress = load_progress()
+    for it in issues:
+        rec = progress.get(it['key'])
+        if rec and rec['status'] == 'Done':
+            it['state'] = 'closed'; it['completed'] = True
+        elif rec:
+            it['progress'] = rec['status']
     return issues
+
+
+def load_progress():
+    return json.load(open(PROGRESS, encoding='utf-8')) if os.path.exists(PROGRESS) else {}
 
 
 # ---------- GitHub calls ----------
@@ -378,6 +397,10 @@ def starting_status(it, by_key, done, kids=None):
     is judged at its own phase, so a later slice waits for the work due by then.
     """
     kids = kids if kids is not None else {}
+    if it.get('completed'):
+        return 'Done'
+    if it.get('progress'):
+        return it['progress']
     if it.get('state') == 'closed':
         return None
     if not it['phase']:
@@ -474,7 +497,7 @@ def sync(code, issues, st, save):
         moved = sorted(l['name'] for l in cur['labels']) != want_labels or cur_ms != want_ms or cur['state'] != it.get('state', 'open')
         if cur['title'] != it['title'] or (cur['body'] or '').replace('\r\n', '\n') != it['body'] or moved:
             data = {'title': it['title'], 'body': it['body'], 'labels': want_labels, 'state': it.get('state', 'open'),
-                    **({'state_reason': 'not_planned'} if it.get('state') == 'closed' else {}),
+                    **({'state_reason': 'completed' if it.get('completed') else 'not_planned'} if it.get('state') == 'closed' else {}),
                     'milestone': ms[want_ms] if want_ms else None}
             api('PATCH', f"{repo}/issues/{cur['number']}", data); changed += 1
             if moved:
@@ -727,9 +750,57 @@ def status_snapshot():
     print(f'status snapshot: {len(current)} items, {counts}, written to {os.path.relpath(out, REPO_ROOT)}')
 
 
+def progress(status, keys, as_of=None):
+    """Record work on items, move their cards, and close Done items with their evidence.
+
+    The record in tools/github/progress.json is what later runs read, so it is written
+    first. A Done item's comment links evidence/<key>/README.md, which must exist.
+    """
+    options = [n for n, _, _ in STATUSES]
+    if status not in options:
+        sys.exit(f'status must be one of {options}')
+    recs = load_progress()
+    sh = json.load(open(os.path.join(STATE, 'shared.json'), encoding='utf-8'))
+    pid = sh['project']['id']
+    q = 'query($p:ID!){node(id:$p){... on ProjectV2{field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}}}}}'
+    sf = graphql(q, p=pid)['node']['field']
+    opt = {o['name']: o['id'] for o in sf['options']}
+    repo = f'/repos/{OWNER}/{NAME}'
+    for key in keys:
+        code = key[:2]
+        path = os.path.join(STATE, f'{code}.json')
+        st = json.load(open(path, encoding='utf-8'))
+        if key not in st['issues']:
+            sys.exit(f'{key} is not loaded on the board')
+        evidence = os.path.join(REPO_ROOT, 'evidence', key, 'README.md')
+        if status == 'Done' and '.' in key[3:] and key.count('.') == 2 and not os.path.exists(evidence):
+            sys.exit(f'{key} has no evidence record at evidence/{key}/README.md')
+        recs[key] = {'status': status, **({'as_of': as_of} if as_of else {})}
+        json.dump(dict(sorted(recs.items())), open(PROGRESS, 'w', encoding='utf-8', newline='\n'), indent=1)
+        graphql('mutation($p:ID!,$i:ID!,$f:ID!,$v:ProjectV2FieldValue!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:$v}){projectV2Item{id}}}',
+                p=pid, i=st['items'][key], f=sf['id'], v={'singleSelectOptionId': opt[status]})
+        number = st['issues'][key]['number']
+        if status == 'Done':
+            link = f'{BLOB}/evidence/{key}/README.md'
+            note_text = (f'Done as of {as_of}. Evidence: [evidence/{key}]({link})' if os.path.exists(evidence)
+                         else f'Done as of {as_of}. Every sub-task in this phase is closed with its evidence.')
+            api('POST', f'{repo}/issues/{number}/comments', {'body': note_text})
+            api('PATCH', f'{repo}/issues/{number}', {'state': 'closed', 'state_reason': 'completed'})
+        st.setdefault('status', {})[key] = status
+        json.dump(st, open(path, 'w', encoding='utf-8', newline='\n'), indent=1)
+        print(f'  {key} -> {status}'); time.sleep(0.5)
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'status':
         status_snapshot()
+        sys.exit(0)
+    if sys.argv[1] == 'progress':
+        args = sys.argv[2:]
+        as_of = None
+        if '--as-of' in args:
+            i = args.index('--as-of'); as_of = args[i + 1]; del args[i:i + 2]
+        progress(args[0], args[1:], as_of)
         sys.exit(0)
     mode, code = sys.argv[1], sys.argv[2].upper()
     issues = build_plan(code)

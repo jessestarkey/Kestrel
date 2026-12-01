@@ -1,0 +1,80 @@
+{
+  "name": "kestrel-keyvault-key-strength",
+  "properties": {
+    "displayName": "KESTREL: key vault key strength",
+    "description": "Deny a key below the KMP's floor: RSA under 3072 bits, or an elliptic curve key on any curve but P-384.",
+    "policyType": "Custom",
+    "mode": "Microsoft.KeyVault.Data",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-3.1.2",
+      "nistControls": [
+        "SC-12",
+        "SC-13"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.KeyVault.Data/vaults/keys"
+          },
+          {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "field": "Microsoft.KeyVault.Data/vaults/keys/keyType",
+                    "in": [
+                      "RSA",
+                      "RSA-HSM"
+                    ]
+                  },
+                  {
+                    "field": "Microsoft.KeyVault.Data/vaults/keys/keySize",
+                    "less": 3072
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "field": "Microsoft.KeyVault.Data/vaults/keys/keyType",
+                    "in": [
+                      "EC",
+                      "EC-HSM"
+                    ]
+                  },
+                  {
+                    "field": "Microsoft.KeyVault.Data/vaults/keys/ellipticCurveName",
+                    "notEquals": "P-384"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

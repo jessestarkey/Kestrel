@@ -1,0 +1,60 @@
+# Validates KESTREL's infrastructure as code and policy as code on every change, so an
+# artifact counts as built only once it passes here.
+name: Validate infrastructure
+
+on:
+  push:
+    branches: [main]
+    paths: [infra/**, .github/workflows/validate.yml]
+  pull_request:
+    paths: [infra/**, .github/workflows/validate.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    name: Azure Policy and crypto inventory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml==6.0.2
+      - run: python3 infra/policy/azure/check.py
+      - run: python3 infra/crypto/check.py
+
+  opa:
+    name: Plan rules (OPA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.4.2
+      - run: opa fmt --list --fail infra/policy/opa
+      - run: opa test infra/policy/opa -v
+
+  opentofu:
+    name: Landing zone (OpenTofu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.9.1
+      - run: tofu fmt -check -recursive infra/landing-zone
+      - name: Validate each root
+        run: |
+          for root in management spoke; do
+            tofu -chdir=infra/landing-zone/$root init -backend=false -input=false
+            tofu -chdir=infra/landing-zone/$root validate
+          done
+
+  ansible:
+    name: Hardening roles (ansible-lint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ansible-core==2.18.3 ansible-lint==25.1.3
+      - run: ansible-lint --offline
+        working-directory: infra/ansible

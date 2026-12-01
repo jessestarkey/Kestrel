@@ -250,7 +250,9 @@ S2 += ['', '### Component Inventory', '', shift(md_section(sysdesc, '## Componen
        "| ISSOs | The Security Team's ISSOs |",
        '| System Owner | The KESTREL program manager |',
        "| PMO ISSE | The program office's ISSE |",
-       '| Security Control Assessor | The SCA the AO designates |']
+       '| Security Control Assessor | The SCA the AO designates |',
+       '', '### Responsibility Matrix', '',
+       open(os.path.join(HERE, 'raci.md'), encoding='utf-8').read().strip()]
 
 # Sections 3 and 4, from the CCSD
 ccsd = sctm.ccsd
@@ -330,7 +332,8 @@ for r in in_set:
                    'implementation-status': {'state': 'implemented'}})
     req = {'uuid': uid('req', c), 'control-id': sctm.to_oscal(c),
            'props': [ns_prop('designation', r['designation'].lower().replace(' ', '-'))],
-           'links': [{'href': f"evidence/{c[:2]}/{c}/", 'rel': 'evidence'}],
+           **({'links': [{'href': f'{sctm.EVIDENCE_URL}/{a}/README.md', 'rel': 'evidence', 'text': f'Evidence record for {a}'}
+                         for a in sctm.EVIDENCE.get(c, [])]} if sctm.EVIDENCE.get(c) else {}),
            'by-components': by}
     if r['claim']:
         req['props'].append(ns_prop('sadd-outcomes', ' '.join(r['claim'][1])))

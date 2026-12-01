@@ -1,0 +1,81 @@
+"""Create the board issue for each cycle of a periodic control.
+
+A periodic activity, such as an annual review, is Done once its procedure is in place
+and its first cycle is scheduled. Each cycle is then its own small issue, a sub-issue
+of the activity, which closes when that cycle's record is filed. CYCLES below lists
+every cycle due so far, and a run creates the ones the board lacks.
+
+Usage (from the kestrel repo root):
+    python tools/github/recurring.py
+"""
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import issues as I
+
+WIKI = 'https://github.com/jessestarkey/Kestrel/wiki'
+CYCLES = {
+    'GV-1.2.3': {
+        'title': 'Roles and responsibilities review',
+        'outcome': 'GV-1.2',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Governance-Program-Charter#2-governance-roles-responsibilities-and-appointments',
+        'scope': ('Review the role definitions in the Governance Program Charter and the responsibility matrix in the SSP. '
+                  'Look for activities that fell between positions, and correct any assignment that no longer matches '
+                  'how the program operates. A gap that reassignment cannot close goes to the risk register.'),
+        'triggers': 'any change of role holder, organization, contract, or boundary',
+        'due': [('2028', '2028-01-15', '2028-02-15')],
+    },
+}
+PATH = os.path.join(I.STATE, 'recurring.json')
+
+
+def main():
+    have = json.load(open(PATH, encoding='utf-8')) if os.path.exists(PATH) else {}
+    sh = json.load(open(os.path.join(I.STATE, 'shared.json'), encoding='utf-8'))
+    pid, fields = sh['project']['id'], sh['project']['fields']
+    q = 'query($p:ID!){node(id:$p){... on ProjectV2{field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}}}}}'
+    sf = I.graphql(q, p=pid)['node']['field']
+    status = {o['name']: o['id'] for o in sf['options']}
+    repo = f'/repos/{I.OWNER}/{I.NAME}'
+    labels = {l['name'] for l in I.api('GET', f'{repo}/labels?per_page=100')}
+    if 'recurring' not in labels:
+        I.api('POST', f'{repo}/labels', {'name': 'recurring', 'color': '5a7896',
+                                         'description': 'One cycle of a periodic control'})
+    for key, c in CYCLES.items():
+        st = json.load(open(os.path.join(I.STATE, f'{key[:2]}.json'), encoding='utf-8'))
+        parent = st['issues'][key]
+        for cycle, start, due in c['due']:
+            ck = f'{key}@{cycle}'
+            if ck in have:
+                continue
+            body = '\n'.join([
+                f"**Cycle:** {cycle}, due {due}", '',
+                f"**Activity:** [{key}](https://github.com/{I.OWNER}/{I.NAME}/issues/{parent['number']}), "
+                f"whose procedure this cycle follows: [{c['procedure'].split('#')[0].rsplit('/', 1)[1].replace('-', ' ')}]({c['procedure']})", '',
+                c['scope'], '',
+                f"Also run it early on {c['triggers']}.", '',
+                f'**Done when** the review record is filed at `evidence/{key}/{cycle}.md` and linked here.'])
+            iss = I.api('POST', f'{repo}/issues', {'title': f"{key} cycle {cycle}: {c['title']}", 'body': body,
+                                                   'labels': ['recurring', f'focus area: {key[:2]}', 'notional']})
+            I.api('POST', f"{repo}/issues/{parent['number']}/sub_issues", {'sub_issue_id': iss['id']})
+            item = I.graphql('mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}',
+                             p=pid, c=iss['node_id'])['addProjectV2ItemById']['item']['id']
+            sets = [(sf['id'], {'singleSelectOptionId': status['Backlog']}),
+                    (fields['Outcome ID']['id'], {'text': c['outcome']}),
+                    (fields['ConMon Activity']['id'], {'singleSelectOptionId': fields['ConMon Activity']['options'][c['conmon']]}),
+                    (fields['Team']['id'], {'singleSelectOptionId': fields['Team']['options'][c['team']]}),
+                    (fields['Start Date']['id'], {'date': start}),
+                    (fields['Target Date']['id'], {'date': due})]
+            for fid, val in sets:
+                I.graphql('mutation($p:ID!,$i:ID!,$f:ID!,$v:ProjectV2FieldValue!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:$v}){projectV2Item{id}}}',
+                          p=pid, i=item, f=fid, v=val)
+            have[ck] = {'number': iss['number'], 'item': item, 'due': due}
+            json.dump(have, open(PATH, 'w', encoding='utf-8', newline='\n'), indent=1)
+            print(f"  {ck}: issue #{iss['number']}, due {due}")
+    print(f'{len(have)} cycle issues on the board')
+
+
+if __name__ == '__main__':
+    main()

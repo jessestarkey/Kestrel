@@ -15,7 +15,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.2 |
+| CMP Version | 0.3 |
 | Date | 2026-11-25 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -29,6 +29,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 |---|---|---|---|
 | 0.1 | 2026-11-25 | Platform Team lead | Initial draft for Configuration Control Board review |
 | 0.2 | 2026-11-30 | Platform Team lead | Added the datalink antenna and transmit power check to Section 9 |
+| 0.3 | 2027-02-15 | Platform Team lead | Added the reference architecture, baselines as code, and fail-secure states to Section 4 |
 
 ---
 
@@ -109,7 +110,9 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 
 ## 4. Hardening Baselines and Frameworks
 
-*Traces to DI-3.1.2, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
+*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
+
+**Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
 **Frameworks.** DISA STIGs and SRGs are KESTREL's hardening basis, with the Cloud Computing SRG's IL5 requirements in the cloud. Azure Policy initiatives carry them in the cloud, and Ansible roles carry them on premises. Each deviation from a STIG is recorded with its reason in the baseline's repository and approved through Section 2.
 
@@ -120,6 +123,27 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 **Network devices.** DISA STIGs harden the cloud hub's VM-Series firewalls, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, checked with the SCAP Compliance Checker. Ground segment switches are hardened on the spares in Phase 2 and at each operating site from Phase 3. Management interfaces sit only on the out-of-band network and accept only CyberArk-brokered sessions.
 
 **IPv6.** The cloud and the data center run dual-stack, and every rule is written for both address families. Filtering, logging, and first-hop protections cover IPv6 the same as IPv4. The alternate site follows the data center. The ground segment disables IPv6 and drops it at each site's conduit.
+
+**Baselines as code.** The baselines live in the repository's [`infra/`](https://github.com/jessestarkey/Kestrel/tree/main/infra) folder, and the repository is the authoritative copy. An out-of-band change is reconciled back into the code, never the other way round.
+
+- The landing zone's OpenTofu modules build each spoke peered only to the hub, routed through its firewall, and denying inbound traffic by default.
+- Two Azure Policy initiatives are assigned at the KESTREL management group, so every spoke inherits them. The IL5 secure configuration initiative restricts regions, requires the inventory's tags, and denies public IP addresses, public data endpoints, key authentication on AI services, and vaults without purge protection. The cryptographic baseline initiative holds the KMP's TLS and key strength floor.
+- Conftest checks each OpenTofu plan against the same rules before Azure Policy sees it.
+- The RHEL 9 STIG is applied through OpenSCAP, with each approved deviation listed in the role's tailoring file.
+
+Tags audit in Phase 1 and deny from Phase 2. Every change passes the Validate infrastructure workflow before it merges.
+
+**Fail-secure states.** Each component class that protects a boundary has a defined state it fails to, and keeps the information it needs to recover. Each behavior is tested in stage, or on the spares for the fleet, before KESTREL relies on it.
+
+| Component class | On failure it | It keeps for recovery | Verified by |
+|---|---|---|---|
+| Hub and site firewalls | Drops traffic, and its high-availability peer takes over | The session table, synchronized to the peer | A failover test each year |
+| Identity-aware access proxy and VDI brokers | Refuses new sessions | Its configuration, held as code | A stage test before each release |
+| Policy decision points (data access, agent tools, admission) | Denies every request it cannot decide | Its decision log | A test with the decision point unreachable |
+| Cross domain transfer gateway | Stops transfers and holds files in staging | The transfer log and staged files | A test with the solution's low side unreachable |
+| Workloads that read secrets | Fails to start rather than fall back to a stored secret | Nothing beyond its deployment | A stage test with the vault unreachable |
+
+Two fleet behaviors fail safe rather than secure, because failing closed would put an aircraft at risk. The ground segment firewall falls back to a fixed allow-list of approved commands if deep packet inspection faults, and a station never locks while its aircraft is airborne, under CCSD tailoring action 2. Both are recorded here as deliberate exceptions.
 
 ---
 

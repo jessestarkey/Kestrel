@@ -208,6 +208,14 @@ for code, chapter in CHAPTERS.items():
         oid, _, title = head.partition(': ')
         OUTCOME[oid.strip()] = (title.strip(), chapter + '.md')
 
+# Evidence records, one per activity, mapped to the controls each one's record says it supports.
+EVIDENCE = {}     # control ID -> [activity IDs with an evidence record]
+EVIDENCE_URL = 'https://github.com/jessestarkey/Kestrel/blob/main/evidence'
+for _rec in sorted(glob.glob(os.path.join(ROOT, 'evidence', '*', 'README.md'))):
+    _m = re.search(r'^\| Controls supported \| (.+?) \|$', open(_rec, encoding='utf-8').read(), re.M)
+    for _c in re.findall(r'\b[A-Z]{2}-\d+(?:\(\d+\))?', _m.group(1) if _m else ''):
+        EVIDENCE.setdefault(_c, []).append(os.path.basename(os.path.dirname(_rec)))
+
 _status_path = os.path.join(ROOT, 'tools', 'ssp', 'status.json')
 BOARD = json.load(open(_status_path, encoding='utf-8'))['status'] if os.path.exists(_status_path) else {}
 
@@ -288,6 +296,9 @@ def narrative(row):
         # The SSP narrates by capability, so each outcome links to its capability's section.
         links = [f"[{o}](../06-ssp/{OUTCOME[o][1]}#{slug(o.split('.')[0] + ': ' + CAPS[o.split('.')[0]])})" for o in oids]
         parts.append('The SSP describes ' + ('it' if len(links) == 1 else 'them') + ' under ' + ', '.join(links) + '.')
+    ev = EVIDENCE.get(row['control'], [])
+    if ev:
+        parts.append('Evidence: ' + ', '.join(f'[{a}]({EVIDENCE_URL}/{a}/README.md)' for a in ev) + '.')
     return ' '.join(parts)
 
 

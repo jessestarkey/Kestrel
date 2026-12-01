@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KESTREL's tailoring of the RHEL 9 STIG. Generated from stig_rhel9_deviations. -->
+<xccdf-1.2:Tailoring xmlns:xccdf-1.2="http://checklists.nist.gov/xccdf/1.2" id="xccdf_mil.kestrel_tailoring_rhel9_stig">
+  <xccdf-1.2:benchmark href="{{ stig_rhel9_datastream }}"/>
+  <xccdf-1.2:version time="{{ ansible_date_time.iso8601 }}">1</xccdf-1.2:version>
+  <xccdf-1.2:Profile id="xccdf_mil.kestrel_profile_rhel9_stig" extends="{{ stig_rhel9_profile }}">
+    <xccdf-1.2:title>KESTREL RHEL 9 STIG</xccdf-1.2:title>
+    <xccdf-1.2:description>The DISA STIG for RHEL 9, less the deviations the CMP approved.</xccdf-1.2:description>
+{% for d in stig_rhel9_deviations %}
+    <!-- {{ d.reason }} Approved: {{ d.approval }} -->
+    <xccdf-1.2:select idref="xccdf_org.ssgproject.content_rule_{{ d.rule }}" selected="false"/>
+{% endfor %}
+  </xccdf-1.2:Profile>
+</xccdf-1.2:Tailoring>

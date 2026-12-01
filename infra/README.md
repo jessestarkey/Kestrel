@@ -1,0 +1,28 @@
+# KESTREL Infrastructure and Policy as Code
+
+This is the code behind the baselines the Configuration Management Plan and the Key Management Plan describe. KESTREL is notional, so nothing here is deployed. Every file is still real, though, and the [Validate infrastructure](../.github/workflows/validate.yml) workflow checks it on each change.
+
+| Path | What it is | SABER activities |
+|---|---|---|
+| [`landing-zone/`](landing-zone/) | OpenTofu modules for the policy baseline and each spoke, with a root for the management group and one for spokes. [`spokes/`](landing-zone/spokes/) holds each of the ten spokes' values. | DI-3.1.3, DI-3.1.4 |
+| [`policy/azure/`](policy/azure/) | Azure Policy definitions, grouped into the IL5 secure configuration initiative and the cryptographic baseline initiative. | DI-3.1.3, DA-3.1.2 |
+| [`policy/opa/`](policy/opa/) | Rego rules Conftest runs against each OpenTofu plan, so a change is stopped before it reaches Azure Policy, with tests. | DI-3.1.4, DA-3.1.2 |
+| [`ansible/`](ansible/) | The RHEL 9 STIG role, applied through OpenSCAP with approved deviations as a tailoring file. | DI-3.1.2 |
+| [`crypto/`](crypto/) | The cryptographic module inventory, with the FIPS 140-3 level the KMP requires of each. | DA-3.1.1 |
+
+**The landing zone.** The `management` root defines the policies once at the KESTREL management group and assigns both initiatives there, so every spoke inherits them. The `spoke` root then builds one spoke per subscription, run once per spoke:
+
+```
+tofu -chdir=landing-zone/spoke plan -var-file=../spokes/common.tfvars -var-file=../spokes/mt1-prod.tfvars
+```
+
+Each spoke peers only with the cloud hub, routes everything through the hub firewall, and denies inbound traffic unless a team's mapped flow allows it. OpenTofu encrypts state and plans before they reach the backend. Resource IDs and address ranges are illustrative.
+
+**Checking locally.** With Docker, and from the repository root:
+
+```
+python infra/policy/azure/check.py
+python infra/crypto/check.py
+docker run --rm -v "$PWD/infra/policy/opa:/p" openpolicyagent/opa:1.4.2 test /p
+docker run --rm -v "$PWD/infra:/infra" -w /infra/landing-zone/spoke ghcr.io/opentofu/opentofu:1.9.1 init -backend=false
+```

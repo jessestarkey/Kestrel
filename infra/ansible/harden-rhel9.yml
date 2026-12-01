@@ -1,0 +1,17 @@
+---
+# Hardens KESTREL's RHEL 9 servers to the DISA STIG, in the data center and at the
+# alternate site, one node of each redundant pair at a time. DI-3.1.2.
+- name: Apply the RHEL 9 STIG
+  hosts: rhel9
+  become: true
+  serial: "50%"
+  pre_tasks:
+    - name: Make the tailoring directory
+      ansible.builtin.file:
+        path: /etc/kestrel
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+  roles:
+    - stig_rhel9

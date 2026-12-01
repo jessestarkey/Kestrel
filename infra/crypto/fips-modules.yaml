@@ -1,0 +1,86 @@
+# KESTREL's cryptographic module inventory. DA-3.1.1, under the KMP's TLS and
+# algorithm baselines. Every module KESTREL relies on is listed with the FIPS 140-3
+# level the KMP requires, the systems that depend on it, and the operating state
+# that keeps it inside its validation.
+#
+# The CMVP certificate number and validated version are recorded from the CMVP
+# listing when each module is procured, and rechecked when its status changes.
+# KESTREL is notional, so those fields read "recorded at procurement".
+
+modules:
+  - id: nshield-5
+    module: Entrust nShield 5 HSM
+    vendor: Entrust
+    required_level: 3
+    used_by: [root CA, program PKI, fleet signing key, datalink key generation, backup key escrow]
+    location: [mission data center, alternate site]
+    operating_state: FIPS 140-3 Level 3 mode, security world with quorum cards
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team (Tier 0 administrators)
+
+  - id: keyvault-premium
+    module: Azure Key Vault Premium HSM-backed keys
+    vendor: Microsoft
+    required_level: 3
+    used_by: [spoke secrets and keys, customer-managed keys, release and dev/test signing keys]
+    location: [Azure Government, both regions]
+    operating_state: HSM-backed key types only (RSA-HSM, EC-HSM)
+    cmvp_certificate: inherited from the provider's authorization
+    validated_version: inherited from the provider's authorization
+    owner: Platform Team
+
+  - id: datalink-crypto
+    module: Datalink crypto module
+    vendor: Aircraft and ground station manufacturer
+    required_level: 3
+    used_by: [command uplink, telemetry and payload downlink]
+    location: [aircraft, ground control stations]
+    operating_state: CNSA algorithms under CNSSP 15, keys loaded by key loader
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Fleet Operations
+
+  - id: rhel9-openssl
+    module: Red Hat Enterprise Linux 9 OpenSSL FIPS provider
+    vendor: Red Hat
+    required_level: 1
+    used_by: [data center and alternate site servers, IT/OT DMZ staging servers]
+    location: [mission data center, alternate site]
+    operating_state: system FIPS mode enabled at install (fips=1)
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team
+
+  - id: windows-cng
+    module: Windows cryptographic primitives library (CNG)
+    vendor: Microsoft
+    required_level: 1
+    used_by: [privileged access workstations, VDI desktops, Windows servers]
+    location: [mission data center, alternate site, Azure Government]
+    operating_state: FIPS policy enabled by Group Policy
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team
+
+  - id: panos
+    module: PAN-OS cryptographic module
+    vendor: Palo Alto Networks
+    required_level: 2
+    used_by: [cloud hub, data center hub, alternate site firewall, ground segment firewalls, circuit IPsec]
+    location: [Azure Government, mission data center, alternate site, operating sites]
+    operating_state: FIPS-CC mode
+    cmvp_certificate: recorded at procurement
+    validated_version: recorded at procurement
+    owner: Platform Team
+
+  - id: azure-platform
+    module: Azure Government platform encryption
+    vendor: Microsoft
+    required_level: 1
+    used_by: [storage, database, and disk encryption at rest]
+    location: [Azure Government, both regions]
+    operating_state: provider default, under customer-managed keys
+    cmvp_certificate: inherited from the provider's authorization
+    validated_version: inherited from the provider's authorization
+    owner: Platform Team

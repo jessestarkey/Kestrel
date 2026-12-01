@@ -1833,12 +1833,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -1868,12 +1862,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -1907,12 +1895,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -1942,12 +1924,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -1981,12 +1957,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2016,12 +1986,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2055,12 +2019,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2090,12 +2048,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(11)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2129,12 +2081,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(12)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2164,12 +2110,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-2(13)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2203,12 +2143,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2238,12 +2172,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-3(14)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2277,12 +2205,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-4/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2312,12 +2234,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-4(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2351,12 +2267,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2386,12 +2296,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2425,12 +2329,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2460,12 +2358,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2499,12 +2391,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2534,12 +2420,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6(5)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2573,12 +2453,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6(7)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2608,12 +2482,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6(9)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2647,12 +2515,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-6(10)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2682,12 +2544,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-7/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2721,12 +2577,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2756,12 +2606,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-10/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2800,12 +2644,6 @@
               "value": "Action 2: scoped"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-11/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2835,12 +2673,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-11(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2874,12 +2706,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-12/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2909,12 +2735,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-14/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -2948,12 +2768,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-17/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -2983,12 +2797,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-17(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3022,12 +2830,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-17(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3057,12 +2859,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-17(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3096,12 +2892,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-17(4)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3131,12 +2921,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-18/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3170,12 +2954,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-18(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3207,12 +2985,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-18(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3232,12 +3004,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "not-applicable"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-18(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3272,12 +3038,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-18(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3307,12 +3067,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-19/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3347,12 +3101,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-19(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3383,12 +3131,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-20/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3422,12 +3164,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-20(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3457,12 +3193,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-20(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3496,12 +3226,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-21/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3531,12 +3255,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AC/AC-22/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3570,12 +3288,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AT/AT-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3605,12 +3317,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AT/AT-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3652,12 +3358,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AT/AT-2(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3689,12 +3389,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AT/AT-2(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3724,12 +3418,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AT/AT-3/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3771,12 +3459,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AT/AT-3(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3806,12 +3488,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AT/AT-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3845,12 +3521,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3880,12 +3550,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3919,12 +3583,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -3954,12 +3612,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-3(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -3993,12 +3645,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-3(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4028,12 +3674,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4067,12 +3707,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4102,12 +3736,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-5(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4141,12 +3769,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-5(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4176,12 +3798,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4223,12 +3839,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-6(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4258,12 +3868,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-6(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4297,12 +3901,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-6(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4332,12 +3930,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-6(6)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4371,12 +3963,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4406,12 +3992,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-7(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4445,12 +4025,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4480,12 +4054,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-9/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4519,12 +4087,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-9(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4554,12 +4116,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-9(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4593,12 +4149,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-9(4)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4628,12 +4178,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-10/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4667,12 +4211,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-11/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4702,12 +4240,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-12/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4741,12 +4273,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-12(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4776,12 +4302,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/AU/AU-12(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4815,12 +4335,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4850,12 +4364,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4889,12 +4397,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-2(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4924,12 +4426,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-2(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -4963,12 +4459,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4998,12 +4488,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-3(6)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5037,12 +4521,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5072,12 +4550,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5111,12 +4583,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5146,12 +4612,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-7(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5185,12 +4645,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-7(4)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5220,12 +4674,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5259,12 +4707,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-8(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5296,12 +4738,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CA/CA-9/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5331,12 +4767,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5372,8 +4802,19 @@
           ],
           "links": [
             {
-              "href": "evidence/CM/CM-2/",
-              "rel": "evidence"
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.1.3"
             }
           ],
           "by-components": [
@@ -5409,8 +4850,9 @@
           ],
           "links": [
             {
-              "href": "evidence/CM/CM-2(2)/",
-              "rel": "evidence"
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.1.4"
             }
           ],
           "by-components": [
@@ -5444,12 +4886,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-2(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5479,12 +4915,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-2(7)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5518,12 +4948,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5553,12 +4977,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-3(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5592,12 +5010,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-3(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5627,12 +5039,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-3(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5666,12 +5072,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-3(6)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5701,12 +5101,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5740,12 +5134,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-4(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5775,12 +5163,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-4(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5814,12 +5196,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5849,12 +5225,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-5(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5888,12 +5258,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-6/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -5923,12 +5287,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-6(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -5967,12 +5325,6 @@
               "value": "narrow"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-6(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6003,12 +5355,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-7/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6042,12 +5388,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-7(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6077,12 +5417,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-7(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6116,12 +5450,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-7(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6151,12 +5479,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6190,12 +5512,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-8(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6225,12 +5541,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-8(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6264,12 +5574,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-8(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6299,12 +5603,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-8(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6338,12 +5636,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-9/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6373,12 +5665,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-10/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6412,12 +5698,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-11/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6447,12 +5727,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-12/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6486,12 +5760,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CM/CM-12(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6521,12 +5789,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6560,12 +5822,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-2/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6595,12 +5851,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-2(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6634,12 +5884,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-2(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6669,12 +5913,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-2(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6708,12 +5946,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-2(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6743,12 +5975,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-2(8)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6782,12 +6008,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6817,12 +6037,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-3(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6856,12 +6070,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-4/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6891,12 +6099,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-4(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -6930,12 +6132,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-4(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6965,12 +6161,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7004,12 +6194,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-6(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7039,12 +6223,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-6(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7078,12 +6256,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-6(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7113,12 +6285,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-7/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7152,12 +6318,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-7(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7187,12 +6347,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-7(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7226,12 +6380,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-7(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7263,12 +6411,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-7(4)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7298,12 +6440,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7345,12 +6481,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-8(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7380,12 +6510,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-8(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7419,12 +6543,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-8(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7454,12 +6572,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-8(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7493,12 +6605,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-9/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7528,12 +6634,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-9(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7567,12 +6667,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-9(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7602,12 +6696,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-9(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7641,12 +6729,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-9(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7676,12 +6758,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-9(8)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7715,12 +6791,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-10/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7750,12 +6820,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-10(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7789,12 +6853,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/CP/CP-10(4)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7826,12 +6884,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7861,12 +6913,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7905,12 +6951,6 @@
               "value": "Action 6: compensating control, proposed"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-2(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -7940,12 +6980,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-2(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -7979,12 +7013,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-2(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8014,12 +7042,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-2(8)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8053,12 +7075,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-2(12)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8088,12 +7104,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-3/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8127,12 +7137,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-4/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8162,12 +7166,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-4(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8201,12 +7199,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8238,12 +7230,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-5(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8273,12 +7259,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-5(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8320,12 +7300,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-5(6)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8355,12 +7329,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8394,12 +7362,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8429,12 +7391,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8468,12 +7424,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-8(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8503,12 +7453,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-8(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8542,12 +7486,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-8(4)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8577,12 +7515,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-11/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8616,12 +7548,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-12/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8651,12 +7577,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-12(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8690,12 +7610,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-12(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8715,12 +7629,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-12(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8754,12 +7662,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IA/IA-12(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8789,12 +7691,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8828,12 +7724,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-2/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8863,12 +7753,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-2(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8902,12 +7786,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-2(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -8927,12 +7805,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-2(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -8966,12 +7838,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9003,12 +7869,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-3(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9038,12 +7898,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9085,12 +7939,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-4(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9120,12 +7968,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-4(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9159,12 +8001,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-4(11)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9194,12 +8030,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-5/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9233,12 +8063,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-5(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9268,12 +8092,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9315,12 +8133,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-6(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9350,12 +8162,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-6(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9389,12 +8195,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9424,12 +8224,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-7(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9463,12 +8257,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9498,12 +8286,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/IR/IR-8(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9537,12 +8319,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9572,12 +8348,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9619,12 +8389,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-2(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9654,12 +8418,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-3/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9693,12 +8451,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-3(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9728,12 +8480,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-3(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9767,12 +8513,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-3(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9802,12 +8542,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9849,12 +8583,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-4(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9884,12 +8612,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-5/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -9931,12 +8653,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-5(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9966,12 +8682,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MA/MA-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10013,12 +8723,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10048,12 +8752,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10087,12 +8785,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10122,12 +8814,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10161,12 +8847,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10196,12 +8876,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10243,12 +8917,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-6(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10280,12 +8948,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-6(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10315,12 +8977,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-6(3)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10355,12 +9011,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/MP/MP-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10380,12 +9030,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10425,12 +9069,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10480,12 +9118,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10523,12 +9155,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-3(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -10556,12 +9182,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10593,12 +9213,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -10626,12 +9240,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10663,12 +9271,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-6(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -10696,12 +9298,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-6(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10733,12 +9329,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -10766,12 +9356,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-8(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10803,12 +9387,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-8(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -10836,12 +9414,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-9/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10873,12 +9445,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-10/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -10906,12 +9472,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-11/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -10943,12 +9503,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-11(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -10976,12 +9530,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-12/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11013,12 +9561,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-13/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -11046,12 +9588,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-13(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11083,12 +9619,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-13(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -11116,12 +9646,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-14/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11153,12 +9677,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-15/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -11186,12 +9704,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-15(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11223,12 +9735,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-16/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -11258,12 +9764,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-17/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
@@ -11291,12 +9791,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PE/PE-18/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11338,12 +9832,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11373,12 +9861,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11412,12 +9894,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-4/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11447,12 +9923,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-4(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11486,12 +9956,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11521,12 +9985,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-9/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11560,12 +10018,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-10/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11597,12 +10049,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PL/PL-11/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11622,12 +10068,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-3/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11661,12 +10101,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-4/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11696,12 +10130,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-5(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11735,12 +10163,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-6/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11772,12 +10194,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11797,12 +10213,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11836,12 +10246,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-9/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11871,12 +10275,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-10/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11910,12 +10308,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-11/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11935,12 +10327,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-13/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -11974,12 +10360,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-14/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12009,12 +10389,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-17/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12048,12 +10422,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-18/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12085,12 +10453,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-19/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12110,12 +10472,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-20/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12139,12 +10495,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-20(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "b4ba6f05-b250-5140-ac6e-004295e97550",
@@ -12164,12 +10514,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-21/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12203,12 +10547,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-22/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12228,12 +10566,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-24/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12257,12 +10589,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-25/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "b4ba6f05-b250-5140-ac6e-004295e97550",
@@ -12284,12 +10610,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-26/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "b4ba6f05-b250-5140-ac6e-004295e97550",
@@ -12309,12 +10629,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-27/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12348,12 +10662,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-28/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12385,12 +10693,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PM/PM-31/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12410,12 +10712,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12439,12 +10735,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-2/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "06ca8bb8-7fbb-5774-888d-39f76d072140",
@@ -12464,12 +10754,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-3/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12493,12 +10777,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-4/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "06ca8bb8-7fbb-5774-888d-39f76d072140",
@@ -12518,12 +10796,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-4(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12547,12 +10819,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "06ca8bb8-7fbb-5774-888d-39f76d072140",
@@ -12572,12 +10838,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12611,12 +10871,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12646,12 +10900,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "06ca8bb8-7fbb-5774-888d-39f76d072140",
@@ -12671,12 +10919,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PS/PS-9/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12710,12 +10952,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12745,12 +10981,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12784,12 +11014,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12809,12 +11033,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12848,12 +11066,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12885,12 +11097,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-5(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -12910,12 +11116,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-6/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -12939,12 +11139,6 @@
               "value": "inherited"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-6(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "b4ba6f05-b250-5140-ac6e-004295e97550",
@@ -12964,12 +11158,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "inherited"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-6(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13003,12 +11191,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-7/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13028,12 +11210,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "not-applicable"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-7(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13068,12 +11244,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-7(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13093,12 +11263,6 @@
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "not-applicable"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/PT/PT-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13133,12 +11297,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13168,12 +11326,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13207,12 +11359,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13242,12 +11388,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-3(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13281,12 +11421,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13316,12 +11450,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-5(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13355,12 +11483,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-5(4)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13390,12 +11512,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-5(5)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13429,12 +11545,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-5(11)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13464,12 +11574,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-7/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13503,12 +11607,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13538,12 +11636,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/RA/RA-9/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13577,12 +11669,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-1/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13612,12 +11698,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-2/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13651,12 +11731,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13686,12 +11760,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13725,12 +11793,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-4(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13760,12 +11822,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-4(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13799,12 +11855,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-4(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13836,12 +11886,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-4(9)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13871,12 +11915,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-4(10)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13915,12 +11953,6 @@
               "value": "narrow"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -13951,12 +11983,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -13990,12 +12016,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-8(33)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14027,12 +12047,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-9/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14062,12 +12076,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-9(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14106,12 +12114,6 @@
               "value": "Action 5: added"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-9(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14141,12 +12143,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-10/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14180,12 +12176,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-11/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14215,12 +12205,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-15/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14254,12 +12238,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-15(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14289,12 +12267,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-16/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14328,12 +12300,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-17/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14363,12 +12329,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-21/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14402,12 +12362,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SA/SA-22/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14437,12 +12391,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14476,12 +12424,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-2/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14513,12 +12455,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14548,12 +12484,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14595,12 +12525,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14638,12 +12562,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14685,12 +12603,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14720,12 +12632,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14767,12 +12673,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14802,12 +12702,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(7)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14841,12 +12735,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(8)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14876,12 +12764,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(18)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14915,12 +12797,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(21)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -14950,12 +12826,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-7(24)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -14989,12 +12859,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-8/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15024,12 +12888,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-8(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15063,12 +12921,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-10/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15100,12 +12952,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-12/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15135,12 +12981,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-12(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15176,8 +13016,14 @@
           ],
           "links": [
             {
-              "href": "evidence/SC/SC-13/",
-              "rel": "evidence"
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.1.2"
             }
           ],
           "by-components": [
@@ -15211,12 +13057,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-15/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15246,12 +13086,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-17/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15293,12 +13127,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-18/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15328,12 +13156,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-20/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15367,12 +13189,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-21/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15404,12 +13220,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-22/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15439,12 +13249,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-23/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15480,8 +13284,9 @@
           ],
           "links": [
             {
-              "href": "evidence/SC/SC-24/",
-              "rel": "evidence"
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.1.5"
             }
           ],
           "by-components": [
@@ -15515,12 +13320,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-28/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15550,12 +13349,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-28(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15589,12 +13382,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SC/SC-39/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15624,12 +13411,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15668,12 +13449,6 @@
               "value": "Action 3: compensating control, approved with conditions"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-2/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15703,12 +13478,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-2(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15742,12 +13511,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15777,12 +13540,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15824,12 +13581,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(2)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15859,12 +13610,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15898,12 +13643,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15933,12 +13672,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(10)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -15972,12 +13705,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(12)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16007,12 +13734,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(14)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16046,12 +13767,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(20)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16081,12 +13796,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-4(22)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16120,12 +13829,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-5/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16155,12 +13858,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-5(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16194,12 +13891,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-6/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16229,12 +13920,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-7/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16268,12 +13953,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-7(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16303,12 +13982,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-7(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16342,12 +14015,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-7(5)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16377,12 +14044,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-7(7)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16416,12 +14077,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-7(15)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16451,12 +14106,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-10/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16490,12 +14139,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-11/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16525,12 +14168,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-12/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16564,12 +14201,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-12(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16599,12 +14230,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-12(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16638,12 +14263,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-12(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16673,12 +14292,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-16/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16712,12 +14325,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-18/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16747,12 +14354,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-18(4)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16786,12 +14387,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SI/SI-19/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16821,12 +14416,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-1/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16860,12 +14449,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-2/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16895,12 +14478,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-2(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -16934,12 +14511,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-3/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -16969,12 +14540,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-5/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -17008,12 +14573,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-6/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -17043,12 +14602,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-8/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -17082,12 +14635,6 @@
               "value": "partial"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-9/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -17117,12 +14664,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-9(1)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -17156,12 +14697,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-10/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -17191,12 +14726,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-11/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -17230,12 +14759,6 @@
               "value": "full"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-11(1)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -17265,12 +14788,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-11(2)/",
-              "rel": "evidence"
             }
           ],
           "by-components": [
@@ -17309,12 +14826,6 @@
               "value": "Action 4: added"
             }
           ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-11(3)/",
-              "rel": "evidence"
-            }
-          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -17344,12 +14855,6 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
-            }
-          ],
-          "links": [
-            {
-              "href": "evidence/SR/SR-12/",
-              "rel": "evidence"
             }
           ],
           "by-components": [

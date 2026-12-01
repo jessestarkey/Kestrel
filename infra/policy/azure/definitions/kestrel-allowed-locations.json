@@ -1,0 +1,61 @@
+{
+  "name": "kestrel-allowed-locations",
+  "properties": {
+    "displayName": "KESTREL: allowed locations",
+    "description": "Deny any resource outside the two Azure Government regions KESTREL's IL5 authorization covers.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.1.3",
+      "nistControls": [
+        "CM-2",
+        "SC-7"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      },
+      "allowedLocations": {
+        "type": "Array",
+        "defaultValue": [
+          "usgovvirginia",
+          "usgovarizona"
+        ],
+        "metadata": {
+          "displayName": "Allowed locations",
+          "strongType": "location"
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "location",
+            "notIn": "[parameters('allowedLocations')]"
+          },
+          {
+            "field": "location",
+            "notEquals": "global"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

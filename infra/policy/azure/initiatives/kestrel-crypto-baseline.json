@@ -1,0 +1,30 @@
+{
+  "name": "kestrel-crypto-baseline",
+  "properties": {
+    "displayName": "KESTREL cryptographic baseline",
+    "description": "The KMP's TLS and key strength floor, under CNSA as CNSSP 15 requires.",
+    "policyType": "Custom",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0"
+    },
+    "parameters": {},
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-min-tls",
+        "policyDefinitionName": "kestrel-storage-min-tls",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-sql-min-tls",
+        "policyDefinitionName": "kestrel-sql-min-tls",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-keyvault-key-strength",
+        "policyDefinitionName": "kestrel-keyvault-key-strength",
+        "parameters": {}
+      }
+    ]
+  }
+}

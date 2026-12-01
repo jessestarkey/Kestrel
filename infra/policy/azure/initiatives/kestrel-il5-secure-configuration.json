@@ -1,0 +1,68 @@
+{
+  "name": "kestrel-il5-secure-configuration",
+  "properties": {
+    "displayName": "KESTREL IL5 secure configuration",
+    "description": "The landing zone's guardrails, assigned at KESTREL's management group so every spoke inherits them. Tags audit in Phase 1 and deny from Phase 2.",
+    "policyType": "Custom",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0"
+    },
+    "parameters": {
+      "tagEffect": {
+        "type": "String",
+        "defaultValue": "Audit",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "kestrel-allowed-locations",
+        "policyDefinitionName": "kestrel-allowed-locations",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-required-tags",
+        "policyDefinitionName": "kestrel-required-tags",
+        "parameters": {
+          "effect": {
+            "value": "[parameters('tagEffect')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-deny-public-ip",
+        "policyDefinitionName": "kestrel-deny-public-ip",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-public-network-disabled",
+        "policyDefinitionName": "kestrel-storage-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-keyvault-public-network-disabled",
+        "policyDefinitionName": "kestrel-keyvault-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-keyvault-purge-protection",
+        "policyDefinitionName": "kestrel-keyvault-purge-protection",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-ai-local-auth-disabled",
+        "policyDefinitionName": "kestrel-ai-local-auth-disabled",
+        "parameters": {}
+      }
+    ]
+  }
+}

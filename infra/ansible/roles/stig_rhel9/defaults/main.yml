@@ -1,0 +1,18 @@
+---
+# The DISA STIG for RHEL 9, as the SCAP Security Guide carries it.
+stig_rhel9_datastream: /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
+stig_rhel9_profile: xccdf_org.ssgproject.content_profile_stig
+
+# Apply the STIG, or only scan against it. A first run on a new build remediates.
+stig_rhel9_remediate: true
+
+# Where each host's ARF results land on the controller, for the evidence repository.
+stig_rhel9_evidence_dir: "{{ playbook_dir }}/results"
+
+# Approved deviations from the STIG. Each needs the rule, the reason, and the CMP
+# exception that approved it. The tailoring file deselects exactly these rules, so
+# a deviation that is not listed here cannot quietly exist on a host.
+#   - rule: sshd_set_idle_timeout
+#     reason: Why the rule cannot apply to this host class
+#     approval: CMP exception reference
+stig_rhel9_deviations: []

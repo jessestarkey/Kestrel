@@ -1,0 +1,61 @@
+variable "name" {
+  description = "The spoke's short name, such as mt1-prod."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]{3,24}$", var.name))
+    error_message = "Use 3 to 24 lowercase letters, digits, and hyphens."
+  }
+}
+
+variable "location" {
+  description = "An Azure Government region inside the IL5 authorization."
+  type        = string
+  default     = "usgovvirginia"
+
+  validation {
+    condition     = contains(["usgovvirginia", "usgovarizona"], var.location)
+    error_message = "KESTREL runs only in US Gov Virginia and US Gov Arizona."
+  }
+}
+
+variable "address_space" {
+  description = "The spoke's address range, from the program's address plan."
+  type        = string
+}
+
+variable "subnets" {
+  description = "Subnet names and prefixes inside the address space."
+  type        = map(string)
+}
+
+variable "dns_servers" {
+  description = "The Platform Prod resolvers. Hosts may use no other resolver."
+  type        = list(string)
+}
+
+variable "hub_vnet_id" {
+  description = "The cloud hub's virtual network."
+  type        = string
+}
+
+variable "hub_firewall_ip" {
+  description = "The cloud hub firewall's internal address, the next hop for all spoke traffic."
+  type        = string
+}
+
+variable "log_analytics_workspace_id" {
+  description = "The workspace that forwards to Splunk."
+  type        = string
+}
+
+variable "tags" {
+  description = "The asset inventory's required tags."
+  type        = map(string)
+
+  validation {
+    condition = alltrue([for t in ["owner-team", "segment", "environment", "classification", "criticality", "end-of-support"] :
+    contains(keys(var.tags), t)])
+    error_message = "Tags must include owner-team, segment, environment, classification, criticality, and end-of-support."
+  }
+}
