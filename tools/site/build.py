@@ -4,7 +4,8 @@ The homepage links to the core documents in the repository, the governing docume
 in the wiki, and the tools. It reads each document's title and version from the
 document itself, and lists every wiki page source in tools/github/wiki, so a new plan
 appears without editing this script. The dependency graph is built by
-tools/sip/graph.py into dependencies/.
+tools/sip/graph.py into dependencies/, and the landing zone console by
+tools/site/landing_zone.py into landing-zone/.
 
 Run from the repository root: python tools/site/build.py _site
 """
@@ -100,6 +101,7 @@ for name in pages:
                           DESC.get(name) or first_sentence(text)))
 
 tools = [card('dependencies/', 'Outcome Dependency Graph', '', 'Every outcome as a node, with arrows to the outcomes that wait on it.'),
+         card('landing-zone/', 'Landing Zone Console', '', 'The policies, spokes, and guardrail tests the infrastructure code defines, read from the code itself.'),
          card(BOARD_URL, 'Project Board', '', 'The work items, standing in for Jira, with each one\'s phase, team, and status.'),
          card(WIKI_URL, 'Program Wiki', '', 'The program space, standing in for Confluence, where the governing documents live.'),
          card(REPO_URL, 'Repository', '', 'The configuration-controlled documents, and the sources and build scripts behind them.')]
@@ -293,4 +295,5 @@ os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8', newline='\n').write(page)
 shutil.copy(os.path.join(ROOT, 'docs', 'assets', 'kestrel-mark.svg'), OUT)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sip', 'graph.py'), os.path.join(OUT, 'dependencies')], check=True)
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'landing_zone.py'), os.path.join(OUT, 'landing-zone', 'index.html')], check=True)
 print(f'{OUT}: homepage with {len(core)} core documents and {len(pages)} wiki pages')

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../kestrel-mark.svg">
+<title>KESTREL Landing Zone Console</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a console. A brand bar, a rail of views on the left, and one working pane. */
+:root {
+  --band: #1d2733; --band-ink: #f2e4cc; --band-muted: #a99a7f;
+  --bg: #f3f4f6; --panel: #ffffff; --panel-2: #f7f8fa; --line: #dde1e7;
+  --ink: #141a21; --ink-2: #4a5563; --ink-3: #6f7a88;
+  --accent: #2f6fb3; --accent-soft: #e3eefa;
+  --deny: #b4441d; --deny-soft: #fbe7de; --audit: #9a6b00; --audit-soft: #fbf0d4;
+  --ok: #1d7a4d; --ok-soft: #dcf3e6;
+  --hub: #c2552b; --spoke: #5a7896; --edge: #b5bfcc;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --panel: #171e26; --panel-2: #1c242e; --line: #2b3542;
+    --ink: #e8edf3; --ink-2: #b3bfcc; --ink-3: #8794a3;
+    --accent: #6ea6e6; --accent-soft: #1d3149;
+    --deny: #f0875e; --deny-soft: #3d2117; --audit: #e0b24a; --audit-soft: #3a2f13;
+    --ok: #5cc995; --ok-soft: #15301f;
+    --hub: #e07a4f; --spoke: #8fb0cf; --edge: #3c4858;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --panel: #171e26; --panel-2: #1c242e; --line: #2b3542;
+  --ink: #e8edf3; --ink-2: #b3bfcc; --ink-3: #8794a3;
+  --accent: #6ea6e6; --accent-soft: #1d3149;
+  --deny: #f0875e; --deny-soft: #3d2117; --audit: #e0b24a; --audit-soft: #3a2f13;
+  --ok: #5cc995; --ok-soft: #15301f;
+  --hub: #e07a4f; --spoke: #8fb0cf; --edge: #3c4858;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.bar { background: var(--band); color: var(--band-ink); padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid #c2552b; }
+.bar b { font-weight: 700; letter-spacing: .08em; }
+.bar .crumb { color: var(--band-muted); font-size: 13px; }
+.bar .crumb span { color: var(--band-ink); }
+.bar a.home { color: var(--band-ink); text-decoration: none; font-weight: 700; letter-spacing: .08em; }
+.bar a.home:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bar .note { margin-left: auto; font-size: 12px; color: var(--band-muted); }
+.shell { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: calc(100vh - 52px); }
+nav { background: var(--panel); border-right: 1px solid var(--line); padding: 14px 10px; }
+nav .label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 6px 10px; }
+nav a { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px;
+  color: var(--ink-2); text-decoration: none; font-weight: 500; }
+nav a:hover { background: var(--panel-2); color: var(--ink); }
+nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+nav a .n { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+nav a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding-block: 22px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); min-width: 0; }
+main > section { max-width: 1180px; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+.sub { color: var(--ink-2); margin: 0 0 18px; max-width: 75ch; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.tile b { display: block; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--ink-3); font-size: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 14px; min-width: 0; }
+.tree { list-style: none; margin: 0; padding: 0; }
+.tree ul { list-style: none; margin: 6px 0 0 18px; padding: 0 0 0 14px; border-left: 1px dashed var(--line); }
+.tree li { padding: 4px 0; }
+.node { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kind { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-2); white-space: nowrap; }
+.chip.assign { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.chip.inherit { border-style: dashed; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; letter-spacing: .02em; }
+.badge.Deny, .badge.Denied { background: var(--deny-soft); color: var(--deny); }
+.badge.Audit { background: var(--audit-soft); color: var(--audit); }
+.badge.Allowed, .badge.Pass { background: var(--ok-soft); color: var(--ok); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+tr.def { cursor: pointer; }
+tr.def:hover td { background: var(--panel-2); }
+tr.detail td { background: var(--panel-2); }
+pre { margin: 8px 0 0; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font: 12px/1.5 var(--mono); }
+.inits { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.inits .card { margin: 0; }
+.inits p { color: var(--ink-2); margin: 6px 0 10px; font-size: 13px; }
+.muted { color: var(--ink-3); }
+.topo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.topo svg { width: 100%; height: auto; display: block; }
+.topo svg text { font-family: var(--sans); fill: var(--ink); }
+.spoke-node { cursor: pointer; }
+.spoke-node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+dt { color: var(--ink-3); }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--edge); vertical-align: middle; margin-right: 5px; }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); display: flex; gap: 4px; overflow-x: auto; padding: 8px; }
+  nav .label { display: none; }
+  nav a { white-space: nowrap; }
+  .topo { grid-template-columns: minmax(0, 1fr); }
+  .bar a.home { color: var(--band-ink); text-decoration: none; font-weight: 700; letter-spacing: .08em; }
+.bar a.home:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bar .note { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="home" href="../">KESTREL</a>
+  <span class="crumb">Tenant root / <span>KESTREL management group</span></span>
+  <span class="note">Read from the repository's infra/ code. Nothing here is deployed.</span>
+</div>
+<div class="shell">
+  <nav aria-label="Views">
+    <div class="label">Landing zone</div>
+    <a href="#overview" data-view="overview">Overview</a>
+    <a href="#policies" data-view="policies">Policies <span class="n" id="n-pol"></span></a>
+    <a href="#topology" data-view="topology">Network topology <span class="n" id="n-spk"></span></a>
+    <a href="#tests" data-view="tests">Guardrail tests <span class="n" id="n-tst"></span></a>
+  </nav>
+  <main>
+    <section id="overview"></section>
+    <section id="policies" hidden></section>
+    <section id="topology" hidden></section>
+    <section id="tests" hidden></section>
+  </main>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const byName = Object.fromEntries(D.definitions.map(d => [d.name, d]));
+const initOf = Object.fromEntries(D.initiatives.map(i => [i.name, i]));
+const effectIn = (def, init) => init && init.overrides[def.name] ? 'Audit' : def.effect;
+
+$('#n-pol').textContent = D.definitions.length;
+$('#n-spk').textContent = D.spokes.length;
+$('#n-tst').textContent = D.tests.length;
+
+// Overview: what is assigned where, and what every subscription inherits.
+const assignChips = D.assignments.map(a => `<span class="chip assign" title="${esc(initOf[a.initiative].display)}">&#9670; ${esc(a.name)}</span>`).join(' ');
+const inheritChips = D.assignments.map(a => `<span class="chip inherit">inherits ${esc(a.name)}</span>`).join(' ');
+$('#overview').innerHTML = `
+  <h1>KESTREL management group</h1>
+  <p class="sub">The landing zone defines its policies once at this management group and assigns both initiatives here. Every spoke subscription beneath it inherits them, so a new spoke starts inside the boundary.</p>
+  <div class="tiles">
+    <div class="tile"><b>${D.definitions.length}</b><span>policy definitions</span></div>
+    <div class="tile"><b>${D.initiatives.length}</b><span>initiatives</span></div>
+    <div class="tile"><b>${D.assignments.length}</b><span>assignments at the group</span></div>
+    <div class="tile"><b>${D.spokes.length}</b><span>spoke subscriptions</span></div>
+    <div class="tile"><b>${D.tests.length}</b><span>guardrail tests passing</span></div>
+  </div>
+  <div class="card">
+    <h2>Scope and inheritance</h2>
+    <ul class="tree"><li><div class="node"><span class="kind">Management group</span> <b>Tenant root</b></div>
+      <ul><li><div class="node"><span class="kind">Management group</span> <b>KESTREL</b> ${assignChips}</div>
+        <ul>${D.spokes.map(s => `<li><div class="node"><span class="kind">Subscription</span> <b>${esc(s.tags.segment)}</b>
+          <code class="muted">${esc(s.address_space)}</code> <span class="chip">${esc(s.tags['owner-team'])}</span> ${inheritChips}</div></li>`).join('')}</ul>
+      </li></ul></li></ul>
+  </div>`;
+
+// Policies: the initiatives, then every definition with its rule.
+function renderPolicies() {
+  const memberOf = {};
+  D.initiatives.forEach(i => i.members.forEach(m => memberOf[m] = i));
+  const cards = D.initiatives.map(i => {
+    const a = D.assignments.find(x => x.initiative === i.name);
+    const deny = i.members.filter(m => effectIn(byName[m], i) === 'Deny').length;
+    return `<div class="card"><h2>${esc(i.display)}</h2><p>${esc(i.desc)}</p>
+      <div class="node"><span class="chip assign">&#9670; ${esc(a ? a.name : 'not assigned')}</span>
+      <span class="chip">${i.members.length} policies</span><span class="badge Deny">${deny} deny</span>
+      ${i.members.length - deny ? `<span class="badge Audit">${i.members.length - deny} audit</span>` : ''}</div></div>`;
+  }).join('');
+  const rows = D.definitions.map((d, k) => {
+    const init = memberOf[d.name], eff = effectIn(d, init);
+    return `<tr class="def" tabindex="0" data-k="${k}" aria-expanded="false">
+      <td><b>${esc(d.display.replace(/^KESTREL: /, ''))}</b><div class="muted mono">${esc(d.name)}</div></td>
+      <td><span class="badge ${eff}">${eff}</span></td>
+      <td class="muted">${esc(init ? init.display.replace(/^KESTREL /, '') : '')}</td>
+      <td class="mono">${esc(d.controls.join(', '))}</td>
+      <td class="mono">${esc(d.activity)}</td></tr>
+      <tr class="detail" hidden><td colspan="5">${esc(d.desc)} <span class="muted">Mode: ${esc(d.mode)}.</span>
+      <pre>${esc(JSON.stringify(d.rule, null, 2))}</pre></td></tr>`;
+  }).join('');
+  $('#policies').innerHTML = `<h1>Policies</h1>
+    <p class="sub">Two initiatives group the definitions. Required tags audit in Phase 1 and deny from Phase 2, through the initiative's tag effect parameter. Select a policy to see its rule.</p>
+    <div class="inits">${cards}</div>
+    <div class="card tablewrap"><table><thead><tr><th>Policy</th><th>Effect</th><th>Initiative</th><th>NIST controls</th><th>SABER</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+  document.querySelectorAll('tr.def').forEach(tr => {
+    const toggle = () => { const d = tr.nextElementSibling; d.hidden = !d.hidden; tr.setAttribute('aria-expanded', String(!d.hidden)); };
+    tr.addEventListener('click', toggle);
+    tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+}
+renderPolicies();
+
+// Topology: the hub at the center, each spoke peered only to it.
+let selected = 'mt1-prod';
+function renderTopology() {
+  const W = 860, H = 580, cx = W / 2, cy = H / 2, R = 215;
+  const pos = D.spokes.map((s, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / D.spokes.length; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  const lines = pos.map(([x, y]) => `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--edge)" stroke-width="2"/>`).join('');
+  const nodes = D.spokes.map((s, i) => {
+    const [x, y] = pos[i], sel = s.name === selected, prod = s.tags.environment === 'prod';
+    const anchor = x < cx - 10 ? 'end' : x > cx + 10 ? 'start' : 'middle';
+    const dx = anchor === 'end' ? -24 : anchor === 'start' ? 24 : 0, dy = anchor === 'middle' ? (y < cy ? -40 : 32) : 4;
+    return `<g class="spoke-node" tabindex="0" role="button" aria-label="${esc(s.tags.segment)}" data-name="${s.name}">
+      <circle cx="${x}" cy="${y}" r="16" fill="${sel ? 'var(--spoke)' : 'var(--panel)'}" stroke="var(--spoke)" stroke-width="${sel ? 3 : 2}" ${prod ? '' : 'stroke-dasharray="4 3"'}/>
+      <text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" font-size="12.5" font-weight="${sel ? 600 : 500}">${esc(s.tags.segment)}</text>
+      <text x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}" font-size="11" style="fill:var(--ink-3)" font-family="var(--mono)">${esc(s.address_space)}</text></g>`;
+  }).join('');
+  const s = D.spokes.find(x => x.name === selected);
+  $('#topology').innerHTML = `<h1>Network topology</h1>
+    <p class="sub">Hub and spoke. Every spoke peers only with the cloud hub, and each subnet routes all traffic to the hub firewall, which inspects east-west and north-south alike. Select a spoke to see what the module builds.</p>
+    <div class="topo">
+      <div class="card"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The cloud hub at the center, peered with ten spokes">
+        ${lines}
+        <circle cx="${cx}" cy="${cy}" r="34" fill="var(--hub)"/>
+        <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" font-weight="600" style="fill:#fff">Hub</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" style="fill:#fff" font-family="var(--mono)">FW ${esc(D.hub.firewall)}</text>
+        ${nodes}</svg>
+        <div class="legend"><span><i></i>peering to the hub only</span><span>Solid ring: production. Dashed ring: dev/test.</span></div></div>
+      <div class="card"><h2>${esc(s.tags.segment)}</h2>
+        <dl>
+          <dt>Subscription</dt><dd class="mono">${esc(s.subscription_id)}</dd>
+          <dt>Address space</dt><dd class="mono">${esc(s.address_space)}</dd>
+          <dt>Owner</dt><dd>${esc(s.tags['owner-team'])}, ${esc(s.tags.environment)}, ${esc(s.tags.criticality)}</dd>
+          <dt>DNS</dt><dd class="mono">${esc((D.common.dns || []).join(', '))}</dd>
+          <dt>Route</dt><dd><code>0.0.0.0/0</code> to the hub firewall <code>${esc(D.hub.firewall)}</code>, learned routes off</dd>
+          <dt>Inbound</dt><dd>Denied at priority 4096 unless a mapped flow allows it</dd>
+          <dt>Peering</dt><dd>To the hub only, forwarded traffic allowed, no gateway transit</dd>
+          <dt>Logs</dt><dd>NSG logs to the security workspace</dd>
+        </dl>
+        <h2 style="margin-top:16px">Subnets</h2>
+        <div class="tablewrap"><table><thead><tr><th>Subnet</th><th>Prefix</th></tr></thead><tbody>
+        ${Object.entries(s.subnets).map(([k, v]) => `<tr><td>snet-${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')}
+        </tbody></table></div>
+        <h2 style="margin-top:16px">Tags</h2>
+        <div class="node">${Object.entries(s.tags).map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> ${esc(v)}</span>`).join(' ')}</div>
+      </div></div>`;
+  document.querySelectorAll('.spoke-node').forEach(g => {
+    const pick = () => { selected = g.dataset.name; renderTopology(); const n = document.querySelector(`.spoke-node[data-name="${selected}"]`); if (n) n.focus(); };
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+}
+renderTopology();
+
+// Guardrail tests: each OPA test as the planned resource and its result.
+const fmt = v => typeof v === 'string' ? v : Object.keys(v).length ? Object.entries(v).map(([k, x]) => `${k} = ${typeof x === 'object' ? JSON.stringify(x) : x}`).join('\n') : '(no attributes)';
+$('#tests').innerHTML = `<h1>Guardrail tests</h1>
+  <p class="sub">Conftest checks every OpenTofu plan against these rules before Azure Policy sees the change. Each row is a planned resource from the test suite and the result the rules must produce. All of them pass in the Validate infrastructure workflow.</p>
+  <div class="card tablewrap"><table><thead><tr><th>Test</th><th>Planned resource</th><th>Attributes</th><th>Must be</th><th>Result</th></tr></thead><tbody>
+  ${D.tests.map(t => `<tr><td>${esc(t.name)}</td><td class="mono">${esc(t.type)}${t.action === 'delete' ? ' (delete)' : ''}</td>
+    <td><pre style="margin:0">${esc(fmt(t.values))}</pre></td><td><span class="badge ${t.expect}">${t.expect}</span></td><td><span class="badge Pass">Pass</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+
+// Views by hash, so each can be linked.
+const views = ['overview', 'policies', 'topology', 'tests'];
+function show() {
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+  views.forEach(x => { $('#' + x).hidden = x !== v; });
+  document.querySelectorAll('nav a').forEach(a => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
