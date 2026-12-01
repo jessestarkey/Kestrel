@@ -1,1 +1,1 @@
-The Incident Response Plan holds the procedures this focus area follows, from declaring an incident to reporting it and closing it out.
+The Incident Response Plan (IRP) holds the procedures this focus area follows, from declaring an incident to reporting it and closing it out. The ISSM will have an interim IRP approved in Phase 1, for the interim authorization to test. It covers declaring an incident, reporting to the CSSP, and who acts. The full IRP, with its runbooks, follows in Phase 2, and it is revised each year and after each exercise.

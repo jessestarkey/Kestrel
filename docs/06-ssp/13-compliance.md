@@ -4,76 +4,54 @@
 
 ## CO-1: Regulatory and Framework Compliance
 
-KESTREL will know which rules bind it and prove that it follows them. The PMO ISSE maps every binding issuance to the outcomes that satisfy it, and automated scans check technical controls against their baselines. Every piece of evidence is filed in one immutable repository as it is produced.
+KESTREL will know which rules bind it and prove that it follows them. From Phase 2, the PMO ISSE will inventory the issuances that bind KESTREL in Confluence and map each one to the outcomes that satisfy it. Gaps go to the requirement register with a named owner. The watch for new or revised issuances is checked each quarter, together with the AI regulatory mapping.
 
-### CO-1.1: Regulatory Compliance Mapping
+Technical controls are checked by machine. From Phase 2, the Platform Team runs authenticated ACAS scans with DISA SCAP content, using scan credentials it holds, and Defender for Cloud checks the cloud and containers. The Security Team reads the results in Splunk and tracks each finding. Fleet equipment is checked against its manufacturer baseline only in maintenance windows, and nothing corrects it automatically.
 
-From Phase 2, the PMO ISSE will inventory the issuances that bind KESTREL in Confluence and map each one to the outcomes that satisfy it. Gaps go to the requirement register with a named owner. The watch for new or revised issuances is checked each quarter, together with the AI regulatory mapping.
+The proof is kept in one place. One evidence repository, in immutable Blob storage, will exist from Phase 1, so every story can file its evidence as the work is done. The Platform Team administers the storage account, while the Security Team holds only append and read roles, so no one can remove evidence once it is filed. Fleet and OT evidence is entered by hand after each maintenance window. From Phase 3, completeness checks and a Splunk dashboard show where evidence is missing, in time for the SCA's assessment.
 
-<sub>**Planned.** Controls: none, as the SADD declines a mapping. SIP record: [CO-1.1](../04-sip/13-compliance.md#co-11-regulatory-compliance-mapping). Details: the Compliance Program Plan, [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#1-regulatory-and-framework-requirement-mapping) and [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers).</sub>
-
-### CO-1.2: Automated Technical Control Compliance Monitoring
-
-From Phase 2, the Platform Team will run authenticated ACAS scans with DISA SCAP content, using scan credentials it holds. Defender for Cloud will check the cloud and containers. The Security Team reads the results in Splunk and tracks each finding. Fleet equipment is checked against its manufacturer baseline only in maintenance windows, and nothing corrects it automatically.
-
-<sub>**Planned.** Controls: CA-7(6). SIP record: [CO-1.2](../04-sip/13-compliance.md#co-12-automated-technical-control-compliance-monitoring).</sub>
-
-### CO-1.3: Compliance Evidence Collection and Retention
-
-One evidence repository, in immutable Blob storage, will exist from Phase 1, so every story can file its evidence as the work is done. The Platform Team administers the storage account, while the Security Team holds only append and read roles, so no one can remove evidence once it is filed. Fleet and OT evidence is entered by hand after each maintenance window. From Phase 3, completeness checks and a Splunk dashboard show where evidence is missing, in time for the SCA's assessment.
-
-<sub>**Planned.** Controls: SI-12, PM-6. SIP record: [CO-1.3](../04-sip/13-compliance.md#co-13-compliance-evidence-collection-and-retention).</sub>
+| Outcome | Status | Controls | SIP Record | Details |
+|---|---|---|---|---|
+| CO-1.1: Regulatory Compliance Mapping | Planned | None | [CO-1.1](../04-sip/13-compliance.md#co-11-regulatory-compliance-mapping) | Compliance Program Plan [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#1-regulatory-and-framework-requirement-mapping), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers) |
+| CO-1.2: Automated Technical Control Compliance Monitoring | Planned | CA-7(6) | [CO-1.2](../04-sip/13-compliance.md#co-12-automated-technical-control-compliance-monitoring) |  |
+| CO-1.3: Compliance Evidence Collection and Retention | Planned | SI-12, PM-6 | [CO-1.3](../04-sip/13-compliance.md#co-13-compliance-evidence-collection-and-retention) |  |
 
 ## CO-2: Continuous Monitoring Program
 
-Authorization will not end at the ATO. The Continuous Monitoring Plan sets what is checked, how often, and who sees the result, and control assessments run on a set calendar. An annual security review by the SCA confirms that the system still matches what was authorized.
+Authorization will not end at the ATO. The Continuous Monitoring Plan sets what is checked, how often, and who sees the result. The ISSM will have an interim plan approved in Phase 1, for the interim authorization to test, and the full plan in Phase 2. Beyond its regular checks, it watches two dates: CCSD tailoring action 3's 2027-09-30 deadline and tailoring action 6's annual review. Status goes to the AO in summary each month and in full each quarter.
 
-### CO-2.1: Continuous Monitoring Plan (ConMon)
+Control assessments run on a set calendar. From Phase 2, a third of the control families are assessed each year, so every family is covered in three years. The key, signing, and datalink controls are assessed each quarter, since they protect the High-integrity rows. The SCA runs the independent assessments, and the ISSOs self-assess between them in Jira. Inherited controls are accepted on each provider's current assessment.
 
-The ISSM will have an interim Continuous Monitoring Plan approved in Phase 1, for the interim authorization to test, and the full plan in Phase 2. Beyond its regular checks, it watches two dates: CCSD tailoring action 3's 2027-09-30 deadline and tailoring action 6's annual review. Status goes to the AO in summary each month and in full each quarter.
+Each year, from Phase 3, the SCA also conducts an annual security review under the Security Assessment Plan, confirming that the system still matches what was authorized. It covers the cloud, the data center, the alternate site, and the fleet through the spares and the simulator, and it draws on the penetration test results. Determinations go into the SAR, and findings go to the POA&M in eMASS and to the risk register.
 
-<sub>**Planned.** Controls: CA-1, CA-7, CA-7(3), PM-31. SIP record: [CO-2.1](../04-sip/13-compliance.md#co-21-continuous-monitoring-plan-conmon). Details: the ConMon, [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#1-monitoring-strategy-and-metrics) and [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#2-monitoring-and-assessment-frequencies) and [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#3-security-status-reporting) and [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#4-monitoring-and-assessment-procedures) and [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#5-trend-analysis-and-cadence-adjustment) and [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#appendix-live-records).</sub>
-
-### CO-2.2: Control Assessment Scheduling
-
-From Phase 2, a third of the control families will be assessed each year, so every family is covered in three years. The key, signing, and datalink controls are assessed each quarter, since they protect the High-integrity rows. The SCA runs the independent assessments, and the ISSOs self-assess between them in Jira. Inherited controls are accepted on each provider's current assessment.
-
-<sub>**Planned.** Controls: CA-2, CA-2(1), CA-2(3), CA-7(1). SIP record: [CO-2.2](../04-sip/13-compliance.md#co-22-control-assessment-scheduling). Details: the Compliance Program Plan, [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#2-control-assessment-scheduling-and-assessor-coordination) and [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers).</sub>
-
-### CO-2.3: Annual Security Review
-
-From Phase 3, the SCA will conduct the annual security review under the Security Assessment Plan. It covers the cloud, the data center, the alternate site, and the fleet through the spares and the simulator, and it draws on the penetration test results. Determinations go into the SAR, and findings go to the POA&M in eMASS and to the risk register.
-
-<sub>**Planned.** Controls: CA-2, CA-2(2), CA-7(5). SIP record: [CO-2.3](../04-sip/13-compliance.md#co-23-annual-security-review). Details: the Compliance Program Plan, [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#3-annual-security-review-scope-and-methodology) and [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers).</sub>
+| Outcome | Status | Controls | SIP Record | Details |
+|---|---|---|---|---|
+| CO-2.1: Continuous Monitoring Plan (ConMon) | Planned | CA-1, CA-7, CA-7(3), PM-31 | [CO-2.1](../04-sip/13-compliance.md#co-21-continuous-monitoring-plan-conmon) | ConMon [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#1-monitoring-strategy-and-metrics), [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#2-monitoring-and-assessment-frequencies), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#3-security-status-reporting), [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#4-monitoring-and-assessment-procedures), [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#5-trend-analysis-and-cadence-adjustment), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Continuous-Monitoring-Plan#appendix-live-records) |
+| CO-2.2: Control Assessment Scheduling | Planned | CA-2, CA-2(1), CA-2(3), CA-7(1) | [CO-2.2](../04-sip/13-compliance.md#co-22-control-assessment-scheduling) | Compliance Program Plan [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#2-control-assessment-scheduling-and-assessor-coordination), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers) |
+| CO-2.3: Annual Security Review | Planned | CA-2, CA-2(2), CA-7(5) | [CO-2.3](../04-sip/13-compliance.md#co-23-annual-security-review) | Compliance Program Plan [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#3-annual-security-review-scope-and-methodology), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers) |
 
 ## CO-3: Audit Management
 
-Audits will check that KESTREL does what its plans say. The parent organization's internal review office audits the governing plans in rotation. The program manager coordinates any external audit or inspection, with evidence drawn from the same repository the SCA uses.
+Audits will check that KESTREL does what its plans say. From Phase 3, the parent organization's internal review office audits whether KESTREL's plans are actually carried out, reaching every governing plan at least once every two years. Findings are tracked in Jira until their fix is verified.
 
-### CO-3.1: Internal Audit Program
+External audits and inspections run through the program manager, who receives each request, also from Phase 3. The ISSM packages evidence from the same repository the SCA uses, after a CUI and releasability review. DCMA and DIBCAC reviews cover the performer's laptops under CMMC. Findings go to the POA&M.
 
-From Phase 3, the parent organization's internal review office will audit whether KESTREL's plans are actually carried out, reaching every governing plan at least once every two years. Findings are tracked in Jira until their fix is verified.
-
-<sub>**Planned.** Controls: PM-14. SIP record: [CO-3.1](../04-sip/13-compliance.md#co-31-internal-audit-program). Details: the Compliance Program Plan, [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#4-internal-audit-program) and [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers).</sub>
-
-### CO-3.2: External Audit Coordination
-
-From Phase 3, the program manager will receive each audit or inspection request, and the ISSM will package evidence from the repository after a CUI and releasability review. DCMA and DIBCAC reviews cover the performer's laptops under CMMC. Findings go to the POA&M.
-
-<sub>**Planned.** Controls: none, as the SADD declines a mapping. SIP record: [CO-3.2](../04-sip/13-compliance.md#co-32-external-audit-coordination). Details: the Compliance Program Plan, [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#5-external-audit-coordination) and [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers).</sub>
+| Outcome | Status | Controls | SIP Record | Details |
+|---|---|---|---|---|
+| CO-3.1: Internal Audit Program | Planned | PM-14 | [CO-3.1](../04-sip/13-compliance.md#co-31-internal-audit-program) | Compliance Program Plan [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#4-internal-audit-program), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers) |
+| CO-3.2: External Audit Coordination | Planned | None | [CO-3.2](../04-sip/13-compliance.md#co-32-external-audit-coordination) | Compliance Program Plan [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#5-external-audit-coordination), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers) |
 
 ## CO-4: Privacy Compliance
 
-KESTREL holds little personal information, but what it holds will be managed under a privacy program. A Privacy Impact Assessment is approved before any personal information arrives. The privacy officer runs the program, handles correction requests, and approves the handling of each training set.
+KESTREL holds little personal information, and none of it is the purpose of the mission. The records it does hold will be managed under a privacy program at the Privacy Overlay's Low tier. The first step comes before any of that information arrives. The Privacy Impact Assessment, on DD Form 2930, is approved in Phase 1, ahead of the user and service desk records and the prior collection imagery.
 
-### CO-4.1: Privacy Program Management
+The component privacy office names the system of records notice that covers account and service desk records. The account request form carries a Privacy Act statement drawn from the PIA. Incidental imagery of people is never retrieved by person, so it forms no system of records.
 
-From Phase 2, the privacy officer will run KESTREL's privacy program at the Privacy Overlay's Low tier, under the Privacy Program Charter and Policy. Users correct the attributes KESTREL holds about them through Jira Service Management, while CAC and partner attributes are corrected at their source. Analysts, Data Team stewards, and service desk staff take role-based privacy training on JKO.
+The assessment is then kept current. A new collection, sensor, AI use case, or partner release triggers a reassessment. Any other change that touches personal information, such as the coding agent's persistent memory, goes to the privacy officer, who decides whether the PIA needs reassessing.
 
-<sub>**Planned.** Controls: PT-1, PM-18, PM-19, PM-5(1), AT-3(5), PM-22, AC-3(14), PT-7(2). SIP record: [CO-4.1](../04-sip/13-compliance.md#co-41-privacy-program-management). Details: the Privacy Program Charter and Policy, [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Privacy-Program-Charter-and-Policy#1-privacy-policy-and-program-charter) and [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Privacy-Program-Charter-and-Policy#2-privacy-roles-and-responsibilities) and [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Privacy-Program-Charter-and-Policy#3-pii-accuracy-and-correction-request-handling).</sub>
+From Phase 2, the privacy officer runs the program under the Privacy Program Charter and Policy. A person can ask through Jira Service Management to see what KESTREL holds about them, or to correct it. KESTREL corrects the attributes it holds itself, while CAC and partner attributes are corrected at their source. Analysts, Data Team stewards, and service desk staff also take role-based privacy training on JKO.
 
-### CO-4.2: Privacy Impact Assessments (PIA)
-
-The Privacy Impact Assessment, on DD Form 2930, will be approved in Phase 1, before user and service desk records and the prior collection imagery arrive. The component privacy office names the system of records notice for account and service desk records. The account request form will carry a Privacy Act statement drawn from the PIA. A new collection, sensor, AI use case, or partner release triggers a reassessment. A change that touches personal information, such as the coding agent's persistent memory, is referred to the privacy officer to decide whether the PIA needs reassessing.
-
-<sub>**Planned.** Controls: RA-8, PT-2, PT-7, PT-5. SIP record: [CO-4.2](../04-sip/13-compliance.md#co-42-privacy-impact-assessments-pia).</sub>
+| Outcome | Status | Controls | SIP Record | Details |
+|---|---|---|---|---|
+| CO-4.1: Privacy Program Management | Planned | PT-1, PM-18, PM-19, PM-5(1), AT-3(5), PM-22, AC-3(14), PT-7(2) | [CO-4.1](../04-sip/13-compliance.md#co-41-privacy-program-management) | Privacy Program Charter and Policy [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Privacy-Program-Charter-and-Policy#1-privacy-policy-and-program-charter), [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Privacy-Program-Charter-and-Policy#2-privacy-roles-and-responsibilities), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Privacy-Program-Charter-and-Policy#3-pii-accuracy-and-correction-request-handling) |
+| CO-4.2: Privacy Impact Assessments (PIA) | Planned | RA-8, PT-2, PT-7, PT-5 | [CO-4.2](../04-sip/13-compliance.md#co-42-privacy-impact-assessments-pia) |  |

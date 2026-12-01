@@ -1,1 +1,3 @@
-Audits will check that KESTREL does what its plans say. The parent organization's internal review office audits the governing plans in rotation. The program manager coordinates any external audit or inspection, with evidence drawn from the same repository the SCA uses.
+Audits will check that KESTREL does what its plans say. From Phase 3, the parent organization's internal review office audits whether KESTREL's plans are actually carried out, reaching every governing plan at least once every two years. Findings are tracked in Jira until their fix is verified.
+
+External audits and inspections run through the program manager, who receives each request, also from Phase 3. The ISSM packages evidence from the same repository the SCA uses, after a CUI and releasability review. DCMA and DIBCAC reviews cover the performer's laptops under CMMC. Findings go to the POA&M.

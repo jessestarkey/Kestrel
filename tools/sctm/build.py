@@ -195,11 +195,15 @@ def slug(heading):
 
 
 OUTCOME = {}      # outcome ID -> (title, SADD chapter file), for the links into the SSP
+CAPS = {}         # capability ID -> title, since the SSP narrates by capability
 for code, chapter in CHAPTERS.items():
     path = os.path.join(ROOT, 'docs', '03-sadd', chapter + '.md')
     if not os.path.exists(path):
         continue
-    for blk in re.split(r'\n### ', open(path, encoding='utf-8').read())[1:]:
+    text = open(path, encoding='utf-8').read()
+    for m in re.finditer(r'^## ([A-Z]{2}-\d+): (.+)$', text, re.M):
+        CAPS[m.group(1)] = m.group(2).strip()
+    for blk in re.split(r'\n### ', text)[1:]:
         head, _, _ = blk.partition('\n')
         oid, _, title = head.partition(': ')
         OUTCOME[oid.strip()] = (title.strip(), chapter + '.md')
@@ -281,7 +285,8 @@ def narrative(row):
         parts.append(tailoring_note(row['tailoring']))
     oids = [o for o in (row['claim'][1] if row['claim'] else []) if o in OUTCOME]
     if oids:
-        links = [f"[{o}](../06-ssp/{OUTCOME[o][1]}#{slug(o + ': ' + OUTCOME[o][0])})" for o in oids]
+        # The SSP narrates by capability, so each outcome links to its capability's section.
+        links = [f"[{o}](../06-ssp/{OUTCOME[o][1]}#{slug(o.split('.')[0] + ': ' + CAPS[o.split('.')[0]])})" for o in oids]
         parts.append('The SSP describes ' + ('it' if len(links) == 1 else 'them') + ' under ' + ', '.join(links) + '.')
     return ' '.join(parts)
 

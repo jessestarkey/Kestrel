@@ -1,1 +1,5 @@
-KESTREL will run its own threat intelligence, on top of what the CSSP provides. A named analyst vets incoming indicators before detection uses them, maps new techniques against KESTREL's detections, and briefs the steering committee each month. Classified intelligence reaches KESTREL only as sanitized releases.
+KESTREL will run its own threat intelligence, on top of what the CSSP provides. The Security Team will name its threat intelligence analyst in Phase 2, before indicator vetting starts. Classified products reach KESTREL only as sanitized releases, through a cleared government point of contact and the CSSP.
+
+From Phase 2, indicators arrive from the CSSP as STIX over TAXII over F31. They wait for the analyst's vetting before detection uses them, and vetted indicators are handed to the detection team's feed management. KESTREL shares indicators outward only through the CSSP, after the ISSM's release determination, starting in Phase 3. DC3's DIB Cybersecurity indicators cover only the performer's own systems.
+
+The analyst also looks ahead. From Phase 3, the analyst maps each new technique against the detections in Splunk Enterprise Security, including datalink jamming and MITRE ATLAS techniques against the AI estate. A monthly threat brief goes to the steering committee and feeds the risk register.
