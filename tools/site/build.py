@@ -109,6 +109,57 @@ try:
 except (OSError, subprocess.CalledProcessError):
     when = ''
 
+# Hero figures, read from the documents so they stay current.
+import json, math
+deps = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))
+outs = {o['id']: o for o in deps['outcomes']}
+pairs = set()
+for o in deps['outcomes']:
+    for ref in o['deps']:
+        parts = ref.split('.')
+        targets = ['.'.join(parts[:2])] if len(parts) == 3 else [ref] if len(parts) == 2 else [x for x in outs if outs[x]['cap'] == ref]
+        pairs.update((t, o['id']) for t in targets if t in outs and t != o['id'])
+sctm = read(os.path.join(ROOT, 'docs', '05-sctm', 'index.md'))
+m = re.search(r'\| \*\*Total\*\* \| \*\*(\d+)\*\* \|', sctm)
+n_controls = m.group(1) if m else ''
+m = re.search(r'ATO decision on (\d{4}-\d{2}-\d{2})', read(os.path.join(ROOT, 'docs', '04-sip', 'index.md')))
+ato = m.group(1) if m else ''
+stats = [(str(len(outs)), 'outcomes'), (n_controls, 'controls'), (str(len(pairs)), 'dependencies'), (str(len(pages)), 'governing documents')]
+stats_html = ''.join(f'<div class="stat"><b>{v}</b><span>{l}</span></div>' for v, l in stats if v)
+
+# The phase timeline, with the ATO decision placed on it.
+from datetime import date
+ph = deps['phases']
+t0, t1 = date.fromisoformat(ph['1']['start']), date.fromisoformat(ph['4']['end'])
+span = (t1 - t0).days
+pos = lambda d: 100 * (date.fromisoformat(d) - t0).days / span
+bars = ''.join(
+    f'<div class="phase p{k}" style="left:{pos(v["start"]):.2f}%;width:{pos(v["end"]) - pos(v["start"]):.2f}%">'
+    f'<b>Phase {k}</b><span>{html.escape(v["name"])}</span></div>' for k, v in sorted(ph.items()))
+ato_html = (f'<div class="ato" style="left:{pos(ato):.2f}%"><span>ATO decision<br>{ato}</span></div>' if ato else '')
+timeline = (f'<div class="timeline" aria-label="Phases {ph["1"]["start"]} to {ph["4"]["end"]}, ATO decision {ato}">'
+            f'<div class="track">{bars}{ato_html}</div>'
+            f'<div class="ends"><span>{ph["1"]["start"][:7]}</span><span>{ph["4"]["end"][:7]}</span></div></div>')
+
+# A faint picture of the real dependency network: phases as rings, focus areas as sectors.
+fas = list(deps['focus_areas'])
+pill = {'Protect': '#8fb0cf', 'Operate': '#e07a4f', 'Manage': '#e3a83a'}
+by = {}
+for o in deps['outcomes']:
+    by.setdefault((o['fa'], o['start']), []).append(o['id'])
+xy = {}
+for (fa, p), ids in by.items():
+    i = fas.index(fa)
+    for j, oid in enumerate(ids):
+        a = (i + (j + 0.5) / len(ids) * 0.86 + 0.07) / len(fas) * 2 * math.pi - math.pi / 2
+        r = 70 + p * 52 + (j % 3) * 9
+        xy[oid] = (300 + r * math.cos(a), 300 + r * math.sin(a))
+lines = ''.join(f'<line x1="{xy[a][0]:.1f}" y1="{xy[a][1]:.1f}" x2="{xy[b][0]:.1f}" y2="{xy[b][1]:.1f}"/>' for a, b in sorted(pairs))
+dots = ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="{pill[deps["focus_areas"][outs[k]["fa"]]["pillar"]]}"/>' for k, (x, y) in xy.items())
+rings = ''.join(f'<circle cx="300" cy="300" r="{70 + p * 52 + 9}" />' for p in (1, 2, 3, 4))
+art = (f'<svg class="art" viewBox="0 0 600 600" aria-hidden="true"><g class="rings">{rings}</g>'
+       f'<g class="links">{lines}</g><g>{dots}</g></svg>')
+
 sections = [('Core documents', 'The authorization documents, in the order the RMF produces them.', core)]
 sections += [(g, '', groups[g]) for g, _ in GROUPS if groups[g]]
 sections.append(('Tools', '', tools))
@@ -147,12 +198,43 @@ page = f"""<!doctype html>
 * {{ box-sizing: border-box; }}
 html, body {{ margin: 0; }}
 body {{ background: var(--surface-0); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
-main {{ max-width: 1100px; margin: 0 auto; padding: 32px 24px 48px; }}
-header {{ display: flex; gap: 18px; align-items: center; margin-bottom: 8px; }}
-header img {{ width: 64px; height: 64px; flex: none; }}
-h1 {{ font-size: 26px; margin: 0; font-weight: 650; }}
-.intro {{ color: var(--text-secondary); max-width: 75ch; margin: 12px 0 8px; }}
-.notional {{ color: var(--text-muted); font-size: 13px; margin: 0 0 24px; }}
+main {{ max-width: 1100px; margin: 0 auto; padding: 8px 24px 48px; }}
+/* The hero is the brand band, drawn in the logo's own navy, rust, gold, and cream in both themes. */
+.hero {{
+  position: relative; overflow: hidden; color: #f2e4cc;
+  background: radial-gradient(120% 140% at 85% 20%, #2a3a4d 0%, #1d2733 45%, #121a23 100%);
+  border-bottom: 3px solid #c2552b;
+}}
+.hero-in {{ position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 44px 24px 34px; }}
+.art {{ position: absolute; right: -90px; top: 50%; transform: translateY(-50%); width: 640px; height: 640px; opacity: .55; z-index: 0; }}
+.art .rings circle {{ fill: none; stroke: #5a7896; stroke-opacity: .35; stroke-dasharray: 2 5; }}
+.art .links line {{ stroke: #8fb0cf; stroke-opacity: .07; stroke-width: 1; }}
+.eyebrow {{ font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e3a83a; margin: 0 0 14px; font-weight: 600; }}
+.brand {{ display: flex; gap: 20px; align-items: center; }}
+.brand img {{ width: 92px; height: 92px; flex: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }}
+h1 {{ margin: 0; font-weight: 800; letter-spacing: .06em; font-size: 54px; line-height: 1; color: #fff8ec; }}
+h1 small {{ display: block; font-size: 17px; font-weight: 500; letter-spacing: .02em; color: #c9b99c; margin-top: 8px; }}
+.tagline {{ font-size: 19px; line-height: 1.45; max-width: 34em; margin: 22px 0 0; color: #f2e4cc; }}
+.cta {{ display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }}
+.cta a {{ text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 8px; border: 1px solid rgba(242,228,204,.35); color: #f2e4cc; }}
+.cta a.primary {{ background: #c2552b; border-color: #c2552b; color: #fff; }}
+.cta a:hover {{ border-color: #e3a83a; }}
+.cta a.primary:hover {{ background: #a94823; }}
+.cta a:focus-visible {{ outline: 2px solid #e3a83a; outline-offset: 2px; }}
+.stats {{ display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 30px 0 0; }}
+.stat b {{ display: block; font-size: 34px; font-weight: 750; color: #fff8ec; line-height: 1.1; font-variant-numeric: tabular-nums; }}
+.stat span {{ font-size: 13px; color: #c9b99c; }}
+.timeline {{ margin: 30px 0 0; max-width: 760px; }}
+.track {{ position: relative; height: 46px; }}
+.phase {{ position: absolute; top: 0; height: 46px; padding: 6px 8px; border-radius: 6px; overflow: hidden; border-right: 2px solid #1d2733; }}
+.phase b {{ display: block; font-size: 12px; color: #fff8ec; }}
+.phase span {{ display: block; font-size: 11px; color: #f2e4cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }}
+.p1 {{ background: rgba(90,120,150,.55); }} .p2 {{ background: rgba(90,120,150,.42); }}
+.p3 {{ background: rgba(194,85,43,.5); }} .p4 {{ background: rgba(90,120,150,.28); }}
+.ato {{ position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px solid #e3a83a; }}
+.ato span {{ position: absolute; left: 6px; top: 52px; font-size: 11px; color: #e3a83a; white-space: nowrap; line-height: 1.3; }}
+.ends {{ display: flex; justify-content: space-between; font-size: 11px; color: #c9b99c; margin-top: 30px; }}
+.notional {{ color: #a99a7f; font-size: 12px; margin: 18px 0 0; }}
 section {{ margin-top: 28px; }}
 h2 {{ font-size: 17px; margin: 0 0 4px; }}
 .lede {{ color: var(--text-secondary); margin: 0 0 10px; font-size: 14px; }}
@@ -166,18 +248,40 @@ h2 {{ font-size: 17px; margin: 0 0 4px; }}
 .cards p {{ margin: 4px 0 0; color: var(--text-secondary); font-size: 13px; }}
 footer {{ margin-top: 36px; color: var(--text-muted); font-size: 12px; }}
 @media (max-width: 600px) {{
-  main {{ padding: 24px 16px 40px; }}
+  main {{ padding: 8px 16px 40px; }}
   .cards {{ grid-template-columns: minmax(0, 1fr); }}
-  header img {{ width: 48px; height: 48px; }}
-  h1 {{ font-size: 22px; }}
+  .hero-in {{ padding: 32px 16px 26px; }}
+  .art {{ right: -260px; opacity: .3; }}
+  .brand img {{ width: 64px; height: 64px; }}
+  h1 {{ font-size: 40px; }}
+  .tagline {{ font-size: 17px; }}
+  .stat b {{ font-size: 28px; }}
+  .phase span {{ display: none; }}
+}}
+@media (prefers-reduced-motion: no-preference) {{
+  .art {{ animation: drift 120s linear infinite; }}
+  @keyframes drift {{ from {{ transform: translateY(-50%) rotate(0deg); }} to {{ transform: translateY(-50%) rotate(360deg); }} }}
 }}
 </style>
 </head>
 <body>
+<div class="hero">
+  {art}
+  <div class="hero-in">
+    <p class="eyebrow">Notional system &middot; The SABER applied</p>
+    <div class="brand"><img src="kestrel-mark.svg" alt="KESTREL logo"><h1>KESTREL<small>Program Documents</small></h1></div>
+    <p class="tagline">An unmanned aircraft ISR system, carried by its PMO ISSE from categorization to a System Security Plan, with every decision traced through the SABER.</p>
+    <div class="cta">
+      <a class="primary" href="{REPO_URL}/blob/main/docs/06-ssp/index.md">Read the SSP</a>
+      <a href="dependencies/">Explore dependencies</a>
+      <a href="{BOARD_URL}">Open the board</a>
+    </div>
+    <div class="stats">{stats_html}</div>
+    {timeline}
+    <p class="notional">KESTREL is fictional. Nothing here describes a real program, real data, or a real authorization.</p>
+  </div>
+</div>
 <main>
-<header><img src="kestrel-mark.svg" alt=""><h1>KESTREL Program Documents</h1></header>
-<p class="intro">KESTREL is a notional unmanned aircraft ISR system, built to show a PMO ISSE applying the SABER from categorization through the System Security Plan. This page links to every document the program keeps. The core documents live in the repository, and the governing plans, charters, records, and runbooks live in the program wiki.</p>
-<p class="notional">Notional system. KESTREL is fictional, and nothing here describes a real program, real data, or a real authorization.</p>
 {body}
 <footer>Built from the repository{f' on {when}' if when else ''}.</footer>
 </main>
