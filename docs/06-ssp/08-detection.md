@@ -24,6 +24,8 @@ Deception comes in the same phase. The Security Team designs decoys in Acalvio S
 
 Finally, KESTREL will test whether its detections actually fire. AttackIQ runs emulated techniques each month against the cloud spokes, the data center, and identity. The penetration testing provider adds an annual campaign under agreed rules of engagement. For the AI estate, PyRIT and garak run ATLAS techniques against the models and agents in stage. Every technique that goes undetected becomes a finding with an owner. Fleet systems are emulated only on spares or the simulator.
 
+Coverage arrives in stages, so the early phases see less. Until Phase 3, ground segment and AI activity is not correlated and no insider threat baselines exist. Until Phase 4, no one hunts for what the rules miss or emulates attacks to prove the rules fire. Defender for AI Services also depends on Azure Government offering it at IL5, and until it does, the AI rules in Splunk are the only detection on the foundation model deployment.
+
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | DE-1.1: Platform-Native Threat Detection | Planned | SI-4, SI-4(2) | [DE-1.1](../04-sip/08-detection.md#de-11-platform-native-threat-detection) |  |
@@ -41,7 +43,9 @@ Detection depends on logs, so every KESTREL component will send its security eve
 
 Infrastructure and identity come first, from Phase 1. Azure Monitor diagnostic settings send every subscription's and the tenant's activity logs to Splunk over the circuits. On premises, Splunk forwarders collect logs from the directory, the SDN controller, the hypervisors, the server controllers, and CyberArk. Splunk universal forwarders and Defender for Endpoint also collect host logs from every server, privileged access workstation, and VDI desktop in every location. Azure Policy and a Splunk source check flag any source that is missing its logging.
 
-Data services and containers are covered as the pipeline creates them. Data-plane logging is enabled on every cloud database, storage service, Key Vault, and queue, and Azure Policy flags any that lose it. StorageGRID audit logs cover every data lake zone. AKS audit logs, Defender for Containers runtime events, and Artifactory registry events go to Splunk as well. The landing zone modules enable them when a cluster is created, and Azure Policy flags any that lose them. Azure Machine Learning sends its compute logs through its own diagnostic settings. Splunk's own audit events are forwarded to the CSSP, so activity in the logging platform is visible outside it too.
+Data services and containers are covered as the pipeline creates them. Data-plane logging is enabled on every cloud database, storage service, Key Vault, and queue, and Azure Policy flags any that lose it. StorageGRID audit logs cover every data lake zone.
+
+AKS audit logs, Defender for Containers runtime events, and Artifactory registry events go to Splunk as well. The landing zone modules enable them when a cluster is created, and Azure Policy flags any that lose them. Azure Machine Learning sends its compute logs through its own diagnostic settings. Splunk's own audit events are forwarded to the CSSP, so activity in the logging platform is visible outside it too.
 
 Applications log what only they can see. From Phase 2, a shared logging library in each team's code sends authorization, data access, and release events to Splunk. API Management logs every request, each model endpoint logs its callers and quota decisions, and the feedback endpoints log every message they accept. COTS output is normalized at ingest. The agents arrive in Phase 3, and their actions are logged from the start. Semantic Kernel logs each of the mission-planning agent's tool calls with its parameters and approval, and the coding agent's OpenHands event stream goes to Splunk as well.
 

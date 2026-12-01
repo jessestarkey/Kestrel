@@ -6,11 +6,15 @@
 
 KESTREL will be ready to respond before an incident starts. The Incident Response Plan (IRP) and its runbooks say who acts and how, and the team trains and exercises against them. Notification and reporting paths are set in advance.
 
-The ISSM will lead every incident in Jira Service Management. The CSSP monitors KESTREL around the clock from Phase 1 and triages alerts. It contains what cannot wait, running the pre-approved containment playbooks from its Azure Virtual Desktop host pool. Splunk forwards all telemetry to it, and a stalled feed raises an alert. The ISSM tracks each CSSP directive to completion in Jira Service Management, and the CSSP's provider advisories reach KESTREL automatically. The Platform Team, IT Operations, the Data Team, and Fleet Operations each act on their own systems at the ISSM's direction. An AI incident also brings in the model's owner.
+The ISSM will lead every incident in Jira Service Management. The CSSP monitors KESTREL around the clock from Phase 1 and triages alerts. It contains what cannot wait, running the pre-approved containment playbooks from its Azure Virtual Desktop host pool. Splunk forwards all telemetry to it, and a stalled feed raises an alert.
+
+The ISSM tracks each CSSP directive to completion in Jira Service Management, and the CSSP's provider advisories reach KESTREL automatically. The Platform Team, IT Operations, the Data Team, and Fleet Operations each act on their own systems at the ISSM's direction. An AI incident also brings in the model's owner.
 
 From Phase 2, the ISSM will maintain KESTREL's incident response runbooks in Confluence, with response steps automated in Splunk SOAR where that is safe. Cloud runbooks use the provider's native response actions. Fleet runbooks are written with Fleet Operations and follow the airborne rule, so no response step acts on an aircraft in flight. AI incidents have runbooks of their own, and a lost aircraft's datalink keys are superseded across the fleet.
 
-The team practices against those runbooks. Responders train on them in the exercise environment each year, including on simulated incidents. From Phase 2, a tabletop exercise runs twice a year, one with an aircraft or ground segment scenario and one with an AI scenario. A functional exercise follows in Phase 3, once the fleet and agents exist. It then runs each year with the real tools, the CSSP, and the Contingency Plan's owners. Fleet systems join only by simulator or discussion. Each exercise's findings become tracked items, and the IRP is updated from them.
+The team practices against those runbooks. Responders train on them in the exercise environment each year, including on simulated incidents. From Phase 2, a tabletop exercise runs twice a year, one with an aircraft or ground segment scenario and one with an AI scenario. A functional exercise follows in Phase 3, once the fleet and agents exist. It then runs each year with the real tools, the CSSP, and the Contingency Plan's owners.
+
+Fleet systems join only by simulator or discussion. Each exercise's findings become tracked items, and the IRP is updated from them.
 
 Notification paths are set in advance. Defender for Cloud's security contact on every subscription and on the tenant is the Security Team's monitored address and the CSSP's operations center. The Security Team checks those contacts each quarter. A declared incident pages the on-call analyst through Jira Service Management and notifies the CSSP's operations center. Severe incidents also page the ISSM and the affected team's lead. If the service desk or the circuits are down, Splunk pages directly over F29, with only an incident ID and severity in the message.
 
@@ -30,11 +34,17 @@ Reporting duties are split by audience. The ISSM notifies the AO, and the CSSP r
 
 When something goes wrong, KESTREL will turn alerts into incidents quickly and investigate them with full context. From Phase 2, correlated Splunk Enterprise Security alerts above the declaration threshold open an incident in Jira Service Management automatically. Each record carries the affected asset's owner, team, criticality, and recent changes, pulled from Jira Service Management Assets.
 
-That criticality comes from each asset's tags and from the business impact analysis. The command link, the stations, the identity provider, the HSMs and PKI, and the signing and registry path rank highest. Once the business impact analysis completes, its scores feed prioritization directly, from Phase 3. Severity is then computed from the asset's criticality, the data's sensitivity, the incident's scope, and any effect on an aircraft. AI incidents have their own taxonomy, covering poisoning, prompt injection, model theft, agent misuse, and a tampered edge model. Each severity has its own paging route. From Phase 3, a Splunk dashboard tracks the time to triage, contain, and recover.
+That criticality comes from each asset's tags and from the business impact analysis. The command link, the stations, the identity provider, the HSMs and PKI, and the signing and registry path rank highest. Once the business impact analysis completes, its scores feed prioritization directly, from Phase 3.
+
+Severity is then computed from the asset's criticality, the data's sensitivity, the incident's scope, and any effect on an aircraft. AI incidents have their own taxonomy, covering poisoning, prompt injection, model theft, agent misuse, and a tampered edge model. Each severity has its own paging route. From Phase 3, a Splunk dashboard tracks the time to triage, contain, and recover.
 
 Analysts investigate in Splunk Enterprise Security and save their queries and findings with the incident's record. Owning teams raise their logging within an hour of a request. On fleet equipment, logging changes go only through the vendor's engineering path, with Fleet Operations' agreement.
 
-Evidence is collected under the IRP from Phase 2. Defender XDR live response collects memory and files under the EDR responder role, and a playbook takes cloud disk snapshots. Evidence goes to a StorageGRID bucket under retention lock that only the Security Team can read, and it is excluded from replication. Automated collection follows in Phase 3, once the playbooks have run by hand. Analysts examine copies, never originals, on an isolated forensic workstation that cannot reach production. Fleet equipment is imaged only in a maintenance window or after landing. Crypto modules and HSMs are never imaged.
+Evidence is collected under the IRP from Phase 2. Defender XDR live response collects memory and files under the EDR responder role, and a playbook takes cloud disk snapshots. Evidence goes to a StorageGRID bucket under retention lock that only the Security Team can read, and it is excluded from replication. Automated collection follows in Phase 3, once the playbooks have run by hand.
+
+Analysts examine copies, never originals, on an isolated forensic workstation that cannot reach production. Fleet equipment is imaged only in a maintenance window or after landing. Crypto modules and HSMs are never imaged.
+
+Evidence from the fleet is the exception to this process. Equipment is imaged only in a maintenance window or after landing, so evidence from an aircraft waits until it is on the ground, and anything held only in its memory may be gone by then. Crypto modules and HSMs are never imaged, so their side of an incident is examined through the operations they log to Splunk.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
@@ -48,7 +58,9 @@ Evidence is collected under the IRP from Phase 2. Defender XDR live response col
 
 Containment, eradication, and recovery will follow the IRP, with automation where it is safe and people in the loop where it is not. Splunk SOAR runs the response playbooks and updates the incident's Jira Service Management record at each step. Its service identity can take only the actions the playbooks list. The CSSP runs the containment playbooks from its host pool, and each run pages the Security Team.
 
-Containment uses the tools that already enforce each boundary. Entra ID and Defender XDR disable accounts and revoke sessions automatically from Phase 2. Network isolation is done by hand in Phase 2 and automated in Phase 3. Panorama moves a cloud workload into a quarantine policy, and ACI moves a data center host into a quarantine endpoint group. The Security Team approves before a playbook touches production. The exception is a CSSP run when an incident cannot wait. No playbook touches fleet systems or the operating sites' admission control.
+Containment uses the tools that already enforce each boundary. Entra ID and Defender XDR disable accounts and revoke sessions automatically from Phase 2. Network isolation is done by hand in Phase 2 and automated in Phase 3. Panorama moves a cloud workload into a quarantine policy, and ACI moves a data center host into a quarantine endpoint group.
+
+The Security Team approves before a playbook touches production. The exception is a CSSP run when an incident cannot wait. No playbook touches fleet systems or the operating sites' admission control.
 
 Containment on the fleet is always manual, run by Fleet Operations under the IRP's fleet section. Nothing is contained on an aircraft while it is airborne, and the operations lead approves each action. Cutting a site's conduit also has a time limit, so a site is never isolated longer than its operations can bear.
 
@@ -59,6 +71,8 @@ A spill of classified information onto KESTREL is handled as its own kind of inc
 Recovery restores only from sources older than the attack. Owning teams use Veeam copies and Artifactory versions older than the earliest confirmed attacker activity, and the Security Team checks each source for the incident's indicators first. If no clean source exists, systems are rebuilt from OpenTofu and the Packer golden images. Splunk then watches the recovered system closely for 30 days.
 
 Every incident of severity 2 or higher ends with a lessons-learned review in Confluence. Each finding becomes a Jira item with an owner, tracked until it closes, and design findings go to the PMO ISSE.
+
+Nevertheless, the fleet rules leave a window in which a compromise cannot be contained. No containment action may touch a station, its launch equipment, or its datalink while an aircraft under its control is airborne. Until the aircraft is recovered, the controls in place are the operator, the station's alerts, and the authenticated command link, which accepts commands only from a KESTREL station. The IRP's manual containment runbook covers recovering airborne aircraft safely before a station is isolated.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|

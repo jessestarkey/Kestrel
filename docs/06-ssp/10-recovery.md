@@ -52,6 +52,8 @@ Telecommunications have their own redundancy. The data center's two circuits com
 
 The fleet, meanwhile, keeps flying without the cloud or the data center. Operators fly from the ground control stations with local smart card sign-in, and aircraft keep their recordings on storage modules until the data lake returns. If the data center is lost, analysts work from the last delivered products, and mission planning reverts to manual if the planning agent is unavailable. The program manager authorizes entering and ending fallback. Every contingency role trains within a set period of assignment, after a system change, and each year. Fleet drills start when the fleet integrates in Phase 3.
 
+However, two parts of this recovery are not yet proven. Tier 1's objectives are provisional until the business impact analysis confirms them in Phase 2, and neither failover path has been exercised until the first yearly exercise runs. Rebuilding the cloud in US Gov Arizona also waits on the repository and runners being restored there first, so recovering the pipeline sets the pace for everything it rebuilds.
+
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | RC-3.1: Recovery Objective Definition (RTO/RPO) | Planned | CP-2(3), CP-9 | [RC-3.1](../04-sip/10-recovery.md#rc-31-recovery-objective-definition-rtorpo) | CP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#3-recovery-objectives-and-restoration-priorities) |
