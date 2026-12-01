@@ -4,9 +4,11 @@
 
 ## DI-1: Asset Management
 
-KESTREL will keep one inventory of everything inside its boundary, held in Jira Service Management Assets. Each location feeds it from the tools already watching that location, so the inventory stays current without anyone typing in assets by hand. Azure Resource Graph feeds it for every cloud spoke, and Defender for Endpoint's device inventory for every on-premises server and workstation. In the data center, the Cisco APIC adds the network devices. The alternate site has no SDN fabric, so its hosts arrive through their agents alone.
+KESTREL keeps one inventory of everything inside its boundary, held in Jira Service Management Assets. Each location feeds it from the tools already watching that location, so the inventory stays current without anyone typing in assets by hand. Azure Resource Graph feeds it for every cloud spoke, and Defender for Endpoint's device inventory for every on-premises server and workstation. In the data center, the Cisco APIC adds the network devices. The alternate site has no SDN fabric, so its hosts arrive through their agents alone.
 
-Every spoke is its own subscription under KESTREL's tenant, and a subscription created outside the landing zone raises an alert. License tracking covers every licensed product, including the foundation model's terms. Peer-to-peer file sharing software is prohibited. An inventory dashboard will show coverage and any unmanaged assets the feeds find.
+Every spoke is its own subscription under KESTREL's tenant, and a subscription created outside the landing zone raises an alert. License tracking covers every licensed product, including the foundation model's terms. Peer-to-peer file sharing software is prohibited.
+
+A reconciler compares each discovery run with the inventory, adding, updating, and retiring assets, and ticketing any asset missing a required tag. A Resource Graph query finds any subscription outside the KESTREL management group. The license register accounts for every product in the Security Implementation Plan's catalog, and a check in the Validate infrastructure workflow confirms it. An inventory dashboard follows in Phase 2.
 
 The ground segment cannot be scanned the way an IT network can, since an active probe could disturb a station during a flight. Nozomi Networks Guardian sensors will instead fingerprint the ground control stations, launch and recovery equipment, and operating site services from their own traffic. The sensors parse the UAS command and telemetry protocols, and maintenance records fill in what they cannot see.
 
@@ -20,7 +22,7 @@ Having said that, the inventory is only as complete as its feeds. A host at the 
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-1.1: Asset Inventory and Discovery | Planned | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) |  |
+| DI-1.1: Asset Inventory and Discovery | Partially Does | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
 | DI-1.2: OT/Legacy Passive Protocol-Aware Discovery | Planned | CM-8, CM-8(3) | [DI-1.2](../04-sip/03-device-and-infrastructure.md#di-12-otlegacy-passive-protocol-aware-discovery) |  |
 | DI-1.3: Resource Tagging and Ownership Strategy | Planned | CM-8(4) | [DI-1.3](../04-sip/03-device-and-infrastructure.md#di-13-resource-tagging-and-ownership-strategy) |  |
 | DI-1.4: Security Team Visibility | Planned | AC-6(1) | [DI-1.4](../04-sip/03-device-and-infrastructure.md#di-14-security-team-visibility) |  |

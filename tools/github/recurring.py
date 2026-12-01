@@ -91,6 +91,18 @@ CYCLES = {
         'triggers': 'an escalation to the steering committee or the AO',
         'due': [('2027-08', '2027-08-25', '2027-08-31')],
     },
+    'DI-1.1.5': {
+        'title': 'License and usage review',
+        'outcome': 'DI-1.1',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Platform Team',
+        'procedure': f'{WIKI}/Configuration-Management-Plan#1-provisioning-and-secure-defaults',
+        'scope': ('Compare each contract\'s measured usage with its licensed quantity and terms, record the review date '
+                  'in licenses.yaml, and license or remove any usage outside its terms. Confirm no peer-to-peer file '
+                  'sharing software has been found.'),
+        'triggers': 'a new product or contract, a true-up date, or a detected peer-to-peer client',
+        'due': [('2027-Q4', '2027-10-15', '2027-11-01')],
+    },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')
 

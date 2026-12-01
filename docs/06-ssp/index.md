@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.16 |
-| Date | 2027-08-05 |
+| SSP Version | 0.17 |
+| Date | 2027-08-12 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
@@ -43,6 +43,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.14 | 2027-07-22 | KESTREL ISSM | Recorded the provider authorization register and its quarterly check |
 | 0.15 | 2027-07-29 | KESTREL ISSM | Recorded the DMZ edge and managed service integration |
 | 0.16 | 2027-08-05 | KESTREL ISSM | Recorded the Configuration Control Board's charter and log, and the isolated build runners |
+| 0.17 | 2027-08-12 | KESTREL ISSM | Recorded the asset inventory, discovery, and license tracking |
 
 ---
 
@@ -52,7 +53,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 346 planned, 6 partially does, 12 currently does. The board snapshot was taken on 2026-12-01.
+**Status today.** 364 in-scope outcomes: 345 planned, 7 partially does, 12 currently does. The board snapshot was taken on 2026-12-01.
 
 ---
 
@@ -512,7 +513,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 30 | 0 | 2 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 28 | 0 | 1 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 27 | 1 | 1 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 22 | 4 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 54 | 0 | 1 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
@@ -523,7 +524,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 33 | 29 | 1 | 3 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **346** | **6** | **12** | **0** |
+| **Total** | **364** | **345** | **7** | **12** | **0** |
 
 ---
 
