@@ -113,10 +113,16 @@ dns_vars = open(os.path.join(INFRA, 'landing-zone', 'private-dns', 'variables.tf
 dns = {'zones': re.findall(r'"(privatelink[^"]*|[a-z0-9]+\.privatelink[^"]*)"', re.search(r'private_endpoint_zones\s*=\s*\[(.*?)\]', dns_t, re.S).group(1)),
        'suffix': re.search(r'variable "internal_suffix".*?default\s*=\s*"([^"]+)"', dns_vars, re.S).group(1)}
 
+# Managed services by spoke, and the DMZ edge's applications.
+services = yaml.safe_load(open(os.path.join(INFRA, 'network', 'service-integration.yaml'), encoding='utf-8'))['services']
+edge_t = open(os.path.join(INFRA, 'landing-zone', 'edge', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+edge = [dict(name=n, **dict(re.findall(r'([a-z_]+)\s*=\s*"?([^",}]+?)"?\s*(?:,|$)', body)))
+        for n, body in re.findall(r'^\s*([a-z0-9-]+)\s*=\s*\{\s*(host.*?)\s*\}\s*$', re.search(r'^apps\s*=\s*\{(.*?)^\}', edge_t, re.M | re.S).group(1), re.M)]
+
 data = {'definitions': defs, 'initiatives': inits, 'assignments': assigns, 'common': common, 'spokes': spokes, 'tests': tests,
         'hub': hub, 'rulebase': rulebase, 'flows': {f: flows[f] for r in rulebase['rules'] for f in r['flows'] if f in flows},
-        'network': network, 'dns': dns}
-blob = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
+        'network': network, 'dns': dns, 'services': services, 'edge': edge}
+blob = json.dumps(data, separators=(',', ':'), default=str).replace('</', '<\\/')
 tpl = open(os.path.join(ROOT, 'tools', 'site', 'landing-zone.html'), encoding='utf-8').read()
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 open(OUT, 'w', encoding='utf-8', newline='\n').write(tpl.replace('/*__DATA__*/null', blob))

@@ -249,6 +249,22 @@ function hubCard() {
     <div class="node">${D.dns.zones.map(z => `<span class="chip mono">${esc(z)}</span>`).join(' ')}</div></div>`;
 }
 
+// A spoke's managed services and their connections, and for the DMZ, the edge listeners.
+function spokeServices(s) {
+  const mode = { injected: 'injected into', delegated: 'delegated', 'private-endpoint': 'private endpoint in' };
+  const svcs = D.services.filter(x => x.spoke === s.name);
+  const list = svcs.map(x => {
+    const conns = (x.connections || []).map(c => `<code>${esc(c.to)}</code> for ${c.flows.map(f => `<a href="#rules" title="${esc(D.flows[f] ? D.flows[f].data : '')}">${esc(f)}</a>`).join(', ')} on ${c.ports.join(', ')}`).join('<br>');
+    return `<li><b>${esc(x.service)}</b> <span class="muted">${esc(mode[x.mode])} <code>snet-${esc(x.subnet)}</code>${x.delegation ? ` to <code>${esc(x.delegation)}</code>` : ''}</span>
+      <div class="muted">${esc(x.interface)}. Owner ${esc(x.owner)}, reviewed ${esc(x.reviewed)}.</div>
+      <div>${conns ? 'Connects to ' + conns : 'No connections out of its spoke'}</div></li>`;
+  }).join('');
+  const edge = s.name !== 'dmz' ? '' : `<h2 style="margin-top:16px">Edge listeners</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Application Gateway WAF v2, private only. One HTTPS listener per application, HTTP only redirected, TLS 1.2 and later with CNSA suites, and the WAF blocking in Prevention mode.</p>
+    <ul class="lines">${D.edge.map(a => `<li><code>${esc(a.host)}</code> to <code>${esc(a.backend)}</code><div class="muted">Phase ${esc(a.phase)}, at most ${esc(a.requests_per_minute)} requests a minute from one address</div></li>`).join('')}</ul>`;
+  return (svcs.length ? `<h2 style="margin-top:16px">Managed services</h2><ul class="lines">${list}</ul>` : '') + edge;
+}
+
 // A site's card: its circuits, the BGP sessions over them, and its segments.
 function siteCard(key) {
   const st = D.network.sites[key], t = D.network.tunnel;
@@ -383,6 +399,7 @@ function renderTopology() {
           <dt>Generated keys</dt><dd>${s.keys.length ? s.keys.map(k => `<code>${esc(k.name)}</code> ${esc(k.type)}, rotates every ${esc(k.rotate_days)} days`).join('<br>') : 'None. Customer-managed keys are imported from the nShield HSMs.'}</dd>
           <dt>Grants</dt><dd>${s.grants.length ? s.grants.map(g => `<code>${esc(g.role)}</code> on ${esc(g.object_kind)} <code>${esc(g.object_name)}</code>`).join('<br>') : 'None yet. Each workload is granted one key or secret by name.'}</dd>
         </dl>
+        ${spokeServices(s)}
         <h2 style="margin-top:16px">Subnets</h2>
         <div class="tablewrap"><table><thead><tr><th>Subnet</th><th>Prefix</th></tr></thead><tbody>
         ${Object.entries(s.subnets).map(([k, v]) => `<tr><td>snet-${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')}
