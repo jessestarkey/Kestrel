@@ -32,6 +32,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.3 | 2026-11-26 | KESTREL ISSM | Described the Privacy Act statement, the coding agent's credential broker, and why intake media is never wiped, for the SABER v2.0 claims |
 | 0.4 | 2026-11-30 | KESTREL ISSM | Rewrote Section 6 as one narrative per capability, with each outcome's status, controls, SIP record, and plan details in a table beneath it |
 | 0.5 | 2026-11-30 | KESTREL ISSM | Described the datalink antenna and transmit power settings, for the AC-18(5) claim |
+| 0.6 | 2027-02-15 | KESTREL ISSM | Recorded the first delivered work. Security Roles and Responsibilities and Secure Configurations now currently do, and the cryptographic module baseline partially does. Added the responsibility matrix to Section 2 |
 
 ---
 
