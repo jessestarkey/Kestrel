@@ -8,6 +8,8 @@ At rest, encryption will be on by default for every disk, storage service, datab
 
 KESTREL owns and controls the keys for every store that holds mission data, models, or backups. Cloud keys are customer-managed in Key Vault Premium, imported from the nShield HSMs, and on-premises stores draw their keys from the HSMs directly. Platform-managed keys are allowed only for synthetic or sanitized dev/test data, and never in ML Dev/Test. The KMP maps each data class to its key tier.
 
-Labels then add separation within a store. From Phase 2, each data lake zone encrypts under its own key on StorageGRID, selected by the record's label. The ingest pipelines supply the key on each request. A workload that escapes the network controls still cannot read another team's or vendor's data. Azure SQL column encryption protects personal fields in KESTREL-built databases. The service desk database uses transparent encryption under a customer-managed key instead, since column encryption would break its queries. Scans confirm that every labeled record sits under the key its label requires.
+Labels then add separation within a store. From Phase 2, each data lake zone encrypts under its own key on StorageGRID, selected by the record's label. The ingest pipelines supply the key on each request. A workload that escapes the network controls still cannot read another team's or vendor's data.
+
+Azure SQL column encryption protects personal fields in KESTREL-built databases. The service desk database uses transparent encryption under a customer-managed key instead, since column encryption would break its queries. Scans confirm that every labeled record sits under the key its label requires.
 
 Data in use is not encrypted, apart from the personal fields under column encryption, which stay encrypted inside the database engine. No workload needs confidential computing today, and it is the first option to consider if one ever needs mission data protected while in use.
