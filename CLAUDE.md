@@ -65,7 +65,7 @@ All prose in this repository follows this style: documents, wiki pages, evidence
 
 **Weigh both sides, then decide.** Present a trade-off as "On one hand, ... On the other hand, ..." or "While X, Y," then state the decision and the reason for it. Never leave a trade-off open without a conclusion.
 
-**State limitations plainly.** After a conclusion, name its weak points in their own paragraph, typically opening with "Having said that," or "However,". Say what the limitation could change and what would resolve it.
+**State limitations plainly.** After a conclusion, name its weak points in their own paragraph. Vary how that paragraph opens across neighboring sections, using "Having said that," "However," "Nevertheless," "Even so," or a plain statement of the gap, so no opener becomes a formula. Say what the limitation could change and what would resolve it. Record only a residual risk the design actually has, and do not invent a remedy no document commits to.
 
 **Calibrate certainty to the evidence.** Be definite when the evidence is definite ("The scan shows", "The role applies"). Use "likely," "might," or "appears to" only where the evidence is genuinely mixed, and say why.
 
