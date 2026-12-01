@@ -152,6 +152,10 @@ The datalinks will use authenticated encryption on FIPS 140-3 validated crypto m
 
 Embedded wireless radios will be disabled on every server, workstation, and station, apart from the station datalink radios.
 
+## AC-18(5)
+
+The datalinks must reach the aircraft, so their signal cannot be kept inside a facility. Fleet Operations will hold each station's antenna and transmit power to the manufacturer's settings for the mission range, record them in the CMP, and recheck them after any antenna or power change. The link encryption protects whatever signal carries beyond that range.
+
 ## AC-20
 
 Devices KESTREL does not own will never join its network. Performer laptops reach it only through Pomerium and Azure Virtual Desktop after a posture check, under the interconnection agreement and the performer's CMMC Level 2 attestation. Parent organization devices use Pomerium alone, and vendor devices only the vendor host pool.

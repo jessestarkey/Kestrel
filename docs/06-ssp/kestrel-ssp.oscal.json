@@ -4,7 +4,7 @@
     "metadata": {
       "title": "KESTREL System Security Plan",
       "last-modified": "2026-11-30T00:00:00Z",
-      "version": "0.4",
+      "version": "0.5",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -15,12 +15,12 @@
         {
           "name": "source-sadd",
           "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-          "value": "0.10"
+          "value": "0.11"
         },
         {
           "name": "source-sip",
           "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-          "value": "0.10"
+          "value": "0.11"
         },
         {
           "name": "board-snapshot",
@@ -3259,12 +3259,17 @@
             {
               "name": "designation",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-              "value": "unassigned"
+              "value": "system-specific"
             },
             {
-              "name": "gap",
+              "name": "sadd-outcomes",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-              "value": "open"
+              "value": "NE-1.8"
+            },
+            {
+              "name": "sadd-claim",
+              "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
+              "value": "full"
             }
           ],
           "links": [
@@ -3277,13 +3282,12 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b040f3a1-a060-5d0f-9084-751ed3d3da8d",
-              "description": "No outcome or provider holds it.",
+              "description": "Implemented through NE-1.8 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "planned"
               }
             }
-          ],
-          "remarks": "No outcome or provider holds it."
+          ]
         },
         {
           "uuid": "95521fea-c36b-5a3b-82f7-f59ab7944f29",

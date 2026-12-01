@@ -11,11 +11,11 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.10 |
+| SIP Version | 0.11 |
 | Date | 2026-11-25 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
-| Source SADD Version | 0.10, submitted for AO approval as 1.0 |
+| Source SADD Version | 0.11, submitted for AO approval as 1.0 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -32,6 +32,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.8 | 2026-11-26 | KESTREL PMO ISSE | Moved 18 Level 2 Security Team activities from Phase 2 to Phase 3, taking the team from about 47 to 40 effort points a month in Phase 2 |
 | 0.9 | 2026-11-26 | KESTREL PMO ISSE | Added the three activities SABER v2.0 added. Pinned coding agent credentials to Phase 3 with the agent, and marked portable storage sanitization not applicable |
 | 0.10 | 2026-11-26 | KESTREL PMO ISSE | Narrowed eleven dependencies to the activities each outcome waits on, and pinned the DMP and IRP reviews past the first build |
+| 0.11 | 2026-11-30 | KESTREL PMO ISSE | Added Antenna Selection and Transmission Power Calibration, which SABER v2.0 added for AC-18(5) |
 
 ---
 

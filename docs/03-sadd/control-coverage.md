@@ -68,6 +68,7 @@ Each row is one control or enhancement claimed by at least one in-scope outcome.
 | AC-18 | Partial | NE-1.8 | Protect / Network and Environment |
 | AC-18(1) | Partial | NE-1.8 | Protect / Network and Environment |
 | AC-18(3) | Partial | NE-1.8 | Protect / Network and Environment |
+| AC-18(5) | Full | NE-1.8 | Protect / Network and Environment |
 | AC-19 | Partial | DI-4.1 | Protect / Device and Infrastructure |
 | AC-19(5) | Partial | DI-4.1 | Protect / Device and Infrastructure |
 | AC-20 | Partial | DI-4.1 | Protect / Device and Infrastructure |

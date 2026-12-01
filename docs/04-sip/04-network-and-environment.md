@@ -242,6 +242,7 @@
 | NE-1.8.1: Wireless Access Policy and Authorization | 2 | Documentation | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | NE-1.8.2: Wireless Network Authentication (WPA2/3-Enterprise) | N/A | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | NE-1.8.3: Rogue Access Point Detection | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| NE-1.8.4: Antenna Selection and Transmission Power Calibration | 2 | Technical | None | Level 2 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Not applicable:** NE-1.8.2: KESTREL has no wireless LAN, so there is nothing for WPA2/3-Enterprise to authenticate. NE-1.8 requires it of any future one.
 

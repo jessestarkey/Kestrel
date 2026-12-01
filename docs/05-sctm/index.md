@@ -13,12 +13,12 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.4 |
-| Date | 2026-11-26 |
+| SCTM Version | 0.5 |
+| Date | 2026-11-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.0, with 1.1 pending |
-| Source SADD Version | 0.10 |
-| Source SIP Version | 0.10 |
+| Source SADD Version | 0.11 |
+| Source SIP Version | 0.11 |
 | SSP Validation | Built from the same sources as the SSP, so the two agree by construction. Each submission still checks them against each other. |
 | Classification / Handling | CUI |
 
@@ -27,9 +27,10 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | KESTREL ISSM | Initial matrix, built against the SADD before SSP validation |
-| 0.2 | 2026-11-26 | KESTREL ISSM | Recast as a checklist by control family, with control names, implementation status from the board, and a narrative per control. The OSCAL moved into the SSP. |
-| 0.3 | 2026-11-26 | KESTREL ISSM | Wrote an implementation narrative for every control KESTREL implements in whole or in part |
-| 0.4 | 2026-11-26 | KESTREL ISSM | Moved the 21 held-but-unclaimed controls to their new SABER v2.0 claims, and recorded MP-6(3) as not applicable |
+| 0.2 | 2026-11-30 | KESTREL ISSM | Recast as a checklist by control family, with control names, implementation status from the board, and a narrative per control. The OSCAL moved into the SSP. |
+| 0.3 | 2026-11-30 | KESTREL ISSM | Wrote an implementation narrative for every control KESTREL implements in whole or in part |
+| 0.4 | 2026-11-30 | KESTREL ISSM | Moved the 21 held-but-unclaimed controls to their new SABER v2.0 claims, and recorded MP-6(3) as not applicable |
+| 0.5 | 2026-11-30 | KESTREL ISSM | Assigned AC-18(5) to Wireless Network Access Control, leaving no control without an owner |
 
 ---
 
@@ -55,14 +56,14 @@ That gives 423 controls in the set. The cloud, OT, and IL5 overlays would add ro
 
 | Designation | Controls |
 |---|---|
-| System-Specific | 346 |
+| System-Specific | 347 |
 | Hybrid | 21 |
 | Inherited | 49 |
 | Not applicable | 6 |
-| Unassigned | 1 |
+| Unassigned | 0 |
 | **Total** | **423** |
 
-The SADD claims 370 of these controls. It also claims 166 controls outside the set, listed at the end.
+The SADD claims 371 of these controls. It also claims 166 controls outside the set, listed at the end.
 
 ---
 
@@ -74,9 +75,9 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 
 - None
 
-**No owner (1).** No outcome or provider holds these.
+**No owner (0).** No outcome or provider holds these.
 
-- AC-18(5)
+- None
 
 **Narrow owners (2).** These rest only on narrow outcomes. The SCTM does not read them as system-wide, and each still needs a system-wide owner named.
 
@@ -130,7 +131,7 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 | AC-18(1) | Wireless Access \| Authentication and Encryption | System-Specific | Planned | The datalinks will use authenticated encryption on FIPS 140-3 validated crypto modules, with CNSA algorithms. Any future wireless LAN would have to use WPA3-Enterprise with EAP-TLS. The SSP describes it under [NE-1.8](../06-ssp/04-network-and-environment.md#ne-1-network-management-and-segmentation). |
 | AC-18(3) | Wireless Access \| Disable Wireless Networking | System-Specific | Planned | Embedded wireless radios will be disabled on every server, workstation, and station, apart from the station datalink radios. The SSP describes it under [NE-1.8](../06-ssp/04-network-and-environment.md#ne-1-network-management-and-segmentation). |
 | AC-18(4) | Wireless Access \| Restrict Configurations by Users | Not applicable | Not applicable | KESTREL has no wireless LAN, and users cannot configure the datalinks. |
-| AC-18(5) | Wireless Access \| Antennas and Transmission Power Levels | Unassigned | No owner | Nothing in the design implements it yet, and it is tracked as a gap. |
+| AC-18(5) | Wireless Access \| Antennas and Transmission Power Levels | System-Specific | Planned | The datalinks must reach the aircraft, so their signal cannot be kept inside a facility. Fleet Operations will hold each station's antenna and transmit power to the manufacturer's settings for the mission range, record them in the CMP, and recheck them after any antenna or power change. The link encryption protects whatever signal carries beyond that range. The SSP describes it under [NE-1.8](../06-ssp/04-network-and-environment.md#ne-1-network-management-and-segmentation). |
 | AC-19 | Access Control for Mobile Devices | Not applicable | Not applicable | KESTREL has no mobile devices, and its workstations never travel. The SSP describes it under [DI-4.1](../06-ssp/03-device-and-infrastructure.md#di-4-configuration-policy-orchestration). |
 | AC-19(5) | Access Control for Mobile Devices \| Full Device or Container-based Encryption | Not applicable | Not applicable | KESTREL has no mobile devices, and its workstations never travel. The SSP describes it under [DI-4.1](../06-ssp/03-device-and-infrastructure.md#di-4-configuration-policy-orchestration). |
 | AC-20 | Use of External Systems | System-Specific | Planned | Devices KESTREL does not own will never join its network. Performer laptops reach it only through Pomerium and Azure Virtual Desktop after a posture check, under the interconnection agreement and the performer's CMMC Level 2 attestation. Parent organization devices use Pomerium alone, and vendor devices only the vendor host pool. The SSP describes it under [DI-4.1](../06-ssp/03-device-and-infrastructure.md#di-4-configuration-policy-orchestration). |

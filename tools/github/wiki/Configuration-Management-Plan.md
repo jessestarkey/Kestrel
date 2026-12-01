@@ -15,7 +15,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.1 |
+| CMP Version | 0.2 |
 | Date | 2026-11-25 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -28,6 +28,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | Platform Team lead | Initial draft for Configuration Control Board review |
+| 0.2 | 2026-11-30 | Platform Team lead | Added the datalink antenna and transmit power check to Section 9 |
 
 ---
 
@@ -220,7 +221,7 @@ The IT/OT DMZ carries security level target 3. Each site has its own conduit, en
 
 ## 9. Network Access Control
 
-*Traces to NE-1.7.2 and NE-1.8.1.*
+*Traces to NE-1.7.2, NE-1.8.1, and NE-1.8.4.*
 
 **Admission, from Phase 2.** Cisco ISE enforces 802.1X with EAP-TLS on every wired port in the data center and the alternate site. Each operating site follows from Phase 3. Devices present certificates from Active Directory Certificate Services. Privileged access workstations and servers must also pass a posture check:
 
@@ -230,7 +231,7 @@ The IT/OT DMZ carries security level target 3. Each site has its own conduit, en
 
 Stations and launch equipment that cannot run a supplicant are admitted by registered hardware address to their own zone only. A device that fails is quarantined, and the Security Team is alerted. Each operating site runs its own ISE policy node, so admission keeps working while the site is cut off.
 
-**Wireless.** The command and payload datalinks are KESTREL's only authorized wireless. KESTREL has no wireless LAN. Any future one must use WPA3-Enterprise with EAP-TLS. Embedded radios are disabled on every server, workstation, and station, apart from the station datalink radios. Bastille sensors look for rogue access points at the data center and the alternate site from Phase 2. They extend to each operating site from Phase 3.
+**Wireless.** The command and payload datalinks are KESTREL's only authorized wireless. KESTREL has no wireless LAN. Any future one must use WPA3-Enterprise with EAP-TLS. Embedded radios are disabled on every server, workstation, and station, apart from the station datalink radios. Fleet Operations confirms each station's datalink antenna and transmit power against the manufacturer's settings for the mission range, records them here, and rechecks them after any antenna or power change. Bastille sensors look for rogue access points at the data center and the alternate site from Phase 2. They extend to each operating site from Phase 3.
 
 ---
 

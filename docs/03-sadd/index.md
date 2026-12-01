@@ -11,7 +11,7 @@ This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO a
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SADD Version | 0.10 |
+| SADD Version | 0.11 |
 | Date | 2026-11-17 |
 | Prepared By | KESTREL PMO ISSE |
 | Approved By | Pending. Version 0.8 is submitted to the KESTREL AO for approval as version 1.0. |
@@ -32,6 +32,7 @@ This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO a
 | 0.8 | 2026-11-25 | KESTREL PMO ISSE | Added detection rules and emulation for the AI models and agents, and ATLAS to the detection coverage review, under SABER v2.0 |
 | 0.9 | 2026-11-25 | KESTREL PMO ISSE | Allowed persistent memory for an agent the review board approves, with the coding agent as the first, and kept agents that reach the fleet stateless |
 | 0.10 | 2026-11-26 | KESTREL PMO ISSE | Took up the 21 claims SABER v2.0 added for controls the design met unclaimed, closed their gap register rows, and recorded portable storage sanitization as not applicable |
+| 0.11 | 2026-11-30 | KESTREL PMO ISSE | Took up the AC-18(5) claim SABER v2.0 added for antenna and transmit power, closing the last unassigned control |
 
 ---
 
@@ -204,7 +205,7 @@ Each focus area file follows the SABER template's outcome block. Every in-scope 
 |---|---|---|---|---|
 | Protect | [ID: Identity](02-identity.md) | 32 / 0 | 141 | Written |
 | Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 / 0 | 111 | Written |
-| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 / 2 | 124 | Written |
+| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 / 2 | 125 | Written |
 | Protect | [AP: Application](05-application.md) | 55 / 0 | 152 | Written |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 / 1 | 187 | Written |
 | Protect | [DA: Data](07-data.md) | 27 / 0 | 82 | Written |
@@ -274,7 +275,7 @@ This table rolls up the External Dependencies field from every focus area.
 
 ## 7. Control Mapping Coverage Summary
 
-The coverage table is generated from every in-scope outcome's NIST Control Mapping and lives in [control-coverage.md](control-coverage.md). It covers all twelve focus areas already, since the mappings are carried from the SABER. KESTREL's in-scope outcomes claim 536 controls and enhancements.
+The coverage table is generated from every in-scope outcome's NIST Control Mapping and lives in [control-coverage.md](control-coverage.md). It covers all twelve focus areas already, since the mappings are carried from the SABER. KESTREL's in-scope outcomes claim 537 controls and enhancements.
 
 ---
 
@@ -313,7 +314,7 @@ The coverage table is generated from every in-scope outcome's NIST Control Mappi
 | PM-20, PM-21, PM-26, PM-27 | Department-level privacy controls declined at `CO-4.1`. | Inherited from the DoD component privacy office. | Closed |
 | SA-3(2), SI-7(17), SA-11(9) | Slices the SABER records as gaps: ML evaluation environments, browser-executed code integrity, and IAST for unsupported runtimes. | Held by `AI-7.3`, content security policy under `AP-2.9`, and DAST under `AP-3.2`. Recorded as SABER feedback. | Open |
 | Narrow sole owners | CM-6(2) and SA-5 rest only on narrow outcomes. MP-8 and SI-19(3) are outside the selection. | The SCTM flags each so it is not read as system-wide. SC-4 is Hybrid, with Azure Government's isolated VM sizes as the provider portion. | Open |
-| AC-18(5) | No outcome holds antenna and transmission power limits, and the datalinks are wireless. | Fleet Operations confirms the manufacturer's datalink power and antenna settings and records them in the CMP. | Open |
+| AC-18(5) | No outcome held antenna and transmission power limits, and the datalinks are wireless. | Claimed in SABER v2.0 by Wireless Network Access Control (`NE-1.8`). Fleet Operations confirms the manufacturer's datalink power and antenna settings and records them in the CMP. | Closed |
 | AC-18(4), MP-6(3), PT-7(1), PT-8 | Selected controls that do not apply. | Not applicable. KESTREL has no wireless LAN users can configure, connects no portable storage, collects no Social Security numbers, and runs no computer matching program. | Closed |
 | AC-2(11), AC-3, AC-4(4), AU-6(5), AU-6(6), CA-3(6), CP-10(2), IR-2(1), IR-2(2), IR-8(1), SA-4(1), SA-4(2), SA-4(5), SA-9(2), SI-4(10), SI-4(20), SI-6, SI-7(2), SI-7(5) | Gaps the SCTM found where an outcome already did the work. | Claimed in SABER v2.0, so Section 7 now lists them under the outcomes that hold them. | Closed |
 | AC-3(14), AU-3(1), AU-3(3), AU-5(2), CM-3(6), MA-2(2), MA-4(3), MA-5(1), PL-9, PT-5, PT-5(2), PT-7, PT-7(2), SA-8(33), SA-16, SA-21, SC-7(24), SI-5(1), SI-18, SI-18(4), SR-9(1) | Controls the SCTM found met but unclaimed. | Claimed in SABER v2.0 under the outcomes that do the work, so Section 7 lists them. SA-16 and SA-21 are added to the SCRM plan's Tier 1 clause set. | Closed |
