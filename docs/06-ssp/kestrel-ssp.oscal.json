@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-10-13T00:00:00Z",
-      "version": "0.26",
+      "last-modified": "2027-10-14T00:00:00Z",
+      "version": "0.27",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -2379,9 +2379,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "d1d2ce68-c438-5c5e-aee7-3d2d8c63a3bc",
-              "description": "Implemented through ID-1.7 (Planned), ID-2.4 (Planned), ID-3.1 (Planned), ID-3.2 (Planned), ID-3.3 (Planned), AP-2.22 (Planned), AI-3.1 (Planned), AI-4.2 (Planned), AI-7.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-1.7 (Planned), ID-2.4 (Planned), ID-3.1 (Partially Does), ID-3.2 (Planned), ID-3.3 (Planned), AP-2.22 (Planned), AI-3.1 (Planned), AI-4.2 (Planned), AI-7.3 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

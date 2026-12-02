@@ -106,6 +106,10 @@ In the cloud, no service should need a stored secret to reach the data it uses. 
 
 Pipelines get identities of their own, with tighter limits. A team's runner reaches only that team's dev/test spoke, and only the protected release runner can deploy to a release target. Any static credential that turns up in a cloud spoke is removed once a native identity can take its place.
 
+Each cloud workload identity is registered with its owning team before a spoke root builds it. On AKS, the module creates a managed identity for each registered workload and federates it to the cluster's token issuer for one namespace's service account. Each of the six pipeline runners already has its own identity this way. None holds a role yet, because each role comes from the outcome that needs it, and right-sizing those roles starts in Phase 2.
+
+A pod exchanges its token at Entra ID's sign-in host, which lies outside the cloud range the namespace policies allow. A cluster-wide Cilium policy therefore lets labeled pods reach that one host on 443, and the hub firewalls still allow it only under F29. The policy relies on the Advanced Container Networking security features. Whether those features run in the US Gov regions is an open provider item due 2027-12-15, and workload tokens cannot be issued until it closes.
+
 A few services in the data center and at the alternate site cannot use a native identity, and they are the only ones that will get service accounts. Where possible, each will be a group Managed Service Account, whose password Windows manages. The rest authenticate with a program PKI certificate. In both cases, the account is requested through the service desk and has a named owner.
 
 Each AI agent will also have an identity of its own, an Entra workload identity on AKS in the spoke that runs it. That identity reaches only the tools its use case approves. The first two agents arrive in Phase 3. The mission-planning agent drafts flight plans, and the coding agent opens merge requests. Each acts for the user who started its session, each session ends at a fixed limit, and neither calls a tool server outside the boundary.
@@ -128,7 +132,7 @@ Even so, two gaps remain in this design. First, equipment identified by location
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| ID-3.1: Cloud Workload Identities | Planned | IA-9, AC-6, IA-5(7) | [ID-3.1](../04-sip/02-identity.md#id-31-cloud-workload-identities) |  |
+| ID-3.1: Cloud Workload Identities | Partially Does | IA-9, AC-6, IA-5(7) | [ID-3.1](../04-sip/02-identity.md#id-31-cloud-workload-identities) |  |
 | ID-3.2: Application and Service Account Identities | Planned | IA-9, AC-6, IA-5(2), AC-2(3) | [ID-3.2](../04-sip/02-identity.md#id-32-application-and-service-account-identities) | AMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#4-account-lifecycle) |
 | ID-3.3: AI Agent Identities | Planned | AC-6, AU-10, AC-3(2), AC-12, SA-9 | [ID-3.3](../04-sip/02-identity.md#id-33-ai-agent-identities) | AMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#4-account-lifecycle), [Section 7](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#7-session-and-risk-based-access) |
 | ID-3.4: Server and Services Authentication | Planned | IA-9, SC-17 | [ID-3.4](../04-sip/02-identity.md#id-34-server-and-services-authentication) | AMP [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#appendix-reference-catalogs-and-configuration-data) |

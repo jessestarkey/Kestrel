@@ -1,0 +1,104 @@
+"""Check KESTREL's cloud workload identities. ID-3.1.1 and ID-3.1.3.
+
+The rules:
+  (1) Every identity names a selected mechanism, a spoke that exists, and, for AKS
+      workload identity, one of that spoke's clusters, a namespace, and a service account.
+  (2) Every pipeline runner has its own identity for its namespace's job service account.
+  (3) Every service account annotated for workload identity matches a registered one.
+  (4) The cluster-wide Entra policy selects only labeled pods, and lets them reach only
+      the registered Entra hosts, on 443.
+  (5) No pod policy opens egress to the instance metadata endpoint or to every address.
+  (6) The AKS baseline issues OIDC tokens, runs workload identity, turns on the FQDN
+      security features, and carries no service principal secret.
+  (7) The pipeline's sign-in template uses workload identity, never a secret.
+
+Run from the repository root: python infra/identity/check_workloads.py [register]
+"""
+import glob, os, re, sys
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+INFRA = os.path.dirname(HERE)
+reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'workloads.yaml'), encoding='utf-8'))
+runners = yaml.safe_load(open(os.path.join(INFRA, 'pipeline', 'runners.yaml'), encoding='utf-8'))
+errors = []
+mech = reg['mechanisms']['aks-workload-identity']
+
+
+def clusters(spoke):
+    path = os.path.join(INFRA, 'landing-zone', 'spokes', f'{spoke}.tfvars')
+    if not os.path.exists(path):
+        return None
+    t = open(path, encoding='utf-8').read()
+    m = re.search(r'^clusters = \{\n(.*?)^\}', t, re.M | re.S)
+    return set(re.findall(r'^  ([a-z0-9-]+) = \{', m.group(1), re.M)) if m else set()
+
+
+# (1) Identities.
+names, bindings = set(), set()
+for w in reg['identities']:
+    if w['name'] in names:
+        errors.append(f"{w['name']}: registered twice")
+    names.add(w['name'])
+    if w['mechanism'] not in reg['mechanisms']:
+        errors.append(f"{w['name']}: mechanism {w['mechanism']} is not a selected one")
+    have = clusters(w['spoke'])
+    if have is None:
+        errors.append(f"{w['name']}: spoke {w['spoke']} does not exist")
+    elif w['mechanism'] == 'aks-workload-identity':
+        if w.get('cluster') not in have:
+            errors.append(f"{w['name']}: {w['spoke']} has no cluster {w.get('cluster')}")
+        if not w.get('namespace') or not w.get('service_account'):
+            errors.append(f"{w['name']}: needs its namespace and service account")
+        bindings.add((w.get('namespace'), w.get('service_account')))
+
+# (2) Runners.
+for r in runners['runners']:
+    if (f"gitlab-runner-{r['id']}", f"job-{r['id']}") not in bindings:
+        errors.append(f"runner {r['id']}: has no workload identity for its job service account")
+
+# (3) and (5) Manifests.
+manifests = glob.glob(os.path.join(INFRA, 'pipeline', 'manifests', '*.yaml')) + glob.glob(os.path.join(INFRA, 'kubernetes', '**', '*.yaml'), recursive=True)
+docs = []
+for path in manifests:
+    docs += [(path, d) for d in yaml.safe_load_all(open(path, encoding='utf-8')) if d]
+for path, d in docs:
+    md = d.get('metadata', {})
+    if d['kind'] == 'ServiceAccount' and mech['sa_annotation'] in md.get('annotations', {}):
+        if (md.get('namespace'), md['name']) not in bindings:
+            errors.append(f"{md.get('namespace')}/{md['name']}: annotated for workload identity, but not registered")
+    text = yaml.safe_dump(d.get('spec', {}))
+    if re.search(r'169\.254\.169\.254|0\.0\.0\.0/0', text):
+        errors.append(f"{os.path.basename(path)} {md.get('name')}: opens egress to the metadata endpoint or every address")
+
+# (4) The Entra policy.
+pol = [d for _, d in docs if d['kind'] == 'CiliumClusterwideNetworkPolicy' and d['metadata']['name'] == 'entra-token-egress']
+if len(pol) != 1:
+    errors.append('the cluster-wide Entra token policy is missing')
+else:
+    spec = pol[0]['spec']
+    if spec.get('endpointSelector', {}).get('matchLabels') != {mech['pod_label']: 'true'}:
+        errors.append('the Entra policy must select only pods labeled for workload identity')
+    fq = [e for e in spec['egress'] if 'toFQDNs' in e]
+    hosts = sorted(f.get('matchName', f.get('matchPattern')) for e in fq for f in e['toFQDNs'])
+    ports = {(p['port'], p['protocol']) for e in fq for tp in e.get('toPorts', []) for p in tp['ports']}
+    if hosts != sorted(reg['entra_hosts']) or ports != {('443', 'TCP')}:
+        errors.append(f'the Entra policy must reach only {reg["entra_hosts"]} on 443, not {hosts} on {sorted(ports)}')
+
+# (6) The AKS baseline.
+aks = open(os.path.join(INFRA, 'landing-zone', 'modules', 'aks', 'main.tf'), encoding='utf-8').read()
+for setting in ('oidc_issuer_enabled                 = true', 'workload_identity_enabled           = true', 'security_enabled      = true'):
+    if setting not in aks:
+        errors.append(f'the AKS baseline must set {setting.split()[0]} to true')
+if 'service_principal' in aks or 'client_secret' in aks:
+    errors.append('the AKS baseline must not carry a service principal secret')
+
+# (7) The pipeline's sign-in template uses workload identity, never a secret.
+tpl = open(os.path.join(INFRA, 'pipeline', 'templates', 'azure-workload-identity.gitlab-ci.yml'), encoding='utf-8').read()
+if 'ARM_USE_AKS_WORKLOAD_IDENTITY: "true"' not in tpl or re.search(r'CLIENT_SECRET|CLIENT_CERTIFICATE|--password', tpl):
+    errors.append('the pipeline sign-in template must use the federated token and no secret')
+
+if errors:
+    print('\n'.join(errors))
+    sys.exit(1)
+print(f"{len(reg['identities'])} workload identities, every runner federated, and pods reach only {', '.join(reg['entra_hosts'])} for tokens")

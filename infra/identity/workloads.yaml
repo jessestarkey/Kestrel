@@ -1,0 +1,39 @@
+# KESTREL's cloud workload identities. ID-3.1.1 and ID-3.1.3.
+#
+# Selection. Every cloud workload proves itself with the platform's native identity, never
+# a stored secret:
+#   - Pods on AKS use AKS workload identity: a user-assigned managed identity whose
+#     federated credential trusts one cluster's OIDC issuer for one namespace's service
+#     account. The pod is labeled azure.workload.identity/use, and the Azure SDK's
+#     workload identity credential exchanges its projected token for an Entra token.
+#   - Azure ML compute, Container Instances groups, and virtual machines use a
+#     user-assigned managed identity attached to the resource.
+#   - Workloads the platform cannot identify natively, in the data center and at the
+#     alternate site, use the governed service accounts of ID-3.2 instead.
+#
+# The spoke root builds each identity listed for its spoke, with its federated
+# credential, and grants it no role. Each role comes from the outcome that needs it, and
+# ID-3.1.2 right-sizes them from Phase 2. check_workloads.py tests this file against the
+# runners, the clusters, and the Kubernetes manifests.
+
+mechanisms:
+  aks-workload-identity:
+    applies_to: Pods on AKS
+    token_audience: api://AzureADTokenExchange
+    pod_label: azure.workload.identity/use
+    sa_annotation: azure.workload.identity/client-id
+  user-assigned-managed-identity:
+    applies_to: Azure ML compute, Container Instances groups, and virtual machines
+
+# The Entra sign-in host a pod reaches for its token, allowed by the cluster-wide FQDN
+# policy in infra/kubernetes/cluster/entra-token-egress.yaml.
+entra_hosts: [login.microsoftonline.us]
+
+identities:
+  # The pipeline runners' job pods, one identity per runner, from pipeline/runners.yaml.
+  - { name: runner-platform, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-platform, service_account: job-platform, owner: Platform Team, purpose: Platform Team pipeline jobs }
+  - { name: runner-data, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-data, service_account: job-data, owner: Data Team, purpose: Data Team pipeline jobs }
+  - { name: runner-ml, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-ml, service_account: job-ml, owner: ML Team, purpose: ML Team pipeline jobs }
+  - { name: runner-mt1, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-mt1, service_account: job-mt1, owner: Mission Team 1, purpose: Mission Team 1 pipeline jobs }
+  - { name: runner-mt2, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-mt2, service_account: job-mt2, owner: Mission Team 2, purpose: Mission Team 2 pipeline jobs }
+  - { name: runner-release, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-release, service_account: job-release, owner: Platform Team, purpose: The protected release runner's jobs }

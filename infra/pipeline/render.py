@@ -51,6 +51,8 @@ for r in spec['runners']:
     cap_drop = ["ALL"]
     allowed_images = {toml_list(d['allowed_images'])}
     allowed_services = {toml_list(d['allowed_images'])}
+    [runners.kubernetes.pod_labels]
+      "azure.workload.identity/use" = "true"
     [runners.kubernetes.node_selector]
       "kestrel.mil/pool" = "{d['node_pool']}"
     [runners.kubernetes.pod_security_context]
@@ -66,6 +68,7 @@ for r in spec['runners']:
          'metadata': {'name': ns, 'labels': {**labels, 'pod-security.kubernetes.io/enforce': 'restricted'}}},
         {'apiVersion': 'v1', 'kind': 'ServiceAccount',
          'metadata': {'name': f'job-{rid}', 'namespace': ns, 'labels': labels,
+                      # The pipeline writes in the spoke root's workload_client_ids output for runner-<id>.
                       'annotations': {'azure.workload.identity/client-id': f'replaced-by-pipeline-{rid}'}}},
         {'apiVersion': 'networking.k8s.io/v1', 'kind': 'NetworkPolicy',
          'metadata': {'name': 'jobs-isolated', 'namespace': ns, 'labels': labels},

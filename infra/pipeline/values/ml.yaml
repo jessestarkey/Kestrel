@@ -24,6 +24,8 @@ runners:
         cap_drop = ["ALL"]
         allowed_images = ["artifactory.kestrel.mil/*"]
         allowed_services = ["artifactory.kestrel.mil/*"]
+        [runners.kubernetes.pod_labels]
+          "azure.workload.identity/use" = "true"
         [runners.kubernetes.node_selector]
           "kestrel.mil/pool" = "runners"
         [runners.kubernetes.pod_security_context]

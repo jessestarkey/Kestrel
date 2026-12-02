@@ -67,4 +67,8 @@ run "the_spoke_plans_with_its_values" {
     condition     = length(module.spoke.flow_log_ids) == 1
     error_message = "Every spoke logs its VNet's flows."
   }
+  assert {
+    condition     = alltrue([for w in local.workloads : contains(keys(var.clusters), w.cluster)])
+    error_message = "Every workload identity registered for this spoke names one of its clusters."
+  }
 }

@@ -122,3 +122,13 @@ variable "tags" {
   description = "The asset inventory's required tags."
   type        = map(string)
 }
+
+variable "workload_identities" {
+  description = "Workload identities for this cluster's pods, from infra/identity/workloads.yaml, by name."
+  type = map(object({
+    namespace       = string
+    service_account = string
+    owner           = string
+  }))
+  default = {}
+}

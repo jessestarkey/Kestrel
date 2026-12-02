@@ -11,7 +11,11 @@
 #   the spoke's vault, as IL5 requires for AKS. Those keys are generated in the nShield
 #   HSMs and imported (KMP, Section 3).
 # - Pods get Azure CNI overlay addresses with Cilium network policy, and all egress
-#   follows the spoke's route table to the hub firewalls.
+#   follows the spoke's route table to the hub firewalls. Advanced Container
+#   Networking's security features add FQDN policy, which lets workload identity pods
+#   reach only Entra ID's sign-in host for their tokens.
+# - Each workload that needs Azure access gets a user-assigned identity federated to
+#   this cluster's OIDC issuer for one namespace's service account, and no secret.
 # - The Azure Policy add-on enforces the baseline's pod rules at admission, and the
 #   cluster takes patch upgrades and weekly node image updates in its maintenance window.
 
@@ -122,6 +126,11 @@ resource "azurerm_kubernetes_cluster" "this" {
     network_policy      = "cilium"
     outbound_type       = "userDefinedRouting"
     load_balancer_sku   = "standard"
+
+    advanced_networking {
+      security_enabled      = true
+      observability_enabled = false
+    }
   }
 
   default_node_pool {
@@ -199,4 +208,23 @@ resource "azurerm_monitor_diagnostic_setting" "cluster" {
   enabled_log {
     category = "guard"
   }
+}
+
+# Workload identities for this cluster's pods. ID-3.1.1 and ID-3.1.3. Each identity is
+# trusted only for its own namespace and service account, and holds no role here.
+resource "azurerm_user_assigned_identity" "workload" {
+  for_each            = var.workload_identities
+  name                = "id-${var.name}-${each.key}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.cluster.name
+  tags                = merge(var.tags, { owner-team = each.value.owner })
+}
+
+resource "azurerm_federated_identity_credential" "workload" {
+  for_each                  = var.workload_identities
+  name                      = "${var.name}-${each.value.namespace}-${each.value.service_account}"
+  user_assigned_identity_id = azurerm_user_assigned_identity.workload[each.key].id
+  issuer                    = azurerm_kubernetes_cluster.this.oidc_issuer_url
+  subject                   = "system:serviceaccount:${each.value.namespace}:${each.value.service_account}"
+  audience                  = ["api://AzureADTokenExchange"]
 }

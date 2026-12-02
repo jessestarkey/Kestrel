@@ -148,6 +148,14 @@ open_items:
     needed_by: 2027-12-15
     owner: Platform Team
 
+  - id: acns-security
+    provider: azure
+    need: Advanced Container Networking Services' security features, for FQDN network policy on AKS, in both US Gov regions
+    blocks: ID-3.1
+    status: open
+    needed_by: 2027-12-15
+    owner: Platform Team
+
   - id: avd-dedicated-hosts
     provider: azure
     need: Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions

@@ -65,6 +65,16 @@ module "hosts" {
 }
 
 # Each cluster runs on the spoke's regional host group, named nodes.
+# This spoke's AKS workload identities, from the register. ID-3.1.1.
+locals {
+  workloads = [for w in yamldecode(file("${path.module}/../../identity/workloads.yaml")).identities : w if w.spoke == var.name && w.mechanism == "aks-workload-identity"]
+}
+
+output "workload_client_ids" {
+  description = "Each workload identity's client ID, by cluster."
+  value       = { for k, m in module.aks : k => m.workload_client_ids }
+}
+
 module "aks" {
   source                     = "../modules/aks"
   for_each                   = var.clusters
@@ -83,6 +93,7 @@ module "aks" {
   user_pools                 = each.value.user_pools
   maintenance_day            = each.value.maintenance_day
   log_analytics_workspace_id = var.log_analytics_workspace_id
+  workload_identities        = { for w in local.workloads : w.name => { namespace = w.namespace, service_account = w.service_account, owner = w.owner } if w.cluster == each.key }
   tags                       = var.tags
 }
 

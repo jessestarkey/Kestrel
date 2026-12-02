@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.1 |
-| Date | 2027-10-13 |
+| AMP Version | 1.2 |
+| Date | 2027-10-14 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -34,6 +34,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.0 | 2027-03-10 | KESTREL ISSM | Approved by the Configuration Control Board, decision CCB-2027-006 |
 | 1.0.1 | 2027-03-15 | KESTREL ISSM | Editorial: split long sentences, with no change in substance |
 | 1.1 | 2027-10-13 | KESTREL ISSM | Aligned Section 2's invalid attempt limits with the STIGs, and recorded the authentication policy as code, approved by the Configuration Control Board, decision CCB-2027-023 |
+| 1.2 | 2027-10-14 | KESTREL ISSM | Added cloud workload identities to Section 4, approved by the Configuration Control Board, decision CCB-2027-024 |
 
 ---
 
@@ -128,6 +129,8 @@ OT and legacy devices that can hold a certificate get a constrained lifecycle. C
 **Dormancy.** An account with no sign-in for 35 days is disabled, and one dormant for 90 days is removed. Splunk computes dormancy daily from Active Directory and Entra ID sign-ins, including sign-ins at the stations, and an Ansible Automation Platform job disables or removes the account in Active Directory, which synchronizes to Entra ID. Break-glass accounts are excluded, since they sign in only at their quarterly tests. Privileged role eligibility lapses after 35 days without an activation.
 
 **Departures.** A departure signal from the parent organization's or the performer's personnel system disables the account within 24 hours, across every segment. Ground control stations enforce it at their daily revocation refresh and before each flight. Partner accounts end with their sponsor's agreement.
+
+**Cloud workloads.** Every cloud workload uses the platform's own identity and holds no secret. Pods on AKS use AKS workload identity, with a managed identity federated to one cluster for one namespace's service account. Azure ML compute, Container Instances groups, and virtual machines use an attached managed identity. Each is registered in [`workloads.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/workloads.yaml) with its owning team before the spoke root builds it, and it gets no role until the outcome that needs one grants it.
 
 **Service accounts.** A service account is created only where Entra Workload ID cannot be used, through a Jira Service Management request naming its owner, purpose, scope, and expiry. It is a group Managed Service Account wherever the service supports one. The Platform Team lead and an ISSO both approve it.
 
@@ -304,7 +307,7 @@ AMP Compliance Verification (ID-5.2) compares the identity provider's and the pr
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log), and version 1.2's addition to Section 4 by decision [CCB-2027-024](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the PSO, and the CSSP.
 

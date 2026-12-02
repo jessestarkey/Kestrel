@@ -1,0 +1,41 @@
+# Lets workload identity pods reach Entra ID's sign-in host for their tokens. ID-3.1.3.
+#
+# A pod labeled azure.workload.identity/use exchanges its projected service account token
+# for an Entra token at login.microsoftonline.us. The namespace policies allow nothing
+# outside the cloud range, so this cluster-wide Cilium policy adds that one host on 443,
+# and only for labeled pods. Cilium learns the host's addresses from the pods' own DNS
+# answers, so the DNS rules below let it see lookups through the cluster's DNS and
+# Platform Prod's resolvers. The hub firewalls still allow the host only under F29.
+# It needs Advanced Container Networking's security features, which the AKS module
+# turns on. The pipeline applies it to every cluster.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: entra-token-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      azure.workload.identity/use: "true"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: ANY }
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toCIDR: [10.20.74.4/32, 10.20.74.5/32]
+      toPorts:
+        - ports:
+            - { port: "53", protocol: ANY }
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: login.microsoftonline.us
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

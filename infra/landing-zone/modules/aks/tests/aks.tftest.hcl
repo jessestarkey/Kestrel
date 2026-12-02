@@ -15,7 +15,10 @@ mock_provider "azurerm" {
     }
   }
   mock_resource "azurerm_kubernetes_cluster" {
-    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-aks/providers/Microsoft.ContainerService/managedClusters/aks-mt1-prod" }
+    defaults = {
+      id              = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-aks/providers/Microsoft.ContainerService/managedClusters/aks-mt1-prod"
+      oidc_issuer_url = "https://usgovvirginia.oic.prod-aks.azure.us/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000001/"
+    }
   }
 }
 
@@ -140,4 +143,26 @@ run "a_single_node_system_pool_is_refused" {
   }
 
   expect_failures = [var.system_pool]
+}
+
+run "workloads_get_federated_identities_and_no_secret" {
+  command = plan
+  variables {
+    workload_identities = {
+      analyst-api = { namespace = "analyst", service_account = "analyst-api", owner = "Mission Team 1" }
+    }
+  }
+
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.oidc_issuer_enabled && azurerm_kubernetes_cluster.this.workload_identity_enabled
+    error_message = "Every cluster issues OIDC tokens and runs the workload identity webhook."
+  }
+  assert {
+    condition     = azurerm_federated_identity_credential.workload["analyst-api"].subject == "system:serviceaccount:analyst:analyst-api" && tolist(azurerm_federated_identity_credential.workload["analyst-api"].audience) == tolist(["api://AzureADTokenExchange"])
+    error_message = "Each identity is trusted only for its own namespace and service account."
+  }
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.network_profile[0].advanced_networking[0].security_enabled
+    error_message = "Advanced Container Networking security is on, for the Entra FQDN policy."
+  }
 }

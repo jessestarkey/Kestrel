@@ -51,6 +51,10 @@ jobs:
         run: |
           python3 infra/identity/check_authentication.py
           python3 infra/identity/test_check_authentication.py
+      - name: Check the cloud workload identities
+        run: |
+          python3 infra/identity/check_workloads.py
+          python3 infra/identity/test_check_workloads.py
       - name: Check each policy exemption against the board's decisions
         run: |
           python3 infra/policy/check_exemptions.py
@@ -97,6 +101,8 @@ jobs:
           python3 infra/images/test_check.py
       - name: Validate the cluster baseline manifests
         run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /k/baseline
+      - name: Validate the cluster-wide policies against the Cilium schema
+        run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/cluster
       - name: Lint the VDI image build script
         run: docker run --rm -v "$PWD/infra/images/vdi:/s" koalaman/shellcheck:v0.11.0 /s/build-vdi-image.sh
       - name: Lint the container base images
