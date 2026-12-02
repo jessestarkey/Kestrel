@@ -1,0 +1,25 @@
+---
+# The DISA STIGs for Windows, applied from DISA's STIG GPO package with Microsoft's
+# LGPO tool. DI-3.1.2 and DI-3.2.2.
+#
+# Both downloads are mirrored in Artifactory with the checksums below, so a run applies
+# exactly the package the Configuration Control Board approved. The SCAP Compliance
+# Checker then scans the result, as DI-3.1.2 describes, and STIG Manager holds it.
+stig_windows_gpo_package_url: https://artifactory.kestrel.mil/artifactory/disa/U_STIG_GPO_Package_July_2027.zip
+stig_windows_gpo_package_checksum: "0000000000000000000000000000000000000000000000000000000000000000"
+stig_windows_lgpo_url: https://artifactory.kestrel.mil/artifactory/microsoft/LGPO.zip
+stig_windows_lgpo_checksum: "0000000000000000000000000000000000000000000000000000000000000000"
+stig_windows_dir: C:\kestrel\stig
+
+# The GPO backup folders to apply, by their path inside the package. Each host class
+# names its own, such as a member server's operating system and browser STIGs.
+stig_windows_gpos: []
+
+# Approved deviations from the STIGs. Each needs the rule, the reason, the CMP exception
+# that approved it, and the registry value it restores, applied after the GPOs so a
+# deviation that is not listed here cannot quietly exist on a host.
+#   - rule: WN22-CC-000000
+#     reason: Why the rule cannot apply to this host class
+#     approval: CMP exception reference
+#     registry: { path: HKLM:\SOFTWARE\..., name: ..., data: ..., type: dword }
+stig_windows_deviations: []

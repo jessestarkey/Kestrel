@@ -1,0 +1,28 @@
+# KESTREL's minimal base image, from which every application and job image is layered.
+# DI-3.2.3.
+#
+# It starts from Iron Bank's hardened UBI 9 minimal image, which Artifactory mirrors,
+# pinned by digest. KESTREL then applies the month's updates from the package mirror,
+# removes setuid and setgid bits, and makes a non-root user the default. The pipeline
+# rebuilds it every month and on any critical advisory, so a fix arrives as a new image
+# rather than a patch to a running container.
+FROM artifactory.kestrel.mil/ironbank/redhat/ubi/ubi9-minimal@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+ARG IMAGE_VERSION
+LABEL mil.kestrel.image="kestrel-ubi9-minimal" \
+      mil.kestrel.version="${IMAGE_VERSION}" \
+      mil.kestrel.baseline="DI-3.2.3"
+
+USER 0
+# Updates come only from the package mirror, which the base image's repo files name.
+RUN microdnf -y update \
+    && microdnf clean all \
+    && rm -rf /var/cache/dnf /var/cache/yum \
+    && find / -xdev -type f -perm /6000 -exec chmod a-s {} + \
+    && echo "kestrel:x:10001:0:KESTREL workload:/home/kestrel:/sbin/nologin" >> /etc/passwd \
+    && mkdir -p /home/kestrel \
+    && chown 10001:0 /home/kestrel \
+    && chmod 0750 /home/kestrel
+
+USER 10001
+WORKDIR /home/kestrel

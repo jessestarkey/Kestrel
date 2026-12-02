@@ -1,0 +1,10 @@
+#cloud-config
+# The RHEL 9 build VM's only account: packer, with the build's throwaway key. Password
+# sign-in stays off. The build removes the account and this seed before shutdown.
+ssh_pwauth: false
+users:
+  - name: packer
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${key}

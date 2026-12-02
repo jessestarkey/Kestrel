@@ -1,0 +1,36 @@
+---
+# Hardens the Windows Server 2022 golden image during its Packer build. DI-3.2.2.
+#
+# The image takes the member server STIGs. A domain controller adds the domain
+# controller GPOs when it is promoted, through the same role. Packer still needs WinRM
+# to run Sysprep, so Sysprep's answer file removes the build's WinRM listener, its
+# certificate, and the build account on each new server's first boot.
+- name: Harden the Windows Server 2022 golden image
+  hosts: all
+  vars:
+    image_removed_features: [FS-SMB1, PowerShell-V2, Telnet-Client, TFTP-Client]
+  roles:
+    - role: stig_windows
+      vars:
+        stig_windows_gpos:
+          - DoD Windows Server 2022 MS and DC v2r4/GPOs
+          - DoD Microsoft Defender Antivirus STIG v2r6/GPOs
+          - DoD Windows Defender Firewall STIG v2r2/GPOs
+          - DoD Microsoft Edge v2r3/GPOs
+  post_tasks:
+    - name: Remove features no server runs from the image
+      ansible.windows.win_feature:
+        name: "{{ image_removed_features }}"
+        state: absent
+
+    - name: Record the image version for the asset inventory
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\KESTREL
+        name: ImageVersion
+        data: "windows-server-2022 {{ image_version }}"
+        type: string
+
+    - name: Place Sysprep's answer file, which removes the build's access on first boot
+      ansible.windows.win_copy:
+        src: ../images/windows/kestrel-generalize.xml
+        dest: C:\Windows\Panther\kestrel-generalize.xml

@@ -951,7 +951,7 @@
 
 **Selected Tool / Product / Service:** eMASS, Confluence Data Center
 
-**Environment-Specific Tailoring:** The ISSM confirms each provider's authorization is current before KESTREL inherits from it. Azure services, including Application Gateway private deployment and the isolated GPU size and its quota, are checked against Azure Government's IL5 audit scope in both US Gov regions. The Microsoft 365 DoD tenant, the access point, DoD PKI, the CSSP, the cross domain provider, and the alternate site's facility are checked against their own authorizations. Microsoft's approval of modified content filtering is tracked here too, and status is checked each quarter from Phase 1.
+**Environment-Specific Tailoring:** The ISSM confirms each provider's authorization is current before KESTREL inherits from it. Azure services are checked against Azure Government's IL5 audit scope in both US Gov regions. These include Application Gateway private deployment, Azure Virtual Desktop session hosts on dedicated hosts, and IL5 isolation and quota for GPU training compute. The Microsoft 365 DoD tenant, the access point, DoD PKI, the CSSP, the cross domain provider, and the alternate site's facility are checked against their own authorizations. Microsoft's approval of modified content filtering is tracked here too, and status is checked each quarter from Phase 1.
 
 **Accountable Team:** Security Team (ISSM)
 

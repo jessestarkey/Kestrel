@@ -1,0 +1,44 @@
+---
+- name: Make the STIG working directory
+  ansible.windows.win_file:
+    path: "{{ stig_windows_dir }}"
+    state: directory
+
+- name: Fetch the STIG GPO package and LGPO from Artifactory, checking each checksum
+  ansible.windows.win_get_url:
+    url: "{{ item.url }}"
+    dest: "{{ stig_windows_dir }}\\{{ item.name }}.zip"
+    checksum: "{{ item.checksum }}"
+    checksum_algorithm: sha256
+  loop:
+    - { name: gpo-package, url: "{{ stig_windows_gpo_package_url }}", checksum: "{{ stig_windows_gpo_package_checksum }}" }
+    - { name: lgpo, url: "{{ stig_windows_lgpo_url }}", checksum: "{{ stig_windows_lgpo_checksum }}" }
+
+- name: Unpack them
+  ansible.windows.win_powershell:
+    script: |
+      param($Dir)
+      foreach ($name in 'gpo-package', 'lgpo') {
+        Expand-Archive -Path "$Dir\$name.zip" -DestinationPath "$Dir\$name" -Force
+      }
+    parameters:
+      Dir: "{{ stig_windows_dir }}"
+
+- name: Apply each GPO backup to local policy
+  ansible.windows.win_command:
+    argv:
+      - "{{ stig_windows_dir }}\\lgpo\\LGPO_30\\LGPO.exe"
+      - /g
+      - "{{ stig_windows_dir }}\\gpo-package\\{{ item }}"
+  loop: "{{ stig_windows_gpos }}"
+  changed_when: true
+
+- name: Restore each approved deviation
+  ansible.windows.win_regedit:
+    path: "{{ item.registry.path }}"
+    name: "{{ item.registry.name }}"
+    data: "{{ item.registry.data }}"
+    type: "{{ item.registry.type }}"
+  loop: "{{ stig_windows_deviations }}"
+  loop_control:
+    label: "{{ item.rule }} ({{ item.approval }})"

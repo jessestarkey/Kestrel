@@ -1,0 +1,202 @@
+# One AKS cluster on KESTREL's shared baseline. DI-3.2.4.
+#
+# Every cluster, whether dev, test, stage, prod, or model serving, is built from this
+# module, so none can drift from the baseline by being built differently:
+#
+# - Its nodes run only on the subscription's dedicated hosts, as IL5 requires in the
+#   US Gov regions, on FIPS-enabled Azure Linux with encryption at the host.
+# - Its API server is private, local accounts are off, and access is by Entra ID and
+#   Azure RBAC only. Run command is off, so no one reaches nodes around that access.
+# - Secrets in etcd and the nodes' disks are encrypted with customer-managed keys from
+#   the spoke's vault, as IL5 requires for AKS. Those keys are generated in the nShield
+#   HSMs and imported (KMP, Section 3).
+# - Pods get Azure CNI overlay addresses with Cilium network policy, and all egress
+#   follows the spoke's route table to the hub firewalls.
+# - The Azure Policy add-on enforces the baseline's pod rules at admission, and the
+#   cluster takes patch upgrades and weekly node image updates in its maintenance window.
+
+locals {
+  key_vault_url = trimsuffix(var.key_vault_uri, "/")
+}
+
+resource "azurerm_resource_group" "cluster" {
+  name     = "rg-${var.name}-aks"
+  location = var.location
+  tags     = var.tags
+}
+
+resource "azurerm_user_assigned_identity" "cluster" {
+  name                = "id-${var.name}-aks"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.cluster.name
+  tags                = var.tags
+}
+
+# The cluster identity creates nodes on the host group and registers its private zone.
+resource "azurerm_role_assignment" "host_group" {
+  scope                = var.host_group_id
+  role_definition_name = "Contributor"
+  principal_id         = azurerm_user_assigned_identity.cluster.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "private_dns" {
+  scope                = var.private_dns_zone_id
+  role_definition_name = "Private DNS Zone Contributor"
+  principal_id         = azurerm_user_assigned_identity.cluster.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+# etcd encryption uses one key, and the cluster identity may use only that key.
+resource "azurerm_role_assignment" "etcd_key" {
+  scope                = "${var.key_vault_id}/keys/${var.etcd_key_name}"
+  role_definition_name = "Key Vault Crypto User"
+  principal_id         = azurerm_user_assigned_identity.cluster.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_disk_encryption_set" "nodes" {
+  name                      = "des-${var.name}-aks"
+  location                  = var.location
+  resource_group_name       = azurerm_resource_group.cluster.name
+  key_vault_key_id          = "${local.key_vault_url}/keys/${var.disk_key_name}"
+  auto_key_rotation_enabled = true
+  tags                      = var.tags
+
+  identity {
+    type = "SystemAssigned"
+  }
+}
+
+resource "azurerm_role_assignment" "disk_key" {
+  scope                = "${var.key_vault_id}/keys/${var.disk_key_name}"
+  role_definition_name = "Key Vault Crypto Service Encryption User"
+  principal_id         = azurerm_disk_encryption_set.nodes.identity[0].principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_kubernetes_cluster" "this" {
+  name                = "aks-${var.name}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.cluster.name
+  dns_prefix          = "aks-${var.name}"
+  kubernetes_version  = var.kubernetes_version
+  sku_tier            = "Standard"
+  tags                = var.tags
+
+  private_cluster_enabled             = true
+  private_cluster_public_fqdn_enabled = false
+  private_dns_zone_id                 = var.private_dns_zone_id
+  local_account_disabled              = true
+  role_based_access_control_enabled   = true
+  run_command_enabled                 = false
+  oidc_issuer_enabled                 = true
+  workload_identity_enabled           = true
+  azure_policy_enabled                = true
+  image_cleaner_enabled               = true
+  image_cleaner_interval_hours        = 48
+  disk_encryption_set_id              = azurerm_disk_encryption_set.nodes.id
+  automatic_upgrade_channel           = "patch"
+  node_os_upgrade_channel             = "NodeImage"
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.cluster.id]
+  }
+
+  azure_active_directory_role_based_access_control {
+    tenant_id              = var.tenant_id
+    azure_rbac_enabled     = true
+    admin_group_object_ids = var.admin_group_object_ids
+  }
+
+  key_management_service {
+    key_vault_key_id         = "${local.key_vault_url}/keys/${var.etcd_key_name}/${var.etcd_key_version}"
+    key_vault_network_access = "Private"
+  }
+
+  network_profile {
+    network_plugin      = "azure"
+    network_plugin_mode = "overlay"
+    network_data_plane  = "cilium"
+    network_policy      = "cilium"
+    outbound_type       = "userDefinedRouting"
+    load_balancer_sku   = "standard"
+  }
+
+  default_node_pool {
+    name                         = "system"
+    vm_size                      = var.system_pool.vm_size
+    node_count                   = var.system_pool.node_count
+    only_critical_addons_enabled = true
+    vnet_subnet_id               = var.subnet_id
+    host_group_id                = var.host_group_id
+    fips_enabled                 = true
+    host_encryption_enabled      = true
+    node_public_ip_enabled       = false
+    os_sku                       = "AzureLinux"
+    os_disk_type                 = "Managed"
+    temporary_name_for_rotation  = "systemtmp"
+    tags                         = var.tags
+
+    upgrade_settings {
+      max_surge = "1"
+    }
+  }
+
+  maintenance_window_node_os {
+    frequency   = "Weekly"
+    interval    = 1
+    day_of_week = var.maintenance_day
+    start_time  = "02:00"
+    utc_offset  = "+00:00"
+    duration    = 4
+  }
+
+  depends_on = [
+    azurerm_role_assignment.host_group,
+    azurerm_role_assignment.private_dns,
+    azurerm_role_assignment.etcd_key,
+    azurerm_role_assignment.disk_key,
+  ]
+}
+
+resource "azurerm_kubernetes_cluster_node_pool" "user" {
+  for_each                = var.user_pools
+  name                    = each.key
+  kubernetes_cluster_id   = azurerm_kubernetes_cluster.this.id
+  mode                    = "User"
+  vm_size                 = each.value.vm_size
+  auto_scaling_enabled    = true
+  min_count               = each.value.min_count
+  max_count               = each.value.max_count
+  vnet_subnet_id          = var.subnet_id
+  host_group_id           = var.host_group_id
+  fips_enabled            = true
+  host_encryption_enabled = true
+  node_public_ip_enabled  = false
+  os_sku                  = "AzureLinux"
+  node_labels             = { "kestrel.mil/pool" = each.key }
+  node_taints             = each.value.taints
+  tags                    = var.tags
+
+  upgrade_settings {
+    max_surge = "1"
+  }
+}
+
+resource "azurerm_monitor_diagnostic_setting" "cluster" {
+  name                       = "to-splunk"
+  target_resource_id         = azurerm_kubernetes_cluster.this.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  enabled_log {
+    category = "kube-audit"
+  }
+  enabled_log {
+    category = "kube-apiserver"
+  }
+  enabled_log {
+    category = "guard"
+  }
+}

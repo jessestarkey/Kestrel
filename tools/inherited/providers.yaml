@@ -134,11 +134,35 @@ open_items:
 
   - id: gpu-quota
     provider: azure
-    need: The isolated GPU size for training, and its quota, in both US Gov regions
+    need: How the Azure Machine Learning GPU training clusters meet IL5 isolation in the US Gov regions, since the dedicated host SKUs include no NC or ND training family, and their quota in both regions
     blocks: AI-4.1
     status: open
     needed_by: 2027-10-01
     owner: ML Team, with the ISSM
+
+  - id: dedicated-hosts
+    provider: azure
+    need: Dedicated host quota for the DSv5-Type1 hosts in every KESTREL subscription, in both US Gov regions
+    blocks: DI-3.2
+    status: open
+    needed_by: 2027-09-15
+    owner: Platform Team
+
+  - id: avd-dedicated-hosts
+    provider: azure
+    need: Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions
+    blocks: DI-3.2
+    status: open
+    needed_by: 2027-09-15
+    owner: Platform Team, with the ISSM
+
+  - id: vmseries-size
+    provider: azure
+    need: VM-Series support for Standard_D16s_v5, the size the hub's dedicated hosts run
+    blocks: NE-2.4
+    status: open
+    needed_by: 2027-09-01
+    owner: Platform Team
 
   - id: content-filtering
     provider: azure

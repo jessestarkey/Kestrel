@@ -66,6 +66,14 @@ jobs:
           python3 infra/pipeline/test_check.py
       - name: Validate the runner manifests
         run: docker run --rm -v "$PWD/infra/pipeline:/p" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /p/manifests
+      - name: Check the compute baselines
+        run: |
+          python3 infra/images/check.py
+          python3 infra/images/test_check.py
+      - name: Validate the cluster baseline manifests
+        run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /k/baseline
+      - name: Lint the container base images
+        run: docker run --rm -v "$PWD/infra/images/containers:/c" -w /c hadolint/hadolint:v2.14.0 hadolint --config .hadolint.yaml ubi9-minimal/Containerfile build-base/Containerfile
       - name: Check the rule base and segments
         run: |
           python3 infra/network/check_rulebase.py
@@ -111,10 +119,20 @@ jobs:
         run: tofu -chdir=infra/network/panorama test
       - name: Test the private DNS zones
         run: tofu -chdir=infra/landing-zone/private-dns test
-      - name: Test the spoke Key Vault
+      - name: Test the spoke Key Vault, dedicated hosts, and AKS baseline
         run: |
-          tofu -chdir=infra/landing-zone/modules/key-vault init -backend=false -input=false
-          tofu -chdir=infra/landing-zone/modules/key-vault test
+          for m in key-vault dedicated-hosts aks; do
+            tofu -chdir=infra/landing-zone/modules/$m init -backend=false -input=false
+            tofu -chdir=infra/landing-zone/modules/$m test
+          done
+      - name: Test every spoke's values
+        working-directory: infra/landing-zone/spoke
+        run: |
+          for f in ../spokes/*.tfvars; do
+            [ "$(basename $f)" = common.tfvars ] && continue
+            echo "== $f"
+            tofu test -var-file=../spokes/common.tfvars -var-file=$f
+          done
 
   ansible:
     name: Hardening roles (ansible-lint)
@@ -135,3 +153,22 @@ jobs:
       - name: Test the certificate templates
         run: ansible-playbook tests/adcs-templates-render.yml
         working-directory: infra/ansible
+      - name: Test the management controller baseline
+        run: ansible-playbook tests/bmc-hardening-settings.yml
+        working-directory: infra/ansible
+
+  packer:
+    name: Server images (Packer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Format and validate the server image template
+        run: |
+          docker run --rm -v "$PWD/infra:/infra" -w /infra/images --entrypoint sh hashicorp/packer:1.16.3 -c '
+            set -e
+            apk add -q openssh-keygen ansible-core
+            ssh-keygen -q -t ed25519 -N "" -f /tmp/k
+            mkdir -p /tmp/v/viostor /tmp/v/NetKVM
+            packer fmt -check .
+            packer init .
+            packer validate -var-file=kestrel.pkrvars.hcl -var "build_ssh_public_key=$(cat /tmp/k.pub)"               -var build_ssh_private_key_file=/tmp/k -var build_password=test-only -var virtio_drivers_dir=/tmp/v .'

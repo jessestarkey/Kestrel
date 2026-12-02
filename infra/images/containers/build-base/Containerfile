@@ -1,0 +1,18 @@
+# The pipeline's job image, which every runner uses unless a job names another approved
+# image. DI-3.2.3 and AP-2.21.1.
+#
+# It layers only the tools jobs need onto KESTREL's minimal base, pinned by digest, and
+# keeps the base's non-root user, which matches the runners' run_as_user.
+FROM artifactory.kestrel.mil/platform/kestrel-ubi9-minimal@sha256:1111111111111111111111111111111111111111111111111111111111111111
+
+ARG IMAGE_VERSION
+LABEL mil.kestrel.image="build-base" \
+      mil.kestrel.version="${IMAGE_VERSION}" \
+      mil.kestrel.baseline="DI-3.2.3"
+
+USER 0
+RUN microdnf -y install git-core python3.12 tar gzip jq \
+    && microdnf clean all \
+    && rm -rf /var/cache/dnf /var/cache/yum
+
+USER 10001

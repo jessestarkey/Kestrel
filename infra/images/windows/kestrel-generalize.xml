@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sysprep's answer file for the Windows Server 2022 image. On the first boot of every
+  server made from the image, before anyone can sign in, the specialize pass removes
+  what the build left for itself: its WinRM listener and firewall rule, the listener's
+  self-signed certificate, and the build account. The image playbook places this file.
+-->
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>powershell -NoProfile -Command "Get-ChildItem WSMan:\localhost\Listener | Where-Object { $_.Keys -contains 'Transport=HTTPS' } | Remove-Item -Recurse; Remove-NetFirewallRule -Name packer-winrm-https; Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Issuer -eq $_.Subject } | Remove-Item"</Path>
+          <Description>Remove the build's WinRM listener, firewall rule, and certificate</Description>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>net user packer /delete</Path>
+          <Description>Remove the build account</Description>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+</unattend>

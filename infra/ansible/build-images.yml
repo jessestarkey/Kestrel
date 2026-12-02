@@ -1,0 +1,69 @@
+---
+# Builds the server golden images on the data center's image build host. DI-3.2.2.
+#
+# Ansible Automation Platform runs this job when the Configuration Control Board approves
+# a new image version, and again for each month's patches. Each run makes a throwaway key
+# pair and build password, extracts the virtio drivers after checking the media's
+# checksum, runs Packer, and removes the throwaway secrets whatever the result.
+- name: Build the server golden images
+  hosts: image_builders
+  become: true
+  vars:
+    build_dir: /var/lib/kestrel/build
+    virtio_url: https://artifactory.kestrel.mil/artifactory/redhat/virtio-win.iso
+    virtio_checksum: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    build_password: "{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}"
+  tasks:
+    - name: Run the build
+      block:
+        - name: Make the build directory
+          ansible.builtin.file:
+            path: "{{ build_dir }}/virtio"
+            state: directory
+            owner: root
+            group: root
+            mode: "0700"
+
+        - name: Make the build's throwaway key pair
+          ansible.builtin.command:
+            argv: [ssh-keygen, -q, -t, ed25519, -N, "", -f, "{{ build_dir }}/build-key"]
+            creates: "{{ build_dir }}/build-key"
+
+        - name: Read the public half for cloud-init
+          ansible.builtin.slurp:
+            src: "{{ build_dir }}/build-key.pub"
+          register: build_key
+
+        - name: Fetch the virtio drivers, checking their checksum
+          ansible.builtin.get_url:
+            url: "{{ virtio_url }}"
+            dest: "{{ build_dir }}/virtio-win.iso"
+            checksum: "{{ virtio_checksum }}"
+            mode: "0600"
+
+        - name: Extract the storage and network drivers
+          ansible.builtin.command:
+            argv: [xorriso, -osirrox, "on", -indev, "{{ build_dir }}/virtio-win.iso", -extract, "/{{ item }}", "{{ build_dir }}/virtio/{{ item }}"]
+            creates: "{{ build_dir }}/virtio/{{ item }}"
+          loop: [viostor, NetKVM]
+
+        - name: Run Packer
+          ansible.builtin.command:
+            chdir: /opt/kestrel/infra/images
+            argv:
+              - packer
+              - build
+              - -var-file=kestrel.pkrvars.hcl
+              - -var=build_ssh_public_key={{ build_key.content | b64decode | trim }}
+              - -var=build_ssh_private_key_file={{ build_dir }}/build-key
+              - -var=virtio_drivers_dir={{ build_dir }}/virtio
+              - .
+          environment:
+            PKR_VAR_build_password: "{{ build_password }}"
+          changed_when: true
+          no_log: true
+      always:
+        - name: Remove the throwaway key pair and drivers
+          ansible.builtin.file:
+            path: "{{ build_dir }}"
+            state: absent

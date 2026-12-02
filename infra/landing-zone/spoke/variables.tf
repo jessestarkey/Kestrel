@@ -67,6 +67,43 @@ variable "workload_grants" {
   default = {}
 }
 
+variable "host_groups" {
+  description = "The subscription's dedicated host groups. Every virtual machine and node pool runs on them, as IL5 requires in the US Gov regions."
+  type        = any
+  default     = {}
+}
+
+variable "hosts" {
+  type    = any
+  default = {}
+}
+
+variable "clusters" {
+  description = "The spoke's AKS clusters, each built on the shared baseline."
+  type = map(object({
+    system_pool      = object({ vm_size = string, node_count = number })
+    user_pools       = optional(any, {})
+    etcd_key_version = string
+    maintenance_day  = optional(string, "Sunday")
+  }))
+  default = {}
+}
+
+variable "kubernetes_version" {
+  description = "The AKS minor version the Configuration Control Board approved."
+  type        = string
+}
+
+variable "aks_private_dns_zone_id" {
+  type = string
+}
+
+variable "cluster_admin_group_object_id" {
+  description = "The owning team's PIM-eligible cluster administration group."
+  type        = string
+  default     = null
+}
+
 variable "state_passphrase" {
   description = "Encrypts state and plans. Supplied by the pipeline from Key Vault."
   type        = string

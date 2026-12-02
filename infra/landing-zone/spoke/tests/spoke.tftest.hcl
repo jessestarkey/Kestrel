@@ -1,0 +1,66 @@
+# Tests one spoke's values against the spoke root, with a mock provider so they need
+# no tenant. Run from infra/landing-zone/spoke once per spoke:
+#   tofu test -var-file=../spokes/common.tfvars -var-file=../spokes/mt1-prod.tfvars
+
+mock_provider "azurerm" {
+  mock_resource "azurerm_subnet" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-network/providers/Microsoft.Network/virtualNetworks/vnet-spoke/subnets/aks" }
+  }
+  mock_resource "azurerm_virtual_network" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-network/providers/Microsoft.Network/virtualNetworks/vnet-spoke" }
+  }
+  mock_resource "azurerm_network_security_group" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-network/providers/Microsoft.Network/networkSecurityGroups/nsg-spoke" }
+  }
+  mock_resource "azurerm_route_table" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-network/providers/Microsoft.Network/routeTables/rt-spoke" }
+  }
+  mock_resource "azurerm_key_vault" {
+    defaults = {
+      id        = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-keys/providers/Microsoft.KeyVault/vaults/kv-kestrel-spoke"
+      vault_uri = "https://kv-kestrel-spoke.vault.usgovcloudapi.net/"
+    }
+  }
+  mock_resource "azurerm_role_definition" {
+    defaults = { role_definition_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000008/providers/Microsoft.Authorization/roleDefinitions/11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azurerm_dedicated_host_group" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-hosts/providers/Microsoft.Compute/hostGroups/hg-spoke-nodes" }
+  }
+  mock_resource "azurerm_user_assigned_identity" {
+    defaults = {
+      id           = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-aks/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-spoke-aks"
+      principal_id = "00000000-0000-0000-0000-000000000301"
+    }
+  }
+  mock_resource "azurerm_disk_encryption_set" {
+    defaults = {
+      id       = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-aks/providers/Microsoft.Compute/diskEncryptionSets/des-spoke-aks"
+      identity = { principal_id = "00000000-0000-0000-0000-000000000302" }
+    }
+  }
+  mock_resource "azurerm_kubernetes_cluster" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-aks/providers/Microsoft.ContainerService/managedClusters/aks-spoke" }
+  }
+}
+
+variables {
+  state_passphrase = "test-only-passphrase"
+}
+
+run "the_spoke_plans_with_its_values" {
+  command = plan
+
+  assert {
+    condition     = length(var.clusters) == 0 || length(var.host_groups) > 0
+    error_message = "A spoke with clusters needs dedicated hosts for their nodes."
+  }
+  assert {
+    condition     = length(var.clusters) == 0 || var.cluster_admin_group_object_id != null
+    error_message = "A spoke with clusters names its team's cluster administration group."
+  }
+  assert {
+    condition     = length(var.clusters) == 0 || contains(keys(var.subnets), "aks")
+    error_message = "A spoke with clusters needs an aks subnet."
+  }
+}

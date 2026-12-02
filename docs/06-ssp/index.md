@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.17 |
-| Date | 2027-08-12 |
+| SSP Version | 0.18 |
+| Date | 2027-08-26 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
@@ -44,6 +44,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.15 | 2027-07-29 | KESTREL ISSM | Recorded the DMZ edge and managed service integration |
 | 0.16 | 2027-08-05 | KESTREL ISSM | Recorded the Configuration Control Board's charter and log, and the isolated build runners |
 | 0.17 | 2027-08-12 | KESTREL ISSM | Recorded the asset inventory, discovery, and license tracking |
+| 0.18 | 2027-08-26 | KESTREL ISSM | Recorded the compute baselines, and corrected the cloud's hardware isolation to Azure Dedicated Host |
 
 ---
 
@@ -53,7 +54,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 345 planned, 7 partially does, 12 currently does. The board snapshot was taken on 2026-12-01.
+**Status today.** 364 in-scope outcomes: 344 planned, 8 partially does, 12 currently does. The board snapshot was taken on 2026-12-01.
 
 ---
 
@@ -134,7 +135,7 @@ ML Dev/Test is the only dev/test spoke that holds mission data, since models can
 
 | Component | Spoke | What it does | Deployment Type | Affected Components |
 | :--- | :--- | :--- | :--- | :--- |
-| Model training cluster | ML Dev/Test | Runs training and fine-tuning jobs in containers on managed machine learning compute clusters of isolated GPU virtual machines | Cloud | Container |
+| Model training cluster | ML Dev/Test | Runs training and fine-tuning jobs in containers on managed machine learning compute clusters of GPU virtual machines, isolated as IL5 requires | Cloud | Container |
 | Federated learning aggregator | ML Dev/Test | Combines model updates contributed by the aircraft into a candidate model | Cloud | Container, Self-Hosted Model |
 | Experimentation workspaces | ML Dev/Test | A notebook service that gives each data scientist an individual server to explore data and prototype models. Mission data stays in the workspace, with downloads disabled | Cloud | Container, Container Orchestration Control Plane |
 | Detection model serving | ML Prod | Serves the cloud versions of the EO/IR and RF detection models to each mission team | Cloud | Self-Hosted Model, Fine-Tuned Model, AI Interface/Inference Endpoint |
@@ -177,6 +178,7 @@ This segment holds the authoritative mission data and the services every other s
 | Cloud interconnect | Carries all traffic between the data center and the IL5 environment over two dedicated circuits from different carriers, on diverse paths to different meet-me points | Hybrid | Private Connectivity/Dedicated Circuit |
 | Data center network hub | Next-generation firewall in front of the SDN fabric, facing the circuits, the ground segment conduit, and the cyber defense service provider | On-Premises, Hybrid | Network Firewall, Intrusion Detection/Prevention System (IDPS) |
 | SDN fabric and controller | Routes and segments traffic between the data center's services under one controller, with segments matching the cloud's teams, and exports flow telemetry to the security monitoring platform | On-Premises | Routing/Switching Fabric, Segmentation Policy, Network Telemetry/Monitoring Platform |
+| Virtualization hosts | KVM hosts on Red Hat Enterprise Linux that run every on-premises server, each provisioned from a golden image the image build host makes and hardens | On-Premises | Virtual Machine/Server |
 | Data catalog | Catalogs every data store and runs content classifiers on databases and structured files, for the Data Team | On-Premises | Virtual Machine/Server |
 | Media intake station | Scans and imports encrypted government media holding prior collection into the right data lake zone | On-Premises | Virtual Machine/Server |
 | Data center DNS | Resolves names for the data center and the IT/OT DMZ, integrated with the directory, and filters outbound lookups | On-Premises | DNS Infrastructure |
@@ -190,6 +192,7 @@ The alternate site keeps identity, the PKI, and the backups alive if the mission
 | Standby identity provider and directory | A warm replica of the identity provider that takes over authentication if the data center is lost | On-Premises, Hybrid | Directory/Platform Core Infrastructure, Human Authentication |
 | Standby PKI and HSM | A standby issuing certificate authority and a second HSM holding backups of the program's keys | On-Premises | PKI/Certificate Authority, Cryptographic Hardware/HSM |
 | Backup copy repository | Immutable copies of the data center's backups under the same retention lock | On-Premises | Backup/Archive Repository |
+| Virtualization hosts | KVM hosts that run the site's standby servers, from the same golden images as the data center | On-Premises | Virtual Machine/Server |
 | Standby DNS | Resolves names for the site and the standby directory, and takes over the data center's resolution if it is lost | On-Premises | DNS Infrastructure |
 | Alternate site firewall | Inspects all traffic to and from the site under the hubs' shared rule base | On-Premises, Hybrid | Network Firewall, Intrusion Detection/Prevention System (IDPS) |
 | Second cloud interconnect | Carries the site's traffic to the IL5 environment over a dedicated circuit on a separate path | Hybrid | Private Connectivity/Dedicated Circuit |
@@ -513,7 +516,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 30 | 0 | 2 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 27 | 1 | 1 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 26 | 2 | 1 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 22 | 4 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 54 | 0 | 1 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
@@ -524,7 +527,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 33 | 29 | 1 | 3 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **345** | **7** | **12** | **0** |
+| **Total** | **364** | **344** | **8** | **12** | **0** |
 
 ---
 

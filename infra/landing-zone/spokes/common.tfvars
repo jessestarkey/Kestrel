@@ -8,3 +8,8 @@ tenant_id                  = "00000000-0000-0000-0000-000000000000"
 # From the private-dns root's private_endpoint_zone_ids output.
 vault_private_dns_zone_id   = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.usgovcloudapi.net"
 tier0_admin_group_object_id = "00000000-0000-0000-0000-000000000099"
+
+# AKS. Every cluster runs this minor version until the Configuration Control Board
+# approves the next, and takes patches automatically. DI-3.2.4.
+kubernetes_version      = "1.34"
+aks_private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.usgovvirginia.azmk8s.io"

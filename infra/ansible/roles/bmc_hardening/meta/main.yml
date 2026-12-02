@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  role_name: bmc_hardening
+  namespace: kestrel
+  author: KESTREL Platform Team
+  description: Brings each physical server's management controller to KESTREL's baseline through Redfish.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: GenericLinux
+      versions:
+        - all
+dependencies: []

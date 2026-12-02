@@ -1,0 +1,8 @@
+# Hadolint settings for KESTREL's Containerfiles. DI-3.2.3.
+#
+# DL3041 asks for pinned package versions. KESTREL instead rebuilds each image every
+# month from the package mirror's current packages, and records what each build holds
+# in its SBOM, so a fix arrives with the next build rather than waiting on a pin.
+ignored:
+  - DL3041
+failure-threshold: info

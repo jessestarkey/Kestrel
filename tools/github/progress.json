@@ -107,6 +107,26 @@
   "status": "Done",
   "as_of": "2027-02-15"
  },
+ "DI-3.2": {
+  "status": "In Progress",
+  "as_of": "2027-08-26"
+ },
+ "DI-3.2.2": {
+  "status": "Done",
+  "as_of": "2027-08-26"
+ },
+ "DI-3.2.3": {
+  "status": "Done",
+  "as_of": "2027-08-26"
+ },
+ "DI-3.2.4": {
+  "status": "Done",
+  "as_of": "2027-08-26"
+ },
+ "DI-3.2.5": {
+  "status": "Done",
+  "as_of": "2027-08-26"
+ },
  "GV-1.2": {
   "status": "Done",
   "as_of": "2027-02-15"

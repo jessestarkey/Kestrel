@@ -459,7 +459,7 @@
 
 **Selected Tool / Product / Service:** Azure Machine Learning, JFrog Artifactory
 
-**Environment-Specific Tailoring:** Training runs on Azure Machine Learning compute clusters of an isolated GPU size, injected into ML Dev/Test, with customer-managed keys. GV-5.12 confirms the size and its quota in both US Gov regions before Phase 2. If either falls short, a security impact analysis and the Configuration Control Board move training to on-premises GPU servers. Each run gets its own containers, and its scratch storage is destroyed when it ends.
+**Environment-Specific Tailoring:** Training runs on Azure Machine Learning compute clusters of GPU virtual machines, injected into ML Dev/Test, with customer-managed keys. Before Phase 2, GV-5.12 confirms with Microsoft how those clusters meet IL5 isolation in the US Gov regions, since the dedicated host SKUs include no NC or ND training family. It also confirms their quota in both regions. If either falls short, a security impact analysis and the Configuration Control Board move training to on-premises GPU servers. Each run gets its own containers, and its scratch storage is destroyed when it ends.
 
 **Accountable Team:** ML Team, on Platform Team tooling
 

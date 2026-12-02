@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  role_name: stig_windows
+  namespace: kestrel
+  author: KESTREL Platform Team
+  description: Applies the DISA Windows STIGs from the STIG GPO package, less the deviations the CMP approved.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Windows
+      versions:
+        - "2022"
+dependencies: []

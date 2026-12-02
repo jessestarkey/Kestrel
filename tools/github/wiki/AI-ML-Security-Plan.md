@@ -303,7 +303,7 @@ Mission Team 2 builds the approval gate, and Fleet Operations keeps the boundary
 
 **The baseline.** The training cluster, its snapshots, and the model registry meet the policy every infrastructure module meets, plus these rules. GitLab IaC Scanning and Conftest check each one in the pipeline.
 
-- Training compute uses the isolated GPU size, in ML Dev/Test, with customer-managed keys and no public address.
+- Training compute is isolated as IL5 requires, in ML Dev/Test, with customer-managed keys and no public address.
 - Training reaches only the model registry, the package mirror, and the ML training zone. It has no other egress.
 - Each run's identity reads only the snapshots it declares and writes only to its own output.
 - Snapshots are read-only once taken.

@@ -1,0 +1,61 @@
+---
+# Brings one management controller to the baseline. The connection credentials come
+# from CyberArk through Ansible Automation Platform: the vendor default on a first run,
+# and the KESTREL account's current password after that.
+
+- name: Confirm the controller sits on its site's out-of-band management network
+  ansible.builtin.assert:
+    that:
+      - bmc_address is defined
+      - bmc_address is match(bmc_hardening_oob_prefix)
+      - bmc_hardening_default_account | length > 0
+    fail_msg: >-
+      {{ inventory_hostname }} must be reached on the out-of-band management network,
+      never one carrying production traffic, and its model's default account must be named.
+
+- name: Create the KESTREL account
+  community.general.redfish_command:
+    category: Accounts
+    command: AddUser
+    baseuri: "{{ bmc_address }}"
+    username: "{{ bmc_connect_user }}"
+    password: "{{ bmc_connect_password }}"
+    account_username: "{{ bmc_hardening_account }}"
+    account_password: "{{ bmc_hardening_account_password }}"
+    roleid: "{{ bmc_hardening_account_role }}"
+  delegate_to: localhost
+  when: bmc_connect_user != bmc_hardening_account
+  no_log: true
+
+- name: Disable the vendor default account
+  community.general.redfish_command:
+    category: Accounts
+    command: DisableUser
+    baseuri: "{{ bmc_address }}"
+    username: "{{ bmc_hardening_account }}"
+    password: "{{ bmc_hardening_account_password }}"
+    account_username: "{{ bmc_hardening_default_account }}"
+  delegate_to: localhost
+  no_log: true
+
+- name: Set account lockout
+  community.general.redfish_command:
+    category: Accounts
+    command: UpdateAccountServiceProperties
+    baseuri: "{{ bmc_address }}"
+    username: "{{ bmc_hardening_account }}"
+    password: "{{ bmc_hardening_account_password }}"
+    account_properties: "{{ bmc_hardening_lockout }}"
+  delegate_to: localhost
+  no_log: true
+
+- name: Turn off every network service but HTTPS and NTP
+  community.general.redfish_config:
+    category: Manager
+    command: SetNetworkProtocols
+    baseuri: "{{ bmc_address }}"
+    username: "{{ bmc_hardening_account }}"
+    password: "{{ bmc_hardening_account_password }}"
+    network_protocols: "{{ bmc_hardening_protocols }}"
+  delegate_to: localhost
+  no_log: true

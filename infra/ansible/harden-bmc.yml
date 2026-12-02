@@ -1,0 +1,9 @@
+---
+# Brings every physical server's management controller to KESTREL's baseline through
+# Redfish. DI-3.2.5. Ansible Automation Platform supplies the connection credentials
+# from CyberArk.
+- name: Harden the management controllers
+  hosts: bmcs
+  gather_facts: false
+  roles:
+    - bmc_hardening

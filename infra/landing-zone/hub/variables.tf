@@ -28,8 +28,14 @@ variable "firewall_ip" {
 }
 
 variable "firewall_size" {
-  description = "An isolated VM size, separating the firewalls from non-DoD tenants as IL5 requires."
+  description = "The firewalls' VM size, from the family the hub's dedicated hosts run. The inherited control check confirms VM-Series supports it."
   type        = string
+}
+
+variable "host_sku" {
+  description = "The hub's dedicated host SKU, which fixes the VM family the firewalls can use."
+  type        = string
+  default     = "DSv5-Type1"
 }
 
 variable "vmseries_version" {

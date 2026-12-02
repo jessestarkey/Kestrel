@@ -1,0 +1,39 @@
+---
+# Checks the management controller baseline and inventory without reaching a controller.
+# Run from infra/ansible: ansible-playbook tests/bmc-hardening-settings.yml
+- name: Check the management controller baseline
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/bmc_hardening/defaults/main.yml
+  vars:
+    legacy: [HTTP, IPMI, Telnet, SSH, SSDP, SNMP, VirtualMedia]
+  tasks:
+    - name: Only HTTPS stays on, and every legacy service is off
+      ansible.builtin.assert:
+        that:
+          - bmc_hardening_protocols.HTTPS.ProtocolEnabled
+          - legacy | difference(bmc_hardening_protocols.keys() | list) | length == 0
+          - legacy | map('extract', bmc_hardening_protocols) | map(attribute='ProtocolEnabled') | select | list | length == 0
+
+    - name: Accounts lock after three failures
+      ansible.builtin.assert:
+        that:
+          - bmc_hardening_lockout.AccountLockoutThreshold | int <= 3
+          - bmc_hardening_lockout.AccountLockoutDuration | int >= 900
+
+- name: Check the management controller inventory
+  hosts: bmcs
+  connection: local
+  gather_facts: false
+  vars:
+    # Read, not loaded, since loaded files would outrank the inventory's values.
+    defaults: "{{ lookup('ansible.builtin.file', '../roles/bmc_hardening/defaults/main.yml') | from_yaml }}"
+  tasks:
+    - name: Each controller is on its site's out-of-band network, with its default account named
+      ansible.builtin.assert:
+        that:
+          - bmc_address is match(bmc_hardening_oob_prefix)
+          - bmc_hardening_default_account | length > 0
+          - bmc_hardening_default_account != defaults.bmc_hardening_account

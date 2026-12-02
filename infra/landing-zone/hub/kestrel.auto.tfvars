@@ -12,7 +12,7 @@ subnets = {
   GatewaySubnet = "10.20.1.0/27"
 }
 
-firewall_size    = "Standard_E104i_v5"
+firewall_size    = "Standard_D16s_v5"
 vmseries_version = "11.1.4"
 dns_servers      = ["10.20.74.4", "10.20.74.5"]
 

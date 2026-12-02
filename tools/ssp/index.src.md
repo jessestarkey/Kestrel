@@ -44,6 +44,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.15 | 2027-07-29 | KESTREL ISSM | Recorded the DMZ edge and managed service integration |
 | 0.16 | 2027-08-05 | KESTREL ISSM | Recorded the Configuration Control Board's charter and log, and the isolated build runners |
 | 0.17 | 2027-08-12 | KESTREL ISSM | Recorded the asset inventory, discovery, and license tracking |
+| 0.18 | 2027-08-26 | KESTREL ISSM | Recorded the compute baselines, and corrected the cloud's hardware isolation to Azure Dedicated Host |
 
 ---
 

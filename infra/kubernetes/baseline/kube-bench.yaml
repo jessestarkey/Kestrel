@@ -1,0 +1,65 @@
+# kube-bench, which checks every cluster's nodes against the CIS AKS Benchmark each
+# week. DI-3.2.4.
+#
+# This follows kube-bench's own AKS job, pinned to v0.17.0 and pulled through Artifactory.
+# Checking a node needs the host's process namespace and read-only views of its kubelet
+# and system configuration, so this one namespace is the baseline's only exception to
+# the restricted Pod Security Standard. Nothing else runs in it, and the job reaches
+# nothing on the network. Its results go to the container log, which Container Insights
+# forwards to Splunk with the rest of the cluster's logs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-bench
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    kestrel.mil/baseline-exception: cis-node-scan
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: kube-bench
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kube-bench
+  namespace: kube-bench
+spec:
+  schedule: "0 3 * * 1"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          hostPID: true
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          containers:
+            - name: kube-bench
+              image: artifactory.kestrel.mil/aquasec/kube-bench:v0.17.0
+              command: ["kube-bench", "run", "--targets", "node", "--benchmark", "aks-1.8", "--json"]
+              resources:
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: var-lib-kubelet, mountPath: /var/lib/kubelet, readOnly: true }
+                - { name: etc-systemd, mountPath: /etc/systemd, readOnly: true }
+                - { name: etc-default, mountPath: /etc/default, readOnly: true }
+                - { name: etc-kubernetes, mountPath: /etc/kubernetes, readOnly: true }
+          volumes:
+            - { name: var-lib-kubelet, hostPath: { path: /var/lib/kubelet } }
+            - { name: etc-systemd, hostPath: { path: /etc/systemd } }
+            - { name: etc-default, hostPath: { path: /etc/default } }
+            - { name: etc-kubernetes, hostPath: { path: /etc/kubernetes } }

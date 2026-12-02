@@ -61,7 +61,7 @@ INHERITED = {
     'MA-5': (['azure'], 'Maintenance personnel for the cloud hardware'),
     'MA-6': (['azure'], 'Timely maintenance of the cloud hardware'),
     'MP-6': (['azure'], 'Sanitization of cloud storage media'),
-    'SC-4': (['azure'], 'Isolation of shared hardware through the isolated VM sizes IL5 requires'),
+    'SC-4': (['azure'], 'Isolation of shared hardware through the Azure Dedicated Hosts IL5 requires in the US Gov regions'),
 }
 
 # Selected controls that do not apply to KESTREL, with the reason.

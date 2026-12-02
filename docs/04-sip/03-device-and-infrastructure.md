@@ -280,9 +280,9 @@
 
 ### DI-3.2: Secure Compute Baselines
 
-**Selected Tool / Product / Service:** Packer, Iron Bank hardened images from Platform One, Azure Kubernetes Service, kube-bench, Azure Virtual Desktop, Ansible Automation Platform
+**Selected Tool / Product / Service:** Packer, KVM virtualization in Red Hat Enterprise Linux, Azure Dedicated Host, Iron Bank hardened images from Platform One, Azure Kubernetes Service, kube-bench, Azure Virtual Desktop, Ansible Automation Platform
 
-**Environment-Specific Tailoring:** Packer builds the cloud's VDI and server images and the data center's from the same STIG roles. The IT/OT DMZ's staging servers use the data center server image. Container base images come from Iron Bank, and every AKS cluster shares one baseline checked by kube-bench. Every cloud virtual machine and node pool uses an isolated size, as IL5 requires in the US Gov regions. Ansible hardens the physical servers' BMCs.
+**Environment-Specific Tailoring:** Packer builds the RHEL 9 and Windows Server 2022 images on premises, from the same STIG roles that harden running servers. They serve the KVM hosts in the data center, at the alternate site, and in the IT/OT DMZ. KESTREL runs no server images of its own in the cloud. Container base images are built on Iron Bank, and every AKS cluster shares one baseline checked by kube-bench. Every cloud virtual machine and node pool runs on Azure Dedicated Hosts in its own subscription, as IL5 requires in the US Gov regions. Packer cannot place a cloud build VM on a dedicated host, so how the VDI image is built is still open. Ansible hardens the physical servers' BMCs through Redfish.
 
 **Accountable Team:** Platform Team
 
@@ -294,7 +294,7 @@
 
 **Target Date / Sprint:** 2027-09-30
 
-**Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C21](index.md#6-contracting-and-procurement-cross-references), plus government-furnished, open source, and source-available components
+**Contracting / Procurement Reference:** [C21](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), plus government-furnished, open source, and source-available components
 
 **Status:** Not Started
 

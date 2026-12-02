@@ -17,6 +17,9 @@ mock_provider "azurerm" {
   mock_resource "azurerm_network_interface" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/networkInterfaces/nic" }
   }
+  mock_resource "azurerm_dedicated_host_group" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-hosts/providers/Microsoft.Compute/hostGroups/hg-hub-zone1" }
+  }
   mock_resource "azurerm_route_table" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/routeTables/rt-hub-gateway" }
   }
@@ -77,5 +80,18 @@ run "the_firewall_pair_spans_zones_behind_ha_ports" {
   assert {
     condition     = alltrue([for v in values(azurerm_linux_virtual_machine.firewall) : v.disable_password_authentication && v.encryption_at_host_enabled])
     error_message = "Firewalls allow no password sign-in, and encrypt at the host."
+  }
+}
+
+run "each_firewall_runs_on_a_dedicated_host_in_its_zone" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for vm in values(azurerm_linux_virtual_machine.firewall) : can(regex("/providers/Microsoft.Compute/hostGroups/", vm.dedicated_host_group_id))])
+    error_message = "IL5 requires Azure Dedicated Host for virtual machines in the US Gov regions."
+  }
+  assert {
+    condition     = alltrue([for g in values(module.hosts.group_ids) : g != ""]) && length(module.hosts.group_ids) == length(azurerm_linux_virtual_machine.firewall)
+    error_message = "Each firewall has its own zonal host group."
   }
 }

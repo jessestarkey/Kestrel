@@ -17,3 +17,29 @@ tags = {
   criticality    = "tier1"
   end-of-support = "service-managed"
 }
+
+# Dedicated hosts, since IL5 requires them for every virtual machine in the US Gov
+# regions. One regional group spreads its hosts over two fault domains, and every
+# node pool below runs on it. DI-3.2.2 and DI-3.2.4.
+host_groups = {
+  nodes = { fault_domains = 2 }
+}
+
+hosts = {
+  nodes-1 = { group = "nodes", sku = "DSv5-Type1", fault_domain = 0 }
+  nodes-2 = { group = "nodes", sku = "DSv5-Type1", fault_domain = 1 }
+}
+
+# The owning team's PIM-eligible cluster administration group.
+cluster_admin_group_object_id = "00000000-0000-0000-0000-000000000113"
+
+# Each cluster's etcd key is imported from the nShield HSMs, and KMS needs its current
+# version. Stage and the dev/test clusters take node images a day before prod.
+clusters = {
+  prod = {
+    system_pool      = { vm_size = "Standard_D4s_v5", node_count = 2 }
+    user_pools       = { apps = { vm_size = "Standard_D8s_v5", min_count = 2, max_count = 6 } }
+    etcd_key_version = "00000000000000000000000000000000"
+    maintenance_day  = "Sunday"
+  }
+}

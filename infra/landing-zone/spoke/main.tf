@@ -36,6 +36,38 @@ module "key_vault" {
   tags                        = var.tags
 }
 
+module "hosts" {
+  source   = "../modules/dedicated-hosts"
+  count    = length(var.host_groups) > 0 ? 1 : 0
+  name     = var.name
+  location = var.location
+  groups   = var.host_groups
+  hosts    = var.hosts
+  tags     = var.tags
+}
+
+# Each cluster runs on the spoke's regional host group, named nodes.
+module "aks" {
+  source                     = "../modules/aks"
+  for_each                   = var.clusters
+  name                       = each.key == "prod" ? var.name : "${var.name}-${each.key}"
+  location                   = var.location
+  kubernetes_version         = var.kubernetes_version
+  subnet_id                  = module.spoke.subnet_ids["aks"]
+  host_group_id              = module.hosts[0].group_ids["nodes"]
+  private_dns_zone_id        = var.aks_private_dns_zone_id
+  tenant_id                  = var.tenant_id
+  admin_group_object_ids     = [var.cluster_admin_group_object_id]
+  key_vault_id               = module.key_vault.vault_id
+  key_vault_uri              = module.key_vault.vault_uri
+  etcd_key_version           = each.value.etcd_key_version
+  system_pool                = each.value.system_pool
+  user_pools                 = each.value.user_pools
+  maintenance_day            = each.value.maintenance_day
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+  tags                       = var.tags
+}
+
 output "vnet_id" {
   value = module.spoke.vnet_id
 }

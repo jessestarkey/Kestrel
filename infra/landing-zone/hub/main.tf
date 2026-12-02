@@ -80,6 +80,17 @@ resource "azurerm_lb_rule" "ha_ports" {
   load_distribution              = "SourceIPProtocol"
 }
 
+# Each firewall runs on a dedicated host in its own zone, since IL5 requires Azure
+# Dedicated Host for virtual machines in the US Gov regions.
+module "hosts" {
+  source   = "../modules/dedicated-hosts"
+  name     = "hub"
+  location = var.location
+  groups   = { for fw, zone in local.firewalls : "zone${zone}" => { zone = zone, fault_domains = 1 } }
+  hosts    = { for fw, zone in local.firewalls : "zone${zone}" => { group = "zone${zone}", sku = var.host_sku, fault_domain = 0 } }
+  tags     = var.tags
+}
+
 locals {
   firewalls = { fw1 = "1", fw2 = "2" }
   nic_roles = {
@@ -121,6 +132,7 @@ resource "azurerm_linux_virtual_machine" "firewall" {
   location                        = var.location
   resource_group_name             = azurerm_resource_group.hub.name
   zone                            = each.value
+  dedicated_host_group_id         = module.hosts.group_ids["zone${each.value}"]
   size                            = var.firewall_size
   admin_username                  = "kestreladmin"
   disable_password_authentication = true

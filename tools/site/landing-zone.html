@@ -227,7 +227,7 @@ function hubCard() {
   return `<div class="card"><h2>Cloud hub</h2>
     <dl>
       <dt>Address space</dt><dd class="mono">${esc(h.address_space)}</dd>
-      <dt>Firewalls</dt><dd>Two VM-Series firewalls, version ${esc(h.version)}, in availability zones 1 and 2, on the isolated size <code>${esc(h.size)}</code></dd>
+      <dt>Firewalls</dt><dd>Two VM-Series firewalls, version ${esc(h.version)}, in availability zones 1 and 2, each on a dedicated host in its zone, at size <code>${esc(h.size)}</code></dd>
       <dt>Load balancer</dt><dd>Internal, HA ports, every protocol and port to the pair, at <code>${esc(h.firewall)}</code>, every spoke's next hop</dd>
       <dt>Interfaces</dt><dd>Management, untrust, and trust on each firewall. Only untrust and trust forward traffic.</dd>
       <dt>Peering</dt><dd>The hub side of all ${D.spokes.length} spokes, forwarding traffic, never offering the gateway</dd>

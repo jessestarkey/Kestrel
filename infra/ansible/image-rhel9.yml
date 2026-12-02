@@ -1,0 +1,38 @@
+---
+# Hardens the RHEL 9 golden image during its Packer build. DI-3.2.2.
+#
+# The image takes the same STIG role as every running RHEL 9 server, so a server built
+# from it starts at the baseline. It then sheds what a server does not need, and records
+# its version for the asset inventory.
+- name: Harden the RHEL 9 golden image
+  hosts: all
+  become: true
+  vars:
+    # Services the STIG permits but no KESTREL server runs from the image.
+    image_removed_packages: [cockpit, cockpit-ws, rpcbind, nfs-utils, avahi, cups]
+  pre_tasks:
+    - name: Make the tailoring directory
+      ansible.builtin.file:
+        path: /etc/kestrel
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+  roles:
+    - role: stig_rhel9
+      vars:
+        stig_rhel9_evidence_dir: "{{ playbook_dir }}/results/images"
+  post_tasks:
+    - name: Remove services no server runs from the image
+      ansible.builtin.dnf:
+        name: "{{ image_removed_packages }}"
+        state: absent
+        autoremove: true
+
+    - name: Record the image version for the asset inventory
+      ansible.builtin.copy:
+        dest: /etc/kestrel/image-version
+        content: "rhel9 {{ image_version }}\n"
+        owner: root
+        group: root
+        mode: "0644"

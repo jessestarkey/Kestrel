@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.7 |
-| Date | 2027-08-11 |
+| CMP Version | 0.8 |
+| Date | 2027-08-25 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -34,6 +34,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.5 | 2027-07-14 | Platform Team lead | Added the rule base as code, rule base change governance, URL filtering, segment allocation, and out-of-band management to Section 8 |
 | 0.6 | 2027-07-28 | Platform Team lead | Added the edge listeners, managed service integration, and internal connection review to Section 10 |
 | 0.7 | 2027-08-11 | Platform Team lead | Added the asset inventory, subscriptions outside the landing zone, and license tracking to Section 1 |
+| 0.8 | 2027-08-25 | Platform Team lead | Added the compute baselines to Section 4: dedicated hosts, server and container images, clusters, and management controllers |
 
 ---
 
@@ -126,7 +127,7 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 
 ## 4. Hardening Baselines and Frameworks
 
-*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
+*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.2 to DI-3.2.5, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
 
 **Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
@@ -148,6 +149,16 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 - The RHEL 9 STIG is applied through OpenSCAP, with each approved deviation listed in the role's tailoring file.
 
 Tags audit in Phase 1 and deny from Phase 2. Every change passes the Validate infrastructure workflow before it merges.
+
+**Compute baselines.** Each class of compute starts from a baseline built in code, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/check.py) in the Validate infrastructure workflow holds them together.
+
+- **Dedicated hosts.** Every cloud virtual machine and node pool runs on Azure Dedicated Hosts that its own subscription holds, as Microsoft's IL5 guidance requires in the US Gov regions. A VM size must belong to the family its hosts run.
+- **Server images.** [Packer](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/servers.pkr.hcl) builds one golden image per approved server operating system, RHEL 9 and Windows Server 2022, on the data center's image build host. Each starts from the vendor's media, mirrored in Artifactory with its checksum, and takes the same STIG role as a running server. Every server at the data center, the alternate site, and the IT/OT DMZ is provisioned on the KVM hosts from the current image. Images are rebuilt for each month's patches and for each STIG release the board approves.
+- **Container base images.** Every container image is layered on KESTREL's [minimal base](https://github.com/jessestarkey/Kestrel/tree/main/infra/images/containers), built on Iron Bank's UBI 9 minimal image. Each is pinned by digest and ends as a non-root user. The base is rebuilt each month and on any critical advisory, and a fix replaces the image rather than patching a running container.
+- **Clusters.** Every AKS cluster is built from the one [baseline module](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/modules/aks). It has a private API server, access through Entra ID and Azure RBAC only, FIPS-enabled nodes, customer-managed keys for etcd and disks, and egress through the hub. Each workload namespace starts from the [namespace baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/baseline/namespace.yaml), which enforces the restricted Pod Security Standard and denies all traffic until an application's flows are added. Each week, kube-bench checks every cluster's nodes against the CIS AKS Benchmark. Its namespace is the only exception to the restricted standard.
+- **Management controllers.** Each physical server's controller is configured through Redfish by the [`bmc_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/bmc_hardening) role. It keeps one KESTREL account whose password CyberArk holds, disables the vendor account, locks after three failures, and turns off every service but HTTPS. Its address is on its site's out-of-band network.
+
+The VDI golden image is not yet defined, since its build method must run on a dedicated host.
 
 **Recording STIG results.** STIG Manager is the system of record for every asset's STIG reviews. Results from the SCAP Compliance Checker and from the Ansible role's OpenSCAP scans are imported against the DISA STIG, keyed by DISA's vulnerability IDs. The ISSOs review the checks a scanner cannot decide and accept each asset's checklist, and STIG Manager exports checklists for eMASS. It runs in Platform Prod, with Azure Database for MySQL and sign-in through Entra ID.
 

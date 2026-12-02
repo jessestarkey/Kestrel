@@ -1,0 +1,25 @@
+# KESTREL's approved container base images. DI-3.2.3.
+#
+# Every Containerfile in this repository starts from an approved upstream image or from
+# one of KESTREL's own images, always pinned by digest. check.py confirms it, and that
+# each image ends as the non-root user. The digests are notional placeholders until the
+# first build.
+#
+# NOTIONAL: KESTREL is fictional, so these digests are invented.
+
+# Upstream images a KESTREL image may start from. Each comes through Artifactory's mirror.
+upstream:
+  - artifactory.kestrel.mil/ironbank/redhat/ubi/ubi9-minimal
+
+# KESTREL's own images, published to Artifactory under platform/.
+images:
+  kestrel-ubi9-minimal:
+    containerfile: ubi9-minimal/Containerfile
+    published: artifactory.kestrel.mil/platform/kestrel-ubi9-minimal
+    rebuild: monthly, and on any critical advisory
+  build-base:
+    containerfile: build-base/Containerfile
+    published: artifactory.kestrel.mil/platform/build-base
+    rebuild: when its base is rebuilt
+
+non_root_uid: 10001

@@ -1,0 +1,38 @@
+---
+# The baseline for every physical server's management controller. DI-3.2.5.
+#
+# Each controller is configured through the DMTF Redfish standard, so the baseline does
+# not depend on the server's vendor. The tasks run on the Ansible controller and reach
+# each controller's address on its site's out-of-band management network.
+
+# Redfish ManagerNetworkProtocol settings. HTTPS stays on, for the Redfish API and the
+# web console, which CyberArk brokers. IPMI, Telnet, SSH, HTTP, SSDP discovery, SNMP,
+# and virtual media are off. A reimage that needs virtual media turns it on under a
+# change, and the next run turns it off again. NTP is left as the controller ships
+# until the out-of-band networks have a path to the time servers.
+bmc_hardening_protocols:
+  HTTPS: { ProtocolEnabled: true, Port: 443 }
+  HTTP: { ProtocolEnabled: false }
+  IPMI: { ProtocolEnabled: false }
+  Telnet: { ProtocolEnabled: false }
+  SSH: { ProtocolEnabled: false }
+  SSDP: { ProtocolEnabled: false }
+  SNMP: { ProtocolEnabled: false }
+  VirtualMedia: { ProtocolEnabled: false }
+
+# Lock an account for 15 minutes after three failed sign-ins, the account lockout
+# policy the Windows Server STIG sets.
+bmc_hardening_lockout:
+  AccountLockoutThreshold: 3
+  AccountLockoutDuration: 900
+  AccountLockoutCounterResetAfter: 900
+
+# The one KESTREL account on each controller. CyberArk holds its password and rotates
+# it, and supplies it to each run. No other account stays enabled.
+bmc_hardening_account: kestrel-bmc
+bmc_hardening_account_role: Administrator
+
+# The vendor's default account, disabled once the KESTREL account exists. Each server
+# model's inventory group names it. A new server's default password is vaulted in
+# CyberArk on receipt and used only for the first run.
+bmc_hardening_default_account: ""

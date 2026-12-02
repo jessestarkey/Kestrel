@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-08-12T00:00:00Z",
-      "version": "0.17",
+      "last-modified": "2027-08-26T00:00:00Z",
+      "version": "0.18",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -907,7 +907,7 @@
             {
               "name": "deployment-type",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-              "value": "Runs training and fine-tuning jobs in containers on managed machine learning compute clusters of isolated GPU virtual machines"
+              "value": "Runs training and fine-tuning jobs in containers on managed machine learning compute clusters of GPU virtual machines, isolated as IL5 requires"
             }
           ],
           "status": {
@@ -1363,6 +1363,22 @@
           }
         },
         {
+          "uuid": "7de1de57-4510-5ca8-bb64-3d3ff2e170b3",
+          "type": "service",
+          "title": "Virtualization hosts",
+          "description": "KVM hosts on Red Hat Enterprise Linux that run every on-premises server, each provisioned from a golden image the image build host makes and hardens",
+          "props": [
+            {
+              "name": "deployment-type",
+              "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
+              "value": "On-Premises"
+            }
+          ],
+          "status": {
+            "state": "under-development"
+          }
+        },
+        {
           "uuid": "2106fc3b-143c-5e31-9677-7f3125352a8a",
           "type": "service",
           "title": "Data catalog",
@@ -1463,6 +1479,22 @@
           "type": "service",
           "title": "Backup copy repository",
           "description": "Immutable copies of the data center's backups under the same retention lock",
+          "props": [
+            {
+              "name": "deployment-type",
+              "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
+              "value": "On-Premises"
+            }
+          ],
+          "status": {
+            "state": "under-development"
+          }
+        },
+        {
+          "uuid": "7de1de57-4510-5ca8-bb64-3d3ff2e170b3",
+          "type": "service",
+          "title": "Virtualization hosts",
+          "description": "KVM hosts that run the site's standby servers, from the same golden images as the data center",
           "props": [
             {
               "name": "deployment-type",
@@ -4858,6 +4890,26 @@
               "text": "Evidence record for DI-3.1.3"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.5"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-1.1.1"
@@ -4872,7 +4924,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "97c769a2-b992-5032-acfa-128c5a481298",
-              "description": "Implemented through DI-3.1 (Currently Does), DI-3.2 (Planned), DI-3.3 (Planned), DI-3.4 (Planned), DI-3.5 (Planned), NE-1.1 (Partially Does), AP-4.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-3.1 (Currently Does), DI-3.2 (Partially Does), DI-3.3 (Planned), DI-3.4 (Planned), DI-3.5 (Planned), NE-1.1 (Partially Does), AP-4.4 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -5331,13 +5383,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.5"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "7ddc9cbc-0f66-5e2a-92d8-1c71937d88aa",
-              "description": "Implemented through ID-1.4 (Planned), ID-1.5 (Planned), DI-3.2 (Planned), DI-4.7 (Planned), NE-1.2 (Planned), AP-2.16 (Planned), AP-3.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-1.4 (Planned), ID-1.5 (Planned), DI-3.2 (Partially Does), DI-4.7 (Planned), NE-1.2 (Planned), AP-2.16 (Planned), AP-3.3 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -5432,6 +5491,21 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.4"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-2.2.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-2.2.2"
@@ -5446,7 +5520,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "4aae4a1d-1c66-5083-a9f9-40a3e5ff6714",
-              "description": "Implemented through DI-3.2 (Planned), DI-3.4 (Planned), DI-4.2 (Planned), NE-2.2 (Currently Does), NE-2.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-3.2 (Partially Does), DI-3.4 (Planned), DI-4.2 (Planned), NE-2.2 (Currently Does), NE-2.7 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -7353,13 +7427,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.2.5"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "74f0e0fd-862d-5345-bc2a-f8427025b029",
-              "description": "Implemented through ID-1.5 (Planned), ID-2.2 (Planned), ID-3.7 (Planned), DI-3.2 (Planned), RS-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-1.5 (Planned), ID-2.2 (Planned), ID-3.7 (Planned), DI-3.2 (Partially Does), RS-3.4 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -12700,7 +12781,7 @@
             {
               "component-uuid": "6b3f78d9-f76b-59c8-8880-398898cc4092",
               "uuid": "ec8c8f33-8e6f-5cc8-9cfc-817ad2ee0eec",
-              "description": "Isolation of shared hardware through the isolated VM sizes IL5 requires, under its IL5 provisional authorization, in both US Gov regions. Validated under GV-5.12.",
+              "description": "Isolation of shared hardware through the Azure Dedicated Hosts IL5 requires in the US Gov regions, under its IL5 provisional authorization, in both US Gov regions. Validated under GV-5.12.",
               "implementation-status": {
                 "state": "implemented"
               }
