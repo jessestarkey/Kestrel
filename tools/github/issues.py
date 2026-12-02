@@ -448,7 +448,9 @@ def workflow(issues, st, save, others=()):
     done = {it['key'] for it in every if current.get(items.get(it['key'])) == 'Done' or it.get('state') == 'closed'}
     kids = {}
     for it in every:
-        if it['parent'] and it.get('state') != 'closed':
+        # Closed sub-tasks stay in the tree. They count as done, and leaving them out made a
+        # story whose due work was all closed look like it had nothing due.
+        if it['parent']:
             kids.setdefault(it['parent'], []).append(it['key'])
     last = st.setdefault('status', {}); changed = 0
     for it in issues:
