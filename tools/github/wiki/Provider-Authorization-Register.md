@@ -31,6 +31,7 @@ This register records every provider KESTREL inherits a control from, the author
 | Item | Provider | What KESTREL needs | Blocks | Status | Result or owner |
 |---|---|---|---|---|---|
 | `avd-dedicated-hosts` | Azure Government | Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions | DI-3.2 | Open | Platform Team, with the ISSM, needed by 2027-09-15 |
+| `avd-image` | Azure Government | The Windows 11 Enterprise multi-session image's current offer and SKU in the Azure Government Marketplace, which vdi-image.json names | DI-3.2 | Open | Platform Team, needed by 2027-09-15 |
 | `content-filtering` | Azure Government | Microsoft's approval of modified content filtering for the ISR use cases | AI-8.9 | Open | PMO ISSE, needed by 2028-01-01 |
 | `dedicated-hosts` | Azure Government | Dedicated host quota for the DSv5-Type1 hosts in every KESTREL subscription, in both US Gov regions | DI-3.2 | Open | Platform Team, needed by 2027-09-15 |
 | `defender-ai` | Azure Government | Defender for AI Services at IL5, working with the abuse monitoring exemption | DE-1.1 | Open | Security Team, needed by 2028-01-01 |

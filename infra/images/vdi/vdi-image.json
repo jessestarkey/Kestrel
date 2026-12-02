@@ -1,0 +1,27 @@
+{
+  "_comment": "The VDI golden image's inputs. DI-3.2.1. The marketplace image is confirmed in the Azure Government Marketplace under GV-5.12 before the first build. URLs point at Artifactory's mirror, and the checksums are notional placeholders.",
+  "marketplace_image": "MicrosoftWindowsDesktop:windows-11:win11-24h2-avd:latest",
+  "vm_size": "Standard_D8s_v5",
+  "gallery": {
+    "resource_group": "rg-vdi-images",
+    "name": "gal_kestrel_vdi",
+    "definition": "kestrel-vdi-win11",
+    "regions": ["usgovvirginia", "usgovarizona"]
+  },
+  "build_resource_group": "rg-vdi-image-build",
+  "build_account": "kestrelbuild",
+  "gpo_package": {
+    "url": "https://artifactory.kestrel.mil/artifactory/disa/U_STIG_GPO_Package_July_2027.zip",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "lgpo": {
+    "url": "https://artifactory.kestrel.mil/artifactory/microsoft/LGPO.zip",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "gpos": [
+    "DoD Windows 11 v2r4/GPOs",
+    "DoD Microsoft Defender Antivirus STIG v2r6/GPOs",
+    "DoD Windows Defender Firewall STIG v2r2/GPOs",
+    "DoD Microsoft Edge v2r3/GPOs"
+  ]
+}

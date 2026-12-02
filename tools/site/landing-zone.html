@@ -250,6 +250,26 @@ function hubCard() {
 }
 
 // A spoke's managed services and their connections, and for the DMZ, the edge listeners.
+function spokeCompute(s) {
+  if (!s.host_groups.length) return '';
+  const hosts = s.hosts.map(h => `<code>host-${esc(s.name)}-${esc(h.name)}</code> ${esc(h.sku)}, fault domain ${h.fault_domain}`).join('<br>');
+  const groups = s.host_groups.map(g => `<code>hg-${esc(s.name)}-${esc(g.name)}</code>, regional across ${g.fault_domains} fault domains, automatic placement`).join('<br>');
+  const pools = c => [`system ${c.system.nodes} &times; <code>${esc(c.system.vm_size)}</code>, critical add-ons only`]
+    .concat(c.pools.map(p => `${esc(p.name)} ${p.min} to ${p.max} &times; <code>${esc(p.vm_size)}</code>`)).join(', ');
+  const clusters = s.clusters.map(c => `<li><code>aks-${esc(c.name === 'prod' ? s.name : s.name + '-' + c.name)}</code> Kubernetes ${esc(D.common.kubernetes_version)}
+    <div class="muted">${pools(c)}. Node images update each ${esc(c.maintenance_day)}.</div></li>`).join('');
+  const vdi = s.name !== 'vdi' ? '' : `<dt>Golden image</dt><dd><code>kestrel-vdi-win11</code> in <code>gal_kestrel_vdi</code>, Windows 11 Enterprise multi-session hardened to the DISA STIGs, built on these hosts in <code>snet-image-build</code></dd>`;
+  return `<h2 style="margin-top:16px">Dedicated hosts</h2>
+    <dl>
+      <dt>Why</dt><dd>IL5 requires Azure Dedicated Host for virtual machines in the US Gov regions, so every VM and node pool here runs on hosts this subscription holds</dd>
+      <dt>Host group</dt><dd>${groups}</dd>
+      <dt>Hosts</dt><dd>${hosts}</dd>
+      ${vdi}
+    </dl>` + (s.clusters.length ? `<h2 style="margin-top:16px">AKS clusters</h2>
+    <p class="muted">Each is built from the one baseline module: private API server, Entra ID and Azure RBAC only, FIPS Azure Linux nodes on the dedicated hosts, customer-managed keys for etcd and disks, and Cilium network policy with egress through the hub.</p>
+    <ul class="lines">${clusters}</ul>` : '');
+}
+
 function spokeServices(s) {
   const mode = { injected: 'injected into', delegated: 'delegated', 'private-endpoint': 'private endpoint in' };
   const svcs = D.services.filter(x => x.spoke === s.name);
@@ -403,6 +423,7 @@ function renderTopology() {
           <dt>Generated keys</dt><dd>${s.keys.length ? s.keys.map(k => `<code>${esc(k.name)}</code> ${esc(k.type)}, rotates every ${esc(k.rotate_days)} days`).join('<br>') : 'None. Customer-managed keys are imported from the nShield HSMs.'}</dd>
           <dt>Grants</dt><dd>${s.grants.length ? s.grants.map(g => `<code>${esc(g.role)}</code> on ${esc(g.object_kind)} <code>${esc(g.object_name)}</code>`).join('<br>') : 'None yet. Each workload is granted one key or secret by name.'}</dd>
         </dl>
+        ${spokeCompute(s)}
         ${spokeServices(s)}
         <h2 style="margin-top:16px">Subnets</h2>
         <div class="tablewrap"><table><thead><tr><th>Subnet</th><th>Prefix</th></tr></thead><tbody>

@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.18 |
-| Date | 2027-08-26 |
+| SSP Version | 0.19 |
+| Date | 2027-09-02 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
@@ -45,6 +45,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.16 | 2027-08-05 | KESTREL ISSM | Recorded the Configuration Control Board's charter and log, and the isolated build runners |
 | 0.17 | 2027-08-12 | KESTREL ISSM | Recorded the asset inventory, discovery, and license tracking |
 | 0.18 | 2027-08-26 | KESTREL ISSM | Recorded the compute baselines, and corrected the cloud's hardware isolation to Azure Dedicated Host |
+| 0.19 | 2027-09-02 | KESTREL ISSM | Recorded the VDI golden image, completing secure compute baselines |
 
 ---
 
@@ -54,7 +55,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 344 planned, 8 partially does, 12 currently does. The board snapshot was taken on 2026-12-01.
+**Status today.** 364 in-scope outcomes: 344 planned, 7 partially does, 13 currently does. The board snapshot was taken on 2026-12-01.
 
 ---
 
@@ -300,6 +301,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F38 | Program Office staff on the parent organization's managed devices | Identity-aware access proxy | Pipeline approvals, Certification to Field evidence, backlogs, and release approvals | Authorization boundary | Boundary Cloud Access Point, cloud hub inspection, identity-aware proxy with CAC and device posture |
 | F39 | Coding agent service and its sandboxes | Source repository, package mirror, and foundation model deployment | The service's clones and pushes for the developer and its prompts with code excerpts, and the sandboxes' pulls of cached approved packages | Spoke to spoke | Cloud hub inspection, egress allowed only to these services, short-lived developer token held by the service, workload identity and private endpoint to the foundation model, provider-side prompt logging disabled, sandboxes reach only the mirror and hold no credential, no upstream package fetch |
 | F40 | KESTREL users on their approved devices | Service desk in Platform Prod | Tickets, access requests, and the approvals that drive provisioning | Internet to boundary | Boundary Cloud Access Point, cloud hub inspection, DMZ edge WAF, TLS, CAC authentication |
+| F41 | VDI image build VM | Platform Prod | The STIG GPO package and its policy tool from Artifactory, and DNS lookups, while the VDI golden image is built | Spoke to spoke | Cloud hub inspection, rules allowing only these services, checksums verified before use, a build VM that exists only during the build on the VDI spoke's dedicated hosts |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 
@@ -516,7 +518,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 30 | 0 | 2 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 26 | 2 | 1 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 26 | 1 | 2 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 22 | 4 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 54 | 0 | 1 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
@@ -527,7 +529,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 33 | 29 | 1 | 3 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **344** | **8** | **12** | **0** |
+| **Total** | **364** | **344** | **7** | **13** | **0** |
 
 ---
 

@@ -36,7 +36,7 @@ The board commands need the GitHub CLI on `PATH` (on Windows, `export PATH="$PAT
 - `python tools/github/issues.py status` writes the board snapshot to `tools/ssp/status.json`, which the SSP, SCTM, and homepage read.
 - `python tools/github/recurring.py` creates one issue per cycle of a periodic control.
 
-Infrastructure tool versions are pinned in `.github/workflows/validate.yml`: OpenTofu 1.10.10, OPA 1.4.2, ansible-core 2.18.3 with ansible-lint 25.1.3, Packer 1.16.3, kubeconform 0.6.7, and Hadolint 2.14.0. Run them locally through their container images rather than installing them. Packer's full validate needs `ansible-playbook` on the path, a real key file, and the driver folders, so the Packer job creates throwaway ones.
+Infrastructure tool versions are pinned in `.github/workflows/validate.yml`: OpenTofu 1.10.10, OPA 1.4.2, ansible-core 2.18.3 with ansible-lint 25.1.3, Packer 1.16.3, kubeconform 0.6.7, Hadolint 2.14.0, and ShellCheck 0.11.0. Run them locally through their container images rather than installing them. Packer's full validate needs `ansible-playbook` on the path, a real key file, and the driver folders, so the Packer job creates throwaway ones.
 
 ## Phase work
 
@@ -114,7 +114,7 @@ Comments follow the same voice but are shorter. A comment explains why the code 
 - Threat modeling uses the custom Threagile image, with its methodology from the `threat-modeling-2` repository, not OWASP Threat Dragon. Findings keep their Threagile severity in the model and are re-scored under NIST SP 800-30 when entered in the risk register.
 - STIG reviews are held in STIG Manager. Checklists exported from it as CKLB files go under `evidence/` and appear on the site's checklist viewer.
 - Infrastructure code is OpenTofu with client-side state encryption, not Terraform.
-- Every cloud virtual machine and node pool runs on Azure Dedicated Host in its own subscription, since Microsoft's IL5 guidance requires it in the US Gov regions (CCB-2027-015). KESTREL does not rely on isolated VM sizes for it. Packer's `azure-arm` builder cannot place its build VM on a dedicated host, so server images are built on premises with the QEMU builder.
+- Every cloud virtual machine and node pool runs on Azure Dedicated Host in its own subscription, since Microsoft's IL5 guidance requires it in the US Gov regions (CCB-2027-015). KESTREL does not rely on isolated VM sizes for it. Packer's `azure-arm` builder cannot place its build VM on a dedicated host, so server images are built on premises with the QEMU builder. The VDI image, which can only be built in Azure, is built by `infra/images/vdi/build-vdi-image.sh` on the VDI spoke's dedicated hosts and hardened through Run Command (CCB-2027-016).
 
 ## Working agreements
 

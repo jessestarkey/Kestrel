@@ -156,6 +156,14 @@ open_items:
     needed_by: 2027-09-15
     owner: Platform Team, with the ISSM
 
+  - id: avd-image
+    provider: azure
+    need: The Windows 11 Enterprise multi-session image's current offer and SKU in the Azure Government Marketplace, which vdi-image.json names
+    blocks: DI-3.2
+    status: open
+    needed_by: 2027-09-15
+    owner: Platform Team
+
   - id: vmseries-size
     provider: azure
     need: VM-Series support for Standard_D16s_v5, the size the hub's dedicated hosts run

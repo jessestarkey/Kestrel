@@ -72,6 +72,8 @@ jobs:
           python3 infra/images/test_check.py
       - name: Validate the cluster baseline manifests
         run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /k/baseline
+      - name: Lint the VDI image build script
+        run: docker run --rm -v "$PWD/infra/images/vdi:/s" koalaman/shellcheck:v0.11.0 /s/build-vdi-image.sh
       - name: Lint the container base images
         run: docker run --rm -v "$PWD/infra/images/containers:/c" -w /c hadolint/hadolint:v2.14.0 hadolint --config .hadolint.yaml ubi9-minimal/Containerfile build-base/Containerfile
       - name: Check the rule base and segments
@@ -105,7 +107,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns identity/entra network/panorama; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images identity/entra network/panorama; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -119,6 +121,8 @@ jobs:
         run: tofu -chdir=infra/network/panorama test
       - name: Test the private DNS zones
         run: tofu -chdir=infra/landing-zone/private-dns test
+      - name: Test the VDI image gallery
+        run: tofu -chdir=infra/landing-zone/vdi-images test
       - name: Test the spoke Key Vault, dedicated hosts, and AKS baseline
         run: |
           for m in key-vault dedicated-hosts aks; do

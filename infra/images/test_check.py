@@ -23,6 +23,13 @@ CASES = {
     'a namespace that only denies ingress': ('kubernetes/baseline/namespace.yaml', 'name: default-deny\n  namespace: workload\nspec:\n  podSelector: {}\n  policyTypes: [Ingress, Egress]', 'name: default-deny\n  namespace: workload\nspec:\n  podSelector: {}\n  policyTypes: [Ingress]'),
     'kube-bench on an old benchmark': ('kubernetes/baseline/kube-bench.yaml', '"--benchmark", "aks-1.8"', '"--benchmark", "aks-1.0"'),
     'kube-bench on latest': ('kubernetes/baseline/kube-bench.yaml', 'kube-bench:v0.17.0', 'kube-bench:latest'),
+    'a VDI build VM off the dedicated hosts': ('images/vdi/build-vdi-image.sh', '--host-group "$host_group" --subnet', '--subnet'),
+    'a VDI build VM with a public address': ('images/vdi/build-vdi-image.sh', '--public-ip-address "" --nsg ""', '--nsg ""'),
+    'a VDI image that is never generalized': ('images/vdi/build-vdi-image.sh', 'run generalize-vdi.ps1 KESTREL-GENERALIZE-OK "BuildAccount=$account"', ''),
+    'VDI hardening that skips the checksum': ('images/vdi/harden-vdi.ps1', '$hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash', '$hash = $item.Sha256'),
+    'a GPO package from outside Artifactory': ('images/vdi/vdi-image.json', '"url": "https://artifactory.kestrel.mil/artifactory/disa/', '"url": "https://example.com/disa/'),
+    'a VDI build size outside the hosts\' family': ('images/vdi/vdi-image.json', '"vm_size": "Standard_D8s_v5"', '"vm_size": "Standard_NV12ads_A10_v5"'),
+    'the whole VDI spoke allowed into Platform Prod': ('network/rulebase.yaml', 'source: [vdi-image-build]', 'source: [vdi]'),
     'a controller on a production network': ('ansible/inventories/datacenter/hosts.yml', 'dc-kvm-03-bmc.kestrel.mil: { bmc_address: 10.10.250.13 }', 'dc-kvm-03-bmc.kestrel.mil: { bmc_address: 10.10.5.13 }'),
 }
 

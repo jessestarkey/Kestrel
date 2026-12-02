@@ -38,7 +38,7 @@ assigns = [{'name': n, 'initiative': i} for n, i in re.findall(r'"([a-z0-9-]+)" 
 def tfvars(path):
     t = open(path, encoding='utf-8').read()
     out = {'comment': (re.match(r'# (.+)', t) or [None, ''])[1]}
-    for k in ('subscription_id', 'name', 'address_space', 'hub_firewall_ip'):
+    for k in ('subscription_id', 'name', 'address_space', 'hub_firewall_ip', 'kubernetes_version'):
         m = re.search(rf'^{k}\s*=\s*"([^"]+)"', t, re.M)
         if m:
             out[k] = m.group(1)
@@ -56,6 +56,23 @@ def tfvars(path):
         if m:
             for name, body in re.findall(r'^\s*([a-z0-9-]+)\s*=\s*\{(.*?)\}\s*$', m.group(1), re.M):
                 out[field].append({'name': name, **dict(re.findall(r'([a-z_]+)\s*=\s*"?([^",\]]+?)"?(?:,|\s*$)', body))})
+    # The spoke's dedicated hosts and AKS clusters. DI-3.2.
+    m = re.search(r'^host_groups\s*=\s*\{(.*?)^\}', t, re.M | re.S)
+    out['host_groups'] = [{'name': n, 'fault_domains': int(fd)} for n, fd in
+                          re.findall(r'^\s*([a-z0-9-]+)\s*=\s*\{\s*fault_domains\s*=\s*(\d+)', m.group(1), re.M)] if m else []
+    m = re.search(r'^hosts\s*=\s*\{(.*?)^\}', t, re.M | re.S)
+    out['hosts'] = [{'name': n, 'group': g, 'sku': k, 'fault_domain': int(fd)} for n, g, k, fd in
+                    re.findall(r'^\s*([a-z0-9-]+)\s*=\s*\{\s*group\s*=\s*"([^"]+)",\s*sku\s*=\s*"([^"]+)",\s*fault_domain\s*=\s*(\d+)', m.group(1), re.M)] if m else []
+    out['clusters'] = []
+    m = re.search(r'^clusters\s*=\s*\{(.*?)^\}', t, re.M | re.S)
+    if m:
+        for name, body in re.findall(r'^  ([a-z0-9-]+) = \{(.*?)^  \}', m.group(1), re.M | re.S):
+            sysp = re.search(r'system_pool\s*=\s*\{\s*vm_size\s*=\s*"([^"]+)",\s*node_count\s*=\s*(\d+)', body)
+            pools = re.findall(r'([a-z0-9]+)\s*=\s*\{\s*vm_size\s*=\s*"([^"]+)",\s*min_count\s*=\s*(\d+),\s*max_count\s*=\s*(\d+)', body)
+            day = re.search(r'maintenance_day\s*=\s*"([^"]+)"', body)
+            out['clusters'].append({'name': name, 'system': {'vm_size': sysp.group(1), 'nodes': int(sysp.group(2))},
+                                    'pools': [{'name': p, 'vm_size': v, 'min': int(a), 'max': int(b)} for p, v, a, b in pools],
+                                    'maintenance_day': day.group(1) if day else 'Sunday'})
     return out
 
 

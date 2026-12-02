@@ -10,7 +10,10 @@ The rules:
       the pipeline's runners select.
   (4) Every server image is built on premises and hardened by the STIG role for its
       operating system. Packer cannot place a cloud build VM on a dedicated host, so no
-      image is built in the cloud.
+      image is built in the cloud by Packer. The VDI image's build VM runs on the VDI
+      spoke's dedicated hosts in its build subnet, with no public address, and its
+      hardening checks each download's checksum before applying the STIG GPOs. Only
+      that subnet may pull from Platform Prod, over flow F41.
   (5) Every Containerfile starts from an approved upstream image or a KESTREL image,
       pinned by digest, and ends as the non-root user the runners run as.
   (6) The namespace baseline enforces the restricted Pod Security Standard and denies
@@ -118,6 +121,38 @@ for src in sources:
 if sorted(sources) != sorted(STIG):
     errors.append(f'servers.pkr.hcl: images {sources} differ from the approved server platforms {sorted(STIG)}')
 
+# (4, continued) The VDI image build.
+vdi_sh = read('images', 'vdi', 'build-vdi-image.sh')
+vdi_ps = read('images', 'vdi', 'harden-vdi.ps1')
+vdi_json = yaml.safe_load(read('images', 'vdi', 'vdi-image.json'))
+for flag, why in (('--host-group "$host_group"', 'its build VM is not placed on the dedicated hosts'),
+                  ('--subnet "$subnet"', 'its build VM is not in the image build subnet'),
+                  ('--public-ip-address ""', 'its build VM may get a public address'),
+                  ('--encryption-at-host true', 'its build VM does not encrypt at the host'),
+                  ('run harden-vdi.ps1', 'it does not harden the image'),
+                  ('run generalize-vdi.ps1', 'it does not remove the build account and generalize')):
+    if flag not in vdi_sh:
+        errors.append(f'build-vdi-image.sh: {why}')
+if 'Get-FileHash' not in vdi_ps or 'throw' not in vdi_ps or '/g' not in vdi_ps:
+    errors.append('harden-vdi.ps1: it must check each checksum and apply the GPOs with LGPO')
+for k in ('gpo_package', 'lgpo'):
+    if not re.fullmatch(r'[0-9a-f]{64}', vdi_json[k]['sha256']) or not vdi_json[k]['url'].startswith('https://' + runners['registry'] + '/'):
+        errors.append(f'vdi-image.json: {k} must come from Artifactory with a SHA-256 checksum')
+if not vdi_json['gpos']:
+    errors.append('vdi-image.json: no STIG GPOs to apply')
+vdi_t = read('landing-zone', 'spokes', 'vdi.tfvars')
+sizes_fit('spoke vdi', set(re.findall(r'sku\s*=\s*"([^"]+)"', vdi_t)), [vdi_json['vm_size']])
+if not re.search(r'^\s*desktops\s*=\s*\{', vdi_t, re.M):
+    errors.append('vdi.tfvars: the VDI spoke has no desktops host group for its session hosts and build VM')
+build_net = re.search(r'^\s*image-build\s*=\s*"([^"]+)"', vdi_t, re.M)
+rb = yaml.safe_load(read('network', 'rulebase.yaml'))
+if not build_net or rb['addresses'].get('vdi-image-build') != build_net.group(1):
+    errors.append('the rule base and the VDI spoke disagree on the image build subnet')
+for r in rb['rules']:
+    if 'vdi' in r.get('from', []) and r['action'] == 'allow' and 'plat-prod' in r.get('to', []):
+        if r['source'] != ['vdi-image-build'] or r['flows'] != ['F41']:
+            errors.append(f"rule {r['name']}: only the image build subnet may reach Platform Prod from the VDI spoke, for F41")
+
 # (5) Containerfiles.
 bases = yaml.safe_load(read('images', 'containers', 'base-images.yaml'))
 allowed = list(bases['upstream']) + [i['published'] for i in bases['images'].values()]
@@ -177,5 +212,5 @@ if errors:
     print('\n'.join(errors))
     sys.exit(1)
 n_bmc = sum(len(g.get('hosts') or {}) for g in inv['bmcs']['children'].values())
-print(f'Compute baselines hold: {len(sources)} server images, {len(bases["images"])} container images, '
+print(f'Compute baselines hold: {len(sources)} server images and the VDI image, {len(bases["images"])} container images, '
       f'every VM and node pool on dedicated hosts, and {n_bmc} management controllers on out-of-band networks.')

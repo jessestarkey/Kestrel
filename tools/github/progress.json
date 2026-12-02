@@ -108,8 +108,12 @@
   "as_of": "2027-02-15"
  },
  "DI-3.2": {
-  "status": "In Progress",
-  "as_of": "2027-08-26"
+  "status": "Done",
+  "as_of": "2027-09-02"
+ },
+ "DI-3.2.1": {
+  "status": "Done",
+  "as_of": "2027-09-02"
  },
  "DI-3.2.2": {
   "status": "Done",
