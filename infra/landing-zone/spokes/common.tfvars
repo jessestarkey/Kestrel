@@ -13,3 +13,7 @@ tier0_admin_group_object_id = "00000000-0000-0000-0000-000000000099"
 # approves the next, and takes patches automatically. DI-3.2.4.
 kubernetes_version      = "1.34"
 aks_private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.usgovvirginia.azmk8s.io"
+
+# The recovery key network in US Gov Arizona, from the recovery-keys root. Each spoke's
+# recovery vault puts its private endpoint there. DA-3.5.1.
+recovery_private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-recovery-keys-network/providers/Microsoft.Network/virtualNetworks/vnet-recovery-keys/subnets/private-endpoints"

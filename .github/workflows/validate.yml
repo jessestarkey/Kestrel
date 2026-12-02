@@ -46,6 +46,11 @@ jobs:
         run: |
           python3 infra/crypto/hsm/check.py
           python3 infra/crypto/hsm/test_check.py
+      - name: Check the customer-managed key register
+        run: |
+          python3 infra/crypto/keys/check.py
+          python3 infra/crypto/keys/test_check.py
+          python3 infra/crypto/keys/test_due.py
       - name: Check the certificate profiles
         run: |
           python3 infra/crypto/pki/check.py
@@ -107,7 +112,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images identity/entra network/panorama; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys identity/entra network/panorama; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -123,6 +128,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/private-dns test
       - name: Test the VDI image gallery
         run: tofu -chdir=infra/landing-zone/vdi-images test
+      - name: Test the recovery key network
+        run: tofu -chdir=infra/landing-zone/recovery-keys test
       - name: Test the spoke Key Vault, dedicated hosts, and AKS baseline
         run: |
           for m in key-vault dedicated-hosts aks; do
@@ -159,6 +166,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the management controller baseline
         run: ansible-playbook tests/bmc-hardening-settings.yml
+        working-directory: infra/ansible
+      - name: Test the key job's settings
+        run: ansible-playbook tests/cmk-expiry.yml
         working-directory: infra/ansible
 
   packer:

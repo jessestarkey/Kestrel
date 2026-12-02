@@ -16,7 +16,9 @@ Every Key Vault is reached only through a private endpoint in its own spoke, wit
 
 Managing keys, using them, and auditing them are separate roles. The Tier 0 administrators manage keys, through a custom role that cannot read a secret's value or use a key. Workload identities and Fleet Operations' key loading staff use them, and the Security Team audits them. No identity holds two of these roles. Changing a key's access policy needs a second Tier 0 approver and alerts the Security Team, and a key operation by any other identity raises an alert too.
 
-Keys that Key Vault generates rotate automatically on the KMP's cadence. Imported keys cannot rotate in place, so an approaching expiry triggers an nShield job that generates, wraps, and imports the replacement. Datalink keys rotate on Fleet Operations' schedule. Every cloud key is also available in the second IL5 region, so recovery never waits on one.
+Keys that Key Vault generates rotate automatically on the KMP's cadence. Customer-managed keys are generated in the nShield HSMs and imported, wrapped under each vault's key exchange key, which can do nothing but import. They cannot rotate in place, so a daily job on the key import host gives each one a new version 30 days before it expires. Each key also goes into its spoke's recovery vault in US Gov Arizona, so recovery never waits on one, and the job stops if the two vaults ever hold different material. A register sets one key per spoke and purpose, and a check in the Validate infrastructure workflow ties it to the clusters and managed services. Datalink keys rotate on Fleet Operations' schedule.
+
+So far only the AKS clusters encrypt under their keys. The other keyed services take theirs as they are built, and the register already names the key each one uses.
 
 Keys whose loss would destroy data, such as backup keys, are escrowed in the alternate site's HSM under split knowledge. Recovering an escrowed key needs approval from both the ISSM and a Tier 0 administrator.
 

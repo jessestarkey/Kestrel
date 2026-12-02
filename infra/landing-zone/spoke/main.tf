@@ -36,6 +36,23 @@ module "key_vault" {
   tags                        = var.tags
 }
 
+# The spoke's recovery vault in the second IL5 region. It holds the same imported keys
+# as the spoke's own vault, so a recovery never waits on one (KMP, Section 2). Its
+# private endpoint sits in the recovery key network. It gets no workload grants until a
+# recovery rebuilds the spoke's workloads. DA-3.5.1.
+module "recovery_vault" {
+  source                      = "../modules/key-vault"
+  spoke_name                  = "${var.name}-dr"
+  vault_name                  = "kv-kdr-${var.name}"
+  location                    = "usgovarizona"
+  tenant_id                   = var.tenant_id
+  private_endpoint_subnet_id  = var.recovery_private_endpoint_subnet_id
+  vault_private_dns_zone_id   = var.vault_private_dns_zone_id
+  log_analytics_workspace_id  = var.log_analytics_workspace_id
+  tier0_admin_group_object_id = var.tier0_admin_group_object_id
+  tags                        = var.tags
+}
+
 module "hosts" {
   source   = "../modules/dedicated-hosts"
   count    = length(var.host_groups) > 0 ? 1 : 0

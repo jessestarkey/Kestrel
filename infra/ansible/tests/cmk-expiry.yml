@@ -1,0 +1,25 @@
+---
+# Checks the key job's expiry arithmetic and its refusal to run unconfigured, without a
+# vault. Run from infra/ansible: ansible-playbook tests/cmk-expiry.yml
+- name: Check the key job's settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    cmk_register: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../crypto/keys/cmk-register.yaml') | from_yaml }}"
+    today: "2027-09-10"
+    cmk_expires: >-
+      {{ '%Y-%m-%dT00:00:00Z' | strftime(((today | to_datetime('%Y-%m-%d')).timestamp()
+         + (cmk_register.defaults.rotate_days + cmk_register.defaults.notify_days) * 86400) | int, utc=true) }}
+    job: "{{ lookup('ansible.builtin.file', playbook_dir + '/../rotate-cmk.yml') | from_yaml }}"
+  tasks:
+    - name: A key imported today expires after its rotation period and notice
+      ansible.builtin.assert:
+        that: cmk_expires | trim == '2028-10-09T00:00:00Z'
+        fail_msg: "Expected 2028-10-09T00:00:00Z, got {{ cmk_expires }}"
+
+    - name: The job ships with no wrapping command, so it cannot import until one is set
+      ansible.builtin.assert:
+        that:
+          - job[0].vars.cmk_byok_command == []
+          - job[0].tasks[0]['ansible.builtin.assert'].that is search('cmk_byok_command')

@@ -8,6 +8,10 @@
 # read a secret's value or use a key, which keeps administration apart from use (KMP,
 # Section 5). Workloads are granted single keys or secrets, never the whole vault.
 
+locals {
+  vault_name = coalesce(var.vault_name, "kv-kestrel-${var.spoke_name}")
+}
+
 resource "azurerm_resource_group" "keys" {
   name     = "rg-${var.spoke_name}-keys"
   location = var.location
@@ -15,7 +19,7 @@ resource "azurerm_resource_group" "keys" {
 }
 
 resource "azurerm_key_vault" "this" {
-  name                          = "kv-kestrel-${var.spoke_name}"
+  name                          = local.vault_name
   location                      = var.location
   resource_group_name           = azurerm_resource_group.keys.name
   tenant_id                     = var.tenant_id
@@ -30,17 +34,24 @@ resource "azurerm_key_vault" "this" {
     default_action = "Deny"
     bypass         = "None"
   }
+
+  lifecycle {
+    precondition {
+      condition     = length(local.vault_name) <= 24
+      error_message = "Vault names are limited to 24 characters."
+    }
+  }
 }
 
 resource "azurerm_private_endpoint" "vault" {
-  name                = "pe-kv-kestrel-${var.spoke_name}"
+  name                = "pe-${local.vault_name}"
   location            = var.location
   resource_group_name = azurerm_resource_group.keys.name
   subnet_id           = var.private_endpoint_subnet_id
   tags                = var.tags
 
   private_service_connection {
-    name                           = "kv-kestrel-${var.spoke_name}"
+    name                           = local.vault_name
     private_connection_resource_id = azurerm_key_vault.this.id
     subresource_names              = ["vault"]
     is_manual_connection           = false
@@ -134,3 +145,4 @@ resource "azurerm_role_assignment" "workload" {
   principal_id         = each.value.principal_id
   principal_type       = "ServicePrincipal"
 }
+

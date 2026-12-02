@@ -67,6 +67,11 @@ variable "workload_grants" {
   default = {}
 }
 
+variable "recovery_private_endpoint_subnet_id" {
+  description = "The recovery key network's private endpoint subnet in US Gov Arizona, from the recovery-keys root."
+  type        = string
+}
+
 variable "host_groups" {
   description = "The subscription's dedicated host groups. Every virtual machine and node pool runs on them, as IL5 requires in the US Gov regions."
   type        = any

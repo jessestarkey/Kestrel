@@ -701,7 +701,7 @@ OUT = {
                 deps='None. Keys and PKI are a Phase 1 prerequisite.',
                 tailoring='The nShield HSMs in the data center hold the root certificate authority, the fleet signing key, and the datalink keys. Backups reach the standby HSM at the alternate site only as security-world blobs over F19. Otherwise the keys leave only inside a datalink crypto module or a key loader, which is zeroized after each fill.'),
 'DA-3.5': dict(tools=['kv', 'nshield', 'keyfactor'], deps='DA-3.3, DA-3.4',
-                tailoring="Keys Key Vault generates rotate on the KMP's cadence. Imported keys cannot rotate in place, so a near-expiry event triggers an nShield job that generates, wraps, and imports the replacement. Keys are available in the second IL5 region. Backup keys are escrowed in the alternate site's HSM under split knowledge."),
+                tailoring="Keys Key Vault generates rotate on the KMP's cadence. Imported keys cannot rotate in place, so a daily job generates, wraps, and imports each replacement near expiry. Each key is also imported into its spoke's recovery vault in the second IL5 region. Backup keys are escrowed in the alternate site's HSM under split knowledge."),
 'DA-3.6': dict(tools=['kv', 'nshield', 'entrapim', 'splunk'], deps='DA-3.3',
                 tailoring="Tier 0 administrators manage keys, workload identities and Fleet Operations' key loading staff use them, and the Security Team audits them, with no identity holding two roles. Changing a key's access policy needs a second Tier 0 approver and alerts the Security Team."),
 'DA-3.7': dict(tools=['adcs', 'nshield', 'keyfactor'], deps='DA-3.4',

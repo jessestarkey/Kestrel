@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.19 |
-| Date | 2027-09-02 |
+| SSP Version | 0.20 |
+| Date | 2027-09-16 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
@@ -46,6 +46,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.17 | 2027-08-12 | KESTREL ISSM | Recorded the asset inventory, discovery, and license tracking |
 | 0.18 | 2027-08-26 | KESTREL ISSM | Recorded the compute baselines, and corrected the cloud's hardware isolation to Azure Dedicated Host |
 | 0.19 | 2027-09-02 | KESTREL ISSM | Recorded the VDI golden image, completing secure compute baselines |
+| 0.20 | 2027-09-16 | KESTREL ISSM | Recorded key rotation, the key hierarchy, customer-managed key provisioning, and the recovery vaults |
 
 ---
 
@@ -55,7 +56,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 344 planned, 7 partially does, 13 currently does. The board snapshot was taken on 2026-12-01.
+**Status today.** 364 in-scope outcomes: 343 planned, 8 partially does, 13 currently does. The board snapshot was taken on 2026-12-01.
 
 ---
 
@@ -96,6 +97,7 @@ The SCTM records inheritance control by control, and Inherited Control Validatio
 | :--- | :--- | :--- | :--- |
 | Cloud network hub | Next-generation firewall at the center of the IL5 network, inspecting all traffic between the ten spokes | Cloud | Network Firewall, Intrusion Detection/Prevention System (IDPS), Segmentation Policy |
 | Spoke secrets vaults | One vault per spoke, holding only that spoke's pipeline and workload secrets | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
+| Recovery key vaults | One vault per spoke in the second IL5 region, holding the same imported keys as the spoke's own vault, reached only from the recovery key network there | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Dev, test, and stage clusters | Three clusters in every dev/test spoke, with stage carrying production's configuration | Cloud | Container, Container Orchestration Control Plane |
 
 #### DMZ
@@ -302,6 +304,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F39 | Coding agent service and its sandboxes | Source repository, package mirror, and foundation model deployment | The service's clones and pushes for the developer and its prompts with code excerpts, and the sandboxes' pulls of cached approved packages | Spoke to spoke | Cloud hub inspection, egress allowed only to these services, short-lived developer token held by the service, workload identity and private endpoint to the foundation model, provider-side prompt logging disabled, sandboxes reach only the mirror and hold no credential, no upstream package fetch |
 | F40 | KESTREL users on their approved devices | Service desk in Platform Prod | Tickets, access requests, and the approvals that drive provisioning | Internet to boundary | Boundary Cloud Access Point, cloud hub inspection, DMZ edge WAF, TLS, CAC authentication |
 | F41 | VDI image build VM | Platform Prod | The STIG GPO package and its policy tool from Artifactory, and DNS lookups, while the VDI golden image is built | Spoke to spoke | Cloud hub inspection, rules allowing only these services, checksums verified before use, a build VM that exists only during the build on the VDI spoke's dedicated hosts |
+| F42 | Key import host in the data center's Tier 0 segment | Every spoke's Key Vault and its recovery vault in the second IL5 region | Customer-managed keys wrapped under each vault's key exchange key, the key exchange keys' public halves, and expiry checks | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, private endpoints, keys wrapped inside the HSMs and unwrapped only inside Key Vault's HSMs, Tier 0 identity |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 
@@ -522,14 +525,14 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 22 | 4 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 54 | 0 | 1 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 23 | 1 | 3 | 0 |
+| [DA: Data](07-data.md) | 27 | 22 | 2 | 3 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 20 | 0 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 29 | 1 | 3 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **344** | **7** | **13** | **0** |
+| **Total** | **364** | **343** | **8** | **13** | **0** |
 
 ---
 

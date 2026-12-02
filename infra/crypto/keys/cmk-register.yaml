@@ -1,0 +1,145 @@
+# KESTREL's customer-managed keys. DA-3.5.1 and DA-3.5.3.
+#
+# Every key here is generated in the nShield HSMs, wrapped under the target vault's key
+# exchange key, and imported into both the spoke's own vault and its recovery vault in
+# US Gov Arizona (KMP, Sections 2 and 3). Keys are granular by spoke and purpose, so a
+# key's loss or compromise stays inside one spoke and one use. The rotation job reads this
+# file, and check.py tests it against the clusters, the managed services, and the KMP.
+#
+# Each key carries the tags below in Key Vault, so Encryption Compliance Monitoring and
+# Enforcement can read its purpose and owner from the key itself.
+
+defaults:
+  type: RSA-HSM
+  size: 3072
+  rotate_days: 365
+  notify_days: 30
+  source: nshield
+
+keys:
+  - spoke: plat-devtest
+    name: aks-etcd
+    protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
+    clusters: [dev, test, stage]
+    data_class: credentials and security configuration
+    owner: Platform Team
+  - spoke: plat-devtest
+    name: aks-disks
+    protects: Node disks of the dev, test, and stage clusters
+    clusters: [dev, test, stage]
+    data_class: workload data on node disks
+    owner: Platform Team
+  - spoke: plat-prod
+    name: aks-etcd
+    protects: Kubernetes secrets in the prod cluster's etcd
+    clusters: [prod]
+    data_class: credentials and security configuration
+    owner: Platform Team
+  - spoke: plat-prod
+    name: aks-disks
+    protects: Node disks of the prod cluster
+    clusters: [prod]
+    data_class: workload data on node disks
+    owner: Platform Team
+  - spoke: ml-devtest
+    name: aks-etcd
+    protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
+    clusters: [dev, test, stage]
+    data_class: credentials and security configuration
+    owner: ML Team
+  - spoke: ml-devtest
+    name: aks-disks
+    protects: Node disks of the dev, test, and stage clusters
+    clusters: [dev, test, stage]
+    data_class: workload data on node disks
+    owner: ML Team
+  - spoke: ml-prod
+    name: aks-etcd
+    protects: Kubernetes secrets in the serving cluster's etcd
+    clusters: [serving]
+    data_class: credentials and security configuration
+    owner: ML Team
+  - spoke: ml-prod
+    name: aks-disks
+    protects: Node disks of the serving cluster
+    clusters: [serving]
+    data_class: workload data on node disks
+    owner: ML Team
+  - spoke: mt1-devtest
+    name: aks-etcd
+    protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
+    clusters: [dev, test, stage]
+    data_class: credentials and security configuration
+    owner: Mission Team 1
+  - spoke: mt1-devtest
+    name: aks-disks
+    protects: Node disks of the dev, test, and stage clusters
+    clusters: [dev, test, stage]
+    data_class: workload data on node disks
+    owner: Mission Team 1
+  - spoke: mt1-prod
+    name: aks-etcd
+    protects: Kubernetes secrets in the prod cluster's etcd
+    clusters: [prod]
+    data_class: credentials and security configuration
+    owner: Mission Team 1
+  - spoke: mt1-prod
+    name: aks-disks
+    protects: Node disks of the prod cluster
+    clusters: [prod]
+    data_class: workload data on node disks
+    owner: Mission Team 1
+  - spoke: mt2-devtest
+    name: aks-etcd
+    protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
+    clusters: [dev, test, stage]
+    data_class: credentials and security configuration
+    owner: Mission Team 2
+  - spoke: mt2-devtest
+    name: aks-disks
+    protects: Node disks of the dev, test, and stage clusters
+    clusters: [dev, test, stage]
+    data_class: workload data on node disks
+    owner: Mission Team 2
+  - spoke: mt2-prod
+    name: aks-etcd
+    protects: Kubernetes secrets in the prod cluster's etcd
+    clusters: [prod]
+    data_class: credentials and security configuration
+    owner: Mission Team 2
+  - spoke: mt2-prod
+    name: aks-disks
+    protects: Node disks of the prod cluster
+    clusters: [prod]
+    data_class: workload data on node disks
+    owner: Mission Team 2
+  - spoke: ml-devtest
+    name: cmk-data
+    protects: Training compute disks and the workspace storage
+    consumers: [aml-training]
+    data_class: mission data, labeled training sets, and model checkpoints
+    owner: ML Team
+  - spoke: ml-prod
+    name: cmk-data
+    protects: The foundation model deployment's stored data
+    consumers: [foundation-model]
+    data_class: prompts, fine-tuning files, and model artifacts
+    owner: ML Team
+  - spoke: mt1-prod
+    name: cmk-data
+    protects: The portal database and the report index
+    consumers: [portal-database, report-index]
+    data_class: analyst workspaces, detection review state, and mission report embeddings
+    owner: Mission Team 1
+  - spoke: mt2-prod
+    name: cmk-data
+    protects: The agent tools' container groups
+    consumers: [aci-agent-tools]
+    data_class: mission-planning agent tool data
+    owner: Mission Team 2
+
+# Managed services that hold no data of their own at rest, and why no key is needed.
+exempt:
+  app-gateway: Holds only its configuration and the edge certificate, which stays in the DMZ vault
+  api-management: Holds only its configuration and API definitions, which are code under change control
+  spoke-vaults: Is the key store itself, protected by Key Vault's HSMs

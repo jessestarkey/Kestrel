@@ -542,7 +542,7 @@
 
 **Selected Tool / Product / Service:** Azure Key Vault Premium, Entrust nShield 5 HSMs, Keyfactor Command
 
-**Environment-Specific Tailoring:** Keys Key Vault generates rotate on the KMP's cadence. Imported keys cannot rotate in place, so a near-expiry event triggers an nShield job that generates, wraps, and imports the replacement. Keys are available in the second IL5 region. Backup keys are escrowed in the alternate site's HSM under split knowledge.
+**Environment-Specific Tailoring:** Keys Key Vault generates rotate on the KMP's cadence. Imported keys cannot rotate in place, so a daily job generates, wraps, and imports each replacement near expiry. Each key is also imported into its spoke's recovery vault in the second IL5 region. Backup keys are escrowed in the alternate site's HSM under split knowledge.
 
 **Accountable Team:** Platform Team (Tier 0 administrators)
 

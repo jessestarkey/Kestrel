@@ -51,6 +51,22 @@
   "status": "Done",
   "as_of": "2027-05-15"
  },
+ "DA-3.5": {
+  "status": "In Progress",
+  "as_of": "2027-09-16"
+ },
+ "DA-3.5.1": {
+  "status": "Done",
+  "as_of": "2027-09-16"
+ },
+ "DA-3.5.2": {
+  "status": "Done",
+  "as_of": "2027-09-16"
+ },
+ "DA-3.5.3": {
+  "status": "Done",
+  "as_of": "2027-09-16"
+ },
  "DA-3.7": {
   "status": "Done",
   "as_of": "2027-06-15"

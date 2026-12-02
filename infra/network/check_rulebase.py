@@ -74,7 +74,11 @@ if not (last['action'] == 'deny' and last['from'] == ['any'] and last['to'] == [
     errors.append('the last rule must deny everything else')
 
 for spoke in rb['zones']['spokes']:
-    t = open(os.path.join(ROOT, 'infra', 'landing-zone', 'spokes', f'{spoke}.tfvars'), encoding='utf-8').read()
+    # A spoke's values file, or for the recovery key network its own root's values.
+    path = os.path.join(ROOT, 'infra', 'landing-zone', 'spokes', f'{spoke}.tfvars')
+    if not os.path.exists(path):
+        path = os.path.join(ROOT, 'infra', 'landing-zone', spoke, 'kestrel.auto.tfvars')
+    t = open(path, encoding='utf-8').read()
     m = re.search(r'^address_space\s*=\s*"([^"]+)"', t, re.M)
     if not m or rb['addresses'].get(spoke) != m.group(1):
         errors.append(f'{spoke}: address {rb["addresses"].get(spoke)} does not match its spoke file')

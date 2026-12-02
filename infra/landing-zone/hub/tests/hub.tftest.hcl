@@ -36,8 +36,8 @@ run "every_spoke_is_peered_from_the_hub_only_for_forwarding" {
   command = plan
 
   assert {
-    condition     = length(azurerm_virtual_network_peering.to_spoke) == 10
-    error_message = "The hub peers with all ten spokes."
+    condition     = length(azurerm_virtual_network_peering.to_spoke) == 11
+    error_message = "The hub peers with all ten spokes and the recovery key network."
   }
   assert {
     condition     = alltrue([for p in values(azurerm_virtual_network_peering.to_spoke) : p.allow_forwarded_traffic && !p.allow_gateway_transit && !p.use_remote_gateways])

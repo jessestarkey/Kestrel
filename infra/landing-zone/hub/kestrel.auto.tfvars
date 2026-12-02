@@ -29,6 +29,8 @@ spokes = {
   mt1-prod     = { subscription_id = "00000000-0000-0000-0000-000000000008", address_space = "10.20.128.0/20" }
   mt2-devtest  = { subscription_id = "00000000-0000-0000-0000-000000000009", address_space = "10.20.144.0/20" }
   mt2-prod     = { subscription_id = "00000000-0000-0000-0000-000000000010", address_space = "10.20.160.0/20" }
+  # The recovery key network in US Gov Arizona, peered globally. DA-3.5.1.
+  recovery-keys = { subscription_id = "00000000-0000-0000-0000-000000000004", address_space = "10.20.176.0/24" }
 }
 
 tags = {

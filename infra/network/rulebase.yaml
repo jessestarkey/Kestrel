@@ -13,7 +13,7 @@
 device_group: kestrel-hubs
 
 zones:
-  spokes: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod]
+  spokes: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
   sites: [datacenter, alternate-site, it-ot-dmz]
   external: [outside]
 
@@ -32,6 +32,8 @@ addresses:
   plat-prod-resolvers: 10.20.74.0/28
   plat-prod-runners: 10.20.64.0/21
   vdi-image-build: 10.20.41.0/27
+  recovery-keys: 10.20.176.0/24
+  dc-key-import: 10.10.8.20/32
   ml-prod-foundation-model: 10.20.104.0/24
   datacenter: 10.10.0.0/16
   dc-mission-data-lake: 10.10.20.0/22
@@ -89,6 +91,15 @@ rules:
     source: [vdi-image-build]
     destination: [plat-prod-shared-services, plat-prod-resolvers]
     applications: [ssl, dns]
+    action: allow
+
+  - name: f42-key-import
+    flows: [F42]
+    from: [datacenter]
+    to: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
+    source: [dc-key-import]
+    destination: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
+    applications: [ssl]
     action: allow
 
   - name: f24-runners-to-devtest

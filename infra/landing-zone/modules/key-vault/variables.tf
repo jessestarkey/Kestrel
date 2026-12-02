@@ -2,10 +2,12 @@ variable "spoke_name" {
   description = "The spoke this vault serves, such as mt1-prod."
   type        = string
 
-  validation {
-    condition     = length("kv-kestrel-${var.spoke_name}") <= 24
-    error_message = "Vault names are limited to 24 characters, so the spoke name must be 13 or fewer."
-  }
+}
+
+variable "vault_name" {
+  description = "Overrides the vault's name, as the recovery vaults do. Defaults to kv-kestrel- and the spoke name."
+  type        = string
+  default     = null
 }
 
 variable "location" {

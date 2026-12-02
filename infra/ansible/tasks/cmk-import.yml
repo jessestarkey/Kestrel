@@ -1,0 +1,25 @@
+---
+# One key's action from rotate-cmk.yml: generate it in the HSMs if it is new or due, and
+# import it into each vault that needs it, wrapped under that vault's key exchange key.
+- name: Work out the target vaults and the key's settings
+  ansible.builtin.set_fact:
+    cmk_targets: "{{ [key_action.to] if key_action.action == 'copy' else key_action.vaults }}"
+    cmk_entry: "{{ cmk_register['keys'] | selectattr('spoke', 'equalto', key_action.spoke) | selectattr('name', 'equalto', key_action.name) | first }}"
+    cmk_hsm_key: "kestrel-{{ key_action.spoke }}-{{ key_action.name }}"
+    cmk_expires: >-
+      {{ '%Y-%m-%dT00:00:00Z' | strftime(((today | to_datetime('%Y-%m-%d')).timestamp()
+         + (cmk_register.defaults.rotate_days + cmk_register.defaults.notify_days) * 86400) | int, utc=true) }}
+
+- name: Import into each target vault
+  ansible.builtin.include_tasks: cmk-import-vault.yml
+  loop: "{{ cmk_targets }}"
+  loop_control:
+    loop_var: cmk_vault
+    index_var: cmk_index
+
+- name: Report a new etcd key version, which each cluster's KMS setting must name
+  ansible.builtin.debug:
+    msg: >-
+      {{ key_action.spoke }} has a new aks-etcd version. Raise the merge request that sets
+      etcd_key_version for its clusters, as the KMS setting names a key version.
+  when: key_action.name == 'aks-etcd' and key_action.action in ['new', 'rotate']

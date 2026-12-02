@@ -1,0 +1,77 @@
+---
+# Keeps every customer-managed key current in its spoke's vault and its recovery vault.
+# DA-3.5.1 and DA-3.5.3.
+#
+# Ansible Automation Platform runs this daily on the key import host in the Tier 0
+# segment, signed in with the job's Tier 0 workload identity. It reads each key from both
+# vaults, and due.py decides what each key needs (KMP, Section 3). A new or rotated key
+# is generated in the nShield HSMs. Each vault gets the same key wrapped under that
+# vault's own key exchange key, and Key Vault unwraps it inside its HSMs. Two vaults
+# holding different material stop the job and page the Security Team. It never
+# overwrites either vault.
+- name: Keep the customer-managed keys current in both vaults
+  hosts: key_import
+  gather_facts: false
+  vars:
+    keys_dir: "{{ playbook_dir }}/../crypto/keys"
+    cmk_register: "{{ lookup('ansible.builtin.file', keys_dir + '/cmk-register.yaml') | from_yaml }}"
+    work_dir: /var/lib/kestrel/cmk
+    today: "{{ now(utc=true, fmt='%Y-%m-%d') }}"
+    # The nShield step, written from Entrust's BYOK guide for Azure when the HSMs were
+    # integrated, as a command with these placeholders: {hsm_key}, {generate} (true for a
+    # new key or version), {kek_pem}, {kek_kid}, and {out} for the transfer package. The
+    # job refuses to run until it is set, so no key is ever imported another way.
+    cmk_byok_command: []
+  tasks:
+    - name: Refuse to run without the nShield wrapping step
+      ansible.builtin.assert:
+        that: cmk_byok_command | length > 0
+        fail_msg: Set cmk_byok_command from Entrust's BYOK guide before the job can import keys.
+
+    - name: Run the key job
+      block:
+        - name: Make the working directory
+          ansible.builtin.file:
+            path: "{{ work_dir }}"
+            state: directory
+            mode: "0700"
+
+        - name: Read every key from both vaults
+          ansible.builtin.command:
+            argv: [python3, "{{ keys_dir }}/observe.py", "{{ work_dir }}/observed.json"]
+          changed_when: false
+
+        - name: Decide what each key needs
+          ansible.builtin.command:
+            argv: [python3, "{{ keys_dir }}/due.py", "{{ work_dir }}/observed.json", "{{ today }}"]
+          register: due
+          changed_when: false
+
+        - name: Stop if any key differs between its two vaults
+          ansible.builtin.assert:
+            that: due.stdout | from_json | selectattr('action', 'equalto', 'mismatch') | list | length == 0
+            fail_msg: "Key material differs between vaults: {{ due.stdout | from_json | selectattr('action', 'equalto', 'mismatch') | list }}"
+
+        - name: Generate, wrap, and import each key that needs it
+          ansible.builtin.include_tasks: tasks/cmk-import.yml
+          loop: "{{ due.stdout | from_json }}"
+          loop_control:
+            loop_var: key_action
+            label: "{{ key_action.spoke }}/{{ key_action.name }} {{ key_action.action }}"
+
+        - name: Read both vaults again after the imports
+          ansible.builtin.command:
+            argv: [python3, "{{ keys_dir }}/observe.py", "{{ work_dir }}/observed.json"]
+          changed_when: false
+
+        - name: Confirm every key is now current and matching in both vaults
+          ansible.builtin.command:
+            argv: [python3, "{{ keys_dir }}/due.py", "{{ work_dir }}/observed.json", "{{ today }}"]
+          register: after
+          changed_when: false
+          failed_when: after.stdout | from_json | length > 0
+      always:
+        - name: Remove the transfer packages and key exchange key copies
+          ansible.builtin.file:
+            path: "{{ work_dir }}"
+            state: absent

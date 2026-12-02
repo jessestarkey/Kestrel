@@ -230,7 +230,7 @@ function hubCard() {
       <dt>Firewalls</dt><dd>Two VM-Series firewalls, version ${esc(h.version)}, in availability zones 1 and 2, each on a dedicated host in its zone, at size <code>${esc(h.size)}</code></dd>
       <dt>Load balancer</dt><dd>Internal, HA ports, every protocol and port to the pair, at <code>${esc(h.firewall)}</code>, every spoke's next hop</dd>
       <dt>Interfaces</dt><dd>Management, untrust, and trust on each firewall. Only untrust and trust forward traffic.</dd>
-      <dt>Peering</dt><dd>The hub side of all ${D.spokes.length} spokes, forwarding traffic, never offering the gateway</dd>
+      <dt>Peering</dt><dd>The hub side of all ${D.spokes.length} spokes and the recovery key network in US Gov Arizona, forwarding traffic, never offering the gateway</dd>
       <dt>Circuit routes</dt><dd>Traffic arriving over the circuits goes to the firewalls before any spoke</dd>
       <dt>Public addresses</dt><dd>None. Outbound traffic leaves over the circuits to the Boundary Cloud Access Point.</dd>
       <dt>Sign-in</dt><dd>No passwords, encryption at the host, and a break-glass key supplied by the pipeline</dd>
@@ -422,6 +422,8 @@ function renderTopology() {
           <dt>Administration</dt><dd>Tier 0, eligible only through PIM, and unable to read secrets or use keys</dd>
           <dt>Generated keys</dt><dd>${s.keys.length ? s.keys.map(k => `<code>${esc(k.name)}</code> ${esc(k.type)}, rotates every ${esc(k.rotate_days)} days`).join('<br>') : 'None. Customer-managed keys are imported from the nShield HSMs.'}</dd>
           <dt>Grants</dt><dd>${s.grants.length ? s.grants.map(g => `<code>${esc(g.role)}</code> on ${esc(g.object_kind)} <code>${esc(g.object_name)}</code>`).join('<br>') : 'None yet. Each workload is granted one key or secret by name.'}</dd>
+          <dt>Customer-managed keys</dt><dd>${(() => { const ks = D.cmk.keys.filter(k => k.spoke === s.name); return ks.length ? ks.map(k => `<code>${esc(k.name)}</code> ${esc(k.protects)}`).join('<br>') + `<div class="muted">Generated in the nShield HSMs, imported under the vault's key exchange key, and rotated yearly by the daily key job</div>` : 'None. Nothing in this spoke holds data needing one yet.'; })()}</dd>
+          <dt>Recovery vault</dt><dd><code>kv-kdr-${esc(s.name)}</code> in US Gov Arizona, holding the same imported keys, reached only from the recovery key network</dd>
         </dl>
         ${spokeCompute(s)}
         ${spokeServices(s)}

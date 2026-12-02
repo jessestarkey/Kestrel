@@ -137,3 +137,28 @@ run "whole_vault_grant_is_rejected" {
   }
   expect_failures = [var.workload_grants]
 }
+
+run "a_recovery_vault_takes_its_own_name" {
+  command = plan
+
+  variables {
+    spoke_name = "mt1-devtest-dr"
+    vault_name = "kv-kdr-mt1-devtest"
+    location   = "usgovarizona"
+  }
+
+  assert {
+    condition     = azurerm_key_vault.this.name == "kv-kdr-mt1-devtest" && azurerm_key_vault.this.location == "usgovarizona"
+    error_message = "A recovery vault keeps its own short name in the second region."
+  }
+}
+
+run "an_overlong_vault_name_is_refused" {
+  command = plan
+
+  variables {
+    spoke_name = "mt1-devtest-dr"
+  }
+
+  expect_failures = [azurerm_key_vault.this]
+}

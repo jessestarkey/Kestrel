@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-09-02T00:00:00Z",
-      "version": "0.19",
+      "last-modified": "2027-09-16T00:00:00Z",
+      "version": "0.20",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -631,6 +631,22 @@
           "type": "service",
           "title": "Spoke secrets vaults",
           "description": "One vault per spoke, holding only that spoke's pipeline and workload secrets",
+          "props": [
+            {
+              "name": "deployment-type",
+              "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
+              "value": "Cloud"
+            }
+          ],
+          "status": {
+            "state": "under-development"
+          }
+        },
+        {
+          "uuid": "adb5db0c-19f6-5baa-bb9b-52ceb519fd3f",
+          "type": "service",
+          "title": "Recovery key vaults",
+          "description": "One vault per spoke in the second IL5 region, holding the same imported keys as the spoke's own vault, reached only from the recovery key network there",
           "props": [
             {
               "name": "deployment-type",
@@ -13335,13 +13351,28 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.3.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for DA-3.3.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.5.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.5.3"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1d563551-0e26-5658-b63f-b8f84c1c4d96",
-              "description": "Implemented through DA-2.5 (Planned), DA-3.3 (Currently Does), DA-3.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DA-2.5 (Planned), DA-3.3 (Currently Does), DA-3.5 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -13372,9 +13403,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "9cfa3fdb-452d-51f8-a410-d2161853f855",
-              "description": "Implemented through DA-3.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DA-3.5 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

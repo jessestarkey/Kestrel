@@ -1,0 +1,46 @@
+---
+# Imports one key into one vault. The key exchange key is RSA-HSM with only the import
+# operation, as Azure's bring-your-own-key process requires. It is made the first time a
+# vault needs one.
+- name: Look for the vault's key exchange key
+  ansible.builtin.command:
+    argv: [az, keyvault, key, show, --vault-name, "{{ cmk_vault }}", --name, byok-kek, --query, key.kid, --output, tsv]
+  register: cmk_kek
+  changed_when: false
+  failed_when: cmk_kek.rc != 0 and 'KeyNotFound' not in cmk_kek.stderr
+
+- name: Make the key exchange key in the vault's HSMs
+  ansible.builtin.command:
+    argv: [az, keyvault, key, create, --vault-name, "{{ cmk_vault }}", --name, byok-kek, --kty, RSA-HSM, --size, "3072", --ops, import,
+           --query, key.kid, --output, tsv]
+  register: cmk_kek_new
+  when: cmk_kek.rc != 0
+  changed_when: true
+
+- name: Download the key exchange key's public half
+  ansible.builtin.command:
+    argv: [az, keyvault, key, download, --vault-name, "{{ cmk_vault }}", --name, byok-kek, --encoding, PEM,
+           --file, "{{ work_dir }}/{{ cmk_vault }}-kek.pem"]
+    creates: "{{ work_dir }}/{{ cmk_vault }}-kek.pem"
+
+- name: Generate the key if it is new or due, and wrap it for this vault in the HSMs
+  vars:
+    cmk_values:
+      hsm_key: "{{ cmk_hsm_key }}"
+      generate: "{{ (key_action.action in ['new', 'rotate'] and cmk_index == 0) | string | lower }}"
+      kek_pem: "{{ work_dir }}/{{ cmk_vault }}-kek.pem"
+      kek_kid: "{{ (cmk_kek_new.stdout if cmk_kek.rc != 0 else cmk_kek.stdout) | trim }}"
+      out: "{{ work_dir }}/{{ cmk_vault }}-{{ key_action.name }}.byok"
+  ansible.builtin.command:
+    argv: "{{ cmk_byok_command | map('replace', '{hsm_key}', cmk_values.hsm_key) | map('replace', '{generate}', cmk_values.generate)
+              | map('replace', '{kek_pem}', cmk_values.kek_pem) | map('replace', '{kek_kid}', cmk_values.kek_kid)
+              | map('replace', '{out}', cmk_values.out) | list }}"
+  changed_when: true
+
+- name: Import the wrapped key, with its expiry and tags
+  ansible.builtin.command:
+    argv: [az, keyvault, key, import, --vault-name, "{{ cmk_vault }}", --name, "{{ key_action.name }}",
+           --byok-file, "{{ work_dir }}/{{ cmk_vault }}-{{ key_action.name }}.byok", --expires, "{{ cmk_expires }}",
+           --tags, "data-class={{ cmk_entry.data_class }}", "owner-team={{ cmk_entry.owner }}",
+           "rotate-days={{ cmk_register.defaults.rotate_days }}", source=nshield, "spoke={{ key_action.spoke }}"]
+  changed_when: true
