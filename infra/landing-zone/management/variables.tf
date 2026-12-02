@@ -19,6 +19,12 @@ variable "tag_effect" {
   }
 }
 
+variable "log_analytics_workspace_id" {
+  description = "The security workspace, which exports to Splunk."
+  type        = string
+  default     = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
+}
+
 variable "state_passphrase" {
   description = "Encrypts state and plans. Supplied by the pipeline from Key Vault."
   type        = string

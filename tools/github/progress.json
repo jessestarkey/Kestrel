@@ -91,6 +91,46 @@
   "status": "Done",
   "as_of": "2027-06-15"
  },
+ "DE-2.2": {
+  "status": "In Progress",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.2.1": {
+  "status": "Done",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.2.3": {
+  "status": "Done",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.2.4": {
+  "status": "Done",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.2.8": {
+  "status": "Done",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.3": {
+  "status": "In Progress",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.3.1": {
+  "status": "Done",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.3.5": {
+  "status": "Done",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.6": {
+  "status": "In Progress",
+  "as_of": "2027-10-07"
+ },
+ "DE-2.6.1": {
+  "status": "Done",
+  "as_of": "2027-10-07"
+ },
  "DE-3.1": {
   "status": "In Progress",
   "as_of": "2027-10-02"

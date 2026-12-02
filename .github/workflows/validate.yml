@@ -43,6 +43,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install pyyaml==6.0.2
       - run: python3 infra/policy/azure/check.py
+      - name: Check every managed service logs to the security workspace
+        run: |
+          python3 infra/policy/azure/check_logging.py
+          python3 infra/policy/azure/test_check_logging.py
       - run: python3 infra/crypto/check.py
       - name: Check the HSM security world
         run: |
@@ -134,6 +138,8 @@ jobs:
         run: tofu -chdir=infra/network/panorama test
       - name: Test the private DNS zones
         run: tofu -chdir=infra/landing-zone/private-dns test
+      - name: Test the management group's policy baseline
+        run: tofu -chdir=infra/landing-zone/management test
       - name: Test the VDI image gallery
         run: tofu -chdir=infra/landing-zone/vdi-images test
       - name: Test the recovery key network

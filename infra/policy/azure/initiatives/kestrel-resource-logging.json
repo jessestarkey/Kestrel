@@ -1,0 +1,186 @@
+{
+  "name": "kestrel-resource-logging",
+  "properties": {
+    "displayName": "KESTREL resource logging",
+    "description": "Every data service, vault, registry, and workspace sends its logs to the security workspace, which exports to Splunk. A resource without them gets the diagnostic setting deployed, and a cluster without its audit logs is reported.",
+    "policyType": "Custom",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0"
+    },
+    "parameters": {
+      "logAnalytics": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Security workspace",
+          "description": "The Log Analytics workspace that exports to Splunk.",
+          "strongType": "omsWorkspace"
+        }
+      }
+    },
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "kestrel-log-storage-blob",
+        "policyDefinitionName": "kestrel-log-storage-blob",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-storage-file",
+        "policyDefinitionName": "kestrel-log-storage-file",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-storage-queue",
+        "policyDefinitionName": "kestrel-log-storage-queue",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-storage-table",
+        "policyDefinitionName": "kestrel-log-storage-table",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-keyvault",
+        "policyDefinitionName": "kestrel-log-keyvault",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-sql-database",
+        "policyDefinitionName": "kestrel-log-sql-database",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-sql-auditing",
+        "policyDefinitionName": "kestrel-log-sql-auditing",
+        "parameters": {
+          "logAnalyticsWorkspaceId": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-mysql",
+        "policyDefinitionName": "kestrel-log-mysql",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-ai-services",
+        "policyDefinitionName": "kestrel-log-ai-services",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-search",
+        "policyDefinitionName": "kestrel-log-search",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-ml-workspace",
+        "policyDefinitionName": "kestrel-log-ml-workspace",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-api-management",
+        "policyDefinitionName": "kestrel-log-api-management",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-servicebus",
+        "policyDefinitionName": "kestrel-log-servicebus",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-eventhub",
+        "policyDefinitionName": "kestrel-log-eventhub",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-workspace",
+        "policyDefinitionName": "kestrel-log-workspace",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-container-instances",
+        "policyDefinitionName": "kestrel-log-container-instances",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-container-registry",
+        "policyDefinitionName": "kestrel-log-container-registry",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-aks-audit",
+        "policyDefinitionName": "kestrel-log-aks-audit",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      }
+    ]
+  }
+}

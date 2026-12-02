@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.10 |
-| Date | 2027-10-02 |
+| CMP Version | 0.11 |
+| Date | 2027-10-07 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -37,6 +37,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.8 | 2027-08-25 | Platform Team lead | Added the compute baselines to Section 4: dedicated hosts, server and container images, clusters, and management controllers |
 | 0.9 | 2027-09-01 | Platform Team lead | Added the VDI golden image and its build to Section 4 |
 | 0.10 | 2027-10-02 | Platform Team lead, with the Security Team | Added the security monitoring platform as code to Section 13 |
+| 0.11 | 2027-10-07 | Platform Team lead, with the Security Team | Added resource logging to Section 13 |
 
 ---
 
@@ -378,7 +379,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 13. Detection and Alert Data Retention
 
-*Traces to DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
+*Traces to DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
 
 **The platform as code.** Splunk's layout, sources, and routing live in [`infra/splunk/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/splunk), and a renderer writes the Splunk apps each tier reads from them. A change to any of them is a merge request like any other baseline.
 
@@ -386,6 +387,8 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 - The [source register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/sources.yaml) names, for each source class, its logging outcome, path, index, parser, and the CIM data models its records must fill. A connection counts as done only when a search of those data models returns its records with their entity fields filled.
 - The [routing file](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/routing.yaml) gives each severity its suppression window and its queue. Every detection raises a finding with the records that produced it, and the platform's own health detections watch the cluster and the forwarders' queues.
 - A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/check.py) in the Validate infrastructure workflow ties the three together, and confirms the rendered apps match them.
+
+**Resource logging.** The [resource logging initiative](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/initiatives/kestrel-resource-logging.json) is assigned at the KESTREL management group. It deploys a diagnostic setting that sends every log to the security workspace on each data service, vault, registry, and container group that lacks one. Its definitions are copied from Microsoft's built-in definitions, and remediation tasks bring existing resources into line. SQL servers also have auditing turned on to the workspace. The AKS module sends each cluster's API server audit log, and a policy reports any cluster without it. The edge sends every WAF and access record. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/check_logging.py) confirms every managed service in the integration register is covered.
 
 **Tiers.**
 

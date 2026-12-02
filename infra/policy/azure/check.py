@@ -38,7 +38,12 @@ for path in sorted(glob.glob(os.path.join(HERE, 'definitions', '*.json'))):
         errors.append(f"{where}: mode {p.get('mode')!r} is not one Azure accepts")
     if len(p.get('displayName', '')) > 128:
         errors.append(f'{where}: displayName is longer than 128 characters')
-    rule = json.dumps(p.get('policyRule', {}))
+    # A deployIfNotExists rule embeds an ARM template whose own parameters() calls are not
+    # policy parameters, so the template is left out before the rule is scanned.
+    scanned = json.loads(json.dumps(p.get('policyRule', {})))
+    deployment = scanned.get('then', {}).get('details', {}).get('deployment', {}).get('properties', {})
+    deployment.pop('template', None)
+    rule = json.dumps(scanned)
     used = set(re.findall(r"parameters\('([^']+)'\)", rule))
     declared = set(p.get('parameters', {}))
     for missing in used - declared:

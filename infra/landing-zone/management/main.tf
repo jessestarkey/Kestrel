@@ -24,6 +24,17 @@ module "policy_baseline" {
     "kestrel-at-rest" = {
       initiative = "kestrel-encryption-at-rest"
     }
+    # Diagnostic settings deployed where missing, so every data service, vault, registry,
+    # and workspace logs to the security workspace. DE-2.2.8 and DE-2.3.5.
+    "kestrel-logging" = {
+      initiative = "kestrel-resource-logging"
+      parameters = { logAnalytics = var.log_analytics_workspace_id }
+      identity   = true
+      # The roles the definitions name: Log Analytics Contributor, Monitoring Contributor,
+      # and SQL Security Manager for the auditing setting.
+      roles     = ["92aaf0da-9dab-42b6-94a3-d43ce8d16293", "749f88d5-cbae-40b8-bcfc-e573ddc772fa", "056cd41c-7e88-42e1-933e-88ba6a50c9c3"]
+      remediate = true
+    }
   }
 }
 

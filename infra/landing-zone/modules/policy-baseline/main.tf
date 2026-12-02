@@ -57,7 +57,40 @@ resource "azurerm_management_group_policy_assignment" "this" {
   parameters           = length(each.value.parameters) > 0 ? jsonencode({ for k, v in each.value.parameters : k => { value = v } }) : null
   enforce              = true
 
+  dynamic "identity" {
+    for_each = each.value.identity ? [1] : []
+    content {
+      type = "SystemAssigned"
+    }
+  }
+
   non_compliance_message {
     content = "Blocked by the KESTREL baseline. See the CMP, or request an exception through the policy exception process."
   }
+}
+
+locals {
+  assignment_roles = merge([for a, v in var.assignments : { for r in v.roles : "${a}/${r}" => { assignment = a, role = r } }]...)
+  remediations = merge([for a, v in var.assignments : v.remediate ? {
+    for ref in local.initiatives[v.initiative].policyDefinitions : "${a}/${ref.policyDefinitionReferenceId}" => { assignment = a, reference = ref.policyDefinitionReferenceId }
+  } : {}]...)
+}
+
+# The roles a deployIfNotExists definition names, granted to its assignment's identity
+# across the management group.
+resource "azurerm_role_assignment" "policy" {
+  for_each           = local.assignment_roles
+  scope              = var.management_group_id
+  role_definition_id = "/providers/Microsoft.Authorization/roleDefinitions/${each.value.role}"
+  principal_id       = azurerm_management_group_policy_assignment.this[each.value.assignment].identity[0].principal_id
+  principal_type     = "ServicePrincipal"
+}
+
+# Remediation brings resources that existed before the assignment into line.
+resource "azurerm_management_group_policy_remediation" "this" {
+  for_each                       = local.remediations
+  name                           = replace(each.key, "/", "-")
+  management_group_id            = var.management_group_id
+  policy_assignment_id           = azurerm_management_group_policy_assignment.this[each.value.assignment].id
+  policy_definition_reference_id = each.value.reference
 }

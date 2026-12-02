@@ -19,6 +19,11 @@ variable "assignments" {
   type = map(object({
     initiative = string
     parameters = optional(map(any), {})
+    # An initiative that deploys or modifies resources needs an identity, the roles its
+    # definitions name, and remediation tasks for resources that existed before it.
+    identity  = optional(bool, false)
+    roles     = optional(list(string), [])
+    remediate = optional(bool, false)
   }))
 
   validation {

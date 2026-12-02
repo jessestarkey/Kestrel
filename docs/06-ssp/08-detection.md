@@ -43,9 +43,9 @@ Detection depends on logs, so every KESTREL component will send its security eve
 
 Infrastructure and identity come first, from Phase 1. Azure Monitor diagnostic settings send every subscription's and the tenant's activity logs to Splunk over the circuits. On premises, Splunk forwarders collect logs from the directory, the SDN controller, the hypervisors, the server controllers, and CyberArk. Splunk universal forwarders and Defender for Endpoint also collect host logs from every server, privileged access workstation, and VDI desktop in every location. Azure Policy and a Splunk source check flag any source that is missing its logging.
 
-Data services and containers are covered as the pipeline creates them. Data-plane logging is enabled on every cloud database, storage service, Key Vault, and queue, and Azure Policy flags any that lose it. StorageGRID audit logs cover every data lake zone.
+Data services and containers log from the moment they exist. An Azure Policy initiative at the management group gives every storage account, SQL database, Key Vault, AI service, search service, and ML workspace a diagnostic setting that sends every log to the security workspace. It does the same for Service Bus, API Management, container registries, and container groups. Remediation tasks bring resources from before the initiative into line, and SQL servers also have auditing turned on to the workspace. A check in the Validate infrastructure workflow confirms every managed service is covered. StorageGRID's audit logs will cover every data lake zone when it is built.
 
-AKS audit logs, Defender for Containers runtime events, and Artifactory registry events go to Splunk as well. The landing zone modules enable them when a cluster is created, and Azure Policy flags any that lose them. Azure Machine Learning sends its compute logs through its own diagnostic settings. Splunk's own audit events are forwarded to the CSSP, so activity in the logging platform is visible outside it too.
+Every AKS cluster sends its API server audit log, the API server's own log, and its Entra ID authorization records to the workspace. The cluster module sets this when it builds a cluster, and a policy reports any cluster that loses it. Defender for Containers runtime events and Artifactory registry events follow in Phase 2. Azure Machine Learning sends its compute logs through its own diagnostic settings. Splunk's own audit events will be forwarded to the CSSP once that forwarding is in place, so activity in the logging platform will be visible outside it too.
 
 Applications log what only they can see. From Phase 2, a shared logging library in each team's code sends authorization, data access, and release events to Splunk. API Management logs every request, each model endpoint logs its callers and quota decisions, and the feedback endpoints log every message they accept. COTS output is normalized at ingest. The agents arrive in Phase 3, and their actions are logged from the start. Semantic Kernel logs each of the mission-planning agent's tool calls with its parameters and approval, and the coding agent's OpenHands event stream goes to Splunk as well.
 
@@ -58,11 +58,11 @@ The fleet joins last. From Phase 3, the Nozomi sensors at each operating site an
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | DE-2.1: Infrastructure and Identity Logging | Planned | AU-12, AC-2(4), AU-1 | [DE-2.1](../04-sip/08-detection.md#de-21-infrastructure-and-identity-logging) |  |
-| DE-2.2: Data Service Logging | Planned | AU-12 | [DE-2.2](../04-sip/08-detection.md#de-22-data-service-logging) |  |
-| DE-2.3: Container and Orchestration Platform Logging | Planned | AU-12 | [DE-2.3](../04-sip/08-detection.md#de-23-container-and-orchestration-platform-logging) |  |
+| DE-2.2: Data Service Logging | Partially Does | AU-12 | [DE-2.2](../04-sip/08-detection.md#de-22-data-service-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
+| DE-2.3: Container and Orchestration Platform Logging | Partially Does | AU-12 | [DE-2.3](../04-sip/08-detection.md#de-23-container-and-orchestration-platform-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
 | DE-2.4: Application/API Logging | Planned | AU-12, AU-3, AU-3(1) | [DE-2.4](../04-sip/08-detection.md#de-24-applicationapi-logging) |  |
 | DE-2.5: Host and Endpoint Logging | Planned | AU-12 | [DE-2.5](../04-sip/08-detection.md#de-25-host-and-endpoint-logging) |  |
-| DE-2.6: Edge-Attack-Surface Logging | Planned | AU-12 | [DE-2.6](../04-sip/08-detection.md#de-26-edge-attack-surface-logging) |  |
+| DE-2.6: Edge-Attack-Surface Logging | Partially Does | AU-12 | [DE-2.6](../04-sip/08-detection.md#de-26-edge-attack-surface-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
 | DE-2.7: Network Security Logging | Planned | AU-12 | [DE-2.7](../04-sip/08-detection.md#de-27-network-security-logging) |  |
 | DE-2.8: OT/Legacy Telemetry Ingestion and Normalization | Planned | AU-12 | [DE-2.8](../04-sip/08-detection.md#de-28-otlegacy-telemetry-ingestion-and-normalization) |  |
 
