@@ -1,0 +1,11 @@
+---
+# Sets the DoD notice and consent banner on the Infoblox Grid. ID-2.1.7.
+# Run from infra/ansible: ansible-playbook set-nios-banner.yml
+- name: Set the Grid's login banner
+  hosts: infoblox_grid_master
+  connection: local
+  gather_facts: false
+  vars:
+    nios_banner_base: "https://{{ inventory_hostname }}/wapi/v{{ nios_banner_wapi_version }}"
+  roles:
+    - nios_banner

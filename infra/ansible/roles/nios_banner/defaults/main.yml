@@ -1,0 +1,7 @@
+---
+# The DoD notice and consent banner on the Infoblox Grid's administrative logon. ID-2.1.7.
+# Field names are from the WAPI 2.13.7 reference, grid security_setting struct.
+nios_banner_wapi_version: "2.13.7"
+# The one copy of the banner text, read from the playbook in infra/ansible.
+nios_banner_file: "{{ playbook_dir }}/../identity/banner/dod-notice-and-consent.txt"
+nios_banner_text: "{{ lookup('ansible.builtin.file', nios_banner_file) | trim }}"

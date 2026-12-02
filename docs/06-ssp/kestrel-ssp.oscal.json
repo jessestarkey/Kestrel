@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-10-09T00:00:00Z",
-      "version": "0.25",
+      "last-modified": "2027-10-13T00:00:00Z",
+      "version": "0.26",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -2623,13 +2623,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.8/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.8"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "fbdcc803-97e8-5c1e-b5e7-2e0922a685df",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -2654,13 +2661,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.7/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.7"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "44057262-0002-57cf-9615-e5f9eaf5d4ec",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -7311,13 +7325,30 @@
               "value": "Action 6: compensating control, proposed"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "5049d0e1-74ab-5f85-98c9-6ada5c4f803d",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -7342,13 +7373,30 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "9664ca85-4ef7-5eb4-819c-42362440ef8c",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -7404,13 +7452,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "a2cfab9d-bf4b-5e99-9b39-921412cb0fbc",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -7435,13 +7490,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "c40a73d2-d0c6-5896-b779-2b8f7dec6cfb",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -7597,13 +7659,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.5"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "75d4d854-0808-533c-92c4-7481f52cbc84",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -7698,13 +7767,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.1.8/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-2.1.8"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "838a505d-e8e6-5d37-b1f2-f15cd30d6f51",
-              "description": "Implemented through ID-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

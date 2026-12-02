@@ -62,3 +62,12 @@ run "every_rule_and_change_reaches_splunk" {
     error_message = "Configuration changes, including rule changes, go to Splunk."
   }
 }
+
+run "every_firewall_shows_the_notice_and_consent_banner" {
+  command = plan
+
+  assert {
+    condition     = startswith(panos_general_settings.banner.login_banner, "You are accessing a U.S. Government (USG) Information System")
+    error_message = "The firewalls' administrative logon shows the DoD notice and consent banner."
+  }
+}

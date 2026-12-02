@@ -52,6 +52,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.23 | 2027-10-02 | KESTREL ISSM | Recorded the security monitoring platform, its sources, and its routing |
 | 0.24 | 2027-10-07 | KESTREL ISSM | Recorded resource logging for data services, clusters, and the edge |
 | 0.25 | 2027-10-09 | KESTREL ISSM | Recorded network logging, flow F43, and the flow log storage exemption |
+| 0.26 | 2027-10-13 | KESTREL ISSM | Recorded the hardware certificate sign-in policies, the notice and consent banner, and the STIG logon limits |
 
 ---
 

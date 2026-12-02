@@ -32,3 +32,29 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "sign_in_groups" {
+  description = "Object IDs of the groups the sign-in policies name, synchronized from Active Directory: vendor_users, partner_users, and break_glass."
+  type        = map(string)
+
+  validation {
+    condition     = alltrue([for g in ["vendor_users", "partner_users", "break_glass"] : contains(keys(var.sign_in_groups), g)])
+    error_message = "The vendor, partner, and break-glass groups must all be named."
+  }
+}
+
+variable "notice_agreement_id" {
+  description = "The terms of use agreement holding the DoD notice and consent banner, created by a Tier 0 administrator from banner/dod-notice-and-consent.txt."
+  type        = string
+}
+
+variable "policy_state" {
+  description = "Conditional Access state. Report-only first, so sign-in logs show the effect before enforcement."
+  type        = string
+  default     = "enabled"
+
+  validation {
+    condition     = contains(["enabled", "enabledForReportingButNotEnforced"], var.policy_state)
+    error_message = "A policy is either enforced or in report-only mode, never disabled."
+  }
+}

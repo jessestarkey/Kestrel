@@ -1,0 +1,38 @@
+---
+# Sets the Grid's login banner through the Grid Master's WAPI. The WAPI requires every
+# writable security_setting field on an update, or it removes the admin access list,
+# so the role reads the whole struct and writes it back with only the banner changed.
+
+- name: Read the Grid's security settings
+  ansible.builtin.uri:
+    url: "{{ nios_banner_base }}/grid?_return_fields=security_setting"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: nios_banner_grid
+  delegate_to: localhost
+  no_log: true
+
+- name: Work out the settings with the banner on
+  ansible.builtin.set_fact:
+    nios_banner_current: "{{ nios_banner_grid.json[0].security_setting }}"
+    nios_banner_wanted: >-
+      {{ nios_banner_grid.json[0].security_setting
+         | combine({'login_banner_enable': true, 'login_banner_text': nios_banner_text}) }}
+
+- name: Write the banner, keeping every other security setting
+  ansible.builtin.uri:
+    url: "{{ nios_banner_base }}/{{ nios_banner_grid.json[0]._ref }}"
+    method: PUT
+    body_format: json
+    body:
+      security_setting: "{{ nios_banner_wanted }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  when: nios_banner_wanted != nios_banner_current
+  changed_when: true
+  delegate_to: localhost
+  no_log: true

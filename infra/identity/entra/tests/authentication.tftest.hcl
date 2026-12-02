@@ -1,0 +1,69 @@
+# Tests for KESTREL's sign-in policy, against a mock provider so they need no tenant.
+# Run from infra/identity/entra: tofu test
+
+mock_provider "azuread" {
+  mock_resource "azuread_group" {
+    defaults = { object_id = "11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_directory_role" {
+    defaults = { object_id = "22222222-2222-2222-2222-222222222222" }
+  }
+  mock_resource "azuread_administrative_unit" {
+    defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
+  }
+  mock_resource "azuread_authentication_strength_policy" {
+    defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
+  }
+}
+
+variables {
+  tenant_id        = "00000000-0000-0000-0000-000000000000"
+  state_passphrase = "test-only-passphrase"
+}
+
+run "every_strength_is_a_hardware_certificate" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for s in azuread_authentication_strength_policy.this : tolist(s.allowed_combinations) == tolist(["x509CertificateMultiFactor"])])
+    error_message = "Each strength allows only multifactor certificate sign-in."
+  }
+  assert {
+    condition     = !contains(azuread_authentication_strength_policy_x509_combination_configuration.this["dod-hardware"].allowed_policy_oids, "2.16.840.1.101.2.1.11.10") && length(azuread_authentication_strength_policy_x509_combination_configuration.this["dod-hardware"].allowed_policy_oids) == 3
+    error_message = "The DoD strength accepts only the three current Medium Hardware OIDs, never the deprecated PIV-Auth OID."
+  }
+}
+
+run "every_policy_requires_the_banner_and_spares_break_glass" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for p in concat([azuread_conditional_access_policy.default], values(azuread_conditional_access_policy.population)) : tolist(p.grant_controls[0].terms_of_use) == tolist([var.notice_agreement_id]) && p.grant_controls[0].operator == "AND"])
+    error_message = "Every sign-in policy requires the strength and the banner's acceptance together."
+  }
+  assert {
+    condition     = alltrue([for p in concat([azuread_conditional_access_policy.default, azuread_conditional_access_policy.block_legacy], values(azuread_conditional_access_policy.population)) : contains(p.conditions[0].users[0].excluded_groups, var.sign_in_groups["break_glass"])])
+    error_message = "Every policy excludes the break-glass accounts."
+  }
+  assert {
+    condition     = contains(azuread_conditional_access_policy.default.conditions[0].users[0].excluded_groups, var.sign_in_groups["vendor_users"]) && contains(azuread_conditional_access_policy.default.conditions[0].users[0].excluded_groups, var.sign_in_groups["partner_users"])
+    error_message = "Vendors and partners fall under their own policies, not the DoD one."
+  }
+}
+
+run "legacy_authentication_is_blocked" {
+  command = plan
+
+  assert {
+    condition     = tolist(azuread_conditional_access_policy.block_legacy.grant_controls[0].built_in_controls) == tolist(["block"])
+    error_message = "Legacy clients, which cannot present a certificate, are blocked."
+  }
+}
+
+run "a_policy_cannot_be_turned_off" {
+  command = plan
+  variables {
+    policy_state = "disabled"
+  }
+  expect_failures = [var.policy_state]
+}

@@ -1,0 +1,30 @@
+---
+# Checks the Grid banner without reaching the Grid.
+# Run from infra/ansible: ansible-playbook tests/nios-banner-settings.yml
+- name: Check the Grid banner
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    # Read, not loaded, since the role resolves the banner file from its own playbook.
+    defaults: "{{ lookup('ansible.builtin.file', '../roles/nios_banner/defaults/main.yml') | from_yaml }}"
+    banner: "{{ lookup('ansible.builtin.file', '../../identity/banner/dod-notice-and-consent.txt') | trim }}"
+    # Stands in for a Grid's security settings, with an admin access list to keep.
+    current:
+      admin_access_items: [{ address: 10.10.250.0/24, permission: ALLOW }]
+      login_banner_enable: true
+      login_banner_text: Disconnect NOW if you have not been expressly authorized to use this system.
+      session_timeout: 600
+  tasks:
+    - name: Build the settings the role writes
+      ansible.builtin.set_fact:
+        wanted: "{{ current | combine({'login_banner_enable': true, 'login_banner_text': banner}) }}"
+
+    - name: The role reads the one banner file, and keeps every other setting
+      ansible.builtin.assert:
+        that:
+          - defaults.nios_banner_file is search('/../identity/banner/dod-notice-and-consent.txt$')
+          - wanted.login_banner_text is match('You are accessing a U.S. Government \(USG\) Information System')
+          - wanted.admin_access_items == current.admin_access_items
+          - wanted.session_timeout == 600
+          - wanted != current

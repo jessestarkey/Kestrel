@@ -85,6 +85,12 @@ resource "panos_template" "hubs" {
   description = "Device settings for the hubs and the alternate site firewall, including their log destinations"
 }
 
+# The DoD notice and consent banner on every firewall's administrative logon. ID-2.1.7.
+resource "panos_general_settings" "banner" {
+  location     = { template = { name = panos_template.hubs.name } }
+  login_banner = trimspace(file("${path.module}/../../identity/banner/dod-notice-and-consent.txt"))
+}
+
 resource "panos_syslog_profile" "splunk" {
   location = { template = { name = panos_template.hubs.name } }
   name     = "kestrel-splunk"

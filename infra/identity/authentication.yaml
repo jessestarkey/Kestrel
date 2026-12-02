@@ -1,0 +1,109 @@
+# KESTREL's authentication policy as data. ID-2.1.1, ID-2.1.2, ID-2.1.4, ID-2.1.5,
+# ID-2.1.7, and ID-2.1.8, under AMP Section 2.
+#
+# The Entra root builds its authentication strengths and Conditional Access policies
+# from this file, and check_authentication.py tests it against the AMP's rules. Group
+# object IDs live in the Entra root's values, since the groups are synchronized from
+# Active Directory.
+
+# Hardware certificate strengths. Each allows only multifactor certificate sign-in and
+# names the certificate policy OIDs a credential must assert.
+strengths:
+  dod-hardware:
+    display_name: KESTREL DoD hardware certificate
+    description: A CAC certificate asserting a current DoD Medium Hardware policy
+    combinations: [x509CertificateMultiFactor]
+    # id-US-dod-mediumHardware-112, -128, and -192, from the DoD X.509 Certificate
+    # Policy, version 11. That version deprecates the older Medium Hardware and
+    # PIV-Auth OIDs, so they are not accepted.
+    policy_oids: [2.16.840.1.101.2.1.11.42, 2.16.840.1.101.2.1.11.43, 2.16.840.1.101.2.1.11.44]
+  eca-hardware:
+    display_name: KESTREL ECA hardware certificate
+    description: An ECA certificate asserting the ECA Medium Hardware policy, for vendor engineers
+    combinations: [x509CertificateMultiFactor]
+    # id-eca-medium-hardware, from the ECA Certificate Policy, version 4.1.
+    policy_oids: [2.16.840.1.101.3.2.1.12.2]
+  partner-hardware:
+    display_name: KESTREL partner hardware certificate
+    description: A partner nation's PKI certificate, from an authority named in its memorandum of agreement
+    combinations: [x509CertificateMultiFactor]
+    # Each partner PKI's policy OIDs come from its memorandum of agreement. Until the
+    # first one is signed, only the tenant's certificate authority list limits issuers.
+    policy_oids: []
+
+# Who signs in with which strength. A population with a group is excluded from the
+# all-users policy and gets its own. Break-glass accounts are excluded from every
+# policy, as AMP Section 11 requires, so a policy error cannot lock them out.
+populations:
+  - id: dod
+    who: DoD staff, performers, the CSSP, and penetration testers
+    strength: dod-hardware
+  - id: vendors
+    who: Vendor engineers, through the vendor VDI host pool
+    strength: eca-hardware
+    group: vendor_users
+  - id: partners
+    who: Coalition partner users
+    strength: partner-hardware
+    group: partner_users
+break_glass_group: break_glass
+
+# AMP appendix, Assurance-Level-to-Resource-Sensitivity Mapping.
+assurance:
+  - sensitivity: Key material and Tier 0
+    aal: AAL3
+    note: Fresh at activation, from a privileged access workstation
+  - sensitivity: Mission data, releases, and Tier 1
+    aal: AAL3
+  - sensitivity: Shared reports and training content
+    aal: AAL3
+    partner_aal: AAL2
+    note: AAL2 only for partners, and only on released products
+
+# AMP Section 2, Invalid attempts. Operating system and domain logons follow the STIG's
+# limit, which the STIG roles already set. The CAC locks itself after three wrong PINs.
+lockout:
+  - population: Server, workstation, and domain logons
+    limit: 3
+    window_minutes: 15
+    result: Locked, as the Windows STIG and RHEL 9 STIG set it
+    enforced_by: stig_windows and stig_rhel9 roles
+  - population: Privileged role activation
+    limit: 3
+    window_minutes: 15
+    result: Locked until a Tier 0 administrator unlocks it after verifying the person
+    enforced_by: CyberArk Privileged Access Manager
+  - population: The CAC
+    limit: 3
+    window_minutes: 0
+    result: Locked until unlocked at a CAC PIN reset workstation
+    enforced_by: The card itself
+
+# The residual passwords. No user role has a password path.
+passwords:
+  - what: Directory and workstation break-glass, and Directory Services Restore Mode
+    rule: Console only, held in CyberArk, changed after every use
+  - what: Local administrators on servers and workstations
+    rule: Windows LAPS, every 30 days and after every use
+  - what: RHEL 9 local accounts
+    rule: At least 15 characters, no dictionary words, and a 180-day lifetime, from RHEL-09-611090, RHEL-09-611105, and RHEL-09-411015
+min_password_length: 15
+
+# Where the Standard Mandatory DoD Notice and Consent Banner appears before access.
+banner_text: banner/dod-notice-and-consent.txt
+banner_surfaces:
+  - surface: Windows servers, workstations, and VDI desktops
+    how: The Windows STIG's logon message, acknowledged before logon
+    enforced_by: stig_windows role
+  - surface: RHEL 9 servers, at the console, over SSH, and in the graphical logon
+    how: The RHEL 9 STIG's banner, from RHEL-09-211020, RHEL-09-255025, and RHEL-09-271010
+    enforced_by: stig_rhel9 role
+  - surface: Entra ID sign-in, for every cloud application
+    how: A terms of use agreement holding the banner, accepted before access under every Conditional Access policy
+    enforced_by: identity/entra
+  - surface: Firewall and Panorama administration
+    how: The PAN-OS login banner in the hubs' template
+    enforced_by: network/panorama
+  - surface: Infoblox Grid administration
+    how: The Grid's login banner
+    enforced_by: nios_banner role

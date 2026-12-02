@@ -11,6 +11,9 @@ mock_provider "azuread" {
   mock_resource "azuread_administrative_unit" {
     defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
   }
+  mock_resource "azuread_authentication_strength_policy" {
+    defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
+  }
 }
 
 variables {

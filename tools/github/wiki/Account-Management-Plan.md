@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.0 |
-| Date | 2027-03-10 |
+| AMP Version | 1.1 |
+| Date | 2027-10-13 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -33,6 +33,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 0.6 | 2027-03-01 | KESTREL ISSM | Added the directory structure to Section 1, from the identity platform's build |
 | 1.0 | 2027-03-10 | KESTREL ISSM | Approved by the Configuration Control Board, decision CCB-2027-006 |
 | 1.0.1 | 2027-03-15 | KESTREL ISSM | Editorial: split long sentences, with no change in substance |
+| 1.1 | 2027-10-13 | KESTREL ISSM | Aligned Section 2's invalid attempt limits with the STIGs, and recorded the authentication policy as code, approved by the Configuration Control Board, decision CCB-2027-023 |
 
 ---
 
@@ -95,11 +96,12 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 | Population | Limit | Counted over | Result |
 |---|---|---|---|
-| Users | 5 failed sign-ins | 15 minutes | Locked for 30 minutes |
+| Server, workstation, and domain logons | 3 failed logons | 15 minutes | Locked as the STIGs set it: for 15 minutes on Windows, and on RHEL 9 until an administrator releases it |
 | Privileged role activation | 3 failed attempts | 15 minutes | Locked until a Tier 0 administrator unlocks it after verifying the person |
-| Partner users | 5 failed sign-ins | 15 minutes | Locked for 60 minutes, and the sponsor is told |
 
-The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN reset workstation, as above. Every sign-in screen masks the PIN, and every failure message says only that sign-in failed, never which factor was wrong.
+The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN reset workstation, as above. Cloud sign-in has no password to guess, so the PIN lock on each person's card is the limit there, partners' cards included. Every sign-in screen masks the PIN, and every failure message says only that sign-in failed, never which factor was wrong.
+
+**The policy as code.** This section's authenticators, assurance levels, and limits are held in [`authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/authentication.yaml). The Entra root builds a hardware certificate strength for each population from it, restricted to the certificate policy OIDs its PKI asserts. Each strength is required by a Conditional Access policy, together with acceptance of the DoD notice and consent banner, and legacy authentication is blocked. The break-glass accounts are excluded from every policy. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_authentication.py) confirms the file still matches this section, including the table above.
 
 ---
 
@@ -302,7 +304,7 @@ AMP Compliance Verification (ID-5.2) compares the identity provider's and the pr
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the PSO, and the CSSP.
 

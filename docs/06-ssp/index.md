@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.25 |
-| Date | 2027-10-09 |
+| SSP Version | 0.26 |
+| Date | 2027-10-13 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
@@ -52,6 +52,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.23 | 2027-10-02 | KESTREL ISSM | Recorded the security monitoring platform, its sources, and its routing |
 | 0.24 | 2027-10-07 | KESTREL ISSM | Recorded resource logging for data services, clusters, and the edge |
 | 0.25 | 2027-10-09 | KESTREL ISSM | Recorded network logging, flow F43, and the flow log storage exemption |
+| 0.26 | 2027-10-13 | KESTREL ISSM | Recorded the hardware certificate sign-in policies, the notice and consent banner, and the STIG logon limits |
 
 ---
 
@@ -61,7 +62,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 337 planned, 14 partially does, 13 currently does. The board snapshot was taken on 2026-12-02.
+**Status today.** 364 in-scope outcomes: 336 planned, 15 partially does, 13 currently does. The board snapshot was taken on 2026-12-02.
 
 ---
 
@@ -526,7 +527,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 30 | 0 | 2 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 29 | 1 | 2 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 26 | 1 | 2 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 22 | 4 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 54 | 0 | 1 | 0 |
@@ -538,7 +539,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 33 | 29 | 1 | 3 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **337** | **14** | **13** | **0** |
+| **Total** | **364** | **336** | **15** | **13** | **0** |
 
 ---
 
