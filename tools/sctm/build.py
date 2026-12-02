@@ -29,8 +29,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
 
-VERSION, DATE = '0.27', '2027-10-16'
-SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '0.15'}
+VERSION, DATE = '0.28', '2027-10-18'
+SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '0.16'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
 BASE_URL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/'
@@ -348,7 +348,8 @@ def main():
           '| 0.24 | 2027-10-09 | KESTREL ISSM | Recorded network logging for flows, firewalls, and resolvers |',
           '| 0.25 | 2027-10-13 | KESTREL ISSM | Recorded user authentication, the notice and consent banner, and logon limits |',
           '| 0.26 | 2027-10-14 | KESTREL ISSM | Recorded cloud workload identities |',
-          f'| 0.27 | {DATE} | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |', '',
+          '| 0.27 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |',
+          f'| 0.28 | {DATE} | KESTREL ISSM | Rebased on Security Implementation Plan 0.16 |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '

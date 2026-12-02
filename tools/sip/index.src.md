@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.15 |
-| Date | 2027-10-16 |
+| SIP Version | 0.16 |
+| Date | 2027-10-18 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -37,6 +37,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.13 | 2027-02-15 | KESTREL PMO ISSE | Selected STIG Manager as the system of record for STIG reviews, in six records |
 | 0.14 | 2027-09-30 | KESTREL PMO ISSE | Re-baselined under CCB-2027-019: Phase 1 runs to 2028-06-30, the later phases move nine months, and the ATO decision moves to 2029-06-30 |
 | 0.15 | 2027-10-16 | KESTREL PMO ISSE | Rebased on SADD version 1.0, which the AO approved |
+| 0.16 | 2027-10-18 | KESTREL PMO ISSE | Recorded Trestle's role in the SSP as it is used: loading and checking the generated OSCAL, rather than drafting it |
 
 ---
 

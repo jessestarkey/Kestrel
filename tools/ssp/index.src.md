@@ -55,6 +55,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.26 | 2027-10-13 | KESTREL ISSM | Recorded the hardware certificate sign-in policies, the notice and consent banner, and the STIG logon limits |
 | 0.27 | 2027-10-14 | KESTREL ISSM | Recorded cloud workload identities and the Entra token policy |
 | 0.28 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |
+| 0.29 | 2027-10-18 | KESTREL ISSM | Approved by the AO as the initial SSP, ahead of the interim authorization to test, and checked with Trestle in the Validate infrastructure workflow |
 
 ---
 
@@ -104,17 +105,17 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 ## 7. Distribution and Protection
 
-This plan names what KESTREL implements and what it does not yet, so it is a targeting aid to anyone who obtains it. It is CUI and is shared only with the AO, the SCA, the CSSP, the ISSM and ISSOs, the PMO ISSE, and the team leads. The CSSP and the SCA receive it under their agreements. No copy leaves the program's Confluence space or the configuration-controlled repository without the ISSM's approval.
+This plan names what KESTREL implements and what it does not yet, so it is a targeting aid to anyone who obtains it. It is CUI and is shared only with the AO, the SCA, the CSSP, the ISSM and ISSOs, the PMO ISSE, and the team leads. The CSSP and the SCA receive it under their agreements. No copy leaves the program's Confluence space or the configuration-controlled repository without the ISSM's approval. The approved initial SSP, version 0.29, went to each of those roles through the Confluence space, and the CSSP and the team leads received only the extract for their own outcomes.
 
 ---
 
 ## 8. Approval
 
-**Approved By:** Pending. The ISSM submits the SSP to the AO with the authorization package. A draft accompanies the request for the interim authorization to test in Phase 1.
+**Approved By:** The KESTREL AO approved version 0.29 on 2027-10-18 as the initial SSP, after the ISSM's review with the PMO ISSE and the team leads. It is the plan the interim authorization to test is requested against, and the baseline the SCA assesses. The ISSM submits the full SSP to the AO with the authorization package. Approving the plan accepts it as the assessment baseline, and it is not the risk decision of an authorization to operate.
 
 **AO Concurrence on Categorization:** Recorded separately in Section 3, on {{AO_CONCURRENCE}}.
 
-**Approval Date:** Pending.
+**Approval Date:** 2027-10-18, for the initial SSP. The full SSP is approved with the authorization package.
 
 ---
 
@@ -136,4 +137,4 @@ This plan names what KESTREL implements and what it does not yet, so it is a tar
 
 **Authoring format:** OSCAL generated from source.
 
-The sources listed at the top of this page generate both this page and [`kestrel-ssp.oscal.json`](kestrel-ssp.oscal.json), an OSCAL 1.1.2 system security plan. Nothing is edited in either output, so the two cannot drift apart. The OSCAL file also carries the SCTM's control rows, so KESTREL keeps one machine-readable plan rather than two. Each build is validated against NIST's SSP schema with `tools/oscal/validate.py` before it is committed.
+The sources listed at the top of this page generate both this page and [`kestrel-ssp.oscal.json`](kestrel-ssp.oscal.json), an OSCAL 1.1.2 system security plan. Nothing is edited in either output, so the two cannot drift apart. The OSCAL file also carries the SCTM's control rows, so KESTREL keeps one machine-readable plan rather than two. Each build is validated against NIST's SSP schema with `tools/oscal/validate.py`, and loaded with compliance-trestle by `tools/oscal/trestle_check.py`, which confirms one implemented requirement per SCTM control. Both run in the Validate infrastructure workflow on every change.

@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/kestrel-ssp.oscal.json, tools/oscal/**, tools/ssp/build.py, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/kestrel-ssp.oscal.json, tools/oscal/**, tools/ssp/build.py, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,22 @@ jobs:
           python3 tools/ccb/test_check.py
       - name: Check the demo clock keeps pace with the work
         run: python3 tools/github/pace.py --check
+
+  oscal:
+    name: OSCAL system security plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema==4.26.0 compliance-trestle==5.2.1
+      - name: Validate the plan against NIST's OSCAL 1.1.2 SSP schema
+        run: python3 tools/oscal/validate.py tools/oscal/oscal_ssp_schema.json docs/06-ssp/kestrel-ssp.oscal.json
+      - name: Load the plan with compliance-trestle and check it against the SCTM
+        run: |
+          python3 tools/oscal/trestle_check.py
+          python3 tools/oscal/test_trestle_check.py
 
   policy:
     name: Azure Policy and crypto inventory

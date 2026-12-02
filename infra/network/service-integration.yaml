@@ -19,7 +19,7 @@ services:
       - { to: mt2-prod, flows: [F7], ports: [443] }
       - { to: plat-prod, flows: [F14, F38, F40], ports: [443] }
     owner: Platform Team
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: api-management
     service: API Management
@@ -30,7 +30,7 @@ services:
     connections:
       - { to: mt2-prod, flows: [F7], ports: [443] }
     owner: Platform Team
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: aks-plat-prod
     service: AKS, the shared services and pipeline runners
@@ -45,7 +45,7 @@ services:
       - { to: mt2-devtest, flows: [F24], ports: [443] }
       - { to: datacenter, flows: [F35, F10], ports: [443, 22] }
     owner: Platform Team
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: aks-ml-prod
     service: AKS, model serving with KServe
@@ -56,7 +56,7 @@ services:
     connections:
       - { to: datacenter, flows: [F10], ports: [443] }
     owner: ML Team
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: aks-mt1-prod
     service: AKS, the analyst portal and the LLM analyst assistant
@@ -68,7 +68,7 @@ services:
       - { to: ml-prod, flows: [F9, F16], ports: [443] }
       - { to: datacenter, flows: [F8, F10], ports: [443] }
     owner: Mission Team 1
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: aks-mt2-prod
     service: AKS, the signals workbench, the partner API, and the mission-planning agent
@@ -80,7 +80,7 @@ services:
       - { to: ml-prod, flows: [F9, F16], ports: [443] }
       - { to: datacenter, flows: [F8, F10], ports: [443] }
     owner: Mission Team 2
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: aml-training
     service: Azure Machine Learning compute clusters
@@ -91,7 +91,7 @@ services:
     connections:
       - { to: plat-prod, flows: [F25], ports: [443] }
     owner: ML Team
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: aci-agent-tools
     service: Container Instances, the mission-planning agent's tools
@@ -102,7 +102,7 @@ services:
     interface: HTTPS from the agent only, inside its own spoke
     connections: []
     owner: Mission Team 2
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: foundation-model
     service: Azure OpenAI
@@ -112,7 +112,7 @@ services:
     interface: HTTPS on 443 at a private endpoint, with workload identity and no local keys
     connections: []
     owner: ML Team
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: report-index
     service: Azure AI Search
@@ -122,7 +122,7 @@ services:
     interface: HTTPS on 443 at a private endpoint, reached only from its own spoke
     connections: []
     owner: Mission Team 1
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: portal-database
     service: Azure SQL Database
@@ -132,7 +132,7 @@ services:
     interface: TDS on 1433 at a private endpoint, reached only from its own spoke
     connections: []
     owner: Mission Team 1
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
 
   - id: spoke-vaults
     service: Key Vault Premium, one per spoke
@@ -142,7 +142,17 @@ services:
     interface: HTTPS on 443 at a private endpoint, reached only from its own spoke
     connections: []
     owner: Platform Team (Tier 0 administrators)
-    reviewed: 2027-07-20
+    reviewed: 2027-10-16
+
+  - id: security-export
+    service: Event Hubs, the security workspace's export
+    spoke: plat-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: AMQP over TLS on 5671 at a private endpoint, read only by the data center's Splunk forwarders with Entra ID, and no shared keys
+    connections: []
+    owner: Platform Team
+    reviewed: 2027-10-16
 
 # Connections ended at a review, with the reason. None have been ended yet.
 terminated: []

@@ -119,7 +119,7 @@ Every change process also feeds one Security Impact Analysis intake in Jira Serv
 |---|---|---|---|---|
 | GV-5.1: Security Architecture and Design Document (SADD) | Currently Does | PL-8, PL-8(1), PM-7 | [GV-5.1](../04-sip/11-governance.md#gv-51-security-architecture-and-design-document-sadd) |  |
 | GV-5.2: Security Implementation Plan | Planned | None | [GV-5.2](../04-sip/11-governance.md#gv-52-security-implementation-plan) |  |
-| GV-5.3: System Security Plan (SSP) | Planned | PL-2, PL-1, PL-7 | [GV-5.3](../04-sip/11-governance.md#gv-53-system-security-plan-ssp) |  |
+| GV-5.3: System Security Plan (SSP) | Partially Does | PL-2, PL-1, PL-7 | [GV-5.3](../04-sip/11-governance.md#gv-53-system-security-plan-ssp) |  |
 | GV-5.4: Categorization and Control Selection Document (CCSD) | Currently Does | RA-2, PL-11 | [GV-5.4](../04-sip/11-governance.md#gv-54-categorization-and-control-selection-document-ccsd) |  |
 | GV-5.5: Security Categorization | Planned | RA-2, PL-10 | [GV-5.5](../04-sip/11-governance.md#gv-55-security-categorization) |  |
 | GV-5.6: System Interconnection Agreements (ISA/MOU/MOA) | Planned | CA-3, CA-3(7) | [GV-5.6](../04-sip/11-governance.md#gv-56-system-interconnection-agreements-isamoumoa) |  |

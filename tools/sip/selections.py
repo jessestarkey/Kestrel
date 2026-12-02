@@ -960,7 +960,7 @@ MANAGE = {
 'GV-5.2': dict(tools=['jira', 'confluence', 'gitlab'], team=PMO, deps='GV-5.1',
     tailoring="This plan is built from the SADD in GitLab, and its records load into Jira as stories and sub-tasks. The program manager approves each revision, and it is revised each quarter from Phase 1."),
 'GV-5.3': dict(tools=['emass', 'confluence', 'trestle'], team='Security Team (ISSM)', deps='GV-5.1, GV-1.2',
-    tailoring="The ISSM drafts the SSP in OSCAL with Trestle from the first version, and publishes it to eMASS. The AO approves an initial SSP before the interim authorization to test, and the full one with the package."),
+    tailoring="The SSP is generated as OSCAL from its sources, loaded and checked with Trestle on every change, and published to eMASS. The AO approves an initial SSP before the interim authorization to test, and the full one with the package."),
 'GV-5.4': dict(tools=['confluence', 'emass'], team=PMO, deps='GV-1.2',
     tailoring="The CCSD lists the 18 information types and the tailoring actions. Version 1.1 is approved, after 1.0. It is revised whenever an information type, interconnection, or boundary changes, including a slip of tailoring action 3."),
 'GV-5.5': dict(tools=['emass'], team=PMO, deps='GV-5.4',

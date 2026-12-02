@@ -682,7 +682,7 @@
 
 **Selected Tool / Product / Service:** eMASS, Confluence Data Center, compliance-trestle (OSCAL)
 
-**Environment-Specific Tailoring:** The ISSM drafts the SSP in OSCAL with Trestle from the first version, and publishes it to eMASS. The AO approves an initial SSP before the interim authorization to test, and the full one with the package.
+**Environment-Specific Tailoring:** The SSP is generated as OSCAL from its sources, loaded and checked with Trestle on every change, and published to eMASS. The AO approves an initial SSP before the interim authorization to test, and the full one with the package.
 
 **Accountable Team:** Security Team (ISSM)
 

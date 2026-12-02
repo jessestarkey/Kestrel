@@ -11,12 +11,12 @@ CASES = {
     'a connection the rule base does not allow': ('      - { to: ml-prod, flows: [F9, F16], ports: [443] }\n      - { to: datacenter, flows: [F8, F10], ports: [443] }\n    owner: Mission Team 1',
                                                   '      - { to: mt2-prod, flows: [F7], ports: [443] }\n      - { to: datacenter, flows: [F8, F10], ports: [443] }\n    owner: Mission Team 1'),
     'a connection with no flow': ('      - { to: plat-prod, flows: [F25], ports: [443] }', '      - { to: plat-prod, flows: [], ports: [443] }'),
-    'a flow that does not exist': ('      - { to: mt2-prod, flows: [F7], ports: [443] }\n    owner: Platform Team\n    reviewed: 2027-07-20\n\n  - id: aks-plat-prod',
-                                   '      - { to: mt2-prod, flows: [F77], ports: [443] }\n    owner: Platform Team\n    reviewed: 2027-07-20\n\n  - id: aks-plat-prod'),
+    'a flow that does not exist': ('      - { to: mt2-prod, flows: [F7], ports: [443] }\n    owner: Platform Team\n    reviewed: 2027-10-16\n\n  - id: aks-plat-prod',
+                                   '      - { to: mt2-prod, flows: [F77], ports: [443] }\n    owner: Platform Team\n    reviewed: 2027-10-16\n\n  - id: aks-plat-prod'),
     'a subnet the spoke does not have': ('    subnet: training\n', '    subnet: gpu\n'),
     'a delegation the spoke file lacks': ('    delegation: Microsoft.ContainerInstance/containerGroups\n', '    delegation: Microsoft.Web/serverFarms\n'),
     'a connection with no ports': ('      - { to: plat-prod, flows: [F14, F38, F40], ports: [443] }', '      - { to: plat-prod, flows: [F14, F38, F40] }'),
-    'a stale review': ('    owner: ML Team\n    reviewed: 2027-07-20\n\n  - id: aks-mt1-prod', '    owner: ML Team\n    reviewed: 2027-03-01\n\n  - id: aks-mt1-prod'),
+    'a stale review': ('    owner: ML Team\n    reviewed: 2027-10-16\n\n  - id: aks-mt1-prod', '    owner: ML Team\n    reviewed: 2027-03-01\n\n  - id: aks-mt1-prod'),
     'an ended connection with no reason': ('terminated: []', 'terminated:\n  - { service: report-index, date: 2027-07-01 }'),
 }
 

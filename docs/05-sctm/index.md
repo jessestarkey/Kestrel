@@ -13,12 +13,12 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.27 |
-| Date | 2027-10-16 |
+| SCTM Version | 0.28 |
+| Date | 2027-10-18 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.15 |
+| Source SIP Version | 0.16 |
 | SSP Validation | Built from the same sources as the SSP, so the two agree by construction. Each submission still checks them against each other. |
 | Classification / Handling | CUI |
 
@@ -53,6 +53,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.25 | 2027-10-13 | KESTREL ISSM | Recorded user authentication, the notice and consent banner, and logon limits |
 | 0.26 | 2027-10-14 | KESTREL ISSM | Recorded cloud workload identities |
 | 0.27 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |
+| 0.28 | 2027-10-18 | KESTREL ISSM | Rebased on Security Implementation Plan 0.16 |
 
 ---
 
@@ -424,8 +425,8 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 
 | Control ID | Control Name | Designation | Implementation Status | Narrative |
 |---|---|---|---|---|
-| PL-1 | Policy and Procedures | System-Specific | Planned | The program manager will issue the planning policy as part of KESTREL's system security policy. The SSP and the governing plans hold the procedures. The Configuration Control Board will approve the policy and plans, and each will be reviewed at least once a year. The SSP describes them under [GV-1.1](../06-ssp/11-governance.md#gv-1-security-governance-structure), [GV-5.3](../06-ssp/11-governance.md#gv-5-authorization-management). |
-| PL-2 | System Security and Privacy Plans | System-Specific | Planned | The ISSM will keep KESTREL's System Security Plan in OSCAL from its first version and publish it to eMASS. It describes the boundary, the components, the information types and categorization, and how each SADD outcome is implemented. The AO approves an initial SSP before the interim authorization to test, and the full SSP with the authorization package. It is reviewed each year and with each continuous monitoring cycle. The SSP describes it under [GV-5.3](../06-ssp/11-governance.md#gv-5-authorization-management). |
+| PL-1 | Policy and Procedures | System-Specific | Partially implemented | The program manager will issue the planning policy as part of KESTREL's system security policy. The SSP and the governing plans hold the procedures. The Configuration Control Board will approve the policy and plans, and each will be reviewed at least once a year. The SSP describes them under [GV-1.1](../06-ssp/11-governance.md#gv-1-security-governance-structure), [GV-5.3](../06-ssp/11-governance.md#gv-5-authorization-management). |
+| PL-2 | System Security and Privacy Plans | System-Specific | Partially implemented | The ISSM will keep KESTREL's System Security Plan in OSCAL from its first version and publish it to eMASS. It describes the boundary, the components, the information types and categorization, and how each SADD outcome is implemented. The AO approves an initial SSP before the interim authorization to test, and the full SSP with the authorization package. It is reviewed each year and with each continuous monitoring cycle. The SSP describes it under [GV-5.3](../06-ssp/11-governance.md#gv-5-authorization-management). Evidence: [GV-5.3.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.3.1/README.md), [GV-5.3.2](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.3.2/README.md), [GV-5.3.4](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.3.4/README.md). |
 | PL-4 | Rules of Behavior | System-Specific | Planned | Every user will sign the rules of behavior before their account is created, and each year after. A lapsed acknowledgment disables the account, and the ISSM refers violations to the PSO. The SSP describes it under [GV-2.4](../06-ssp/11-governance.md#gv-2-policy-and-awareness). |
 | PL-4(1) | Rules of Behavior \| Social Media and External Site/Application Usage Restrictions | System-Specific | Planned | The rules of behavior will restrict what users may post about KESTREL on social media and external sites, and what external applications they may use with KESTREL information. The SSP describes it under [GV-2.4](../06-ssp/11-governance.md#gv-2-policy-and-awareness). |
 | PL-8 | Security and Privacy Architectures | System-Specific | Implemented | KESTREL's security architecture will be the SADD, built from the CCSD and the SABER. The AO approves it as the design basis, and it is rebuilt whenever the CCSD, the system description, or the SABER version changes. The SSP describes it under [GV-5.1](../06-ssp/11-governance.md#gv-5-authorization-management). Evidence: [GV-5.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.1.1/README.md), [GV-5.1.2](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.1.2/README.md), [GV-5.1.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.1.3/README.md). |
