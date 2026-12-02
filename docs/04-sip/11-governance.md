@@ -713,7 +713,7 @@
 
 **Selected Tool / Product / Service:** Confluence Data Center, eMASS
 
-**Environment-Specific Tailoring:** The CCSD lists the 18 information types and the tailoring actions. Version 1.0 is approved, and 1.1 is in SCA review. It is revised whenever an information type, interconnection, or boundary changes, including a slip of tailoring action 3.
+**Environment-Specific Tailoring:** The CCSD lists the 18 information types and the tailoring actions. Version 1.1 is approved, after 1.0. It is revised whenever an information type, interconnection, or boundary changes, including a slip of tailoring action 3.
 
 **Accountable Team:** Program Office (PMO ISSE)
 

@@ -11,11 +11,11 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.14 |
-| Date | 2027-09-30 |
+| SIP Version | 0.15 |
+| Date | 2027-10-16 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
-| Source SADD Version | 0.11, submitted for AO approval as 1.0 |
+| Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -36,12 +36,13 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.12 | 2026-11-30 | KESTREL PMO ISSE | Published the dependency graph, and removed the accepted dependency warnings the activity-level dependencies replaced |
 | 0.13 | 2027-02-15 | KESTREL PMO ISSE | Selected STIG Manager as the system of record for STIG reviews, in six records |
 | 0.14 | 2027-09-30 | KESTREL PMO ISSE | Re-baselined under CCB-2027-019: Phase 1 runs to 2028-06-30, the later phases move nine months, and the ATO decision moves to 2029-06-30 |
+| 0.15 | 2027-10-16 | KESTREL PMO ISSE | Rebased on SADD version 1.0, which the AO approved |
 
 ---
 
 ## 1. Purpose and Source
 
-This plan carries KESTREL's SADD, version 0.11, into RMF Step 3. It records the products and services chosen for each of the SADD's {{NREC}} in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The SADD is still awaiting AO approval, so this plan is drafted against version 0.9 and is re-baselined when the SADD is approved as 1.0.
+This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the products and services chosen for each of the SADD's {{NREC}} in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The SADD is still awaiting AO approval, so this plan is drafted against version 0.9 and is re-baselined when the SADD is approved as 1.0.
 
 **Approving authority note:** the AO approves the SADD, but only the program manager commits the staff, contracts, and budget this plan assumes. The program manager therefore approves this plan.
 
@@ -110,7 +111,7 @@ Each contract below groups the products bought under one vehicle. The Records co
 
 ## Approval
 
-**Approved By:** Pending. The KESTREL program manager approves this plan once the SADD is approved.
+**Approved By:** Pending. With the SADD approved on 2027-10-16, the KESTREL program manager approves this plan under Security Implementation Plan (`GV-5.2`).
 
 **Circulated To:** the performer's team leads, the contracting officer, the program's budget lead, the ISSM, and the CSSP for its containment role.
 

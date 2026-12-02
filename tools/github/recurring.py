@@ -31,6 +31,19 @@ CYCLES = {
         'triggers': 'any change of role holder, organization, contract, or boundary',
         'due': [('2028', '2028-01-15', '2028-02-15')],
     },
+    'GV-5.1.3': {
+        'title': 'SADD annual review',
+        'outcome': 'GV-5.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office (PMO ISSE)',
+        'procedure': 'https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/index.md#10-approval-and-periodic-review',
+        'scope': ('Review the SADD against the fielded architecture, the approved CCSD, the system description, and the '
+                  'SABER version, and revise anything that no longer matches. A revision that changes the design goes '
+                  'back to the AO for approval.'),
+        'triggers': ('a CCSD revision that changes the approved control set, an overlay applied or removed, a '
+                     'categorization change, or the fielded architecture diverging from the SADD'),
+        'due': [('2028', '2028-09-16', '2028-10-16')],
+    },
     'ID-5.1.3': {
         'title': 'Account Management Plan annual review',
         'outcome': 'ID-5.1',

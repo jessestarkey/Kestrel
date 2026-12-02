@@ -1265,7 +1265,7 @@
 
 ### GV-5.1: Security Architecture and Design Document (SADD)
 
-**Design Intent:** The PMO ISSE authors this SADD from the AO-approved CCSD, generating its carried fields from the SABER and writing its design intents by hand. The chief engineer and the ISSM review it, and the AO approves it as KESTREL's design basis. Its approval depends on the AO approving CCSD version 1.1, whose changes it already designs. It is reviewed each year. It is rebuilt whenever a CCSD revision changes the approved control set, or the system description or the SABER version changes.
+**Design Intent:** The PMO ISSE authors this SADD from the AO-approved CCSD, generating its carried fields from the SABER and writing its design intents by hand. The chief engineer and the ISSM review it, and the AO approves it as KESTREL's design basis. The AO approved version 1.0 on 2027-10-16, after approving CCSD version 1.1, whose changes it already designed. It is reviewed each year from that date. It is rebuilt whenever a CCSD revision changes the approved control set, or the system description or the SABER version changes.
 
 **NIST Control Mapping:**
 
@@ -1435,7 +1435,7 @@
 
 ### GV-5.4: Categorization and Control Selection Document (CCSD)
 
-**Design Intent:** KESTREL's CCSD lists its 18 information types with their provisional values and the control selection and tailoring that follow. The AO approved version 1.0, and version 1.1, covering the system's growth since, is in SCA review. The PMO ISSE revises it whenever an information type, interconnection, or boundary changes.
+**Design Intent:** KESTREL's CCSD lists its 18 information types with their provisional values and the control selection and tailoring that follow. The AO approved version 1.0, and then version 1.1, covering the system's growth since, on 2027-10-16. The PMO ISSE revises it whenever an information type, interconnection, or boundary changes.
 
 **NIST Control Mapping:**
 

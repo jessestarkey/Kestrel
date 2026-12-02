@@ -54,6 +54,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.25 | 2027-10-09 | KESTREL ISSM | Recorded network logging, flow F43, and the flow log storage exemption |
 | 0.26 | 2027-10-13 | KESTREL ISSM | Recorded the hardware certificate sign-in policies, the notice and consent banner, and the STIG logon limits |
 | 0.27 | 2027-10-14 | KESTREL ISSM | Recorded cloud workload identities and the Entra token policy |
+| 0.28 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |
 
 ---
 

@@ -11,10 +11,10 @@ This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO a
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SADD Version | 0.11 |
-| Date | 2026-11-17 |
+| SADD Version | 1.0 |
+| Date | 2027-10-16 |
 | Prepared By | KESTREL PMO ISSE |
-| Approved By | Pending. Version 0.8 is submitted to the KESTREL AO for approval as version 1.0. |
+| Approved By | KESTREL Authorizing Official (AO), 2027-10-16 |
 | Classification / Handling | CUI |
 | Security Categorization | Confidentiality High, Integrity High, Availability Moderate (see Section 2) |
 
@@ -33,6 +33,7 @@ This SADD is KESTREL's RMF "Step 2.5: Design." It turns the control set the AO a
 | 0.9 | 2026-11-25 | KESTREL PMO ISSE | Allowed persistent memory for an agent the review board approves, with the coding agent as the first, and kept agents that reach the fleet stateless |
 | 0.10 | 2026-11-26 | KESTREL PMO ISSE | Took up the 21 claims SABER v2.0 added for controls the design met unclaimed, closed their gap register rows, and recorded portable storage sanitization as not applicable |
 | 0.11 | 2026-11-30 | KESTREL PMO ISSE | Took up the AC-18(5) claim SABER v2.0 added for antenna and transmit power, closing the last unassigned control |
+| 1.0 | 2027-10-16 | KESTREL PMO ISSE | Approved by the AO as KESTREL's design basis, after the AO approved CCSD version 1.1 the same day. The approval came about eleven months after version 0.8 was submitted |
 
 ---
 
@@ -60,9 +61,9 @@ It covers the one KESTREL authorization boundary, namely the IL5 cloud's hub and
 | FIPS 199 / CNSSI 1253 Impact Level (Integrity) | High |
 | FIPS 199 / CNSSI 1253 Impact Level (Availability) | Moderate |
 | Resulting NIST SP 800-53 Rev 5 Baseline | Selected per objective under CNSSI 1253, from the High confidentiality, High integrity, and Moderate availability columns |
-| Categorization and Control Selection Document (CCSD) | Version 1.0, approved by the AO on 2026-10-02. Version 1.1 is in SCA review and changes no impact value or control selection. It adds the alternate site to the boundary, along with the performer interconnection, the in-boundary foundation model, and the Microsoft 365 DoD tenant. It also adds the vendor and parent organization device paths, tailoring action 6, and the contingent recast of action 3. |
+| Categorization and Control Selection Document (CCSD) | Version 1.1, approved by the AO on 2027-10-16. Version 1.0 was approved on 2026-10-02, and 1.1 changes no impact value or control selection. It adds the alternate site to the boundary, along with the performer interconnection, the in-boundary foundation model, and the Microsoft 365 DoD tenant. It also adds the vendor and parent organization device paths, tailoring action 6, and the contingent recast of action 3. |
 
-The PMO ISSE drafted the CCSD, the SCA reviewed it, and the AO approved version 1.0. This SADD is built against that version and does not re-derive it. It also designs the version 1.1 changes, so its approval as version 1.0 depends on the AO approving CCSD version 1.1, and a change to 1.1 is a revision trigger. High confidentiality comes from one information type, the command link and root signing key material, which lives only in the HSMs and the datalink crypto modules. The design concentrates its High confidentiality controls there.
+The PMO ISSE drafted the CCSD, the SCA reviewed it, and the AO approved version 1.0 and then version 1.1. This SADD is built against version 1.1 and does not re-derive it. A CCSD revision that changes the approved control set is a revision trigger. High confidentiality comes from one information type, the command link and root signing key material, which lives only in the HSMs and the datalink crypto modules. The design concentrates its High confidentiality controls there.
 
 **Applicable overlays,** carried from CCSD Section 6:
 
@@ -326,7 +327,9 @@ SI-8 is not a gap. The AO removed it in CCSD tailoring action 1, and its one own
 
 ## 10. Approval and Periodic Review
 
-**Approved By:** Pending. Version 0.8 is submitted to the KESTREL AO for approval as version 1.0.
+**Approved By:** The KESTREL AO approved version 1.0 on 2027-10-16 as KESTREL's design basis, after approving CCSD version 1.1 the same day. The ISSM and the chief engineer reviewed it first.
+
+**Next Review:** 2028-10-16, a year after approval.
 
 **Review Cadence:** Annually, and whenever a revision trigger below occurs.
 

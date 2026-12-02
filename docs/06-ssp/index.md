@@ -13,13 +13,13 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.27 |
-| Date | 2027-10-14 |
+| SSP Version | 0.28 |
+| Date | 2027-10-16 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
-| Source CCSD Version | 1.0, with 1.1 pending |
-| Source SADD Version | 0.11 |
-| Source SIP Version | 0.13 |
+| Source CCSD Version | 1.1 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.15 |
 | Board Status Snapshot | 2026-12-02, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
@@ -54,16 +54,17 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.25 | 2027-10-09 | KESTREL ISSM | Recorded network logging, flow F43, and the flow log storage exemption |
 | 0.26 | 2027-10-13 | KESTREL ISSM | Recorded the hardware certificate sign-in policies, the notice and consent banner, and the STIG logon limits |
 | 0.27 | 2027-10-14 | KESTREL ISSM | Recorded cloud workload identities and the Entra token policy |
+| 0.28 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |
 
 ---
 
 ## 1. Purpose and Source
 
-This SSP records how KESTREL has implemented the tailored control set that SADD version 0.11 designed, and that Security Implementation Plan version 0.13 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
+This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.15 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 335 planned, 16 partially does, 13 currently does. The board snapshot was taken on 2026-12-02.
+**Status today.** 364 in-scope outcomes: 334 planned, 16 partially does, 14 currently does. The board snapshot was taken on 2026-12-02.
 
 ---
 
@@ -501,10 +502,10 @@ KESTREL is a national security system, so its controls are selected per objectiv
 |---|---|---|---|
 | 1 | SI-8 | Removed | Approved |
 | 2 | AC-11 | Scoped | Approved |
-| 3 | SI-2 | Compensating control | Modified: approved until the replacement workstation fields, and no later than 2027-09-30. On 2027-09-30, when the schedule was re-baselined, the AO re-dated it to no later than 2028-12-31, still before the fleet integrates. Version 1.1 proposes recasting it as a contingent approval, used only if the replacement slips and the AO re-dates it, since the workstation is not connected before fleet integration. |
+| 3 | SI-2 | Compensating control | Modified: approved until the replacement workstation fields, and no later than 2027-09-30. On 2027-09-30, when the schedule was re-baselined, the AO re-dated it to no later than 2028-12-31, still before the fleet integrates. Version 1.1 recasts it as a contingent approval, used only if the replacement slips and the AO re-dates it, since the workstation is not connected before fleet integration. The AO approved the recast on 2027-10-16. |
 | 4 | SR-11(3) | Added | Approved |
-| 5 | SA-9(5) | Added | Approved. Version 1.1's parameter change awaits AO approval. |
-| 6 | IA-2(1) | Compensating control | Pending, with an annual review proposed |
+| 5 | SA-9(5) | Added | Approved. The AO approved version 1.1's parameter change on 2027-10-16. |
+| 6 | IA-2(1) | Compensating control | Approved on 2027-10-16, reviewed each year with the privileged access review |
 
 The [SCTM](../05-sctm/index.md) carries the resulting 423 controls, with each one's System-Specific, Hybrid, or Inherited designation.
 
@@ -537,10 +538,10 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DE: Detection](08-detection.md) | 20 | 15 | 5 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
-| [GV: Governance](11-governance.md) | 33 | 29 | 1 | 3 | 0 |
+| [GV: Governance](11-governance.md) | 33 | 28 | 1 | 4 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **335** | **16** | **13** | **0** |
+| **Total** | **364** | **334** | **16** | **14** | **0** |
 
 ---
 

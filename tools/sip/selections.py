@@ -962,7 +962,7 @@ MANAGE = {
 'GV-5.3': dict(tools=['emass', 'confluence', 'trestle'], team='Security Team (ISSM)', deps='GV-5.1, GV-1.2',
     tailoring="The ISSM drafts the SSP in OSCAL with Trestle from the first version, and publishes it to eMASS. The AO approves an initial SSP before the interim authorization to test, and the full one with the package."),
 'GV-5.4': dict(tools=['confluence', 'emass'], team=PMO, deps='GV-1.2',
-    tailoring="The CCSD lists the 18 information types and the tailoring actions. Version 1.0 is approved, and 1.1 is in SCA review. It is revised whenever an information type, interconnection, or boundary changes, including a slip of tailoring action 3."),
+    tailoring="The CCSD lists the 18 information types and the tailoring actions. Version 1.1 is approved, after 1.0. It is revised whenever an information type, interconnection, or boundary changes, including a slip of tailoring action 3."),
 'GV-5.5': dict(tools=['emass'], team=PMO, deps='GV-5.4',
     tailoring="The categorization is High for confidentiality and integrity and Moderate for availability, by CNSSI 1253's high-water mark over the CCSD's information types. It is reassessed with every CCSD revision."),
 'GV-5.6': dict(tools=['confluence', 'emass'], team='Program Office', deps="GV-1.2, Cyber defense service provider, Cross domain service provider and IL6 enclave AO, Partner nations, Performer, DoD PKI and External Certificate Authorities, DNS threat feed vendor, Paging service, Parent organization's managed devices",
