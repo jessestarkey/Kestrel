@@ -127,3 +127,22 @@ test_storage_without_infrastructure_encryption_denied if {
 test_sql_on_platform_keys_denied if {
 	count(deny) == 1 with input as plan("azurerm_mssql_server", {"public_network_access_enabled": false, "minimum_tls_version": "1.2"})
 }
+
+flow_log_storage := {
+	"public_network_access_enabled": true, "min_tls_version": "TLS1_2",
+	"infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}],
+	"tags": object.union(good_tags, {"policy-exemption": "CCB-2027-022"}),
+	"network_rules": [{"default_action": "Deny", "bypass": ["AzureServices"], "ip_rules": [], "virtual_network_subnet_ids": []}],
+}
+
+test_exempt_flow_log_storage_allowed if {
+	count(deny) == 0 with input as plan("azurerm_storage_account", flow_log_storage)
+}
+
+test_exempt_storage_with_an_ip_rule_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", object.union(object.remove(flow_log_storage, ["network_rules"]), {"network_rules": [{"default_action": "Deny", "bypass": ["AzureServices"], "ip_rules": ["203.0.113.5"], "virtual_network_subnet_ids": []}]}))
+}
+
+test_public_storage_without_its_decision_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", object.union(object.remove(flow_log_storage, ["tags"]), {"tags": good_tags}))
+}

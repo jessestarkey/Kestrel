@@ -51,6 +51,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.22 | 2027-09-30 | KESTREL ISSM | Moved the phases, the assessment, and the ATO decision under the schedule re-baseline, CCB-2027-019 |
 | 0.23 | 2027-10-02 | KESTREL ISSM | Recorded the security monitoring platform, its sources, and its routing |
 | 0.24 | 2027-10-07 | KESTREL ISSM | Recorded resource logging for data services, clusters, and the edge |
+| 0.25 | 2027-10-09 | KESTREL ISSM | Recorded network logging, flow F43, and the flow log storage exemption |
 
 ---
 

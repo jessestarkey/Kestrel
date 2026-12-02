@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-10-07T00:00:00Z",
-      "version": "0.24",
+      "last-modified": "2027-10-09T00:00:00Z",
+      "version": "0.25",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -4401,13 +4401,28 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.6.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DE-2.6.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.7.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.7.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.7.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.7.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.7.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.7.3"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "6d5eb714-dc0a-5569-bd95-8d2fc84d9a82",
-              "description": "Implemented through AP-4.3 (Planned), AI-4.16 (Planned), AI-6.4 (Planned), DA-2.3 (Planned), DE-2.1 (Planned), DE-2.2 (Partially Does), DE-2.3 (Partially Does), DE-2.4 (Planned), DE-2.5 (Planned), DE-2.6 (Partially Does), DE-2.7 (Planned), DE-2.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-4.3 (Planned), AI-4.16 (Planned), AI-6.4 (Planned), DA-2.3 (Planned), DE-2.1 (Planned), DE-2.2 (Partially Does), DE-2.3 (Partially Does), DE-2.4 (Planned), DE-2.5 (Planned), DE-2.6 (Partially Does), DE-2.7 (Partially Does), DE-2.8 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

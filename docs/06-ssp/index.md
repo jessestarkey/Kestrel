@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.24 |
-| Date | 2027-10-07 |
+| SSP Version | 0.25 |
+| Date | 2027-10-09 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.0, with 1.1 pending |
@@ -51,6 +51,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.22 | 2027-09-30 | KESTREL ISSM | Moved the phases, the assessment, and the ATO decision under the schedule re-baseline, CCB-2027-019 |
 | 0.23 | 2027-10-02 | KESTREL ISSM | Recorded the security monitoring platform, its sources, and its routing |
 | 0.24 | 2027-10-07 | KESTREL ISSM | Recorded resource logging for data services, clusters, and the edge |
+| 0.25 | 2027-10-09 | KESTREL ISSM | Recorded network logging, flow F43, and the flow log storage exemption |
 
 ---
 
@@ -60,7 +61,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 338 planned, 13 partially does, 13 currently does. The board snapshot was taken on 2026-12-02.
+**Status today.** 364 in-scope outcomes: 337 planned, 14 partially does, 13 currently does. The board snapshot was taken on 2026-12-02.
 
 ---
 
@@ -309,6 +310,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F40 | KESTREL users on their approved devices | Service desk in Platform Prod | Tickets, access requests, and the approvals that drive provisioning | Internet to boundary | Boundary Cloud Access Point, cloud hub inspection, DMZ edge WAF, TLS, CAC authentication |
 | F41 | VDI image build VM | Platform Prod | The STIG GPO package and its policy tool from Artifactory, and DNS lookups, while the VDI golden image is built | Spoke to spoke | Cloud hub inspection, rules allowing only these services, checksums verified before use, a build VM that exists only during the build on the VDI spoke's dedicated hosts |
 | F42 | Key import host in the data center's Tier 0 segment | Every spoke's Key Vault and its recovery vault in the second IL5 region | Customer-managed keys wrapped under each vault's key exchange key, the key exchange keys' public halves, and expiry checks | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, private endpoints, keys wrapped inside the HSMs and unwrapped only inside Key Vault's HSMs, Tier 0 identity |
+| F43 | Management interfaces of the firewalls and other devices on the out-of-band networks and the cloud hub's management subnet | Splunk heavy forwarders in the data center's security monitoring segment | Firewall traffic, threat, configuration, and system logs, and device event logs | Out-of-band network to the data center, and cloud to on-premises | One direction only, syslog over TLS to one port, data center hub inspection, dedicated circuit and IPsec tunnel between the hubs for the cloud hub's logs, nothing may connect into a management network |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 
@@ -530,13 +532,13 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [AP: Application](05-application.md) | 55 | 54 | 0 | 1 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
 | [DA: Data](07-data.md) | 27 | 21 | 3 | 3 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 16 | 4 | 0 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 15 | 5 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 29 | 1 | 3 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **338** | **13** | **13** | **0** |
+| **Total** | **364** | **337** | **14** | **13** | **0** |
 
 ---
 

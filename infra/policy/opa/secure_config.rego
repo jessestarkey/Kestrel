@@ -21,7 +21,20 @@ deny contains msg if {
 
 	# Azure defaults these services to public access, so a plan that omits the setting is public.
 	object.get(after(r), "public_network_access_enabled", true) != false
+	not exempt_storage(r)
 	msg := sprintf("%s: public network access must be disabled", [r.address])
+}
+
+# The one exemption: a storage account tagged with its board decision, whose network
+# rules deny everything except trusted Azure services (infra/policy/exemptions.yaml).
+exempt_storage(r) if {
+	r.type == "azurerm_storage_account"
+	regex.match(`^CCB-[0-9]{4}-[0-9]{3}$`, object.get(object.get(after(r), "tags", {}), "policy-exemption", ""))
+	rules := after(r).network_rules[0]
+	rules.default_action == "Deny"
+	rules.bypass == ["AzureServices"]
+	count(object.get(rules, "ip_rules", [])) == 0
+	count(object.get(rules, "virtual_network_subnet_ids", [])) == 0
 }
 
 deny contains msg if {

@@ -41,3 +41,24 @@ run "known_bad_categories_are_blocked" {
     error_message = "Malware and command-and-control categories must be blocked."
   }
 }
+
+run "every_rule_and_change_reaches_splunk" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for r in panos_security_policy.shared.rules : r.log_setting == panos_log_forwarding_profile.splunk.name])
+    error_message = "Every rule forwards its logs through the Splunk log forwarding profile."
+  }
+  assert {
+    condition     = alltrue([for m in panos_log_forwarding_profile.splunk.match_list : m.send_syslog == tolist([panos_syslog_profile.splunk.name]) && m.send_to_panorama])
+    error_message = "Every log type goes to Splunk and to Panorama."
+  }
+  assert {
+    condition     = alltrue([for s in panos_syslog_profile.splunk.servers : s.transport == "SSL"]) && length(panos_syslog_profile.splunk.servers) == 2
+    error_message = "Both heavy forwarders receive the logs over TLS."
+  }
+  assert {
+    condition     = panos_config_log_settings.splunk.syslog_profiles == tolist([panos_syslog_profile.splunk.name])
+    error_message = "Configuration changes, including rule changes, go to Splunk."
+  }
+}

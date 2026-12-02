@@ -1,0 +1,55 @@
+---
+# Checks the DNS logging settings without reaching the Grid.
+# Run from infra/ansible: ansible-playbook -i inventories/datacenter tests/dns-logging-settings.yml
+- name: Check the DNS logging settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/dns_logging/defaults/main.yml
+  vars:
+    sources: "{{ lookup('ansible.builtin.file', '../../splunk/sources.yaml') | from_yaml }}"
+    dns_source: "{{ sources.sources | selectattr('id', 'equalto', 'dns') | first }}"
+  tasks:
+    - name: Queries and responses are logged, which the Grid leaves off by default
+      ansible.builtin.assert:
+        that:
+          - dns_logging_categories.log_queries
+          - dns_logging_categories.log_responses
+          - "'DNS_QUERIES' in dns_logging_categories_sent"
+          - "'DNS_RESPONSES' in dns_logging_categories_sent"
+
+    - name: The logs travel over TLS from the LAN interface to Splunk's DNS listener
+      ansible.builtin.assert:
+        that:
+          - dns_logging_server_settings.connection_type == 'STCP'
+          - dns_logging_server_settings.local_interface == 'LAN'
+          - dns_logging_server_settings.only_category_list
+          - dns_logging_port == dns_source.listen.port
+
+    - name: Build the server list the role writes, with a stand-in upload token
+      ansible.builtin.set_fact:
+        servers: >-
+          {{ ['dc-splunk-hf-01.kestrel.mil', 'dc-splunk-hf-02.kestrel.mil'] | map('community.general.dict_kv', 'address_or_fqdn')
+             | map('combine', dns_logging_server_settings,
+                   {'port': dns_logging_port | int, 'category_list': dns_logging_categories_sent, 'certificate_token': 'stand-in'}) | list }}
+
+    - name: Each forwarder gets the TLS settings, the port, the categories, and the CA token
+      ansible.builtin.assert:
+        that:
+          - servers | length == 2
+          - servers[1].address_or_fqdn == 'dc-splunk-hf-02.kestrel.mil'
+          - servers | map(attribute='connection_type') | unique | list == ['STCP']
+          - servers[0].port == 6515
+          - servers[0].certificate_token == 'stand-in'
+
+- name: Check the Grid Master inventory
+  hosts: infoblox_grid_master
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: The Grid Master is named with its WAPI account
+      ansible.builtin.assert:
+        that:
+          - groups['infoblox_grid_master'] | length == 1
+          - wapi_user | length > 0

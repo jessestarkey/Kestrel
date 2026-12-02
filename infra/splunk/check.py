@@ -11,7 +11,8 @@ The rules:
       capacity, and the cluster's factors fit its peers.
   (4) The alternate site's disk queue holds three days of the cloud feed and its own
       sources, so collection continues through a data center loss.
-  (5) Every forwarder waits for acknowledgment and verifies the indexers over TLS 1.2.
+  (5) Every forwarder waits for acknowledgment and verifies the indexers over TLS 1.2,
+      and each syslog listener has its own port and accepts only named networks.
   (6) Every detection has a severity routing.yaml knows, an allowed security domain, a
       schedule, suppression fields, and a drilldown that brings back its records.
 
@@ -76,6 +77,13 @@ if p['heavy_forwarders']['alternate_site']['disk_queue_gb'] < 3 * held:
 # (5) Delivery.
 if not p['use_ack'] or not p['tls']['verify_server_cert'] or p['tls']['version'] != 'tls1.2':
     errors.append('forwarders must wait for acknowledgment and verify the indexers over TLS 1.2')
+ports = [x['listen']['port'] for x in s['sources'] if x.get('listen')]
+if len(ports) != len(set(ports)):
+    errors.append('two syslog listeners share a port')
+for x in s['sources']:
+    accept = x.get('listen', {}).get('accept_from', ['none'])
+    if x.get('listen') and (not accept or any(a in ('*', '0.0.0.0/0') for a in accept)):
+        errors.append(f"{x['id']}: its syslog listener must accept only named networks")
 
 # (6) Detections.
 for path in sorted(glob.glob(os.path.join(args[3] or os.path.join(HERE, 'detections'), '*.yaml'))):

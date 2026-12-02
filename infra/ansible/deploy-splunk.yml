@@ -114,7 +114,7 @@
         owner: splunk
         group: splunk
         mode: "0640"
-      loop: [kestrel_outputs_data_center, kestrel_outputs_alternate_site, kestrel_parsing]
+      loop: [kestrel_outputs_data_center, kestrel_outputs_alternate_site, kestrel_parsing, kestrel_syslog_inputs]
 
     - name: Install the server classes
       ansible.builtin.copy:

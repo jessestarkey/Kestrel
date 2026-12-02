@@ -63,4 +63,8 @@ run "the_spoke_plans_with_its_values" {
     condition     = length(var.clusters) == 0 || contains(keys(var.subnets), "aks")
     error_message = "A spoke with clusters needs an aks subnet."
   }
+  assert {
+    condition     = length(module.spoke.flow_log_ids) == 1
+    error_message = "Every spoke logs its VNet's flows."
+  }
 }

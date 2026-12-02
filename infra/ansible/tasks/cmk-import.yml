@@ -17,6 +17,10 @@
     loop_var: cmk_vault
     index_var: cmk_index
 
+- name: Restart every flow log after the flow log key rotates, since Microsoft's flow logs stop until re-enabled
+  ansible.builtin.include_tasks: flow-log-restart.yml
+  when: cmk_entry.restarts_flow_logs | default(false) and key_action.action == 'rotate'
+
 - name: Report a new etcd key version, which each cluster's KMS setting must name
   ansible.builtin.debug:
     msg: >-

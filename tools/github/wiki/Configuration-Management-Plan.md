@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.11 |
-| Date | 2027-10-07 |
+| CMP Version | 0.12 |
+| Date | 2027-10-09 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -38,6 +38,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.9 | 2027-09-01 | Platform Team lead | Added the VDI golden image and its build to Section 4 |
 | 0.10 | 2027-10-02 | Platform Team lead, with the Security Team | Added the security monitoring platform as code to Section 13 |
 | 0.11 | 2027-10-07 | Platform Team lead, with the Security Team | Added resource logging to Section 13 |
+| 0.12 | 2027-10-09 | Platform Team lead, with the Security Team | Added network logging to Section 13, and the out-of-band log path to Section 8 |
 
 ---
 
@@ -262,9 +263,10 @@ Hosts running payload vendor software stay in audit mode until the Security Team
 - Every allow rule names its applications, is never open at both ends, and carries the strict security profile group.
 - Dev/test zones reach production only for F25's shared services, and nothing crosses between the two mission teams.
 - Traffic leaves to the outside only for the outbound flows, and only to named URL categories, the DoD time servers, or the dynamic lists Microsoft and the CSSP publish.
+- A management network is never a destination, and sends only its logs to the security monitoring segment, under F43.
 - The last rule denies everything else, and every rule logs at session end.
 
-A check in the Validate infrastructure workflow tests each property, and a test proves nine broken rule bases are rejected.
+A check in the Validate infrastructure workflow tests each property, and a test proves eleven broken rule bases are rejected.
 
 **Changing the rule base.** A rule change is a merge request to the file with a second reviewer from the Platform Team. A change to the shared rule base also goes to the Configuration Control Board before it merges, under Section 2. The pipeline applies the merged file through Panorama over F35, and nothing is changed on a firewall directly.
 
@@ -280,7 +282,7 @@ A check in the Validate infrastructure workflow tests each property, and a test 
 
 Tier 0, the DMZ, and the VDI spoke are each isolated behind their own managed interface. Each mission team's data lake zone is reachable only from that team's spokes and the ML training zone. A check tests the plan for overlaps, isolation, and reachability, and confirms the rule base's addresses and the hub's spoke entries agree with it.
 
-**Out-of-band management.** Each site's management interfaces sit on their own network, cabled apart from the production data planes and reachable only from the privileged access platform's session hosts.
+**Out-of-band management.** Each site's management interfaces sit on their own network, cabled apart from the production data planes and reachable only from the privileged access platform's session hosts. Their logs leave one way only. Flow F43 carries syslog over TLS from these networks and the cloud hub's management subnet to the data center's Splunk forwarders, and the segment check rejects any other destination.
 
 **Hub and spoke.** The cloud hub's VM-Series pair sits at the center of the ten spokes, and every spoke peers only with it. User-defined routes send all spoke traffic through the hub. Its rules deny traffic from any dev/test spoke to any prod spoke, apart from F25's shared services. They also deny traffic between the two mission teams' spokes. A PA-Series pair fronts the data center's ACI fabric.
 
@@ -379,7 +381,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 13. Detection and Alert Data Retention
 
-*Traces to DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
+*Traces to DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
 
 **The platform as code.** Splunk's layout, sources, and routing live in [`infra/splunk/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/splunk), and a renderer writes the Splunk apps each tier reads from them. A change to any of them is a merge request like any other baseline.
 
@@ -389,6 +391,14 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 - A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/check.py) in the Validate infrastructure workflow ties the three together, and confirms the rendered apps match them.
 
 **Resource logging.** The [resource logging initiative](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/initiatives/kestrel-resource-logging.json) is assigned at the KESTREL management group. It deploys a diagnostic setting that sends every log to the security workspace on each data service, vault, registry, and container group that lacks one. Its definitions are copied from Microsoft's built-in definitions, and remediation tasks bring existing resources into line. SQL servers also have auditing turned on to the workspace. The AKS module sends each cluster's API server audit log, and a policy reports any cluster without it. The edge sends every WAF and access record. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/check_logging.py) confirms every managed service in the integration register is covered.
+
+**Network logging.** The network's logs follow three paths, each held as code.
+
+- Every spoke's and the hub's virtual network has a VNet flow log, written to Platform Prod's flow log storage, with traffic analytics to the security workspace. The [logging root](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/logging/main.tf) builds the workspace, its export to an Event Hub for Splunk, and the storage account. That account holds the one [policy exemption](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/exemptions.yaml), approved as CCB-2027-022, and its conditions are tested on every plan.
+- Panorama sends every firewall's traffic, threat, URL, WildFire, data, decryption, authentication, configuration, and system logs to the forwarders over TLS, through the `kestrel-splunk` log forwarding profile every rule carries.
+- The [DNS logging role](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/dns_logging/defaults/main.yml) turns on query and response logging at the Infoblox Grid level and sends it over TLS, from each member's LAN interface.
+
+Flow logs are not sampled. They cover traffic inside each virtual network as well as between them, are kept 30 days in storage, and reach the workspace every 10 minutes. Each syslog source has its own TLS listener on the data center's forwarders, accepting only its senders' networks. The daily key job turns every flow log off and on after rotating the flow log key, since a rotation stops them.
 
 **Tiers.**
 

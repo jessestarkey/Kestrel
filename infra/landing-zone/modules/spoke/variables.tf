@@ -60,6 +60,17 @@ variable "log_analytics_workspace_id" {
   type        = string
 }
 
+variable "flow_log" {
+  description = "Where the VNet flow log goes. Null only where no workloads run, as in the recovery key network."
+  type = object({
+    storage_account_id    = string
+    workspace_id          = string
+    workspace_region      = string
+    workspace_resource_id = string
+  })
+  default = null
+}
+
 variable "tags" {
   description = "The asset inventory's required tags."
   type        = map(string)

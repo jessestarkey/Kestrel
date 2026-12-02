@@ -68,7 +68,7 @@ sources:
     parser: { kind: vendor-addon, product: DMTF Redfish }
     data_models: [Change]
     gb_per_day: 1
-    status: Waits on a path from the out-of-band networks, which the rule base does not yet have
+    status: Waits on each controller model's Redfish event subscription, now that F43 carries logs from the out-of-band networks
 
   - id: privileged-access
     outcome: DE-2.1
@@ -162,9 +162,11 @@ sources:
     outcome: DE-2.7
     what: Traffic and threat logs from the hub VM-Series, the data center PA-Series, and the alternate site firewall
     collected_at: data_center
-    transport: Syslog over TLS from each firewall to the heavy forwarders
+    transport: Syslog over TLS from each firewall's management interface to the data center's heavy forwarders, under F43
     index: pan
     parser: { kind: vendor-addon, product: Palo Alto Networks }
+    # The heavy forwarders' TLS listener, which accepts only the management networks.
+    listen: { port: 6514, sourcetype: "pan:firewall", accept_from: [10.20.0.128/26, 10.10.250.0/24, 10.30.250.0/24] }
     data_models: [Network_Traffic, Intrusion_Detection]
     gb_per_day: 70
     status: configured
@@ -184,9 +186,11 @@ sources:
     outcome: DE-2.7
     what: Infoblox query logs and Threat Defense hits
     collected_at: data_center
-    transport: Syslog over TLS to the heavy forwarders
+    transport: Syslog over TLS from each Grid member's LAN interface to the data center's heavy forwarders, under F10
     index: dns
     parser: { kind: vendor-addon, product: Infoblox }
+    # The add-on splits infoblox:port into its DNS, DHCP, and audit sourcetypes.
+    listen: { port: 6515, sourcetype: "infoblox:port", accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.20.74.0/28] }
     data_models: [Network_Resolution]
     gb_per_day: 15
     status: configured

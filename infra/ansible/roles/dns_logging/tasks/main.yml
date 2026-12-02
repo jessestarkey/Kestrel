@@ -1,0 +1,130 @@
+---
+# Turns on DNS query logging across the Grid and points it at Splunk. Runs on the
+# Ansible controller against the Grid Master's WAPI. The WAPI account's password comes
+# from CyberArk through Ansible Automation Platform.
+
+- name: Confirm the forwarders and the WAPI account are named
+  ansible.builtin.assert:
+    that:
+      - dns_logging_forwarders | length >= 2
+      - wapi_user | length > 0
+    fail_msg: The Grid needs both data center heavy forwarders and its WAPI account.
+
+- name: Read the Grid's DNS properties
+  ansible.builtin.uri:
+    url: "{{ dns_logging_base }}/grid:dns?_return_fields=logging_categories"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_logging_grid_dns
+  delegate_to: localhost
+  no_log: true
+
+- name: Turn on query, response, policy zone, security, and configuration logging
+  ansible.builtin.uri:
+    url: "{{ dns_logging_base }}/{{ dns_logging_grid_dns.json[0]._ref }}"
+    method: PUT
+    body_format: json
+    body:
+      logging_categories: "{{ dns_logging_grid_dns.json[0].logging_categories | combine(dns_logging_categories) }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  when: dns_logging_grid_dns.json[0].logging_categories | combine(dns_logging_categories) != dns_logging_grid_dns.json[0].logging_categories
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Read the Grid's syslog settings
+  ansible.builtin.uri:
+    url: "{{ dns_logging_base }}/grid?_return_fields=external_syslog_server_enable,syslog_servers"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_logging_grid
+  delegate_to: localhost
+  no_log: true
+
+# A server's certificate cannot be updated in place, so the servers are written only
+# when the Grid's list differs from the forwarders, ports, or categories set here.
+- name: Work out whether the Grid's syslog servers need writing
+  ansible.builtin.set_fact:
+    dns_logging_write: >-
+      {{ not dns_logging_grid.json[0].external_syslog_server_enable
+         or (dns_logging_grid.json[0].syslog_servers | map(attribute='address_or_fqdn') | sort) != (dns_logging_forwarders | sort)
+         or (dns_logging_grid.json[0].syslog_servers | map(attribute='port') | unique | list) != [dns_logging_port | int]
+         or (dns_logging_grid.json[0].syslog_servers | map(attribute='category_list') | map('sort') | unique | list) != [dns_logging_categories_sent | sort] }}
+
+- name: Write the syslog servers
+  when: dns_logging_write | bool
+  block:
+    - name: Start the CA certificate upload
+      ansible.builtin.uri:
+        url: "{{ dns_logging_base }}/fileop?_function=uploadinit"
+        method: POST
+        body_format: json
+        body: {}
+        user: "{{ wapi_user }}"
+        password: "{{ wapi_password }}"
+        force_basic_auth: true
+        validate_certs: true
+      register: dns_logging_upload
+      delegate_to: localhost
+      no_log: true
+
+    - name: Upload the KESTREL root CA to the address the Grid returned
+      ansible.builtin.uri:
+        url: "{{ dns_logging_upload.json.url }}"
+        method: POST
+        body_format: form-multipart
+        body:
+          file:
+            filename: "{{ dns_logging_ca_file }}"
+            mime_type: application/x-pem-file
+        user: "{{ wapi_user }}"
+        password: "{{ wapi_password }}"
+        force_basic_auth: true
+        validate_certs: true
+      delegate_to: localhost
+      no_log: true
+
+    - name: Send the DNS categories to both forwarders over TLS
+      ansible.builtin.uri:
+        url: "{{ dns_logging_base }}/{{ dns_logging_grid.json[0]._ref }}"
+        method: PUT
+        body_format: json
+        body:
+          external_syslog_server_enable: true
+          syslog_servers: "{{ dns_logging_servers }}"
+        user: "{{ wapi_user }}"
+        password: "{{ wapi_password }}"
+        force_basic_auth: true
+        validate_certs: true
+      changed_when: true
+      delegate_to: localhost
+      no_log: true
+      vars:
+        dns_logging_servers: >-
+          {{ dns_logging_forwarders | map('community.general.dict_kv', 'address_or_fqdn')
+             | map('combine', dns_logging_server_settings,
+                   {'port': dns_logging_port | int, 'category_list': dns_logging_categories_sent,
+                    'certificate_token': dns_logging_upload.json.token}) | list }}
+
+- name: Restart DNS only where the change requires it
+  ansible.builtin.uri:
+    url: "{{ dns_logging_base }}/{{ dns_logging_grid.json[0]._ref }}?_function=restartservices"
+    method: POST
+    body_format: json
+    body:
+      restart_option: RESTART_IF_NEEDED
+      services: [DNS]
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  changed_when: true
+  delegate_to: localhost
+  no_log: true

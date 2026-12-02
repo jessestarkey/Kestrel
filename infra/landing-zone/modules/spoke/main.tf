@@ -106,3 +106,31 @@ resource "azurerm_monitor_diagnostic_setting" "nsg" {
     category_group = "allLogs"
   }
 }
+
+# The spoke's VNet flow log: every conversation's addresses, ports, protocol, counts, and
+# disposition, written to Platform Prod's flow log storage and sent through traffic
+# analytics to the security workspace. DE-2.7.1.
+resource "azurerm_network_watcher_flow_log" "vnet" {
+  count                = var.flow_log == null ? 0 : 1
+  name                 = "fl-${var.name}"
+  network_watcher_name = "NetworkWatcher_${var.location}"
+  resource_group_name  = "NetworkWatcherRG"
+  target_resource_id   = azurerm_virtual_network.this.id
+  storage_account_id   = var.flow_log.storage_account_id
+  enabled              = true
+  version              = 2
+  tags                 = var.tags
+
+  retention_policy {
+    enabled = true
+    days    = 30
+  }
+
+  traffic_analytics {
+    enabled               = true
+    workspace_id          = var.flow_log.workspace_id
+    workspace_region      = var.flow_log.workspace_region
+    workspace_resource_id = var.flow_log.workspace_resource_id
+    interval_in_minutes   = 10
+  }
+}

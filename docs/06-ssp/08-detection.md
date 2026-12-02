@@ -51,7 +51,13 @@ Applications log what only they can see. From Phase 2, a shared logging library 
 
 At the edge, Application Gateway WAF logs, and API Management's rate-limit and schema rejection events, go to Splunk. There they are correlated per source and per partner, so a probing campaign stands out even when each request is blocked.
 
-The network is logged end to end. Flow logs from every network security group, ACI flow telemetry, and every Palo Alto firewall's logs go to Splunk, the alternate site's included. Infoblox and Azure DNS query logs cover every resolver. The ground segment's firewalls and resolvers join through the IT/OT DMZ in Phase 3. Splunk stitches each connection together across the circuits, so a flow can be followed from end to end.
+The network is logged end to end. Each spoke's virtual network and the cloud hub's record every flow in a VNet flow log, with traffic analytics sent to the security workspace. Network Watcher writes those logs only to a storage account that admits trusted Azure services. That account therefore holds the one exemption from the public access policy, approved as CCB-2027-022, and still denies every other network. Rotating its customer-managed key stops the flow logs, so the daily key job turns each one off and on again after a rotation. The workspace exports its tables to an Event Hub, which the data center's Splunk forwarders read over a private endpoint.
+
+Every Palo Alto firewall, the alternate site's included, sends its traffic, threat, URL, WildFire, data, decryption, and authentication logs to Splunk over TLS. Configuration and system logs go the same way, so every rule change is recorded. Because the firewalls send from their management interfaces, a new flow, F43, lets the out-of-band networks and the cloud hub's management subnet send syslog to the data center's forwarders, and nothing may open a connection into those networks.
+
+Every resolver in the Infoblox Grid logs the queries it receives and the responses it gives. Hosts may use only the Grid, and Azure DNS answers only the Grid's cloud appliances, so the Grid's logs hold every client query. The rule base denies encrypted resolution to outside resolvers, so none bypasses the Grid. The Grid sends queries, responses, policy zone hits, and security events over TLS to a forwarder listener that accepts only the resolvers' networks.
+
+During a data center loss, firewall and resolver syslog has no receiver, though each firewall still logs locally and to Panorama. On premises, the Corelight sensors' connection records serve as the flow record, and ACI flow telemetry is not yet sent. The ground segment's firewalls and resolvers join through the IT/OT DMZ in Phase 3. Splunk stitches each connection together across the circuits, so a flow can be followed from end to end.
 
 The fleet joins last. From Phase 3, the Nozomi sensors at each operating site and the stations' own logs are collected in the IT/OT DMZ and normalized for Splunk. The payload processing workstation's log would be translated as well, but only if the AO re-dates CCSD tailoring action 3 and it connects.
 
@@ -63,14 +69,14 @@ The fleet joins last. From Phase 3, the Nozomi sensors at each operating site an
 | DE-2.4: Application/API Logging | Planned | AU-12, AU-3, AU-3(1) | [DE-2.4](../04-sip/08-detection.md#de-24-applicationapi-logging) |  |
 | DE-2.5: Host and Endpoint Logging | Planned | AU-12 | [DE-2.5](../04-sip/08-detection.md#de-25-host-and-endpoint-logging) |  |
 | DE-2.6: Edge-Attack-Surface Logging | Partially Does | AU-12 | [DE-2.6](../04-sip/08-detection.md#de-26-edge-attack-surface-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
-| DE-2.7: Network Security Logging | Planned | AU-12 | [DE-2.7](../04-sip/08-detection.md#de-27-network-security-logging) |  |
+| DE-2.7: Network Security Logging | Partially Does | AU-12 | [DE-2.7](../04-sip/08-detection.md#de-27-network-security-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
 | DE-2.8: OT/Legacy Telemetry Ingestion and Normalization | Planned | AU-12 | [DE-2.8](../04-sip/08-detection.md#de-28-otlegacy-telemetry-ingestion-and-normalization) |  |
 
 ## DE-3: SIEM Platform
 
 Splunk Enterprise and Enterprise Security are KESTREL's security monitoring platform, running in FIPS mode in the mission data center. Three indexers keep three copies of every record, two of them searchable, so one indexer can fail without losing data or search. The forwarding tier at the alternate site holds three days of what it collects on disk, so collection continues if the data center is lost. Each source class the logging outcomes produce has a recorded path, index, and parser onto the Common Information Model, and 16 of the 19 are configured. Correlation searches draw on vulnerability scans, performance data, and logs together, and each finding arrives with its severity, its queue, and the records that raised it. All telemetry is also forwarded to the CSSP, which keeps its own copy.
 
-Three source classes wait on work outside this outcome. StorageGRID's audit logs arrive when the storage baselines build it, and the ground segment's when the fleet integrates in Phase 3. The management controllers' event logs need a path from the out-of-band networks, which the rule base does not yet have.
+Three source classes wait on work outside this outcome. StorageGRID's audit logs arrive when the storage baselines build it, and the ground segment's when the fleet integrates in Phase 3. The management controllers' event logs now have a path in F43, but each controller model's event subscription is not yet set.
 
 Splunk SOAR will automate enrichment, ticketing, notification, and the isolation of non-production hosts. It is held to those actions so that no automated response can take down a production service. AI-assisted triage will add a summary to each alert using the Azure OpenAI deployment over F32, but it takes no action on its own. It goes live in Phase 4, after its model passes AI Cyber T&E and Certification to Field in Phase 3.
 

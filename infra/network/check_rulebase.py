@@ -15,6 +15,8 @@ The rules:
   (7) Every zone a rule names exists, and every address a rule names is defined.
   (8) Each spoke's address matches its range in landing-zone/spokes, and the site
       ranges match hybrid-connectivity.yaml.
+  (9) A management network is never a rule's destination, and as a source it sends
+      only logs, for F43, to the security monitoring segment.
 
 Run from the repository root: python infra/network/check_rulebase.py
 """
@@ -28,7 +30,8 @@ hybrid = yaml.safe_load(open(os.path.join(HERE, 'hybrid-connectivity.yaml'), enc
 flows = set(re.findall(r'^\| (F\d+) \|', open(os.path.join(ROOT, 'docs', '01-system-description.md'), encoding='utf-8').read(), re.M))
 errors = []
 
-zones = set(rb['zones']['spokes'] + rb['zones']['sites'] + rb['zones']['external'])
+zones = set(rb['zones']['spokes'] + rb['zones']['sites'] + rb['zones']['external'] + rb['zones'].get('management', []))
+MGMT = {'hub-management', 'dc-oob-management', 'alt-oob-management'}
 devtest = {z for z in rb['zones']['spokes'] if z.endswith('-devtest')}
 prod = {z for z in rb['zones']['spokes'] if not z.endswith('-devtest')}
 mt1 = {z for z in zones if z.startswith('mt1-')}
@@ -46,6 +49,10 @@ for r in rb['rules']:
             errors.append(f'{n}: address {a} is not defined')
     if not allow:
         continue
+    if MGMT & set(r['destination']):
+        errors.append(f'{n}: nothing may open a connection into a management network')
+    if MGMT & set(r['source']) and not (r['flows'] == ['F43'] and r['destination'] == ['dc-security-monitoring'] and set(r['applications']) <= {'ssl', 'syslog'}):
+        errors.append(f'{n}: a management network sends only logs, for F43, to security monitoring')
     if not r['flows']:
         errors.append(f'{n}: an allow rule must cite the data flows it carries')
     for f in r['flows']:

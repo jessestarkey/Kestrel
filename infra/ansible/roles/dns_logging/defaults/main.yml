@@ -1,0 +1,37 @@
+---
+# DNS query logging for every resolver in the Infoblox Grid. DE-2.7.3.
+#
+# Every host resolves through the Grid: the data center's and the alternate site's NIOS
+# appliances, and the NIOS virtual appliances in Platform Prod that resolve for the
+# cloud. Azure DNS answers only those appliances, so the Grid sees every client query.
+# The settings are made once, at the Grid level, through the Grid Master's WAPI, and
+# every member inherits them. Field names are from the WAPI 2.13.7 reference.
+
+dns_logging_wapi_version: "2.13.7"
+
+# grid:dns logging_categories. Queries and responses are off by default, and turned on
+# here. The response policy zone category records Threat Defense hits.
+dns_logging_categories:
+  log_queries: true
+  log_responses: true
+  log_rpz: true
+  log_security: true
+  log_config: true
+
+# The data center's heavy forwarders, and the TLS listener sources.yaml names for DNS.
+dns_logging_port: 6515
+dns_logging_categories_sent: [DNS_QUERIES, DNS_RESPONSES, DNS_RPZ, DNS_SECURITY, DNS_CONFIG, AUTH_UI_API]
+
+# The syslogserver struct for each forwarder. STCP is syslog over TLS. Each member sends
+# from its LAN interface, inside its site's infrastructure segment, never MGMT.
+dns_logging_server_settings:
+  connection_type: STCP
+  local_interface: LAN
+  message_node_id: HOSTNAME
+  message_source: INTERNAL
+  only_category_list: true
+  severity: INFO
+
+# The KESTREL root CA that issued the forwarders' certificates, uploaded to the Grid so
+# each member verifies the forwarder it sends to.
+dns_logging_ca_file: /etc/pki/kestrel/kestrel-root-ca.pem

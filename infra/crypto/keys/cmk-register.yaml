@@ -138,6 +138,14 @@ keys:
     consumers: [aci-agent-tools]
     data_class: mission-planning agent tool data
     owner: Mission Team 2
+  - spoke: plat-prod
+    name: flow-logs
+    protects: Every VNet flow log, in Platform Prod's flow log storage account
+    data_class: network telemetry
+    owner: Platform Team
+    # Microsoft's flow logs stop when their storage account's key rotates, so the key job
+    # turns every flow log off and on again after rotating this key.
+    restarts_flow_logs: true
   - spoke: hub
     name: fw-disks
     protects: The cloud hub firewalls' disks, through the hub's disk encryption set

@@ -80,6 +80,8 @@ segments:
     holds: Management interfaces of every device in the data center
     out_of_band: true
     reachable_from: [privileged-access-platform]
+    # Logs leave one way only, to the security monitoring segment, under F43.
+    sends_logs_to: dc-security-monitoring
 
   # Alternate site, one firewall zone per segment.
   - id: alt-infrastructure
@@ -106,3 +108,4 @@ segments:
     holds: Management interfaces of every device at the alternate site
     out_of_band: true
     reachable_from: [privileged-access-platform]
+    sends_logs_to: dc-security-monitoring

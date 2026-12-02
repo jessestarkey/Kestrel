@@ -1,0 +1,61 @@
+# Tests for the cloud logging path, against a mock provider so they need no tenant.
+# Run from infra/landing-zone/logging: tofu test
+
+mock_provider "azurerm" {
+  mock_resource "azurerm_user_assigned_identity" {
+    defaults = {
+      id           = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-kestrel-flow-logs"
+      principal_id = "00000000-0000-0000-0000-000000000501"
+    }
+  }
+  mock_resource "azurerm_eventhub_namespace" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.EventHub/namespaces/evhns-kestrel-security" }
+  }
+  mock_resource "azurerm_eventhub" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.EventHub/namespaces/evhns-kestrel-security/eventhubs/security-export" }
+  }
+  mock_resource "azurerm_log_analytics_workspace" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security" }
+  }
+  mock_resource "azurerm_storage_account" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Storage/storageAccounts/stkestrelflowlogsva" }
+  }
+}
+
+variables {
+  state_passphrase = "test-only-passphrase"
+}
+
+run "the_workspace_and_export_are_private_and_keyless" {
+  command = plan
+
+  assert {
+    condition     = !azurerm_log_analytics_workspace.security.local_authentication_enabled && !azurerm_log_analytics_workspace.security.internet_ingestion_enabled && !azurerm_log_analytics_workspace.security.internet_query_enabled
+    error_message = "The workspace takes no shared keys and no internet ingestion or queries."
+  }
+  assert {
+    condition     = !azurerm_eventhub_namespace.export.public_network_access_enabled && !azurerm_eventhub_namespace.export.local_authentication_enabled
+    error_message = "The Event Hub is reached only through its private endpoint, with Entra ID."
+  }
+}
+
+run "the_flow_log_storage_meets_its_exemption" {
+  command = plan
+
+  assert {
+    condition     = azurerm_storage_account.flow_logs.network_rules[0].default_action == "Deny" && tolist(azurerm_storage_account.flow_logs.network_rules[0].bypass) == tolist(["AzureServices"])
+    error_message = "The account denies every network but trusted Azure services."
+  }
+  assert {
+    condition     = length(azurerm_storage_account.flow_logs.network_rules[0].ip_rules) == 0 && length(azurerm_storage_account.flow_logs.network_rules[0].virtual_network_subnet_ids) == 0
+    error_message = "No IP address or subnet is allowed."
+  }
+  assert {
+    condition     = azurerm_storage_account.flow_logs.infrastructure_encryption_enabled && !azurerm_storage_account.flow_logs.shared_access_key_enabled && endswith(azurerm_storage_account.flow_logs.customer_managed_key[0].key_vault_key_id, "/keys/flow-logs")
+    error_message = "The account keeps its customer-managed key, infrastructure encryption, and no shared keys."
+  }
+  assert {
+    condition     = azurerm_storage_account.flow_logs.tags["policy-exemption"] == "CCB-2027-022" && tolist(azurerm_resource_policy_exemption.flow_logs.policy_definition_reference_ids) == tolist(["kestrel-storage-public-network-disabled"])
+    error_message = "The exemption is tagged with its decision and relaxes only the one policy."
+  }
+}

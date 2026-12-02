@@ -10,7 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.path.join(HERE, 'segments.yaml')
 ORIG = open(PATH, encoding='utf-8').read()
 CASES = {
-    'overlapping segments': ('    range: 10.10.22.0/24', '    range: 10.10.21.128/25'),
+    'an out-of-band network sending logs elsewhere': ('    sends_logs_to: dc-security-monitoring\n\n  # Alternate', '    sends_logs_to: dc-app-hosts\n\n  # Alternate'),
+    'overlapping segments':('    range: 10.10.22.0/24', '    range: 10.10.21.128/25'),
     'a segment outside its site': ('    range: 10.30.40.0/24', '    range: 10.10.70.0/24'),
     'a data lake reachable from the other team': ('reachable_from: [mt1-devtest, mt1-prod, dc-ml-training-zone]', 'reachable_from: [mt1-devtest, mt1-prod, mt2-prod, dc-ml-training-zone]'),
     'an out-of-band network reachable from a spoke': ("    holds: Management interfaces of every device in the data center\n    out_of_band: true\n    reachable_from: [privileged-access-platform]",

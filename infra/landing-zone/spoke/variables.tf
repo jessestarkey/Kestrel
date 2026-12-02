@@ -67,6 +67,16 @@ variable "workload_grants" {
   default = {}
 }
 
+variable "flow_log" {
+  description = "The flow log storage and the workspace's traffic analytics details, from the logging root."
+  type = object({
+    storage_account_id    = string
+    workspace_id          = string
+    workspace_region      = string
+    workspace_resource_id = string
+  })
+}
+
 variable "recovery_private_endpoint_subnet_id" {
   description = "The recovery key network's private endpoint subnet in US Gov Arizona, from the recovery-keys root."
   type        = string

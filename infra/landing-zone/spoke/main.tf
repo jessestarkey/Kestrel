@@ -19,6 +19,7 @@ module "spoke" {
   hub_vnet_id                = var.hub_vnet_id
   hub_firewall_ip            = var.hub_firewall_ip
   log_analytics_workspace_id = var.log_analytics_workspace_id
+  flow_log                   = var.flow_log
   tags                       = var.tags
 }
 

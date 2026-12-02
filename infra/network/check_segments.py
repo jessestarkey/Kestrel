@@ -6,7 +6,8 @@ The rules:
   (2) Each high-risk class, the DMZ, the VDI spoke, and Tier 0, is a segment or spoke of
       its own, behind a managed interface.
   (3) Every site has an out-of-band management network, reachable only from the
-      privileged access platform.
+      privileged access platform, which sends its logs nowhere but the security
+      monitoring segment.
   (4) Each mission team's data lake zone is reachable only from that team's spokes and
       the ML training zone, which keeps the payload vendor split.
   (5) Every segment that is not out of band sits behind a named managed interface.
@@ -41,6 +42,8 @@ for k, s in segs.items():
     if s.get('out_of_band'):
         if s.get('reachable_from') != ['privileged-access-platform']:
             errors.append(f'{k}: an out-of-band network is reachable only from the privileged access platform')
+        if s.get('sends_logs_to', 'dc-security-monitoring') != 'dc-security-monitoring':
+            errors.append(f'{k}: an out-of-band network sends its logs only to the security monitoring segment')
     elif not s.get('managed_interface'):
         errors.append(f'{k}: needs a named managed interface')
 everything = {**{f'segment {k}': n for k, n in nets.items()}, **{f'spoke {k}': n for k, n in spokes.items()}}

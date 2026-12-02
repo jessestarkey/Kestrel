@@ -1,0 +1,21 @@
+# KESTREL's policy exemptions. Each is approved by the Configuration Control Board, names
+# the one policy it relaxes and the resources it covers, and states the conditions those
+# resources must still meet. The Conftest rules allow an exempt resource only when it is
+# tagged with its decision and meets every condition, and Azure Policy holds a matching
+# exemption on each resource. check.py confirms each decision is in the board's log.
+
+exemptions:
+  - id: flow-log-storage
+    decision: CCB-2027-022
+    policy: kestrel-storage-public-network-disabled
+    assignment: kestrel-il5-baseline
+    covers: The flow log storage accounts in Platform Prod, one per region, tagged policy-exemption = CCB-2027-022
+    reason: >-
+      Network Watcher writes flow logs only to a storage account that allows trusted Azure
+      services, which needs public network access enabled from selected networks rather
+      than disabled.
+    conditions:
+      - The network rules deny by default
+      - No IP address or subnet is allowed
+      - Only trusted Azure services may bypass the rules
+      - The account still takes a customer-managed key and infrastructure encryption

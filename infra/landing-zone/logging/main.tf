@@ -1,0 +1,160 @@
+# KESTREL's cloud logging path, in Platform Prod. DE-2.7.1 and DE-3.1.2.
+#
+# Every diagnostic setting, the tenant's logs, and traffic analytics land in the security
+# workspace. The workspace exports them to an Event Hub, which the Splunk heavy forwarders
+# pull over a private endpoint and the circuits. Nothing here is reachable from the
+# internet, and nothing signs in with a shared key.
+#
+# VNet flow logs need a storage account in each spoke's region. Network Watcher writes to
+# it only as a trusted Azure service, which public access Disabled would block, so the
+# flow log storage account carries the one policy exemption decision CCB-2027-022
+# approved. It still denies every network but trusted services, and it still takes a
+# customer-managed key and infrastructure encryption.
+
+provider "azurerm" {
+  features {}
+  environment         = "usgovernment"
+  subscription_id     = var.subscription_id
+  storage_use_azuread = true
+}
+
+resource "azurerm_resource_group" "logging" {
+  name     = "rg-plat-prod-logging"
+  location = var.location
+  tags     = var.tags
+}
+
+resource "azurerm_log_analytics_workspace" "security" {
+  name                         = "law-kestrel-security"
+  location                     = var.location
+  resource_group_name          = azurerm_resource_group.logging.name
+  sku                          = "PerGB2018"
+  retention_in_days            = 90
+  local_authentication_enabled = false
+  internet_ingestion_enabled   = false
+  internet_query_enabled       = false
+  tags                         = var.tags
+}
+
+resource "azurerm_eventhub_namespace" "export" {
+  name                          = "evhns-kestrel-security"
+  location                      = var.location
+  resource_group_name           = azurerm_resource_group.logging.name
+  sku                           = "Standard"
+  capacity                      = 4
+  public_network_access_enabled = false
+  local_authentication_enabled  = false
+  minimum_tls_version           = "1.2"
+  tags                          = var.tags
+}
+
+resource "azurerm_eventhub" "export" {
+  name              = "security-export"
+  namespace_id      = azurerm_eventhub_namespace.export.id
+  partition_count   = 8
+  message_retention = 7
+}
+
+# The tables the workspace sends to Splunk. Each is a table Microsoft supports for export.
+resource "azurerm_log_analytics_data_export_rule" "splunk" {
+  name                    = "to-splunk"
+  resource_group_name     = azurerm_resource_group.logging.name
+  workspace_resource_id   = azurerm_log_analytics_workspace.security.id
+  destination_resource_id = azurerm_eventhub.export.id
+  table_names             = var.exported_tables
+  enabled                 = true
+}
+
+resource "azurerm_private_endpoint" "export" {
+  name                = "pe-evhns-kestrel-security"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.logging.name
+  subnet_id           = var.private_endpoint_subnet_id
+  tags                = var.tags
+
+  private_service_connection {
+    name                           = "evhns-kestrel-security"
+    private_connection_resource_id = azurerm_eventhub_namespace.export.id
+    subresource_names              = ["namespace"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "servicebus"
+    private_dns_zone_ids = [var.servicebus_private_dns_zone_id]
+  }
+}
+
+# The flow log storage account's identity, which may use only the flow log key.
+resource "azurerm_user_assigned_identity" "flow_logs" {
+  name                = "id-kestrel-flow-logs"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.logging.name
+  tags                = var.tags
+}
+
+resource "azurerm_role_assignment" "flow_log_key" {
+  scope                = "${var.key_vault_id}/keys/flow-logs"
+  role_definition_name = "Key Vault Crypto Service Encryption User"
+  principal_id         = azurerm_user_assigned_identity.flow_logs.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_storage_account" "flow_logs" {
+  name                              = "stkestrelflowlogsva"
+  location                          = var.location
+  resource_group_name               = azurerm_resource_group.logging.name
+  account_tier                      = "Standard"
+  account_replication_type          = "LRS"
+  min_tls_version                   = "TLS1_2"
+  infrastructure_encryption_enabled = true
+  shared_access_key_enabled         = false
+  allow_nested_items_to_be_public   = false
+  cross_tenant_replication_enabled  = false
+  # Enabled only so trusted Azure services can write, under CCB-2027-022.
+  public_network_access_enabled = true
+  tags                          = merge(var.tags, { policy-exemption = "CCB-2027-022" })
+
+  network_rules {
+    default_action             = "Deny"
+    bypass                     = ["AzureServices"]
+    ip_rules                   = []
+    virtual_network_subnet_ids = []
+  }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.flow_logs.id]
+  }
+
+  customer_managed_key {
+    key_vault_key_id          = "${trimsuffix(var.key_vault_uri, "/")}/keys/flow-logs"
+    user_assigned_identity_id = azurerm_user_assigned_identity.flow_logs.id
+  }
+
+  depends_on = [azurerm_role_assignment.flow_log_key]
+}
+
+# Azure Policy's side of the exemption, on this one account and this one policy.
+resource "azurerm_resource_policy_exemption" "flow_logs" {
+  name                            = "flow-log-storage"
+  display_name                    = "Flow log storage, CCB-2027-022"
+  resource_id                     = azurerm_storage_account.flow_logs.id
+  policy_assignment_id            = var.il5_baseline_assignment_id
+  policy_definition_reference_ids = ["kestrel-storage-public-network-disabled"]
+  exemption_category              = "Mitigated"
+  description                     = "Network Watcher writes flow logs only as a trusted Azure service. The account denies every network but trusted services, and keeps its customer-managed key."
+}
+
+output "workspace" {
+  description = "What each flow log's traffic analytics needs."
+  value = {
+    resource_id = azurerm_log_analytics_workspace.security.id
+    id          = azurerm_log_analytics_workspace.security.workspace_id
+    region      = azurerm_log_analytics_workspace.security.location
+  }
+}
+
+output "flow_log_storage_account_id" {
+  value = azurerm_storage_account.flow_logs.id
+}

@@ -2,6 +2,9 @@
 # Run from infra/landing-zone/hub: tofu test
 
 mock_provider "azurerm" {
+  mock_resource "azurerm_virtual_network" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/virtualNetworks/vnet-hub" }
+  }
   mock_resource "azurerm_subnet" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/virtualNetworks/vnet-hub/subnets/trust" }
   }
@@ -121,5 +124,14 @@ run "firewall_disks_use_the_hub_disk_key" {
   assert {
     condition     = azurerm_disk_encryption_set.firewalls.auto_key_rotation_enabled && endswith(azurerm_disk_encryption_set.firewalls.key_vault_key_id, "/keys/fw-disks")
     error_message = "The disk encryption set uses the hub's imported disk key and follows its rotation."
+  }
+}
+
+run "the_hub_logs_every_flow" {
+  command = plan
+
+  assert {
+    condition     = azurerm_network_watcher_flow_log.hub.enabled && azurerm_network_watcher_flow_log.hub.traffic_analytics[0].enabled
+    error_message = "The hub's VNet flow log is on, with traffic analytics to the security workspace."
   }
 }

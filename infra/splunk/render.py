@@ -63,6 +63,14 @@ def render():
         files[f'kestrel_outputs_{site}/default/outputs.conf'] = HEAD + stanza('indexer_discovery:kestrel', {'manager_uri': manager_uri}) + stanza(
             'tcpout', {'defaultGroup': 'kestrel_indexers'}) + stanza('tcpout:kestrel_indexers', group)
 
+    # TLS syslog listeners on the data center's heavy forwarders, one port per source, each
+    # accepting only its senders' networks. The senders present no client certificate.
+    listen = HEAD + ''.join(stanza(f"tcp-ssl:{x['listen']['port']}", {
+        'sourcetype': x['listen']['sourcetype'], 'index': x['index'], 'acceptFrom': ', '.join(x['listen']['accept_from']),
+        'serverCert': CERT, 'requireClientCert': 'false', 'sslVersions': tls['version']})
+        for x in s['sources'] if x.get('listen'))
+    files['kestrel_syslog_inputs/default/inputs.conf'] = listen
+
     # Parsing for KESTREL's own sourcetypes.
     own = [x['parser']['sourcetype'] for x in s['sources'] if x['parser']['kind'] == 'kestrel-app']
     props = {'kestrel:app': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3N%z'},
@@ -94,6 +102,8 @@ def render():
         sc += stanza(f'serverClass:hf_{site}', {f'whitelist.{n}': h for n, h in enumerate(hf['hosts'])})
         sc += stanza(f'serverClass:hf_{site}:app:kestrel_outputs_{site}', {'stateOnClient': 'enabled'})
         sc += stanza(f'serverClass:hf_{site}:app:kestrel_parsing', {'stateOnClient': 'enabled'})
+        if site == 'data_center':
+            sc += stanza(f'serverClass:hf_{site}:app:kestrel_syslog_inputs', {'stateOnClient': 'enabled'})
     files['deployment_server/serverclass.conf'] = sc
     return files
 

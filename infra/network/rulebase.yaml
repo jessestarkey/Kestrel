@@ -16,6 +16,7 @@ zones:
   spokes: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
   sites: [datacenter, alternate-site, it-ot-dmz]
   external: [outside]
+  management: [hub-management]
 
 addresses:
   dmz: 10.20.16.0/20
@@ -45,6 +46,9 @@ addresses:
   dmz-vdi-brokers: 10.20.17.0/24
   dmz-cds-gateway: 10.20.18.0/27
   dmz-apim: 10.20.20.0/27
+  hub-management: 10.20.0.128/26
+  dc-oob-management: 10.10.250.0/24
+  alt-oob-management: 10.30.250.0/24
 
 # Outside destinations. Package sources and revocation are named by URL. Microsoft's
 # DoD tenant endpoints and the CSSP's addresses change on their owners' schedule, so
@@ -289,6 +293,17 @@ rules:
     from: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, alternate-site, it-ot-dmz]
     to: [datacenter]
     source: [any]
+    destination: [dc-security-monitoring]
+    applications: [ssl, syslog]
+    action: allow
+
+  # The management networks send their logs one way only: syslog over TLS to the data
+  # center's security monitoring segment. Nothing may open a connection into them.
+  - name: f43-management-logs-to-monitoring
+    flows: [F43]
+    from: [hub-management, datacenter, alternate-site]
+    to: [datacenter]
+    source: [hub-management, dc-oob-management, alt-oob-management]
     destination: [dc-security-monitoring]
     applications: [ssl, syslog]
     action: allow

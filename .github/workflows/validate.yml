@@ -47,6 +47,10 @@ jobs:
         run: |
           python3 infra/policy/azure/check_logging.py
           python3 infra/policy/azure/test_check_logging.py
+      - name: Check each policy exemption against the board's decisions
+        run: |
+          python3 infra/policy/check_exemptions.py
+          python3 infra/policy/test_check_exemptions.py
       - run: python3 infra/crypto/check.py
       - name: Check the HSM security world
         run: |
@@ -124,7 +128,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys identity/entra network/panorama; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging identity/entra network/panorama; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -144,6 +148,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/vdi-images test
       - name: Test the recovery key network
         run: tofu -chdir=infra/landing-zone/recovery-keys test
+      - name: Test the cloud logging path and the flow log storage exemption
+        run: tofu -chdir=infra/landing-zone/logging test
       - name: Test the spoke Key Vault, dedicated hosts, and AKS baseline
         run: |
           for m in key-vault dedicated-hosts aks; do
@@ -186,6 +192,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the KVM storage encryption settings
         run: ansible-playbook tests/kvm-storage-settings.yml
+        working-directory: infra/ansible
+      - name: Test the DNS query logging settings
+        run: ansible-playbook tests/dns-logging-settings.yml
         working-directory: infra/ansible
 
   packer:

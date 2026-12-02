@@ -1,0 +1,15 @@
+---
+# Turns on DNS query logging across the Infoblox Grid, sent to Splunk. DE-2.7.3.
+# Run from infra/ansible: ansible-playbook -i inventories/datacenter enable-dns-logging.yml
+- name: Turn on DNS query logging across the Grid
+  hosts: infoblox_grid_master
+  connection: local
+  gather_facts: false
+  vars:
+    splunk_platform: "{{ lookup('ansible.builtin.file', '../splunk/platform.yaml') | from_yaml }}"
+    splunk_sources: "{{ lookup('ansible.builtin.file', '../splunk/sources.yaml') | from_yaml }}"
+    dns_logging_forwarders: "{{ splunk_platform.heavy_forwarders.data_center.hosts }}"
+    dns_logging_port: "{{ (splunk_sources.sources | selectattr('id', 'equalto', 'dns') | first).listen.port }}"
+    dns_logging_base: "https://{{ inventory_hostname }}/wapi/v{{ dns_logging_wapi_version }}"
+  roles:
+    - dns_logging

@@ -97,6 +97,16 @@ variable "recovery_private_endpoint_subnet_id" {
   type        = string
 }
 
+variable "flow_log" {
+  description = "The flow log storage and the workspace's traffic analytics details, from the logging root."
+  type = object({
+    storage_account_id    = string
+    workspace_id          = string
+    workspace_region      = string
+    workspace_resource_id = string
+  })
+}
+
 variable "state_passphrase" {
   description = "Encrypts state and plans. Supplied by the pipeline from Key Vault."
   type        = string

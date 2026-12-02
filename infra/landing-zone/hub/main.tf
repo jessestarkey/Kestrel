@@ -259,3 +259,28 @@ resource "azurerm_subnet_route_table_association" "gateway" {
 output "firewall_ip" {
   value = var.firewall_ip
 }
+
+# The hub's VNet flow log, like every spoke's. DE-2.7.1.
+resource "azurerm_network_watcher_flow_log" "hub" {
+  name                 = "fl-hub"
+  network_watcher_name = "NetworkWatcher_${var.location}"
+  resource_group_name  = "NetworkWatcherRG"
+  target_resource_id   = azurerm_virtual_network.hub.id
+  storage_account_id   = var.flow_log.storage_account_id
+  enabled              = true
+  version              = 2
+  tags                 = var.tags
+
+  retention_policy {
+    enabled = true
+    days    = 30
+  }
+
+  traffic_analytics {
+    enabled               = true
+    workspace_id          = var.flow_log.workspace_id
+    workspace_region      = var.flow_log.workspace_region
+    workspace_resource_id = var.flow_log.workspace_resource_id
+    interval_in_minutes   = 10
+  }
+}

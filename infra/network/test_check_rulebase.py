@@ -18,6 +18,8 @@ CASES = {
     'an allow open at both ends': ('    source: [plat-prod-runners]\n    destination: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]', '    source: [any]\n    destination: [any]'),
     'a missing final deny': ("  - name: deny-everything-else\n    flows: []\n    from: [any]\n    to: [any]\n    source: [any]\n    destination: [any]\n    applications: [any]\n    action: deny\n", ''),
     'a spoke address that does not match its file': ('  mt2-prod: 10.20.160.0/20', '  mt2-prod: 10.20.176.0/20'),
+    'a management network sending more than logs': ('    applications: [ssl, syslog]\n    action: allow\n\n  - name: deny', '    applications: [ssl, syslog, ssh]\n    action: allow\n\n  - name: deny'),
+    'a connection into a management network': ('    source: [hub-management, dc-oob-management, alt-oob-management]\n    destination: [dc-security-monitoring]', '    source: [dc-security-monitoring]\n    destination: [dc-oob-management]'),
     'an undefined zone': ('    to: [alternate-site]\n', '    to: [alternate]\n'),
 }
 

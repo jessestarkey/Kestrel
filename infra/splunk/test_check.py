@@ -9,6 +9,8 @@ import os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml']
 CASES = {
+    'a syslog listener open to every network': ('sources.yaml', 'accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.20.74.0/28]', 'accept_from: ["0.0.0.0/0"]'),
+    'two syslog listeners on one port': ('sources.yaml', 'port: 6515,', 'port: 6514,'),
     'a logging outcome with no source': ('sources.yaml', '    outcome: DE-2.6\n', '    outcome: DE-2.7\n'),
     'a source in an undefined index': ('sources.yaml', '    index: corelight\n', '    index: zeek\n'),
     'a source with no data models': ('sources.yaml', '    data_models: [Network_Resolution]\n', '    data_models: []\n'),

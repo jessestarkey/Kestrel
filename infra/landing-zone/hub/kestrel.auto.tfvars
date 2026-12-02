@@ -49,3 +49,11 @@ vault_private_dns_zone_id           = "/subscriptions/00000000-0000-0000-0000-00
 log_analytics_workspace_id          = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
 vault_private_endpoint_subnet_id    = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-plat-prod/subnets/private-endpoints"
 recovery_private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-recovery-keys-network/providers/Microsoft.Network/virtualNetworks/vnet-recovery-keys/subnets/private-endpoints"
+
+# The hub's VNet flow log, from the logging root. DE-2.7.1.
+flow_log = {
+  storage_account_id    = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Storage/storageAccounts/stkestrelflowlogsva"
+  workspace_id          = "00000000-0000-0000-0000-000000000600"
+  workspace_region      = "usgovvirginia"
+  workspace_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
+}

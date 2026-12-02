@@ -1,0 +1,19 @@
+---
+# Turns every VNet flow log off and on again, so each picks up the rotated flow log key.
+- name: List every flow log
+  ansible.builtin.command:
+    argv: [python3, "{{ keys_dir }}/flow_logs.py"]
+  register: cmk_flow_logs
+  changed_when: false
+
+- name: Turn each flow log off and on again
+  ansible.builtin.shell:
+    cmd: >-
+      az network watcher flow-log update --subscription {{ item.subscription | quote }}
+      --location {{ item.location | quote }} --name {{ item.name | quote }} --enabled false &&
+      az network watcher flow-log update --subscription {{ item.subscription | quote }}
+      --location {{ item.location | quote }} --name {{ item.name | quote }} --enabled true
+  loop: "{{ cmk_flow_logs.stdout | from_json }}"
+  loop_control:
+    label: "{{ item.name }}"
+  changed_when: true

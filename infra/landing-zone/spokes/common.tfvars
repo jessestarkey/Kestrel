@@ -17,3 +17,11 @@ aks_private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000004/r
 # The recovery key network in US Gov Arizona, from the recovery-keys root. Each spoke's
 # recovery vault puts its private endpoint there. DA-3.5.1.
 recovery_private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-recovery-keys-network/providers/Microsoft.Network/virtualNetworks/vnet-recovery-keys/subnets/private-endpoints"
+
+# Every spoke's VNet flow log, from the logging root. DE-2.7.1.
+flow_log = {
+  storage_account_id    = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Storage/storageAccounts/stkestrelflowlogsva"
+  workspace_id          = "00000000-0000-0000-0000-000000000600"
+  workspace_region      = "usgovvirginia"
+  workspace_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
+}
