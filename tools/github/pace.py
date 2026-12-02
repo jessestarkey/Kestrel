@@ -1,0 +1,87 @@
+"""Keep the demo clock in step with the plan, so the work fits each phase's window.
+
+The demo clock in tools/clock.json dates every record. It must advance only as fast as
+the work does, or a phase's window runs out with its activities unbuilt. This reads the
+current phase's window from the Security Implementation Plan, the activities Done from
+progress.json, and the recurring cycles on the board, and reports:
+
+  - the phase's activities remaining and the days left in its window,
+  - the date to set the clock to after a batch of N activities, at the pace that would
+    finish the phase on its last day,
+  - whether the clock has kept to the pace set at the last re-baseline, and
+  - any recurring cycle whose due date the clock has passed without its record.
+
+Usage (from the kestrel repo root):
+    python tools/github/pace.py            report
+    python tools/github/pace.py next N     the clock date after a batch of N activities
+    python tools/github/pace.py baseline   record today's clock, Done count, and pace in
+                                           clock.json, after the plan is re-baselined
+    python tools/github/pace.py --check    fail if the clock is past the phase's end with
+                                           activities remaining, more than a week ahead of
+                                           the baseline's pace, or past a cycle without its
+                                           record
+"""
+import datetime as dt, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import issues as I  # noqa: E402
+
+day = dt.date.fromisoformat
+CLOCK = os.path.join(ROOT, 'tools', 'clock.json')
+clock_rec = json.load(open(CLOCK, encoding='utf-8'))
+clock = day(clock_rec['as_of'])
+deps = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))
+progress = json.load(open(I.PROGRESS, encoding='utf-8'))
+phase = I.CURRENT_PHASE
+start, end = day(I.PHASE_START[phase]), day(I.PHASES[phase][1])
+
+planned = [k for k, a in deps['activities'].items() if a['phase'] == phase]
+done = [k for k in planned if (progress.get(k) or {}).get('status') in ('Done', 'Closed')]
+remaining = len(planned) - len(done)
+days_left = (end - clock).days
+per_activity = days_left / remaining if remaining else 0
+
+# Where the clock should stand if work has kept the pace set at the last re-baseline.
+base = clock_rec.get('baseline')
+on_pace = (day(base['date']) + dt.timedelta(days=round((len(done) - base['done']) * base['per_activity']))) if base else clock
+
+overdue = []
+cycles = json.load(open(os.path.join(I.STATE, 'recurring.json'), encoding='utf-8'))
+for ck, c in cycles.items():
+    key, cycle = ck.split('@')
+    if day(c['due']) < clock and not os.path.exists(os.path.join(ROOT, 'evidence', key, f'{cycle}.md')):
+        overdue.append(f"{ck} (due {c['due']}, issue #{c['number']})")
+
+
+def after(n):
+    return clock + dt.timedelta(days=max(1, round(n * per_activity)))
+
+
+if len(sys.argv) > 1 and sys.argv[1] == 'baseline':
+    clock_rec['baseline'] = {'date': clock.isoformat(), 'done': len(done), 'per_activity': round(per_activity, 2)}
+    open(CLOCK, 'w', encoding='utf-8', newline='\n').write(json.dumps(clock_rec, indent=1) + '\n')
+    print(f"baseline {clock_rec['baseline']}")
+    sys.exit(0)
+
+if len(sys.argv) > 2 and sys.argv[1] == 'next':
+    print(after(int(sys.argv[2])).isoformat())
+    sys.exit(0)
+
+print(f'Phase {phase}, {start} to {end}. Clock {clock}.')
+print(f'{len(done)} of {len(planned)} activities Done, {remaining} remaining in {days_left} days: '
+      f'{per_activity:.2f} days per activity.')
+print(f'At the baseline pace, the clock should stand at {on_pace} for the work Done.' if base else 'No baseline recorded.')
+print('Cycles past due without a record: ' + (', '.join(overdue) if overdue else 'none'))
+
+if '--check' in sys.argv:
+    problems = []
+    if remaining and clock > end:
+        problems.append(f'the clock is past Phase {phase} with {remaining} activities remaining')
+    if (clock - on_pace).days > 7:
+        problems.append(f'the clock is {(clock - on_pace).days} days ahead of the baseline pace for the work Done')
+    if overdue:
+        problems.append('cycles past due without their records')
+    if problems:
+        sys.exit('; '.join(problems))

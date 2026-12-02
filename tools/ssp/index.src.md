@@ -48,6 +48,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.19 | 2027-09-02 | KESTREL ISSM | Recorded the VDI golden image, completing secure compute baselines |
 | 0.20 | 2027-09-16 | KESTREL ISSM | Recorded key rotation, the key hierarchy, customer-managed key provisioning, and the recovery vaults |
 | 0.21 | 2027-09-30 | KESTREL ISSM | Recorded encryption at rest and its compliance monitoring |
+| 0.22 | 2027-09-30 | KESTREL ISSM | Moved the phases, the assessment, and the ATO decision under the schedule re-baseline, CCB-2027-019 |
 
 ---
 

@@ -14,11 +14,11 @@
 
 **Dependencies:** GV-1.2
 
-**Funding Line:** FY27 and FY28 program management
+**Funding Line:** FY27, FY28, and FY29 program management
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -42,11 +42,11 @@
 
 **Dependencies:** RK-1.1, GV-5.7.3
 
-**Funding Line:** FY27 program management
+**Funding Line:** FY27 and FY28 program management
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -70,11 +70,11 @@
 
 **Dependencies:** RK-1.1, RK-1.8
 
-**Funding Line:** FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -104,11 +104,11 @@
 
 **Dependencies:** RK-1.2
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -134,11 +134,11 @@
 
 **Dependencies:** GV-5.9, GV-5.12, SCA
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -156,17 +156,17 @@
 
 **Selected Tool / Product / Service:** eMASS
 
-**Environment-Specific Tailoring:** The SCA writes the SAR in eMASS after the assessment that starts on 2028-07-31. The ISSM checks it for factual accuracy without changing any determination. It is handled as CUI and goes only to the AO, the program manager, the ISSM, and the PMO ISSE.
+**Environment-Specific Tailoring:** The SCA writes the SAR in eMASS after the assessment that starts on 2029-04-30. The ISSM checks it for factual accuracy without changing any determination. It is handled as CUI and goes only to the AO, the program manager, the ISSM, and the PMO ISSE.
 
 **Accountable Team:** SCA
 
 **Dependencies:** RK-1.5, SCA
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-08-31
+**Target Date / Sprint:** 2029-05-31
 
 **Contracting / Procurement Reference:** None. Government-furnished, so no new contract is needed.
 
@@ -190,11 +190,11 @@
 
 **Dependencies:** RK-1.6, RK-1.3, RK-2.2, SCA
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-09-09
+**Target Date / Sprint:** 2029-06-09
 
 **Contracting / Procurement Reference:** None. Government-furnished, so no new contract is needed.
 
@@ -218,11 +218,11 @@
 
 **Dependencies:** GV-5.9, CO-1.3
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -246,11 +246,11 @@
 
 **Dependencies:** GV-4.4, GV-5.11
 
-**Funding Line:** FY28 and FY29 program management, with the Phase 3 share pending approval, with the Phase 4 share unfunded
+**Funding Line:** FY29 and FY30 program management, with the Phase 3 share pending approval, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -276,11 +276,11 @@
 
 **Dependencies:** DE-3.1, Cyber defense service provider, DoD intelligence producers
 
-**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 4 share unfunded
+**Funding Line:** FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -304,11 +304,11 @@
 
 **Dependencies:** RK-2.1, Cyber defense service provider, DoD intelligence producers
 
-**Funding Line:** FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -334,11 +334,11 @@
 
 **Dependencies:** DE-3.1, RK-2.1, Cyber defense service provider, DoD intelligence producers and DC3's DIB Cybersecurity program
 
-**Funding Line:** FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -366,11 +366,11 @@
 
 **Dependencies:** RK-1.1, RK-3.2, CO-1.2
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -396,11 +396,11 @@
 
 **Dependencies:** RK-1.1
 
-**Funding Line:** FY27 and FY28 program management
+**Funding Line:** FY27, FY28, and FY29 program management
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 

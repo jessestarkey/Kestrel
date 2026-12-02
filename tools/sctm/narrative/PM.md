@@ -22,7 +22,7 @@ The risk management strategy will be the Risk Management Program Charter. It set
 
 ## PM-10
 
-The authorization process will run from the interim authorization to test in Phase 1 to the ATO decision on 2028-09-30, managed by the ISSM in eMASS. After that, ongoing authorization keeps it current, with agreed reauthorization triggers and a status report to the AO each quarter.
+The authorization process will run from the interim authorization to test in Phase 1 to the ATO decision on 2029-06-30, managed by the ISSM in eMASS. After that, ongoing authorization keeps it current, with agreed reauthorization triggers and a status report to the AO each quarter.
 
 ## PM-11
 

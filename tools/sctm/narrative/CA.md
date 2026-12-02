@@ -6,7 +6,7 @@ The program manager will issue the assessment, authorization, and monitoring pol
 
 ## CA-2
 
-The SCA will assess KESTREL's controls under a Security Assessment Plan written from the SCTM, starting on 2028-07-31. The assessment covers the cloud, the data center, the alternate site, the fleet through spares and the simulator, and each model through its evidence annex. Inherited controls are assessed by reviewing each provider's package. After authorization, controls are reassessed on the Continuous Monitoring Plan's calendar.
+The SCA will assess KESTREL's controls under a Security Assessment Plan written from the SCTM, starting on 2029-04-30. The assessment covers the cloud, the data center, the alternate site, the fleet through spares and the simulator, and each model through its evidence annex. Inherited controls are assessed by reviewing each provider's package. After authorization, controls are reassessed on the Continuous Monitoring Plan's calendar.
 
 ## CA-2(1)
 
@@ -30,7 +30,7 @@ POA&M items will live in eMASS from Phase 1, covering the conditions of the inte
 
 ## CA-6
 
-The AO will grant an interim authorization to test in Phase 1. It covers the spare aircraft and the simulator, the access point and CSSP connections, and the prior collection. The ATO decision is due on 2028-09-30, on the full package the ISSM submits in eMASS. After that, the authorization is kept current through ongoing authorization, with agreed reauthorization triggers and a status report to the AO each quarter.
+The AO will grant an interim authorization to test in Phase 1. It covers the spare aircraft and the simulator, the access point and CSSP connections, and the prior collection. The ATO decision is due on 2029-06-30, on the full package the ISSM submits in eMASS. After that, the authorization is kept current through ongoing authorization, with agreed reauthorization triggers and a status report to the AO each quarter.
 
 ## CA-7
 

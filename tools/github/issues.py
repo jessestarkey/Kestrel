@@ -41,10 +41,11 @@ FILES = {'ID': ('02', 'identity'), 'DI': ('03', 'device-and-infrastructure'), 'N
          'GV': ('11', 'governance'), 'RK': ('12', 'risk'), 'CO': ('13', 'compliance')}
 PROGRESS = os.path.join(HERE, 'progress.json')
 # Target dates for sub-tasks. Phase 3 work is due two months before the ATO decision, for SCA assessment.
-TARGET = {1: '2027-09-30', 2: '2028-03-31', 3: '2028-07-31', 4: '2029-03-31'}
-PHASE_START = {1: '2027-01-01', 2: '2027-10-01', 3: '2028-04-01', 4: '2028-10-01'}
-PHASES = {1: ('Phase 1: Foundation', '2027-09-30'), 2: ('Phase 2: Protect and Operate', '2028-03-31'),
-          3: ('Phase 3: Mission, AI, and Fleet', '2028-09-30'), 4: ('Phase 4: Maturity', '2029-03-31')}
+# Re-baselined on 2027-09-30 under decision CCB-2027-019.
+TARGET = {1: '2028-06-30', 2: '2028-12-31', 3: '2029-04-30', 4: '2029-12-31'}
+PHASE_START = {1: '2027-01-01', 2: '2028-07-01', 3: '2029-01-01', 4: '2029-07-01'}
+PHASES = {1: ('Phase 1: Foundation', '2028-06-30'), 2: ('Phase 2: Protect and Operate', '2028-12-31'),
+          3: ('Phase 3: Mission, AI, and Fleet', '2029-06-30'), 4: ('Phase 4: Maturity', '2029-12-31')}
 def note(kind):
     return (f'> **Notional system.** KESTREL is fictional. This issue stands in for {kind} in a self-hosted Jira, '
             'generated from the Security Implementation Plan.')

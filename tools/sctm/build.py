@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
 
-VERSION, DATE = '0.20', '2027-09-30'
+VERSION, DATE = '0.21', '2027-09-30'
 SOURCES = {'CCSD': '1.0, with 1.1 pending', 'SADD': '0.11', 'SIP': '0.13'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
@@ -341,7 +341,8 @@ def main():
           '| 0.17 | 2027-08-26 | KESTREL ISSM | Recorded the compute baselines, and corrected SC-4 to Azure Dedicated Host |',
           '| 0.18 | 2027-09-02 | KESTREL ISSM | Recorded the VDI golden image, completing secure compute baselines |',
           '| 0.19 | 2027-09-16 | KESTREL ISSM | Recorded key rotation, the key hierarchy, customer-managed key provisioning, and the recovery vaults |',
-          f'| 0.20 | {DATE} | KESTREL ISSM | Recorded encryption at rest and its compliance monitoring |', '',
+          '| 0.20 | 2027-09-30 | KESTREL ISSM | Recorded encryption at rest and its compliance monitoring |',
+          f'| 0.21 | {DATE} | KESTREL ISSM | Moved the assessment and ATO dates under the schedule re-baseline, CCB-2027-019 |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '

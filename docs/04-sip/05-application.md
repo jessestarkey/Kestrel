@@ -14,11 +14,11 @@
 
 **Dependencies:** AP-1.3
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -45,11 +45,11 @@
 
 **Dependencies:** GV-5.1, GV-5.11
 
-**Funding Line:** FY27 program management
+**Funding Line:** FY27 and FY28 program management
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -76,11 +76,11 @@
 
 **Dependencies:** GV-5.1, GV-5.4
 
-**Funding Line:** FY27 program management
+**Funding Line:** FY27 and FY28 program management
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -105,11 +105,11 @@
 
 **Dependencies:** AP-1.2
 
-**Funding Line:** FY27, FY28, and FY29 program management, with the Phase 4 share unfunded
+**Funding Line:** FY27, FY28, FY29, and FY30 program management, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -142,11 +142,11 @@
 
 **Dependencies:** GV-5.6
 
-**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 3 share pending approval, with the Phase 4 share unfunded
+**Funding Line:** FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 3 share pending approval, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -174,11 +174,11 @@
 
 **Dependencies:** AP-6.1
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -203,11 +203,11 @@
 
 **Dependencies:** AP-2.21, AP-6.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -233,11 +233,11 @@
 
 **Dependencies:** AP-2.21, GV-5.6
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -264,11 +264,11 @@
 
 **Dependencies:** AP-2.7, AP-6.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -291,11 +291,11 @@
 
 **Dependencies:** AP-2.7
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -318,11 +318,11 @@
 
 **Dependencies:** NE-2.4, DI-3.1
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -346,11 +346,11 @@
 
 **Dependencies:** AP-2.7, AP-6.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -374,11 +374,11 @@
 
 **Dependencies:** AP-1.2, NE-2.6
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -403,11 +403,11 @@
 
 **Dependencies:** AP-6.1
 
-**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 4 share unfunded
+**Funding Line:** FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -432,11 +432,11 @@
 
 **Dependencies:** AP-2.21
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -463,11 +463,11 @@
 
 **Dependencies:** AP-2.11
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C27](index.md#6-contracting-and-procurement-cross-references), [C26](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -491,11 +491,11 @@
 
 **Dependencies:** AP-2.21, DA-3.4
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C10](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -523,11 +523,11 @@
 
 **Dependencies:** AP-2.7
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
@@ -552,11 +552,11 @@
 
 **Dependencies:** AP-2.21
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -581,11 +581,11 @@
 
 **Dependencies:** AP-2.21
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -610,11 +610,11 @@
 
 **Dependencies:** NE-1.5
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -637,11 +637,11 @@
 
 **Dependencies:** AP-2.21, DE-3.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -666,11 +666,11 @@
 
 **Dependencies:** DI-3.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -696,11 +696,11 @@
 
 **Dependencies:** AP-1.4
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -723,11 +723,11 @@
 
 **Dependencies:** DI-3.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -754,11 +754,11 @@
 
 **Dependencies:** ID-3.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -781,11 +781,11 @@
 
 **Dependencies:** AP-2.13
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -808,11 +808,11 @@
 
 **Dependencies:** AP-2.13, AP-2.21
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -837,11 +837,11 @@
 
 **Dependencies:** ID-3.1, DA-3.10
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -868,11 +868,11 @@
 
 **Dependencies:** DA-1.1, AI-2.3
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -895,11 +895,11 @@
 
 **Dependencies:** AP-2.21, AP-2.22, DI-2.1, ID-1.7
 
-**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 4 share unfunded
+**Funding Line:** FY28, FY29, and FY30 RDT&E, mission and ML, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C19](index.md#6-contracting-and-procurement-cross-references)
 
@@ -924,11 +924,11 @@
 
 **Dependencies:** AP-1.3
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
@@ -952,11 +952,11 @@
 
 **Dependencies:** AP-1.2, AP-2.21, AP-2.22, DI-2.1, ID-1.7
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -981,11 +981,11 @@
 
 **Dependencies:** GV-5.6, the penetration testing contract
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C28](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1009,11 +1009,11 @@
 
 **Dependencies:** AP-2.21, AP-2.22, DI-2.1
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1040,11 +1040,11 @@
 
 **Dependencies:** AP-2.21
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1070,11 +1070,11 @@
 
 **Dependencies:** AP-2.13
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1099,11 +1099,11 @@
 
 **Dependencies:** DE-3.1
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1126,11 +1126,11 @@
 
 **Dependencies:** AP-2.19
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1153,11 +1153,11 @@
 
 **Dependencies:** AP-6.1, AP-2.3, AP-2.5, AP-2.8, AP-2.13, AP-2.24, RK-1.4
 
-**Funding Line:** FY27 program management
+**Funding Line:** FY27 and FY28 program management
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1183,11 +1183,11 @@
 
 **Dependencies:** AP-4.5
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1211,11 +1211,11 @@
 
 **Dependencies:** DI-1.1, AP-1.2
 
-**Funding Line:** FY27 O&M, platform and security operations
+**Funding Line:** FY27 and FY28 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1240,11 +1240,11 @@
 
 **Dependencies:** AP-1.4, RK-1.4
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1267,11 +1267,11 @@
 
 **Dependencies:** AP-3.3
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
@@ -1294,11 +1294,11 @@
 
 **Dependencies:** AP-2.19
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1321,11 +1321,11 @@
 
 **Dependencies:** AP-2.7, AP-6.1
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1348,11 +1348,11 @@
 
 **Dependencies:** AP-4.5, AP-4.7
 
-**Funding Line:** FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1375,11 +1375,11 @@
 
 **Dependencies:** AP-2.8, AP-2.11, DE-3.1
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1403,11 +1403,11 @@
 
 **Dependencies:** NE-2.6, AP-1.2
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1430,11 +1430,11 @@
 
 **Dependencies:** DA-3.10
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1457,11 +1457,11 @@
 
 **Dependencies:** AP-3.2
 
-**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 4 share unfunded
+**Funding Line:** FY29 and FY30 RDT&E, mission and ML, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 4, Maturity
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C19](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1484,11 +1484,11 @@
 
 **Dependencies:** NE-2.13
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -1512,11 +1512,11 @@
 
 **Dependencies:** AP-2.24
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1540,11 +1540,11 @@
 
 **Dependencies:** AP-2.11, DI-7.1
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1571,11 +1571,11 @@
 
 **Dependencies:** The SADD's Application design decisions, GV-1.5
 
-**Funding Line:** FY27 and FY28 program management
+**Funding Line:** FY27, FY28, and FY29 program management
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 

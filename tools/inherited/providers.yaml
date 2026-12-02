@@ -137,7 +137,7 @@ open_items:
     need: How the Azure Machine Learning GPU training clusters meet IL5 isolation in the US Gov regions, since the dedicated host SKUs include no NC or ND training family, and their quota in both regions
     blocks: AI-4.1
     status: open
-    needed_by: 2027-10-01
+    needed_by: 2028-07-01
     owner: ML Team, with the ISSM
 
   - id: dedicated-hosts
@@ -145,7 +145,7 @@ open_items:
     need: Dedicated host quota for the DSv5-Type1 hosts in every KESTREL subscription, in both US Gov regions
     blocks: DI-3.2
     status: open
-    needed_by: 2027-09-15
+    needed_by: 2027-12-15
     owner: Platform Team
 
   - id: avd-dedicated-hosts
@@ -153,7 +153,7 @@ open_items:
     need: Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions
     blocks: DI-3.2
     status: open
-    needed_by: 2027-09-15
+    needed_by: 2027-12-15
     owner: Platform Team, with the ISSM
 
   - id: avd-image
@@ -161,7 +161,7 @@ open_items:
     need: The Windows 11 Enterprise multi-session image's current offer and SKU in the Azure Government Marketplace, which vdi-image.json names
     blocks: DI-3.2
     status: open
-    needed_by: 2027-09-15
+    needed_by: 2027-12-15
     owner: Platform Team
 
   - id: vmseries-size
@@ -169,7 +169,7 @@ open_items:
     need: VM-Series support for Standard_D16s_v5, the size the hub's dedicated hosts run
     blocks: NE-2.4
     status: open
-    needed_by: 2027-09-01
+    needed_by: 2027-12-15
     owner: Platform Team
 
   - id: content-filtering
@@ -177,7 +177,7 @@ open_items:
     need: Microsoft's approval of modified content filtering for the ISR use cases
     blocks: AI-8.9
     status: open
-    needed_by: 2028-01-01
+    needed_by: 2028-10-01
     owner: PMO ISSE
 
   - id: defender-ai
@@ -185,5 +185,5 @@ open_items:
     need: Defender for AI Services at IL5, working with the abuse monitoring exemption
     blocks: DE-1.1
     status: open
-    needed_by: 2028-01-01
+    needed_by: 2028-10-01
     owner: Security Team

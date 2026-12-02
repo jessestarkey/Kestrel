@@ -16,7 +16,7 @@ From Phase 2, the risk register will be a Jira project, linked to eMASS POA&M it
 
 POA&M items live in eMASS from Phase 1, starting with the conditions of the interim authorization to test and the first findings. Milestones are reviewed each month and reported to the AO each quarter. An ISSO closes an item only after verifying the fix, with the evidence filed in the evidence repository.
 
-The formal assessment runs before the ATO. From Phase 3, the SCA writes the Security Assessment Plan in eMASS from the SCTM. It covers the cloud, the data center, the alternate site, the fleet through the spares and the simulator, and each model through its evidence annex. Inherited controls are assessed by reviewing each provider's own authorization package. The assessment starts on 2028-07-31, and the SCA writes the Security Assessment Report in eMASS after it.
+The formal assessment runs before the ATO. From Phase 3, the SCA writes the Security Assessment Plan in eMASS from the SCTM. It covers the cloud, the data center, the alternate site, the fleet through the spares and the simulator, and each model through its evidence annex. Inherited controls are assessed by reviewing each provider's own authorization package. The assessment starts on 2029-04-30, and the SCA writes the Security Assessment Report in eMASS after it.
 
 The ISSM checks the report for factual accuracy without changing any determination. It is handled as CUI and goes only to the AO, the program manager, the ISSM, and the PMO ISSE. The SCA then writes the Risk Assessment Report from the Security Assessment Report, the open risk register, and the monthly threat brief. It is reviewed with the risk owners and delivered to the AO with the SAR, before the ATO decision.
 

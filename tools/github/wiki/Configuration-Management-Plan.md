@@ -122,7 +122,7 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 
 **Orphaned resources.** A resource is orphaned when its owning team or tag no longer resolves, or when it has been idle for 60 days. Idle means no sign-ins, no traffic, and no deployments. The Platform Team finds orphans each week from Azure Resource Graph and Assets. The owning team then has 14 days to claim the resource. An unclaimed one is decommissioned.
 
-**End of support.** Refresh planning forecasts each asset's end of support at least 12 months ahead. An asset kept past end of support needs an exception under the exception process (`GV-2.2`). The exception states the reason, the compensating controls, and a replacement date. The PMO ISSE may approve Very Low exceptions, and Low ones outside CCSD rows 6, 8, 10, and 13. The AO approves the rest. The payload processing workstation is the known case, replaced by 2027-09-30. It connects only if the AO re-dates CCSD tailoring action 3.
+**End of support.** Refresh planning forecasts each asset's end of support at least 12 months ahead. An asset kept past end of support needs an exception under the exception process (`GV-2.2`). The exception states the reason, the compensating controls, and a replacement date. The PMO ISSE may approve Very Low exceptions, and Low ones outside CCSD rows 6, 8, 10, and 13. The AO approves the rest. The payload processing workstation is the known case, replaced by 2028-12-31. It connects only if the AO re-dates CCSD tailoring action 3.
 
 ---
 

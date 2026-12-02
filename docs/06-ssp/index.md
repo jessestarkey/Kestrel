@@ -13,7 +13,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.21 |
+| SSP Version | 0.22 |
 | Date | 2027-09-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
@@ -48,6 +48,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.19 | 2027-09-02 | KESTREL ISSM | Recorded the VDI golden image, completing secure compute baselines |
 | 0.20 | 2027-09-16 | KESTREL ISSM | Recorded key rotation, the key hierarchy, customer-managed key provisioning, and the recovery vaults |
 | 0.21 | 2027-09-30 | KESTREL ISSM | Recorded encryption at rest and its compliance monitoring |
+| 0.22 | 2027-09-30 | KESTREL ISSM | Moved the phases, the assessment, and the ATO decision under the schedule re-baseline, CCB-2027-019 |
 
 ---
 
@@ -219,7 +220,7 @@ This segment flies the missions. It is the Cyber-Physical System (OT/ICS) part o
 | Operating site services | A resolver pair, a network admission policy node, a holdover time reference, and a wireless sensor at each operating site, so the site keeps working while its conduit is down | Cyber-Physical System (OT/ICS) | DNS Infrastructure, Network Access Control (NAC) |
 | Payload processing workstation | Converts Payload Vendor A's raw EO/IR recordings into the lake's format, and runs an operating system its vendor no longer supports | Cyber-Physical System (OT/ICS) | Legacy IT (Unpatchable, Non-Industrial) |
 
-Payload Vendor A certifies its conversion software only on the payload processing workstation's operating system, so a replacement is due by 2027-09-30, before the fleet integrates. Until then the workstation is not connected. If the replacement slips, it connects only after the AO re-dates CCSD tailoring action 3, under the compensating controls of Secure OT/Legacy Device Baselines (`DI-3.5`). Payload Vendor B's software runs on a supported server in the data center instead.
+Payload Vendor A certifies its conversion software only on the payload processing workstation's operating system, so a replacement is due by 2028-12-31, before the fleet integrates. Until then the workstation is not connected. If the replacement slips, it connects only after the AO re-dates CCSD tailoring action 3, under the compensating controls of Secure OT/Legacy Device Baselines (`DI-3.5`). Payload Vendor B's software runs on a supported server in the data center instead.
 
 ### Operational Context
 
@@ -494,7 +495,7 @@ KESTREL is a national security system, so its controls are selected per objectiv
 |---|---|---|---|
 | 1 | SI-8 | Removed | Approved |
 | 2 | AC-11 | Scoped | Approved |
-| 3 | SI-2 | Compensating control | Modified: approved until the replacement workstation fields, and no later than 2027-09-30. Version 1.1 proposes recasting it as a contingent approval, used only if the replacement slips and the AO re-dates it, since the workstation is not connected before fleet integration. |
+| 3 | SI-2 | Compensating control | Modified: approved until the replacement workstation fields, and no later than 2027-09-30. On 2027-09-30, when the schedule was re-baselined, the AO re-dated it to no later than 2028-12-31, still before the fleet integrates. Version 1.1 proposes recasting it as a contingent approval, used only if the replacement slips and the AO re-dates it, since the workstation is not connected before fleet integration. |
 | 4 | SR-11(3) | Added | Approved |
 | 5 | SA-9(5) | Added | Approved. Version 1.1's parameter change awaits AO approval. |
 | 6 | IA-2(1) | Compensating control | Pending, with an annual review proposed |

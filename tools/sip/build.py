@@ -25,15 +25,17 @@ SADD = '../03-sadd'
 
 # Phase -> (name, start, end, funding status)
 PHASES = {
-    1: ('Foundation', '2027-01-01', '2027-09-30', 'Funded (FY27 base RDT&E and O&M)'),
-    2: ('Protect and Operate', '2027-10-01', '2028-03-31', 'Funded (FY28 base RDT&E and O&M)'),
-    3: ('Mission, AI, and Fleet', '2028-04-01', '2028-09-30', 'Pending approval (FY28 RDT&E and O&M increment)'),
-    4: ('Maturity', '2028-10-01', '2029-03-31', 'Unfunded (FY29 request)'),
+    1: ('Foundation', '2027-01-01', '2028-06-30', 'Funded (FY27 base RDT&E and O&M, and FY28 base for the extension)'),
+    2: ('Protect and Operate', '2028-07-01', '2028-12-31', 'Funded (FY28 and FY29 base RDT&E and O&M)'),
+    3: ('Mission, AI, and Fleet', '2029-01-01', '2029-06-30', 'Pending approval (FY29 RDT&E and O&M increment)'),
+    4: ('Maturity', '2029-07-01', '2029-12-31', 'Unfunded (FY29 and FY30 request)'),
 }
+# Re-baselined on 2027-09-30, decision CCB-2027-019: Phase 1 extended nine months, and
+# the later phases and the ATO decision moved with it.
 # Fiscal years each phase spans. The federal fiscal year starts on 1 October.
-FY = {1: ['FY27'], 2: ['FY28'], 3: ['FY28'], 4: ['FY29']}
+FY = {1: ['FY27', 'FY28'], 2: ['FY28', 'FY29'], 3: ['FY29'], 4: ['FY29', 'FY30']}
 # Work due by the ATO decision must be ready two months early, so the SCA can assess it.
-ASSESS_READY = '2028-07-31'
+ASSESS_READY = '2029-04-30'
 SEC6 = 'index.md#6-contracting-and-procurement-cross-references'
 
 

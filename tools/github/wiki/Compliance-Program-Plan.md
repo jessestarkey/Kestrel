@@ -8,7 +8,7 @@ The [Continuous Monitoring Plan](Continuous-Monitoring-Plan) and the [Privacy Pr
 
 **NIST Control Mapping:** none for the plan as a whole. Each section carries its own: Sections 1 and 5 carry none. Section 2 carries CA-2 (partial), CA-2(1), CA-2(3), and CA-7(1). Section 3 carries CA-2 (partial), CA-2(2), and CA-7(5). Section 4 carries PM-14.
 
-> **Phasing.** The requirement mapping and the assessment scheduling start in Phase 2. The annual security review and the audit program start in Phase 3, with the SCA's assessment for the ATO. The first post-ATO assessment cycle starts after the ATO decision on 2028-09-30.
+> **Phasing.** The requirement mapping and the assessment scheduling start in Phase 2. The annual security review and the audit program start in Phase 3, with the SCA's assessment for the ATO. The first post-ATO assessment cycle starts after the ATO decision on 2029-06-30.
 
 ---
 

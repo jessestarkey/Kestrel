@@ -18,7 +18,7 @@ The proof is kept in one place. One evidence repository, in immutable Blob stora
 
 ## CO-2: Continuous Monitoring Program
 
-Authorization will not end at the ATO. The Continuous Monitoring Plan sets what is checked, how often, and who sees the result. The ISSM will have an interim plan approved in Phase 1, for the interim authorization to test, and the full plan in Phase 2. Beyond its regular checks, it watches two dates: CCSD tailoring action 3's 2027-09-30 deadline and tailoring action 6's annual review. Status goes to the AO in summary each month and in full each quarter.
+Authorization will not end at the ATO. The Continuous Monitoring Plan sets what is checked, how often, and who sees the result. The ISSM will have an interim plan approved in Phase 1, for the interim authorization to test, and the full plan in Phase 2. Beyond its regular checks, it watches two dates: CCSD tailoring action 3's 2028-12-31 deadline and tailoring action 6's annual review. Status goes to the AO in summary each month and in full each quarter.
 
 Control assessments run on a set calendar. From Phase 2, a third of the control families are assessed each year, so every family is covered in three years. The key, signing, and datalink controls are assessed each quarter, since they protect the High-integrity rows. The SCA runs the independent assessments, and the ISSOs self-assess between them in Jira. Inherited controls are accepted on each provider's current assessment.
 

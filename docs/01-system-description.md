@@ -259,7 +259,7 @@ This segment flies the missions. It is the Cyber-Physical System (OT/ICS) part o
 | Operating site services | A resolver pair, a network admission policy node, a holdover time reference, and a wireless sensor at each operating site, so the site keeps working while its conduit is down | Cyber-Physical System (OT/ICS) | DNS Infrastructure, Network Access Control (NAC) |
 | Payload processing workstation | Converts Payload Vendor A's raw EO/IR recordings into the lake's format, and runs an operating system its vendor no longer supports | Cyber-Physical System (OT/ICS) | Legacy IT (Unpatchable, Non-Industrial) |
 
-Payload Vendor A certifies its conversion software only on the payload processing workstation's operating system, so a replacement is due by 2027-09-30, before the fleet integrates. Until then the workstation is not connected. If the replacement slips, it connects only after the AO re-dates CCSD tailoring action 3, under the compensating controls of Secure OT/Legacy Device Baselines (`DI-3.5`). Payload Vendor B's software runs on a supported server in the data center instead.
+Payload Vendor A certifies its conversion software only on the payload processing workstation's operating system, so a replacement is due by 2028-12-31, before the fleet integrates. Until then the workstation is not connected. If the replacement slips, it connects only after the AO re-dates CCSD tailoring action 3, under the compensating controls of Secure OT/Legacy Device Baselines (`DI-3.5`). Payload Vendor B's software runs on a supported server in the data center instead.
 
 ## Data Flows
 

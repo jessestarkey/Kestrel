@@ -14,11 +14,11 @@
 
 **Dependencies:** GV-1.1, GV-4.5, GV-5.4, DoD and federal issuers
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -42,11 +42,11 @@
 
 **Dependencies:** DI-4.4, DI-4.5, DI-4.6, AP-5.11, DISA STIG and SCAP content
 
-**Funding Line:** FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
@@ -70,11 +70,11 @@
 
 **Dependencies:** GV-5.9
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -97,17 +97,17 @@
 
 **Selected Tool / Product / Service:** Confluence Data Center, eMASS, Splunk Enterprise
 
-**Environment-Specific Tailoring:** An interim ConMon plan is approved for the interim authorization to test in Phase 1, and the full plan in Phase 2. It watches CCSD tailoring action 3's 2027-09-30 date and action 6's annual review. Status goes to the AO monthly in summary and quarterly in full.
+**Environment-Specific Tailoring:** An interim ConMon plan is approved for the interim authorization to test in Phase 1, and the full plan in Phase 2. It watches CCSD tailoring action 3's 2028-12-31 date and action 6's annual review. Status goes to the AO monthly in summary and quarterly in full.
 
 **Accountable Team:** Security Team (ISSM)
 
 **Dependencies:** GV-5.9
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -131,11 +131,11 @@
 
 **Dependencies:** CO-2.1, GV-5.12, SCA
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -159,11 +159,11 @@
 
 **Dependencies:** RK-1.5, AP-3.5, SCA, Penetration testing provider
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-08-31
+**Target Date / Sprint:** 2029-05-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -189,11 +189,11 @@
 
 **Dependencies:** GV-2.1, Parent organization's internal review office
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -218,11 +218,11 @@
 
 **Dependencies:** CO-1.3, Inspectors general, GAO, JFHQ-DODIN, DCMA, DIBCAC
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -248,11 +248,11 @@
 
 **Dependencies:** CO-4.2, DoD component privacy office
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -277,11 +277,11 @@
 
 **Dependencies:** ID-1.1, DoD component privacy office
 
-**Funding Line:** FY27 program management
+**Funding Line:** FY27 and FY28 program management
 
 **Rollout Phase:** Phase 1, Foundation
 
-**Target Date / Sprint:** 2027-09-30
+**Target Date / Sprint:** 2028-06-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 

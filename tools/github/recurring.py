@@ -6,7 +6,11 @@ of the activity, which closes when that cycle's record is filed. CYCLES below li
 every cycle due so far, and a run creates the ones the board lacks.
 
 Usage (from the kestrel repo root):
-    python tools/github/recurring.py
+    python tools/github/recurring.py                                   create the cycles due so far
+    python tools/github/recurring.py close KEY@CYCLE --as-of DATE      close a cycle with its record
+
+A cycle is closed only once its record is filed at evidence/<key>/<cycle>.md, and
+tools/github/pace.py --check fails while any cycle is past due without one.
 """
 import json, os, sys
 
@@ -89,7 +93,7 @@ CYCLES = {
                   'its source and rationale, and that each open condition is still tracked or has been closed by '
                   'a later decision. Report the month\'s decisions to the program manager.'),
         'triggers': 'an escalation to the steering committee or the AO',
-        'due': [('2027-08', '2027-08-25', '2027-08-31')],
+        'due': [('2027-08', '2027-08-25', '2027-08-31'), ('2027-09', '2027-09-24', '2027-09-30')],
     },
     'DI-1.1.5': {
         'title': 'License and usage review',
@@ -153,5 +157,32 @@ def main():
     print(f'{len(have)} cycle issues on the board')
 
 
+def close(ck, as_of):
+    have = json.load(open(PATH, encoding='utf-8'))
+    if ck not in have:
+        sys.exit(f'{ck} is not on the board')
+    key, cycle = ck.split('@')
+    record = os.path.join(I.REPO_ROOT, 'evidence', key, f'{cycle}.md')
+    if not os.path.exists(record):
+        sys.exit(f'{ck} has no record at evidence/{key}/{cycle}.md')
+    sh = json.load(open(os.path.join(I.STATE, 'shared.json'), encoding='utf-8'))
+    pid = sh['project']['id']
+    q = 'query($p:ID!){node(id:$p){... on ProjectV2{field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}}}}}'
+    sf = I.graphql(q, p=pid)['node']['field']
+    done = {o['name']: o['id'] for o in sf['options']}['Done']
+    I.graphql('mutation($p:ID!,$i:ID!,$f:ID!,$v:ProjectV2FieldValue!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:$v}){projectV2Item{id}}}',
+              p=pid, i=have[ck]['item'], f=sf['id'], v={'singleSelectOptionId': done})
+    repo = f'/repos/{I.OWNER}/{I.NAME}'
+    link = f'{I.BLOB}/evidence/{key}/{cycle}.md'
+    I.api('POST', f"{repo}/issues/{have[ck]['number']}/comments", {'body': f'Done as of {as_of}. Record: [evidence/{key}/{cycle}.md]({link})'})
+    I.api('PATCH', f"{repo}/issues/{have[ck]['number']}", {'state': 'closed', 'state_reason': 'completed'})
+    have[ck]['closed'] = as_of
+    json.dump(have, open(PATH, 'w', encoding='utf-8', newline='\n'), indent=1)
+    print(f'  {ck} closed as of {as_of}')
+
+
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == 'close':
+        close(sys.argv[2], sys.argv[sys.argv.index('--as-of') + 1])
+    else:
+        main()

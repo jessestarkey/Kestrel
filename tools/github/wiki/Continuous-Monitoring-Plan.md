@@ -117,7 +117,7 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 | SC, apart from the key, signing, and datalink controls | Year 1 of each cycle | Boundary and transmission protection |
 | Inherited controls | When each provider's assessment renews | Accepted on the provider's current assessment under Inherited Control Validation (`GV-5.12`) |
 
-The first cycle starts after the ATO decision on 2028-09-30. Before then, the SCA assesses every control for the ATO itself.
+The first cycle starts after the ATO decision on 2029-06-30. Before then, the SCA assesses every control for the ATO itself.
 
 The Security Team has confirmed it can staff these frequencies. A frequency nobody can resource is raised before approval, never missed afterward.
 

@@ -90,4 +90,4 @@ Contracts will require suppliers to screen the developers who work on KESTREL's 
 
 ## SA-22
 
-Each asset's end of support will be forecast at least 12 months ahead, so it can be replaced in time. An asset kept past its end of support needs an exception, with its compensating controls and a replacement date. The payload processing workstation is the known case, replaced by 2027-09-30, and it connects only if the AO re-dates CCSD tailoring action 3.
+Each asset's end of support will be forecast at least 12 months ahead, so it can be replaced in time. An asset kept past its end of support needs an exception, with its compensating controls and a replacement date. The payload processing workstation is the known case, replaced by 2028-12-31, and it connects only if the AO re-dates CCSD tailoring action 3.

@@ -14,11 +14,11 @@
 
 **Dependencies:** GV-4.4, AP-1.2
 
-**Funding Line:** FY27 and FY28 RDT&E, mission and ML
+**Funding Line:** FY27, FY28, and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -44,11 +44,11 @@
 
 **Dependencies:** AI-1.1
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -72,11 +72,11 @@
 
 **Dependencies:** AI-1.1, AI-1.4
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -100,11 +100,11 @@
 
 **Dependencies:** GV-4.4
 
-**Funding Line:** FY27 and FY28 RDT&E, mission and ML
+**Funding Line:** FY27, FY28, and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -131,11 +131,11 @@
 
 **Dependencies:** AI-1.4, AP-2.7
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -158,11 +158,11 @@
 
 **Dependencies:** AI-1.7
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -185,11 +185,11 @@
 
 **Dependencies:** AI-1.1, AP-1.4
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -213,11 +213,11 @@
 
 **Dependencies:** AI-1.1
 
-**Funding Line:** FY28 program management
+**Funding Line:** FY28 and FY29 program management
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -244,11 +244,11 @@
 
 **Dependencies:** DA-1.1, DA-1.3, AI-1.1
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -272,11 +272,11 @@
 
 **Dependencies:** DA-1.1
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -299,11 +299,11 @@
 
 **Dependencies:** DA-1.1, DA-1.7, AI-1.2, AI-1.4
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -326,11 +326,11 @@
 
 **Dependencies:** DA-1.3
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C16](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -355,11 +355,11 @@
 
 **Dependencies:** ID-2.5, NE-2.7
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -382,11 +382,11 @@
 
 **Dependencies:** AI-3.1
 
-**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 4 share unfunded
+**Funding Line:** FY28, FY29, and FY30 RDT&E, mission and ML, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -409,11 +409,11 @@
 
 **Dependencies:** AI-3.2, AP-2.13
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -436,11 +436,11 @@
 
 **Dependencies:** AP-2.22
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -465,11 +465,11 @@
 
 **Dependencies:** AP-2.21, AI-2.4, GV-5.12
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -492,11 +492,11 @@
 
 **Dependencies:** AI-2.4, ID-4.3
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -519,11 +519,11 @@
 
 **Dependencies:** NE-1.5, NE-2.4
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -546,11 +546,11 @@
 
 **Dependencies:** AP-2.3
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -573,11 +573,11 @@
 
 **Dependencies:** AP-2.4
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -600,11 +600,11 @@
 
 **Dependencies:** AP-2.8
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references)
 
@@ -627,11 +627,11 @@
 
 **Dependencies:** AI-1.4
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -654,11 +654,11 @@
 
 **Dependencies:** AP-2.15
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -681,11 +681,11 @@
 
 **Dependencies:** AP-2.21
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -708,11 +708,11 @@
 
 **Dependencies:** AI-4.2
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -735,11 +735,11 @@
 
 **Dependencies:** AI-1.7
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -762,11 +762,11 @@
 
 **Dependencies:** AP-2.23
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -789,11 +789,11 @@
 
 **Dependencies:** AI-3.2
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -816,11 +816,11 @@
 
 **Dependencies:** AP-2.13, AI-4.3
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -843,11 +843,11 @@
 
 **Dependencies:** AP-2.11
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -870,11 +870,11 @@
 
 **Dependencies:** DE-3.1
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -897,11 +897,11 @@
 
 **Dependencies:** DE-3.1
 
-**Funding Line:** FY28 O&M, platform and security operations
+**Funding Line:** FY28 and FY29 O&M, platform and security operations
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -924,11 +924,11 @@
 
 **Dependencies:** AI-3.2
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -951,11 +951,11 @@
 
 **Dependencies:** ID-3.1, DA-3.10
 
-**Funding Line:** FY28 RDT&E, mission and ML
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 2, Protect and Operate
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -980,11 +980,11 @@
 
 **Dependencies:** AI-1.6, AI-8.10
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1007,11 +1007,11 @@
 
 **Dependencies:** AI-1.6, AI-8.4
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1034,11 +1034,11 @@
 
 **Dependencies:** AI-1.6, AI-4.14
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1061,11 +1061,11 @@
 
 **Dependencies:** AI-2.1, AI-4.14, AI-7.2
 
-**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded
+**Funding Line:** FY29 and FY30 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1088,11 +1088,11 @@
 
 **Dependencies:** AI-1.6, AI-4.14
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1115,11 +1115,11 @@
 
 **Dependencies:** AI-1.2, AI-4.14
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1142,11 +1142,11 @@
 
 **Dependencies:** AI-1.7, Penetration testing provider
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C28](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1169,11 +1169,11 @@
 
 **Dependencies:** AI-1.6
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1198,11 +1198,11 @@
 
 **Dependencies:** AI-5.1, AI-5.3, AI-10.1
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1225,11 +1225,11 @@
 
 **Dependencies:** AI-5.8
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1252,11 +1252,11 @@
 
 **Dependencies:** AI-5.7
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1279,11 +1279,11 @@
 
 **Dependencies:** AI-6.1, RK-1.4
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -1306,11 +1306,11 @@
 
 **Dependencies:** AI-6.1, AP-4.5
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1334,11 +1334,11 @@
 
 **Dependencies:** AI-8.14
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C26](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1361,11 +1361,11 @@
 
 **Dependencies:** AP-4.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1388,11 +1388,11 @@
 
 **Dependencies:** AI-6.5
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C26](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1419,11 +1419,11 @@
 
 **Dependencies:** AI-4.1, DI-7.1
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -1446,11 +1446,11 @@
 
 **Dependencies:** AI-2.1, AI-7.4
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1473,11 +1473,11 @@
 
 **Dependencies:** AI-4.3
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1500,11 +1500,11 @@
 
 **Dependencies:** ID-3.7, AI-2.2
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1529,11 +1529,11 @@
 
 **Dependencies:** AI-8.2, DE-3.1
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1556,11 +1556,11 @@
 
 **Dependencies:** NE-2.2
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1583,11 +1583,11 @@
 
 **Dependencies:** NE-2.1, AI-1.3, GV-5.12
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1615,11 +1615,11 @@
 
 **Dependencies:** AI-8.3, DA-1.2, GV-5.12
 
-**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded
+**Funding Line:** FY29 and FY30 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1644,11 +1644,11 @@
 
 **Dependencies:** AI-8.2, AI-4.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1671,11 +1671,11 @@
 
 **Dependencies:** AI-8.5
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -1698,11 +1698,11 @@
 
 **Dependencies:** AI-1.8, AI-8.10, GV-5.12
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1727,11 +1727,11 @@
 
 **Dependencies:** AI-8.5
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1754,11 +1754,11 @@
 
 **Dependencies:** AI-8.5, Microsoft's approval of modified content filtering, GV-5.12
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1781,11 +1781,11 @@
 
 **Dependencies:** AI-1.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1812,11 +1812,11 @@
 
 **Dependencies:** AI-6.7, DA-3.4
 
-**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded
+**Funding Line:** FY29 and FY30 RDT&E, mission and ML, with the Phase 3 share pending approval, with the Phase 4 share unfunded
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet, with work through Phase 4
 
-**Target Date / Sprint:** 2029-03-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C10](index.md#6-contracting-and-procurement-cross-references), [C05](index.md#6-contracting-and-procurement-cross-references), [C26](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1839,11 +1839,11 @@
 
 **Dependencies:** ID-3.7
 
-**Funding Line:** FY28 RDT&E, fleet integration, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 RDT&E, fleet integration, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C26](index.md#6-contracting-and-procurement-cross-references)
 
@@ -1868,11 +1868,11 @@
 
 **Dependencies:** AI-4.14, AP-2.13, AP-4.5, NE-2.10
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY28 and FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C10](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1897,11 +1897,11 @@
 
 **Dependencies:** AI-6.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C26](index.md#6-contracting-and-procurement-cross-references), [C31](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1925,11 +1925,11 @@
 
 **Dependencies:** ID-3.3, AI-8.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1955,11 +1955,11 @@
 
 **Dependencies:** AI-6.7, DE-3.1
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -1983,11 +1983,11 @@
 
 **Dependencies:** AI-6.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -2010,11 +2010,11 @@
 
 **Dependencies:** AI-4.12
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -2037,11 +2037,11 @@
 
 **Dependencies:** AI-8.1, DE-3.1
 
-**Funding Line:** FY28 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY29 O&M, platform and security operations, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -2064,11 +2064,11 @@
 
 **Dependencies:** AI-6.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -2091,11 +2091,11 @@
 
 **Dependencies:** AP-5.3
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -2118,11 +2118,11 @@
 
 **Dependencies:** AI-6.7
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
 
@@ -2145,11 +2145,11 @@
 
 **Dependencies:** AI-6.7, DI-2.3
 
-**Funding Line:** FY28 RDT&E, mission and ML, with the Phase 3 share pending approval
+**Funding Line:** FY29 RDT&E, mission and ML, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -2173,11 +2173,11 @@
 
 **Dependencies:** AI-6.5
 
-**Funding Line:** FY28 program management, with the Phase 3 share pending approval
+**Funding Line:** FY29 program management, with the Phase 3 share pending approval
 
 **Rollout Phase:** Phase 3, Mission, AI, and Fleet
 
-**Target Date / Sprint:** 2028-07-31
+**Target Date / Sprint:** 2029-04-30
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
@@ -2203,11 +2203,11 @@
 
 **Dependencies:** The SADD's Artificial Intelligence design decisions, GV-1.5, GV-4.4
 
-**Funding Line:** FY27 and FY28 RDT&E, mission and ML
+**Funding Line:** FY27, FY28, and FY29 RDT&E, mission and ML
 
 **Rollout Phase:** Phase 1, Foundation, with work through Phase 2
 
-**Target Date / Sprint:** 2028-03-31
+**Target Date / Sprint:** 2028-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
