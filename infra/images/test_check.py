@@ -24,6 +24,7 @@ CASES = {
     'kube-bench on an old benchmark': ('kubernetes/baseline/kube-bench.yaml', '"--benchmark", "aks-1.8"', '"--benchmark", "aks-1.0"'),
     'kube-bench on latest': ('kubernetes/baseline/kube-bench.yaml', 'kube-bench:v0.17.0', 'kube-bench:latest'),
     'a VDI build VM off the dedicated hosts': ('images/vdi/build-vdi-image.sh', '--host-group "$host_group" --subnet', '--subnet'),
+    'a VDI build disk on platform keys': ('images/vdi/build-vdi-image.sh', ' --os-disk-encryption-set "$disk_set"', ''),
     'a VDI build VM with a public address': ('images/vdi/build-vdi-image.sh', '--public-ip-address "" --nsg ""', '--nsg ""'),
     'a VDI image that is never generalized': ('images/vdi/build-vdi-image.sh', 'run generalize-vdi.ps1 KESTREL-GENERALIZE-OK "BuildAccount=$account"', ''),
     'VDI hardening that skips the checksum': ('images/vdi/harden-vdi.ps1', '$hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash', '$hash = $item.Sha256'),

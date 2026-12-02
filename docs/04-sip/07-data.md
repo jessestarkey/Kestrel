@@ -367,7 +367,7 @@
 
 **Selected Tool / Product / Service:** Azure Policy, Azure Key Vault Premium, NetApp StorageGRID with S3 Object Lock, Veeam Data Platform
 
-**Environment-Specific Tailoring:** At-rest encryption is on by default for every disk, storage service, database, and backup, and Azure Policy blocks any resource without it. StorageGRID and Veeam encrypt on premises under keys from the HSMs. Confidential computing is not required today, so protecting data in use relies on DA-2.1's column encryption.
+**Environment-Specific Tailoring:** At-rest encryption is on by default for every disk, storage service, database, and backup, and Azure Policy blocks any resource without it. Every on-premises server's disks sit on a LUKS2 volume on its KVM host, bound to the host's TPM. StorageGRID and Veeam encrypt on premises under keys from the HSMs. Confidential computing is not required today, so protecting data in use relies on DA-2.1's column encryption.
 
 **Accountable Team:** Platform Team
 

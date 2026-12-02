@@ -1,0 +1,26 @@
+---
+# Checks the KVM storage encryption settings and the guests' STIG deviation, without a
+# host. Run from infra/ansible: ansible-playbook tests/kvm-storage-settings.yml
+- name: Check the KVM storage encryption settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/kvm_storage_encryption/defaults/main.yml
+  vars:
+    image: "{{ lookup('ansible.builtin.file', playbook_dir + '/../image-rhel9.yml') | from_yaml }}"
+    deviations: "{{ image[0].roles[0].vars.stig_rhel9_deviations }}"
+  tasks:
+    - name: The volume unlocks only on the host's Secure Boot state
+      ansible.builtin.assert:
+        that:
+          - kvm_storage_encryption_tpm2.pcr_ids == "7"
+          - kvm_storage_encryption_tpm2.pcr_bank == "sha256"
+          - kvm_storage_encryption_mount == "/var/lib/libvirt/images"
+
+    - name: The guests' partition encryption deviation is the only one, and approved
+      ansible.builtin.assert:
+        that:
+          - deviations | map(attribute='rule') | list == ['encrypt_partitions']
+          - deviations[0].approval is match('CCB-')
+          - deviations[0].reason is search('RHEL-09-231190')

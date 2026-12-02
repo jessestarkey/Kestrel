@@ -1,0 +1,82 @@
+{
+  "name": "kestrel-sql-cmk",
+  "properties": {
+    "displayName": "KESTREL: SQL uses customer-managed keys",
+    "description": "Deny a SQL server whose transparent data encryption protector is not a key from Key Vault. Mirrors the built-in definition: [Mission] SQL servers should use customer-managed keys to encrypt data at rest.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-2.4.1",
+      "nistControls": [
+        "SC-28",
+        "SC-28(1)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Sql/servers"
+              },
+              {
+                "value": "[resourcegroup().managedBy]",
+                "notContains": "/providers/Microsoft.Synapse/"
+              },
+              {
+                "anyOf": [
+                  {
+                    "field": "Microsoft.Sql/servers/keyid",
+                    "exists": false
+                  },
+                  {
+                    "field": "Microsoft.Sql/servers/keyid",
+                    "equals": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Sql/servers/encryptionProtector"
+              },
+              {
+                "value": "[resourcegroup().managedBy]",
+                "notContains": "/providers/Microsoft.Synapse/"
+              },
+              {
+                "field": "Microsoft.Sql/servers/encryptionProtector/serverKeyType",
+                "notEquals": "AzureKeyVault"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

@@ -85,7 +85,9 @@ if not block or not re.search(r'^\s*location\s*=\s*"usgovarizona"', block.group(
     errors.append('the spoke root builds no recovery vault in US Gov Arizona')
 imp = [r for r in rb['rules'] if 'F42' in r['flows'] and r['action'] == 'allow']
 reach = set(imp[0]['destination']) if imp else set()
-for spoke in sorted({k['spoke'] for k in keys} | {'recovery-keys'}):
+# The hub's vault keeps its private endpoint in Platform Prod.
+ZONE = {'hub': 'plat-prod'}
+for spoke in sorted({ZONE.get(k['spoke'], k['spoke']) for k in keys} | {'recovery-keys'}):
     if spoke not in reach:
         errors.append(f'the key import rule does not reach {spoke}')
 

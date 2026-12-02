@@ -22,6 +22,12 @@
     - role: stig_rhel9
       vars:
         stig_rhel9_evidence_dir: "{{ playbook_dir }}/results/images"
+        stig_rhel9_deviations:
+          - rule: encrypt_partitions
+            reason: >-
+              RHEL-09-231190. Every server runs on a KVM host whose guest volume is LUKS2,
+              bound to the host's TPM, so a guest's disk is encrypted at rest beneath it.
+            approval: CCB-2027-018
   post_tasks:
     - name: Remove services no server runs from the image
       ansible.builtin.dnf:

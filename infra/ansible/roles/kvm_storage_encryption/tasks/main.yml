@@ -1,0 +1,57 @@
+---
+- name: Install LUKS and Clevis
+  ansible.builtin.dnf:
+    name: [cryptsetup, clevis, clevis-luks, clevis-dracut, clevis-systemd]
+    state: present
+
+- name: Confirm the guest volume is LUKS2, since the role never encrypts a volume in place
+  ansible.builtin.command:
+    argv: [cryptsetup, isLuks, --type, luks2, "{{ kvm_storage_encryption_device }}"]
+  changed_when: false
+
+- name: Read the volume's header
+  ansible.builtin.command:
+    argv: [cryptsetup, luksDump, "{{ kvm_storage_encryption_device }}"]
+  register: kvm_storage_encryption_header
+  changed_when: false
+
+- name: Confirm the volume uses AES-XTS
+  ansible.builtin.assert:
+    that: kvm_storage_encryption_header.stdout is search('aes-xts-plain64')
+    fail_msg: "{{ kvm_storage_encryption_device }} must use aes-xts-plain64."
+
+- name: List the volume's Clevis bindings
+  ansible.builtin.command:
+    argv: [clevis, luks, list, -d, "{{ kvm_storage_encryption_device }}"]
+  register: kvm_storage_encryption_bindings
+  changed_when: false
+
+- name: Bind the volume to this host's TPM
+  ansible.builtin.command:
+    argv: [clevis, luks, bind, -d, "{{ kvm_storage_encryption_device }}", -k, "-", tpm2, "{{ kvm_storage_encryption_tpm2 | to_json }}"]
+    stdin: "{{ kvm_storage_encryption_passphrase }}"
+  when: kvm_storage_encryption_bindings.stdout is not search('tpm2')
+  changed_when: true
+  no_log: true
+
+- name: Unlock the volume at boot
+  ansible.builtin.lineinfile:
+    path: /etc/crypttab
+    regexp: "^{{ kvm_storage_encryption_name }} "
+    line: "{{ kvm_storage_encryption_name }} {{ kvm_storage_encryption_device }} none luks"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Let Clevis answer the unlock request for a volume other than root
+  ansible.builtin.systemd_service:
+    name: clevis-luks-askpass.path
+    enabled: true
+
+- name: Mount the unlocked volume where the guests' disks live
+  ansible.posix.mount:
+    path: "{{ kvm_storage_encryption_mount }}"
+    src: "/dev/mapper/{{ kvm_storage_encryption_name }}"
+    fstype: xfs
+    opts: defaults,nodev,nosuid,noexec
+    state: mounted

@@ -2,7 +2,8 @@
 #
 # Every key here is generated in the nShield HSMs, wrapped under the target vault's key
 # exchange key, and imported into both the spoke's own vault and its recovery vault in
-# US Gov Arizona (KMP, Sections 2 and 3). Keys are granular by spoke and purpose, so a
+# US Gov Arizona (KMP, Sections 2 and 3). The hub's vault keeps its private endpoint in
+# Platform Prod, so its keys arrive there. Keys are granular by spoke and purpose, so a
 # key's loss or compromise stays inside one spoke and one use. The rotation job reads this
 # file, and check.py tests it against the clusters, the managed services, and the KMP.
 #
@@ -137,6 +138,16 @@ keys:
     consumers: [aci-agent-tools]
     data_class: mission-planning agent tool data
     owner: Mission Team 2
+  - spoke: hub
+    name: fw-disks
+    protects: The cloud hub firewalls' disks, through the hub's disk encryption set
+    data_class: credentials and security configuration
+    owner: Platform Team
+  - spoke: vdi
+    name: desktop-disks
+    protects: The VDI image build VM's and session hosts' disks, through the VDI disk encryption set
+    data_class: desktop sessions and administrative tools
+    owner: Platform Team
 
 # Managed services that hold no data of their own at rest, and why no key is needed.
 exempt:

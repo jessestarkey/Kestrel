@@ -70,6 +70,33 @@ variable "tags" {
   type = map(string)
 }
 
+variable "tenant_id" {
+  type = string
+}
+
+variable "tier0_admin_group_object_id" {
+  type = string
+}
+
+variable "vault_private_dns_zone_id" {
+  type = string
+}
+
+variable "log_analytics_workspace_id" {
+  description = "The workspace that forwards to Splunk."
+  type        = string
+}
+
+variable "vault_private_endpoint_subnet_id" {
+  description = "Platform Prod's private endpoint subnet, where the hub vault's endpoint sits."
+  type        = string
+}
+
+variable "recovery_private_endpoint_subnet_id" {
+  description = "The recovery key network's private endpoint subnet in US Gov Arizona."
+  type        = string
+}
+
 variable "state_passphrase" {
   description = "Encrypts state and plans. Supplied by the pipeline from Key Vault."
   type        = string

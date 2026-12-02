@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  role_name: kvm_storage_encryption
+  namespace: kestrel
+  author: KESTREL Platform Team
+  description: Keeps each KVM host's guest disks on a LUKS2 volume bound to the host's TPM through Clevis.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+dependencies: []

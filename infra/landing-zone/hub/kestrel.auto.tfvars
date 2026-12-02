@@ -41,3 +41,11 @@ tags = {
   criticality    = "tier1"
   end-of-support = "service-managed"
 }
+
+# The hub's vault and recovery vault, which hold the firewall disk key. DA-2.4.1.
+tenant_id                           = "00000000-0000-0000-0000-000000000000"
+tier0_admin_group_object_id         = "00000000-0000-0000-0000-000000000099"
+vault_private_dns_zone_id           = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.usgovcloudapi.net"
+log_analytics_workspace_id          = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
+vault_private_endpoint_subnet_id    = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-plat-prod/subnets/private-endpoints"
+recovery_private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-recovery-keys-network/providers/Microsoft.Network/virtualNetworks/vnet-recovery-keys/subnets/private-endpoints"

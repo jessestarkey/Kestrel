@@ -1,0 +1,50 @@
+{
+  "name": "kestrel-search-cmk",
+  "properties": {
+    "displayName": "KESTREL: AI Search enforces customer-managed keys",
+    "description": "Deny an AI Search service that does not enforce customer-managed keys on its indexes. Mirrors the built-in definition: Configure Azure AI Search services to enforce customer-managed keys to encrypt data at rest.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-2.4.1",
+      "nistControls": [
+        "SC-28",
+        "SC-28(1)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Search/searchServices"
+          },
+          {
+            "field": "Microsoft.Search/searchServices/encryptionWithCmk.enforcement",
+            "notEquals": "Enabled"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

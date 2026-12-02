@@ -13,6 +13,15 @@ variable "location" {
   }
 }
 
+variable "key_vault_id" {
+  description = "The VDI spoke's vault, which holds the imported desktop disk key."
+  type        = string
+}
+
+variable "key_vault_uri" {
+  type = string
+}
+
 variable "tags" {
   description = "The asset inventory's required tags."
   type        = map(string)

@@ -1,0 +1,83 @@
+[
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-aks/providers/Microsoft.ContainerService/managedClusters/aks-mt1-prod",
+  "type": "Microsoft.ContainerService/managedClusters",
+  "subscriptionId": "00000000-0000-0000-0000-000000000008",
+  "resourceGroup": "rg-mt1-prod-aks",
+  "location": "usgovvirginia",
+  "name": "aks-mt1-prod",
+  "keyUrl": "https://kv-kestrel-mt1-prod.vault.usgovcloudapi.net/keys/aks-disks/0123456789abcdef0123456789abcdef"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/MC_rg-mt1-prod-aks_aks-mt1-prod_usgovvirginia/providers/Microsoft.Compute/disks/aks-system-1-osdisk",
+  "type": "Microsoft.Compute/disks",
+  "subscriptionId": "00000000-0000-0000-0000-000000000008",
+  "resourceGroup": "MC_rg-mt1-prod-aks_aks-mt1-prod_usgovvirginia",
+  "location": "usgovvirginia",
+  "name": "aks-system-1-osdisk",
+  "keyUrl": "https://kv-kestrel-mt1-prod.vault.usgovcloudapi.net/keys/aks-disks/0123456789abcdef0123456789abcdef"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-feedback/providers/Microsoft.Storage/storageAccounts/stmt1feedback",
+  "type": "Microsoft.Storage/storageAccounts",
+  "subscriptionId": "00000000-0000-0000-0000-000000000008",
+  "resourceGroup": "rg-mt1-prod-feedback",
+  "location": "usgovvirginia",
+  "name": "stmt1feedback",
+  "keyUrl": "https://kv-kestrel-mt1-prod.vault.usgovcloudapi.net/keys/cmk-data/0123456789abcdef0123456789abcdef"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-feedback/providers/Microsoft.Storage/storageAccounts/stmt1scratch",
+  "type": "Microsoft.Storage/storageAccounts",
+  "subscriptionId": "00000000-0000-0000-0000-000000000008",
+  "resourceGroup": "rg-mt1-prod-feedback",
+  "location": "usgovvirginia",
+  "name": "stmt1scratch",
+  "keyUrl": ""
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000005/resourceGroups/rg-ml-devtest-training/providers/Microsoft.MachineLearningServices/workspaces/mlw-training",
+  "type": "Microsoft.MachineLearningServices/workspaces",
+  "subscriptionId": "00000000-0000-0000-0000-000000000005",
+  "resourceGroup": "rg-ml-devtest-training",
+  "location": "usgovvirginia",
+  "name": "mlw-training",
+  "keyUrl": "https://kv-kestrel-mt1-prod.vault.usgovcloudapi.net/keys/cmk-data/0123456789abcdef0123456789abcdef"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Compute/disks/vm-hub-fw1-osdisk",
+  "type": "Microsoft.Compute/disks",
+  "subscriptionId": "00000000-0000-0000-0000-000000000100",
+  "resourceGroup": "rg-hub-network",
+  "location": "usgovvirginia",
+  "name": "vm-hub-fw1-osdisk",
+  "keyUrl": "https://kv-kestrel-hub.vault.usgovcloudapi.net/keys/fw-disks/0123456789abcdef0123456789abcdef"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-vdi-image-build/providers/Microsoft.Compute/disks/vm-vdi-build-osdisk",
+  "type": "Microsoft.Compute/disks",
+  "subscriptionId": "00000000-0000-0000-0000-000000000002",
+  "resourceGroup": "rg-vdi-image-build",
+  "location": "usgovvirginia",
+  "name": "vm-vdi-build-osdisk",
+  "keyUrl": "https://kv-kestrel-vdi.vault.usgovcloudapi.net/keys/aks-disks/0123456789abcdef0123456789abcdef"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000007/resourceGroups/rg-mt1-devtest-data/providers/Microsoft.Storage/storageAccounts/stmt1devtest",
+  "type": "Microsoft.Storage/storageAccounts",
+  "subscriptionId": "00000000-0000-0000-0000-000000000007",
+  "resourceGroup": "rg-mt1-devtest-data",
+  "location": "usgovvirginia",
+  "name": "stmt1devtest",
+  "keyUrl": "https://kv-kestrel-mt1-devtest.vault.usgovcloudapi.net/keys/cmk-data/0123456789abcdef0123456789abcdef"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-aks-dr/providers/Microsoft.ContainerService/managedClusters/aks-mt1-prod-dr",
+  "type": "Microsoft.ContainerService/managedClusters",
+  "subscriptionId": "00000000-0000-0000-0000-000000000008",
+  "resourceGroup": "rg-mt1-prod-aks-dr",
+  "location": "usgovarizona",
+  "name": "aks-mt1-prod-dr",
+  "keyUrl": "https://kv-kdr-mt1-prod.vault.usgovcloudapi.net/keys/aks-disks/0123456789abcdef0123456789abcdef"
+ }
+]

@@ -1,0 +1,58 @@
+{
+  "name": "kestrel-aci-cmk",
+  "properties": {
+    "displayName": "KESTREL: Container Instances use customer-managed keys",
+    "description": "Deny a container group that is not encrypted with a customer-managed key. Mirrors the built-in definition: Azure Container Instance container group should use customer-managed key for encryption.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-2.4.1",
+      "nistControls": [
+        "SC-28",
+        "SC-28(1)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ContainerInstance/containerGroups"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.ContainerInstance/containerGroups/encryptionProperties.vaultBaseUrl",
+                "exists": false
+              },
+              {
+                "field": "Microsoft.ContainerInstance/containerGroups/encryptionProperties.keyName",
+                "exists": false
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

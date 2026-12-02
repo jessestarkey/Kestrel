@@ -21,6 +21,9 @@ module "policy_baseline" {
     "kestrel-crypto" = {
       initiative = "kestrel-crypto-baseline"
     }
+    "kestrel-at-rest" = {
+      initiative = "kestrel-encryption-at-rest"
+    }
   }
 }
 

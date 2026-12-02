@@ -1,0 +1,23 @@
+---
+# Encryption at rest for every on-premises server's disks. DA-2.4.1.
+#
+# Each KVM host keeps its guests' disks, and the image build host its image library, on
+# one LUKS2 volume. The volume is created encrypted when the host is built, with the
+# RHEL default of AES-XTS and a 512-bit key, an algorithm FIPS mode permits. Clevis
+# binds it to the host's TPM 2.0, so it unlocks at boot only on that host's measured
+# Secure Boot state. CyberArk holds each volume's recovery passphrase. Guests run on these
+# volumes rather than encrypting their own partitions, under the deviation CCB-2027-018
+# approved.
+
+# The volume's device and its unlocked name.
+kvm_storage_encryption_device: /dev/disk/by-partlabel/vmstore
+kvm_storage_encryption_name: vmstore
+
+# Where the unlocked volume is mounted: libvirt's image pool, or the image library.
+kvm_storage_encryption_mount: /var/lib/libvirt/images
+
+# Unlock only on this host's Secure Boot state, PCR 7, in the SHA-256 bank.
+kvm_storage_encryption_tpm2: { pcr_bank: sha256, pcr_ids: "7" }
+
+# The volume's recovery passphrase, which CyberArk supplies to a run that must bind.
+kvm_storage_encryption_passphrase: ""

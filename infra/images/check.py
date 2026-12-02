@@ -129,6 +129,7 @@ for flag, why in (('--host-group "$host_group"', 'its build VM is not placed on 
                   ('--subnet "$subnet"', 'its build VM is not in the image build subnet'),
                   ('--public-ip-address ""', 'its build VM may get a public address'),
                   ('--encryption-at-host true', 'its build VM does not encrypt at the host'),
+                  ('--os-disk-encryption-set "$disk_set"', 'its build VM disk is not on a customer-managed key'),
                   ('run harden-vdi.ps1', 'it does not harden the image'),
                   ('run generalize-vdi.ps1', 'it does not remove the build account and generalize')):
     if flag not in vdi_sh:

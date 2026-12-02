@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.6 |
-| Date | 2027-09-15 |
+| KMP Version | 0.7 |
+| Date | 2027-09-29 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -33,6 +33,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.4 | 2027-05-05 | KESTREL Tier 0 administrators | Added the HSM security world, key attestation, and HSM audit forwarding to Section 3 |
 | 0.5 | 2027-06-09 | KESTREL Tier 0 administrators | Added the authorities by purpose and the profiles held as code to Section 4 |
 | 0.6 | 2027-09-15 | KESTREL Tier 0 administrators | Added the recovery vaults to Section 2, and the daily key job, key exchange keys, and key register to Section 3 |
+| 0.7 | 2027-09-29 | KESTREL Tier 0 administrators | Added encryption at rest to Section 2, and extended customer-managed keys to dev/test data |
 
 ---
 
@@ -90,7 +91,7 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.5.1, DA-3.1.4, DA-3.3.1, and DA-3.3.2.*
+*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, and DA-3.3.2.*
 
 **Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups.
 
@@ -102,9 +103,17 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 | Command link and root signing key material (row 13) | Held only in the nShield HSMs and the datalink crypto modules, never in the cloud |
 | Telemetry, identity, maintenance, and service desk records (rows 14 to 16 and 18) | Customer-managed, imported from the nShield HSMs |
 | Backup and archive copies (row 17) | Customer-managed, with each backup set's key escrowed under Section 3 |
-| Synthetic or sanitized dev/test data | Platform-managed keys allowed, but never in ML Dev/Test |
+| Synthetic or sanitized dev/test data | Customer-managed, imported from the nShield HSMs, since the encryption at rest initiative applies in every spoke |
 
 A customer-managed key must be available in the second IL5 region, so recovery never waits on it. Each spoke therefore has a recovery vault in US Gov Arizona holding the same keys, reached only through the recovery key network there. Key Vault's own replication goes only to its paired region, on a best-effort basis and read-only after failover, so KESTREL does not rely on it. Key administration is separate from key use, as Section 5 sets out.
+
+**Encryption at rest.** Every store encrypts by default, under the key the table above assigns.
+
+- In the cloud, the [encryption at rest initiative](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/initiatives/kestrel-encryption-at-rest.json) at the KESTREL management group denies a virtual machine or node pool without encryption at the host. It also denies any disk, storage account, SQL server, AI Search service, AI services account, or container group without a customer-managed key. Machine Learning workspaces without one are reported. [Conftest rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/opa/encryption.rego) stop the same gaps in each OpenTofu plan.
+- Policy cannot tell whether a key is the right one. A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/encryption-at-rest.kql) reports each resource's key, and a [comparison](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/encryption_compliance.py) with the key register finds any resource under another spoke's key or another purpose's key. A wrong key is a finding just as missing encryption is.
+- On premises, each KVM host keeps its guests' disks on one LUKS2 volume, AES-XTS with a 512-bit key, bound through Clevis to the host's TPM 2.0. The [`kvm_storage_encryption`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/kvm_storage_encryption) role checks it. Guests therefore do not encrypt their own partitions, under the deviation from RHEL-09-231190 that decision CCB-2027-018 approved.
+- StorageGRID and Veeam encrypt under keys from the HSMs when they are built.
+
 
 **Vault tiers.**
 

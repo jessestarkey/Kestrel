@@ -1,0 +1,70 @@
+{
+  "name": "kestrel-encryption-at-rest",
+  "properties": {
+    "displayName": "KESTREL encryption at rest",
+    "description": "Encryption at the host for every virtual machine and node pool, and customer-managed keys for every disk, store, and service that holds data, as KMP Section 2 requires.",
+    "policyType": "Custom",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0"
+    },
+    "parameters": {},
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "kestrel-vm-encryption-at-host",
+        "policyDefinitionName": "kestrel-vm-encryption-at-host",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-vm-disk-cmk",
+        "policyDefinitionName": "kestrel-vm-disk-cmk",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-aks-encryption-at-host",
+        "policyDefinitionName": "kestrel-aks-encryption-at-host",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-aks-disk-cmk",
+        "policyDefinitionName": "kestrel-aks-disk-cmk",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-cmk",
+        "policyDefinitionName": "kestrel-storage-cmk",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-double-encryption",
+        "policyDefinitionName": "kestrel-storage-double-encryption",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-sql-cmk",
+        "policyDefinitionName": "kestrel-sql-cmk",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-search-cmk",
+        "policyDefinitionName": "kestrel-search-cmk",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-ai-cmk",
+        "policyDefinitionName": "kestrel-ai-cmk",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-ml-cmk",
+        "policyDefinitionName": "kestrel-ml-cmk",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-aci-cmk",
+        "policyDefinitionName": "kestrel-aci-cmk",
+        "parameters": {}
+      }
+    ]
+  }
+}

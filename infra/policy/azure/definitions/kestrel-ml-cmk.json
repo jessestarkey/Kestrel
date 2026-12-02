@@ -1,0 +1,63 @@
+{
+  "name": "kestrel-ml-cmk",
+  "properties": {
+    "displayName": "KESTREL: ML workspaces use customer-managed keys",
+    "description": "Report any Azure Machine Learning workspace not encrypted with a customer-managed key. Mirrors the built-in definition: Azure Machine Learning workspaces should be encrypted with the use of a customer-managed key.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-2.4.1",
+      "nistControls": [
+        "SC-28",
+        "SC-28(1)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "AuditIfNotExists",
+        "allowedValues": [
+          "AuditIfNotExists",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Report each workspace without a customer-managed key."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.MachineLearningServices/workspaces"
+          },
+          {
+            "not": {
+              "field": "kind",
+              "equals": "project"
+            }
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.MachineLearningServices/workspaces",
+          "name": "[field('name')]",
+          "existenceCondition": {
+            "allOf": [
+              {
+                "field": "Microsoft.MachineLearningServices/workspaces/encryption.status",
+                "equals": "Enabled"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

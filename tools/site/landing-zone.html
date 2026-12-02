@@ -234,6 +234,7 @@ function hubCard() {
       <dt>Circuit routes</dt><dd>Traffic arriving over the circuits goes to the firewalls before any spoke</dd>
       <dt>Public addresses</dt><dd>None. Outbound traffic leaves over the circuits to the Boundary Cloud Access Point.</dd>
       <dt>Sign-in</dt><dd>No passwords, encryption at the host, and a break-glass key supplied by the pipeline</dd>
+      <dt>Disks</dt><dd>Encrypted through <code>des-hub-firewalls</code> under the hub's imported <code>fw-disks</code> key, held in <code>kv-kestrel-hub</code> and its recovery vault</dd>
       <dt>Policy</dt><dd>From Panorama's <code>${esc(D.rulebase.device_group)}</code> device group. <a href="#rules">See the firewall rules</a>.</dd>
     </dl>
     <h2 style="margin-top:16px">Subnets</h2>

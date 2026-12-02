@@ -1,0 +1,1 @@
+`encryption-export.json` is a notional sample, shaped like the output of `infra/inventory/queries/encryption-at-rest.kql`. It exists so `test_encryption_compliance.py` can prove the comparison finds each kind of wrong key. KESTREL is fictional, and none of these resources exist.

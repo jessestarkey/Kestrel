@@ -12,12 +12,13 @@
 #   5. Delete the VM, its disk, and its interface, whatever happened before.
 #
 # The protected release runner runs it after az login with its workload identity.
-# Usage: build-vdi-image.sh IMAGE_VERSION HOST_GROUP_ID BUILD_SUBNET_ID
+# Usage: build-vdi-image.sh IMAGE_VERSION HOST_GROUP_ID BUILD_SUBNET_ID DISK_ENCRYPTION_SET_ID
 set -euo pipefail
 
 version="${1:?image version, as YYYY.MM.N}"
 host_group="${2:?the desktops host group ID of the VDI spoke}"
 subnet="${3:?the image-build subnet ID of the VDI spoke}"
+disk_set="${4:?the disk encryption set ID from the vdi-images root}"
 [[ "$version" =~ ^20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+$ ]] || { echo "Use YYYY.MM.N" >&2; exit 2; }
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -41,7 +42,7 @@ az vm create --resource-group "$rg" --name "$vm" \
   --image "$(get .marketplace_image)" --size "$(get .vm_size)" \
   --host-group "$host_group" --subnet "$subnet" \
   --public-ip-address "" --nsg "" \
-  --encryption-at-host true --license-type Windows_Client \
+  --encryption-at-host true --os-disk-encryption-set "$disk_set" --license-type Windows_Client \
   --os-disk-delete-option Delete --nic-delete-option Delete \
   --admin-username "$account" --admin-password "$password" \
   --tags owner-team=Platform segment=VDI environment=prod classification=CUI criticality=tier1 end-of-support=service-managed \

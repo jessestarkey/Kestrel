@@ -50,7 +50,9 @@ In transit, every endpoint KESTREL terminates will accept only TLS 1.2 or later,
 
 Files move only over HTTPS or SFTP, including the recordings that cross the ground segment conduit. Administrative SSH and RDP run only through CyberArk or a VDI session, never directly, and every transfer is logged to Splunk. The one possible exception is the payload processing workstation's transfer, and only if its replacement slips and the AO re-dates CCSD tailoring action 3.
 
-At rest, encryption will be on by default for every disk, storage service, database, and backup, and Azure Policy blocks any cloud resource without it. On premises, StorageGRID and Veeam encrypt under keys from the HSMs.
+At rest, every cloud virtual machine and node pool encrypts at the host, and every disk, store, and data service uses a customer-managed key. An Azure Policy initiative at the management group denies any resource without them, and Conftest stops the same gaps in each OpenTofu plan. Policy cannot tell whether a key is the right one, so a Resource Graph query reports each resource's key and a script compares it with the key register. On premises, every server's disks sit on a LUKS2 volume on its KVM host, which unlocks only through the host's TPM. StorageGRID and Veeam will encrypt under keys from the HSMs when they are built.
+
+The guests run on their hosts' encrypted volumes rather than encrypting their own partitions. That departs from the RHEL 9 STIG's CAT I rule RHEL-09-231190, under a deviation the Configuration Control Board approved. Dev/test data also now takes customer-managed keys, since the initiative applies in every spoke, where the KMP once allowed platform keys.
 
 KESTREL owns and controls the keys for every store that holds mission data, models, or backups. Cloud keys are customer-managed in Key Vault Premium, imported from the nShield HSMs, and on-premises stores draw their keys from the HSMs directly. Platform-managed keys are allowed only for synthetic or sanitized dev/test data, and never in ML Dev/Test. The KMP maps each data class to its key tier.
 
@@ -65,7 +67,7 @@ Data in use is not encrypted, apart from the personal fields under column encryp
 | DA-2.1: Classification-Tied Document/Field-Level Encryption | Planned | SC-28(1) | [DA-2.1](../04-sip/07-data.md#da-21-classification-tied-documentfield-level-encryption) | DMP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Data-Management-Plan#5-retention-minimization-and-encryption-requirements) |
 | DA-2.2: TLS Encryption Enforcement | Planned | SC-8, SC-8(1) | [DA-2.2](../04-sip/07-data.md#da-22-tls-encryption-enforcement) | KMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#1-tls-and-algorithm-baselines) |
 | DA-2.3: Secure File Transfer and Management Protocols | Planned | SC-8, AC-17(2), AU-12 | [DA-2.3](../04-sip/07-data.md#da-23-secure-file-transfer-and-management-protocols) |  |
-| DA-2.4: Default Data at Rest Encryption | Planned | SC-28, SC-28(1), SC-39(1) | [DA-2.4](../04-sip/07-data.md#da-24-default-data-at-rest-encryption) |  |
+| DA-2.4: Default Data at Rest Encryption | Partially Does | SC-28, SC-28(1), SC-39(1) | [DA-2.4](../04-sip/07-data.md#da-24-default-data-at-rest-encryption) | KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure) |
 | DA-2.5: Encryption Key Ownership and Control | Planned | SC-12 | [DA-2.5](../04-sip/07-data.md#da-25-encryption-key-ownership-and-control) | KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure) |
 
 ## DA-3: Cryptographic Management

@@ -20,6 +20,21 @@ mock_provider "azurerm" {
   mock_resource "azurerm_dedicated_host_group" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-hosts/providers/Microsoft.Compute/hostGroups/hg-hub-zone1" }
   }
+  mock_resource "azurerm_key_vault" {
+    defaults = {
+      id        = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-keys/providers/Microsoft.KeyVault/vaults/kv-kestrel-hub"
+      vault_uri = "https://kv-kestrel-hub.vault.usgovcloudapi.net/"
+    }
+  }
+  mock_resource "azurerm_role_definition" {
+    defaults = { role_definition_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000100/providers/Microsoft.Authorization/roleDefinitions/11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azurerm_disk_encryption_set" {
+    defaults = {
+      id       = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Compute/diskEncryptionSets/des-hub-firewalls"
+      identity = { principal_id = "00000000-0000-0000-0000-000000000303" }
+    }
+  }
   mock_resource "azurerm_route_table" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000100/resourceGroups/rg-hub-network/providers/Microsoft.Network/routeTables/rt-hub-gateway" }
   }
@@ -93,5 +108,18 @@ run "each_firewall_runs_on_a_dedicated_host_in_its_zone" {
   assert {
     condition     = alltrue([for g in values(module.hosts.group_ids) : g != ""]) && length(module.hosts.group_ids) == length(azurerm_linux_virtual_machine.firewall)
     error_message = "Each firewall has its own zonal host group."
+  }
+}
+
+run "firewall_disks_use_the_hub_disk_key" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for vm in values(azurerm_linux_virtual_machine.firewall) : vm.os_disk[0].disk_encryption_set_id == azurerm_disk_encryption_set.firewalls.id])
+    error_message = "Each firewall's disk is encrypted through the hub's disk encryption set."
+  }
+  assert {
+    condition     = azurerm_disk_encryption_set.firewalls.auto_key_rotation_enabled && endswith(azurerm_disk_encryption_set.firewalls.key_vault_key_id, "/keys/fw-disks")
+    error_message = "The disk encryption set uses the hub's imported disk key and follows its rotation."
   }
 }

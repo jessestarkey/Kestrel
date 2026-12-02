@@ -19,15 +19,15 @@ test_public_ip_denied if {
 }
 
 test_private_storage_allowed if {
-	count(deny) == 0 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2"})
+	count(deny) == 0 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_public_storage_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": true, "min_tls_version": "TLS1_2"})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": true, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_old_storage_tls_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_0"})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_0", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_vault_needs_purge_protection if {
@@ -51,7 +51,7 @@ test_tagged_group_allowed if {
 }
 
 test_sql_tls_denied if {
-	count(deny) == 1 with input as plan("azurerm_mssql_server", {"minimum_tls_version": "1.1", "public_network_access_enabled": false})
+	count(deny) == 1 with input as plan("azurerm_mssql_server", {"minimum_tls_version": "1.1", "public_network_access_enabled": false, "transparent_data_encryption_key_vault_key_id": "k"})
 }
 
 test_small_rsa_denied if {
@@ -75,7 +75,7 @@ test_deletes_ignored if {
 }
 
 test_public_sql_denied if {
-	count(deny) == 1 with input as plan("azurerm_mssql_server", {"public_network_access_enabled": true, "minimum_tls_version": "1.2"})
+	count(deny) == 1 with input as plan("azurerm_mssql_server", {"public_network_access_enabled": true, "minimum_tls_version": "1.2", "transparent_data_encryption_key_vault_key_id": "k"})
 }
 
 test_public_ai_account_denied if {
@@ -91,5 +91,39 @@ test_public_search_denied if {
 }
 
 test_omitted_public_access_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"min_tls_version": "TLS1_2"})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+}
+
+good_vm := {"encryption_at_host_enabled": true, "os_disk": [{"disk_encryption_set_id": "des"}]}
+
+test_encrypted_vm_allowed if {
+	count(deny) == 0 with input as plan("azurerm_linux_virtual_machine", good_vm)
+}
+
+test_vm_without_host_encryption_denied if {
+	count(deny) == 1 with input as plan("azurerm_windows_virtual_machine", object.union(good_vm, {"encryption_at_host_enabled": false}))
+}
+
+test_vm_on_platform_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_linux_virtual_machine", object.union(good_vm, {"os_disk": [{"disk_encryption_set_id": null}]}))
+}
+
+test_cluster_without_disk_key_denied if {
+	count(deny) == 1 with input as plan("azurerm_kubernetes_cluster", {"default_node_pool": [{"host_encryption_enabled": true}]})
+}
+
+test_node_pool_without_host_encryption_denied if {
+	count(deny) == 1 with input as plan("azurerm_kubernetes_cluster_node_pool", {"host_encryption_enabled": false})
+}
+
+test_storage_on_platform_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true})
+}
+
+test_storage_without_infrastructure_encryption_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "customer_managed_key": [{"key_vault_key_id": "k"}]})
+}
+
+test_sql_on_platform_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_mssql_server", {"public_network_access_enabled": false, "minimum_tls_version": "1.2"})
 }

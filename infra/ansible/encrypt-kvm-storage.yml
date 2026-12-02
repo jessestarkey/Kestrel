@@ -1,0 +1,9 @@
+---
+# Keeps every KVM host's guest volume, and the image build host's image library, on
+# LUKS2 bound to the host's TPM. DA-2.4.1. Ansible Automation Platform supplies each
+# volume's recovery passphrase from CyberArk for a run that must bind.
+- name: Encrypt the KVM hosts' storage
+  hosts: kvm_hosts:image_builders
+  become: true
+  roles:
+    - kvm_storage_encryption

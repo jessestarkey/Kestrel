@@ -51,6 +51,7 @@ jobs:
           python3 infra/crypto/keys/check.py
           python3 infra/crypto/keys/test_check.py
           python3 infra/crypto/keys/test_due.py
+          python3 infra/crypto/keys/test_encryption_compliance.py
       - name: Check the certificate profiles
         run: |
           python3 infra/crypto/pki/check.py
@@ -169,6 +170,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the key job's settings
         run: ansible-playbook tests/cmk-expiry.yml
+        working-directory: infra/ansible
+      - name: Test the KVM storage encryption settings
+        run: ansible-playbook tests/kvm-storage-settings.yml
         working-directory: infra/ansible
 
   packer:

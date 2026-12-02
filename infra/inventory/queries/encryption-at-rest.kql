@@ -1,0 +1,39 @@
+// Every resource that holds data at rest, with the key it is encrypted under. DA-2.4.3.
+//
+// Disks, clusters, and virtual machines resolve their disk encryption set to its active
+// key. Services that hold their key directly report it as a vault URL and key name. A
+// resource on platform keys reports no key. encryption_compliance.py compares each row
+// with the key register, so a resource under the wrong spoke's key or the wrong purpose's
+// key is a finding just as missing encryption is. SQL's protector is a child resource
+// Resource Graph does not list, so Azure Policy's kestrel-sql-cmk covers SQL instead.
+let sets = resources
+    | where type =~ "microsoft.compute/diskencryptionsets"
+    | project setId = tolower(id), setKey = tostring(properties.activeKey.keyUrl);
+resources
+| where type in~ (
+    "microsoft.compute/disks",
+    "microsoft.containerservice/managedclusters",
+    "microsoft.storage/storageaccounts",
+    "microsoft.cognitiveservices/accounts",
+    "microsoft.machinelearningservices/workspaces",
+    "microsoft.containerinstance/containergroups")
+| extend setId = tolower(coalesce(
+    tostring(properties.encryption.diskEncryptionSetId),
+    tostring(properties.diskEncryptionSetID)))
+| join kind=leftouter sets on setId
+| extend vaultUri = coalesce(
+    tostring(properties.encryption.keyvaultproperties.keyvaulturi),
+    tostring(properties.encryption.keyVaultProperties.keyVaultUri),
+    tostring(properties.encryptionProperties.vaultBaseUrl))
+| extend keyName = coalesce(
+    tostring(properties.encryption.keyvaultproperties.keyname),
+    tostring(properties.encryption.keyVaultProperties.keyName),
+    tostring(properties.encryptionProperties.keyName))
+// Machine Learning workspaces report their key as one full identifier.
+| extend workspaceKey = tostring(properties.encryption.keyVaultProperties.keyIdentifier)
+| extend keyUrl = case(
+    isnotempty(setKey), setKey,
+    isnotempty(workspaceKey), workspaceKey,
+    isnotempty(vaultUri), strcat(trim_end("/", vaultUri), "/keys/", keyName),
+    "")
+| project id, type, subscriptionId, resourceGroup, location, name, keyUrl

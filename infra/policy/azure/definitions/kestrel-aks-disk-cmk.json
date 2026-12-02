@@ -1,0 +1,58 @@
+{
+  "name": "kestrel-aks-disk-cmk",
+  "properties": {
+    "displayName": "KESTREL: AKS disks use customer-managed keys",
+    "description": "Deny an AKS cluster whose node disks are not encrypted through a disk encryption set. Mirrors the built-in definition: Both operating systems and data disks in Azure Kubernetes Service clusters should be encrypted by customer-managed keys.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-2.4.1",
+      "nistControls": [
+        "SC-28",
+        "SC-28(1)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ContainerService/managedClusters"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.ContainerService/managedClusters/diskEncryptionSetID",
+                "exists": "False"
+              },
+              {
+                "field": "Microsoft.ContainerService/managedClusters/diskEncryptionSetID",
+                "equals": ""
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

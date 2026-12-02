@@ -47,6 +47,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.18 | 2027-08-26 | KESTREL ISSM | Recorded the compute baselines, and corrected the cloud's hardware isolation to Azure Dedicated Host |
 | 0.19 | 2027-09-02 | KESTREL ISSM | Recorded the VDI golden image, completing secure compute baselines |
 | 0.20 | 2027-09-16 | KESTREL ISSM | Recorded key rotation, the key hierarchy, customer-managed key provisioning, and the recovery vaults |
+| 0.21 | 2027-09-30 | KESTREL ISSM | Recorded encryption at rest and its compliance monitoring |
 
 ---
 

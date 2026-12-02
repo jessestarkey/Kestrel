@@ -91,6 +91,56 @@ module "hosts" {
   tags     = var.tags
 }
 
+# The hub's own vault, whose private endpoint sits in Platform Prod's endpoint subnet,
+# and its recovery vault in US Gov Arizona. They hold the firewall disk key, imported
+# from the nShield HSMs like every customer-managed key (KMP, Section 3). DA-2.4.1.
+module "key_vault" {
+  source                      = "../modules/key-vault"
+  spoke_name                  = "hub"
+  location                    = var.location
+  tenant_id                   = var.tenant_id
+  private_endpoint_subnet_id  = var.vault_private_endpoint_subnet_id
+  vault_private_dns_zone_id   = var.vault_private_dns_zone_id
+  log_analytics_workspace_id  = var.log_analytics_workspace_id
+  tier0_admin_group_object_id = var.tier0_admin_group_object_id
+  tags                        = var.tags
+}
+
+module "recovery_vault" {
+  source                      = "../modules/key-vault"
+  spoke_name                  = "hub-dr"
+  vault_name                  = "kv-kdr-hub"
+  location                    = "usgovarizona"
+  tenant_id                   = var.tenant_id
+  private_endpoint_subnet_id  = var.recovery_private_endpoint_subnet_id
+  vault_private_dns_zone_id   = var.vault_private_dns_zone_id
+  log_analytics_workspace_id  = var.log_analytics_workspace_id
+  tier0_admin_group_object_id = var.tier0_admin_group_object_id
+  tags                        = var.tags
+}
+
+# The firewalls' disks are encrypted under the hub's imported disk key, and follow its
+# rotation.
+resource "azurerm_disk_encryption_set" "firewalls" {
+  name                      = "des-hub-firewalls"
+  location                  = var.location
+  resource_group_name       = azurerm_resource_group.hub.name
+  key_vault_key_id          = "${trimsuffix(module.key_vault.vault_uri, "/")}/keys/fw-disks"
+  auto_key_rotation_enabled = true
+  tags                      = var.tags
+
+  identity {
+    type = "SystemAssigned"
+  }
+}
+
+resource "azurerm_role_assignment" "firewall_disk_key" {
+  scope                = "${module.key_vault.vault_id}/keys/fw-disks"
+  role_definition_name = "Key Vault Crypto Service Encryption User"
+  principal_id         = azurerm_disk_encryption_set.firewalls.identity[0].principal_id
+  principal_type       = "ServicePrincipal"
+}
+
 locals {
   firewalls = { fw1 = "1", fw2 = "2" }
   nic_roles = {
@@ -151,8 +201,9 @@ resource "azurerm_linux_virtual_machine" "firewall" {
   }
 
   os_disk {
-    caching              = "ReadWrite"
-    storage_account_type = "Premium_LRS"
+    caching                = "ReadWrite"
+    storage_account_type   = "Premium_LRS"
+    disk_encryption_set_id = azurerm_disk_encryption_set.firewalls.id
   }
 
   source_image_reference {
