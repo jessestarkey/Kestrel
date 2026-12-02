@@ -36,16 +36,46 @@ resource "azurerm_log_analytics_workspace" "security" {
   tags                         = var.tags
 }
 
+# Premium, because Event Hubs takes a customer-managed key only on Premium or Dedicated,
+# and the export holds security logs for up to seven days.
 resource "azurerm_eventhub_namespace" "export" {
   name                          = "evhns-kestrel-security"
   location                      = var.location
   resource_group_name           = azurerm_resource_group.logging.name
-  sku                           = "Standard"
-  capacity                      = 4
+  sku                           = "Premium"
+  capacity                      = 2
   public_network_access_enabled = false
   local_authentication_enabled  = false
   minimum_tls_version           = "1.2"
   tags                          = var.tags
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.export.id]
+  }
+}
+
+# The namespace's identity, which may use only the export key.
+resource "azurerm_user_assigned_identity" "export" {
+  name                = "id-kestrel-security-export"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.logging.name
+  tags                = var.tags
+}
+
+resource "azurerm_role_assignment" "export_key" {
+  scope                = "${var.key_vault_id}/keys/security-export"
+  role_definition_name = "Key Vault Crypto Service Encryption User"
+  principal_id         = azurerm_user_assigned_identity.export.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_eventhub_namespace_customer_managed_key" "export" {
+  eventhub_namespace_id             = azurerm_eventhub_namespace.export.id
+  key_vault_key_ids                 = ["${trimsuffix(var.key_vault_uri, "/")}/keys/security-export"]
+  user_assigned_identity_id         = azurerm_user_assigned_identity.export.id
+  infrastructure_encryption_enabled = true
+  depends_on                        = [azurerm_role_assignment.export_key]
 }
 
 resource "azurerm_eventhub" "export" {

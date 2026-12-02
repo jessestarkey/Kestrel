@@ -139,6 +139,12 @@ keys:
     data_class: mission-planning agent tool data
     owner: Mission Team 2
   - spoke: plat-prod
+    name: security-export
+    protects: The security workspace's export, held in Event Hubs for up to seven days
+    consumers: [security-export]
+    data_class: security logs from every cloud resource and the tenant
+    owner: Platform Team
+  - spoke: plat-prod
     name: flow-logs
     protects: Every VNet flow log, in Platform Prod's flow log storage account
     data_class: network telemetry

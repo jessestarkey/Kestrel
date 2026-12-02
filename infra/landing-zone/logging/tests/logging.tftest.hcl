@@ -37,6 +37,10 @@ run "the_workspace_and_export_are_private_and_keyless" {
     condition     = !azurerm_eventhub_namespace.export.public_network_access_enabled && !azurerm_eventhub_namespace.export.local_authentication_enabled
     error_message = "The Event Hub is reached only through its private endpoint, with Entra ID."
   }
+  assert {
+    condition     = azurerm_eventhub_namespace.export.sku == "Premium" && azurerm_eventhub_namespace_customer_managed_key.export.infrastructure_encryption_enabled && endswith(tolist(azurerm_eventhub_namespace_customer_managed_key.export.key_vault_key_ids)[0], "/keys/security-export")
+    error_message = "The export is encrypted with its own customer-managed key and infrastructure encryption."
+  }
 }
 
 run "the_flow_log_storage_meets_its_exemption" {
