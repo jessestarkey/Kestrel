@@ -48,6 +48,11 @@ jobs:
         run: |
           python3 infra/crypto/hsm/check.py
           python3 infra/crypto/hsm/test_check.py
+      - name: Check the security monitoring platform
+        run: |
+          python3 infra/splunk/render.py --check
+          python3 infra/splunk/check.py
+          python3 infra/splunk/test_check.py
       - name: Check the customer-managed key register
         run: |
           python3 infra/crypto/keys/check.py

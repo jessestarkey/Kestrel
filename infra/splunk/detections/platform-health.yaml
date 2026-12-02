@@ -1,0 +1,36 @@
+# The platform's own health detections. DE-3.1.3.
+#
+# These watch the monitoring platform itself, so a fault in it surfaces as a finding
+# rather than as silence. Threat detections are added beside this file by DE-1.3.
+detections:
+  - name: Indexer cluster peer down
+    description: An indexer in the cluster is not up, so the cluster holds fewer copies of new data than its replication factor.
+    search: >-
+      | rest splunk_server=dc-splunk-cm-01.kestrel.mil /services/cluster/manager/peers
+      | where status!="Up"
+      | rename label AS peer
+      | table peer status
+    severity: high
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [peer]
+    drilldown:
+      name: The peer's splunkd log over the last hour
+      search: index=_internal sourcetype=splunkd host="$peer$" earliest=-1h
+
+  - name: Forwarder output queue filling
+    description: A heavy forwarder's output queue is more than half full, so the indexers are not taking its data and its disk queue is filling.
+    search: >-
+      index=_internal source=*metrics.log group=queue name=tcpout_*
+      | eval fill=round(current_size_kb / max_size_kb * 100, 0)
+      | where fill > 50
+      | stats max(fill) AS fill BY host
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host]
+    drilldown:
+      name: The forwarder's queue metrics over the last day
+      search: index=_internal source=*metrics.log group=queue host="$host$" earliest=-24h

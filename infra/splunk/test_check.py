@@ -1,0 +1,47 @@
+"""Prove check.py rejects a platform, source register, routing, or detection that breaks
+one of its rules.
+
+Each case edits a copy of one file and runs the check with the copy in its place.
+Run from the repository root: python infra/splunk/test_check.py
+"""
+import os, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml']
+CASES = {
+    'a logging outcome with no source': ('sources.yaml', '    outcome: DE-2.6\n', '    outcome: DE-2.7\n'),
+    'a source in an undefined index': ('sources.yaml', '    index: corelight\n', '    index: zeek\n'),
+    'a source with no data models': ('sources.yaml', '    data_models: [Network_Resolution]\n', '    data_models: []\n'),
+    'a data model outside the CIM': ('sources.yaml', '    data_models: [Web, Intrusion_Detection]\n', '    data_models: [Web, WAF]\n'),
+    'an own sourcetype with no parsing': ('sources.yaml', 'sourcetype: "kestrel:app"', 'sourcetype: "kestrel:api"'),
+    'an HSM index that differs from the role': ('sources.yaml', '    index: hsm\n', '    index: pam\n'),
+    'volume past the license headroom': ('sources.yaml', '    gb_per_day: 90\n', '    gb_per_day: 200\n'),
+    'a replication factor past the peers': ('platform.yaml', '  replication_factor: 3\n', '  replication_factor: 4\n'),
+    'an alternate site queue too small': ('platform.yaml', '    disk_queue_gb: 600\n', '    disk_queue_gb: 200\n'),
+    'forwarders without acknowledgment': ('platform.yaml', 'use_ack: true', 'use_ack: false'),
+    'forwarders that skip certificate checks': ('platform.yaml', '  verify_server_cert: true', '  verify_server_cert: false'),
+    'a severity with no routing': ('detections/platform-health.yaml', '    severity: medium\n', '    severity: urgent\n'),
+    'a detection with no drilldown records': ('detections/platform-health.yaml', '      search: index=_internal sourcetype=splunkd host="$peer$" earliest=-1h\n', '      search: ""\n'),
+    'a detection with no suppression fields': ('detections/platform-health.yaml', '    suppress_fields: [host]\n', '    suppress_fields: []\n'),
+    'a severity routed to no queue': ('routing.yaml', '  low: { suppress: 24h, queue: security-team-triage }', '  low: { suppress: 24h, queue: nobody }'),
+}
+
+failed = []
+for name, (rel, old, new) in CASES.items():
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, 'detections'))
+        for f in FILES:
+            shutil.copy(os.path.join(HERE, f), os.path.join(tmp, f))
+        path = os.path.join(tmp, rel)
+        text = open(path, encoding='utf-8').read()
+        assert text.count(old) == 1, f'{name}: the case no longer matches {rel}'
+        open(path, 'w', encoding='utf-8').write(text.replace(old, new))
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), os.path.join(tmp, 'platform.yaml'),
+                            os.path.join(tmp, 'sources.yaml'), os.path.join(tmp, 'routing.yaml'), os.path.join(tmp, 'detections')],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            failed.append(name)
+        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+if failed:
+    sys.exit(f'{len(failed)} broken setups passed the check')
+print(f'{len(CASES)} broken setups rejected')

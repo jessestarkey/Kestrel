@@ -1,0 +1,125 @@
+---
+# Puts the rendered Splunk apps where each tier reads them. DE-3.1.1 to DE-3.1.3.
+#
+# Every host runs in FIPS mode. The cluster manager pushes the indexes to the peers in its
+# bundle, the deployment server hands the forwarders their outputs and parsing, and the
+# search heads take their apps directly. Secrets come from CyberArk through Ansible
+# Automation Platform and go only into each host's local/ settings, never into the apps.
+- name: Run every Splunk host in FIPS mode
+  hosts: splunk_cluster_manager:splunk_indexers:splunk_search_heads:splunk_deployment_server:splunk_heavy_forwarders
+  become: true
+  vars:
+    splunk_home: /opt/splunk
+  tasks:
+    - name: Set FIPS mode before splunkd starts
+      ansible.builtin.lineinfile:
+        path: "{{ splunk_home }}/etc/splunk-launch.conf"
+        regexp: "^SPLUNK_FIPS="
+        line: SPLUNK_FIPS=1
+        owner: splunk
+        group: splunk
+        mode: "0600"
+
+- name: Configure the cluster manager
+  hosts: splunk_cluster_manager
+  become: true
+  vars:
+    splunk_home: /opt/splunk
+    apps: "{{ playbook_dir }}/../splunk/apps"
+  tasks:
+    - name: Install the manager's own settings
+      ansible.builtin.copy:
+        src: "{{ apps }}/kestrel_cluster_manager/"
+        dest: "{{ splunk_home }}/etc/apps/kestrel_cluster_manager/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
+
+    - name: Stage the indexes in the bundle the manager pushes to every peer
+      ansible.builtin.copy:
+        src: "{{ apps }}/kestrel_indexes/"
+        dest: "{{ splunk_home }}/etc/manager-apps/kestrel_indexes/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
+
+    - name: Write the cluster and indexer discovery keys
+      ansible.builtin.copy:
+        dest: "{{ splunk_home }}/etc/apps/kestrel_cluster_manager/local/server.conf"
+        content: |
+          [clustering]
+          pass4SymmKey = {{ splunk_cluster_key }}
+
+          [indexer_discovery]
+          pass4SymmKey = {{ splunk_discovery_key }}
+        owner: splunk
+        group: splunk
+        mode: "0600"
+      no_log: true
+
+- name: Configure the indexers and search heads to join the cluster
+  hosts: splunk_indexers:splunk_search_heads
+  become: true
+  vars:
+    splunk_home: /opt/splunk
+    apps: "{{ playbook_dir }}/../splunk/apps"
+    app: "{{ 'kestrel_peer' if 'splunk_indexers' in group_names else 'kestrel_search_head' }}"
+  tasks:
+    - name: Install the tier's cluster settings
+      ansible.builtin.copy:
+        src: "{{ apps }}/{{ app }}/"
+        dest: "{{ splunk_home }}/etc/apps/{{ app }}/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
+
+    - name: Write the cluster key
+      ansible.builtin.copy:
+        dest: "{{ splunk_home }}/etc/apps/{{ app }}/local/server.conf"
+        content: |
+          [clustering]
+          pass4SymmKey = {{ splunk_cluster_key }}
+        owner: splunk
+        group: splunk
+        mode: "0600"
+      no_log: true
+
+- name: Configure the search heads' parsing, and Enterprise Security's detections
+  hosts: splunk_search_heads
+  become: true
+  vars:
+    splunk_home: /opt/splunk
+    apps: "{{ playbook_dir }}/../splunk/apps"
+  tasks:
+    - name: Install the search-time parsing, and on the Enterprise Security head the detections
+      ansible.builtin.copy:
+        src: "{{ apps }}/{{ item }}/"
+        dest: "{{ splunk_home }}/etc/apps/{{ item }}/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
+      loop: "{{ ['kestrel_parsing'] + (['kestrel_detections'] if 'splunk_es_search_head' in group_names else []) }}"
+
+- name: Configure the deployment server for the forwarders
+  hosts: splunk_deployment_server
+  become: true
+  vars:
+    splunk_home: /opt/splunk
+    apps: "{{ playbook_dir }}/../splunk/apps"
+  tasks:
+    - name: Stage the forwarders' outputs and parsing
+      ansible.builtin.copy:
+        src: "{{ apps }}/{{ item }}/"
+        dest: "{{ splunk_home }}/etc/deployment-apps/{{ item }}/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
+      loop: [kestrel_outputs_data_center, kestrel_outputs_alternate_site, kestrel_parsing]
+
+    - name: Install the server classes
+      ansible.builtin.copy:
+        src: "{{ apps }}/deployment_server/serverclass.conf"
+        dest: "{{ splunk_home }}/etc/system/local/serverclass.conf"
+        owner: splunk
+        group: splunk
+        mode: "0640"

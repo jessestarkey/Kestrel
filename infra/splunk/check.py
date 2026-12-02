@@ -1,0 +1,102 @@
+"""Check KESTREL's security monitoring platform. DE-3.1.1 to DE-3.1.3.
+
+The rules:
+  (1) Every logging outcome in the Security Implementation Plan has a source in
+      sources.yaml, and every source names a real logging or detection outcome.
+  (2) Every source lands in a defined index, every index holds a source, and every
+      source has a parser and the CIM data models its records must fill. KESTREL's own
+      sourcetypes are parsed by the kestrel_parsing app. The HSM index matches the
+      hsm_audit role's.
+  (3) Planned volume stays within the license's headroom and the indexers' planning
+      capacity, and the cluster's factors fit its peers.
+  (4) The alternate site's disk queue holds three days of the cloud feed and its own
+      sources, so collection continues through a data center loss.
+  (5) Every forwarder waits for acknowledgment and verifies the indexers over TLS 1.2.
+  (6) Every detection has a severity routing.yaml knows, an allowed security domain, a
+      schedule, suppression fields, and a drilldown that brings back its records.
+
+Run from the repository root: python infra/splunk/check.py [platform] [sources] [routing] [detections-dir]
+"""
+import glob, json, os, re, sys
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+args = sys.argv[1:] + [None] * 4
+load = lambda given, name: yaml.safe_load(open(given or os.path.join(HERE, name), encoding='utf-8'))
+p, s, r = load(args[0], 'platform.yaml'), load(args[1], 'sources.yaml'), load(args[2], 'routing.yaml')
+deps = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))
+hsm = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'ansible', 'roles', 'hsm_audit', 'defaults', 'main.yml'), encoding='utf-8'))
+props = open(os.path.join(HERE, 'apps', 'kestrel_parsing', 'default', 'props.conf'), encoding='utf-8').read()
+CIM = {'Alerts', 'Authentication', 'Change', 'Data_Access', 'Endpoint', 'Intrusion_Detection', 'Network_Resolution', 'Network_Traffic', 'Web'}
+errors = []
+
+# (1) Logging outcomes.
+logging = {o['id'] for o in deps['outcomes'] if re.fullmatch(r'DE-2\.\d+', o['id'])}
+known = {o['id'] for o in deps['outcomes']}
+sources = s['sources']
+for o in sorted(logging - {x['outcome'] for x in sources}):
+    errors.append(f'{o}: a logging outcome with no source connected to Splunk')
+for x in sources:
+    if x['outcome'] not in known:
+        errors.append(f"{x['id']}: names {x['outcome']}, which is not in the Security Implementation Plan")
+
+# (2) Indexes, parsers, and data models.
+used = {x['index'] for x in sources}
+for x in sources:
+    if x['index'] not in s['indexes']:
+        errors.append(f"{x['id']}: lands in {x['index']}, which is not a defined index")
+    if not x.get('parser', {}).get('kind') or not x.get('data_models'):
+        errors.append(f"{x['id']}: needs a parser and the data models its records fill")
+    if set(x.get('data_models', [])) - CIM:
+        errors.append(f"{x['id']}: names a data model outside the CIM: {sorted(set(x['data_models']) - CIM)}")
+    if x['parser'].get('kind') == 'kestrel-app' and f"[{x['parser']['sourcetype']}]" not in props:
+        errors.append(f"{x['id']}: its sourcetype {x['parser']['sourcetype']} has no parsing in kestrel_parsing")
+for i in sorted(set(s['indexes']) - used):
+    errors.append(f'{i}: an index no source fills')
+hsm_src = [x for x in sources if x['id'] == 'hsm-audit']
+if not hsm_src or hsm_src[0]['index'] != hsm['hsm_audit_index']:
+    errors.append("the HSM audit source's index differs from the hsm_audit role's")
+
+# (3) Volume and cluster.
+total = sum(x['gb_per_day'] for x in sources)
+c = p['cluster']
+if total > p['license_gb_per_day'] * p['headroom']:
+    errors.append(f"planned volume {total} GB a day exceeds {p['headroom']:.0%} of the {p['license_gb_per_day']} GB license")
+if total > len(c['peers']) * p['planning_gb_per_indexer']:
+    errors.append(f"planned volume {total} GB a day exceeds the {len(c['peers'])} indexers' planning capacity")
+if not (2 <= c['replication_factor'] <= len(c['peers']) and 1 <= c['search_factor'] <= c['replication_factor']):
+    errors.append('the replication factor must be at least 2 and fit the peers, and the search factor must fit the replication factor')
+
+# (4) The alternate site's queue.
+held = sum(x['gb_per_day'] for x in sources if x['collected_at'] in ('cloud', 'alternate_site'))
+if p['heavy_forwarders']['alternate_site']['disk_queue_gb'] < 3 * held:
+    errors.append(f"the alternate site's disk queue holds less than three days of its {held} GB a day")
+
+# (5) Delivery.
+if not p['use_ack'] or not p['tls']['verify_server_cert'] or p['tls']['version'] != 'tls1.2':
+    errors.append('forwarders must wait for acknowledgment and verify the indexers over TLS 1.2')
+
+# (6) Detections.
+for path in sorted(glob.glob(os.path.join(args[3] or os.path.join(HERE, 'detections'), '*.yaml'))):
+    for d in yaml.safe_load(open(path, encoding='utf-8'))['detections']:
+        n = d.get('name', '?')
+        if d.get('severity') not in r['severities']:
+            errors.append(f'{n}: severity {d.get("severity")!r} has no routing')
+        if d.get('security_domain') not in r['security_domains']:
+            errors.append(f'{n}: security domain {d.get("security_domain")!r} is not one Enterprise Security uses')
+        for f in ('schedule', 'earliest', 'suppress_fields', 'drilldown'):
+            if not d.get(f):
+                errors.append(f'{n}: missing its {f}')
+        if d.get('drilldown') and not d['drilldown'].get('search'):
+            errors.append(f'{n}: its drilldown brings back no records')
+for sev, v in r['severities'].items():
+    if v['queue'] not in r['queues']:
+        errors.append(f'{sev}: routes to {v["queue"]}, which is not a queue')
+
+if errors:
+    print('\n'.join(errors))
+    sys.exit(1)
+waiting = [x['id'] for x in sources if x['status'] != 'configured']
+print(f"{len(sources)} source classes into {len(s['indexes'])} indexes, {total} GB a day of a {p['license_gb_per_day']} GB license, "
+      f"{len(sources) - len(waiting)} configured and {len(waiting)} waiting ({', '.join(waiting)}).")

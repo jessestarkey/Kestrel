@@ -1,0 +1,60 @@
+# KESTREL's security monitoring platform: Splunk Enterprise with Enterprise Security.
+# DE-3.1.1.
+#
+# The platform runs in the data center. An indexer cluster stores every record, and a
+# forwarding tier at the alternate site keeps collecting if the data center is lost. Its
+# forwarders hold what they collect in disk queues until the indexers return or are
+# rebuilt. render.py writes the Splunk apps in apps/ from this file, sources.yaml, and
+# routing.yaml, and check.py tests all three.
+#
+# NOTIONAL: KESTREL is fictional, so the hosts and sizes are invented.
+
+splunk_version: "9.4"
+fips: true
+
+# Contract C06 buys 600 GB a day of ingest. Planned volume stays within 80 percent of it.
+license_gb_per_day: 600
+headroom: 0.8
+
+# KESTREL's planning figure for one indexer that also serves Enterprise Security's
+# searches. It is a sizing assumption, revisited with measured load each quarter.
+planning_gb_per_indexer: 250
+
+cluster:
+  manager: dc-splunk-cm-01.kestrel.mil
+  peers:
+    - dc-splunk-idx-01.kestrel.mil
+    - dc-splunk-idx-02.kestrel.mil
+    - dc-splunk-idx-03.kestrel.mil
+  # Three copies of every bucket, two of them searchable, so one indexer can fail
+  # without losing data or search.
+  replication_factor: 3
+  search_factor: 2
+  receiving_port: 9997
+  replication_port: 9887
+
+search_heads:
+  enterprise_security: dc-splunk-es-01.kestrel.mil
+  ad_hoc: dc-splunk-sh-01.kestrel.mil
+
+deployment_server: dc-splunk-ds-01.kestrel.mil
+
+# Heavy forwarders receive syslog and HTTP Event Collector traffic, and pull the cloud's
+# logs from the Event Hub that the security workspace exports to.
+heavy_forwarders:
+  data_center:
+    hosts: [dc-splunk-hf-01.kestrel.mil, dc-splunk-hf-02.kestrel.mil]
+    disk_queue_gb: 50
+  alternate_site:
+    hosts: [alt-splunk-hf-01.kestrel.mil, alt-splunk-hf-02.kestrel.mil]
+    # Large enough to hold the alternate site's sources and the cloud feed for three
+    # days, so collection continues through a data center loss.
+    disk_queue_gb: 600
+
+# Every forwarder waits for the indexers to acknowledge each block, and checks the
+# indexers' certificates, issued by KESTREL's PKI, over TLS 1.2.
+use_ack: true
+tls:
+  version: tls1.2
+  verify_server_cert: true
+  require_client_cert: true

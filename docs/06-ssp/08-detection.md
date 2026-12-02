@@ -68,7 +68,9 @@ The fleet joins last. From Phase 3, the Nozomi sensors at each operating site an
 
 ## DE-3: SIEM Platform
 
-Splunk Enterprise and Enterprise Security will be KESTREL's security monitoring platform. It runs in the mission data center, with a forwarding tier at the alternate site. Its correlation searches draw on vulnerability scans, performance data, and logs together. All telemetry is also forwarded to the CSSP, which keeps its own copy.
+Splunk Enterprise and Enterprise Security are KESTREL's security monitoring platform, running in FIPS mode in the mission data center. Three indexers keep three copies of every record, two of them searchable, so one indexer can fail without losing data or search. The forwarding tier at the alternate site holds three days of what it collects on disk, so collection continues if the data center is lost. Each source class the logging outcomes produce has a recorded path, index, and parser onto the Common Information Model, and 16 of the 19 are configured. Correlation searches draw on vulnerability scans, performance data, and logs together, and each finding arrives with its severity, its queue, and the records that raised it. All telemetry is also forwarded to the CSSP, which keeps its own copy.
+
+Three source classes wait on work outside this outcome. StorageGRID's audit logs arrive when the storage baselines build it, and the ground segment's when the fleet integrates in Phase 3. The management controllers' event logs need a path from the out-of-band networks, which the rule base does not yet have.
 
 Splunk SOAR will automate enrichment, ticketing, notification, and the isolation of non-production hosts. It is held to those actions so that no automated response can take down a production service. AI-assisted triage will add a summary to each alert using the Azure OpenAI deployment over F32, but it takes no action on its own. It goes live in Phase 4, after its model passes AI Cyber T&E and Certification to Field in Phase 3.
 
@@ -80,7 +82,7 @@ Correlating events across locations depends on every source agreeing on the time
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DE-3.1: SIEM Capabilities | Planned | AU-6, AU-6(1), AU-6(3), AU-6(5), AU-7, AU-7(1), AU-12(1), SI-4(12) | [DE-3.1](../04-sip/08-detection.md#de-31-siem-capabilities) |  |
+| DE-3.1: SIEM Capabilities | Partially Does | AU-6, AU-6(1), AU-6(3), AU-6(5), AU-7, AU-7(1), AU-12(1), SI-4(12) | [DE-3.1](../04-sip/08-detection.md#de-31-siem-capabilities) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
 | DE-3.2: Log Retention Strategy | Planned | AU-4, AU-4(1), AU-11, AU-11(1) | [DE-3.2](../04-sip/08-detection.md#de-32-log-retention-strategy) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
 | DE-3.3: Audit Log Integrity Protection | Planned | AU-5, AU-9, AU-9(2), AU-9(3), AU-9(4) | [DE-3.3](../04-sip/08-detection.md#de-33-audit-log-integrity-protection) |  |
 | DE-3.4: Time Synchronization | Planned | AU-8, AU-12(1), SC-45, SC-45(2) | [DE-3.4](../04-sip/08-detection.md#de-34-time-synchronization) |  |

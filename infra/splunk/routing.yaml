@@ -1,0 +1,28 @@
+# How a matched detection becomes a finding in Enterprise Security. DE-3.1.3.
+#
+# Every detection raises a finding with its severity, its queue already decided, and a
+# drilldown search that brings back the records that produced it. Suppression stops a
+# repeat for the same entity within the severity's window, so the queue holds one finding
+# per problem. Detection logic is written by the Correlated Threat Detection and Analytics
+# outcome (DE-1.3) in detections/. This file sets only how its findings are handled.
+#
+# Paging, ticketing, and other actions a finding may take on its own come with Response
+# Action Automation (DE-3.1.4) in Phase 2. Until then, analysts work findings from the
+# queue, and the on-call analyst watches it for critical and high findings.
+
+severities:
+  critical: { suppress: 15m, queue: security-team-on-call }
+  high: { suppress: 1h, queue: security-team-on-call }
+  medium: { suppress: 4h, queue: security-team-triage }
+  low: { suppress: 24h, queue: security-team-triage }
+  informational: { suppress: 24h, queue: security-team-review }
+
+# The queues findings land in. The CSSP sees every finding through forwarded telemetry
+# under its service agreement, and works from the same records.
+queues:
+  security-team-on-call: Worked at once by the on-call analyst, around the clock
+  security-team-triage: Worked by the triage analysts within the business day
+  security-team-review: Read in the weekly detection review, for tuning
+
+# Enterprise Security's security domains a detection may file under.
+security_domains: [access, endpoint, network, threat, identity, audit]

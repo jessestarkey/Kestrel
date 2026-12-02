@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.9 |
-| Date | 2027-09-01 |
+| CMP Version | 0.10 |
+| Date | 2027-10-02 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -36,6 +36,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.7 | 2027-08-11 | Platform Team lead | Added the asset inventory, subscriptions outside the landing zone, and license tracking to Section 1 |
 | 0.8 | 2027-08-25 | Platform Team lead | Added the compute baselines to Section 4: dedicated hosts, server and container images, clusters, and management controllers |
 | 0.9 | 2027-09-01 | Platform Team lead | Added the VDI golden image and its build to Section 4 |
+| 0.10 | 2027-10-02 | Platform Team lead, with the Security Team | Added the security monitoring platform as code to Section 13 |
 
 ---
 
@@ -377,7 +378,14 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 13. Detection and Alert Data Retention
 
-*Traces to DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
+*Traces to DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
+
+**The platform as code.** Splunk's layout, sources, and routing live in [`infra/splunk/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/splunk), and a renderer writes the Splunk apps each tier reads from them. A change to any of them is a merge request like any other baseline.
+
+- The [platform file](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/platform.yaml) sets the indexer cluster, the search heads, and the forwarding tiers, in FIPS mode, with every forwarder waiting for acknowledgment and verifying the indexers over TLS 1.2. Planned volume stays within 80 percent of the license.
+- The [source register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/sources.yaml) names, for each source class, its logging outcome, path, index, parser, and the CIM data models its records must fill. A connection counts as done only when a search of those data models returns its records with their entity fields filled.
+- The [routing file](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/routing.yaml) gives each severity its suppression window and its queue. Every detection raises a finding with the records that produced it, and the platform's own health detections watch the cluster and the forwarders' queues.
+- A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/check.py) in the Validate infrastructure workflow ties the three together, and confirms the rendered apps match them.
 
 **Tiers.**
 
