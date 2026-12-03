@@ -9832,6 +9832,11 @@
    "phase": 1,
    "level": 3
   },
+  "DA-3.2.4": {
+   "title": "Weak Cryptography Detection",
+   "phase": 2,
+   "level": 2
+  },
   "DA-3.3.1": {
    "title": "Centralized Key Management Infrastructure",
    "phase": 1,

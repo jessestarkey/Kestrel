@@ -127,6 +127,10 @@ jobs:
           python3 infra/pipeline/render.py --check
           python3 infra/pipeline/check.py
           python3 infra/pipeline/test_check.py
+      - name: Check the package sources
+        run: |
+          python3 infra/artifactory/check.py
+          python3 infra/artifactory/test_check.py
       - name: Validate the runner manifests
         run: docker run --rm -v "$PWD/infra/pipeline:/p" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /p/manifests
       - name: Check the compute baselines
@@ -169,10 +173,10 @@ jobs:
       - uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: 1.10.10
-      - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network
+      - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging identity/entra network/panorama; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging identity/entra network/panorama artifactory; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -184,6 +188,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/edge test
       - name: Test the Panorama rule base
         run: tofu -chdir=infra/network/panorama test
+      - name: Test the Artifactory repositories
+        run: tofu -chdir=infra/artifactory test
       - name: Test the private DNS zones
         run: tofu -chdir=infra/landing-zone/private-dns test
       - name: Test the management group's policy baseline

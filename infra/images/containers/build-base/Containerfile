@@ -15,4 +15,8 @@ RUN microdnf -y install git-core python3.12 tar gzip jq \
     && microdnf clean all \
     && rm -rf /var/cache/dnf /var/cache/yum
 
+# Python resolves only through Artifactory's virtual repository, AP-2.7.1. A toolchain
+# image for another ecosystem carries that ecosystem's resolver setting the same way.
+ENV PIP_INDEX_URL=https://artifactory.kestrel.mil/artifactory/api/pypi/pypi/simple
+
 USER 10001

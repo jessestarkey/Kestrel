@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 0.1 |
-| Date | 2026-11-25 |
+| ASP Version | 0.2 |
+| Date | 2027-11-04 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.8 |
@@ -28,6 +28,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft for Configuration Control Board review |
+| 0.2 | 2027-11-04 | PMO ISSE, with the Platform Team | Added Go to the package sources and the reserved internal package names to Section 3 |
 
 ---
 
@@ -109,7 +110,7 @@ An accepted risk joins the Architecture Risk Tracking register (`AP-5.1`). A cha
 
 ## 3. Secure Coding and Dependency Standards
 
-*Traces to AP-2.2.1, AP-2.8.2, and AP-2.8.3.*
+*Traces to AP-2.2.1, AP-2.7.1, AP-2.7.2, AP-2.8.2, and AP-2.8.3.*
 
 **Approved languages.**
 
@@ -152,6 +153,10 @@ New services use a memory-safe language. A new service in C or C++ needs the PMO
 - Its release is at least 14 days old, so a malicious release has time to be caught.
 - It has no known malicious version, as Xray reports.
 - Its name does not imitate a reserved KESTREL name or a popular package.
+
+**Package sources.** Builds resolve packages only through Artifactory, one ecosystem per approved language: Go, Python, npm for TypeScript, Maven for Java, and Cargo for Rust. Each ecosystem's [repositories](https://github.com/jessestarkey/Kestrel/blob/main/infra/artifactory/repositories.yaml) name the one upstream it may fetch from, and the firewall allows no other. C and C++ code builds only against vendor SDKs, which enter through vendor intake.
+
+**Reserved names.** KESTREL's own packages are published only to Artifactory, under a reserved name. These are the kestrel.mil module path for Go, a kestrel- prefix for Python and Rust, the @kestrel scope for npm, and the mil.kestrel group for Java. Artifactory refuses those names from every public index, so a build that cannot find one fails rather than taking a stranger's package. The list of internal package names is not shared outside KESTREL.
 
 Xray and GitLab Dependency Scanning check these at every merge request. A component that fails cannot merge without an exception under Risk Acceptance Process (`RK-1.4`). The exception records the reason, the compensating measure, and a review date.
 

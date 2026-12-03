@@ -1,0 +1,98 @@
+# KESTREL's package sources in Artifactory, in Platform Prod. AP-2.7.1 and AP-2.7.2.
+#
+# Artifactory is the only place builds resolve packages and images from. Each ecosystem
+# KESTREL builds in has one remote repository, which fetches only from that ecosystem's
+# approved upstream over flow F30, and one local repository for KESTREL's own packages.
+# Where the package type supports it, a virtual repository joins the two, and builds
+# resolve through it alone. The OpenTofu root here builds every repository from this
+# file, and check.py ties it to the firewall, the runners, and the images.
+#
+# Reserved names. KESTREL's own packages carry a reserved prefix or scope. Each remote
+# excludes those names, so a public package that copies one is never fetched, and a name
+# missing from the local repository fails rather than falling back to the public index.
+# Each local repository also takes priority resolution, so its metadata wins over the
+# remote's for any name both hold.
+#
+# The exclude patterns follow each package type's storage paths. They are confirmed on
+# the instance at deployment by resolving a reserved test name that exists only upstream.
+
+ecosystems:
+  # Go module paths are domain names, so only kestrel.mil can publish under kestrel.mil.
+  # The remote still excludes that path, and the virtual follows no go-import redirect
+  # to a source F30 does not allow. Each module's go.sum pins its hash, and the go
+  # command refuses a module that does not match.
+  go:
+    package_type: go
+    languages: [Go]
+    reserved: the kestrel.mil module path
+    upstream: https://proxy.golang.org
+    hosts: [proxy.golang.org]
+    excludes: "kestrel.mil/**"
+    local: go-kestrel
+    remote: go-upstream
+    virtual: go
+
+  python:
+    package_type: pypi
+    languages: [Python]
+    reserved: kestrel- prefix on every distribution name
+    upstream: https://files.pythonhosted.org
+    registry_url: https://pypi.org
+    hosts: [pypi.org, files.pythonhosted.org]
+    excludes: "**/kestrel-*/**,**/kestrel_*/**,**/kestrel.*/**,**/kestrel_*"
+    local: pypi-kestrel
+    remote: pypi-upstream
+    virtual: pypi
+
+  npm:
+    package_type: npm
+    languages: [TypeScript]
+    reserved: the @kestrel scope
+    upstream: https://registry.npmjs.org
+    hosts: [registry.npmjs.org]
+    excludes: "@kestrel/**"
+    local: npm-kestrel
+    remote: npm-upstream
+    virtual: npm
+
+  maven:
+    package_type: maven
+    languages: [Java]
+    reserved: the mil.kestrel group
+    upstream: https://repo.maven.apache.org/maven2
+    hosts: [repo.maven.apache.org]
+    excludes: "mil/kestrel/**"
+    local: maven-kestrel
+    remote: maven-upstream
+    virtual: maven
+
+  # Artifactory has no virtual Cargo repository. Cargo names the registry of every
+  # dependency that is not on crates.io, so a crates.io crate cannot stand in for a
+  # KESTREL crate, and the remote still excludes the reserved prefix.
+  cargo:
+    package_type: cargo
+    languages: [Rust]
+    reserved: kestrel- prefix on every crate name
+    upstream: https://index.crates.io
+    hosts: [index.crates.io, static.crates.io]
+    excludes: "**/kestrel-*/**,**/kestrel_*/**"
+    local: cargo-kestrel
+    remote: cargo-upstream
+
+# Container images. Each image path names its repository, so platform/ resolves only from
+# KESTREL's local repository and can never be served from an upstream registry.
+images:
+  local: platform
+  remotes:
+    ironbank:
+      upstream: https://registry1.dso.mil
+      hosts: [registry1.dso.mil]
+      purpose: Iron Bank hardened base images
+    gitlab:
+      upstream: https://registry.gitlab.com
+      hosts: [registry.gitlab.com]
+      purpose: GitLab's runner helper and security scanner images
+
+# C and C++ code builds only against vendor SDKs, which enter through vendor intake
+# rather than a package index. Models enter through the AI component catalog.
+not_an_ecosystem: [C, C++]

@@ -478,6 +478,7 @@
 | DA-3.2.1: Cryptographic Inventory for PQC Migration | 1 (pinned) | Documentation | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DA-3.2.2: CNSA 2.0 Algorithm Transition Planning | 2 | Documentation | None | Level 2 | Periodic (Annual) | Moderate | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DA-3.2.3: Crypto-Agility Design Requirements | 1 (pinned) | Documentation | None | Level 3 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Medium-term (3–6 months) |
+| DA-3.2.4: Weak Cryptography Detection | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** DA-3.2.1: CNSSP 15 requires CNSA 2.0 for new acquisitions from 2027-01-01, so the inventory starts with the first purchases. DA-3.2.3: The PKI, keys, signing, and datalinks are designed in Phase 1, so crypto-agility must be required from the start.
 

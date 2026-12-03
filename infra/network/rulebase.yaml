@@ -56,7 +56,7 @@ addresses:
 url_categories:
   kestrel-package-sources:
     flows: [F30]
-    urls: [registry1.dso.mil, pypi.org, files.pythonhosted.org, registry.npmjs.org, repo.maven.apache.org]
+    urls: [registry1.dso.mil, registry.gitlab.com, pypi.org, files.pythonhosted.org, registry.npmjs.org, repo.maven.apache.org, proxy.golang.org, index.crates.io, static.crates.io]
   kestrel-revocation:
     flows: [F29]
     urls: [crl.disa.mil, ocsp.disa.mil]
