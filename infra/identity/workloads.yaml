@@ -12,9 +12,15 @@
 #     alternate site, use the governed service accounts of ID-3.2 instead.
 #
 # The spoke root builds each identity listed for its spoke, with its federated
-# credential, and grants it no role. Each role comes from the outcome that needs it, and
-# ID-3.1.2 right-sizes them from Phase 2. check_workloads.py tests this file against the
-# runners, the clusters, and the Kubernetes manifests.
+# credential. Each identity then gets only the vault objects and Azure roles listed under
+# it, from the outcome that needs them, and ID-3.1.2 right-sizes them from Phase 2.
+#   - vault_grants name one key or secret in one spoke's vault, with a user role only.
+#     DA-3.10.1 and DA-3.10.2.
+#   - azure_roles name a role on one spoke's subscription. A team's pipeline reaches only
+#     its own dev/test spoke, and only the release pipeline reaches a prod spoke. AP-2.22.1.
+# The spoke roots build the grants and roles for their own spoke, from the identities'
+# principal IDs in spokes/common.tfvars. check_workloads.py tests this file against the
+# runners, the clusters, the Kubernetes manifests, and the spokes.
 
 mechanisms:
   aks-workload-identity:
@@ -31,9 +37,70 @@ entra_hosts: [login.microsoftonline.us]
 
 identities:
   # The pipeline runners' job pods, one identity per runner, from pipeline/runners.yaml.
-  - { name: runner-platform, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-platform, service_account: job-platform, owner: Platform Team, purpose: Platform Team pipeline jobs }
-  - { name: runner-data, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-data, service_account: job-data, owner: Data Team, purpose: Data Team pipeline jobs }
-  - { name: runner-ml, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-ml, service_account: job-ml, owner: ML Team, purpose: ML Team pipeline jobs }
-  - { name: runner-mt1, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-mt1, service_account: job-mt1, owner: Mission Team 1, purpose: Mission Team 1 pipeline jobs }
-  - { name: runner-mt2, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-mt2, service_account: job-mt2, owner: Mission Team 2, purpose: Mission Team 2 pipeline jobs }
-  - { name: runner-release, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-release, service_account: job-release, owner: Platform Team, purpose: The protected release runner's jobs }
+  # Every team's dev/test builds are signed with Platform Dev/Test's signing key, and
+  # only the release pipeline signs with the release key.
+  - name: runner-platform
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: gitlab-runner-platform
+    service_account: job-platform
+    owner: Platform Team
+    purpose: Platform Team pipeline jobs
+    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    azure_roles: [{ spoke: plat-devtest, role: Contributor }]
+  - name: runner-data
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: gitlab-runner-data
+    service_account: job-data
+    owner: Data Team
+    purpose: Data Team pipeline jobs, which build and test only, since the Data Team has no dev/test spoke and its releases go through the release pipeline
+    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    azure_roles: []
+  - name: runner-ml
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: gitlab-runner-ml
+    service_account: job-ml
+    owner: ML Team
+    purpose: ML Team pipeline jobs
+    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    azure_roles: [{ spoke: ml-devtest, role: Contributor }]
+  - name: runner-mt1
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: gitlab-runner-mt1
+    service_account: job-mt1
+    owner: Mission Team 1
+    purpose: Mission Team 1 pipeline jobs
+    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    azure_roles: [{ spoke: mt1-devtest, role: Contributor }]
+  - name: runner-mt2
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: gitlab-runner-mt2
+    service_account: job-mt2
+    owner: Mission Team 2
+    purpose: Mission Team 2 pipeline jobs
+    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    azure_roles: [{ spoke: mt2-devtest, role: Contributor }]
+  - name: runner-release
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: gitlab-runner-release
+    service_account: job-release
+    owner: Platform Team
+    purpose: The protected release runner's jobs, unlocked only by Certification to Field's approval
+    vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }]
+    azure_roles:
+      - { spoke: dmz, role: Contributor }
+      - { spoke: plat-prod, role: Contributor }
+      - { spoke: ml-prod, role: Contributor }
+      - { spoke: mt1-prod, role: Contributor }
+      - { spoke: mt2-prod, role: Contributor }

@@ -682,7 +682,7 @@
 
 **Selected Tool / Product / Service:** Azure Key Vault Premium, Microsoft Entra Workload ID, Microsoft Entra Privileged Identity Management
 
-**Environment-Specific Tailoring:** Each spoke's Key Vault grants each workload identity only the secrets it needs. Humans hold no standing vault access and activate it just in time through Entra PIM inside an admin VDI session.
+**Environment-Specific Tailoring:** Each spoke's Key Vault grants each workload identity only the secrets it needs. Humans hold no standing vault access. Key administration is Tier 0, activated just in time through Entra PIM from a privileged access workstation, with a second Tier 0 administrator's approval.
 
 **Accountable Team:** Platform Team
 

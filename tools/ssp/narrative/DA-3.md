@@ -10,7 +10,7 @@ The HSMs run one security world in FIPS 140-3 Level 3 mode, declared as a file a
 
 Below them, cloud workloads in every spoke that holds mission data, ML Dev/Test included, draw keys only from Key Vault Premium. Every spoke's vault is built by the same OpenTofu module, and tests in the Validate infrastructure workflow check its settings. It also holds the pipeline's release and dev/test signing keys. One key policy covers both tiers, managed by the Tier 0 administrators.
 
-Each spoke's Key Vault grants each workload identity only the secrets it needs. People hold no standing vault access. An administrator activates access just in time through Entra Privileged Identity Management, inside an administrative VDI session.
+Each spoke's Key Vault grants each workload identity only the keys and secrets it needs, one object at a time and with a user role only. Those grants are listed against each identity in the workload register, and the spoke roots build them, so no grant exists outside it. People hold no standing vault access. Key administration is Tier 0, activated just in time through Entra Privileged Identity Management from a privileged access workstation, for one hour, with a second Tier 0 administrator's approval. Its eligibility lapses after 90 days unless the quarterly privileged access review renews it.
 
 Every Key Vault is reached only through a private endpoint in its own spoke, with public network access disabled. Its firewall admits only that spoke's workloads, and Azure Policy denies any change that would open it. Soft delete and purge protection are on, so a deleted vault or key can be recovered within the retention window and no single person can purge one. Vault operations and Defender for Key Vault alerts go to Splunk.
 

@@ -35,7 +35,8 @@
  "DI-1.1.5@2027-Q4": {
   "number": 1631,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhNlcUo",
-  "due": "2027-11-01"
+  "due": "2027-11-01",
+  "closed": "2027-10-24"
  },
  "GV-1.5.3@2027-09": {
   "number": 1632,
@@ -47,5 +48,10 @@
   "number": 1633,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhN5B9c",
   "due": "2028-10-16"
+ },
+ "AP-2.22.2@2028-H1": {
+  "number": 1635,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhN85sM",
+  "due": "2028-04-27"
  }
 }

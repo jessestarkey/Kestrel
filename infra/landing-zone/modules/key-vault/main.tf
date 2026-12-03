@@ -10,6 +10,11 @@
 
 locals {
   vault_name = coalesce(var.vault_name, "kv-kestrel-${var.spoke_name}")
+  priv       = yamldecode(file("${path.module}/../../../identity/privileged.yaml")).tiers.tier0
+  tier0 = {
+    max_activation = local.priv.max_activation
+    eligible_days  = tonumber(trimsuffix(trimprefix(local.priv.eligible_expire_after, "P"), "D"))
+  }
 }
 
 resource "azurerm_resource_group" "keys" {
@@ -101,7 +106,9 @@ resource "azurerm_role_definition" "key_admin" {
   assignable_scopes = [azurerm_key_vault.this.id]
 }
 
-# Tier 0 administrators are eligible only, and activate just in time through PIM.
+# Tier 0 administrators are eligible only, and activate just in time through PIM. The
+# eligibility lapses after 90 days unless the quarterly privileged access review renews
+# it, as infra/identity/privileged.yaml sets. DA-3.10.2.
 resource "azurerm_pim_eligible_role_assignment" "tier0" {
   scope              = azurerm_key_vault.this.id
   role_definition_id = azurerm_role_definition.key_admin.role_definition_resource_id
@@ -110,8 +117,39 @@ resource "azurerm_pim_eligible_role_assignment" "tier0" {
 
   schedule {
     expiration {
-      duration_days = 365
+      duration_days = local.tier0.eligible_days
     }
+  }
+}
+
+# Activating the key administrator role is Tier 0: one hour, with another Tier 0
+# administrator's approval, a justification, and a fresh certificate sign-in.
+resource "azurerm_role_management_policy" "key_admin" {
+  scope              = azurerm_key_vault.this.id
+  role_definition_id = azurerm_role_definition.key_admin.role_definition_resource_id
+
+  activation_rules {
+    maximum_duration                   = local.tier0.max_activation
+    require_justification              = true
+    require_multifactor_authentication = true
+    require_approval                   = true
+
+    approval_stage {
+      primary_approver {
+        object_id = var.tier0_admin_group_object_id
+        type      = "Group"
+      }
+    }
+  }
+
+  eligible_assignment_rules {
+    expiration_required = true
+    expire_after        = "P${local.tier0.eligible_days}D"
+  }
+
+  active_assignment_rules {
+    expiration_required = true
+    expire_after        = "P15D"
   }
 }
 

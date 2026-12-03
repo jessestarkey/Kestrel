@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-10-24T00:00:00Z",
-      "version": "0.30",
+      "last-modified": "2027-10-27T00:00:00Z",
+      "version": "0.31",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -20,7 +20,7 @@
         {
           "name": "source-sip",
           "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-          "value": "0.16"
+          "value": "0.17"
         },
         {
           "name": "board-snapshot",
@@ -2375,11 +2375,18 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.22.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.22.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "d1d2ce68-c438-5c5e-aee7-3d2d8c63a3bc",
-              "description": "Implemented through ID-1.7 (Planned), ID-2.4 (Planned), ID-3.1 (Partially Does), ID-3.2 (Planned), ID-3.3 (Planned), AP-2.22 (Planned), AI-3.1 (Planned), AI-4.2 (Planned), AI-7.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-1.7 (Planned), ID-2.4 (Planned), ID-3.1 (Partially Does), ID-3.2 (Planned), ID-3.3 (Planned), AP-2.22 (Currently Does), AI-3.1 (Planned), AI-4.2 (Planned), AI-7.3 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -2406,13 +2413,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.10.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.10.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.10.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.10.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "38cd85e0-75a4-54d5-8e76-cf1cfed11d28",
-              "description": "Implemented through DI-1.4 (Planned), DA-3.10 (Planned), RC-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-1.4 (Planned), DA-3.10 (Currently Does), RC-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -5462,13 +5481,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.22.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.22.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "01515530-ee94-5d24-9003-8ea7eaf9665c",
-              "description": "Implemented through AP-2.22 (Planned), AP-4.1 (Planned), AP-4.6 (Planned), AI-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-2.22 (Currently Does), AP-4.1 (Planned), AP-4.6 (Planned), AI-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

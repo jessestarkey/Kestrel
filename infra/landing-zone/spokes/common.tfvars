@@ -25,3 +25,15 @@ flow_log = {
   workspace_region      = "usgovvirginia"
   workspace_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
 }
+
+# Each registered workload identity's principal ID, from Platform Prod's spoke output
+# workload_principal_ids, which the pipeline writes here. IDs are notional. DA-3.10 and
+# AP-2.22.
+workload_principal_ids = {
+  runner-platform = "00000000-0000-0000-0000-000000000211"
+  runner-data     = "00000000-0000-0000-0000-000000000212"
+  runner-ml       = "00000000-0000-0000-0000-000000000213"
+  runner-mt1      = "00000000-0000-0000-0000-000000000214"
+  runner-mt2      = "00000000-0000-0000-0000-000000000215"
+  runner-release  = "00000000-0000-0000-0000-000000000216"
+}

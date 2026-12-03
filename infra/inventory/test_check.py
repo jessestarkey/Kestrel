@@ -11,7 +11,7 @@ CASES = {
     'a contract with no register entry': ('  C14: { kind: hardware, metric: per sensor, quantity: 4 sensors, usage: Corelight fleet manager, owner: Security Team }\n', ''),
     'a contract with no owner': ('usage: Bastille sensor list, owner: Security Team }', 'usage: Bastille sensor list }'),
     'a contract with no usage measure': ('usage: Veeam license usage report, ', ''),
-    'a stale review': ('reviewed: 2027-08-03', 'reviewed: 2027-03-01'),
+    'a stale review': ('reviewed: 2027-10-24', 'reviewed: 2027-03-01'),
     'a source-available product with no terms': ("  packer: { license: Business Source License 1.1, use: Building KESTREL's own images, which the license permits since KESTREL offers no competing service, owner: Platform Team }\n", ''),
     'no control enforcing the peer-to-peer ban': ('  enforced_by:\n    - App Control for Business and fapolicyd allow only listed software on every host\n    - The shared firewall rule base names its applications and denies everything else\n    - Defender for Endpoint alerts on any peer-to-peer client it detects\n', '  enforced_by: []\n'),
 }

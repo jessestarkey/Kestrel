@@ -8,11 +8,15 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'workloads.yaml'), encoding='utf-8').read()
 CASES = {
-    'a runner with no identity': ("  - { name: runner-mt2, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity, namespace: gitlab-runner-mt2, service_account: job-mt2, owner: Mission Team 2, purpose: Mission Team 2 pipeline jobs }\n", ''),
-    'a cluster the spoke does not have': ('name: runner-ml, spoke: plat-prod, cluster: prod,', 'name: runner-ml, spoke: plat-prod, cluster: stage,'),
-    'a spoke that does not exist': ('name: runner-data, spoke: plat-prod,', 'name: runner-data, spoke: plat-test,'),
-    'a mechanism nobody selected': ('name: runner-platform, spoke: plat-prod, cluster: prod, mechanism: aks-workload-identity,', 'name: runner-platform, spoke: plat-prod, cluster: prod, mechanism: client-secret,'),
-    'a name registered twice': ('name: runner-release,', 'name: runner-mt1,'),
+    'a runner with no identity': ('    namespace: gitlab-runner-mt2\n    service_account: job-mt2\n', '    namespace: gitlab-runner-mt2-old\n    service_account: job-mt2\n'),
+    'a cluster the spoke does not have': ('  - name: runner-ml\n    spoke: plat-prod\n    cluster: prod\n', '  - name: runner-ml\n    spoke: plat-prod\n    cluster: stage\n'),
+    'a spoke that does not exist': ('  - name: runner-data\n    spoke: plat-prod\n', '  - name: runner-data\n    spoke: plat-test\n'),
+    'a mechanism nobody selected': ('  - name: runner-platform\n    spoke: plat-prod\n    cluster: prod\n    mechanism: aks-workload-identity\n', '  - name: runner-platform\n    spoke: plat-prod\n    cluster: prod\n    mechanism: client-secret\n'),
+    'a name registered twice': ('  - name: runner-release\n', '  - name: runner-mt1\n'),
+    'a team pipeline reaching a prod spoke': ('azure_roles: [{ spoke: mt1-devtest, role: Contributor }]', 'azure_roles: [{ spoke: mt1-prod, role: Contributor }]'),
+    'a role broader than a pipeline needs': ('azure_roles: [{ spoke: ml-devtest, role: Contributor }]', 'azure_roles: [{ spoke: ml-devtest, role: Owner }]'),
+    'a vault administrator grant': ('vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }]', 'vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Administrator }]'),
+    'a grant on a key the vault does not hold': ('vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing,', 'vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing-old,'),
     'a second Entra host': ('entra_hosts: [login.microsoftonline.us]', 'entra_hosts: [login.microsoftonline.us, graph.microsoft.us]'),
 }
 failed = []

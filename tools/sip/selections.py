@@ -711,7 +711,7 @@ OUT = {
 'DA-3.9': dict(tools=['keyfactor', 'splunk'], deps='DA-3.7',
                 tailoring="Keyfactor's inventory tracks every certificate KESTREL issues or trusts, and Splunk alerts on approaching expiry or unrequested issuance. Revocation procedures cover every case, including an aircraft declared lost, whose device certificates are revoked at once. The datalink keys it shared are superseded fleet-wide from the nShield HSMs by key loader."),
 'DA-3.10': dict(tools=['kv', 'entrawi', 'entrapim'], team='Platform Team', deps='ID-3.1, ID-4.3',
-                 tailoring="Each spoke's Key Vault grants each workload identity only the secrets it needs. Humans hold no standing vault access and activate it just in time through Entra PIM inside an admin VDI session."),
+                 tailoring="Each spoke's Key Vault grants each workload identity only the secrets it needs. Humans hold no standing vault access. Key administration is Tier 0, activated just in time through Entra PIM from a privileged access workstation, with a second Tier 0 administrator's approval."),
 'DA-3.11': dict(tools=['kv', 'privatelink', 'azpolicy'], team='Platform Team', deps='NE-2.1',
                  tailoring="Every Key Vault is reached only through a private endpoint in its own spoke, with public network access disabled. Its firewall admits only that spoke's workloads, and Azure Policy denies any change."),
 'DA-3.12': dict(tools=['kv', 'mdkv', 'splunk'], team='Platform Team', deps='DA-3.10',

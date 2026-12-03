@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.3 |
-| Date | 2027-10-24 |
+| AMP Version | 1.4 |
+| Date | 2027-10-27 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -36,6 +36,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.1 | 2027-10-13 | KESTREL ISSM | Aligned Section 2's invalid attempt limits with the STIGs, and recorded the authentication policy as code, approved by the Configuration Control Board, decision CCB-2027-023 |
 | 1.2 | 2027-10-14 | KESTREL ISSM | Added cloud workload identities to Section 4, approved by the Configuration Control Board, decision CCB-2027-024 |
 | 1.3 | 2027-10-24 | KESTREL ISSM | Recorded privileged access as code in Section 10: the PIM windows and eligibility, the CyberArk safes, and dual control, approved by the Configuration Control Board, decision CCB-2027-027 |
+| 1.4 | 2027-10-27 | KESTREL ISSM | Added workload identities' vault grants and Azure roles, and the pipeline runners' scopes, to Section 6's workload review, approved by the Configuration Control Board, decision CCB-2027-028 |
 
 ---
 
@@ -162,7 +163,7 @@ Team membership is part of every role, so a role never spans two mission teams' 
 | Partners | Every partner user | Quarterly | Each user's KESTREL sponsor |
 | External parties | CSSP analysts, penetration testers, and vendor engineers | Quarterly | The sponsor named in each agreement or case |
 | Team members | Analysts, developers, data scientists, and data engineers, including developers' approval of the coding agent's merge requests | Semiannually | Each team's product owner |
-| Workloads and agents | Service accounts, workload identities, and AI agents | Semiannually | Each owning team lead |
+| Workloads and agents | Service accounts, workload identities and their vault grants and Azure roles, the pipeline runners' scopes, and AI agents | Semiannually | Each owning team lead, with the Platform Team for the pipelines |
 
 Entra ID Governance runs every campaign except the vaulted privileged accounts, which CyberArk's own reviews cover, and IT Operations applies the removals in Active Directory. A completed review certifies that each person or workload still needs the access, holds the right role, and has had unused entitlements removed. Access a reviewer has not confirmed within 14 days of the campaign's close is removed.
 
@@ -317,7 +318,7 @@ AMP Compliance Verification (ID-5.2) compares the identity provider's and the pr
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log), version 1.2's addition to Section 4 by decision [CCB-2027-024](Configuration-Control-Board-Decision-Log), and version 1.3's addition to Section 10 by decision [CCB-2027-027](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log), version 1.2's addition to Section 4 by decision [CCB-2027-024](Configuration-Control-Board-Decision-Log), version 1.3's addition to Section 10 by decision [CCB-2027-027](Configuration-Control-Board-Decision-Log), and version 1.4's change to Section 6 by decision [CCB-2027-028](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the PSO, and the CSSP.
 

@@ -84,7 +84,7 @@ The HSMs run one security world in FIPS 140-3 Level 3 mode, declared as a file a
 
 Below them, cloud workloads in every spoke that holds mission data, ML Dev/Test included, draw keys only from Key Vault Premium. Every spoke's vault is built by the same OpenTofu module, and tests in the Validate infrastructure workflow check its settings. It also holds the pipeline's release and dev/test signing keys. One key policy covers both tiers, managed by the Tier 0 administrators.
 
-Each spoke's Key Vault grants each workload identity only the secrets it needs. People hold no standing vault access. An administrator activates access just in time through Entra Privileged Identity Management, inside an administrative VDI session.
+Each spoke's Key Vault grants each workload identity only the keys and secrets it needs, one object at a time and with a user role only. Those grants are listed against each identity in the workload register, and the spoke roots build them, so no grant exists outside it. People hold no standing vault access. Key administration is Tier 0, activated just in time through Entra Privileged Identity Management from a privileged access workstation, for one hour, with a second Tier 0 administrator's approval. Its eligibility lapses after 90 days unless the quarterly privileged access review renews it.
 
 Every Key Vault is reached only through a private endpoint in its own spoke, with public network access disabled. Its firewall admits only that spoke's workloads, and Azure Policy denies any change that would open it. Soft delete and purge protection are on, so a deleted vault or key can be recovered within the retention window and no single person can purge one. Vault operations and Defender for Key Vault alerts go to Splunk.
 
@@ -121,7 +121,7 @@ However, until that transition is complete, KESTREL's program PKI, datalinks, an
 | DA-3.7: Certificate Policies and Integration | Currently Does | SC-17 | [DA-3.7](../04-sip/07-data.md#da-37-certificate-policies-and-integration) | KMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#4-certificate-management) |
 | DA-3.8: Automated Certificate Renewal | Planned | None | [DA-3.8](../04-sip/07-data.md#da-38-automated-certificate-renewal) |  |
 | DA-3.9: Certificate Lifecycle and Revocation | Planned | SC-17 | [DA-3.9](../04-sip/07-data.md#da-39-certificate-lifecycle-and-revocation) | KMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#4-certificate-management) |
-| DA-3.10: Secrets Vault Access Controls | Planned | AC-6(1) | [DA-3.10](../04-sip/07-data.md#da-310-secrets-vault-access-controls) | KMP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#5-secrets-vault-access) |
+| DA-3.10: Secrets Vault Access Controls | Currently Does | AC-6(1) | [DA-3.10](../04-sip/07-data.md#da-310-secrets-vault-access-controls) | KMP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#5-secrets-vault-access) |
 | DA-3.11: Secrets Vault Network Security Hardening | Planned | SC-7(21) | [DA-3.11](../04-sip/07-data.md#da-311-secrets-vault-network-security-hardening) |  |
 | DA-3.12: Secrets Vault Protection and Monitoring | Planned | SI-4 | [DA-3.12](../04-sip/07-data.md#da-312-secrets-vault-protection-and-monitoring) |  |
 | DA-3.13: Key Management Plan (KMP) | Planned | SC-1, CM-3(6) | [DA-3.13](../04-sip/07-data.md#da-313-key-management-plan-kmp) | [Key Management Plan](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan) |

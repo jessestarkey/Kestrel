@@ -162,3 +162,16 @@ run "an_overlong_vault_name_is_refused" {
 
   expect_failures = [azurerm_key_vault.this]
 }
+
+run "humans_hold_no_standing_vault_access" {
+  command = plan
+
+  assert {
+    condition     = azurerm_pim_eligible_role_assignment.tier0.schedule[0].expiration[0].duration_days <= 90
+    error_message = "The key administrator eligibility lapses within the quarterly review's 90 days."
+  }
+  assert {
+    condition     = azurerm_role_management_policy.key_admin.activation_rules[0].maximum_duration == "PT1H" && azurerm_role_management_policy.key_admin.activation_rules[0].require_approval
+    error_message = "Activating key administration is Tier 0: one hour, with approval."
+  }
+}

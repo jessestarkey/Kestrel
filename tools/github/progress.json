@@ -11,6 +11,18 @@
   "status": "Done",
   "as_of": "2027-08-05"
  },
+ "AP-2.22": {
+  "status": "Done",
+  "as_of": "2027-10-27"
+ },
+ "AP-2.22.1": {
+  "status": "Done",
+  "as_of": "2027-10-27"
+ },
+ "AP-2.22.2": {
+  "status": "Done",
+  "as_of": "2027-10-27"
+ },
  "DA-2.4": {
   "status": "In Progress",
   "as_of": "2027-09-30"
@@ -34,6 +46,18 @@
  "DA-3.1.2": {
   "status": "Done",
   "as_of": "2027-02-15"
+ },
+ "DA-3.10": {
+  "status": "Done",
+  "as_of": "2027-10-27"
+ },
+ "DA-3.10.1": {
+  "status": "Done",
+  "as_of": "2027-10-27"
+ },
+ "DA-3.10.2": {
+  "status": "Done",
+  "as_of": "2027-10-27"
  },
  "DA-3.3": {
   "status": "Done",

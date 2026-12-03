@@ -9,7 +9,7 @@
 #
 # NOTIONAL: KESTREL is fictional, so these quantities and dates are invented.
 
-reviewed: 2027-08-03
+reviewed: 2027-10-24
 
 contracts:
   C01: { kind: service, metric: consumption, quantity: annual commitment, usage: Azure Cost Management by subscription, owner: Platform Team }

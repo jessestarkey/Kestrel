@@ -11,6 +11,12 @@ The rules:
   (6) The AKS baseline issues OIDC tokens, runs workload identity, turns on the FQDN
       security features, and carries no service principal secret.
   (7) The pipeline's sign-in template uses workload identity, never a secret.
+  (8) Every vault grant names one key or secret the spoke's vault holds, with a user
+      role only. DA-3.10.
+  (9) Every Azure role is Contributor or Reader on one spoke. A team's pipeline reaches
+      only dev/test spokes, and only the release pipeline reaches a prod spoke. Every
+      identity with a grant or role has a principal ID in the spokes' common values.
+      AP-2.22.
 
 Run from the repository root: python infra/identity/check_workloads.py [register]
 """
@@ -97,6 +103,28 @@ if 'service_principal' in aks or 'client_secret' in aks:
 tpl = open(os.path.join(INFRA, 'pipeline', 'templates', 'azure-workload-identity.gitlab-ci.yml'), encoding='utf-8').read()
 if 'ARM_USE_AKS_WORKLOAD_IDENTITY: "true"' not in tpl or re.search(r'CLIENT_SECRET|CLIENT_CERTIFICATE|--password', tpl):
     errors.append('the pipeline sign-in template must use the federated token and no secret')
+
+# (8) and (9) Vault grants and Azure roles.
+common = open(os.path.join(INFRA, 'landing-zone', 'spokes', 'common.tfvars'), encoding='utf-8').read()
+principals = set(re.findall(r'^  ([a-z0-9-]+)\s*=\s*"[0-9a-f-]{36}"', common.split('workload_principal_ids')[-1], re.M))
+USER_ROLES = {'Key Vault Crypto User', 'Key Vault Crypto Service Encryption User', 'Key Vault Secrets User'}
+for w in reg['identities']:
+    grants, roles = w.get('vault_grants', []), w.get('azure_roles', [])
+    if (grants or roles) and w['name'] not in principals:
+        errors.append(f"{w['name']}: has grants but no principal ID in spokes/common.tfvars")
+    for g in grants:
+        path = os.path.join(INFRA, 'landing-zone', 'spokes', f"{g['spoke']}.tfvars")
+        if g['kind'] not in ('key', 'secret') or g['role'] not in USER_ROLES:
+            errors.append(f"{w['name']}: may hold only a user role on one key or secret, not {g['role']} on a {g['kind']}")
+        elif not os.path.exists(path) or not re.search(rf"^  {re.escape(g['name'])}\s*=", open(path, encoding='utf-8').read(), re.M):
+            errors.append(f"{w['name']}: {g['spoke']}'s vault holds no {g['kind']} named {g['name']}")
+    for r in roles:
+        if r['role'] not in ('Contributor', 'Reader'):
+            errors.append(f"{w['name']}: {r['role']} is broader than a pipeline needs")
+        if clusters(r['spoke']) is None:
+            errors.append(f"{w['name']}: spoke {r['spoke']} does not exist")
+        elif not r['spoke'].endswith('-devtest') and w['name'] != 'runner-release':
+            errors.append(f"{w['name']}: only the release pipeline may reach {r['spoke']}")
 
 if errors:
     print('\n'.join(errors))

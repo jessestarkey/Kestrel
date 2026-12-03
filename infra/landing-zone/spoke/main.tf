@@ -33,7 +33,7 @@ module "key_vault" {
   log_analytics_workspace_id  = var.log_analytics_workspace_id
   tier0_admin_group_object_id = var.tier0_admin_group_object_id
   generated_keys              = var.generated_keys
-  workload_grants             = var.workload_grants
+  workload_grants             = merge(var.workload_grants, local.register_grants)
   tags                        = var.tags
 }
 
@@ -67,12 +67,44 @@ module "hosts" {
 # Each cluster runs on the spoke's regional host group, named nodes.
 # This spoke's AKS workload identities, from the register. ID-3.1.1.
 locals {
-  workloads = [for w in yamldecode(file("${path.module}/../../identity/workloads.yaml")).identities : w if w.spoke == var.name && w.mechanism == "aks-workload-identity"]
+  register  = yamldecode(file("${path.module}/../../identity/workloads.yaml")).identities
+  workloads = [for w in local.register : w if w.spoke == var.name && w.mechanism == "aks-workload-identity"]
+
+  # Each registered identity's grants on this spoke's vault, and its roles on this
+  # spoke's subscription, wherever the identity itself lives. DA-3.10 and AP-2.22.
+  register_grants = merge([for w in local.register : {
+    for g in w.vault_grants : "${w.name}-${g.name}" => {
+      principal_id = var.workload_principal_ids[w.name]
+      object_kind  = g.kind
+      object_name  = g.name
+      role         = g.role
+    } if g.spoke == var.name
+  }]...)
+  register_roles = merge([for w in local.register : {
+    for r in w.azure_roles : "${w.name}-${r.role}" => {
+      principal_id = var.workload_principal_ids[w.name]
+      role         = r.role
+    } if r.spoke == var.name
+  }]...)
+}
+
+resource "azurerm_role_assignment" "workload" {
+  for_each             = local.register_roles
+  scope                = "/subscriptions/${var.subscription_id}"
+  role_definition_name = each.value.role
+  principal_id         = each.value.principal_id
+  principal_type       = "ServicePrincipal"
+  description          = "From infra/identity/workloads.yaml"
 }
 
 output "workload_client_ids" {
   description = "Each workload identity's client ID, by cluster."
   value       = { for k, m in module.aks : k => m.workload_client_ids }
+}
+
+output "workload_principal_ids" {
+  description = "Each workload identity's principal ID, which the pipeline writes into spokes/common.tfvars."
+  value       = merge([for m in module.aks : m.workload_principal_ids]...)
 }
 
 module "aks" {

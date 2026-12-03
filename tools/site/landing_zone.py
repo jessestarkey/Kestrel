@@ -80,6 +80,16 @@ common = tfvars(os.path.join(INFRA, 'landing-zone', 'spokes', 'common.tfvars'))
 order = ['dmz', 'vdi', 'plat-devtest', 'plat-prod', 'ml-devtest', 'ml-prod', 'mt1-devtest', 'mt1-prod', 'mt2-devtest', 'mt2-prod']
 spokes = [tfvars(os.path.join(INFRA, 'landing-zone', 'spokes', f'{n}.tfvars')) for n in order]
 
+# Each registered workload identity's vault grants, which the spoke roots build from the
+# workload register rather than the spoke files. DA-3.10.
+register = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'workloads.yaml'), encoding='utf-8'))['identities']
+for s in spokes:
+    for w in register:
+        for g in w.get('vault_grants', []):
+            if g['spoke'] == s.get('name'):
+                s['grants'].append({'name': f"{w['name']}-{g['name']}", 'role': f"{g['role']} for {w['name']}",
+                                    'object_kind': g['kind'], 'object_name': g['name']})
+
 # Guardrail tests, read from the Rego test file.
 rego = open(os.path.join(INFRA, 'policy', 'opa', 'plan_test.rego'), encoding='utf-8').read()
 tests = []

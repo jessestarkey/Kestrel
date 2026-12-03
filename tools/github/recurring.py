@@ -31,6 +31,18 @@ CYCLES = {
         'triggers': 'any change of role holder, organization, contract, or boundary',
         'due': [('2028', '2028-01-15', '2028-02-15')],
     },
+    'AP-2.22.2': {
+        'title': 'Build infrastructure access review',
+        'outcome': 'AP-2.22',
+        'conmon': 'Periodic (Semi-Annual)',
+        'team': 'Platform Team',
+        'procedure': f'{WIKI}/Account-Management-Plan#6-access-review',
+        'scope': ('Review the vault grants and Azure roles of each pipeline identity in infra/identity/workloads.yaml, each '
+                  'GitLab runner scope and protection in infra/pipeline/runners.yaml, and who may approve the '
+                  'protected release runner. Remove anything a pipeline no longer uses, and record the review.'),
+        'triggers': 'a new team, runner, or release target, or a change to Certification to Field',
+        'due': [('2028-H1', '2028-03-27', '2028-04-27')],
+    },
     'GV-5.1.3': {
         'title': 'SADD annual review',
         'outcome': 'GV-5.1',

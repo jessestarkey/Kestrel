@@ -23,9 +23,7 @@ generated_keys = {
   devtest-signing = { type = "EC-HSM", operations = ["sign", "verify"], rotate_days = 365 }
 }
 
-workload_grants = {
-  devtest-signing-signer = { principal_id = "00000000-0000-0000-0000-000000000202", object_kind = "key", object_name = "devtest-signing", role = "Key Vault Crypto User" }
-}
+# Workload grants on this vault come from infra/identity/workloads.yaml.
 
 # Dedicated hosts, since IL5 requires them for every virtual machine in the US Gov
 # regions. One regional group spreads its hosts over two fault domains, and every

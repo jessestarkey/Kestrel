@@ -13,13 +13,13 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.30 |
-| Date | 2027-10-24 |
+| SSP Version | 0.31 |
+| Date | 2027-10-27 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.16 |
+| Source SIP Version | 0.17 |
 | Board Status Snapshot | 2026-12-02, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
@@ -57,16 +57,17 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.28 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |
 | 0.29 | 2027-10-18 | KESTREL ISSM | Approved by the AO as the initial SSP, ahead of the interim authorization to test, and checked with Trestle in the Validate infrastructure workflow |
 | 0.30 | 2027-10-24 | KESTREL ISSM | Recorded just-in-time privileged access, CyberArk vaulting and session brokering, and dual control |
+| 0.31 | 2027-10-27 | KESTREL ISSM | Recorded workload vault grants, pipeline roles from the workload register, and Tier 0 key administration |
 
 ---
 
 ## 1. Purpose and Source
 
-This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.16 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
+This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.17 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 331 planned, 17 partially does, 16 currently does. The board snapshot was taken on 2026-12-02.
+**Status today.** 364 in-scope outcomes: 329 planned, 17 partially does, 18 currently does. The board snapshot was taken on 2026-12-02.
 
 ---
 
@@ -534,16 +535,16 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [ID: Identity](02-identity.md) | 32 | 26 | 2 | 4 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 26 | 1 | 2 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 22 | 4 | 2 | 0 |
-| [AP: Application](05-application.md) | 55 | 54 | 0 | 1 | 0 |
+| [AP: Application](05-application.md) | 55 | 53 | 0 | 2 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 21 | 3 | 3 | 0 |
+| [DA: Data](07-data.md) | 27 | 20 | 3 | 4 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 15 | 5 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 27 | 2 | 4 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **331** | **17** | **16** | **0** |
+| **Total** | **364** | **329** | **17** | **18** | **0** |
 
 ---
 

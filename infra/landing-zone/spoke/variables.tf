@@ -67,6 +67,11 @@ variable "workload_grants" {
   default = {}
 }
 
+variable "workload_principal_ids" {
+  description = "Each registered workload identity's principal ID, from Platform Prod's spoke output, by name."
+  type        = map(string)
+}
+
 variable "flow_log" {
   description = "The flow log storage and the workspace's traffic analytics details, from the logging root."
   type = object({
