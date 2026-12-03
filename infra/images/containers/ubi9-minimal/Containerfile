@@ -6,7 +6,7 @@
 # removes setuid and setgid bits, and makes a non-root user the default. The pipeline
 # rebuilds it every month and on any critical advisory, so a fix arrives as a new image
 # rather than a patch to a running container.
-FROM artifactory.kestrel.mil/ironbank/redhat/ubi/ubi9-minimal@sha256:0000000000000000000000000000000000000000000000000000000000000000
+FROM artifactory.kestrel.mil/ironbank/ironbank/redhat/ubi/ubi9-minimal@sha256:0000000000000000000000000000000000000000000000000000000000000000
 
 ARG IMAGE_VERSION
 LABEL mil.kestrel.image="kestrel-ubi9-minimal" \

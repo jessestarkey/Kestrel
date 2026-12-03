@@ -80,17 +80,21 @@ ecosystems:
     remote: cargo-upstream
 
 # Container images. Each image path names its repository, so platform/ resolves only from
-# KESTREL's local repository and can never be served from an upstream registry.
+# KESTREL's local repository and can never be served from an upstream registry. Below a
+# remote's key, a path is the image's path at its upstream, so each remote lists the
+# upstream namespaces KESTREL pulls from.
 images:
   local: platform
   remotes:
     ironbank:
       upstream: https://registry1.dso.mil
       hosts: [registry1.dso.mil]
+      paths: [ironbank/]
       purpose: Iron Bank hardened base images
     gitlab:
       upstream: https://registry.gitlab.com
       hosts: [registry.gitlab.com]
+      paths: [gitlab-org/]
       purpose: GitLab's runner helper and security scanner images
 
 # C and C++ code builds only against vendor SDKs, which enter through vendor intake

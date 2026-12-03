@@ -32,5 +32,5 @@ The Python and Cargo exclude patterns follow those package types' storage paths.
 
 ## How It Was Verified
 
-- The repository check confirms each ecosystem names its upstream, hosts, reserved names, and repositories, and that every language the ASP approves has one. It also confirms the firewall's F30 package sources match the hosts the repositories reach, and that every image the runners and Containerfiles use comes from Artifactory. A test proves the check rejects eight broken setups, such as a remote that does not exclude the reserved names.
+- The repository check confirms each ecosystem names its upstream, hosts, reserved names, and repositories, and that every language the ASP approves has one. It also confirms the firewall's F30 package sources match the hosts the repositories reach, and that every image the runners and Containerfiles use comes from Artifactory. A test proves the check rejects nine broken setups, such as a remote that does not exclude the reserved names.
 - The OpenTofu tests confirm, against a mock provider, that every remote excludes the reserved names and fails the build when its upstream is unreachable. They also confirm every local repository takes priority resolution and comes first in its virtual repository, and that Xray indexes every repository.

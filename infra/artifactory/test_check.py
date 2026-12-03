@@ -15,8 +15,9 @@ CASES = {
                                                 '    upstream: https://registry.yarnpkg.com\n    hosts: [registry.yarnpkg.com]\n'),
     'a firewall host no repository uses': ('    hosts: [index.crates.io, static.crates.io]\n', '    hosts: [index.crates.io]\n'),
     'two repositories sharing a key': ('    remote: cargo-upstream\n', '    remote: cargo-kestrel\n'),
+    'an image path that does not match its upstream': ('      paths: [ironbank/]\n', '      paths: [redhat/]\n'),
     'an upstream over plain HTTP': ('    upstream: https://proxy.golang.org\n', '    upstream: http://proxy.golang.org\n'),
-    'an image repository the runners need, missing': ('    gitlab:\n      upstream: https://registry.gitlab.com\n      hosts: [registry.gitlab.com]\n      purpose: GitLab\'s runner helper and security scanner images\n', ''),
+    'an image repository the runners need, missing': ('    gitlab:\n      upstream: https://registry.gitlab.com\n      hosts: [registry.gitlab.com]\n      paths: [gitlab-org/]\n      purpose: GitLab\'s runner helper and security scanner images\n', ''),
 }
 failed = []
 for name, (old, new) in CASES.items():

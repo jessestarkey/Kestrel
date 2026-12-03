@@ -9,7 +9,8 @@ The rules:
   (3) The firewall's F30 package sources are exactly the hosts the repositories reach.
   (4) No two repositories share a key.
   (5) Every image the runners and Containerfiles use comes from an Artifactory image
-      repository listed here.
+      repository listed here, and an image from a remote carries the upstream path of one
+      of that remote's namespaces.
   (6) The OpenTofu root builds every ecosystem's repositories.
   (7) The build image resolves Python only through the virtual repository.
 
@@ -80,6 +81,10 @@ for ref in refs:
         errors.append(f'{ref}: images come only from Artifactory')
     elif path and path.split('/')[0] not in image_repos:
         errors.append(f"{ref}: {path.split('/')[0]} is not an Artifactory image repository")
+    elif path.split('/')[0] in images['remotes']:
+        repo, _, upstream = path.partition('/')
+        if upstream and not any(upstream.startswith(p) for p in images['remotes'][repo]['paths']):
+            errors.append(f"{ref}: {upstream} is not under {repo}'s upstream namespaces {images['remotes'][repo]['paths']}")
 
 # (6) The OpenTofu root.
 tf = open(os.path.join(HERE, 'main.tf'), encoding='utf-8').read()

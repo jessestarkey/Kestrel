@@ -9,7 +9,7 @@
 
 # Upstream images a KESTREL image may start from. Each comes through Artifactory's mirror.
 upstream:
-  - artifactory.kestrel.mil/ironbank/redhat/ubi/ubi9-minimal
+  - artifactory.kestrel.mil/ironbank/ironbank/redhat/ubi/ubi9-minimal
 
 # KESTREL's own images, published to Artifactory under platform/.
 images:

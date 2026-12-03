@@ -17,7 +17,7 @@ CASES = {
     'an image built in the cloud': ('images/servers.pkr.hcl', 'source "qemu" "windows_server" {', 'source "azure-arm" "vdi" {\n}\n\nsource "qemu" "windows_server" {'),
     'a server image without its STIG role': ('ansible/image-rhel9.yml', '    - role: stig_rhel9\n', '    - role: common\n'),
     'a base image pinned by tag': ('images/containers/build-base/Containerfile', 'kestrel-ubi9-minimal@sha256:1111111111111111111111111111111111111111111111111111111111111111', 'kestrel-ubi9-minimal:2027.08'),
-    'an image from outside the approved bases': ('images/containers/ubi9-minimal/Containerfile', 'artifactory.kestrel.mil/ironbank/redhat/ubi/ubi9-minimal@', 'docker.io/library/alpine@'),
+    'an image from outside the approved bases': ('images/containers/ubi9-minimal/Containerfile', 'artifactory.kestrel.mil/ironbank/ironbank/redhat/ubi/ubi9-minimal@', 'docker.io/library/alpine@'),
     'an image that ends as root': ('images/containers/build-base/Containerfile', '\nUSER 10001\n', '\n'),
     'a namespace without the restricted standard': ('kubernetes/baseline/namespace.yaml', '    pod-security.kubernetes.io/enforce: restricted\n', '    pod-security.kubernetes.io/enforce: baseline\n'),
     'a namespace that only denies ingress': ('kubernetes/baseline/namespace.yaml', 'name: default-deny\n  namespace: workload\nspec:\n  podSelector: {}\n  policyTypes: [Ingress, Egress]', 'name: default-deny\n  namespace: workload\nspec:\n  podSelector: {}\n  policyTypes: [Ingress]'),
