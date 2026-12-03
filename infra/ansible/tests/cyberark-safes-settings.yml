@@ -1,0 +1,44 @@
+---
+# Checks the CyberArk safe settings without reaching the vault.
+# Run from infra/ansible: ansible-playbook tests/cyberark-safes-settings.yml
+- name: Check the CyberArk safe settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    # Read, not loaded, since the role resolves the policy file from its own playbook.
+    defaults: "{{ lookup('ansible.builtin.file', '../roles/cyberark_safes/defaults/main.yml') | from_yaml }}"
+    policy: "{{ lookup('ansible.builtin.file', '../../identity/privileged.yaml') | from_yaml }}"
+    dual: "{{ policy.cyberark.safes | selectattr('dual_control') | map(attribute='name') | list }}"
+    dual_approvers: "{{ policy.cyberark.safes | selectattr('dual_control') | map(attribute='approvers') | list }}"
+  tasks:
+    - name: Users connect only through PSM, and never retrieve a password
+      ansible.builtin.assert:
+        that:
+          - defaults.cyberark_safes_user_permissions.UseAccounts
+          - not defaults.cyberark_safes_user_permissions.RetrieveAccounts
+          - defaults.cyberark_safes_approver_permissions.RequestsAuthorizationLevel1
+          - not (defaults.cyberark_safes_approver_permissions.UseAccounts | default(false))
+
+    - name: The HSM, PKI, and backup safes need a second person, who is never one of a safe's own users
+      ansible.builtin.assert:
+        that:
+          - dual | sort == ['KESTREL-Backup', 'KESTREL-HSM', 'KESTREL-PKI']
+          - policy.cyberark.safes | rejectattr('approvers', 'defined') | list | length == 0
+          - policy.cyberark.safes | map(attribute='users') | intersect(dual_approvers) | length == 0
+
+    - name: The vault-wide rules record every session and require approval for dual control safes
+      ansible.builtin.assert:
+        that:
+          - policy.cyberark.master_policy.values() | reject | list | length == 0
+
+- name: Check the PVWA inventory
+  hosts: cyberark_pvwa
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: The PVWA and its automation account are named
+      ansible.builtin.assert:
+        that:
+          - groups['cyberark_pvwa'] | length >= 1
+          - cyberark_safes_user | length > 0

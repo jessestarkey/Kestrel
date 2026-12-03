@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.2 |
-| Date | 2027-10-14 |
+| AMP Version | 1.3 |
+| Date | 2027-10-24 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -35,6 +35,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.0.1 | 2027-03-15 | KESTREL ISSM | Editorial: split long sentences, with no change in substance |
 | 1.1 | 2027-10-13 | KESTREL ISSM | Aligned Section 2's invalid attempt limits with the STIGs, and recorded the authentication policy as code, approved by the Configuration Control Board, decision CCB-2027-023 |
 | 1.2 | 2027-10-14 | KESTREL ISSM | Added cloud workload identities to Section 4, approved by the Configuration Control Board, decision CCB-2027-024 |
+| 1.3 | 2027-10-24 | KESTREL ISSM | Recorded privileged access as code in Section 10: the PIM windows and eligibility, the CyberArk safes, and dual control, approved by the Configuration Control Board, decision CCB-2027-027 |
 
 ---
 
@@ -218,7 +219,7 @@ Every developer's laptop runs the GitLab secret detection pre-commit hook the pe
 
 ## 10. Privileged Access Management
 
-*Traces to ID-4.2.1, ID-4.3.2, ID-4.4.4, ID-4.5.1, and ID-4.5.5.*
+*Traces to ID-4.2.1, ID-4.3.1 to ID-4.3.4, ID-4.4.1 to ID-4.4.4, ID-4.5.1, and ID-4.5.5.*
 
 **Tier model.**
 
@@ -229,6 +230,15 @@ Every developer's laptop runs the GitLab secret detection pre-commit hook the pe
 | Tier 2 | VDI desktops and ground control station workstations |
 
 Tier 0 roles may be activated only by the Platform Team's named Tier 0 administrators, for up to one hour. Activation works only from the Windows 11 privileged access workstations in the data center and at the alternate site. Tier 1 roles may be activated by each team's named administrators for that team's own systems, from the platform Azure Virtual Desktop host pool, for up to four hours. Entra Privileged Identity Management activates cloud roles, and CyberArk Privileged Access Manager brokers, vaults, and records every on-premises and fleet session. No privilege is standing.
+
+**The policy as code.** The windows, approvals, and safes are held in [`privileged.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/privileged.yaml).
+
+- Entra PIM for Groups governs the role-assignable administrative groups, and PIM for Azure resources governs Owner, User Access Administrator, and Contributor at the KESTREL management group. Every activation needs a justification and a fresh certificate sign-in, and ends on its own when its window closes.
+- Eligibility lasts at most 90 days, so an assignment the quarterly privileged access review does not renew lapses. An active assignment, made only by a Tier 0 administrator in an emergency, lasts at most 15 days.
+- Each class of built-in account has its own CyberArk safe. Its users connect only through the session manager, which injects the credential and records the session, and they never see the password. The central policy manager rotates the account after each use.
+- The HSM, PKI, and backup safes need a second person: one of the safe's approvers, never one of its users, approves each request first. ISSOs can watch any privileged session live from the PVWA and end it.
+
+CyberArk's Master Policy, which turns on dual control, exclusive one-time access, session isolation, and recording for the whole vault, is not reachable through its REST API. A Tier 0 administrator sets it in the console under a change record, and the quarterly privileged access review confirms each rule against the file. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_privileged.py) confirms the file still matches this section.
 
 **OT maintenance windows.** Each operating site has a weekly maintenance window for its ground control stations and launch equipment, scheduled by Fleet Operations and never held while an aircraft under that site's stations is airborne. Each window opens against a change record the Configuration Control Board has approved, and the device credential rotation in Section 3 rides the same window. Work that runs past the window stops until Fleet Operations' operations lead and an ISSO approve an extension.
 
@@ -307,7 +317,7 @@ AMP Compliance Verification (ID-5.2) compares the identity provider's and the pr
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log), and version 1.2's addition to Section 4 by decision [CCB-2027-024](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log), version 1.2's addition to Section 4 by decision [CCB-2027-024](Configuration-Control-Board-Decision-Log), and version 1.3's addition to Section 10 by decision [CCB-2027-027](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the PSO, and the CSSP.
 

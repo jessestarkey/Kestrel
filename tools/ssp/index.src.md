@@ -56,6 +56,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.27 | 2027-10-14 | KESTREL ISSM | Recorded cloud workload identities and the Entra token policy |
 | 0.28 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |
 | 0.29 | 2027-10-18 | KESTREL ISSM | Approved by the AO as the initial SSP, ahead of the interim authorization to test, and checked with Trestle in the Validate infrastructure workflow |
+| 0.30 | 2027-10-24 | KESTREL ISSM | Recorded just-in-time privileged access, CyberArk vaulting and session brokering, and dual control |
 
 ---
 

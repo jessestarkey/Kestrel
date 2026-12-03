@@ -1,0 +1,24 @@
+---
+# Builds each safe and its two members through the PVWA's REST API. The automation
+# account's password comes from CyberArk's own vault through Ansible Automation Platform.
+
+- name: Sign in to the PVWA
+  cyberark.pas.cyberark_authentication:
+    api_base_url: "{{ cyberark_safes_pvwa }}"
+    username: "{{ cyberark_safes_user }}"
+    password: "{{ cyberark_safes_password }}"
+    use_ldap_authentication: true
+    validate_certs: true
+  no_log: true
+
+- name: Build each safe and its members
+  ansible.builtin.include_tasks: safe.yml
+  loop: "{{ cyberark_safes_policy.cyberark.safes }}"
+  loop_control:
+    loop_var: cyberark_safe
+    label: "{{ cyberark_safe.name }}"
+
+- name: Sign out of the PVWA
+  cyberark.pas.cyberark_authentication:
+    state: absent
+    cyberark_session: "{{ cyberark_session }}"

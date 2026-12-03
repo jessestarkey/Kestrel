@@ -6,13 +6,17 @@ Each team holds the roles for the systems it runs, so Fleet Operations administe
 
 Holding a role will not by itself grant its privilege. Every role is eligible rather than active, and an administrator activates it for a bounded window. Cloud roles are activated through Privileged Identity Management, and on-premises and fleet roles through CyberArk. Activating access to the PKI or the HSMs also needs a second approver.
 
+In the cloud, those windows are now set in code. A Tier 0 group or role, including Owner and User Access Administrator at the KESTREL management group, activates for one hour. It needs another Tier 0 administrator's approval first, while a Tier 1 role activates for four hours without one. Every activation asks for a justification and a fresh certificate sign-in, and it ends on its own when the window closes. An eligibility lapses after 90 days unless the quarterly privileged access review renews it.
+
 The device an administrator works from is restricted as well. Tier 0 and the cloud tenant-owner roles will be administered only from physical privileged access workstations in the data center and at the alternate site. These run Windows 11 Enterprise, hardened to the DISA STIG. Other Tier 1 work runs from the Platform Team's Azure Virtual Desktop host pool, and elevation happens inside that session. The credentials and tokens it produces therefore never leave it. Anyone who works across tiers holds a separate account for each one.
 
 However, the host pool is reached from performer laptops that KESTREL does not own, which is a known weakness. The broker is built to compensate for it. It checks the CAC and the laptop's posture, records everything, and lets a reviewer end a session live. Smart card redirection is allowed, while clipboard, drive, and USB redirection are blocked.
 
 Some accounts cannot be activated through a role at all, such as the built-in administrative accounts that appliances ship with. CyberArk will vault these on the HSMs, network appliances, hypervisors, out-of-band controllers, database engines, and the ground segment. Every session that uses one is brokered and recorded, and a reviewer can watch it live or end it.
 
-A handful of actions need two people every time. They are HSM key ceremonies, fleet counter-signing, root CA operations, deleting audit records, and changing a cloud tenant's security settings. CyberArk's dual control enforces most of them, and the nShield card quorum enforces HSM key operations.
+Each class of those accounts sits in its own CyberArk safe. A safe's users can connect through the session manager, but they never retrieve the password, which the central policy manager rotates after each use. CyberArk's vault-wide Master Policy turns on dual control, exclusive one-time access, and recording. Its REST API cannot reach that policy, so a Tier 0 administrator sets it in the console under a change record, and each quarterly review confirms it.
+
+A handful of actions need two people every time. They are HSM key ceremonies, fleet counter-signing, root CA operations, deleting audit records, and changing a cloud tenant's security settings. CyberArk's dual control enforces most of them, and the nShield card quorum enforces HSM key operations. The HSM, PKI, and backup safes each need one of their approvers to approve every request, and no approver is one of that safe's users.
 
 Vendor engineers reach KESTREL through a single controlled path. They connect from a dedicated Azure Virtual Desktop host pool with an ECA Medium Hardware credential. Each session must also be for an open Jira Service Management case that the system-owning team lead sponsors. CyberArk brokers and records it, and it lasts no more than eight hours, ending when its case closes.
 

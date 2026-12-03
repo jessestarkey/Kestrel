@@ -1,0 +1,61 @@
+---
+- name: Look up the safe
+  ansible.builtin.uri:
+    url: "{{ cyberark_safes_pvwa }}/PasswordVault/API/Safes/{{ cyberark_safe.name | urlencode }}"
+    headers: { Authorization: "{{ cyberark_session.token }}" }
+    status_code: [200, 404]
+  register: cyberark_safes_found
+  no_log: true
+
+- name: Create the safe, with its CPM rotating every account it holds
+  ansible.builtin.uri:
+    url: "{{ cyberark_safes_pvwa }}/PasswordVault/API/Safes"
+    method: POST
+    headers: { Authorization: "{{ cyberark_session.token }}" }
+    body_format: json
+    body: "{{ cyberark_safes_body }}"
+    status_code: [201]
+  when: cyberark_safes_found.status == 404
+  changed_when: true
+  no_log: true
+  vars:
+    cyberark_safes_body:
+      SafeName: "{{ cyberark_safe.name }}"
+      Description: "{{ cyberark_safe.holds }}"
+      OLACEnabled: false
+      ManagingCPM: "{{ cyberark_safes_policy.cyberark.managing_cpm }}"
+      NumberOfDaysRetention: "{{ cyberark_safes_policy.cyberark.retention_days | int }}"
+
+- name: Read the safe's members
+  ansible.builtin.uri:
+    url: "{{ cyberark_safes_pvwa }}/PasswordVault/API/Safes/{{ cyberark_safe.name | urlencode }}/Members"
+    headers: { Authorization: "{{ cyberark_session.token }}" }
+  register: cyberark_safes_members
+  no_log: true
+
+- name: Add or update the users and the approvers
+  ansible.builtin.uri:
+    url: >-
+      {{ cyberark_safes_pvwa }}/PasswordVault/API/Safes/{{ cyberark_safe.name | urlencode }}/Members{{
+      ('/' ~ (item.MemberName | urlencode)) if item.MemberName in cyberark_safes_existing else '' }}
+    method: "{{ 'PUT' if item.MemberName in cyberark_safes_existing else 'POST' }}"
+    headers: { Authorization: "{{ cyberark_session.token }}" }
+    body_format: json
+    body: "{{ item if item.MemberName not in cyberark_safes_existing else {'Permissions': item.Permissions} }}"
+    status_code: [200, 201]
+  loop: "{{ cyberark_safes_member_bodies }}"
+  loop_control:
+    label: "{{ item.MemberName }}"
+  changed_when: true
+  no_log: true
+  vars:
+    cyberark_safes_existing: "{{ cyberark_safes_members.json.value | default([]) | map(attribute='memberName') | list }}"
+    cyberark_safes_member_bodies:
+      - MemberName: "{{ cyberark_safe.users }}"
+        SearchIn: "{{ cyberark_safes_directory }}"
+        MemberType: Group
+        Permissions: "{{ cyberark_safes_user_permissions | combine({'AccessWithoutConfirmation': not cyberark_safe.dual_control}) }}"
+      - MemberName: "{{ cyberark_safe.approvers }}"
+        SearchIn: "{{ cyberark_safes_directory }}"
+        MemberType: Group
+        Permissions: "{{ cyberark_safes_approver_permissions }}"

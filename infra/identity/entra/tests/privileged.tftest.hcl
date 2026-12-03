@@ -1,0 +1,48 @@
+# Tests for just-in-time group activation, against a mock provider so they need no tenant.
+# Run from infra/identity/entra: tofu test
+
+mock_provider "azuread" {
+  mock_resource "azuread_group" {
+    defaults = { object_id = "11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_directory_role" {
+    defaults = { object_id = "22222222-2222-2222-2222-222222222222" }
+  }
+  mock_resource "azuread_administrative_unit" {
+    defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
+  }
+  mock_resource "azuread_authentication_strength_policy" {
+    defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
+  }
+}
+
+variables {
+  tenant_id        = "00000000-0000-0000-0000-000000000000"
+  state_passphrase = "test-only-passphrase"
+}
+
+run "no_group_membership_is_standing" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for p in azuread_group_role_management_policy.admins : p.eligible_assignment_rules[0].expiration_required && p.active_assignment_rules[0].expiration_required])
+    error_message = "Every eligible and active membership expires."
+  }
+  assert {
+    condition     = alltrue([for p in azuread_group_role_management_policy.admins : p.activation_rules[0].require_justification && p.activation_rules[0].require_multifactor_authentication])
+    error_message = "Every activation needs a justification and a fresh certificate sign-in."
+  }
+}
+
+run "tier0_is_one_hour_with_approval" {
+  command = plan
+
+  assert {
+    condition     = azuread_group_role_management_policy.admins["KESTREL Tier 0 Identity Administrators"].activation_rules[0].maximum_duration == "PT1H" && azuread_group_role_management_policy.admins["KESTREL Tier 0 Identity Administrators"].activation_rules[0].require_approval
+    error_message = "Tier 0 activates for at most one hour, with another Tier 0 administrator's approval."
+  }
+  assert {
+    condition     = azuread_group_role_management_policy.admins["KESTREL IT Operations Account Administrators"].activation_rules[0].maximum_duration == "PT4H"
+    error_message = "Tier 1 activates for at most four hours."
+  }
+}

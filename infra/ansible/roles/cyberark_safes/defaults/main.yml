@@ -1,0 +1,22 @@
+---
+# KESTREL's CyberArk safes and their members. ID-4.4.1, ID-4.4.2, and ID-4.4.4.
+# Built from infra/identity/privileged.yaml. Field names are from CyberArk's PAM
+# Self-Hosted REST API, version 2, as the psPAS client sends them.
+cyberark_safes_policy_file: "{{ playbook_dir }}/../identity/privileged.yaml"
+cyberark_safes_policy: "{{ lookup('ansible.builtin.file', cyberark_safes_policy_file) | from_yaml }}"
+cyberark_safes_directory: kestrel.mil
+
+# What a safe's users may do. They see and use accounts only through PSM, which brokers
+# and records the session, and never retrieve the password itself. Without dual control
+# they connect without confirmation, and with it each request waits for an approver.
+cyberark_safes_user_permissions:
+  UseAccounts: true
+  ListAccounts: true
+  RetrieveAccounts: false
+  ViewSafeMembers: false
+
+# What a safe's approvers may do: see the accounts and approve requests, nothing more.
+cyberark_safes_approver_permissions:
+  ListAccounts: true
+  ViewSafeMembers: true
+  RequestsAuthorizationLevel1: true

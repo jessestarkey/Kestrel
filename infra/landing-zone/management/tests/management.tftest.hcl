@@ -40,3 +40,20 @@ run "the_logging_assignment_can_deploy_and_remediate" {
     error_message = "The logging assignment's identity holds only the three roles its definitions name."
   }
 }
+
+run "no_azure_role_is_standing" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for p in azurerm_role_management_policy.management_group : p.eligible_assignment_rules[0].expiration_required && p.active_assignment_rules[0].expiration_required && p.activation_rules[0].require_multifactor_authentication])
+    error_message = "Every Azure role assignment expires, and every activation needs a fresh certificate sign-in."
+  }
+  assert {
+    condition     = azurerm_role_management_policy.management_group["Owner"].activation_rules[0].maximum_duration == "PT1H" && azurerm_role_management_policy.management_group["Owner"].activation_rules[0].require_approval
+    error_message = "Owner is Tier 0: one hour, with approval."
+  }
+  assert {
+    condition     = azurerm_role_management_policy.management_group["Contributor"].activation_rules[0].maximum_duration == "PT4H"
+    error_message = "Contributor is Tier 1: four hours."
+  }
+}

@@ -8,3 +8,5 @@ collections:
     version: "2.8.0"
   - name: ansible.posix
     version: "2.2.2"
+  - name: cyberark.pas
+    version: "1.0.40"

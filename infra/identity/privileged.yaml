@@ -1,0 +1,85 @@
+# KESTREL's privileged access as data. ID-4.3.1 to ID-4.3.4 and ID-4.4.1 to ID-4.4.4,
+# under AMP Section 10.
+#
+# No privilege is standing. Cloud roles are activated through Entra Privileged Identity
+# Management, for a bounded window, and on-premises and fleet accounts are checked out
+# of CyberArk, which brokers and records every session that uses one. The Entra root
+# and the management root build their PIM policies from this file, the cyberark_safes
+# role builds the vault's safes and members, and check_privileged.py tests it against
+# the AMP.
+
+# Activation windows and eligibility, by tier. Eligibility lasts at most 90 days, the
+# privileged access review's quarter, so an assignment the review does not renew lapses.
+# An active assignment, made only by a Tier 0 administrator in an emergency, lasts at
+# most 15 days.
+tiers:
+  tier0:
+    max_activation: PT1H
+    require_approval: true
+    eligible_expire_after: P90D
+    active_expire_after: P15D
+  tier1:
+    max_activation: PT4H
+    require_approval: false
+    eligible_expire_after: P90D
+    active_expire_after: P15D
+
+# Every activation asks for a justification and a fresh certificate sign-in, AMP
+# Section 2's step-up.
+activation:
+  require_justification: true
+  require_multifactor_authentication: true
+
+# Role-assignable groups in Entra ID, activated through PIM for Groups. The approver for
+# a Tier 0 group is another Tier 0 administrator, since PIM never lets requesters
+# approve themselves.
+entra_groups:
+  - group: KESTREL Tier 0 Identity Administrators
+    tier: tier0
+    approvers: KESTREL Tier 0 Identity Administrators
+  - group: KESTREL IT Operations Account Administrators
+    tier: tier1
+
+# Azure roles at the KESTREL management group, activated through PIM for Azure
+# resources. Owner and User Access Administrator can grant access, so they are Tier 0.
+azure_roles:
+  - { role: Owner, id: 8e3af657-a8ff-443c-a75c-2fe8c4bcb635, tier: tier0 }
+  - { role: User Access Administrator, id: 18d7d88d-d35e-4fb5-a5c3-7773c20a72d9, tier: tier0 }
+  - { role: Contributor, id: b24988ac-6180-42a0-ab88-20f7382dd24c, tier: tier1 }
+
+# CyberArk safes, one per class of built-in account AMP Section 10 names. Each safe's
+# users may only request an account, and with dual_control a member of its approvers
+# group must approve each request first. Every account is rotated by the CPM after each
+# checkout, and every session through it is brokered and recorded by PSM.
+cyberark:
+  managing_cpm: PasswordManager
+  retention_days: 30
+  safes:
+    - { name: KESTREL-HSM, holds: "nShield HSM and RFS administrator accounts", tier: tier0, users: KESTREL Tier 0 Identity Administrators, approvers: KESTREL HSM Custodians, dual_control: true }
+    - { name: KESTREL-PKI, holds: "Certificate authority administrator accounts", tier: tier0, users: KESTREL Tier 0 Identity Administrators, approvers: KESTREL PKI Officers, dual_control: true }
+    - { name: KESTREL-Network, holds: "Firewall, fabric, and Infoblox appliance administrators", tier: tier1, users: KESTREL Platform Network Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
+    - { name: KESTREL-Hypervisors, holds: "KVM host root accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
+    - { name: KESTREL-OOB, holds: "Server management controller accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
+    - { name: KESTREL-Databases, holds: "Database engine administrator accounts", tier: tier1, users: KESTREL Platform Database Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
+    - { name: KESTREL-Backup, holds: "Veeam administrator accounts", tier: tier1, users: KESTREL IT Operations Backup Administrators, approvers: KESTREL ISSOs, dual_control: true }
+    - { name: KESTREL-GroundSegment, holds: "Ground control station and launch equipment local accounts", tier: tier1, users: KESTREL Fleet Operations Maintainers, approvers: KESTREL Fleet Operations Leads, dual_control: false }
+
+  # Vault-wide rules in CyberArk's Master Policy. The PAM REST API does not expose the
+  # Master Policy, so a Tier 0 administrator sets these in the console under a change
+  # record, and the quarterly privileged access review confirms each against this list.
+  master_policy:
+    require_dual_control_password_access_approval: true
+    enforce_check_in_check_out_exclusive_access: true
+    enforce_one_time_password_access: true
+    require_privileged_session_monitoring_and_isolation: true
+    record_and_save_session_activity: true
+    require_users_to_specify_reason_for_access: true
+
+# AMP Section 10's two-person actions, and where each second person is enforced.
+two_person:
+  - { action: "nShield HSM key generation, backup, and destruction", enforced_by: "The HSMs' card quorum, and dual control on KESTREL-HSM" }
+  - { action: "Root and issuing certificate authority operations", enforced_by: "Dual control on KESTREL-PKI" }
+  - { action: "Retrieving break-glass credentials", enforced_by: "The second custodian's sealed half, AMP Section 11" }
+  - { action: "Deleting audit records or shortening log retention", enforced_by: "Configuration Control Board approval, and Splunk's own audit log" }
+  - { action: "Deleting Veeam backups or changing backup retention", enforced_by: "Dual control on KESTREL-Backup" }
+  - { action: "Expanding an AI agent's tool or data scope", enforced_by: "The AI/ML Governance Review Board's approval" }

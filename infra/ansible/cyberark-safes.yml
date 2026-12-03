@@ -1,0 +1,11 @@
+---
+# Builds KESTREL's CyberArk safes and their members. ID-4.4.1, ID-4.4.2, and ID-4.4.4.
+# Run from infra/ansible: ansible-playbook cyberark-safes.yml
+- name: Build the CyberArk safes
+  hosts: cyberark_pvwa
+  connection: local
+  gather_facts: false
+  vars:
+    cyberark_safes_pvwa: "https://{{ inventory_hostname }}"
+  roles:
+    - cyberark_safes

@@ -67,6 +67,10 @@ jobs:
         run: |
           python3 infra/identity/check_authentication.py
           python3 infra/identity/test_check_authentication.py
+      - name: Check the privileged access policy against the AMP
+        run: |
+          python3 infra/identity/check_privileged.py
+          python3 infra/identity/test_check_privileged.py
       - name: Check the cloud workload identities
         run: |
           python3 infra/identity/check_workloads.py
@@ -224,6 +228,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the Infoblox banner
         run: ansible-playbook tests/nios-banner-settings.yml
+        working-directory: infra/ansible
+      - name: Test the CyberArk safe settings
+        run: ansible-playbook tests/cyberark-safes-settings.yml
         working-directory: infra/ansible
 
   packer:

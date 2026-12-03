@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-10-18T00:00:00Z",
-      "version": "0.29",
+      "last-modified": "2027-10-24T00:00:00Z",
+      "version": "0.30",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -2987,9 +2987,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "bffb5777-2150-511d-81ba-71c538068a28",
-              "description": "Implemented through ID-4.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-4.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -7421,13 +7421,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-4.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-4.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "8deaa9cf-6207-56ce-b077-246bda931add",
-              "description": "Implemented through ID-4.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-4.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -7736,13 +7743,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-4.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-4.4.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-4.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-4.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "22a62d2e-f921-5b22-81f0-2d26181c0d6f",
-              "description": "Implemented through ID-3.6 (Planned), ID-4.4 (Planned), AP-2.1 (Planned), AP-2.25 (Planned), AI-4.19 (Planned), AI-8.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-3.6 (Planned), ID-4.4 (Currently Does), AP-2.1 (Planned), AP-2.25 (Planned), AI-4.19 (Planned), AI-8.3 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -14460,9 +14479,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "ba4d812c-7483-5151-9c42-cca89b1cbeef",
-              "description": "Implemented through ID-4.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-4.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]

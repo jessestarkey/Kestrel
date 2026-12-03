@@ -30,3 +30,9 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "tier0_approver_group_object_id" {
+  description = "The KESTREL Tier 0 Identity Administrators group, from the Entra root, which approves Tier 0 role activations."
+  type        = string
+  default     = "00000000-0000-0000-0000-00000000a010"
+}
