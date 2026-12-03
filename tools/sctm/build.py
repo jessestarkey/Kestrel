@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
 
-VERSION, DATE = '0.30', '2027-10-27'
+VERSION, DATE = '0.31', '2027-10-30'
 SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '0.17'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
@@ -319,7 +319,7 @@ def main():
           '| Program / System Name | KESTREL |', f'| SCTM Version | {VERSION} |', f'| Date | {DATE} |',
           '| Prepared By | KESTREL ISSM, with the PMO ISSE |',
           f"| Source CCSD Version | {SOURCES['CCSD']} |", f"| Source SADD Version | {SOURCES['SADD']} |", f"| Source SIP Version | {SOURCES['SIP']} |",
-          '| SSP Validation | Built from the same sources as the SSP, so the two agree by construction. Each submission still checks them against each other. |',
+          '| SSP Validation | Built from the same sources as the SSP, and compared with it control by control on every change, as Review and Update describes. |',
           '| Classification / Handling | CUI |', '', '### Version History', '',
           '| Version | Date | Author | Description of Changes |', '|---|---|---|---|',
           '| 0.1 | 2026-11-25 | KESTREL ISSM | Initial matrix, built against the SADD before SSP validation |',
@@ -351,7 +351,8 @@ def main():
           '| 0.27 | 2027-10-16 | KESTREL ISSM | Rebased on CCSD 1.1 and SADD 1.0, which the AO approved |',
           '| 0.28 | 2027-10-18 | KESTREL ISSM | Rebased on Security Implementation Plan 0.16 |',
           '| 0.29 | 2027-10-24 | KESTREL ISSM | Recorded just-in-time privileged access and privileged session brokering |',
-          f'| 0.30 | {DATE} | KESTREL ISSM | Recorded vault access controls and least-privilege build infrastructure |', '',
+          '| 0.30 | 2027-10-27 | KESTREL ISSM | Recorded vault access controls and least-privilege build infrastructure |',
+          f'| 0.31 | {DATE} | KESTREL ISSM | Added the reconciliation with the SSP and the update triggers, as Review and Update |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '
@@ -397,6 +398,18 @@ def main():
     L += ['---', '', '## Claimed Beyond the Set', '',
           f'The SADD claims these {len(beyond)} controls, though the set does not select them. They are design choices beyond the baseline, and the SCTM tracks them so a later selection change finds them.', '',
           ', '.join(beyond), '']
+    L += ['---', '', '## Review and Update', '',
+          '*Traces to GV-5.9.2 and GV-5.9.3.*', '',
+          '**Validation against the SSP.** [`tools/sctm/check_ssp.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/sctm/check_ssp.py) '
+          'compares every row with the SSP: its designation, its status for the part KESTREL implements, the status of each outcome the SSP names for it, '
+          'and its evidence records. The SSP governs on implementation, so a disagreement is fixed in its source, and both are rebuilt together. '
+          'The check runs in the Validate infrastructure workflow on every change, and the ISSM repeats the comparison by hand twice a year.', '',
+          '**Update triggers.** The matrix is rebuilt whenever one of these changes, and the same change reaches the SSP in the same build:', '',
+          '- The AO retailors the control set in the CCSD, or an overlay is applied or removed',
+          '- The categorization moves the baseline',
+          '- The work of an outcome reaches Done, or an implementation is replaced, through the status snapshot from the board',
+          '- The authorization or responsibility matrix of a provider changes, through the provider authorization register', '',
+          'A control the AO removes keeps its row, with its designation recorded as Removed and its disposition in the narrative.', '']
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'index.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
     print(f"SCTM: {len(in_set)} controls, {dict(counts)}; gaps met {len(gaps_met)}, open {len(gaps_open)}, narrow {len(gaps_narrow)}; beyond {len(beyond)}")

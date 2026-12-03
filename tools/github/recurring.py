@@ -43,6 +43,18 @@ CYCLES = {
         'triggers': 'a new team, runner, or release target, or a change to Certification to Field',
         'due': [('2028-H1', '2028-03-27', '2028-04-27')],
     },
+    'GV-5.9.2': {
+        'title': 'SCTM review and validation against the SSP',
+        'outcome': 'GV-5.9',
+        'conmon': 'Periodic (Semi-Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': 'https://github.com/jessestarkey/Kestrel/blob/main/docs/05-sctm/index.md#review-and-update',
+        'scope': ('Compare every SCTM row with the SSP by hand, beyond what the workflow check compares: whether each '
+                  'narrative still matches what was built, and whether each provider still offers what the row inherits. '
+                  'Fix any disagreement in its source, and record the review.'),
+        'triggers': 'an AO retailoring, a categorization change, or a provider changing its responsibility matrix',
+        'due': [('2028-H1', '2028-03-31', '2028-04-30')],
+    },
     'GV-5.1.3': {
         'title': 'SADD annual review',
         'outcome': 'GV-5.1',

@@ -58,6 +58,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.29 | 2027-10-18 | KESTREL ISSM | Approved by the AO as the initial SSP, ahead of the interim authorization to test, and checked with Trestle in the Validate infrastructure workflow |
 | 0.30 | 2027-10-24 | KESTREL ISSM | Recorded just-in-time privileged access, CyberArk vaulting and session brokering, and dual control |
 | 0.31 | 2027-10-27 | KESTREL ISSM | Recorded workload vault grants, pipeline roles from the workload register, and Tier 0 key administration |
+| 0.32 | 2027-10-30 | KESTREL ISSM | Recorded the SCTM's reconciliation with this plan |
 
 ---
 

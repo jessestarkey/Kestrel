@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/kestrel-ssp.oscal.json, tools/oscal/**, tools/ssp/build.py, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/kestrel-ssp.oscal.json, tools/oscal/**, tools/ssp/build.py, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,10 @@ jobs:
         run: |
           python3 tools/ccsd/check.py
           python3 tools/ccsd/test_check.py
+      - name: Reconcile the SCTM with the SSP, control by control
+        run: |
+          python3 tools/sctm/check_ssp.py
+          python3 tools/sctm/test_check_ssp.py
       - name: Check the provider authorization register
         run: |
           python3 tools/inherited/check.py

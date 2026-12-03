@@ -13,13 +13,13 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.30 |
-| Date | 2027-10-27 |
+| SCTM Version | 0.31 |
+| Date | 2027-10-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.17 |
-| SSP Validation | Built from the same sources as the SSP, so the two agree by construction. Each submission still checks them against each other. |
+| SSP Validation | Built from the same sources as the SSP, and compared with it control by control on every change, as Review and Update describes. |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -56,6 +56,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.28 | 2027-10-18 | KESTREL ISSM | Rebased on Security Implementation Plan 0.16 |
 | 0.29 | 2027-10-24 | KESTREL ISSM | Recorded just-in-time privileged access and privileged session brokering |
 | 0.30 | 2027-10-27 | KESTREL ISSM | Recorded vault access controls and least-privilege build infrastructure |
+| 0.31 | 2027-10-30 | KESTREL ISSM | Added the reconciliation with the SSP and the update triggers, as Review and Update |
 
 ---
 
@@ -645,3 +646,20 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 The SADD claims these 166 controls, though the set does not select them. They are design choices beyond the baseline, and the SCTM tracks them so a later selection change finds them.
 
 AC-2(6), AC-2(7), AC-2(9), AC-3(2), AC-3(3), AC-3(7), AC-3(8), AC-3(9), AC-3(11), AC-3(12), AC-3(13), AC-4(1), AC-4(8), AC-4(12), AC-4(15), AC-4(17), AC-4(26), AC-4(31), AC-16, AC-16(1), AC-16(3), AC-16(7), AC-16(10), AC-17(9), AC-20(3), AC-24, AC-24(1), AC-25, AT-2(1), AT-2(4), AU-4(1), AU-10(1), AU-10(2), AU-11(1), AU-13, AU-13(1), AU-14, AU-14(3), CA-2(3), CA-3(7), CA-6(2), CA-7(3), CA-7(5), CA-7(6), CA-8(2), CM-2(6), CM-5(4), CM-5(5), CM-7(3), CM-14, CP-2(6), CP-2(7), CP-7(6), CP-8(5), CP-9(6), CP-9(7), CP-12, CP-13, IA-2(10), IA-3(1), IA-5(7), IA-8(5), IA-9, IA-10, IA-12(1), IA-12(6), IR-3(3), IR-4(2), IR-4(3), IR-4(5), IR-4(8), IR-4(10), IR-4(12), IR-7(2), IR-9, IR-9(3), IR-9(4), MA-4(1), MP-5(3), MP-8, MP-8(1), MP-8(2), MP-8(3), MP-8(4), PL-7, PL-8(1), PM-1, PM-2, PM-5, PM-12, PM-15, PM-16, PM-16(1), PM-29, PM-30, PM-30(1), RA-3(3), RA-5(6), RA-5(10), RA-10, SA-3(1), SA-3(2), SA-11(1), SA-11(2), SA-11(3), SA-11(4), SA-11(5), SA-11(6), SA-11(7), SA-11(8), SA-11(9), SA-15(1), SA-15(2), SA-15(7), SA-15(8), SC-5(1), SC-5(2), SC-5(3), SC-7(10), SC-7(11), SC-7(12), SC-7(13), SC-7(17), SC-7(20), SC-7(22), SC-12(2), SC-12(3), SC-12(6), SC-20(2), SC-26, SC-28(3), SC-39(1), SC-40, SC-41, SC-45, SC-45(1), SC-45(2), SC-46, SI-2(3), SI-2(5), SI-3(10), SI-4(1), SI-4(7), SI-4(11), SI-4(13), SI-4(16), SI-4(18), SI-4(24), SI-7(6), SI-7(9), SI-7(10), SI-7(17), SI-10(5), SI-10(6), SI-15, SI-19(3), SI-19(4), SI-19(6), SI-19(8), SR-3(3), SR-4, SR-4(1), SR-4(2), SR-4(3), SR-4(4), SR-5(2)
+
+---
+
+## Review and Update
+
+*Traces to GV-5.9.2 and GV-5.9.3.*
+
+**Validation against the SSP.** [`tools/sctm/check_ssp.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/sctm/check_ssp.py) compares every row with the SSP: its designation, its status for the part KESTREL implements, the status of each outcome the SSP names for it, and its evidence records. The SSP governs on implementation, so a disagreement is fixed in its source, and both are rebuilt together. The check runs in the Validate infrastructure workflow on every change, and the ISSM repeats the comparison by hand twice a year.
+
+**Update triggers.** The matrix is rebuilt whenever one of these changes, and the same change reaches the SSP in the same build:
+
+- The AO retailors the control set in the CCSD, or an overlay is applied or removed
+- The categorization moves the baseline
+- The work of an outcome reaches Done, or an implementation is replaced, through the status snapshot from the board
+- The authorization or responsibility matrix of a provider changes, through the provider authorization register
+
+A control the AO removes keeps its row, with its designation recorded as Removed and its disposition in the narrative.

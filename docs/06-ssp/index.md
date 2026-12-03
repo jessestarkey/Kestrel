@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.31 |
-| Date | 2027-10-27 |
+| SSP Version | 0.32 |
+| Date | 2027-10-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -58,6 +58,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.29 | 2027-10-18 | KESTREL ISSM | Approved by the AO as the initial SSP, ahead of the interim authorization to test, and checked with Trestle in the Validate infrastructure workflow |
 | 0.30 | 2027-10-24 | KESTREL ISSM | Recorded just-in-time privileged access, CyberArk vaulting and session brokering, and dual control |
 | 0.31 | 2027-10-27 | KESTREL ISSM | Recorded workload vault grants, pipeline roles from the workload register, and Tier 0 key administration |
+| 0.32 | 2027-10-30 | KESTREL ISSM | Recorded the SCTM's reconciliation with this plan |
 
 ---
 
@@ -67,7 +68,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 329 planned, 17 partially does, 18 currently does. The board snapshot was taken on 2026-12-02.
+**Status today.** 364 in-scope outcomes: 328 planned, 17 partially does, 19 currently does. The board snapshot was taken on 2026-12-02.
 
 ---
 
@@ -541,10 +542,10 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DE: Detection](08-detection.md) | 20 | 15 | 5 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
-| [GV: Governance](11-governance.md) | 33 | 27 | 2 | 4 | 0 |
+| [GV: Governance](11-governance.md) | 33 | 26 | 2 | 5 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **329** | **17** | **18** | **0** |
+| **Total** | **364** | **328** | **17** | **19** | **0** |
 
 ---
 
