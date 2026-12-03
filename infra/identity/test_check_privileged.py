@@ -8,6 +8,10 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'privileged.yaml'), encoding='utf-8').read()
 CASES = {
+    'Tier 0 administered from the VDI pool': ('    admin_device: paw\n', '    admin_device: admin-vdi\n'),
+    'a PAW rule that skips compliance': ('rule: device.trustType -eq "ServerAD" -and device.isCompliant -eq True -and', 'rule: device.trustType -eq "ServerAD" -and'),
+    'a Tier 0 silo without the domain controllers': (', "OU=Domain Controllers"]', ']'),
+    'an eight-hour Tier 0 ticket': ('    tgt_lifetime_minutes: 240', '    tgt_lifetime_minutes: 480'),
     'Tier 0 for four hours': ('  tier0:\n    max_activation: PT1H', '  tier0:\n    max_activation: PT4H'),
     'Tier 0 without approval': ('    max_activation: PT1H\n    require_approval: true', '    max_activation: PT1H\n    require_approval: false'),
     'eligibility for a year': ('  tier1:\n    max_activation: PT4H\n    require_approval: false\n    eligible_expire_after: P90D', '  tier1:\n    max_activation: PT4H\n    require_approval: false\n    eligible_expire_after: P365D'),

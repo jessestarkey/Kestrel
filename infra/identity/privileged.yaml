@@ -8,6 +8,43 @@
 # role builds the vault's safes and members, and check_privileged.py tests it against
 # the AMP.
 
+# The administrative tier model, AMP Section 10. ID-4.2.1. Each system class sits in the
+# tier of what its compromise would control, and its administrators work only from that
+# tier's administrative device. Each tier's separate administrator accounts sit in an
+# account group synchronized from Active Directory, which the Entra root's values name.
+tier_model:
+  tier0:
+    systems: [Active Directory and Entra ID, Entra Connect, the PKI and nShield HSMs, CyberArk, the cloud tenant-owner roles, the privileged access workstations]
+    admin_device: paw
+    account_group: tier0_accounts
+  tier1:
+    systems: [The cloud hub and spokes, every AKS cluster, data center and alternate site servers, the network fabric and firewalls, the security monitoring platform]
+    admin_device: admin-vdi
+    account_group: tier1_accounts
+  tier2:
+    systems: [VDI desktops, ground control station workstations]
+    admin_device: none
+
+# The devices each tier administers from, as Conditional Access identifies them. A
+# device matches only if it is compliant, joined the way its build joins it, and named
+# with its build's prefix, which only the Tier 0 build process assigns. ID-4.2.2.
+admin_devices:
+  paw:
+    description: The Windows 11 privileged access workstations in the data center and at the alternate site
+    rule: device.trustType -eq "ServerAD" -and device.isCompliant -eq True -and device.displayName -startsWith "KPAW-"
+  admin-vdi:
+    description: The platform Azure Virtual Desktop host pool's session hosts
+    rule: device.trustType -eq "AzureAD" -and device.isCompliant -eq True -and device.displayName -startsWith "avd-plat-"
+
+# Active Directory authentication policy silos, so a tier's accounts get Kerberos
+# tickets only on that tier's hosts and an upper-tier credential never touches a lower
+# tier. ID-4.2.3. A Tier 0 ticket lasts four hours, matching AMP Section 11's session end.
+silos:
+  - name: KESTREL-Tier0
+    accounts_ou: "OU=Accounts,OU=Tier 0"
+    computers_ous: ["OU=Privileged Access Workstations,OU=Tier 0", "OU=Servers,OU=Tier 0", "OU=Domain Controllers"]
+    tgt_lifetime_minutes: 240
+
 # Activation windows and eligibility, by tier. Eligibility lasts at most 90 days, the
 # privileged access review's quarter, so an assignment the review does not renew lapses.
 # An active assignment, made only by a Tier 0 administrator in an emergency, lasts at

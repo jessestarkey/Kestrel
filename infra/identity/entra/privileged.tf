@@ -43,3 +43,34 @@ resource "azuread_group_role_management_policy" "admins" {
     require_multifactor_authentication = true
   }
 }
+
+# Each administrative tier's accounts may sign in only from that tier's administrative
+# device: Tier 0 from a privileged access workstation, Tier 1 from the platform VDI pool.
+# The policy blocks every device its filter does not exclude. ID-4.2.2 and ID-4.2.3.
+resource "azuread_conditional_access_policy" "admin_origin" {
+  for_each     = { for k, t in local.priv.tier_model : k => t if t.admin_device != "none" }
+  display_name = "KESTREL ${each.key} administrators only from ${each.value.admin_device}"
+  state        = var.policy_state
+
+  conditions {
+    client_app_types = ["all"]
+    applications {
+      included_applications = ["All"]
+    }
+    users {
+      included_groups = [var.tier_account_groups[each.value.account_group]]
+      excluded_groups = [local.break_glass_id]
+    }
+    devices {
+      filter {
+        mode = "exclude"
+        rule = local.priv.admin_devices[each.value.admin_device].rule
+      }
+    }
+  }
+
+  grant_controls {
+    operator          = "OR"
+    built_in_controls = ["block"]
+  }
+}

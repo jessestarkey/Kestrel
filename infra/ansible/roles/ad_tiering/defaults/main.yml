@@ -1,0 +1,18 @@
+---
+# Tiered credential isolation in Active Directory. ID-4.2.3.
+#
+# Each silo in infra/identity/privileged.yaml gets an enforced authentication policy and
+# silo. The policy lets the tier's accounts get a Kerberos ticket only from a host in the
+# same silo, through the ad://ext/AuthenticationSilo claim, and limits the ticket's life.
+# The tier's accounts also join Protected Users, so their credentials are never cached in
+# a reusable form. Silos need Kerberos armoring, which the domain controllers and every
+# Windows host turn on below.
+ad_tiering_policy_file: "{{ playbook_dir }}/../identity/privileged.yaml"
+ad_tiering_policy: "{{ lookup('ansible.builtin.file', ad_tiering_policy_file) | from_yaml }}"
+ad_tiering_domain_dn: DC=kestrel,DC=mil
+
+# Kerberos armoring, from kdc.admx and Kerberos.admx: the value name is the same, under
+# the KDC key on domain controllers and the Kerberos key on every other host. 1 enables.
+ad_tiering_kdc_armoring_key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\KDC\Parameters
+ad_tiering_client_armoring_key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters
+ad_tiering_armoring_value: EnableCbacAndArmor

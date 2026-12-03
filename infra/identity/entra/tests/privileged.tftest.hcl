@@ -46,3 +46,20 @@ run "tier0_is_one_hour_with_approval" {
     error_message = "Tier 1 activates for at most four hours."
   }
 }
+
+run "each_tier_administers_only_from_its_own_devices" {
+  command = plan
+
+  assert {
+    condition     = strcontains(azuread_conditional_access_policy.admin_origin["tier0"].conditions[0].devices[0].filter[0].rule, "KPAW-") && azuread_conditional_access_policy.admin_origin["tier0"].conditions[0].devices[0].filter[0].mode == "exclude"
+    error_message = "Tier 0 accounts are blocked everywhere but the privileged access workstations."
+  }
+  assert {
+    condition     = strcontains(azuread_conditional_access_policy.admin_origin["tier1"].conditions[0].devices[0].filter[0].rule, "avd-plat-")
+    error_message = "Tier 1 accounts are blocked everywhere but the platform VDI pool."
+  }
+  assert {
+    condition     = alltrue([for p in azuread_conditional_access_policy.admin_origin : tolist(p.grant_controls[0].built_in_controls) == tolist(["block"]) && contains(p.conditions[0].users[0].excluded_groups, var.sign_in_groups["break_glass"])])
+    error_message = "Each policy blocks, and spares the break-glass accounts."
+  }
+}

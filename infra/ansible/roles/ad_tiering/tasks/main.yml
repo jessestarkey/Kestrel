@@ -1,0 +1,59 @@
+---
+# Runs on the domain controllers. The silos are built once, from the first of them.
+
+- name: Turn on KDC support for claims, compound authentication, and Kerberos armoring
+  ansible.windows.win_regedit:
+    path: "{{ ad_tiering_kdc_armoring_key }}"
+    name: "{{ ad_tiering_armoring_value }}"
+    data: 1
+    type: dword
+
+- name: Build each tier's enforced authentication policy and silo, and place its accounts and hosts in it
+  ansible.windows.win_powershell:
+    parameters:
+      Silo: "{{ item.name }}"
+      AccountsOU: "{{ item.accounts_ou }},{{ ad_tiering_domain_dn }}"
+      ComputerOUs: "{{ item.computers_ous | map('regex_replace', '$', ',' ~ ad_tiering_domain_dn) | list }}"
+      TgtMinutes: "{{ item.tgt_lifetime_minutes }}"
+    script: |
+      param($Silo, $AccountsOU, [string[]]$ComputerOUs, [int]$TgtMinutes)
+      Import-Module ActiveDirectory
+      $Ansible.Changed = $false
+      $policyName = "$Silo-Policy"
+      $condition = 'O:SYG:SYD:(XA;OICI;CR;;;WD;(@USER.ad://ext/AuthenticationSilo == "' + $Silo + '"))'
+      $policy = Get-ADAuthenticationPolicy -Filter "Name -eq '$policyName'"
+      if (-not $policy) {
+        $policyArgs = @{ Name = $policyName; UserTGTLifetimeMins = $TgtMinutes; UserAllowedToAuthenticateFrom = $condition }
+        New-ADAuthenticationPolicy @policyArgs -Enforce -ProtectedFromAccidentalDeletion $true
+        $Ansible.Changed = $true
+      } elseif ($policy.UserTGTLifetimeMins -ne $TgtMinutes -or -not $policy.Enforce) {
+        Set-ADAuthenticationPolicy -Identity $policyName -UserTGTLifetimeMins $TgtMinutes -UserAllowedToAuthenticateFrom $condition -Enforce $true
+        $Ansible.Changed = $true
+      }
+      if (-not (Get-ADAuthenticationPolicySilo -Filter "Name -eq '$Silo'")) {
+        $siloArgs = @{ Name = $Silo; UserAuthenticationPolicy = $policyName; ComputerAuthenticationPolicy = $policyName }
+        New-ADAuthenticationPolicySilo @siloArgs -ServiceAuthenticationPolicy $policyName -Enforce -ProtectedFromAccidentalDeletion $true
+        $Ansible.Changed = $true
+      }
+      $members = @(Get-ADUser -SearchBase $AccountsOU -Filter *) + @($ComputerOUs | ForEach-Object { Get-ADComputer -SearchBase $_ -Filter * })
+      foreach ($m in $members) {
+        if ($m.DistinguishedName -notin (Get-ADAuthenticationPolicySilo -Identity $Silo).Members) {
+          Grant-ADAuthenticationPolicySiloAccess -Identity $Silo -Account $m
+          $Ansible.Changed = $true
+        }
+        $current = (Get-ADObject -Identity $m.DistinguishedName -Properties msDS-AssignedAuthNPolicySilo).'msDS-AssignedAuthNPolicySilo'
+        if (-not $current -or $current -notlike "CN=$Silo,*") {
+          Set-ADAccountAuthenticationPolicySilo -Identity $m -AuthenticationPolicySilo $Silo -AuthenticationPolicy $policyName
+          $Ansible.Changed = $true
+        }
+      }
+      foreach ($u in (Get-ADUser -SearchBase $AccountsOU -Filter *)) {
+        if (-not (Get-ADGroupMember -Identity 'Protected Users' | Where-Object { $_.DistinguishedName -eq $u.DistinguishedName })) {
+          Add-ADGroupMember -Identity 'Protected Users' -Members $u
+          $Ansible.Changed = $true
+        }
+      }
+  loop: "{{ ad_tiering_policy.silos }}"
+  loop_control:
+    label: "{{ item.name }}"
+  run_once: true

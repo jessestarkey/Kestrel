@@ -1,0 +1,42 @@
+---
+- name: Block every site in Edge but the administrative ones
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist
+    name: "1"
+    data: "*"
+    type: string
+
+- name: Allow the administrative sites in Edge
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Edge\URLAllowlist
+    name: "{{ paw_index + 1 }}"
+    data: "{{ paw_site }}"
+    type: string
+  loop: "{{ paw_baseline_edge_allowed }}"
+  loop_control:
+    loop_var: paw_site
+    index_var: paw_index
+
+- name: Allow only administrative destinations outbound, and block the rest
+  ansible.windows.win_powershell:
+    parameters:
+      Allowed: "{{ paw_baseline_outbound_allowed }}"
+    script: |
+      param($Allowed)
+      $Ansible.Changed = $false
+      foreach ($rule in $Allowed) {
+        if (-not (Get-NetFirewallRule -DisplayName $rule.name -ErrorAction SilentlyContinue)) {
+          $ruleArgs = @{ DisplayName = $rule.name; Direction = 'Outbound'; Action = 'Allow'; Profile = 'Any' }
+          if ($rule.remote -ne 'any') { $ruleArgs.RemoteAddress = $rule.remote -split ',' }
+          if ($rule.ports -ne 'any') {
+            $ruleArgs.Protocol = if ($rule.protocol) { $rule.protocol } else { 'TCP' }
+            $ruleArgs.RemotePort = $rule.ports -split ','
+          }
+          New-NetFirewallRule @ruleArgs | Out-Null
+          $Ansible.Changed = $true
+        }
+      }
+      if ((Get-NetFirewallProfile | Where-Object DefaultOutboundAction -ne 'Block')) {
+        Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Block
+        $Ansible.Changed = $true
+      }

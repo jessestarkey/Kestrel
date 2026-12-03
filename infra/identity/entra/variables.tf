@@ -58,3 +58,8 @@ variable "policy_state" {
     error_message = "A policy is either enforced or in report-only mode, never disabled."
   }
 }
+
+variable "tier_account_groups" {
+  description = "Object IDs of each tier's administrator account groups, synchronized from Active Directory: tier0_accounts and tier1_accounts."
+  type        = map(string)
+}

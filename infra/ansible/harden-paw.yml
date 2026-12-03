@@ -1,0 +1,9 @@
+---
+# Builds the privileged access workstations to the Windows 11 STIG and the PAW baseline.
+# ID-4.2.2. Run from infra/ansible: ansible-playbook harden-paw.yml
+- name: Harden the privileged access workstations
+  hosts: privileged_access_workstations
+  gather_facts: false
+  roles:
+    - stig_windows
+    - paw_baseline

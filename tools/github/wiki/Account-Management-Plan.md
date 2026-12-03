@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.4 |
-| Date | 2027-10-27 |
+| AMP Version | 1.5 |
+| Date | 2027-11-01 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -37,6 +37,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.2 | 2027-10-14 | KESTREL ISSM | Added cloud workload identities to Section 4, approved by the Configuration Control Board, decision CCB-2027-024 |
 | 1.3 | 2027-10-24 | KESTREL ISSM | Recorded privileged access as code in Section 10: the PIM windows and eligibility, the CyberArk safes, and dual control, approved by the Configuration Control Board, decision CCB-2027-027 |
 | 1.4 | 2027-10-27 | KESTREL ISSM | Added workload identities' vault grants and Azure roles, and the pipeline runners' scopes, to Section 6's workload review, approved by the Configuration Control Board, decision CCB-2027-028 |
+| 1.5 | 2027-11-01 | KESTREL ISSM | Added administrative origin and credential isolation to Section 10, approved by the Configuration Control Board, decision CCB-2027-030 |
 
 ---
 
@@ -220,7 +221,7 @@ Every developer's laptop runs the GitLab secret detection pre-commit hook the pe
 
 ## 10. Privileged Access Management
 
-*Traces to ID-4.2.1, ID-4.3.1 to ID-4.3.4, ID-4.4.1 to ID-4.4.4, ID-4.5.1, and ID-4.5.5.*
+*Traces to ID-4.2.1 to ID-4.2.3, ID-4.3.1 to ID-4.3.4, ID-4.4.1 to ID-4.4.4, ID-4.5.1, and ID-4.5.5.*
 
 **Tier model.**
 
@@ -231,6 +232,8 @@ Every developer's laptop runs the GitLab secret detection pre-commit hook the pe
 | Tier 2 | VDI desktops and ground control station workstations |
 
 Tier 0 roles may be activated only by the Platform Team's named Tier 0 administrators, for up to one hour. Activation works only from the Windows 11 privileged access workstations in the data center and at the alternate site. Tier 1 roles may be activated by each team's named administrators for that team's own systems, from the platform Azure Virtual Desktop host pool, for up to four hours. Entra Privileged Identity Management activates cloud roles, and CyberArk Privileged Access Manager brokers, vaults, and records every on-premises and fleet session. No privilege is standing.
+
+**Administrative origin and credential isolation.** Each tier's administrators hold a separate account for that tier. Conditional Access blocks a Tier 0 account's sign-in from any device but a privileged access workstation, and a Tier 1 account's from any device but the platform VDI pool. Each device must be compliant, joined the way its build joins it, and named with its build's prefix, which only the Tier 0 build process assigns. In Active Directory, an enforced authentication policy silo gives Tier 0 accounts a Kerberos ticket only on the PAWs, the Tier 0 servers, and the domain controllers, for at most four hours. Tier 0 accounts are also in Protected Users. The PAWs carry the Windows 11 STIG, no mail client or office suite, a browser limited to administrative sites, and outbound traffic limited to Tier 0 networks, the resolvers, and HTTPS.
 
 **The policy as code.** The windows, approvals, and safes are held in [`privileged.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/privileged.yaml).
 
@@ -318,7 +321,7 @@ AMP Compliance Verification (ID-5.2) compares the identity provider's and the pr
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Version 1.1's amendment to Section 2 was approved by decision [CCB-2027-023](Configuration-Control-Board-Decision-Log), version 1.2's addition to Section 4 by decision [CCB-2027-024](Configuration-Control-Board-Decision-Log), version 1.3's addition to Section 10 by decision [CCB-2027-027](Configuration-Control-Board-Decision-Log), and version 1.4's change to Section 6 by decision [CCB-2027-028](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Later amendments each went back to the board: version 1.1 to Section 2 under [CCB-2027-023](Configuration-Control-Board-Decision-Log), and version 1.2 to Section 4 under [CCB-2027-024](Configuration-Control-Board-Decision-Log). Versions 1.3 and 1.5 to Section 10 came under [CCB-2027-027](Configuration-Control-Board-Decision-Log) and [CCB-2027-030](Configuration-Control-Board-Decision-Log), and version 1.4 to Section 6 under [CCB-2027-028](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the PSO, and the CSSP.
 

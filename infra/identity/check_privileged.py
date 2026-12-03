@@ -11,6 +11,11 @@ The rules:
       PKI, and backup safes need dual control, and no dual control safe's approvers are
       its own users.
   (5) Every Master Policy rule the vault relies on is on.
+  (6) Tier 0 administers only from privileged access workstations and Tier 1 only from
+      the admin VDI pool, each device rule demands a compliant, correctly joined,
+      correctly named device, and each tier's accounts have their account group.
+  (7) The Tier 0 silo holds the PAWs, the Tier 0 servers, and the domain controllers,
+      and its tickets last no more than AMP Section 11's four hours.
 
 Run from the repository root: python infra/identity/check_privileged.py [policy]
 """
@@ -83,6 +88,28 @@ for s in safes:
 off = [k for k, v in pol['cyberark']['master_policy'].items() if v is not True]
 if off:
     errors.append(f'Master Policy rules must all be on: {off}')
+
+# (6) Administrative origin.
+model, devices = pol['tier_model'], pol['admin_devices']
+if model['tier0']['admin_device'] != 'paw' or model['tier1']['admin_device'] != 'admin-vdi':
+    errors.append('Tier 0 must administer from privileged access workstations, and Tier 1 from the admin VDI pool')
+groups = set(re.findall(r'^\s+([a-z0-9_]+)\s*=\s*"[0-9a-f-]{36}"', tfvars.split('tier_account_groups')[-1], re.M)) if 'tier_account_groups' in tfvars else set()
+for name, t in model.items():
+    if t['admin_device'] == 'none':
+        continue
+    rule = devices.get(t['admin_device'], {}).get('rule', '')
+    if not all(part in rule for part in ('device.isCompliant -eq True', 'device.trustType -eq', 'device.displayName -startsWith')):
+        errors.append(f"{name}: its device rule must demand a compliant, correctly joined, correctly named device")
+    if t.get('account_group') not in groups:
+        errors.append(f"{name}: its account group has no ID in the Entra root's values")
+
+# (7) The Tier 0 silo.
+silo = next((s for s in pol.get('silos', []) if s['name'] == 'KESTREL-Tier0'), None)
+needed = {'OU=Privileged Access Workstations,OU=Tier 0', 'OU=Servers,OU=Tier 0', 'OU=Domain Controllers'}
+if not silo or not needed <= set(silo['computers_ous']):
+    errors.append('the Tier 0 silo must hold the PAWs, the Tier 0 servers, and the domain controllers')
+elif silo['tgt_lifetime_minutes'] > 240:
+    errors.append("the Tier 0 silo's tickets must last no more than four hours")
 
 if errors:
     print('\n'.join(errors))

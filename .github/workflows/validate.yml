@@ -236,6 +236,9 @@ jobs:
       - name: Test the CyberArk safe settings
         run: ansible-playbook tests/cyberark-safes-settings.yml
         working-directory: infra/ansible
+      - name: Test the PAW baseline and the Tier 0 silo
+        run: ansible-playbook tests/paw-settings.yml
+        working-directory: infra/ansible
 
   packer:
     name: Server images (Packer)

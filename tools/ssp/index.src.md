@@ -59,6 +59,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.30 | 2027-10-24 | KESTREL ISSM | Recorded just-in-time privileged access, CyberArk vaulting and session brokering, and dual control |
 | 0.31 | 2027-10-27 | KESTREL ISSM | Recorded workload vault grants, pipeline roles from the workload register, and Tier 0 key administration |
 | 0.32 | 2027-10-30 | KESTREL ISSM | Recorded the SCTM's reconciliation with this plan |
+| 0.33 | 2027-11-01 | KESTREL ISSM | Recorded administrative tiering: device-bound administrator sign-in, the Tier 0 silo, and the PAW baseline |
 
 ---
 

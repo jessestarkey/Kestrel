@@ -29,3 +29,10 @@ sign_in_groups = {
   break_glass   = "00000000-0000-0000-0000-00000000a003"
 }
 notice_agreement_id = "00000000-0000-0000-0000-00000000a100"
+
+# Each tier's administrator accounts, synchronized from Active Directory. IDs are
+# notional placeholders. ID-4.2.
+tier_account_groups = {
+  tier0_accounts = "00000000-0000-0000-0000-00000000a020"
+  tier1_accounts = "00000000-0000-0000-0000-00000000a021"
+}

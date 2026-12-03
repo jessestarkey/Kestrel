@@ -1,0 +1,23 @@
+---
+# What a privileged access workstation may do beyond the Windows 11 STIG. ID-4.2.2.
+#
+# A PAW is for administration only. Its image carries no mail client or office suite,
+# App Control for Business allows only listed software, and the settings below limit
+# its browser to administrative sites and its network to administrative destinations.
+
+# Edge, the only browser, reaches only these sites. URLBlocklist blocks everything else.
+paw_baseline_edge_allowed:
+  - https://portal.azure.us
+  - https://entra.microsoft.us
+  - https://login.microsoftonline.us
+  - https://pvwa.kestrel.mil
+  - https://splunk-es.kestrel.mil
+
+# Outbound traffic is blocked except to these. Tier 0 networks at both sites, the
+# resolvers, and HTTPS, which the perimeter's F29 allow-list and Edge's own list narrow.
+paw_baseline_outbound_allowed:
+  - { name: KESTREL Tier 0 at the data center, remote: 10.10.8.0/22, ports: any }
+  - { name: KESTREL Tier 0 at the alternate site, remote: 10.30.8.0/22, ports: any }
+  - { name: KESTREL resolvers over UDP, remote: "10.10.4.0/22,10.30.4.0/22", ports: "53", protocol: UDP }
+  - { name: KESTREL resolvers over TCP, remote: "10.10.4.0/22,10.30.4.0/22", ports: "53", protocol: TCP }
+  - { name: KESTREL HTTPS through the perimeter, remote: any, ports: "443" }

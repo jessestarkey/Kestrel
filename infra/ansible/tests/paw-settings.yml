@@ -1,0 +1,38 @@
+---
+# Checks the PAW and tiering settings without reaching a host.
+# Run from infra/ansible: ansible-playbook tests/paw-settings.yml
+- name: Check the PAW baseline and the silos
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/paw_baseline/defaults/main.yml
+  vars:
+    policy: "{{ lookup('ansible.builtin.file', '../../identity/privileged.yaml') | from_yaml }}"
+  tasks:
+    - name: Edge reaches only administrative sites, over HTTPS
+      ansible.builtin.assert:
+        that:
+          - paw_baseline_edge_allowed | reject('match', '^https://') | list | length == 0
+          - paw_baseline_edge_allowed | select('search', 'mail|outlook|office') | list | length == 0
+
+    - name: Outbound traffic is limited to named destinations
+      ansible.builtin.assert:
+        that:
+          - paw_baseline_outbound_allowed | selectattr('remote', 'equalto', 'any') | rejectattr('ports', 'equalto', '443') | list | length == 0
+
+    - name: The Tier 0 silo holds the PAWs, Tier 0 servers, and domain controllers, with a four-hour ticket
+      ansible.builtin.assert:
+        that:
+          - (policy.silos | selectattr('name', 'equalto', 'KESTREL-Tier0') | first).tgt_lifetime_minutes <= 240
+          - "'OU=Privileged Access Workstations,OU=Tier 0' in (policy.silos | first).computers_ous"
+
+- name: Check the PAW inventory
+  hosts: privileged_access_workstations
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Every PAW carries the name prefix Conditional Access matches
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname is match('^kpaw-')
