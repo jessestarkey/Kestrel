@@ -15,6 +15,7 @@ tags = {
   classification = "CUI"
   criticality    = "tier3"
   end-of-support = "service-managed"
+  payload-vendor = "Payload Vendor A"
 }
 
 # Dedicated hosts, since IL5 requires them for every virtual machine in the US Gov

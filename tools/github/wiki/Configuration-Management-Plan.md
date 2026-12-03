@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.12 |
-| Date | 2027-10-09 |
+| CMP Version | 0.13 |
+| Date | 2027-11-02 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -39,6 +39,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.10 | 2027-10-02 | Platform Team lead, with the Security Team | Added the security monitoring platform as code to Section 13 |
 | 0.11 | 2027-10-07 | Platform Team lead, with the Security Team | Added resource logging to Section 13 |
 | 0.12 | 2027-10-09 | Platform Team lead, with the Security Team | Added network logging to Section 13, and the out-of-band log path to Section 8 |
+| 0.13 | 2027-11-02 | Platform Team lead | Added the organization and tagging framework to Section 1 |
 
 ---
 
@@ -61,6 +62,14 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 **Fleet.** Fleet Operations builds each station and launch system to its manufacturer's baseline under Section 4, from Phase 3.
 
 **Approval.** Every provisioning change is a GitLab merge request. A second reviewer from the owning team approves it, checking it against the module's secure defaults and the required tags. The merged request is the provisioning record. Policy checks must pass before the merge button is available.
+
+**Organization and tags.** The [tagging framework](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/tagging.yaml) sets how assets are grouped and what each required tag means.
+
+- Every asset sits in KESTREL's one boundary, recorded by its placement under the KESTREL management group rather than by a tag. Each cloud spoke is one segment in one environment, in its own subscription, with resource groups named by function. Data center and alternate site segments follow the segment plan, and fleet equipment is grouped by operating site.
+- The six tags are the owning team, segment, environment, classification, criticality, and end of support. The framework lists each tag's allowed values, and end of support is the date the vendor stops security updates.
+- Criticality is the mission-impact tier from the SADD's recovery design and the Contingency Plan. Tier 1's loss stops identity, signing, release, flight control, or their administration. Tier 2's stops mission analysis, the data lake, partner access, the service desk, or monitoring. Tier 3 is development, test, and experimentation.
+
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/check_tagging.py) confirms every landing zone root's tags are within the framework, and each spoke's criticality matches its tier. Fleet equipment cannot carry tags, so its tags are attributes on its inventory record.
 
 **Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the six required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
 

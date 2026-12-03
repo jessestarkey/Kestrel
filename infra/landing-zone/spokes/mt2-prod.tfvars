@@ -19,8 +19,9 @@ tags = {
   segment        = "Mission Team 2 Prod"
   environment    = "prod"
   classification = "CUI"
-  criticality    = "tier1"
+  criticality    = "tier2"
   end-of-support = "service-managed"
+  payload-vendor = "Payload Vendor B"
 }
 
 # Dedicated hosts, since IL5 requires them for every virtual machine in the US Gov

@@ -1,0 +1,92 @@
+# KESTREL's resource organization and tagging framework. DI-1.3.1 and DI-1.3.2.
+#
+# Every asset is grouped as organization below sets out, and carries the six required
+# tags, the same six the inventory schema, the spoke module, and Azure Policy require.
+# check_tagging.py confirms every tag value in the landing zone is one this file allows,
+# and each spoke's criticality matches its tier here.
+#
+# A criticality tier is not an administrative tier. Criticality says how much a loss
+# hurts the mission, and sets backup and recovery objectives and alert severity.
+# Administrative tiers, in infra/identity/privileged.yaml, say who may administer what.
+
+# How assets are grouped, so ownership and policy apply to groups rather than one asset
+# at a time. DI-1.3.1.
+organization:
+  boundary: Every KESTREL asset sits in the one authorization boundary, so the boundary is
+    recorded by placement, under the KESTREL management group and in the inventory, not
+    by a tag. The IL6 enclave is a separate system with its own boundary.
+  cloud: One management group, KESTREL, holds one subscription per spoke. A spoke is one
+    segment in one environment, such as Mission Team 1 Prod. Within a spoke, resource
+    groups are named rg-<spoke>-<function>, such as rg-mt1-prod-keys.
+  data_center: Each segment is an ACI endpoint group, listed in infra/network/segments.yaml.
+  alternate_site: Each segment is a firewall zone, listed in infra/network/segments.yaml.
+  fleet: Each operating site's aircraft, stations, and launch equipment are grouped by site.
+    They cannot carry tags, so their tags are attributes on their inventory record.
+
+# The six required tags. DI-1.3.2.
+tags:
+  owner-team:
+    meaning: The team accountable for the asset, the CM-8(4) owner
+    allowed: [Platform, ML, Data, Mission Team 1, Mission Team 2, Security, IT Operations, Fleet Operations, Program Office]
+  segment:
+    meaning: The spoke or site segment the asset sits in
+    allowed: [Cloud hub, DMZ, VDI, Platform Dev/Test, Platform Prod, ML Dev/Test, ML Prod, Mission Team 1 Dev/Test, Mission Team 1 Prod, Mission Team 2 Dev/Test, Mission Team 2 Prod, Recovery keys]
+    also: Each data center and alternate site segment in infra/network/segments.yaml, by its id
+  environment:
+    meaning: Whether the asset serves production or development and test
+    allowed: [prod, devtest]
+  classification:
+    meaning: The highest classification of data the asset holds. Key material at High
+      confidentiality never sits on a tagged cloud asset, as CCSD row 13 records.
+    allowed: [CUI]
+  criticality:
+    meaning: The asset's mission-impact tier, from the SADD's recovery design and the
+      Contingency Plan's objectives
+    allowed: [tier1, tier2, tier3]
+  end-of-support:
+    meaning: The date the vendor stops security updates for the asset's hardware, operating
+      system, or platform version, which drives refresh planning. KESTREL records one date,
+      since end of security updates is the date that matters for refresh. A managed
+      service the provider keeps current records service-managed.
+    format: "YYYY-MM-DD, or service-managed"
+
+# A tag required only where a payload vendor's data rights apply, so the vendor split can
+# be checked from the inventory alone. Each mission team works under one vendor's terms.
+conditional_tags:
+  payload-vendor:
+    meaning: The payload vendor whose data rights govern the asset's data
+    allowed: [Payload Vendor A, Payload Vendor B]
+    required_on:
+      Mission Team 1 Dev/Test: Payload Vendor A
+      Mission Team 1 Prod: Payload Vendor A
+      Mission Team 2 Dev/Test: Payload Vendor B
+      Mission Team 2 Prod: Payload Vendor B
+
+# The criticality tiers in mission-impact language, as the SADD and the Contingency Plan
+# set them, with the recovery objectives each carries.
+criticality_tiers:
+  tier1:
+    means: Its loss stops identity, signing, release, or flight control, or the administration of them
+    objectives: 4-hour recovery time, 15-minute recovery point
+  tier2:
+    means: Its loss stops mission analysis, the data lake, partner access, the service desk, or monitoring
+    objectives: 24-hour recovery time, 24-hour recovery point
+  tier3:
+    means: Development, test, training scratch, and experimentation
+    objectives: 7-day recovery time, 24-hour recovery point
+
+# Each landing zone root's segment and its tier. The VDI spoke is Tier 1 because it hosts
+# the platform admin pool every Tier 1 administration runs through.
+segment_tiers:
+  Cloud hub: tier1
+  Platform Prod: tier1
+  Recovery keys: tier1
+  VDI: tier1
+  DMZ: tier2
+  ML Prod: tier2
+  Mission Team 1 Prod: tier2
+  Mission Team 2 Prod: tier2
+  Platform Dev/Test: tier3
+  ML Dev/Test: tier3
+  Mission Team 1 Dev/Test: tier3
+  Mission Team 2 Dev/Test: tier3

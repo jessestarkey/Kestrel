@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/Configuration-Control-Board-Decision-Log.md, tools/github/wiki/Governance-Program-Charter.md, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,12 @@ jobs:
         run: |
           python3 tools/ccb/check.py
           python3 tools/ccb/test_check.py
+      - name: Check the wiki Home shows each plan's current version
+        run: python3 tools/github/check_home.py
+      - name: Check the tagging framework
+        run: |
+          python3 infra/inventory/check_tagging.py
+          python3 infra/inventory/test_check_tagging.py
       - name: Check the demo clock keeps pace with the work
         run: python3 tools/github/pace.py --check
 

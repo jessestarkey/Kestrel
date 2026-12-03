@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.1 |
-| Date | 2026-11-26 |
+| CP Version | 0.2 |
+| Date | 2027-11-02 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -31,6 +31,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-26 | Platform Team lead | Initial draft for Configuration Control Board review |
+| 0.2 | 2027-11-02 | Platform Team lead | Added the platform admin VDI pool to the restoration order, at Tier 1, since every Tier 1 administration runs through it |
 
 ---
 
@@ -105,7 +106,7 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 1. Identity, with Active Directory before its cloud projection
 2. The PKI and the HSMs
-3. CyberArk and each spoke's Key Vault
+3. CyberArk, the platform admin VDI pool, and each spoke's Key Vault
 4. The hubs' rule base and the circuits
 5. Splunk, so the rest of the recovery is watched
 6. The source repository, the pipeline, and the registry

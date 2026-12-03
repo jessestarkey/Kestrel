@@ -16,6 +16,6 @@ tags = {
   segment        = "DMZ"
   environment    = "prod"
   classification = "CUI"
-  criticality    = "tier1"
+  criticality    = "tier2"
   end-of-support = "service-managed"
 }

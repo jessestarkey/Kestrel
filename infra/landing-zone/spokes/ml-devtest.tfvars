@@ -14,7 +14,7 @@ tags = {
   segment        = "ML Dev/Test"
   environment    = "devtest"
   classification = "CUI"
-  criticality    = "tier2"
+  criticality    = "tier3"
   end-of-support = "service-managed"
 }
 

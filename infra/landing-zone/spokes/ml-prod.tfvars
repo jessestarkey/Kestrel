@@ -13,7 +13,7 @@ tags = {
   segment        = "ML Prod"
   environment    = "prod"
   classification = "CUI"
-  criticality    = "tier1"
+  criticality    = "tier2"
   end-of-support = "service-managed"
 }
 

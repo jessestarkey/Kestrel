@@ -11,15 +11,15 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Plan | SADD outcome | Status |
 |---|---|---|
 | [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 1.5, 2027-11-01 |
-| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.4, in Configuration Control Board review |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.13, in Configuration Control Board review |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Draft 0.1, in Configuration Control Board review |
 | [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Draft 0.1, in Configuration Control Board review |
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Draft 0.2, in review board and Configuration Control Board review |
 | [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Draft 0.1, in Configuration Control Board review |
-| [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.5, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
+| [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.7, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
 | [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Draft 0.1, with the interim IRP due in Phase 1 |
-| [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.1, for Configuration Control Board review in Phase 2 |
-| [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.1, for Configuration Control Board review in Phase 2 |
+| [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.2, for Configuration Control Board review in Phase 2 |
+| [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.2, for Configuration Control Board review in Phase 2 |
 | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | CO-2.1 | Draft 0.1, with the interim plan due for AO approval in Phase 1 |
 | [Compliance Program Plan](Compliance-Program-Plan) | CO-1.1, CO-2.2, CO-2.3, CO-3 | Draft 0.1, sections pending their approvers |
 
@@ -30,14 +30,14 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Governance Program Charter](Governance-Program-Charter) | GV-1, GV-2 | Version 0.2, Sections 2 and 4 approved, the rest pending their approvers |
 | [Risk Management Program Charter](Risk-Management-Program-Charter) | RK-1 to RK-3 | Draft 0.2, sections pending their approvers |
 | [AI/ML Governance Charter](AI-ML-Governance-Charter) | GV-4 | Draft 0.2, with the inventory and board due in late Phase 1 |
-| [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | CO-4.1 | Draft 0.1, for Configuration Control Board review in Phase 2 |
+| [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | CO-4.1 | Draft 0.2, for Configuration Control Board review in Phase 2 |
 
 ## Records
 
 | Record | Executes | Status |
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Thirty decisions through 2027-11-01, one condition open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Thirty-one decisions through 2027-11-02, one condition open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current, three items open |
 
 ## Runbooks

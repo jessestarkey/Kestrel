@@ -16,6 +16,8 @@ Fleet Operations will deploy and tune the sensors on the spare stations and the 
 
 Every asset will also carry required tags. They name its owning team, its spoke or data center segment, its environment, its data classification, its mission criticality, and its end-of-support date. Assets tied to a payload vendor's data rights also carry that vendor's tag, so the vendor split can be checked from the inventory alone. Tags are required from the first build. In Phase 1, Azure Policy and the pipeline's Conftest checks audit them, and from Phase 2 they block any untagged cloud resource at deployment. On-premises servers are tagged when they are built, and Fleet Operations tags fleet equipment when it is received.
 
+A tagging framework sets each tag's allowed values and meaning. Criticality follows the recovery tiers the SADD and the Contingency Plan set. Tier 1 is whatever stops identity, signing, release, flight control, or their administration. Tier 2 is mission analysis, the data lake, partner access, the service desk, and monitoring, and Tier 3 is development and test. Six landing zone roots had carried a tier that disagreed with those plans, and they were corrected when the framework was written. A check in the Validate infrastructure workflow now keeps every root's tags within the framework, including each mission spoke's payload vendor.
+
 The Security Team will read the inventory without the right to change it. That separation keeps the team that investigates assets from also editing the record of them. The same data reaches Splunk Enterprise Security as a lookup, so each alert there carries its asset's owner, team, and criticality. That is how the CSSP's analysts see the context too, from their host pool. The inventory also feeds vulnerability prioritization and incident response.
 
 Having said that, the inventory is only as complete as its feeds. A host at the alternate site without a working agent, or a fleet device that never transmits, would not appear on its own. Two things reduce that gap. Every server is built by the same playbooks that install its agent, and Fleet Operations' maintenance records list fleet equipment whether it transmits or not. Additionally, tags are only audited in Phase 1, so an untagged cloud resource can be deployed until the Phase 2 switch to blocking, which the Configuration Control Board has set as a condition.
@@ -24,7 +26,7 @@ Having said that, the inventory is only as complete as its feeds. A host at the 
 |---|---|---|---|---|
 | DI-1.1: Asset Inventory and Discovery | Partially Does | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
 | DI-1.2: OT/Legacy Passive Protocol-Aware Discovery | Planned | CM-8, CM-8(3) | [DI-1.2](../04-sip/03-device-and-infrastructure.md#di-12-otlegacy-passive-protocol-aware-discovery) |  |
-| DI-1.3: Resource Tagging and Ownership Strategy | Planned | CM-8(4) | [DI-1.3](../04-sip/03-device-and-infrastructure.md#di-13-resource-tagging-and-ownership-strategy) |  |
+| DI-1.3: Resource Tagging and Ownership Strategy | Partially Does | CM-8(4) | [DI-1.3](../04-sip/03-device-and-infrastructure.md#di-13-resource-tagging-and-ownership-strategy) |  |
 | DI-1.4: Security Team Visibility | Planned | AC-6(1) | [DI-1.4](../04-sip/03-device-and-infrastructure.md#di-14-security-team-visibility) |  |
 
 ## DI-2: Asset Lifecycle
