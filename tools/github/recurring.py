@@ -55,6 +55,18 @@ CYCLES = {
         'triggers': 'an AO retailoring, a categorization change, or a provider changing its responsibility matrix',
         'due': [('2028-H1', '2028-03-31', '2028-04-30')],
     },
+    'DA-3.2.1': {
+        'title': 'Cryptographic inventory annual review',
+        'outcome': 'DA-3.2',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Platform Team',
+        'procedure': f'{WIKI}/Key-Management-Plan#1-tls-and-algorithm-baselines',
+        'scope': ('Review every entry in infra/crypto/inventory.yaml against what is deployed and what vendors now '
+                  'support, move any entry whose product gained CNSA 2.0 support, close or re-date each mitigation, '
+                  'and record the review.'),
+        'triggers': 'a new cryptographic use, a vendor shipping post-quantum support, or new NSA guidance',
+        'due': [('2028', '2028-10-03', '2028-11-03')],
+    },
     'GV-5.1.3': {
         'title': 'SADD annual review',
         'outcome': 'GV-5.1',

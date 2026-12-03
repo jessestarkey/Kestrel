@@ -1,0 +1,340 @@
+# KESTREL's cryptographic inventory, for the move to post-quantum cryptography. DA-3.2.1,
+# under KMP Section 1, following NSA Cybersecurity Advisory PP-26-4956, "Immediate Actions
+# to Push Toward Post-Quantum" (December 2026), action 1.
+#
+# Each entry is one place KESTREL uses public-key cryptography: the protocol, the product,
+# its owner, the algorithms it uses for key establishment, signatures, and certificates,
+# and the advisory's flags. Its status is where it stands against CNSSP 15:
+#   cnsa2        CNSA 2.0 throughout
+#   cnsa1        CNSA 1.0 throughout, so quantum-vulnerable but approved for now
+#   residual     CNSA 1.0, except for something the product will not let KESTREL remove
+#   below-cnsa1  uses an algorithm CNSA 1.0 does not approve
+#   provider     a provider's endpoint, under the provider's own settings
+#   unverified   an algorithm the repository does not yet record
+# Every entry names its path to CNSA 2.0, and every entry that is residual, below-cnsa1,
+# or unverified names its mitigation below. check_inventory.py ties the entries to the
+# PKI profiles, the key register, the circuits, and the edge, and checks the vocabulary.
+#
+# NOTIONAL: KESTREL is fictional. Product versions are recorded at procurement.
+
+flags_meaning:
+  long-term: protects data that needs protection for years, so recorded traffic matters
+  mission-critical: its loss stops a Tier 1 or Tier 2 function
+  internet-facing: reachable from outside the boundary
+  widely-depended: many other systems trust or route through it
+
+entries:
+  - id: edge-tls-analysts
+    use: TLS for every analyst-facing application at the DMZ edge
+    protocol: TLS 1.3
+    product: Azure Application Gateway WAF v2
+    owner: Platform
+    key_establishment: ECDHE, groups chosen by the provider and not configurable
+    signature: DoD PKI server certificate
+    certificate: DoD PKI, inherited
+    flags: [internet-facing, mission-critical]
+    status: residual
+    pqc_path: { route: provider, depends_on: Microsoft adding ML-KEM-1024 or hybrid key exchange to Application Gateway }
+    mitigation: M1
+
+  - id: edge-tls-partner
+    use: TLS for the partner API at the DMZ edge
+    protocol: TLS 1.2
+    product: Azure Application Gateway WAF v2
+    owner: Platform
+    key_establishment: ECDHE, curve chosen by the provider and not configurable
+    signature: DoD PKI server certificate
+    certificate: DoD PKI, inherited
+    flags: [internet-facing, mission-critical, long-term]
+    status: residual
+    pqc_path: { route: configure, depends_on: each partner nation confirming TLS 1.3 }
+    mitigation: M2
+
+  - id: ipsec-circuits
+    use: IPsec tunnels between the hubs over the circuits
+    protocol: IKEv2 and ESP
+    product: Palo Alto VM-Series and PA-Series
+    owner: Platform
+    key_establishment: ECDH P-384 (DH group 20), AES-256-GCM, SHA-384
+    signature: IKE peer authentication method not yet recorded
+    certificate: not yet recorded
+    flags: [long-term, mission-critical, widely-depended]
+    status: unverified
+    pqc_path: { route: update, depends_on: PAN-OS support for ML-KEM-1024 in IKEv2 }
+    mitigation: M9
+
+  - id: splunk-forwarding
+    use: Forwarder to indexer, and syslog listeners on the heavy forwarders
+    protocol: TLS 1.2
+    product: Splunk Enterprise
+    owner: Security
+    key_establishment: ECDHE P-384 only, set by ecdhCurves
+    signature: RSA-3072, the workload TLS profile
+    certificate: program PKI
+    flags: [mission-critical, widely-depended]
+    status: cnsa1
+    pqc_path: { route: update, depends_on: Splunk support for TLS 1.3 and ML-KEM-1024 }
+
+  - id: syslog-senders
+    use: Firewall and Infoblox syslog to the heavy forwarders
+    protocol: TLS 1.2
+    product: PAN-OS syslog over SSL, and Infoblox NIOS syslog over STCP
+    owner: Platform
+    key_establishment: ECDHE P-384, as the forwarders' listener allows only that curve
+    signature: RSA-3072, the forwarders' certificate
+    certificate: program PKI
+    flags: [widely-depended]
+    status: cnsa1
+    pqc_path: { route: update, depends_on: PAN-OS and NIOS support for TLS 1.3 with ML-KEM-1024 }
+
+  - id: paas-endpoints
+    use: Key Vault, Storage, Event Hubs, SQL Database, Azure OpenAI, AI Search, and Container Registry endpoints
+    protocol: TLS 1.2 or later
+    product: Azure Government managed services
+    owner: Platform
+    key_establishment: Chosen by the provider
+    signature: The provider's certificates
+    certificate: Microsoft
+    flags: [mission-critical, widely-depended]
+    status: provider
+    pqc_path: { route: provider, depends_on: Microsoft's PQC roadmap for Azure Government }
+
+  - id: entra-sign-in
+    use: Sign-in to Entra ID and every federated application
+    protocol: TLS 1.2 or later, and certificate-based authentication
+    product: Microsoft Entra ID
+    owner: Platform
+    key_establishment: Chosen by the provider
+    signature: The provider's certificates, and the user's CAC certificate
+    certificate: Microsoft, and DoD PKI
+    flags: [internet-facing, mission-critical, widely-depended]
+    status: provider
+    pqc_path: { route: provider, depends_on: Microsoft and DoD PKI }
+
+  - id: cac-credentials
+    use: Every person's identity credential, for sign-in and smart card logon
+    protocol: X.509 and smart card logon
+    product: DoD Common Access Card
+    owner: IT Operations
+    key_establishment: RSA-2048
+    signature: RSA-2048
+    certificate: DoD PKI, inherited
+    flags: [mission-critical, widely-depended]
+    status: below-cnsa1
+    pqc_path: { route: provider, depends_on: DoD PKI issuing CNSA 2.0 credentials }
+    mitigation: M3
+
+  - id: pki-root
+    use: KESTREL's offline root certificate authority
+    protocol: X.509
+    product: Active Directory Certificate Services, on the nShield HSMs
+    owner: Platform
+    key_establishment: none
+    signature: RSA-4096
+    certificate: program PKI
+    flags: [long-term, widely-depended]
+    status: cnsa1
+    pqc_path: { route: replace, depends_on: AD CS and nShield support for an ML-DSA-87 root }
+
+  - id: pki-issuing
+    use: The two online issuing authorities and the break-glass authority
+    protocol: X.509
+    product: Active Directory Certificate Services, on the nShield HSMs
+    owner: Platform
+    key_establishment: none
+    signature: RSA-3072
+    certificate: program PKI
+    flags: [mission-critical, widely-depended]
+    status: cnsa1
+    pqc_path: { route: replace, depends_on: AD CS and nShield support for ML-DSA-87 issuing authorities }
+
+  - id: mesh-ca
+    use: The Istio mesh's intermediate authority and workload mutual TLS
+    protocol: TLS and X.509
+    product: Istio on AKS, with its CA key in Key Vault Premium
+    owner: Platform
+    key_establishment: ECDHE, Istio's defaults
+    signature: ECDSA P-384
+    certificate: program PKI
+    flags: [mission-critical, widely-depended]
+    status: unverified
+    pqc_path: { route: configure, depends_on: Istio's key exchange settings, then ML-KEM-1024 support }
+    mitigation: M4
+
+  - id: workload-certs
+    use: Workload and service certificates issued by cert-manager through Keyfactor
+    protocol: X.509
+    product: Keyfactor Command and cert-manager
+    owner: Platform
+    key_establishment: none
+    signature: RSA-3072
+    certificate: program PKI
+    flags: [widely-depended]
+    status: cnsa1
+    pqc_path: { route: replace, depends_on: the program PKI issuing ML-DSA-87 certificates }
+
+  - id: release-signing
+    use: Signing every release image and package
+    protocol: Cosign signatures
+    product: Azure Key Vault Premium, key release-signing in Platform Prod
+    owner: Platform
+    key_establishment: none
+    signature: ECDSA P-384
+    certificate: none
+    flags: [long-term, widely-depended]
+    status: cnsa1
+    pqc_path: { route: replace, depends_on: Key Vault support for ML-DSA-87 or LMS before 2030, provider item keyvault-pqc-signing }
+    code_signing: true
+    deadline: "2030-12-31, CNSA 2.0 only for software and firmware signing"
+
+  - id: devtest-signing
+    use: Signing dev/test images and packages
+    protocol: Cosign signatures
+    product: Azure Key Vault Premium, key devtest-signing in Platform Dev/Test
+    owner: Platform
+    key_establishment: none
+    signature: ECDSA P-384
+    certificate: none
+    flags: [widely-depended]
+    status: cnsa1
+    pqc_path: { route: replace, depends_on: Key Vault support for ML-DSA-87 or LMS before 2030, provider item keyvault-pqc-signing }
+    code_signing: true
+    deadline: "2030-12-31, CNSA 2.0 only for software and firmware signing"
+
+  - id: fleet-signing
+    use: Counter-signing every package bound for a ground station or aircraft
+    protocol: Firmware and package signatures
+    product: Entrust nShield 5 HSMs
+    owner: Fleet Operations
+    key_establishment: none
+    signature: not yet recorded
+    certificate: program PKI
+    flags: [long-term, mission-critical]
+    status: unverified
+    pqc_path: { route: replace, depends_on: nShield and the aircraft's verifiers supporting LMS or ML-DSA-87 }
+    code_signing: true
+    deadline: "2030-12-31, CNSA 2.0 only for software and firmware signing"
+    mitigation: M5
+
+  - id: customer-managed-keys
+    use: Wrapping each service's data encryption keys
+    protocol: Key wrap
+    product: Azure Key Vault Premium, keys imported from the nShield HSMs
+    owner: Platform
+    key_establishment: RSA-3072 key wrap, with AES-256 data keys
+    signature: none
+    certificate: none
+    flags: [long-term]
+    status: cnsa1
+    pqc_path: { route: provider, depends_on: Key Vault support for ML-KEM-1024 or AES key wrap of customer keys }
+
+  - id: rhel-ssh
+    use: SSH to every RHEL 9 server, brokered by CyberArk
+    protocol: SSH
+    product: OpenSSH on RHEL 9, under the STIG's FIPS crypto policy
+    owner: Platform
+    key_establishment: The FIPS policy's set, which includes curves other than P-384
+    signature: The FIPS policy's set
+    certificate: none
+    flags: [widely-depended]
+    status: residual
+    pqc_path: { route: configure, depends_on: a crypto policy limited to P-384 and AES-256, then RHEL's PQC policy }
+    mitigation: M6
+
+  - id: datalinks
+    use: Command uplink, telemetry, and payload downlink between aircraft and stations
+    protocol: Datalink encryption
+    product: The datalinks' crypto modules
+    owner: Fleet Operations
+    key_establishment: not yet recorded
+    signature: not yet recorded
+    certificate: none
+    flags: [long-term, mission-critical]
+    status: unverified
+    pqc_path: { route: update, depends_on: the datalink crypto modules' manufacturer }
+    mitigation: M7
+
+  - id: dnssec
+    use: DNSSEC validation at every resolver, and the signatures on KESTREL's public zones
+    protocol: DNSSEC
+    product: Infoblox NIOS, and DoD's parent zone
+    owner: Platform
+    key_establishment: none
+    signature: not yet recorded
+    certificate: none
+    flags: [internet-facing, widely-depended]
+    status: unverified
+    pqc_path: { route: update, depends_on: DNSSEC standards for post-quantum signatures }
+    mitigation: M8
+
+# Advisory action 1 also names Wi-Fi. KESTREL has no Wi-Fi network in its boundary, and
+# the RF links it has are the datalinks above.
+wifi: none in the boundary
+
+# The mitigation plan, advisory action 6. Each item names the entry, the product, the
+# algorithm, the mission criticality, and the path forward. Each is reviewed by its own
+# date, and the whole inventory each year.
+mitigations:
+  - id: M1
+    entry: edge-tls-analysts
+    product: Azure Application Gateway WAF v2
+    algorithm: TLS_AES_128_GCM_SHA256, which the gateway always offers under TLS 1.3, and key exchange groups the provider chooses
+    criticality: tier2
+    path: The weak-crypto detection flags any session that negotiates AES-128. Provider item appgw-tls13-suites asks Microsoft for configurable TLS 1.3 suites and groups.
+    review_by: 2028-02-01
+  - id: M2
+    entry: edge-tls-partner
+    product: Azure Application Gateway WAF v2
+    algorithm: TLS 1.2, with a curve the provider chooses
+    criticality: tier2
+    path: Move each partner to TLS 1.3 as it confirms support, under its memorandum of agreement, and record each move here.
+    review_by: 2028-02-01
+  - id: M3
+    entry: cac-credentials
+    product: DoD Common Access Card
+    algorithm: RSA-2048, below CNSA 1.0's 3072-bit minimum, which the advisory allows for legacy support
+    criticality: tier1
+    path: Inherited from DoD PKI. Provider item dod-pki-cnsa2 tracks DoD PKI's move to CNSA 2.0 credentials.
+    review_by: 2028-02-01
+  - id: M4
+    entry: mesh-ca
+    product: Istio on AKS
+    algorithm: Istio's default key exchange groups, not yet recorded
+    criticality: tier1
+    path: Record the mesh's TLS settings, and limit key exchange to P-384 if the defaults include other curves.
+    review_by: 2028-02-01
+  - id: M5
+    entry: fleet-signing
+    product: Entrust nShield 5 HSMs
+    algorithm: The fleet signing key's algorithm, not yet recorded
+    criticality: tier1
+    path: Record the key's algorithm at its next rotation, and plan its move to LMS or ML-DSA-87 with the aircraft manufacturer before 2030.
+    review_by: 2028-02-01
+  - id: M6
+    entry: rhel-ssh
+    product: OpenSSH on RHEL 9
+    algorithm: Key exchange curves other than P-384 that the FIPS crypto policy allows
+    criticality: tier1
+    path: Add a crypto policy module that limits SSH and TLS to P-384 and AES-256 on top of the STIG's FIPS policy, tested against the STIG first.
+    review_by: 2028-02-01
+  - id: M7
+    entry: datalinks
+    product: The datalinks' crypto modules
+    algorithm: Not yet recorded
+    criticality: tier1
+    path: Fleet Operations records each module's algorithms from its manufacturer, and asks the advisory's vendor readiness questions.
+    review_by: 2028-02-01
+  - id: M8
+    entry: dnssec
+    product: Infoblox NIOS, and DoD's parent zone
+    algorithm: Not yet recorded
+    criticality: tier2
+    path: Record the zone signing algorithms with DoD's parent zone operator, and follow DNSSEC's post-quantum standards as they are published.
+    review_by: 2028-02-01
+  - id: M9
+    entry: ipsec-circuits
+    product: Palo Alto VM-Series and PA-Series
+    algorithm: The IKE peer authentication method, not yet recorded
+    criticality: tier1
+    path: Record it in hybrid-connectivity.yaml, using program PKI certificates on ECDSA P-384 rather than a pre-shared key.
+    review_by: 2028-02-01

@@ -61,6 +61,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.32 | 2027-10-30 | KESTREL ISSM | Recorded the SCTM's reconciliation with this plan |
 | 0.33 | 2027-11-01 | KESTREL ISSM | Recorded administrative tiering: device-bound administrator sign-in, the Tier 0 silo, and the PAW baseline |
 | 0.34 | 2027-11-02 | KESTREL ISSM | Recorded the tagging framework and the criticality tags aligned to the recovery tiers |
+| 0.35 | 2027-11-03 | KESTREL ISSM | Recorded NSA advisory PP-26-4956's immediate actions: the cryptographic inventory, TLS 1.3 at the edge, and weak-cryptography detection |
 
 ---
 

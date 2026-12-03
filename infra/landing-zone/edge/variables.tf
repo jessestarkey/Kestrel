@@ -41,7 +41,13 @@ variable "apps" {
     health_path         = string
     requests_per_minute = number
     phase               = number
+    tls                 = optional(string, "1.3")
   }))
+
+  validation {
+    condition     = alltrue([for a in values(var.apps) : contains(["1.3", "1.2"], a.tls)])
+    error_message = "Each application takes TLS 1.3, or TLS 1.2 with CNSA suites while its clients move."
+  }
 
   validation {
     condition     = alltrue([for a in values(var.apps) : endswith(a.backend, ".az.kestrel.mil")])

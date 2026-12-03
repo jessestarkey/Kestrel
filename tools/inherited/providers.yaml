@@ -156,6 +156,30 @@ open_items:
     needed_by: 2027-12-15
     owner: Platform Team
 
+  - id: appgw-tls13-suites
+    provider: azure
+    need: Configurable TLS 1.3 cipher suites and key exchange groups on Application Gateway, so the edge can offer only AES-256 and P-384 or ML-KEM-1024
+    blocks: DA-3.2
+    status: open
+    needed_by: 2028-02-01
+    owner: Platform Team
+
+  - id: keyvault-pqc-signing
+    provider: azure
+    need: ML-DSA-87 or LMS signing keys in Key Vault Premium, for the release and dev/test signing keys before 2030
+    blocks: DA-3.2
+    status: open
+    needed_by: 2028-12-31
+    owner: Platform Team
+
+  - id: dod-pki-cnsa2
+    provider: pki
+    need: DoD PKI's schedule for CNSA 2.0 credentials and server certificates, replacing RSA-2048 CAC certificates
+    blocks: DA-3.2
+    status: open
+    needed_by: 2028-06-30
+    owner: Platform Team (Tier 0 administrators)
+
   - id: avd-dedicated-hosts
     provider: azure
     need: Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions

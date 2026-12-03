@@ -90,6 +90,10 @@ jobs:
           python3 infra/policy/check_exemptions.py
           python3 infra/policy/test_check_exemptions.py
       - run: python3 infra/crypto/check.py
+      - name: Check the cryptographic inventory
+        run: |
+          python3 infra/crypto/check_inventory.py
+          python3 infra/crypto/test_check_inventory.py
       - name: Check the HSM security world
         run: |
           python3 infra/crypto/hsm/check.py

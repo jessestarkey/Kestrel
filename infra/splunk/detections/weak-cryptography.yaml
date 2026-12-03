@@ -1,0 +1,40 @@
+# Live detection of weak cryptography still in use. DA-3.2.1, under NSA advisory
+# PP-26-4956, action 6.
+#
+# The Corelight sensors record every TLS and SSH handshake they see. These detections
+# flag any session that negotiates something below the KMP's CNSA baseline, so the
+# cryptographic inventory's mitigations can be checked against live traffic and new
+# weak uses found. Field names are Zeek's, as Corelight's ssl and ssh records carry them,
+# and are confirmed against the Corelight add-on's extractions when it is installed.
+detections:
+  - name: TLS session below the CNSA baseline
+    description: A TLS session negotiated a protocol version, cipher suite, or key exchange curve outside the KMP's CNSA baseline. The cryptographic inventory either lists it as a mitigation, such as the edge's AES-128 suite, or it is a new weak use to remediate.
+    search: >-
+      index=corelight sourcetype=corelight_ssl established=true
+      | where NOT version IN ("TLSv12", "TLSv13")
+          OR NOT cipher IN ("TLS_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384")
+          OR (isnotnull(curve) AND curve!="secp384r1")
+      | stats count values(version) AS version values(cipher) AS cipher values(curve) AS curve BY id.resp_h server_name
+    severity: low
+    security_domain: network
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [id.resp_h, server_name]
+    drilldown:
+      name: The server's TLS sessions over the last day
+      search: index=corelight sourcetype=corelight_ssl id.resp_h="$id.resp_h$" earliest=-24h
+
+  - name: SSH key exchange below the CNSA baseline
+    description: An SSH session used a key exchange other than ECDH on P-384 or Diffie-Hellman with a 3072-bit or larger group, the CNSA 1.0 options. The cryptographic inventory's mitigation M6 covers RHEL's SSH policy.
+    search: >-
+      index=corelight sourcetype=corelight_ssh
+      | where NOT kex_alg IN ("ecdh-sha2-nistp384", "diffie-hellman-group16-sha512", "diffie-hellman-group18-sha512")
+      | stats count values(kex_alg) AS kex_alg values(cipher_alg) AS cipher_alg BY id.resp_h
+    severity: low
+    security_domain: network
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [id.resp_h]
+    drilldown:
+      name: The server's SSH sessions over the last day
+      search: index=corelight sourcetype=corelight_ssh id.resp_h="$id.resp_h$" earliest=-24h

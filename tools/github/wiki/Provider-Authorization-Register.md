@@ -31,12 +31,15 @@ This register records every provider KESTREL inherits a control from, the author
 | Item | Provider | What KESTREL needs | Blocks | Status | Result or owner |
 |---|---|---|---|---|---|
 | `acns-security` | Azure Government | Advanced Container Networking Services' security features, for FQDN network policy on AKS, in both US Gov regions | ID-3.1 | Open | Platform Team, needed by 2027-12-15 |
+| `appgw-tls13-suites` | Azure Government | Configurable TLS 1.3 cipher suites and key exchange groups on Application Gateway, so the edge can offer only AES-256 and P-384 or ML-KEM-1024 | DA-3.2 | Open | Platform Team, needed by 2028-02-01 |
 | `avd-dedicated-hosts` | Azure Government | Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions | DI-3.2 | Open | Platform Team, with the ISSM, needed by 2027-12-15 |
 | `avd-image` | Azure Government | The Windows 11 Enterprise multi-session image's current offer and SKU in the Azure Government Marketplace, which vdi-image.json names | DI-3.2 | Open | Platform Team, needed by 2027-12-15 |
 | `content-filtering` | Azure Government | Microsoft's approval of modified content filtering for the ISR use cases | AI-8.9 | Open | PMO ISSE, needed by 2028-10-01 |
 | `dedicated-hosts` | Azure Government | Dedicated host quota for the DSv5-Type1 hosts in every KESTREL subscription, in both US Gov regions | DI-3.2 | Open | Platform Team, needed by 2027-12-15 |
 | `defender-ai` | Azure Government | Defender for AI Services at IL5, working with the abuse monitoring exemption | DE-1.1 | Open | Security Team, needed by 2028-10-01 |
+| `dod-pki-cnsa2` | DoD PKI | DoD PKI's schedule for CNSA 2.0 credentials and server certificates, replacing RSA-2048 CAC certificates | DA-3.2 | Open | Platform Team (Tier 0 administrators), needed by 2028-06-30 |
 | `gpu-quota` | Azure Government | How the Azure Machine Learning GPU training clusters meet IL5 isolation in the US Gov regions, since the dedicated host SKUs include no NC or ND training family, and their quota in both regions | AI-4.1 | Open | ML Team, with the ISSM, needed by 2028-07-01 |
+| `keyvault-pqc-signing` | Azure Government | ML-DSA-87 or LMS signing keys in Key Vault Premium, for the release and dev/test signing keys before 2030 | DA-3.2 | Open | Platform Team, needed by 2028-12-31 |
 | `vmseries-size` | Azure Government | VM-Series support for Standard_D16s_v5, the size the hub's dedicated hosts run | NE-2.4 | Open | Platform Team, needed by 2027-12-15 |
 | `abuse-monitoring` | Azure Government | The exemption from abuse monitoring for the Azure OpenAI deployments, so prompts are not stored | AI-8.3 | Confirmed 2027-06-30 | Microsoft approved the exemption. The approval is filed as the baseline's evidence and confirmed each year. |
 | `appgw-private` | Azure Government | Application Gateway's private deployment, with no public IP, in Azure Government | NE-2.2 | Confirmed 2027-07-14 | Available in both US Gov regions within the IL5 audit scope |

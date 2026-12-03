@@ -84,3 +84,16 @@ run "a_public_backend_is_rejected" {
   }
   expect_failures = [var.apps]
 }
+
+run "analysts_get_tls_1_3_and_partners_cnsa_tls_1_2" {
+  command = plan
+
+  assert {
+    condition     = one([for p in azurerm_application_gateway.edge.ssl_profile : p if p.name == "tls13"]).ssl_policy[0].min_protocol_version == "TLSv1_3"
+    error_message = "The tls13 profile takes TLS 1.3 only."
+  }
+  assert {
+    condition     = alltrue([for l in azurerm_application_gateway.edge.http_listener : l.protocol != "Https" || l.ssl_profile_name == (l.name == "https-partner-api" ? null : "tls13")])
+    error_message = "Every HTTPS listener but the partner API's takes TLS 1.3 only."
+  }
+}

@@ -48,7 +48,8 @@ def render():
     files['kestrel_peer/default/server.conf'] = HEAD + stanza('clustering', {'mode': 'peer', 'manager_uri': manager_uri}) + stanza(
         f"replication_port-ssl://{c['replication_port']}", {'serverCert': CERT, 'requireClientCert': str(tls['require_client_cert']).lower()})
     files['kestrel_peer/default/inputs.conf'] = HEAD + stanza(f"splunktcp-ssl:{c['receiving_port']}", {
-        'serverCert': CERT, 'requireClientCert': str(tls['require_client_cert']).lower(), 'sslVersions': tls['version']})
+        'serverCert': CERT, 'requireClientCert': str(tls['require_client_cert']).lower(), 'sslVersions': tls['version'],
+        'cipherSuite': tls['cipher_suite'], 'ecdhCurves': tls['ecdh_curves']})
 
     sh = HEAD + stanza('clustering', {'mode': 'searchhead', 'manager_uri': manager_uri})
     files['kestrel_search_head/default/server.conf'] = sh
@@ -67,7 +68,8 @@ def render():
     # accepting only its senders' networks. The senders present no client certificate.
     listen = HEAD + ''.join(stanza(f"tcp-ssl:{x['listen']['port']}", {
         'sourcetype': x['listen']['sourcetype'], 'index': x['index'], 'acceptFrom': ', '.join(x['listen']['accept_from']),
-        'serverCert': CERT, 'requireClientCert': 'false', 'sslVersions': tls['version']})
+        'serverCert': CERT, 'requireClientCert': 'false', 'sslVersions': tls['version'],
+        'cipherSuite': tls['cipher_suite'], 'ecdhCurves': tls['ecdh_curves']})
         for x in s['sources'] if x.get('listen'))
     files['kestrel_syslog_inputs/default/inputs.conf'] = listen
 

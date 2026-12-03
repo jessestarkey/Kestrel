@@ -4,8 +4,12 @@
 # The gateway is a private deployment, with no public IP. Users arrive through DISA's
 # internet access points and the Boundary Cloud Access Point, then the cloud hub, to its
 # private frontend. Each application gets one HTTPS listener, and plain HTTP is only
-# ever redirected. TLS is limited to 1.2 and later with CNSA cipher suites, and backends
-# are reached over HTTPS. The WAF policy blocks in Prevention mode, and each application
+# ever redirected. Each listener takes TLS 1.3 only, through the tls13 profile, unless
+# its application is held at TLS 1.2 with CNSA cipher suites until its clients move, as
+# the partner API is. DA-3.2 and NSA advisory PP-26-4956. Application Gateway always
+# offers both TLS 1.3 suites, AES-256 and AES-128, and neither their order nor the key
+# exchange groups can be set through the provider, so AES-128 is recorded in the
+# cryptographic inventory as a residual. Backends are reached over HTTPS. The WAF policy blocks in Prevention mode, and each application
 # has its own request rate limit.
 
 provider "azurerm" {
@@ -122,6 +126,17 @@ resource "azurerm_application_gateway" "edge" {
     cipher_suites        = var.cipher_suites
   }
 
+  # TLS 1.3 only. Its suites are implicit and fixed, so the list below, the CNSA TLS 1.2
+  # suites, never comes into play while the minimum is TLS 1.3.
+  ssl_profile {
+    name = "tls13"
+    ssl_policy {
+      policy_type          = "CustomV2"
+      min_protocol_version = "TLSv1_3"
+      cipher_suites        = var.cipher_suites
+    }
+  }
+
   ssl_certificate {
     name                = "edge"
     key_vault_secret_id = var.certificate_secret_id
@@ -169,6 +184,7 @@ resource "azurerm_application_gateway" "edge" {
       frontend_port_name             = "https"
       protocol                       = "Https"
       ssl_certificate_name           = "edge"
+      ssl_profile_name               = http_listener.value.tls == "1.3" ? "tls13" : null
       host_name                      = http_listener.value.host
       require_sni                    = true
     }

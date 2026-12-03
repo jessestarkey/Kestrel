@@ -75,8 +75,8 @@ if p['heavy_forwarders']['alternate_site']['disk_queue_gb'] < 3 * held:
     errors.append(f"the alternate site's disk queue holds less than three days of its {held} GB a day")
 
 # (5) Delivery.
-if not p['use_ack'] or not p['tls']['verify_server_cert'] or p['tls']['version'] != 'tls1.2':
-    errors.append('forwarders must wait for acknowledgment and verify the indexers over TLS 1.2')
+if not p['use_ack'] or not p['tls']['verify_server_cert'] or p['tls']['version'] != 'tls1.2' or p['tls'].get('ecdh_curves') != 'secp384r1' or any(not c.endswith('AES256-GCM-SHA384') for c in p['tls'].get('cipher_suite', 'none').split(':')):
+    errors.append('forwarders must wait for acknowledgment and verify the indexers over TLS 1.2, with CNSA suites and P-384 only')
 ports = [x['listen']['port'] for x in s['sources'] if x.get('listen')]
 if len(ports) != len(set(ports)):
     errors.append('two syslog listeners share a port')

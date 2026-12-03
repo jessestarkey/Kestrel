@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.34 |
-| Date | 2027-11-02 |
+| SSP Version | 0.35 |
+| Date | 2027-11-03 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -61,6 +61,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.32 | 2027-10-30 | KESTREL ISSM | Recorded the SCTM's reconciliation with this plan |
 | 0.33 | 2027-11-01 | KESTREL ISSM | Recorded administrative tiering: device-bound administrator sign-in, the Tier 0 silo, and the PAW baseline |
 | 0.34 | 2027-11-02 | KESTREL ISSM | Recorded the tagging framework and the criticality tags aligned to the recovery tiers |
+| 0.35 | 2027-11-03 | KESTREL ISSM | Recorded NSA advisory PP-26-4956's immediate actions: the cryptographic inventory, TLS 1.3 at the edge, and weak-cryptography detection |
 
 ---
 
@@ -70,7 +71,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 326 planned, 19 partially does, 19 currently does. The board snapshot was taken on 2026-12-03.
+**Status today.** 364 in-scope outcomes: 325 planned, 20 partially does, 19 currently does. The board snapshot was taken on 2026-12-03.
 
 ---
 
@@ -540,14 +541,14 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 22 | 4 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 53 | 0 | 2 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 80 | 0 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 20 | 3 | 4 | 0 |
+| [DA: Data](07-data.md) | 27 | 19 | 4 | 4 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 15 | 5 | 0 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 26 | 2 | 5 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **326** | **19** | **19** | **0** |
+| **Total** | **364** | **325** | **20** | **19** | **0** |
 
 ---
 

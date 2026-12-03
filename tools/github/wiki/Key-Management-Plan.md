@@ -6,7 +6,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 
 **NIST Control Mapping:** SC-1 (partial), held through DA-3.13.
 
-> **CNSA 2.0 transition.** This plan is approved in Phase 1. The cryptographic inventory finishes in Phase 2, and the PMO ISSE then adds the full transition sequence to Section 1. Until then, Section 1 records the order and the deadlines already known.
+> **CNSA 2.0 transition.** This plan is approved in Phase 1. NSA's advisory PP-26-4956 moved the cryptographic inventory into Phase 1, and it now exists. The PMO ISSE adds the full dated transition sequence to Section 1 in Phase 2. Until then, Section 1 records the order, the deadlines already known, and the advisory's immediate actions.
 
 ---
 
@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.7 |
-| Date | 2027-09-29 |
+| KMP Version | 0.8 |
+| Date | 2027-11-03 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -34,6 +34,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.5 | 2027-06-09 | KESTREL Tier 0 administrators | Added the authorities by purpose and the profiles held as code to Section 4 |
 | 0.6 | 2027-09-15 | KESTREL Tier 0 administrators | Added the recovery vaults to Section 2, and the daily key job, key exchange keys, and key register to Section 3 |
 | 0.7 | 2027-09-29 | KESTREL Tier 0 administrators | Added encryption at rest to Section 2, and extended customer-managed keys to dev/test data |
+| 0.8 | 2027-11-03 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the cryptographic inventory, NSA advisory PP-26-4956's immediate actions, and the crypto-agility requirements to Section 1 |
 
 ---
 
@@ -47,7 +48,7 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 ## 1. TLS and Algorithm Baselines
 
-*Traces to DA-2.2.1, DA-3.1.1, DA-3.1.2, and DA-3.2.2.*
+*Traces to DA-2.2.1, DA-3.1.1, DA-3.1.2, and DA-3.2.1 to DA-3.2.3.*
 
 **Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes.
 
@@ -71,6 +72,8 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 Key exchange uses P-384, and certificates sign with ECDSA on P-384 or RSA-3072 or larger. Service-to-service connections use mutual TLS with program PKI certificates. User-facing edge services present DoD PKI server certificates. Corelight flags plaintext attempts on premises, and the firewalls block and log them.
 
+Two services fall short of this table, and the cryptographic inventory records both. Application Gateway always offers TLS_AES_128_GCM_SHA256 under TLS 1.3, and the provider does not let KESTREL remove it or choose the key exchange groups. The partner API stays at TLS 1.2 with the CNSA suites until each partner confirms TLS 1.3. Every other edge application takes TLS 1.3 only. Splunk's listeners accept only the two TLS 1.2 suites above, on P-384.
+
 **Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies. Scanning for anything that slips past both starts in Phase 2.
 
 **Provider endpoints.** A provider-managed endpoint presents the provider's certificates under its own minimum TLS setting. Azure Policy enforces TLS 1.2 as that minimum. Where a provider's suites fall outside the table, the cryptographic inventory records them, and the ISSM tracks them as a known exception.
@@ -85,7 +88,28 @@ Key exchange uses P-384, and certificates sign with ECDSA on P-384 or RSA-3072 o
 4. Network equipment, such as the Palo Alto firewalls and the IPsec tunnels, as vendors ship support.
 5. TLS on KESTREL's own services, then provider endpoints as the provider supports them.
 
-Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-approved exception or AO waiver. Every new design must let its algorithms change without redesign. The PMO ISSE adds the dated sequence and each step's vendor dependency in Phase 2.
+Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-approved exception or AO waiver. The PMO ISSE adds the dated sequence and each step's vendor dependency in Phase 2.
+
+**Cryptographic inventory.** The [cryptographic inventory](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/inventory.yaml) records each place KESTREL uses public-key cryptography. For each one it gives the protocol, product, owner, and algorithms, and where it stands against CNSA 1.0 and 2.0. It also flags what is long-lived, mission critical, internet facing, or widely depended on, and names the path to CNSA 2.0. A use that cannot yet meet CNSA 1.0, or whose algorithms are not yet recorded, has a mitigation with its criticality, path, and review date. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_inventory.py) confirms the inventory matches what the repository builds. The Platform Team reviews the whole inventory each year.
+
+**Immediate actions.** NSA's advisory PP-26-4956, of December 2026, sets six interim actions ahead of the full transition. KESTREL has taken each one:
+
+| Advisory action | What KESTREL does |
+|---|---|
+| 1. Inventory where cryptography is used | The cryptographic inventory above |
+| 2. Move TLS services to TLS 1.3 with approved profiles | The edge takes TLS 1.3 except the partner API, and Splunk's listeners take only CNSA suites on P-384 |
+| 3. Stand up PQC certificate authorities and roots of trust | The root is RSA-4096 and the issuing authorities RSA-3072, within the advisory's base sizes. A post-quantum root waits on AD CS and the nShield HSMs supporting ML-DSA-87 |
+| 4. Replace or reconfigure certificates, PKI, and code signing | Each certificate and signing key has an owner, and each signing key's move to ML-DSA-87 or LMS is recorded with the 2030 deadline |
+| 5. Update software and firmware to enable post-quantum algorithms | Each entry names its update path, and vendors answer the post-quantum readiness questions in the SCRM Plan |
+| 6. Triage what cannot be upgraded, and detect weak cryptography live | The inventory's mitigations, and Splunk detections that flag TLS and SSH sessions below the CNSA baseline |
+
+**Crypto-agility requirements.** Every design keeps its algorithms changeable without redesign:
+
+1. Each algorithm choice is a setting held in one place in the repository, such as the certificate profiles, the key register, the circuit profile, or the Splunk platform file. A change is one merge request.
+2. Keys and certificates are rotated by automation, so a new algorithm reaches every holder on its next rotation.
+3. Each new design and contract states how it will support ML-KEM-1024 and ML-DSA-87 or LMS, using the vendor readiness questions.
+4. A new cryptographic use enters the inventory before it ships, and the inventory's check rejects one claimed as CNSA that the repository's settings contradict.
+5. Hybrid key exchange, where a product offers it before pure ML-KEM, follows IETF RFC 10024, as the advisory references.
 
 ---
 

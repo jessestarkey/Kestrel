@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.33 |
-| Date | 2027-11-02 |
+| SCTM Version | 0.34 |
+| Date | 2027-11-03 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -59,6 +59,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.31 | 2027-10-30 | KESTREL ISSM | Added the reconciliation with the SSP and the update triggers, as Review and Update |
 | 0.32 | 2027-11-01 | KESTREL ISSM | Recorded administrative tiering and privileged access workstations |
 | 0.33 | 2027-11-02 | KESTREL ISSM | Recorded the tagging framework |
+| 0.34 | 2027-11-03 | KESTREL ISSM | Recorded the cryptographic inventory and the TLS actions from NSA advisory PP-26-4956 |
 
 ---
 

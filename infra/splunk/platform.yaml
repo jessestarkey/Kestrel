@@ -56,5 +56,8 @@ heavy_forwarders:
 use_ack: true
 tls:
   version: tls1.2
+  # CNSA 1.0 only, with P-384 the one curve, as NSA advisory PP-26-4956 asks of TLS 1.2.
+  cipher_suite: ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384
+  ecdh_curves: secp384r1
   verify_server_cert: true
   require_client_cert: true
