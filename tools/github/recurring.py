@@ -67,6 +67,19 @@ CYCLES = {
         'triggers': 'a new cryptographic use, a vendor shipping post-quantum support, or new NSA guidance',
         'due': [('2028', '2028-10-03', '2028-11-03')],
     },
+    'AP-6.1.3': {
+        'title': 'Application Security Plan annual review',
+        'outcome': 'AP-6.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office (PMO ISSE)',
+        'procedure': f'{WIKI}/Application-Security-Plan#periodic-review-and-revision',
+        'scope': ('Review the Application Security Plan against the pipeline, the coding standard, the approved '
+                  'component catalog, the release thresholds, and the application threat landscape, and revise anything '
+                  'that no longer matches. A revision goes back to the Configuration Control Board for approval.'),
+        'triggers': ('a change to the coding standard, a release threshold, or the component catalog, a new kind of '
+                     'application, or a change to a governing requirement'),
+        'due': [('2028', '2028-10-06', '2028-11-06')],
+    },
     'GV-5.1.3': {
         'title': 'SADD annual review',
         'outcome': 'GV-5.1',

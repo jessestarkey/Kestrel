@@ -203,8 +203,8 @@ Even so, runtime protection inside the applications comes last. Contrast Protect
 
 ## AP-6: Application Security Planning
 
-The Application Security Plan (ASP) holds the standards and thresholds this focus area relies on, such as the coding standard, the release risk model, and the RASP policy. The PMO ISSE will write it in Phase 1, since its thresholds gate the first releases, and the Platform Team will write its pipeline sections. The Security Team reviews it, and the Configuration Control Board approves it. It is revised each year and whenever a threshold or the coding standard changes.
+The Application Security Plan (ASP) holds the standards and thresholds this focus area relies on, such as the coding standard, the release risk model, and the RASP policy. The PMO ISSE wrote it in Phase 1, since its thresholds gate the first releases, and the Platform Team wrote its pipeline sections. After the Security Team's review, the Configuration Control Board approved version 1.0 on 2027-11-06. Its cryptography requirement follows the KMP, so no application fixes an algorithm in code. It is revised each year, first in Phase 2, and whenever a threshold or the coding standard changes.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| AP-6.1: Application Security Plan (ASP) | Planned | SA-15 | [AP-6.1](../04-sip/05-application.md#ap-61-application-security-plan-asp) | [Application Security Plan](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan) |
+| AP-6.1: Application Security Plan (ASP) | Partially Does | SA-15 | [AP-6.1](../04-sip/05-application.md#ap-61-application-security-plan-asp) | [Application Security Plan](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan) |

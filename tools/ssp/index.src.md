@@ -63,6 +63,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.34 | 2027-11-02 | KESTREL ISSM | Recorded the tagging framework and the criticality tags aligned to the recovery tiers |
 | 0.35 | 2027-11-03 | KESTREL ISSM | Recorded NSA advisory PP-26-4956's immediate actions: the cryptographic inventory, TLS 1.3 at the edge, and weak-cryptography detection |
 | 0.36 | 2027-11-04 | KESTREL ISSM | Recorded Artifactory's package sources and the reserved internal package names |
+| 0.37 | 2027-11-06 | KESTREL ISSM | Recorded the approval of Application Security Plan version 1.0 |
 
 ---
 

@@ -15,12 +15,12 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 0.2 |
-| Date | 2027-11-04 |
+| ASP Version | 1.0 |
+| Date | 2027-11-06 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
-| Source SADD Version | 0.8 |
-| Source SIP Version | 0.6 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.17 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -29,6 +29,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 |---|---|---|---|
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft for Configuration Control Board review |
 | 0.2 | 2027-11-04 | PMO ISSE, with the Platform Team | Added Go to the package sources and the reserved internal package names to Section 3 |
+| 1.0 | 2027-11-06 | PMO ISSE | Aligned the cryptography requirement and the transport baseline with KMP Section 1 after the Security Team's review, and approved by the Configuration Control Board |
 
 ---
 
@@ -83,7 +84,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 | Input | Every input is checked on the server against a schema, and anything outside it is rejected. | Fuzzed and malformed inputs are rejected without an error trace |
 | Output | Output is encoded for where it is shown. Errors show users a generic message, and detail goes only to the logs. | DAST finds no injection or reflected content |
 | Logging | Sign-ins, access decisions, privileged actions, and data exports are logged to Splunk with the user, action, object, and result. | Each event appears in Splunk during the test |
-| Cryptography | Only FIPS 140-3 validated modules through the platform libraries, with TLS 1.2 or later. No team writes its own cryptography. | SAST finds no unapproved algorithm or library |
+| Cryptography | Only FIPS 140-3 validated modules through the platform libraries, with the TLS versions and algorithms KMP Section 1 sets. No team writes its own cryptography or fixes an algorithm in code, so the algorithm can change without a rebuild. | SAST finds no unapproved algorithm, library, or hardcoded algorithm choice |
 
 **The methodology.** KESTREL threat-models with Threagile, using the program's custom image. That image adds IL5 rules and a risk engine that cites MITRE ATLAS for AI. Each model is YAML in the GitLab threat model repository. It is built from the program's modular templates and shared asset libraries, never from a blank page. A team starts by reusing the closest existing model for the same kind of architecture.
 
@@ -257,7 +258,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 - **Privileges:** a non-root user, dropped capabilities, and a read-only filesystem
 - **Limits:** resource limits set
 - **Interfaces:** only the interfaces the threat model lists exposed
-- **Transport:** TLS 1.2 or later
+- **Transport:** TLS 1.3, or TLS 1.2 with the CNSA suites only where KMP Section 1 allows it
 - **Response headers:** CSP `default-src 'self'` with no third-party sources, HSTS, `X-Content-Type-Options: nosniff`, and `frame-ancestors 'none'`
 - **Cookies:** Secure, HttpOnly, and SameSite=Strict
 - **CORS:** only the origins listed in the baseline
@@ -267,17 +268,19 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Approval
 
-**Approved By:** Pending. The Configuration Control Board reviews version 0.1 in Phase 1, after the Security Team's review.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, the mission teams, the Data Team, the ML Team, the Security Team, and the CSSP.
 
-**Approval Date:** Pending.
+**Approval Date:** 2027-11-06.
+
+**Distribution and changes.** The ASP is CUI and is read on the program wiki by KESTREL staff only. The PMO ISSE alone edits it, and the Platform Team proposes changes to the pipeline sections through the PMO ISSE. Every change after version 1.0 returns to the Configuration Control Board before it takes effect.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. The first review falls in Phase 2.
+**Review Cadence:** Annually, as a floor. The first review falls in Phase 2, due 2028-11-06.
 
 **Revision Triggers:**
 - A change to the coding standard, the approved languages, or the component catalog
