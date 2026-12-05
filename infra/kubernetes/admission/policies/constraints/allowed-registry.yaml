@@ -1,0 +1,16 @@
+# Applies allowed registry to every pod outside kube-system and gatekeeper-system, in deny
+# mode. Its exemptions match infra/policy/exemptions.yaml's admission entries. AP-2.19.3.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KestrelAllowedRegistry
+metadata:
+  name: kestrel-allowed-registry
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: [Pod]
+    excludedNamespaces: [kube-system, gatekeeper-system]
+  parameters:
+    registry: artifactory.kestrel.mil
+    exemptions: []

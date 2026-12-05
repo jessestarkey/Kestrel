@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init
+  namespace: mt1
+spec:
+  containers:
+  - name: app
+    image: artifactory.kestrel.mil/platform/analyst-portal@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    securityContext:
+      readOnlyRootFilesystem: true
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  initContainers:
+  - name: init
+    image: quay.io/x/y:1
+    resources:
+      limits:
+        cpu: '1'
+        memory: 1Gi
+    securityContext:
+      readOnlyRootFilesystem: true

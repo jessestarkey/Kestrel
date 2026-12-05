@@ -66,6 +66,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.37 | 2027-11-06 | KESTREL ISSM | Recorded the approval of Application Security Plan version 1.0 |
 | 0.38 | 2027-11-08 | KESTREL ISSM | Recorded image signing and signature checking at admission |
 | 0.39 | 2027-11-10 | KESTREL ISSM | Recorded build provenance and its check at the release gate |
+| 0.40 | 2027-11-12 | KESTREL ISSM | Recorded the admission rules, the pipeline's policy gate, and the exemption path |
 
 ---
 

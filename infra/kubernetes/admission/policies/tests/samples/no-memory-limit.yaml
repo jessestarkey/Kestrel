@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-memory-limit
+  namespace: mt1
+spec:
+  containers:
+  - name: app
+    image: artifactory.kestrel.mil/platform/analyst-portal@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    securityContext:
+      readOnlyRootFilesystem: true
+    resources:
+      limits:
+        cpu: 500m

@@ -1,0 +1,30 @@
+# The pipeline's policy gate, on the same rules admission enforces. AP-2.19.1 to AP-2.19.3.
+#
+# Infrastructure. Conftest runs infra/policy/opa against the JSON plan of every OpenTofu
+# change, so a change that breaks the KMP's cryptographic floor or the IL5 secure
+# configuration stops before it applies. An exempt resource passes only when it carries
+# its decision's tag and meets the exemption's conditions in infra/policy/exemptions.yaml.
+#
+# Workloads. Gator runs Gatekeeper's own engine over a release's Kubernetes manifests with
+# the same templates and constraints every cluster enforces, so a manifest admission
+# would refuse fails here first. Admission still checks every pod, since a workload can
+# reach a cluster by another path.
+#
+# Both gates fail the job on any violation. The release project's checkout of this
+# repository supplies the policies.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       file: policy-gate.gitlab-ci.yml
+#   plan:      { extends: .policy-gate-plan, script: [tofu plan -out=plan.tfplan, !reference [.policy-gate-plan, script]] }
+#   manifests: { extends: .policy-gate-manifests, variables: { MANIFESTS: deploy/ } }
+
+.policy-gate-plan:
+  script:
+    - tofu show -json plan.tfplan > plan.json
+    - conftest test plan.json --policy infra/policy/opa --namespace main
+
+.policy-gate-manifests:
+  script:
+    - test -n "$MANIFESTS"
+    - gator test --filename "$MANIFESTS" --filename infra/kubernetes/admission/policies/templates --filename infra/kubernetes/admission/policies/constraints

@@ -1,0 +1,40 @@
+# Gator tests for KESTREL's admission rules, run with Gatekeeper's own engine:
+#   gator verify infra/kubernetes/admission/policies/tests
+kind: Suite
+apiVersion: test.gatekeeper.sh/v1alpha1
+metadata:
+  name: kestrel-admission
+tests:
+  - name: allowed-registry
+    template: ../templates/allowed-registry.yaml
+    constraint: ../constraints/allowed-registry.yaml
+    cases:
+      - { name: an Artifactory image, object: samples/good.yaml, assertions: [{ violations: no }] }
+      - { name: a Docker Hub image, object: samples/docker-hub.yaml, assertions: [{ violations: yes }] }
+      - { name: a host that only starts like Artifactory, object: samples/lookalike-host.yaml, assertions: [{ violations: yes }] }
+      - { name: an init container from elsewhere, object: samples/bad-init.yaml, assertions: [{ violations: 1 }] }
+      - { name: an unexempted vendor image, object: samples/vendor-exempt.yaml, assertions: [{ violations: yes }] }
+  - name: allowed-registry-exemption
+    template: ../templates/allowed-registry.yaml
+    constraint: registry-exempt.yaml
+    cases:
+      - { name: the exempted image, object: samples/vendor-exempt.yaml, assertions: [{ violations: no }] }
+      - { name: any other outside image, object: samples/docker-hub.yaml, assertions: [{ violations: yes }] }
+  - name: allowed-registry-expired-exemption
+    template: ../templates/allowed-registry.yaml
+    constraint: registry-expired.yaml
+    cases:
+      - { name: an exemption past its date, object: samples/vendor-exempt.yaml, assertions: [{ violations: yes }] }
+  - name: resource-limits
+    template: ../templates/resource-limits.yaml
+    constraint: ../constraints/resource-limits.yaml
+    cases:
+      - { name: both limits set, object: samples/good.yaml, assertions: [{ violations: no }] }
+      - { name: no memory limit, object: samples/no-memory-limit.yaml, assertions: [{ violations: 1 }] }
+  - name: read-only-root
+    template: ../templates/read-only-root.yaml
+    constraint: ../constraints/read-only-root.yaml
+    cases:
+      - { name: a read-only root, object: samples/good.yaml, assertions: [{ violations: no }] }
+      - { name: a writable root, object: samples/writable-root.yaml, assertions: [{ violations: yes }] }
+      - { name: no security context, object: samples/no-security-context.yaml, assertions: [{ violations: yes }] }

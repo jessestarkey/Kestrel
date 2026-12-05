@@ -4,7 +4,8 @@
 # all traffic in both directions, then let pods resolve names through the cluster's DNS.
 # Each application adds only the flows its documented data flows need. The pipeline
 # applies this file, with the namespace's own name, before the namespace's first release.
-# The Azure Policy add-on enforces the pod rules at admission as well (AP-2.19).
+# Gatekeeper enforces KESTREL's own pod rules at admission as well, from
+# infra/kubernetes/admission/policies (AP-2.19). The AKS Azure Policy add-on stays off.
 apiVersion: v1
 kind: Namespace
 metadata:

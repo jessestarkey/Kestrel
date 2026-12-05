@@ -4,6 +4,12 @@
 # tagged with its decision and meets every condition, and Azure Policy holds a matching
 # exemption on each resource. check.py confirms each decision is in the board's log.
 
+# Admission exemptions. Each lets one image, named by digest, past one Gatekeeper
+# constraint until its expiry date, when Gatekeeper stops honoring it. Each constraint's
+# exemptions list carries the same entries, as the admission check confirms. AP-2.19.3.
+# None is approved today.
+admission: []
+
 exemptions:
   - id: flow-log-storage
     decision: CCB-2027-022

@@ -19,6 +19,10 @@ CASES = {
     'a trusted key that is not P-384': ('trust-prod.yaml', 'MHYwEAYHKoZIzj0CAQYFK4EEACID', 'MFkwEwYHKoZIzj0CAQYIKoZIzj0D'),
     "a trusted key that differs from the gate's copy": ('trust-devtest.yaml', 'MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEjBei', 'MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEjBej'),
     'a constraint that only warns': ('constraint.yaml', 'enforcementAction: deny', 'enforcementAction: warn'),
+    'an admission rule that only warns': ('policies/constraints/resource-limits.yaml', 'enforcementAction: deny', 'enforcementAction: warn'),
+    'an admission rule that skips a team namespace': ('policies/constraints/read-only-root.yaml', 'excludedNamespaces: [kube-system, gatekeeper-system]', 'excludedNamespaces: [kube-system, gatekeeper-system, mt1]'),
+    'an exemption the register does not hold': ('policies/constraints/allowed-registry.yaml', '    exemptions: []',
+                                                 "    exemptions: [{image: 'docker.io/x/y@sha256:" + 'c' * 64 + "', decision: CCB-2027-036, expires: '2099-01-01'}]"),
 }
 check = os.path.join(HERE, 'check.py')
 failed = []
@@ -27,6 +31,7 @@ for name, (f, old, new) in CASES.items():
     try:
         for x in FILES:
             shutil.copy(os.path.join(HERE, x), tmp)
+        shutil.copytree(os.path.join(HERE, 'policies'), os.path.join(tmp, 'policies'))
         text = open(os.path.join(tmp, f), encoding='utf-8').read()
         assert old in text, f'{name}: the case no longer matches {f}'
         open(os.path.join(tmp, f), 'w', encoding='utf-8').write(text.replace(old, new, 1))

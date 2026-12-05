@@ -18,6 +18,11 @@ The rules:
       log, and is checked at the release gate by the provenance policy. The gate's public
       key matches the one admission trusts, and the policy's builders are exactly the
       team runners. AP-2.24.1 and AP-2.24.2.
+  (8) Every admission rule has its template, denies, checks pods, and exempts only the
+      system namespaces. Its exemptions are exactly the register's admission entries for
+      it, each approved by the board, naming one image by digest, with an expiry date.
+      The pipeline gate checks manifests and plans with the same rules, and the workflow
+      tests them with the Gatekeeper release the clusters run. AP-2.19.1 to AP-2.19.3.
 
 Run from the repository root: python infra/kubernetes/admission/check.py [admission-dir]
 """
@@ -131,8 +136,49 @@ team = sorted(r['id'] for r in runners if not r.get('protected'))
 if sorted(builders) != team or len(set(builders.values())) != len(builders):
     errors.append(f'provenance policy: its builders must be exactly the team runners {team}, each with its own ID')
 
+# (8) The admission rules and their exemptions.
+POL = os.path.join(D, 'policies')
+templates = {}
+for f in sorted(os.listdir(os.path.join(POL, 'templates'))):
+    t = yaml.safe_load(open(os.path.join(POL, 'templates', f), encoding='utf-8'))
+    templates[t['spec']['crd']['spec']['names']['kind']] = f
+reg = yaml.safe_load(open(os.path.join(INFRA, 'policy', 'exemptions.yaml'), encoding='utf-8')).get('admission') or []
+ROOT = os.path.dirname(INFRA)
+log = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Configuration-Control-Board-Decision-Log.md'), encoding='utf-8').read()
+approved = set(re.findall(r'^\| (CCB-\d{4}-\d{3}) \|[^\n]*\| Approved \|', log, re.M))
+for e in reg:
+    if e.get('decision') not in approved or not re.fullmatch(r'\S+@sha256:[0-9a-f]{64}', str(e.get('image', ''))) \
+            or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(e.get('expires', ''))):
+        errors.append(f"exemption {e}: needs an approved decision, one image by digest, and an expiry date")
+constraints = sorted(os.listdir(os.path.join(POL, 'constraints')))
+kinds = set()
+for f in constraints:
+    c = yaml.safe_load(open(os.path.join(POL, 'constraints', f), encoding='utf-8'))
+    kinds.add(c['kind'])
+    name = c['metadata']['name']
+    if c['kind'] not in templates:
+        errors.append(f'{f}: no template defines {c["kind"]}')
+    if c['spec'].get('enforcementAction') != 'deny' or set(c['spec']['match'].get('excludedNamespaces', [])) != SYSTEM \
+            or not any('Pod' in k.get('kinds', []) for k in c['spec']['match'].get('kinds', [])):
+        errors.append(f'{f}: must deny, check pods, and exempt only {sorted(SYSTEM)}')
+    want = sorted(((e['image'], e['decision'], str(e['expires'])) for e in reg if e.get('constraint') == name))
+    have = sorted(((e['image'], e['decision'], str(e['expires'])) for e in c['spec'].get('parameters', {}).get('exemptions', [])))
+    if want != have:
+        errors.append(f'{f}: its exemptions do not match the register\'s admission entries for {name}')
+for kind in sorted(set(templates) - kinds):
+    errors.append(f'{templates[kind]}: defines {kind}, but no constraint uses it')
+gate = open(os.path.join(INFRA, 'pipeline', 'templates', 'policy-gate.gitlab-ci.yml'), encoding='utf-8').read()
+for need in ('conftest test plan.json --policy infra/policy/opa', 'infra/kubernetes/admission/policies/templates',
+             'infra/kubernetes/admission/policies/constraints'):
+    if need not in gate:
+        errors.append(f'policy gate: must run {need}')
+wf = open(os.path.join(ROOT, '.github', 'workflows', 'validate.yml'), encoding='utf-8').read()
+if f"openpolicyagent/gator:{gk['image']['release']}" not in wf:
+    errors.append(f"workflow: must test the admission rules with Gator {gk['image']['release']}, the release the clusters run")
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f'Gatekeeper fails closed with Ratify, prod trusts only the release key, {len(vault_keys)} HSM signing keys '
-      'match the trust files and the signing template, and only the release runner signs releases, after a provenance check')
+      'match the trust files and the signing template, only the release runner signs releases, after a provenance check, '
+      f'and {len(constraints)} admission rules deny with {len(reg)} exemptions')

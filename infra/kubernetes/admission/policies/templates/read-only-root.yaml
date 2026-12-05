@@ -1,0 +1,44 @@
+# Every container runs with a read-only root filesystem, as the ASP's runtime baseline
+# requires, so a compromised process cannot change the image it runs from. It writes only
+# to volumes it mounts. AP-2.19.2 and AP-2.19.3.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: kestrelreadonlyroot
+spec:
+  crd:
+    spec:
+      names:
+        kind: KestrelReadOnlyRoot
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            exemptions:
+              type: array
+              items:
+                type: object
+                properties:
+                  image: { type: string }
+                  decision: { type: string }
+                  expires: { type: string }
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package kestrelreadonlyroot
+
+        containers[c] { c := input.review.object.spec.containers[_] }
+        containers[c] { c := input.review.object.spec.initContainers[_] }
+
+        exempt(image) {
+          e := input.parameters.exemptions[_]
+          e.image == image
+          time.now_ns() < time.parse_rfc3339_ns(sprintf("%sT00:00:00Z", [e.expires]))
+        }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          not c.securityContext.readOnlyRootFilesystem == true
+          not exempt(c.image)
+          msg := sprintf("container %v: root filesystem is not read-only", [c.name])
+        }

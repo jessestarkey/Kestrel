@@ -135,6 +135,8 @@ jobs:
         run: |
           python3 infra/kubernetes/admission/check.py
           python3 infra/kubernetes/admission/test_check.py
+      - name: Test the admission rules with Gatekeeper's own engine
+        run: docker run --rm -v "$PWD/infra/kubernetes/admission:/a" -w /a openpolicyagent/gator:v3.18.0 verify policies/tests -v
       - name: Validate the runner manifests
         run: docker run --rm -v "$PWD/infra/pipeline:/p" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /p/manifests
       - name: Check the compute baselines

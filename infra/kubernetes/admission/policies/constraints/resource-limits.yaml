@@ -1,0 +1,15 @@
+# Applies resource limits to every pod outside kube-system and gatekeeper-system, in deny
+# mode. Its exemptions match infra/policy/exemptions.yaml's admission entries. AP-2.19.3.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KestrelResourceLimits
+metadata:
+  name: kestrel-resource-limits
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: [Pod]
+    excludedNamespaces: [kube-system, gatekeeper-system]
+  parameters:
+    exemptions: []

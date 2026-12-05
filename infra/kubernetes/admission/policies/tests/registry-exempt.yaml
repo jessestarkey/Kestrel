@@ -1,0 +1,21 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KestrelAllowedRegistry
+metadata:
+  name: kestrel-allowed-registry
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+    - apiGroups:
+      - ''
+      kinds:
+      - Pod
+    excludedNamespaces:
+    - kube-system
+    - gatekeeper-system
+  parameters:
+    registry: artifactory.kestrel.mil
+    exemptions:
+    - image: docker.io/vendor/agent@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      decision: CCB-2027-999
+      expires: '2099-12-31'
