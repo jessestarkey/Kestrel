@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-11-12T00:00:00Z",
-      "version": "0.40",
+      "last-modified": "2027-11-13T00:00:00Z",
+      "version": "0.41",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -5044,6 +5044,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-4.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-4.4.1"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-3.1.1"
@@ -5098,7 +5103,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "97c769a2-b992-5032-acfa-128c5a481298",
-              "description": "Implemented through DI-3.1 (Currently Does), DI-3.2 (Currently Does), DI-3.3 (Planned), DI-3.4 (Planned), DI-3.5 (Planned), NE-1.1 (Partially Does), AP-4.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-3.1 (Currently Does), DI-3.2 (Currently Does), DI-3.3 (Planned), DI-3.4 (Planned), DI-3.5 (Planned), NE-1.1 (Partially Does), AP-4.4 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -5613,7 +5618,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "bab168b9-bf67-563b-88db-bd2b7bf90b8a",
-              "description": "Implemented through DI-2.1 (Planned), DI-4.1 (Planned), DI-4.4 (Planned), DI-4.5 (Planned), DI-4.6 (Planned), NE-1.1 (Partially Does), AP-2.15 (Planned), AP-2.16 (Planned), AP-3.3 (Planned), AP-4.4 (Planned), AI-4.8 (Planned), AI-4.18 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-2.1 (Planned), DI-4.1 (Planned), DI-4.4 (Planned), DI-4.5 (Planned), DI-4.6 (Planned), NE-1.1 (Partially Does), AP-2.15 (Planned), AP-2.16 (Planned), AP-3.3 (Planned), AP-4.4 (Partially Does), AI-4.8 (Planned), AI-4.18 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

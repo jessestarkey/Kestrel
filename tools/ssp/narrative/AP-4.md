@@ -8,6 +8,8 @@ When a release bundle is assembled, the digest of every member is recorded. Each
 
 Each release also carries a versioned runtime baseline covering its workload identity, privileges, filesystem, resource limits, and exposed interfaces. Stage runs the release against that baseline before Certification to Field, with Gatekeeper and Conftest checking it. A release that would run differently in production is therefore caught before it gets there.
 
+The baseline itself now exists, approved as version 1.0, with each of its 17 settings stated as a required value. Admission already refuses a pod that breaks the six image, privilege, filesystem, or resource settings. The other eleven, such as response headers, cookies, allowed origins, and debug features, are checked in stage only from Phase 2. Until then the owning team confirms them at Certification to Field, so they rest on that team's review rather than an automated check.
+
 With those checks done, the pipeline scores the release. A release within the ASP's thresholds proceeds on the pipeline's evidence. A release outside them goes to the PMO ISSE, who approves it, sends it back, or routes it to the risk acceptance process. Releases are CCSD row 10, signed releases and baselines, so any residual risk above Very Low goes to the AO.
 
 A deployment to any release target will also fail unless its application is registered in Jira Service Management Assets. Each record names the owning team, product owner, data handled, and version. Registration happens at intake, and the pipeline updates the version with each release.

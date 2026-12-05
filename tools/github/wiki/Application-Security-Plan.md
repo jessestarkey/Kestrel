@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.0 |
-| Date | 2027-11-06 |
+| ASP Version | 1.1 |
+| Date | 2027-11-13 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -30,6 +30,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft for Configuration Control Board review |
 | 0.2 | 2027-11-04 | PMO ISSE, with the Platform Team | Added Go to the package sources and the reserved internal package names to Section 3 |
 | 1.0 | 2027-11-06 | PMO ISSE | Aligned the cryptography requirement and the transport baseline with KMP Section 1 after the Security Team's review, and approved by the Configuration Control Board |
+| 1.1 | 2027-11-13 | PMO ISSE, with the Platform Team | Pointed the appendix's Runtime Configuration Baseline to its versioned file, with what enforces each setting |
 
 ---
 
@@ -252,7 +253,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 - **Products.** The open-source and source-available products the Security Implementation Plan selects, such as PyRIT, promptfoo, and Threagile. The Security Team admits each one after checking its license, provenance, and maintenance. It also checks for any call outside the boundary. Remote features and telemetry must be turned off, as with promptfoo and SonarQube for IDE. Each product is mirrored through Artifactory. Program counsel confirms a source-available license first. The supply chain risk management plan's review applies too.
 - **Libraries and templates.** The vetted libraries for each approved language, plus one service template per language. Each template comes with Entra ID sign-in, the platform cryptography libraries, schema input validation, and Splunk logging already wired in. Every new service starts from one.
 
-**Runtime Configuration Baseline** *(AP-4.4.1)*: A versioned baseline kept with each release in GitLab and checked by Gatekeeper and Conftest in stage. Its defaults are these:
+**Runtime Configuration Baseline** *(AP-4.4.1)*: The [runtime baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline/baseline.yaml) states each setting as a required value and names what enforces it. Each release keeps a versioned copy and records its own interfaces, allowed origins, and workload identities. Admission refuses a pod that breaks the image, privilege, filesystem, or resource settings. The other settings are checked against the running release in stage from Phase 2, and the owning team confirms them at Certification to Field until then. Its defaults are these:
 
 - **Identity:** a workload identity per service, with no shared or long-lived credential
 - **Privileges:** a non-root user, dropped capabilities, and a read-only filesystem
@@ -268,7 +269,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log). Version 1.1, to the appendix, went back to the board under [CCB-2027-039](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, the mission teams, the Data Team, the ML Team, the Security Team, and the CSSP.
 

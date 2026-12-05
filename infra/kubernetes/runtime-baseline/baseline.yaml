@@ -1,0 +1,123 @@
+# KESTREL's runtime configuration baseline. AP-4.4.1.
+#
+# The settings every release must run with, each stated as a required value a check can
+# evaluate. The baseline adds only what the platform does not already set: the restricted
+# Pod Security Standard on every namespace, the AKS CIS benchmark kube-bench runs, and the
+# Application Security and Development STIG the ASP's coding standard draws on.
+#
+# Each setting names what enforces it. Admission settings are refused at every cluster by
+# Gatekeeper, Ratify, or the restricted standard, and the pipeline's policy gate refuses
+# the same manifests first. Stage settings are checked against the running release by
+# the pre-deployment conformance check, AP-4.4.2, from Phase 2. Until then the owning
+# team confirms them at Certification to Field.
+#
+# Each release keeps a copy of this file, with its version, in its own repository, and
+# fills in release_values. A deviation needs a hardening exception recorded under the
+# ASP. check.py confirms every admission setting names a rule that exists.
+
+version: "1.0"
+approved: CCB-2027-039
+
+# What each release states for itself, from its threat model and design.
+release_values:
+  interfaces: The ports and Services the threat model lists, each with its protocol
+  cors_origins: The browser origins allowed to call the release, if any
+  workload_identity: The workload identity registered for each service in infra/identity/workloads.yaml
+
+settings:
+  # Workload identity
+  - id: RB-01
+    area: identity
+    setting: Each service runs under its own service account and registered workload identity
+    required: One service account per service, annotated with its identity's client ID
+    enforced_by: { kind: stage }
+  - id: RB-02
+    area: identity
+    setting: No long-lived credential in the pod
+    required: No secret holding a key, password, or token is mounted or set in the environment
+    enforced_by: { kind: stage }
+  - id: RB-03
+    area: identity
+    setting: Kubernetes API token
+    required: automountServiceAccountToken is false unless the service calls the Kubernetes API
+    enforced_by: { kind: stage }
+
+  # Privilege and filesystem
+  - id: RB-04
+    area: privilege
+    setting: User
+    required: runAsNonRoot is true
+    enforced_by: { kind: admission, rule: restricted Pod Security Standard }
+  - id: RB-05
+    area: privilege
+    setting: Privilege escalation and capabilities
+    required: allowPrivilegeEscalation is false and capabilities drop ALL
+    enforced_by: { kind: admission, rule: restricted Pod Security Standard }
+  - id: RB-06
+    area: privilege
+    setting: Seccomp
+    required: The RuntimeDefault seccomp profile
+    enforced_by: { kind: admission, rule: restricted Pod Security Standard }
+  - id: RB-07
+    area: filesystem
+    setting: Root filesystem
+    required: readOnlyRootFilesystem is true
+    enforced_by: { kind: admission, rule: kestrel-read-only-root }
+  - id: RB-08
+    area: image
+    setting: Image source and signature
+    required: From Artifactory, by digest, signed with the key the cluster trusts
+    enforced_by: { kind: admission, rule: kestrel-allowed-registry, also: kestrel-signed-images }
+
+  # Resources
+  - id: RB-09
+    area: resources
+    setting: Limits
+    required: Every container sets CPU and memory limits
+    enforced_by: { kind: admission, rule: kestrel-resource-limits }
+
+  # Interfaces and transport
+  - id: RB-10
+    area: interfaces
+    setting: Exposed ports
+    required: Only the ports and Services release_values.interfaces lists, and no hostNetwork or hostPort
+    enforced_by: { kind: stage }
+  - id: RB-11
+    area: transport
+    setting: TLS
+    required: TLS 1.3, or TLS 1.2 with the CNSA suites only where KMP Section 1 allows it
+    enforced_by: { kind: stage }
+
+  # Browser-facing responses
+  - id: RB-12
+    area: headers
+    setting: Content Security Policy
+    required: default-src 'self' with no third-party source, and frame-ancestors 'none'
+    enforced_by: { kind: stage }
+  - id: RB-13
+    area: headers
+    setting: Transport and content type headers
+    required: Strict-Transport-Security set, and X-Content-Type-Options nosniff
+    enforced_by: { kind: stage }
+  - id: RB-14
+    area: cookies
+    setting: Cookie attributes
+    required: Secure, HttpOnly, and SameSite=Strict on every cookie
+    enforced_by: { kind: stage }
+  - id: RB-15
+    area: cors
+    setting: Allowed origins
+    required: Only the origins release_values.cors_origins lists, and never a wildcard
+    enforced_by: { kind: stage }
+
+  # Telemetry and diagnostics
+  - id: RB-16
+    area: logging
+    setting: Security events
+    required: Sign-ins, access decisions, privileged actions, and data exports go to Splunk
+    enforced_by: { kind: stage }
+  - id: RB-17
+    area: diagnostics
+    setting: Debug features
+    required: Debug endpoints, profilers, and stack traces in responses are off
+    enforced_by: { kind: stage }
