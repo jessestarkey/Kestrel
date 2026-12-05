@@ -62,6 +62,19 @@ run "every_local_takes_priority_and_comes_first" {
   }
 }
 
+run "image_remotes_serve_only_their_namespaces" {
+  command = plan
+
+  assert {
+    condition     = artifactory_remote_docker_repository.upstream["dockerhub"].includes_pattern == "openpolicyagent/**,curlimages/**"
+    error_message = "Docker Hub supplies only the projects KESTREL names."
+  }
+  assert {
+    condition     = alltrue([for r in artifactory_remote_docker_repository.upstream : r.includes_pattern != null && r.includes_pattern != ""])
+    error_message = "Every image remote is limited to its namespaces."
+  }
+}
+
 run "maven_refuses_bad_checksums_and_everything_is_scanned" {
   command = plan
 

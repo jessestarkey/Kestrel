@@ -82,7 +82,8 @@ ecosystems:
 # Container images. Each image path names its repository, so platform/ resolves only from
 # KESTREL's local repository and can never be served from an upstream registry. Below a
 # remote's key, a path is the image's path at its upstream, so each remote lists the
-# upstream namespaces KESTREL pulls from.
+# upstream namespaces KESTREL pulls from. Each remote serves only those namespaces, so a
+# general registry such as Docker Hub supplies only the projects named here.
 images:
   local: platform
   remotes:
@@ -96,6 +97,16 @@ images:
       hosts: [registry.gitlab.com]
       paths: [gitlab-org/]
       purpose: GitLab's runner helper and security scanner images
+    dockerhub:
+      upstream: https://registry-1.docker.io
+      hosts: [registry-1.docker.io, auth.docker.io, production.cloudflare.docker.com]
+      paths: [openpolicyagent/, curlimages/]
+      purpose: Gatekeeper, its CRD image, and the curl image its install hook probes with
+    ghcr:
+      upstream: https://ghcr.io
+      hosts: [ghcr.io, pkg-containers.githubusercontent.com]
+      paths: [ratify-project/, sigstore/]
+      purpose: Ratify and its CRD image, and Cosign
 
 # C and C++ code builds only against vendor SDKs, which enter through vendor intake
 # rather than a package index. Models enter through the AI component catalog.

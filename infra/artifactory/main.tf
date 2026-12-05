@@ -135,6 +135,7 @@ resource "artifactory_remote_docker_repository" "upstream" {
 
   key                          = each.key
   url                          = each.value.upstream
+  includes_pattern             = join(",", [for p in each.value.paths : "${p}**"])
   hard_fail                    = true
   store_artifacts_locally      = true
   block_mismatching_mime_types = true

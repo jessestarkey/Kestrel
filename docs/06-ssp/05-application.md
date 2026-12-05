@@ -63,6 +63,10 @@ All of these gates run on one policy engine. Open Policy Agent evaluates the pip
 
 Releases that pass are signed. Cosign signs every release image and package in the pipeline, using a Key Vault Premium key backed by the HSMs, and a separate key signs dev/test artifacts. Every build also emits signed provenance that names its source revision, runner, pipeline definition, and inputs. The provenance is designed to meet SLSA Build Level 3, since the runners are ephemeral and run inside the cloud. Ratify and Gatekeeper admit to production only images that carry the release signature and a Certification to Field attestation, and Certification to Field verifies the provenance as well.
 
+Image signing and its check at admission are in place. Each build signs its image by digest inside the job, through Key Vault, with the runner's workload identity, so no job holds a key. Only the protected release runner's identity may use the release key. Signatures stay in Artifactory beside each image, since KESTREL cannot reach the public Sigstore transparency log. Gatekeeper fails closed, and Ratify admits to production only images signed with the release key, and to the dev/test clusters images signed with either key.
+
+However, admission checks only the signature today, since the Certification to Field attestation and the build provenance join the check once those outcomes are built. Packages other than images, such as the Python and Go packages KESTREL publishes to Artifactory, are not yet signed. Pods in kube-system and gatekeeper-system are not checked at admission, since Gatekeeper and Ratify cannot check their own images before they run.
+
 Vendor images are signed again once the mirror has scanned them. The fleet signing key never leaves the nShield HSMs in the data center. Before it signs anything for the fleet, the signing host checks the cloud signature, the build provenance, and the Certification to Field approval.
 
 The pipeline itself is protected as carefully as what it builds. Every job runs on a fresh GitLab Runner pod in Platform Prod's AKS cluster, isolated from other jobs and destroyed when it ends. No build runs on a performer laptop or a long-lived host.
@@ -91,7 +95,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.10: Adversarial Code Review | Planned | SA-11(4) | [AP-2.10](../04-sip/05-application.md#ap-210-adversarial-code-review) | ASP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#4-adversarial-code-review) |
 | AP-2.11: SBOM Generation and Enrichment | Planned | SR-4, SR-4(1) | [AP-2.11](../04-sip/05-application.md#ap-211-sbom-generation-and-enrichment) |  |
 | AP-2.12: Vendor SBOM Intake | Planned | SR-3, SR-4(4) | [AP-2.12](../04-sip/05-application.md#ap-212-vendor-sbom-intake) |  |
-| AP-2.13: Image Signing | Planned | CM-14, SI-7(15) | [AP-2.13](../04-sip/05-application.md#ap-213-image-signing) |  |
+| AP-2.13: Image Signing | Currently Does | CM-14, SI-7(15) | [AP-2.13](../04-sip/05-application.md#ap-213-image-signing) | KMP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#3-key-lifecycle-management) |
 | AP-2.14: Base Image Lineage Report | Planned | SR-4, SR-4(2) | [AP-2.14](../04-sip/05-application.md#ap-214-base-image-lineage-report) |  |
 | AP-2.15: IaC Scanning | Planned | CM-6(1) | [AP-2.15](../04-sip/05-application.md#ap-215-iac-scanning) |  |
 | AP-2.16: Container Hardening Verification | Planned | CM-6, CM-6(1) | [AP-2.16](../04-sip/05-application.md#ap-216-container-hardening-verification) |  |

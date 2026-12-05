@@ -10,6 +10,10 @@ LABEL mil.kestrel.image="build-base" \
       mil.kestrel.version="${IMAGE_VERSION}" \
       mil.kestrel.baseline="DI-3.2.3"
 
+# Cosign signs each image the job builds, AP-2.13.2. Its binary comes from Sigstore's own
+# image through Artifactory, pinned by digest. NOTIONAL: the digest is a placeholder.
+COPY --from=artifactory.kestrel.mil/ghcr/sigstore/cosign/cosign:v2.5.0@sha256:2222222222222222222222222222222222222222222222222222222222222222 /ko-app/cosign /usr/local/bin/cosign
+
 USER 0
 RUN microdnf -y install git-core python3.12 tar gzip jq \
     && microdnf clean all \

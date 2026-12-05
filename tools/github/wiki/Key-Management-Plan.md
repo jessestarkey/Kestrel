@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.8 |
-| Date | 2027-11-03 |
+| KMP Version | 0.9 |
+| Date | 2027-11-08 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -35,6 +35,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.6 | 2027-09-15 | KESTREL Tier 0 administrators | Added the recovery vaults to Section 2, and the daily key job, key exchange keys, and key register to Section 3 |
 | 0.7 | 2027-09-29 | KESTREL Tier 0 administrators | Added encryption at rest to Section 2, and extended customer-managed keys to dev/test data |
 | 0.8 | 2027-11-03 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the cryptographic inventory, NSA advisory PP-26-4956's immediate actions, and the crypto-agility requirements to Section 1 |
+| 0.9 | 2027-11-08 | KESTREL Tier 0 administrators, with the Platform Team | Added image signing, its trust at admission, and signing key compromise to Section 3 |
 
 ---
 
@@ -164,20 +165,25 @@ The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree
 
 ## 3. Key Lifecycle Management
 
-*Traces to DA-3.5.1 to DA-3.5.4.*
+*Traces to DA-3.5.1 to DA-3.5.4, and AP-2.13.1.*
 
 **Rotation.** Key Vault rotates the keys it generates on this cadence. Imported keys cannot rotate in place, so a [daily job](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/rotate-cmk.yml) on the key import host reads each key from both of its vaults. A key within 30 days of expiry gets a new version, generated in the HSMs and imported into both vaults. A key missing from either vault is imported there. Two vaults holding different material stop the job and page the Security Team, and the job never overwrites either one. A new etcd key version also needs a merge request, since each cluster's KMS setting names the version.
 
 | Key | Rotates every | Notes |
 |---|---|---|
 | Customer-managed keys for rows 1 to 12 and 14 to 18 | 1 year | Re-imported from the HSMs |
-| Pipeline release signing key | 1 year | Old signatures stay valid against the retired key's certificate |
+| Pipeline release signing key | 1 year | The new version's public key joins the admission trust files before its first signature, and the old one stays until no running image depends on it |
+| Pipeline dev/test signing key | 1 year | As the release signing key |
 | Fleet signing key | 2 years | Aircraft take the new key's certificate in a maintenance window first |
 | Datalink traffic keys | 30 days, on Fleet Operations' schedule | Superseded fleet-wide at once when an aircraft is lost |
 | Datalink key-encryption keys | 1 year | Loaded by key loader in a maintenance window |
 | Backup set keys | With each backup set | Escrowed, never rotated in place |
 | Root certificate authority | 20-year certificate, rekeyed at 10 years | Only in the nShield HSMs |
 | Issuing authorities | 5-year certificate, rekeyed at 2.5 years | Only in the nShield HSMs |
+
+**Image signing.** The pipeline's two signing keys are EC P-384 keys generated non-exportable in Key Vault's HSMs, release-signing in Platform Prod and devtest-signing in Platform Dev/Test. Cosign signs each image by digest through Key Vault, as the [signing template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/image-signing.gitlab-ci.yml) sets out, using the runner's workload identity, so no job holds a key. Only the protected release runner's identity may use the release key. Signatures are stored beside each image in Artifactory and never sent to the public Sigstore transparency log, which KESTREL cannot reach. Each cluster's admission trusts only the public halves, kept in [the trust files](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/admission).
+
+**Signing key compromise.** A compromised signing key's public key is removed from the trust files first, so admission refuses every image it signed. Key Vault then creates a new key version, its public key joins the trust files, and the release pipeline re-signs every current release with it. Both keys move to ML-DSA-87 or LMS before 2030, as the cryptographic inventory in Section 1 records.
 
 **Key hierarchy.** The nShield security world protects every key the HSMs hold. Root keys sign the issuing authorities. Key-encryption keys, generated in the HSMs, are imported into each spoke's Key Vault. Those keys wrap the data-encryption keys each storage service uses. A data-encryption key never wraps another key, and no key-encryption key ever leaves an HSM-backed tier in the clear.
 

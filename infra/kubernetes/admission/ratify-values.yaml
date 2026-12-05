@@ -1,0 +1,20 @@
+# Ratify's Helm values on every AKS cluster. AP-2.13.3.
+#
+# Ratify verifies each image's Cosign signature for Gatekeeper. The chart's own Cosign
+# and Notation verifiers are off, since the trusted keys and the verifier are declared in
+# trust-prod.yaml and trust-devtest.yaml instead. Its timeout matches Gatekeeper's
+# webhook timeout, as the chart requires. Images come through Artifactory's GitHub
+# registry remote.
+image:
+  repository: artifactory.kestrel.mil/ghcr/ratify-project/ratify
+  crdRepository: artifactory.kestrel.mil/ghcr/ratify-project/ratify-crds
+  tag: v1.4.0
+gatekeeper:
+  version: "3.18.0"
+notation:
+  enabled: false
+cosign:
+  enabled: false
+provider:
+  timeout:
+    validationTimeoutSeconds: 5

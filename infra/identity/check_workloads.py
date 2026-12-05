@@ -67,7 +67,7 @@ for r in runners['runners']:
 manifests = glob.glob(os.path.join(INFRA, 'pipeline', 'manifests', '*.yaml')) + glob.glob(os.path.join(INFRA, 'kubernetes', '**', '*.yaml'), recursive=True)
 docs = []
 for path in manifests:
-    docs += [(path, d) for d in yaml.safe_load_all(open(path, encoding='utf-8')) if d]
+    docs += [(path, d) for d in yaml.safe_load_all(open(path, encoding='utf-8')) if d and 'kind' in d]  # Helm values files are not manifests
 for path, d in docs:
     md = d.get('metadata', {})
     if d['kind'] == 'ServiceAccount' and mech['sa_annotation'] in md.get('annotations', {}):

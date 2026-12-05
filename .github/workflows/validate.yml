@@ -131,6 +131,10 @@ jobs:
         run: |
           python3 infra/artifactory/check.py
           python3 infra/artifactory/test_check.py
+      - name: Check image signing and admission
+        run: |
+          python3 infra/kubernetes/admission/check.py
+          python3 infra/kubernetes/admission/test_check.py
       - name: Validate the runner manifests
         run: docker run --rm -v "$PWD/infra/pipeline:/p" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /p/manifests
       - name: Check the compute baselines

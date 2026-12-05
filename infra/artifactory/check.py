@@ -8,7 +8,7 @@ The rules:
       against vendor SDKs.
   (3) The firewall's F30 package sources are exactly the hosts the repositories reach.
   (4) No two repositories share a key.
-  (5) Every image the runners and Containerfiles use comes from an Artifactory image
+  (5) Every image the runners, Containerfiles, and admission charts use comes from an Artifactory image
       repository listed here, and an image from a remote carries the upstream path of one
       of that remote's namespaces.
   (6) The OpenTofu root builds every ecosystem's repositories.
@@ -74,7 +74,20 @@ refs += [runners['image'], runners['helper_image']] + [i.rstrip('*') for i in ru
 base = yaml.safe_load(open(os.path.join(INFRA, 'images', 'containers', 'base-images.yaml'), encoding='utf-8'))
 refs += base['upstream'] + [i['published'] for i in base['images'].values()]
 for cf in glob.glob(os.path.join(INFRA, 'images', 'containers', '*', 'Containerfile')):
-    refs += re.findall(r'^FROM\s+(\S+)', open(cf, encoding='utf-8').read(), re.M)
+    text = open(cf, encoding='utf-8').read()
+    refs += re.findall(r'^FROM\s+(\S+)', text, re.M) + re.findall(r'^COPY\s+--from=(\S+/\S+)', text, re.M)
+def repositories(node):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ('repository', 'crdRepository') and isinstance(v, str):
+                yield v
+            else:
+                yield from repositories(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from repositories(v)
+for values in glob.glob(os.path.join(INFRA, 'kubernetes', 'admission', '*-values.yaml')):
+    refs += list(repositories(yaml.safe_load(open(values, encoding='utf-8'))))
 for ref in refs:
     host, _, path = ref.partition('/')
     if host != HOST:

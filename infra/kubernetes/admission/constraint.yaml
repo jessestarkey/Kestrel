@@ -1,0 +1,16 @@
+# The constraint that refuses an unsigned or untrusted image. AP-2.13.3.
+#
+# It uses the ratifyverification template from Ratify's v1.4.0 policy library, applied
+# with Ratify. Every pod outside kube-system and gatekeeper-system is checked, and a pod
+# whose image Ratify cannot verify is denied.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: RatifyVerification
+metadata:
+  name: kestrel-signed-images
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: [Pod]
+    excludedNamespaces: [kube-system, gatekeeper-system]

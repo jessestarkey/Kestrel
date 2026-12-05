@@ -1,0 +1,39 @@
+# Gatekeeper's Helm values on every AKS cluster. AP-2.13.3, ahead of AP-2.19.
+#
+# Gatekeeper is the admission engine. Ratify answers its external data calls, so a pod
+# whose image lacks a trusted signature is refused. The webhook fails closed: if
+# Gatekeeper or Ratify cannot answer, the pod is refused rather than admitted unchecked.
+# Only kube-system and gatekeeper-system are exempt, since Gatekeeper and Ratify cannot
+# check their own images before they run. Policy-as-Code Evaluation, AP-2.19, adds its
+# own constraints to this engine later. Images come through Artifactory's Docker Hub
+# remote, which serves only these projects. The tags are pinned here and their digests
+# confirmed at deployment.
+replicas: 3
+enableExternalData: true
+validatingWebhookFailurePolicy: Fail
+validatingWebhookTimeoutSeconds: 5
+controllerManager:
+  exemptNamespaces: [kube-system, gatekeeper-system]
+image:
+  repository: artifactory.kestrel.mil/dockerhub/openpolicyagent/gatekeeper
+  crdRepository: artifactory.kestrel.mil/dockerhub/openpolicyagent/gatekeeper-crds
+  release: v3.18.0
+postInstall:
+  labelNamespace:
+    image:
+      repository: artifactory.kestrel.mil/dockerhub/openpolicyagent/gatekeeper-crds
+      tag: v3.18.0
+  probeWebhook:
+    image:
+      repository: artifactory.kestrel.mil/dockerhub/curlimages/curl
+      tag: 8.11.1
+postUpgrade:
+  labelNamespace:
+    image:
+      repository: artifactory.kestrel.mil/dockerhub/openpolicyagent/gatekeeper-crds
+      tag: v3.18.0
+preUninstall:
+  deleteWebhookConfigurations:
+    image:
+      repository: artifactory.kestrel.mil/dockerhub/openpolicyagent/gatekeeper-crds
+      tag: v3.18.0

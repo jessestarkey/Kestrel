@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.36 |
-| Date | 2027-11-06 |
+| SCTM Version | 0.37 |
+| Date | 2027-11-08 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -62,6 +62,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.34 | 2027-11-03 | KESTREL ISSM | Recorded the cryptographic inventory and the TLS actions from NSA advisory PP-26-4956 |
 | 0.35 | 2027-11-04 | KESTREL ISSM | Recorded the package sources and reserved package names |
 | 0.36 | 2027-11-06 | KESTREL ISSM | Recorded the approved Application Security Plan |
+| 0.37 | 2027-11-08 | KESTREL ISSM | Recorded image signing and signature checking at admission |
 
 ---
 
@@ -610,7 +611,7 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 | SI-7(2) | Software, Firmware, and Information Integrity \| Automated Notifications of Integrity Violations | System-Specific | Planned | File integrity monitoring will alert the Security Team on any integrity violation it finds. The SSP describes it under [DI-5.4](../06-ssp/03-device-and-infrastructure.md#di-5-endpoint-security). |
 | SI-7(5) | Software, Firmware, and Information Integrity \| Automated Response to Integrity Violations | System-Specific | Planned | An integrity violation will trigger an automatic response where it is safe to do so. A training batch that fails its screens is blocked from the training zone, and a host that fails integrity checks is flagged for response. The SSP describes them under [DI-5.4](../06-ssp/03-device-and-infrastructure.md#di-5-endpoint-security), [AI-2.1](../06-ssp/06-artificial-intelligence.md#ai-2-data-engineering). |
 | SI-7(7) | Software, Firmware, and Information Integrity \| Integration of Detection and Response | System-Specific | Planned | Integrity violations will feed incident response directly, raising alerts in Splunk that open incident records under the IRP. The SSP describes it under [DI-5.4](../06-ssp/03-device-and-infrastructure.md#di-5-endpoint-security). |
-| SI-7(15) | Software, Firmware, and Information Integrity \| Code Authentication | System-Specific | Planned | Code will be authenticated before it is installed or run. Release images and packages are signed with Cosign, and only signed images with a Certification to Field attestation are admitted to production. Pretrained checkpoints are checked against their publisher's signature or digest, and reference and trained models are signed. Firmware is verified against its manufacturer's signature or published hash. The SSP describes them under [AP-2.13](../06-ssp/05-application.md#ap-2-development-and-continuous-integration), [AI-1.5](../06-ssp/06-artificial-intelligence.md#ai-1-scoping-requirements-and-design), [AI-3.3](../06-ssp/06-artificial-intelligence.md#ai-3-experimentation), [AI-4.14](../06-ssp/06-artificial-intelligence.md#ai-4-development-and-continuous-integration), [GV-3.4](../06-ssp/11-governance.md#gv-3-third-party-and-supply-chain-governance). |
+| SI-7(15) | Software, Firmware, and Information Integrity \| Code Authentication | System-Specific | Partially implemented | Code will be authenticated before it is installed or run. Release images and packages are signed with Cosign, and only signed images with a Certification to Field attestation are admitted to production. Pretrained checkpoints are checked against their publisher's signature or digest, and reference and trained models are signed. Firmware is verified against its manufacturer's signature or published hash. The SSP describes them under [AP-2.13](../06-ssp/05-application.md#ap-2-development-and-continuous-integration), [AI-1.5](../06-ssp/06-artificial-intelligence.md#ai-1-scoping-requirements-and-design), [AI-3.3](../06-ssp/06-artificial-intelligence.md#ai-3-experimentation), [AI-4.14](../06-ssp/06-artificial-intelligence.md#ai-4-development-and-continuous-integration), [GV-3.4](../06-ssp/11-governance.md#gv-3-third-party-and-supply-chain-governance). Evidence: [AP-2.13.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.13.3/README.md). |
 | SI-8 | Spam Protection | Removed | Removed | CCSD tailoring action 1 removed it. |
 | SI-8(2) | Spam Protection \| Automatic Updates | Removed | Removed | CCSD tailoring action 1 removed it with its base control. |
 | SI-10 | Information Input Validation | System-Specific | Planned | Inputs will be validated before they are used. The WAF and API Management check each request against its schema, and the model endpoints check type, size, and format before LLM Guard screens prompts for injection. Training labels and retraining records are validated for schema, ranges, and floods. The SSP describes them under [ID-2.3](../06-ssp/02-identity.md#id-2-user-identity-protection), [NE-2.6](../06-ssp/04-network-and-environment.md#ne-2-network-boundary-security), [AP-3.4](../06-ssp/05-application.md#ap-3-testing-and-continuous-delivery), [AI-2.2](../06-ssp/06-artificial-intelligence.md#ai-2-data-engineering), [AI-7.2](../06-ssp/06-artificial-intelligence.md#ai-7-continuous-training), [AI-8.5](../06-ssp/06-artificial-intelligence.md#ai-8-model-serving). Evidence: [DE-2.6.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.6.1/README.md). |

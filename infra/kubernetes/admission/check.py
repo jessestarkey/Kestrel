@@ -1,0 +1,113 @@
+"""Check KESTREL's image signing and signature admission. AP-2.13.1 to AP-2.13.3.
+
+The rules:
+  (1) Gatekeeper calls Ratify through external data, fails closed, exempts only
+      kube-system and gatekeeper-system, and waits as long as Ratify's timeout.
+  (2) Ratify's chart verifiers are off, so only the verifier declared here runs, and its
+      Gatekeeper version matches the Gatekeeper installed.
+  (3) The prod cluster trusts only the release key, and the dev/test clusters trust the
+      dev/test and release keys. Each trusted key is an EC P-384 public key and nothing
+      more, and names a signing key its spoke's Key Vault holds as an HSM key.
+  (4) The verifier checks only images from Artifactory, against those keys, and never
+      calls the public transparency log.
+  (5) The constraint denies, checks pods, and exempts the same namespaces as Gatekeeper.
+  (6) The signing template signs only by digest, keeps signatures off the public
+      transparency log, verifies after signing, uses Azure Government, and names the
+      same vault keys. Only the release runner's identity may use the release key.
+
+Run from the repository root: python infra/kubernetes/admission/check.py [admission-dir]
+"""
+import os, re, sys
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = sys.argv[1] if len(sys.argv) > 1 else HERE
+INFRA = os.path.dirname(os.path.dirname(HERE))
+errors = []
+
+def load(name):
+    return [d for d in yaml.safe_load_all(open(os.path.join(D, name), encoding='utf-8')) if d]
+
+SYSTEM = {'kube-system', 'gatekeeper-system'}
+P384 = 'MHYwEAYHKoZIzj0CAQYFK4EEACID'  # the DER prefix of every P-384 public key
+
+# (1) Gatekeeper.
+gk = load('gatekeeper-values.yaml')[0]
+if gk.get('enableExternalData') is not True:
+    errors.append('gatekeeper: external data must be on, so Ratify can answer')
+if gk.get('validatingWebhookFailurePolicy') != 'Fail':
+    errors.append('gatekeeper: the webhook must fail closed')
+if set(gk.get('controllerManager', {}).get('exemptNamespaces', [])) != SYSTEM:
+    errors.append(f'gatekeeper: only {sorted(SYSTEM)} may be exempt')
+
+# (2) Ratify.
+rt = load('ratify-values.yaml')[0]
+if rt.get('cosign', {}).get('enabled') is not False or rt.get('notation', {}).get('enabled') is not False:
+    errors.append("ratify: the chart's own verifiers must be off")
+if rt.get('provider', {}).get('timeout', {}).get('validationTimeoutSeconds') != gk.get('validatingWebhookTimeoutSeconds'):
+    errors.append("ratify: its timeout must match Gatekeeper's webhook timeout")
+if 'v' + str(rt.get('gatekeeper', {}).get('version')) != gk.get('image', {}).get('release'):
+    errors.append('ratify: its Gatekeeper version must match the Gatekeeper installed')
+
+# (3) and (4) The trusted keys and the verifier.
+vault_keys = {}
+for spoke in ('plat-prod', 'plat-devtest'):
+    t = open(os.path.join(INFRA, 'landing-zone', 'spokes', f'{spoke}.tfvars'), encoding='utf-8').read()
+    for name, typ in re.findall(r'^\s*([a-z-]+-signing)\s*=\s*\{\s*type\s*=\s*"([A-Z-]+)"', t, re.M):
+        vault_keys[name] = (spoke, typ)
+WANT = {'trust-prod.yaml': ['release-signing'], 'trust-devtest.yaml': ['devtest-signing', 'release-signing']}
+for f, want in WANT.items():
+    docs = load(f)
+    kmps = {d['metadata']['name']: d for d in docs if d['kind'] == 'KeyManagementProvider'}
+    vers = [d for d in docs if d['kind'] == 'Verifier']
+    if sorted(kmps) != sorted(want):
+        errors.append(f'{f}: must trust exactly {want}, not {sorted(kmps)}')
+    for name, k in kmps.items():
+        p = k['spec'].get('parameters', {})
+        body = ''.join(p.get('value', '').split()[3:-3]) if p.get('value') else ''
+        if k['spec'].get('type') != 'inline' or p.get('contentType') != 'key' or 'PRIVATE' in p.get('value', '') \
+                or not p.get('value', '').strip().startswith('-----BEGIN PUBLIC KEY-----') or not body.startswith(P384):
+            errors.append(f'{f}: {name} must be an inline EC P-384 public key')
+        if vault_keys.get(name, (None, None))[1] != 'EC-HSM':
+            errors.append(f'{f}: {name} is not an HSM signing key in a platform vault')
+    if len(vers) != 1 or vers[0]['spec'].get('name') != 'cosign':
+        errors.append(f'{f}: needs exactly one Cosign verifier')
+        continue
+    for tp in vers[0]['spec']['parameters']['trustPolicies']:
+        if tp.get('tLogVerify') is not False:
+            errors.append(f'{f}: the verifier must not call the public transparency log')
+        if tp.get('scopes') != ['artifactory.kestrel.mil/*']:
+            errors.append(f'{f}: the verifier must cover only images from Artifactory')
+        if sorted(k.get('provider') for k in tp.get('keys', [])) != sorted(want):
+            errors.append(f'{f}: the verifier must check against {want}')
+
+# (5) The constraint.
+c = load('constraint.yaml')[0]
+if c.get('kind') != 'RatifyVerification' or c['spec'].get('enforcementAction') != 'deny':
+    errors.append('constraint: must deny what Ratify cannot verify')
+if set(c['spec']['match'].get('excludedNamespaces', [])) != SYSTEM:
+    errors.append('constraint: must exempt the same namespaces as Gatekeeper')
+if not any('Pod' in k.get('kinds', []) for k in c['spec']['match'].get('kinds', [])):
+    errors.append('constraint: must check pods')
+
+# (6) The signing template and who may sign for release.
+tpl = open(os.path.join(INFRA, 'pipeline', 'templates', 'image-signing.gitlab-ci.yml'), encoding='utf-8').read()
+for need, why in [('--tlog-upload=false', 'keep signatures off the public transparency log'),
+                  ('cosign verify', 'verify each signature after signing'),
+                  ('AZURE_ENVIRONMENT: AZUREUSGOVERNMENT', 'use Azure Government'),
+                  ('@sha256:*)', 'sign only by digest')]:
+    if need not in tpl:
+        errors.append(f'signing template: must {why}')
+for name, (spoke, _) in vault_keys.items():
+    if f'azurekms://kv-kestrel-{spoke}.vault.usgovcloudapi.net/{name}' not in tpl:
+        errors.append(f'signing template: must name {name} in kv-kestrel-{spoke}')
+wl = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'workloads.yaml'), encoding='utf-8'))['identities']
+holders = sorted(i['name'] for i in wl for g in i.get('vault_grants', []) if g['name'] == 'release-signing')
+if holders != ['runner-release']:
+    errors.append(f'only the release runner may use the release key, not {holders}')
+
+if errors:
+    print('\n'.join(errors))
+    sys.exit(1)
+print(f'Gatekeeper fails closed with Ratify, prod trusts only the release key, {len(vault_keys)} HSM signing keys '
+      'match the trust files and the signing template, and only the release runner signs releases')

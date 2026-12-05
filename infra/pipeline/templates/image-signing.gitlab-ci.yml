@@ -1,0 +1,41 @@
+# Signs the image a job just built, inside that build, with Cosign and an HSM-backed Key
+# Vault key. AP-2.13.1 and AP-2.13.2.
+#
+# The key never leaves Key Vault Premium. Cosign asks the vault to sign each image's
+# digest, authenticating with the runner's workload identity through Azure's default
+# credential chain, so no job holds a key or a secret. AZURE_ENVIRONMENT points Cosign
+# at Azure Government. KESTREL has no route to the public Sigstore transparency log, so
+# signatures are not uploaded to it, and the signature is stored beside the image in
+# Artifactory. Ratify checks it at admission against the public keys in
+# infra/kubernetes/admission. A vendor image is signed the same way, by the job that
+# scans it after the mirror fetches it, so admission trusts only what KESTREL checked.
+#
+# Every team's dev/test builds sign with Platform Dev/Test's key. The release pipeline's
+# jobs set SIGNING_KEY to the release key, and only the protected release runner's
+# identity may use it, after Certification to Field approves the release. A job on any
+# other runner that names the release key is refused by Key Vault. Extend .sign-image
+# after the job pushes its image, and set IMAGE to the pushed image by digest:
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       file: image-signing.gitlab-ci.yml
+#   build:
+#     extends: .sign-image
+#     script:
+#       - IMAGE=$(push the image and print artifactory.kestrel.mil/platform/name@sha256:digest)
+#       - !reference [.sign-image, script]
+
+variables:
+  DEVTEST_SIGNING_KEY: azurekms://kv-kestrel-plat-devtest.vault.usgovcloudapi.net/devtest-signing
+  RELEASE_SIGNING_KEY: azurekms://kv-kestrel-plat-prod.vault.usgovcloudapi.net/release-signing
+
+.sign-image:
+  variables:
+    AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+    COSIGN_YES: "true"
+  script:
+    - test -n "$AZURE_CLIENT_ID" && test -r "$AZURE_FEDERATED_TOKEN_FILE"
+    - 'case "$IMAGE" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "sign only an image in Artifactory, by digest: $IMAGE"; exit 1;; esac'
+    - KEY="${SIGNING_KEY:-$DEVTEST_SIGNING_KEY}"
+    - cosign sign --key "$KEY" --tlog-upload=false "$IMAGE"
+    - cosign verify --key "$KEY" --insecure-ignore-tlog "$IMAGE" > /dev/null

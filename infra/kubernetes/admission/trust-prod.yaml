@@ -1,0 +1,44 @@
+# The signing keys the prod cluster trusts, and the Cosign verifier that checks them. AP-2.13.1
+# and AP-2.13.3.
+#
+# Each key is the public half of an HSM-backed Key Vault key. Only the public key is
+# here, so nothing secret is in the repository. Ratify checks signatures only against
+# these keys and only for images from Artifactory, and never asks the public Sigstore
+# transparency log, which KESTREL cannot reach. When Key Vault rotates a key, its new
+# version's public key is added here before the first image is signed with it, and the
+# old one stays until no running image depends on it.
+#
+# NOTIONAL: KESTREL is fictional, so these public keys were generated for the demo and
+# match no real signing key.
+#
+# The prod cluster admits only images signed with the release key.
+---
+apiVersion: config.ratify.deislabs.io/v1beta1
+kind: KeyManagementProvider
+metadata:
+  name: release-signing
+spec:
+  type: inline
+  parameters:
+    contentType: key
+    value: |
+          -----BEGIN PUBLIC KEY-----
+          MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEIPW/giVTReyBgQDWUsvPKM/9W+bNFf2B
+          W2BtI0fGQv0pQbN55jGbXeMAra21FNisfANTuOV4m9+452qYjyUND4iQ6Ypznsz+
+          jBg1y5kLCC+raREsVucbiHEe/fu7LuVP
+          -----END PUBLIC KEY-----
+---
+apiVersion: config.ratify.deislabs.io/v1beta1
+kind: Verifier
+metadata:
+  name: verifier-cosign
+spec:
+  name: cosign
+  artifactTypes: application/vnd.dev.cosign.artifact.sig.v1+json
+  parameters:
+    trustPolicies:
+      - name: kestrel
+        scopes: ["artifactory.kestrel.mil/*"]
+        tLogVerify: false
+        keys:
+            - provider: release-signing
