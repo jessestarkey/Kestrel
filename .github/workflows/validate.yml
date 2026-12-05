@@ -166,8 +166,9 @@ jobs:
       - uses: open-policy-agent/setup-opa@v2
         with:
           version: 1.4.2
-      - run: opa fmt --list --fail infra/policy/opa
+      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance
       - run: opa test infra/policy/opa -v
+      - run: opa test infra/policy/provenance -v
 
   opentofu:
     name: Landing zone and identity (OpenTofu)

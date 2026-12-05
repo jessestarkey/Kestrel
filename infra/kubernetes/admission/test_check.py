@@ -17,6 +17,7 @@ CASES = {
     'a verifier that calls the public transparency log': ('trust-prod.yaml', 'tLogVerify: false', 'tLogVerify: true'),
     'a verifier that covers any registry': ('trust-devtest.yaml', 'scopes: ["artifactory.kestrel.mil/*"]', 'scopes: ["*"]'),
     'a trusted key that is not P-384': ('trust-prod.yaml', 'MHYwEAYHKoZIzj0CAQYFK4EEACID', 'MFkwEwYHKoZIzj0CAQYIKoZIzj0D'),
+    "a trusted key that differs from the gate's copy": ('trust-devtest.yaml', 'MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEjBei', 'MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEjBej'),
     'a constraint that only warns': ('constraint.yaml', 'enforcementAction: deny', 'enforcementAction: warn'),
 }
 check = os.path.join(HERE, 'check.py')

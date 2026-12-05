@@ -12,7 +12,7 @@ runners:
       request_concurrency = 2
       [runners.kubernetes]
         namespace = "gitlab-runner-mt2"
-        image = "artifactory.kestrel.mil/platform/build-base:2027.11.1"
+        image = "artifactory.kestrel.mil/platform/build-base:2027.11.2"
         helper_image = "artifactory.kestrel.mil/gitlab/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v17.11.0"
         privileged = false
         allow_privilege_escalation = false

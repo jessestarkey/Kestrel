@@ -65,6 +65,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.36 | 2027-11-04 | KESTREL ISSM | Recorded Artifactory's package sources and the reserved internal package names |
 | 0.37 | 2027-11-06 | KESTREL ISSM | Recorded the approval of Application Security Plan version 1.0 |
 | 0.38 | 2027-11-08 | KESTREL ISSM | Recorded image signing and signature checking at admission |
+| 0.39 | 2027-11-10 | KESTREL ISSM | Recorded build provenance and its check at the release gate |
 
 ---
 

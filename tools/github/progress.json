@@ -39,6 +39,18 @@
   "status": "Done",
   "as_of": "2027-10-27"
  },
+ "AP-2.24": {
+  "status": "Done",
+  "as_of": "2027-11-10"
+ },
+ "AP-2.24.1": {
+  "status": "Done",
+  "as_of": "2027-11-10"
+ },
+ "AP-2.24.2": {
+  "status": "Done",
+  "as_of": "2027-11-10"
+ },
  "AP-2.7": {
   "status": "In Progress",
   "as_of": "2027-11-04"

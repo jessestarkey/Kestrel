@@ -14,10 +14,14 @@ The rules:
   (6) The signing template signs only by digest, keeps signatures off the public
       transparency log, verifies after signing, uses Azure Government, and names the
       same vault keys. Only the release runner's identity may use the release key.
+  (7) Build provenance comes from the runner, is attached off the public transparency
+      log, and is checked at the release gate by the provenance policy. The gate's public
+      key matches the one admission trusts, and the policy's builders are exactly the
+      team runners. AP-2.24.1 and AP-2.24.2.
 
 Run from the repository root: python infra/kubernetes/admission/check.py [admission-dir]
 """
-import os, re, sys
+import json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -106,8 +110,29 @@ holders = sorted(i['name'] for i in wl for g in i.get('vault_grants', []) if g['
 if holders != ['runner-release']:
     errors.append(f'only the release runner may use the release key, not {holders}')
 
+# (7) Provenance.
+prov = open(os.path.join(INFRA, 'pipeline', 'templates', 'provenance.gitlab-ci.yml'), encoding='utf-8').read()
+for need, why in [('RUNNER_GENERATE_ARTIFACTS_METADATA: "true"', 'have the runner generate provenance'),
+                  ('--tlog-upload=false', 'keep attestations off the public transparency log'),
+                  ('--type slsaprovenance1', 'attach SLSA v1 provenance'),
+                  ('--namespace provenance', 'check provenance with the provenance policy'),
+                  ('--key infra/crypto/signing/devtest-signing.pub', 'verify against the dev/test public key')]:
+    if need not in prov:
+        errors.append(f'provenance template: must {why}')
+for name in ('release-signing', 'devtest-signing'):
+    pub = open(os.path.join(INFRA, 'crypto', 'signing', f'{name}.pub'), encoding='utf-8').read().split()
+    for f in WANT:
+        for d in load(f):
+            if d['kind'] == 'KeyManagementProvider' and d['metadata']['name'] == name and d['spec']['parameters']['value'].split() != pub:
+                errors.append(f'{f}: {name} does not match infra/crypto/signing/{name}.pub')
+builders = json.load(open(os.path.join(INFRA, 'policy', 'provenance', 'builders.json'), encoding='utf-8'))['builders']['runners']
+runners = yaml.safe_load(open(os.path.join(INFRA, 'pipeline', 'runners.yaml'), encoding='utf-8'))['runners']
+team = sorted(r['id'] for r in runners if not r.get('protected'))
+if sorted(builders) != team or len(set(builders.values())) != len(builders):
+    errors.append(f'provenance policy: its builders must be exactly the team runners {team}, each with its own ID')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f'Gatekeeper fails closed with Ratify, prod trusts only the release key, {len(vault_keys)} HSM signing keys '
-      'match the trust files and the signing template, and only the release runner signs releases')
+      'match the trust files and the signing template, and only the release runner signs releases, after a provenance check')

@@ -1,0 +1,7 @@
+{
+  "builders": {
+    "comment": "GitLab's ID for each team runner that builds images, from infra/pipeline/runners.yaml. The release runner signs releases and builds nothing. NOTIONAL: the IDs are invented.",
+    "host": "https://gitlab.kestrel.mil/",
+    "runners": {"platform": 101, "data": 102, "ml": 103, "mt1": 104, "mt2": 105}
+  }
+}

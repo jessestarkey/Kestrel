@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.37 |
-| Date | 2027-11-08 |
+| SCTM Version | 0.38 |
+| Date | 2027-11-10 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -63,6 +63,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.35 | 2027-11-04 | KESTREL ISSM | Recorded the package sources and reserved package names |
 | 0.36 | 2027-11-06 | KESTREL ISSM | Recorded the approved Application Security Plan |
 | 0.37 | 2027-11-08 | KESTREL ISSM | Recorded image signing and signature checking at admission |
+| 0.38 | 2027-11-10 | KESTREL ISSM | Recorded build provenance and its check at the release gate |
 
 ---
 

@@ -11,7 +11,7 @@
 # runner is created in GitLab. They are recorded here so the review can compare them.
 
 defaults:
-  image: artifactory.kestrel.mil/platform/build-base:2027.11.1
+  image: artifactory.kestrel.mil/platform/build-base:2027.11.2
   helper_image: artifactory.kestrel.mil/gitlab/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v17.11.0
   allowed_images: [artifactory.kestrel.mil/*]
   run_as_user: 10001

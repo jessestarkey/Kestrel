@@ -1,0 +1,50 @@
+# Build provenance for every image, and its check at the release gate. AP-2.24.1 and
+# AP-2.24.2.
+#
+# Generation. The GitLab runner, not the job's script, writes an SLSA v1 provenance
+# statement for the files a job saves as artifacts, when RUNNER_GENERATE_ARTIFACTS_METADATA
+# is set. It names the runner as the builder, the project, the job, and the commit. A
+# build job saves the image it pushed, by digest, in image-ref.txt, so the runner's
+# statement covers that file. The attest job then checks the file's hash against the
+# statement and attaches the runner's predicate to the image with Cosign, signed with the
+# dev/test key and kept off the public transparency log.
+#
+# Verification. Before the release key signs anything, the release pipeline verifies the
+# image's provenance against the dev/test key and runs infra/policy/provenance with
+# Conftest. An image is refused unless one of KESTREL's team runners built it from the
+# project and commit being released. Since the release signature follows only a passed
+# check, admission's release-signature check also stands for verified provenance. The
+# release project's checkout of this repository supplies the policy and the public key.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       file: [image-signing.gitlab-ci.yml, provenance.gitlab-ci.yml]
+#   build:     { extends: .build-provenance, script: [..., 'echo "$IMAGE" > image-ref.txt'] }
+#   attest:    { extends: .attest-provenance, needs: [build] }
+#   release:   { extends: .verify-provenance, needs: [build], then the release signing job }
+
+.build-provenance:
+  variables:
+    RUNNER_GENERATE_ARTIFACTS_METADATA: "true"
+  artifacts:
+    paths: [image-ref.txt]
+    expire_in: 90 days
+
+.attest-provenance:
+  variables:
+    AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+    COSIGN_YES: "true"
+  script:
+    - IMAGE=$(cat image-ref.txt)
+    - 'case "$IMAGE" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "attest only an image in Artifactory, by digest: $IMAGE"; exit 1;; esac'
+    - HASH=$(sha256sum image-ref.txt | cut -d" " -f1)
+    - jq -e --arg h "$HASH" '.predicateType == "https://slsa.dev/provenance/v1" and any(.subject[]; .name == "image-ref.txt" and .digest.sha256 == $h)' artifacts-metadata.json
+    - jq '.predicate' artifacts-metadata.json > predicate.json
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type slsaprovenance1 --predicate predicate.json --tlog-upload=false "$IMAGE"
+
+.verify-provenance:
+  script:
+    - IMAGE=$(cat image-ref.txt)
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type slsaprovenance1 "$IMAGE" | head -n 1 | jq -r '.payload' | base64 -d > statement.json
+    - jq -n --arg s "$CI_PROJECT_URL" --arg c "$CI_COMMIT_SHA" '{expected: {source: $s, commit: $c}}' > expected.json
+    - conftest test statement.json --policy infra/policy/provenance --namespace provenance --data infra/policy/provenance/builders.json --data expected.json

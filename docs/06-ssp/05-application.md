@@ -65,7 +65,9 @@ Releases that pass are signed. Cosign signs every release image and package in t
 
 Image signing and its check at admission are in place. Each build signs its image by digest inside the job, through Key Vault, with the runner's workload identity, so no job holds a key. Only the protected release runner's identity may use the release key. Signatures stay in Artifactory beside each image, since KESTREL cannot reach the public Sigstore transparency log. Gatekeeper fails closed, and Ratify admits to production only images signed with the release key, and to the dev/test clusters images signed with either key.
 
-However, admission checks only the signature today, since the Certification to Field attestation and the build provenance join the check once those outcomes are built. Packages other than images, such as the Python and Go packages KESTREL publishes to Artifactory, are not yet signed. Pods in kube-system and gatekeeper-system are not checked at admission, since Gatekeeper and Ratify cannot check their own images before they run.
+Every build's provenance is now checked as well, before any release is signed. The GitLab runner, not the job's script, records which runner built the image, from which project and commit. That record is attached to the image, and the release pipeline checks it with an Open Policy Agent policy before the release key signs anything. So an image with the release signature has passed the provenance check, though admission itself checks only the signature, until the Certification to Field attestation exists.
+
+However, the provenance is signed with the dev/test key in a job the team's own pipeline runs. A compromised team pipeline could therefore attach a false record, so the provenance meets SLSA Build Level 2 rather than Level 3. The runner's record also names the commit but not the pipeline templates it included, until signed pipeline definitions are in place. Packages other than images, such as the Python and Go packages KESTREL publishes to Artifactory, are not yet signed. Pods in kube-system and gatekeeper-system are not checked at admission, since Gatekeeper and Ratify cannot check their own images before they run.
 
 Vendor images are signed again once the mirror has scanned them. The fleet signing key never leaves the nShield HSMs in the data center. Before it signs anything for the fleet, the signing host checks the cloud signature, the build provenance, and the Certification to Field approval.
 
@@ -106,7 +108,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.21: Ephemeral/Isolated Build Environments | Currently Does | CM-2(6), SA-3(1), SC-39 | [AP-2.21](../04-sip/05-application.md#ap-221-ephemeralisolated-build-environments) |  |
 | AP-2.22: Least-Privilege CI/Build Infrastructure Access | Currently Does | AC-6, CM-5, CM-5(5), SA-3(1) | [AP-2.22](../04-sip/05-application.md#ap-222-least-privilege-cibuild-infrastructure-access) |  |
 | AP-2.23: Signed/Verified Pipeline Definitions | Planned | CM-14, SA-10 | [AP-2.23](../04-sip/05-application.md#ap-223-signedverified-pipeline-definitions) |  |
-| AP-2.24: Build Provenance and Attestation (SLSA) | Planned | SR-4, SR-4(3) | [AP-2.24](../04-sip/05-application.md#ap-224-build-provenance-and-attestation-slsa) |  |
+| AP-2.24: Build Provenance and Attestation (SLSA) | Currently Does | SR-4, SR-4(3) | [AP-2.24](../04-sip/05-application.md#ap-224-build-provenance-and-attestation-slsa) |  |
 | AP-2.25: CI Credential and Secrets Management | Planned | IA-5(6), IA-5(7), SA-3(1) | [AP-2.25](../04-sip/05-application.md#ap-225-ci-credential-and-secrets-management) |  |
 
 ## AP-3: Testing and Continuous Delivery

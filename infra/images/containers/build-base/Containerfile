@@ -10,9 +10,11 @@ LABEL mil.kestrel.image="build-base" \
       mil.kestrel.version="${IMAGE_VERSION}" \
       mil.kestrel.baseline="DI-3.2.3"
 
-# Cosign signs each image the job builds, AP-2.13.2. Its binary comes from Sigstore's own
-# image through Artifactory, pinned by digest. NOTIONAL: the digest is a placeholder.
-COPY --from=artifactory.kestrel.mil/ghcr/sigstore/cosign/cosign:v2.5.0@sha256:2222222222222222222222222222222222222222222222222222222222222222 /ko-app/cosign /usr/local/bin/cosign
+# Cosign signs each image and attaches its provenance, AP-2.13.2 and AP-2.24.1. Conftest
+# checks provenance at the release gate, AP-2.24.2. Each binary comes from its project's
+# own image through Artifactory, pinned by the digest the project publishes.
+COPY --from=artifactory.kestrel.mil/ghcr/sigstore/cosign/cosign:v2.5.0@sha256:e82eb6d42ccb6bc048d8d9e5e598e4d5178e1af6c00e54e02c9b0569c5f3ec11 /ko-app/cosign /usr/local/bin/cosign
+COPY --from=artifactory.kestrel.mil/dockerhub/openpolicyagent/conftest:v0.59.0@sha256:a4a4dd6cfd541cd34ff2291b3198928cd6aff75aa761901b27e66bd36faf6925 /conftest /usr/local/bin/conftest
 
 USER 0
 RUN microdnf -y install git-core python3.12 tar gzip jq \
