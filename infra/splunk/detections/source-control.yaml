@@ -1,0 +1,21 @@
+# Changes that weaken the review of sensitive paths. AP-2.18.2.
+#
+# Code owner approval and branch protection are what hold a sensitive change until the
+# Platform Team and the Security Team approve it. These detections alert when anyone
+# loosens them, from GitLab's audit event stream. The event type names are GitLab's, and
+# are confirmed against the first events the stream delivers.
+detections:
+  - name: Branch protection or merge approval weakened
+    description: A GitLab audit event shows a change to branch protection, code owner approval, or merge request approval rules or settings. Any of these can let a sensitive path change merge without the Platform Team's and the Security Team's approval.
+    search: >-
+      index=app sourcetype="gitlab:audit"
+      event_type IN ("protected_branch_updated", "protected_branch_code_owner_approval_required_updated", "protected_branch_allow_force_push_updated", "update_approval_rules", "approval_rule_deleted", "project_merge_requests_author_approval_updated", "project_merge_requests_disable_committers_approval_updated", "project_reset_approvals_on_push_updated")
+      | stats count values(event_type) AS event_type values(author_name) AS author_name BY entity_path
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [entity_path]
+    drilldown:
+      name: The project's audit events over the last day
+      search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" earliest=-24h

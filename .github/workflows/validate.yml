@@ -135,6 +135,10 @@ jobs:
         run: |
           python3 infra/kubernetes/admission/check.py
           python3 infra/kubernetes/admission/test_check.py
+      - name: Check the sensitive paths and branch protection
+        run: |
+          python3 infra/gitlab/check.py
+          python3 infra/gitlab/test_check.py
       - name: Check the runtime baseline
         run: |
           python3 infra/kubernetes/runtime-baseline/check.py

@@ -1,0 +1,102 @@
+# KESTREL's sensitive paths. AP-2.18.1 and AP-2.18.2.
+#
+# GitLab reads this file from .gitlab/CODEOWNERS in every KESTREL project, and the
+# platform pipeline templates install it there. Each path below changes what the
+# pipeline enforces, rather than what the application does. The same paths appear in two
+# required sections, and GitLab analyzes each section separately, so a merge request
+# touching one needs an approval from the Platform Team and one from the Security Team,
+# beyond the team's own reviewer. Code owner approval is required on every protected
+# branch, as protected-branches.yaml sets, so the merge stays blocked until both approve.
+#
+# This file is itself under .gitlab/, so removing a path is a sensitive change too.
+# The categories follow the SIP's tailoring for AP-2.18: pipeline definitions,
+# infrastructure as code, admission policy, dependency manifests, AI agent instruction
+# and tool configuration, and the hubs' rule base, which sits under /infra/network/.
+
+[Platform Team review][1] @kestrel/platform
+# Pipeline definitions and templates
+/.gitlab-ci.yml
+/.gitlab/
+/ci/
+/infra/pipeline/
+# Infrastructure as code
+*.tf
+*.tfvars
+*.tftest.hcl
+/infra/landing-zone/
+/infra/ansible/
+/infra/images/
+# Admission and pipeline policy
+/infra/policy/
+/infra/kubernetes/
+# Security configuration
+/infra/crypto/
+/infra/identity/
+/infra/network/
+/infra/artifactory/
+/infra/splunk/
+/infra/gitlab/
+# Dependency manifests
+go.mod
+go.sum
+package.json
+package-lock.json
+requirements*.txt
+pyproject.toml
+poetry.lock
+uv.lock
+Cargo.toml
+Cargo.lock
+pom.xml
+# AI agent instructions and tool configuration
+CLAUDE.md
+AGENTS.md
+.cursorrules
+/.cursor/
+/.claude/
+.mcp.json
+/.github/copilot-instructions.md
+
+[Security Team review][1] @kestrel/security-reviewers
+# Pipeline definitions and templates
+/.gitlab-ci.yml
+/.gitlab/
+/ci/
+/infra/pipeline/
+# Infrastructure as code
+*.tf
+*.tfvars
+*.tftest.hcl
+/infra/landing-zone/
+/infra/ansible/
+/infra/images/
+# Admission and pipeline policy
+/infra/policy/
+/infra/kubernetes/
+# Security configuration
+/infra/crypto/
+/infra/identity/
+/infra/network/
+/infra/artifactory/
+/infra/splunk/
+/infra/gitlab/
+# Dependency manifests
+go.mod
+go.sum
+package.json
+package-lock.json
+requirements*.txt
+pyproject.toml
+poetry.lock
+uv.lock
+Cargo.toml
+Cargo.lock
+pom.xml
+# AI agent instructions and tool configuration
+CLAUDE.md
+AGENTS.md
+.cursorrules
+/.cursor/
+/.claude/
+.mcp.json
+/.github/copilot-instructions.md

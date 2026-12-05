@@ -76,7 +76,8 @@ def render():
     # Parsing for KESTREL's own sourcetypes.
     own = [x['parser']['sourcetype'] for x in s['sources'] if x['parser']['kind'] == 'kestrel-app']
     props = {'kestrel:app': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3N%z'},
-             'nshield:audit': {'SHOULD_LINEMERGE': 'false'}}
+             'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
+             'gitlab:audit': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false'}}
     files['kestrel_parsing/default/props.conf'] = HEAD + ''.join(stanza(st, props[st]) for st in sorted(own) if st in props)
 
     # Detections, each raised as a finding with its routing.

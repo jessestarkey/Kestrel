@@ -1,0 +1,17 @@
+# Protection on every KESTREL project's default branch. AP-2.18.2, with AP-2.21's runners.
+#
+# Nobody pushes to the default branch, so every change arrives through a merge request,
+# where code owner approval is required. Force pushes are off, so history cannot be
+# rewritten to remove a change after review. Optional code owner sections are not
+# enforced on direct pushes, which is why push is closed to everyone, and every section
+# in CODEOWNERS is required. GitLab Ultimate sets these per project, applied by the
+# Platform Team's project settings automation.
+default_branch:
+  allowed_to_push: no one
+  allowed_to_merge: Maintainers
+  allow_force_push: false
+  code_owner_approval_required: true
+merge_request_approvals:
+  reset_approvals_on_push: true
+  author_can_approve: false
+  committers_can_approve: false

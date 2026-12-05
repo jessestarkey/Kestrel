@@ -1,0 +1,13 @@
+# GitLab's audit event stream into Splunk. AP-2.18.2, with DE-3.1.
+#
+# GitLab Ultimate streams every audit event of the KESTREL top-level group to Splunk's
+# HTTP Event Collector on the heavy forwarders, as JSON. The collector's token is a
+# custom header GitLab holds for the destination, set from Key Vault by the Platform
+# Team. The detection in infra/splunk/detections/source-control.yaml alerts on any change
+# that weakens branch protection or merge request approvals.
+destination:
+  group: kestrel
+  url: https://dc-splunk-hf-01.kestrel.mil:8088/services/collector/raw?sourcetype=gitlab:audit&index=app
+  headers:
+    Content-Type: application/json
+    Authorization: Splunk <HEC token, set from Key Vault>

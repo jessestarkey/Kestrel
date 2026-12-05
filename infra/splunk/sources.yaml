@@ -136,6 +136,17 @@ sources:
     gb_per_day: 30
     status: configured
 
+  - id: source-control
+    outcome: AP-2.18
+    what: GitLab's audit events, including changes to branch protection, approval rules, and merges
+    collected_at: cloud
+    transport: GitLab Ultimate's audit event streaming to the HTTP Event Collector on the heavy forwarders
+    index: app
+    parser: { kind: kestrel-app, sourcetype: "gitlab:audit" }
+    data_models: [Change]
+    gb_per_day: 1
+    status: configured
+
   - id: hosts
     outcome: DE-2.5
     what: Host logs from every server, privileged access workstation, and VDI desktop, and Defender for Endpoint's device events
