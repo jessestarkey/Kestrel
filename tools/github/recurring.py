@@ -67,6 +67,18 @@ CYCLES = {
         'triggers': 'a new cryptographic use, a vendor shipping post-quantum support, or new NSA guidance',
         'due': [('2028', '2028-10-03', '2028-11-03')],
     },
+    'AP-2.3.2': {
+        'title': 'SAST false-positive baseline quarterly review',
+        'outcome': 'AP-2.3',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Security Team',
+        'procedure': 'https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/sast/baseline.yaml',
+        'scope': ('Review every rule disabled in infra/gitlab/sast-ruleset.toml and every finding dismissed as a false '
+                  'positive in the quarter, re-enable any whose reason no longer holds, and set the next review date '
+                  'for each entry.'),
+        'triggers': 'an update to the rule content of the analyzers, or a confirmed flaw a suppression had hidden',
+        'due': [('2028-Q1', '2028-02-02', '2028-02-16')],
+    },
     'AP-2.8.2': {
         'title': 'License acceptance policy annual review',
         'outcome': 'AP-2.8',

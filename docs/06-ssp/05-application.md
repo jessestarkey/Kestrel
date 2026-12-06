@@ -35,6 +35,10 @@ The code developers write is held to the ASP's coding standard. It names the app
 
 Once code is pushed, GitLab SAST scans every merge request and merge from the first commit, with rules tuned to each team's languages. A finding at or above the ASP's threshold blocks the merge, and any exception the PMO ISSE approves is recorded against the finding it covers. GitLab also scans every build for secrets and, on a schedule, the full repository history. A secret found in history is rotated first and removed second.
 
+The SAST gate is now in place on every commit and merge request. GitLab's Semgrep-based analyzers cover Go, Python, TypeScript, Java, and C and C++, and GitLab Advanced SAST runs beside them. A merge request approval policy blocks any new Critical or High finding until the PMO ISSE approves it, and a finding dismissed in the merge request still counts. Disabling a rule for the whole program needs a baseline entry with its reason, the Security Team approver, and a review date, and the Security Team reviews the baseline each quarter.
+
+However, Rust is covered only by Advanced SAST, where GitLab still marks its support as beta. No rule is disabled yet, so the ruleset is the analyzers' default until the first quarter of findings shows what to tune.
+
 From Phase 2, a Security Team reviewer from outside the authoring team will also read each high-risk change as an attacker would. High-risk means authentication, cryptography, partner release logic, the code that keeps payload vendor data apart, and any tool an AI agent can call. The reviewer's approval is a required check on the merge. Any AI-assisted analysis the reviewer uses runs on a model hosted in ML Prod.
 
 Other people's code gets the same scrutiny. JFrog Artifactory in Platform Prod is the only source builds resolve packages and images from, and the firewall's F30 allow-list names only the nine upstream hosts its repositories reach. Each ecosystem KESTREL builds in, Go, Python, npm, Maven, and Cargo, has a remote repository that draws only from its approved upstream, and a local one for KESTREL's own packages. Builds resolve through one virtual repository per ecosystem, except Cargo, where each dependency names its registry instead.
@@ -99,7 +103,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 |---|---|---|---|---|
 | AP-2.1: IDE Security Tools | Planned | SA-11(1), IA-5(6) | [AP-2.1](../04-sip/05-application.md#ap-21-ide-security-tools) |  |
 | AP-2.2: Secure Coding Standards and Build Hardening | Planned | SA-15, SI-16, SI-11 | [AP-2.2](../04-sip/05-application.md#ap-22-secure-coding-standards-and-build-hardening) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#appendix-reference-catalogs-and-configuration-baselines) |
-| AP-2.3: SAST | Planned | SA-11(1), SA-15(7) | [AP-2.3](../04-sip/05-application.md#ap-23-sast) |  |
+| AP-2.3: SAST | Currently Does | SA-11(1), SA-15(7) | [AP-2.3](../04-sip/05-application.md#ap-23-sast) |  |
 | AP-2.4: Secret Scanning | Planned | IA-5(7) | [AP-2.4](../04-sip/05-application.md#ap-24-secret-scanning) |  |
 | AP-2.5: Container Scanning | Planned | RA-5 | [AP-2.5](../04-sip/05-application.md#ap-25-container-scanning) |  |
 | AP-2.6: Malware Scanning | Planned | SI-3, SI-3(10) | [AP-2.6](../04-sip/05-application.md#ap-26-malware-scanning) |  |

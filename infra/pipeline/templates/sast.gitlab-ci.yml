@@ -1,0 +1,23 @@
+# Static analysis on every commit and merge request. AP-2.3.1.
+#
+# GitLab SAST's Semgrep-based analyzers cover Go, Python, TypeScript, Java, and C and
+# C++. GitLab Advanced SAST runs beside them and is the only analyzer that covers Rust,
+# where its support is still beta. Every analyzer image comes through Artifactory. Its
+# findings appear in the merge request and the pipeline's security tab, where the
+# developer already looks.
+#
+# Each project reads the program's ruleset from .gitlab/sast-ruleset.toml, installed
+# from infra/gitlab/sast-ruleset.toml, and the approval policy in
+# infra/gitlab/security-policies/policy.yml blocks a merge request that adds a Critical or
+# High finding until the PMO ISSE approves it.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       file: sast.gitlab-ci.yml
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
+variables:
+  SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
+  GITLAB_ADVANCED_SAST_ENABLED: "true"

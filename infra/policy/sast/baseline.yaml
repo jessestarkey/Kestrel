@@ -1,0 +1,22 @@
+# KESTREL's SAST false-positive baseline. AP-2.3.2.
+#
+# A disabled rule hides every finding it would raise, so each is treated like a waiver.
+# Each entry names the analyzer and rule, why it is a false positive for KESTREL's code,
+# the Security Team member who approved it, and the date the quarterly review must look
+# at it again. Every entry matches a disabled rule in infra/gitlab/sast-ruleset.toml.
+#
+# Per-finding false positives are dismissed in GitLab's vulnerability report with the
+# False positive reason and a comment. The Security Team reviews those dismissals and
+# this baseline every quarter, and whenever the analyzers' rule content updates.
+
+# What each approved language is scanned with.
+coverage:
+  Go: semgrep, gitlab-advanced-sast
+  Python: semgrep, gitlab-advanced-sast
+  TypeScript: semgrep, gitlab-advanced-sast
+  Java: semgrep, gitlab-advanced-sast
+  C: semgrep, gitlab-advanced-sast
+  C++: semgrep, gitlab-advanced-sast
+  Rust: gitlab-advanced-sast, beta
+
+disabled_rules: []

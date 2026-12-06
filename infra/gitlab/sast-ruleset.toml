@@ -1,0 +1,9 @@
+# KESTREL's SAST ruleset, installed as .gitlab/sast-ruleset.toml in every project.
+# AP-2.3.2.
+#
+# Each rule disabled here is turned off for every project, so each one needs an entry in
+# infra/policy/sast/baseline.yaml with its reason, the Security Team's approval, and a
+# review date, and check.py confirms the two match. A false positive at one place in one
+# project is dismissed in GitLab's vulnerability report with the False positive reason
+# instead, and the quarterly review reads both. No rule is disabled yet. The first tuning
+# follows the first quarter of findings.

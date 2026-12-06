@@ -1,0 +1,22 @@
+# KESTREL's merge request approval policies, in the security policy project linked to the
+# KESTREL top-level group. AP-2.3.3.
+#
+# A merge request that adds a Critical or High SAST finding cannot merge until the PMO
+# ISSE approves it, which is the ASP's threshold. A finding dismissed in the merge request
+# still counts, so dismissing a finding does not get around the approval. The approval
+# stays on the merge request as the exception's record, beside the finding.
+approval_policy:
+  - name: SAST Critical and High findings need the PMO ISSE
+    description: The ASP's SAST threshold. A new Critical or High finding blocks the merge until the PMO ISSE approves an exception.
+    enabled: true
+    rules:
+      - type: scan_finding
+        branch_type: protected
+        scanners: [sast]
+        vulnerabilities_allowed: 0
+        severity_levels: [critical, high]
+        vulnerability_states: [new_needs_triage, new_dismissed]
+    actions:
+      - type: require_approval
+        approvals_required: 1
+        group_approvers: [kestrel/pmo-isse]
