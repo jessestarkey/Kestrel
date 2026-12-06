@@ -1,0 +1,49 @@
+# Dependency review on every merge request that changes a dependency manifest.
+# AP-2.8.1, under the criteria in infra/policy/dependencies/criteria.yaml.
+#
+# GitLab Dependency Scanning reports each known-vulnerable component, direct or
+# transitive, in the merge request, with its analyzer image pulled through Artifactory.
+# The xray-audit job then resolves the project's dependencies through Artifactory and
+# audits them against the kestrel-dependency-review watch, whose policies come from the
+# criteria file. A license or vulnerability violation fails the job, and the merge
+# request cannot merge. Operational risk shows on the watch, and the Security Team
+# reviewer, whose approval every manifest change needs, sees it there. The reviewer also
+# applies the criteria a tool cannot, such as the OpenSSF Scorecard floor. A component
+# that fails merges only under an exception approved through Risk Acceptance Process.
+#
+# The job signs in to Artifactory with GitLab's ID token, so no job holds a JFrog token.
+# It runs in the project's toolchain image, which carries the JFrog CLI as build-base
+# does.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       file: dependency-review.gitlab-ci.yml
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+
+variables:
+  SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
+
+xray-audit:
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/go.mod"
+        - "**/go.sum"
+        - "**/requirements*.txt"
+        - "**/pyproject.toml"
+        - "**/poetry.lock"
+        - "**/uv.lock"
+        - "**/package.json"
+        - "**/package-lock.json"
+        - "**/pom.xml"
+        - "**/Cargo.toml"
+        - "**/Cargo.lock"
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - jf audit --watches kestrel-dependency-review --fail=true --licenses

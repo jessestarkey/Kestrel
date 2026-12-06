@@ -13,7 +13,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 1.5, 2027-11-01 |
 | [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.13, in Configuration Control Board review |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Draft 0.1, in Configuration Control Board review |
-| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.1, 2027-11-13 |
+| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.2, 2027-11-15 |
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Draft 0.2, in review board and Configuration Control Board review |
 | [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Draft 0.1, in Configuration Control Board review |
 | [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.9, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
@@ -37,7 +37,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Record | Executes | Status |
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Forty decisions through 2027-11-14, one condition open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Forty-one decisions through 2027-11-15, one condition open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current, three items open |
 
 ## Runbooks

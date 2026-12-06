@@ -95,8 +95,8 @@ images:
     gitlab:
       upstream: https://registry.gitlab.com
       hosts: [registry.gitlab.com]
-      paths: [gitlab-org/]
-      purpose: GitLab's runner helper and security scanner images
+      paths: [gitlab-org/, security-products/]
+      purpose: GitLab's runner helper, and its security scanner images under security-products
     dockerhub:
       upstream: https://registry-1.docker.io
       hosts: [registry-1.docker.io, auth.docker.io, production.cloudflare.docker.com]
@@ -107,6 +107,11 @@ images:
       hosts: [ghcr.io, pkg-containers.githubusercontent.com]
       paths: [ratify-project/, sigstore/]
       purpose: Ratify and its CRD image, and Cosign
+    jfrog:
+      upstream: https://releases-docker.jfrog.io
+      hosts: [releases-docker.jfrog.io]
+      paths: [jfrog/]
+      purpose: The JFrog CLI, which runs Xray's dependency review on merge requests
 
 # C and C++ code builds only against vendor SDKs, which enter through vendor intake
 # rather than a package index. Models enter through the AI component catalog.

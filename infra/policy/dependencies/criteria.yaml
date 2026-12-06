@@ -1,0 +1,60 @@
+# What a third-party component must meet before it may merge. AP-2.8.2 and AP-2.8.3.
+#
+# The ASP's Section 3 states these in prose. This file states them as values the
+# dependency review gate evaluates, and check.py keeps the two in step. The Xray policies
+# in infra/xray are built from this file.
+
+# AP-2.8.2. Settled with program counsel and reviewed each year. Licenses are SPDX
+# identifiers. Only accepted licenses pass the gate. A component under a license that
+# needs counsel's review fails until counsel decides, and then passes only under an
+# exception for that component and version. Refused licenses never pass, and neither does
+# a component with no license or an unknown one.
+licenses:
+  accepted: [MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PSF-2.0, Python-2.0, MPL-2.0]
+  counsel_review: [LGPL-2.1-only, LGPL-2.1-or-later, LGPL-3.0-only, LGPL-3.0-or-later, EPL-1.0, EPL-2.0,
+                   GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, BUSL-1.1]
+  refused_where_served: [AGPL-3.0-only, AGPL-3.0-or-later, SSPL-1.0]
+  unknown: refused
+
+# AP-2.8.3. Owned by the PMO ISSE and reviewed every six months. Each criterion is a
+# threshold, and evaluated_by says what checks it.
+provenance:
+  - id: source
+    threshold: Resolved through Artifactory from the ecosystem's approved upstream
+    evaluated_by: artifactory
+  - id: known-vulnerabilities
+    threshold: No known vulnerability of High or Critical severity
+    evaluated_by: xray
+  - id: malicious
+    threshold: No version Xray reports as malicious
+    evaluated_by: xray
+  - id: committers
+    threshold: At least 2 committers in the last year
+    value: 2
+    evaluated_by: xray
+  - id: end-of-life
+    threshold: Not marked end of life by its project
+    evaluated_by: xray
+  - id: release-age
+    threshold: Published at least 14 days before KESTREL first uses it
+    value: 14
+    evaluated_by: quarantine
+  - id: scorecard
+    threshold: An OpenSSF Scorecard of 5.0 or more for a new direct dependency
+    value: 5.0
+    evaluated_by: reviewer
+  - id: repository-age
+    threshold: A source repository at least 90 days old for a new direct dependency
+    value: 90
+    evaluated_by: reviewer
+  - id: lookalike
+    threshold: A name that does not imitate a reserved KESTREL name or a popular package
+    evaluated_by: reviewer
+  - id: signed-release
+    threshold: A signature or provenance attestation where the ecosystem offers one, recorded at review
+    evaluated_by: reviewer
+
+# A component that fails may merge only under an exception approved through Risk
+# Acceptance Process, RK-1.4, recorded against that component and version with its reason,
+# compensating measure, and review date.
+exception_path: RK-1.4

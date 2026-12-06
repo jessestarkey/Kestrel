@@ -9,7 +9,7 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'runners.yaml'), encoding='utf-8').read()
 CASES = {
-    'an image from outside Artifactory': ('  image: artifactory.kestrel.mil/platform/build-base:2027.11.3', '  image: docker.io/library/ubuntu:22.04'),
+    'an image from outside Artifactory': ('  image: artifactory.kestrel.mil/platform/build-base:2027.11.4', '  image: docker.io/library/ubuntu:22.04'),
     'any image allowed': ('  allowed_images: [artifactory.kestrel.mil/*]', '  allowed_images: ["*"]'),
     'jobs running as root': ('  run_as_user: 10001', '  run_as_user: 0'),
     'a second protected runner': ('    tags: [mt2]\n    protected: false', '    tags: [mt2]\n    protected: true'),

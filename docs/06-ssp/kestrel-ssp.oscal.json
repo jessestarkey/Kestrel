@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-11-14T00:00:00Z",
-      "version": "0.42",
+      "last-modified": "2027-11-15T00:00:00Z",
+      "version": "0.43",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -12038,13 +12038,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.8.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.8.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0e2812a1-8cfd-5342-bf9f-51b8fa498c1f",
-              "description": "Implemented through DI-4.8 (Planned), DI-5.4 (Planned), AP-2.5 (Planned), AP-2.8 (Planned), AP-3.2 (Planned), AP-5.12 (Planned), AI-4.6 (Planned), AI-7.1 (Planned), AI-9.9 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-4.8 (Planned), DI-5.4 (Planned), AP-2.5 (Planned), AP-2.8 (Currently Does), AP-3.2 (Planned), AP-5.12 (Planned), AI-4.6 (Planned), AI-7.1 (Planned), AI-9.9 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -15350,13 +15357,23 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.7.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.7.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.8.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.8.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.8.3"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "353acfb7-ece1-53f3-b4d5-d0bbb66e7e49",
-              "description": "Implemented through AP-2.7 (Partially Does), AP-2.8 (Planned), AP-2.12 (Planned), GV-3.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-2.7 (Partially Does), AP-2.8 (Currently Does), AP-2.12 (Planned), GV-3.3 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.1 |
-| Date | 2027-11-13 |
+| ASP Version | 1.2 |
+| Date | 2027-11-15 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -31,6 +31,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 0.2 | 2027-11-04 | PMO ISSE, with the Platform Team | Added Go to the package sources and the reserved internal package names to Section 3 |
 | 1.0 | 2027-11-06 | PMO ISSE | Aligned the cryptography requirement and the transport baseline with KMP Section 1 after the Security Team's review, and approved by the Configuration Control Board |
 | 1.1 | 2027-11-13 | PMO ISSE, with the Platform Team | Pointed the appendix's Runtime Configuration Baseline to its versioned file, with what enforces each setting |
+| 1.2 | 2027-11-15 | PMO ISSE, with program counsel for the licenses | Stated the license and provenance criteria as thresholds the dependency review gate evaluates, with what checks each |
 
 ---
 
@@ -141,7 +142,7 @@ New services use a memory-safe language. A new service in C or C++ needs the PMO
 
 **Build hardening.** The pipeline templates apply the compiler and packaging settings, such as position-independent executables and stack protection for C and C++. A build that drops them fails.
 
-**Licenses.** The dependency review gate (`AP-2.8`) checks every component's license against this policy.
+**Licenses.** Program counsel settled this policy, and reviews it each year. The dependency review gate (`AP-2.8`) checks every component's license against it, from the SPDX identifiers in the [dependency criteria](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/dependencies/criteria.yaml). Only accepted licenses pass. A license counsel reviews fails until counsel decides, and then passes only under an exception for that component and version.
 
 | Decision | Licenses |
 |---|---|
@@ -149,12 +150,22 @@ New services use a memory-safe language. A new service in C or C++ needs the PMO
 | Reviewed by program counsel | LGPL, EPL, the GPL family, and any source-available license, such as BUSL |
 | Refused | AGPL and SSPL in anything KESTREL serves, and any component with no license or an unknown one |
 
-**Provenance.** A component may be used only when it meets all of these.
+**Provenance.** The PMO ISSE owns these criteria and reviews them every six months. A component may be used only when it meets every threshold below.
 
-- It resolves through Artifactory from that ecosystem's approved upstream (`AP-2.7`).
-- Its release is at least 14 days old, so a malicious release has time to be caught.
-- It has no known malicious version, as Xray reports.
-- Its name does not imitate a reserved KESTREL name or a popular package.
+| Criterion | Threshold | Checked by |
+|---|---|---|
+| Source | Resolved through Artifactory from the ecosystem's approved upstream (`AP-2.7`) | Artifactory |
+| Known vulnerabilities | None of High or Critical severity | Xray, at every merge request |
+| Malicious versions | None that Xray reports | Xray, which also blocks the download |
+| Committers | At least 2 in the last year | Xray's operational risk policy |
+| End of life | Not marked end of life by its project | Xray's operational risk policy |
+| Release age | Published at least 14 days before first use | The quarantine window (`AP-2.7.3`), from Phase 2 |
+| OpenSSF Scorecard | 5.0 or more for a new direct dependency | The Security Team reviewer |
+| Repository age | At least 90 days for a new direct dependency | The Security Team reviewer |
+| Lookalike names | Not imitating a reserved KESTREL name or a popular package | The Security Team reviewer |
+| Signed release | A signature or provenance attestation where the ecosystem offers one, recorded | The Security Team reviewer |
+
+Every change to a dependency manifest needs the Security Team's approval (`AP-2.18`), so the reviewer applies the criteria a tool cannot. Until the quarantine window starts in Phase 2, the reviewer also confirms a new version's release age.
 
 **Package sources.** Builds resolve packages only through Artifactory, one ecosystem per approved language: Go, Python, npm for TypeScript, Maven for Java, and Cargo for Rust. Each ecosystem's [repositories](https://github.com/jessestarkey/Kestrel/blob/main/infra/artifactory/repositories.yaml) name the one upstream it may fetch from, and the firewall allows no other. C and C++ code builds only against vendor SDKs, which enter through vendor intake.
 
@@ -269,7 +280,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log). Version 1.1, to the appendix, went back to the board under [CCB-2027-039](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log). Version 1.1, to the appendix, went back to the board under [CCB-2027-039](Configuration-Control-Board-Decision-Log), and version 1.2, to Section 3, under [CCB-2027-041](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, the mission teams, the Data Team, the ML Team, the Security Team, and the CSSP.
 

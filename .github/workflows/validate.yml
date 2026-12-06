@@ -135,6 +135,10 @@ jobs:
         run: |
           python3 infra/kubernetes/admission/check.py
           python3 infra/kubernetes/admission/test_check.py
+      - name: Check the dependency review criteria
+        run: |
+          python3 infra/policy/dependencies/check.py
+          python3 infra/policy/dependencies/test_check.py
       - name: Check the sensitive paths and branch protection
         run: |
           python3 infra/gitlab/check.py
@@ -188,10 +192,10 @@ jobs:
       - uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: 1.10.10
-      - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory
+      - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging identity/entra network/panorama artifactory; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging identity/entra network/panorama artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -205,6 +209,8 @@ jobs:
         run: tofu -chdir=infra/network/panorama test
       - name: Test the Artifactory repositories
         run: tofu -chdir=infra/artifactory test
+      - name: Test the Xray dependency review policies
+        run: tofu -chdir=infra/xray test
       - name: Test the private DNS zones
         run: tofu -chdir=infra/landing-zone/private-dns test
       - name: Test the management group's policy baseline

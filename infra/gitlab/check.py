@@ -80,7 +80,7 @@ for e in repos.values():
 
 # (3) Every enforcing file in this repository.
 WATCH = ['infra/policy', 'infra/kubernetes', 'infra/pipeline', 'infra/crypto', 'infra/gitlab', 'infra/identity',
-         'infra/network', 'infra/artifactory', '.github/workflows']
+         'infra/network', 'infra/artifactory', 'infra/xray', '.github/workflows']
 for top in WATCH:
     for d, _, files in os.walk(os.path.join(ROOT, top)):
         if '.terraform' in d or '__pycache__' in d:

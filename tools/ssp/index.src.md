@@ -69,6 +69,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.40 | 2027-11-12 | KESTREL ISSM | Recorded the admission rules, the pipeline's policy gate, and the exemption path |
 | 0.41 | 2027-11-13 | KESTREL ISSM | Recorded the runtime configuration baseline |
 | 0.42 | 2027-11-14 | KESTREL ISSM | Recorded the sensitive path list and its required approvals |
+| 0.43 | 2027-11-15 | KESTREL ISSM | Recorded dependency review and its license and provenance criteria |
 
 ---
 

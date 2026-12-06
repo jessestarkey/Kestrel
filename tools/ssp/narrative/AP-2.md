@@ -20,7 +20,11 @@ However, Artifactory checks the publisher's checksum before caching only for Mav
 
 ClamAV scans every package and base image the mirror fetches, and every build artifact before release, while Xray flags known malicious packages. Vendor deliveries, such as payload vendor software and COTS updates, are scanned at intake before anyone installs them. The media intake station scans every government medium before its contents are imported.
 
-GitLab Dependency Scanning and Xray will review every merge request that changes a dependency manifest. They check each component for known vulnerabilities, license terms, and package health. A component that fails the ASP's criteria cannot merge without an exception approved through the risk acceptance process.
+GitLab Dependency Scanning and Xray review every merge request that changes a dependency manifest. They check each component for known vulnerabilities, license terms, and package health. A component that fails the ASP's criteria cannot merge without an exception approved through the risk acceptance process.
+
+The ASP's criteria are now values the gate evaluates, kept in one file. Only the licenses program counsel accepted pass, and a component with no license fails. Xray refuses any High or Critical vulnerability or malicious version, and flags a package with fewer than 2 committers in a year or one past its end of life. A job on each merge request audits the change against those policies with the JFrog CLI, signing in with GitLab's ID token, and fails on a violation.
+
+However, three criteria rest on the Security Team reviewer rather than a tool: the OpenSSF Scorecard floor, the repository age, and lookalike names. The 14-day release age is checked by the reviewer as well until the quarantine window starts in Phase 2. Xray reports the committer and end-of-life risks on its watch rather than in the merge request job, and the job's coverage of Cargo is confirmed with the first Rust project.
 
 In the browser, the analyst portal and the signals workbench serve all of their own client code, with no third-party scripts, fonts, or analytics. Content security policies set at Application Gateway block anything else. Applications call only provider services inside the boundary, plus Purview Information Protection in the Microsoft 365 DoD tenant. Any new external service has to go through intake first.
 
@@ -58,7 +62,7 @@ Each team's pipeline identity reaches only its own repositories, registry namesp
 
 Every team's pipeline extends the Platform Team's templates. From Phase 1, an unapproved change to a pipeline definition stops the run and alerts the Platform Team and the Security Team. In Phase 2, the templates are signed with Cosign and verified before each job runs. More broadly, GitLab code owners mark the repository paths that control the pipeline as sensitive. They include pipeline definitions, infrastructure as code, admission policy, dependency manifests, AI agent instruction and tool configuration files, and the hubs' rule base. A change to one needs the Platform Team's and the Security Team's approval, beyond the team's own reviewer.
 
-The sensitive path list is now in place, in two required code owner sections that list the same 36 paths, so each change needs both teams. It also covers the policies, admission rules, trusted keys, signing templates, and runtime baseline, and the list itself. Nobody pushes to a default branch, force pushes are off, and approvals reset when new commits arrive. A check confirms every file in the repository that sets what the pipeline enforces matches a sensitive path.
+The sensitive path list is now in place, in two required code owner sections that list the same 37 paths, so each change needs both teams. It also covers the policies, admission rules, trusted keys, signing templates, and runtime baseline, and the list itself. Nobody pushes to a default branch, force pushes are off, and approvals reset when new commits arrive. A check confirms every file in the repository that sets what the pipeline enforces matches a sensitive path.
 
 However, Splunk alerts on changes that weaken branch protection or merge approvals, not on each sensitive change, since GitLab's audit events do not name the files a merge request touched. The event type names in that detection are confirmed against the first events GitLab streams.
 

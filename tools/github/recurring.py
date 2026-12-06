@@ -67,6 +67,30 @@ CYCLES = {
         'triggers': 'a new cryptographic use, a vendor shipping post-quantum support, or new NSA guidance',
         'due': [('2028', '2028-10-03', '2028-11-03')],
     },
+    'AP-2.8.2': {
+        'title': 'License acceptance policy annual review',
+        'outcome': 'AP-2.8',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office (PMO ISSE)',
+        'procedure': f'{WIKI}/Application-Security-Plan#3-secure-coding-and-dependency-standards',
+        'scope': ('Review the accepted, counsel-reviewed, and refused licenses in infra/policy/dependencies/criteria.yaml with '
+                  'program counsel, settle any license reviewers met this year that the policy does not name, and update '
+                  'the ASP and the Xray license policy together.'),
+        'triggers': 'a new license family in a proposed dependency, or a change in how program counsel views one',
+        'due': [('2028', '2028-10-15', '2028-11-15')],
+    },
+    'AP-2.8.3': {
+        'title': 'Component provenance criteria semi-annual review',
+        'outcome': 'AP-2.8',
+        'conmon': 'Periodic (Semi-Annual)',
+        'team': 'Program Office (PMO ISSE)',
+        'procedure': f'{WIKI}/Application-Security-Plan#3-secure-coding-and-dependency-standards',
+        'scope': ('Review each provenance threshold in infra/policy/dependencies/criteria.yaml against the exceptions granted '
+                  'and the components refused since the last review, and adjust a threshold where the evidence shows it '
+                  'is too loose or too tight.'),
+        'triggers': 'a supply chain attack through an accepted component, or a run of exceptions against one criterion',
+        'due': [('2028-H1', '2028-04-15', '2028-05-15')],
+    },
     'AP-6.1.3': {
         'title': 'Application Security Plan annual review',
         'outcome': 'AP-6.1',
