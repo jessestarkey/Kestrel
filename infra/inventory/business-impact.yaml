@@ -1,0 +1,103 @@
+# KESTREL's provisional business impact analysis. RK-3.2.1.
+#
+# The method is the Risk Management Program Charter's Section 6. Each mission process is
+# scored at four outage horizons against four consequences, on Section 1's impact scale.
+# A process lands in the tier of the first horizon at which any consequence reaches the
+# threshold. The scores are provisional until the full analysis in Phase 2 confirms them
+# with the intelligence mission leads and Fleet Operations' operations lead (RK-3.2.2).
+#
+# check_business_impact.py confirms each tier follows from its scores, the charter and the
+# Contingency Plan list the same processes and objectives, and each landing zone segment's
+# criticality tag in tagging.yaml is the tier of the most critical process that needs it.
+
+threshold: 4
+horizons: [1h, 4h, 24h, 7d]
+consequences: [flight-safety, mission-effect, partner-trust, data-exposure]
+
+# The first horizon a process cannot tolerate sets its tier. A process still tolerable
+# at 7 days is Tier 3 as well.
+tier_for_horizon: {1h: tier1, 4h: tier1, 24h: tier2, 7d: tier3, never: tier3}
+
+# Recovery objectives, in minutes, as the charter and the Contingency Plan state them.
+objectives:
+  tier1: {rto: 240, rpo: 15}
+  tier2: {rto: 1440, rpo: 1440}
+  tier3: {rto: 10080, rpo: 1440}
+
+# Segments every process rests on: the hub and its circuits, the keys that recover the
+# rest, and the admin pool every Tier 1 administration runs through. They take the tier
+# of the most critical process.
+shared_segments: [Cloud hub, Recovery keys, VDI]
+
+processes:
+  - name: Flying and controlling the aircraft
+    ccsd_rows: [6, 13, 16]
+    segments: []
+    runs_on: The ground control stations, the datalinks, and the ground segment's own sign-in, none of them in a cloud spoke
+    scores:
+      flight-safety: [5, 5, 5, 5]
+      mission-effect: [4, 4, 4, 4]
+      partner-trust: [2, 3, 3, 4]
+      data-exposure: [1, 1, 1, 1]
+    why: An aircraft without its command link is a flight safety event from the first minute.
+    tier: tier1
+
+  - name: Signing and releasing software and models
+    ccsd_rows: [9, 10, 12, 13]
+    segments: [Platform Prod]
+    runs_on: The pipeline, the artifact and model registry, the signing keys, and the HSMs
+    scores:
+      flight-safety: [1, 1, 2, 3]
+      mission-effect: [2, 4, 4, 4]
+      partner-trust: [1, 1, 2, 3]
+      data-exposure: [1, 1, 1, 1]
+    why: By four hours an emergency patch, a key revocation, or a model rollback cannot ship.
+    tier: tier1
+
+  - name: Collecting and ingesting data
+    ccsd_rows: [1]
+    segments: [Mission Team 1 Prod, Mission Team 2 Prod]
+    runs_on: The data lake, the circuits, and the ingest pipelines
+    scores:
+      flight-safety: [1, 1, 1, 1]
+      mission-effect: [2, 3, 4, 4]
+      partner-trust: [1, 1, 2, 3]
+      data-exposure: [1, 1, 1, 1]
+    why: Aircraft keep each recording until it is backed up, so collection is lost only once their storage fills, within a day.
+    tier: tier2
+
+  - name: Detecting and analyzing
+    ccsd_rows: [2, 3, 5]
+    segments: [Mission Team 1 Prod, Mission Team 2 Prod, ML Prod]
+    runs_on: The data lake, the mission applications, and the detection models
+    scores:
+      flight-safety: [1, 1, 1, 1]
+      mission-effect: [2, 3, 4, 4]
+      partner-trust: [1, 1, 2, 3]
+      data-exposure: [1, 1, 1, 1]
+    why: A day without analysis misses the products the mission plans around.
+    tier: tier2
+
+  - name: Releasing to partners
+    ccsd_rows: [4]
+    segments: [DMZ, Mission Team 1 Prod, Mission Team 2 Prod]
+    runs_on: The partner API, the rights protection tenant, and the data lake
+    scores:
+      flight-safety: [1, 1, 1, 1]
+      mission-effect: [1, 2, 3, 4]
+      partner-trust: [1, 2, 4, 4]
+      data-exposure: [1, 1, 1, 1]
+    why: Partners expect each day's releases, so a missed day costs their trust.
+    tier: tier2
+
+  - name: Retraining models
+    ccsd_rows: [7, 8]
+    segments: [ML Prod]
+    runs_on: The training cluster and the data snapshots
+    scores:
+      flight-safety: [1, 1, 1, 1]
+      mission-effect: [1, 1, 2, 4]
+      partner-trust: [1, 1, 1, 2]
+      data-exposure: [1, 1, 1, 1]
+    why: The fielded models keep working, so only a week without retraining lets them drift from the mission.
+    tier: tier3

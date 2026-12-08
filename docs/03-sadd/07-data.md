@@ -911,7 +911,7 @@
 
 **NIST Control Mapping:**
 
-- **Declined:** no SP 800-53 Rev 5 control covers post-quantum transition planning, so the outcome is unmapped. SC-13 stays with FIPS 140 / Approved Cryptographic Module Baseline, where completed steps become enforceable. SA-8 is held by the Application focus area.
+- **Declined:** no SP 800-53 Rev 5 control covers post-quantum transition planning, so the outcome is unmapped. SC-13 stays with FIPS 140 / Approved Cryptographic Module Baseline, where completed steps become enforceable. SA-8 is held by the Application focus area, and SI-4 by the Detection focus area, whose monitoring runs the weak cryptography rules.
 
 **Deployment Type:** Cloud, On-Premises, Hybrid
 
@@ -924,7 +924,7 @@
 **Activities:**
 
 - **DA-3.2.1: Cryptographic Inventory for PQC Migration**
-    - **Description:** Inventory every place the program depends on quantum-vulnerable public-key cryptography, including key exchange, digital signatures, certificate chains, code signing, and key wrapping, and record for each the data it protects and how long that data must stay confidential.
+    - **Description:** Inventory every place the program depends on quantum-vulnerable public-key cryptography, including key exchange, digital signatures, certificate chains, code signing, and key wrapping, record for each its owner, the data it protects, how long that data must stay confidential, and whether the system is long-lived, mission critical, internet facing, or widely depended on, and record the inventory and a mitigation for each use that cannot yet be upgraded in the KMP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
@@ -932,7 +932,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Keep this inventory separate from FIPS 140-Validated Module Selection and Inventory, since it records where quantum-vulnerable algorithms are used. Record each entry's confidentiality lifetime to prioritize harvest-now-decrypt-later targets. Include vendor-embedded cryptography, because those vendor engagements must open earliest.
+    - **Supplemental Guidance:** Keep this inventory separate from FIPS 140-Validated Module Selection and Inventory, since it records where quantum-vulnerable algorithms are used. Record each entry's confidentiality lifetime to prioritize harvest-now-decrypt-later targets, and include vendor-embedded cryptography, because those vendor engagements must open earliest. A mitigation names the product, algorithm, criticality, migration path, and POA&M item, and isolates the system where it cannot move soon, as NSA advisory PP-26-4956 directs.
 
 - **DA-3.2.2: CNSA 2.0 Algorithm Transition Planning**
     - **Description:** Sequence the program's move to CNSA 2.0 approved algorithms against the inventory's priorities and the timelines the transition guidance sets, identify the platform and vendor dependencies that gate each step, and record the resulting plan and milestones in the KMP.
@@ -946,7 +946,7 @@
     - **Supplemental Guidance:** Sequence the plan around supplier support for HSMs, identity platforms, and certificate authorities. Plan hybrid modes as an interoperability bridge, and account for larger certificates and handshakes. Handle symmetric and hashing upgrades separately so the public-key migration does not stall them.
 
 - **DA-3.2.3: Crypto-Agility Design Requirements**
-    - **Description:** Require that systems the program builds or acquires reference cryptographic algorithms through configuration rather than hardcoded identifiers, keep trust anchors and algorithm choices replaceable without a code change, and record the requirement so it is levied at design and acquisition rather than discovered at migration.
+    - **Description:** Require that systems the program builds or acquires reference cryptographic algorithms through configuration rather than hardcoded identifiers, keep trust anchors and algorithm choices replaceable without a code change, and record the requirement in the KMP so it is levied at design and acquisition rather than discovered at migration.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 3 (Optimal, best practice beyond minimum ATO requirements)
@@ -954,7 +954,18 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Levy the requirement through design reviews and acquisition language, since retrofitting agility is expensive. Require negotiated algorithm identifiers, multi-chain trust stores, tolerance for larger keys and signatures, and no fixed-width key fields. The same path will serve future algorithm deprecations.
+    - **Supplemental Guidance:** Levy the requirement through design reviews and acquisition language, asking suppliers the post-quantum readiness questions ASD's ACSC, CISA, and NSA published, since retrofitting agility is expensive. Require negotiated algorithm identifiers, multi-chain trust stores, tolerance for larger keys and signatures, and no fixed-width key fields. Accept hybrid key exchange as an interim step where a product offers it before pure ML-KEM, and once a product is upgraded, configure only the approved profile rather than leaving older algorithms negotiable.
+
+- **DA-3.2.4: Weak Cryptography Detection**
+    - **Description:** Detect sessions that negotiate a protocol version, cipher suite, key exchange, or signature algorithm below the program's approved baseline in network sensor and service logs, and feed each finding back into the cryptographic inventory as a new entry or a check on an existing mitigation.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
+    - **ConMon Activity:** Continuous
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries no citation, since the outcome is unmapped. Non-TLS Connection Detection and Blocking refuses plaintext and downgrade at each data service, while this activity watches traffic everywhere for algorithms the baseline no longer allows, including on systems the inventory has not yet reached. Build and tune the rules through the Detection focus area's Correlated Threat Detection and Analytics.
 
 ### DA-3.3: Key Management Policies and Infrastructure
 

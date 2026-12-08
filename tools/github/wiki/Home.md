@@ -28,7 +28,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Charter | SADD outcomes | Status |
 |---|---|---|
 | [Governance Program Charter](Governance-Program-Charter) | GV-1, GV-2 | Version 0.2, Sections 2 and 4 approved, the rest pending their approvers |
-| [Risk Management Program Charter](Risk-Management-Program-Charter) | RK-1 to RK-3 | Version 0.3, Section 1 approved, the rest pending their approvers |
+| [Risk Management Program Charter](Risk-Management-Program-Charter) | RK-1 to RK-3 | Version 0.4, Sections 1 and 6 approved, the rest pending their approvers |
 | [AI/ML Governance Charter](AI-ML-Governance-Charter) | GV-4 | Draft 0.2, with the inventory and board due in late Phase 1 |
 | [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | CO-4.1 | Draft 0.2, for Configuration Control Board review in Phase 2 |
 
@@ -37,7 +37,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Record | Executes | Status |
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Forty-three decisions through 2027-11-17, one condition open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Forty-four decisions through 2027-11-19, one condition open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current, three items open |
 
 ## Runbooks

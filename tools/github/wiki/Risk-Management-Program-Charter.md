@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.3 |
-| Date | 2027-11-18 |
+| Charter Version | 0.4 |
+| Date | 2027-11-19 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -32,6 +32,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
 | 0.2 | 2026-11-25 | PMO ISSE | Kept threat model findings on the Threagile method's own severity, and re-scored under this charter's method when carried into the risk register |
 | 0.3 | 2027-11-18 | PMO ISSE | Named the plans that use Section 1's units, and recorded Section 1's approval |
+| 0.4 | 2027-11-19 | Program manager | Added signing and releasing to Section 6's processes, as the Contingency Plan already listed it, stated when an outage is intolerable, and recorded Section 6's approval |
 
 ---
 
@@ -223,6 +224,7 @@ A tie goes to the older finding. Effort is in the score because a ranking that i
 **Processes.** The analysis covers every mission process. Today those are:
 
 - Flying and controlling the aircraft
+- Signing and releasing software and models
 - Collecting and ingesting data
 - Detecting and analyzing
 - Releasing to partners
@@ -239,7 +241,7 @@ Each process is mapped to its CCSD rows. It is traced to what it depends on, suc
 
 Mission consequence drives the score, not cost alone.
 
-**Tiers.** A process lands in the tier of its shortest intolerable outage. These are the same tiers the Contingency Plan's backups and the IRP's criticality use, so KESTREL has one scale, not three.
+**Tiers.** An outage becomes intolerable at the first horizon where any consequence scores 4 or more on Section 1's impact scale. A process lands in the tier of its shortest intolerable outage. These are the same tiers the Contingency Plan's backups and the IRP's criticality use, so KESTREL has one scale, not three.
 
 | Tier | Intolerable outage | Recovery objectives |
 |---|---|---|
@@ -247,7 +249,7 @@ Mission consequence drives the score, not cost alone.
 | Tier 2 | Within 24 hours | 24 hours for both |
 | Tier 3 | Tolerable for a week | 7-day recovery time, 24-hour recovery point |
 
-The method exists in Phase 1, so Tier 1 backups start on provisional objectives. The full analysis in Phase 2 confirms them.
+The method exists in Phase 1, so Tier 1 backups start on provisional objectives. The [provisional scores](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/business-impact.yaml) put two processes in Tier 1, three in Tier 2, and retraining in Tier 3. A check confirms each tier follows from its scores and matches the Contingency Plan. It also confirms each landing zone segment is tagged at the tier of the most critical process that needs it. The full analysis in Phase 2 confirms the scores with the mission leads and Fleet Operations' operations lead.
 
 **Review.** The analysis is rerun each year, and for a process that takes on or retires a function. A significant change triggers a rerun too, such as a new partner nation or payload. Results are recorded as tags in Jira Service Management Assets, which set the recovery tiers and incident severity.
 
@@ -284,7 +286,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
 | 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Pending |
-| 6. Business Impact Analysis Methodology and Criticality Tiering | The program manager | Pending |
+| 6. Business Impact Analysis Methodology and Criticality Tiering | The program manager | Approved 2027-11-19 |
 
 **Circulated To:** every team lead, the Security Team, the steering committee, the intelligence mission leads, Fleet Operations, and IT Operations.
 

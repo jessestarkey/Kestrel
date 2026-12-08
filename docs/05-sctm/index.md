@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.45 |
-| Date | 2027-11-18 |
+| SCTM Version | 0.46 |
+| Date | 2027-11-19 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -71,6 +71,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.43 | 2027-11-16 | KESTREL ISSM | Recorded the SAST gate and its false-positive baseline |
 | 0.44 | 2027-11-17 | KESTREL ISSM | Recorded the container scanning gate |
 | 0.45 | 2027-11-18 | KESTREL ISSM | Recorded the approved risk assessment methodology |
+| 0.46 | 2027-11-19 | KESTREL ISSM | Recorded the business impact analysis tiers |
 
 ---
 
@@ -463,7 +464,7 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 | PM-8 | Critical Infrastructure Plan | Inherited | Inherited | **Inherited from DoD enterprise services:** Critical infrastructure planning at the department level. |
 | PM-9 | Risk Management Strategy | System-Specific | Partially implemented | The risk management strategy will be the Risk Management Program Charter. It sets one assessment method based on NIST SP 800-30, the program's risk appetite, and the chain of authority for accepting risk. The AO approves the appetite statement, and the charter is reviewed each year. The SSP describes them under [RK-1.1](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment), [RK-1.2](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment). Evidence: [RK-1.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.1.1/README.md), [RK-1.1.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.1.3/README.md). |
 | PM-10 | Authorization Process | System-Specific | Planned | The authorization process will run from the interim authorization to test in Phase 1 to the ATO decision on 2029-06-30, managed by the ISSM in eMASS. After that, ongoing authorization keeps it current, with agreed reauthorization triggers and a status report to the AO each quarter. The SSP describes it under [GV-5.7](../06-ssp/11-governance.md#gv-5-authorization-management). |
-| PM-11 | Mission and Business Process Definition | System-Specific | Planned | KESTREL's mission processes will be defined in the business impact analysis, from flying the aircraft to collecting, analyzing, releasing, and retraining, with how long each can be lost. Each AI use case is defined in the inventory and approved by the review board before work starts. The SSP describes them under [GV-4.1](../06-ssp/11-governance.md#gv-4-aiml-governance), [GV-4.4](../06-ssp/11-governance.md#gv-4-aiml-governance), [RK-3.2](../06-ssp/12-risk.md#rk-3-enterprise-risk-prioritization). |
+| PM-11 | Mission and Business Process Definition | System-Specific | Partially implemented | KESTREL's mission processes will be defined in the business impact analysis, from flying the aircraft to collecting, analyzing, releasing, and retraining, with how long each can be lost. Each AI use case is defined in the inventory and approved by the review board before work starts. The SSP describes them under [GV-4.1](../06-ssp/11-governance.md#gv-4-aiml-governance), [GV-4.4](../06-ssp/11-governance.md#gv-4-aiml-governance), [RK-3.2](../06-ssp/12-risk.md#rk-3-enterprise-risk-prioritization). Evidence: [RK-3.2.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-3.2.1/README.md). |
 | PM-13 | Security and Privacy Workforce | Inherited | Inherited | **Inherited from DoD enterprise services:** The DoD cyber workforce program under DoDM 8140.03. |
 | PM-14 | Testing, Training, and Monitoring | System-Specific | Planned | Testing, training, and monitoring will be coordinated across the program. The parent organization's internal review office audits each governing plan at least once every two years, checking that its procedures are actually carried out. The SSP describes it under [CO-3.1](../06-ssp/13-compliance.md#co-3-audit-management). |
 | PM-17 | Protecting Controlled Unclassified Information on External Systems | System-Specific | Planned | Contractors and other parties that hold KESTREL's CUI on their own systems will meet DFARS 252.204-7012 and NIST SP 800-171, under their contracts. Before any CUI is shared, the supply chain lead confirms the supplier's SPRS score and its CMMC Level 2 status. The SSP describes it under [GV-3.2](../06-ssp/11-governance.md#gv-3-third-party-and-supply-chain-governance). |

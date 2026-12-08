@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-11-18T00:00:00Z",
-      "version": "0.46",
+      "last-modified": "2027-11-19T00:00:00Z",
+      "version": "0.47",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -10920,13 +10920,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-3.2.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-3.2.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "3faee533-3f5c-5749-b5b9-7725a2aac128",
-              "description": "Implemented through GV-4.1 (Planned), GV-4.4 (Planned), RK-3.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-4.1 (Planned), GV-4.4 (Planned), RK-3.2 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
