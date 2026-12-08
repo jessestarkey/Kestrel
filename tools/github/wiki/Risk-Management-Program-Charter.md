@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.2 |
-| Date | 2026-11-25 |
+| Charter Version | 0.3 |
+| Date | 2027-11-18 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -31,6 +31,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 |---|---|---|---|
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
 | 0.2 | 2026-11-25 | PMO ISSE | Kept threat model findings on the Threagile method's own severity, and re-scored under this charter's method when carried into the risk register |
+| 0.3 | 2027-11-18 | PMO ISSE | Named the plans that use Section 1's units, and recorded Section 1's approval |
 
 ---
 
@@ -95,6 +96,8 @@ The second example is the one the training dwells on. Score the worst thing the 
 **Training.** The Security Team, the ISSOs, and every team lead train on these examples before they score risk. The PMO ISSE runs the training.
 
 **Recalibration.** The PMO ISSE reviews the method each year. An earlier review follows if ratings cluster at one end, or if the AO or the steering committee overturns a score. A shift in the mission, categorization, or threat picture also triggers one. After any change to a scale, the ISSM re-scores every open risk, so two vintages of rating never coexist.
+
+**Where these units are used.** These ratings are the units every other risk decision on KESTREL uses, so none keeps a scale of its own. Section 2's tolerance bands and Section 5's priority score read them directly. The SCRM Plan scores supply chain findings on this scale, and the VPMP and the AISP rate exceptions and test shortfalls on it. The ASP's release score maps onto it, since a release scoring 20 or less carries Very Low residual risk. A change to a scale or a band is therefore a change to each of these, and the recalibration updates them in the same cycle.
 
 ---
 
@@ -276,7 +279,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 
 | Section | Approved by | Status |
 |---|---|---|
-| 1. Risk Assessment Methodology | The PMO ISSE | Pending |
+| 1. Risk Assessment Methodology | The PMO ISSE | Approved 2027-11-18 |
 | 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Pending |
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |

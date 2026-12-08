@@ -72,6 +72,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.43 | 2027-11-15 | KESTREL ISSM | Recorded dependency review and its license and provenance criteria |
 | 0.44 | 2027-11-16 | KESTREL ISSM | Recorded the SAST gate and its false-positive baseline |
 | 0.45 | 2027-11-17 | KESTREL ISSM | Recorded the container scanning gate and the accepted vulnerability register |
+| 0.46 | 2027-11-18 | KESTREL ISSM | Recorded the approved risk assessment methodology |
 
 ---
 

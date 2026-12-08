@@ -1,6 +1,6 @@
 """Check that the wiki Home page shows each plan's current version.
 
-Home lists each governing plan with its status. Every Draft, Approved, or amended version
+Home lists each governing plan with its status. Every Draft, Approved, amended, or Version
 it names must be the version in that plan's own Document Control table, so the page never
 lags a revision.
 
@@ -17,7 +17,7 @@ for page, status in re.findall(r'^\| \[[^\]]+\]\(([A-Za-z-]+)\) \| [^|]+ \| ([^|
         errors.append(f'{page}: Home links a page that does not exist')
         continue
     m = re.search(r'^\| [A-Za-z/ ]*Version \| ([0-9][0-9.]*) \|', open(path, encoding='utf-8').read(), re.M)
-    named = re.findall(r'(?:Draft|Approved|amended) ([0-9][0-9.]*)', status)
+    named = re.findall(r'(?:Draft|Approved|amended|Version) ([0-9][0-9.]*)', status)
     if not m or not named:
         continue
     checked += 1

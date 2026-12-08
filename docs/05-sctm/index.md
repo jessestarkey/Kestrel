@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.44 |
-| Date | 2027-11-17 |
+| SCTM Version | 0.45 |
+| Date | 2027-11-18 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -70,6 +70,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.42 | 2027-11-15 | KESTREL ISSM | Recorded dependency review and its criteria |
 | 0.43 | 2027-11-16 | KESTREL ISSM | Recorded the SAST gate and its false-positive baseline |
 | 0.44 | 2027-11-17 | KESTREL ISSM | Recorded the container scanning gate |
+| 0.45 | 2027-11-18 | KESTREL ISSM | Recorded the approved risk assessment methodology |
 
 ---
 
@@ -460,7 +461,7 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 | PM-6 | Measures of Performance | System-Specific | Planned | Security performance will be measured and reported. The steering committee reviews a security posture dashboard in Splunk each month, and the AI/ML Governance Review Board sends a posture report to it each quarter. The risk register and the evidence repository feed both. The SSP describes them under [GV-1.4](../06-ssp/11-governance.md#gv-1-security-governance-structure), [GV-4.4](../06-ssp/11-governance.md#gv-4-aiml-governance), [RK-1.3](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment), [CO-1.3](../06-ssp/13-compliance.md#co-1-regulatory-and-framework-compliance). |
 | PM-7 | Enterprise Architecture | System-Specific | Implemented | KESTREL's security architecture will be the SADD, which the AO approves as the design basis, and its components and data flows are described in the System Description. The SSP describes it under [GV-5.1](../06-ssp/11-governance.md#gv-5-authorization-management). Evidence: [GV-5.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.1.1/README.md). |
 | PM-8 | Critical Infrastructure Plan | Inherited | Inherited | **Inherited from DoD enterprise services:** Critical infrastructure planning at the department level. |
-| PM-9 | Risk Management Strategy | System-Specific | Planned | The risk management strategy will be the Risk Management Program Charter. It sets one assessment method based on NIST SP 800-30, the program's risk appetite, and the chain of authority for accepting risk. The AO approves the appetite statement, and the charter is reviewed each year. The SSP describes them under [RK-1.1](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment), [RK-1.2](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment). |
+| PM-9 | Risk Management Strategy | System-Specific | Partially implemented | The risk management strategy will be the Risk Management Program Charter. It sets one assessment method based on NIST SP 800-30, the program's risk appetite, and the chain of authority for accepting risk. The AO approves the appetite statement, and the charter is reviewed each year. The SSP describes them under [RK-1.1](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment), [RK-1.2](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment). Evidence: [RK-1.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.1.1/README.md), [RK-1.1.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.1.3/README.md). |
 | PM-10 | Authorization Process | System-Specific | Planned | The authorization process will run from the interim authorization to test in Phase 1 to the ATO decision on 2029-06-30, managed by the ISSM in eMASS. After that, ongoing authorization keeps it current, with agreed reauthorization triggers and a status report to the AO each quarter. The SSP describes it under [GV-5.7](../06-ssp/11-governance.md#gv-5-authorization-management). |
 | PM-11 | Mission and Business Process Definition | System-Specific | Planned | KESTREL's mission processes will be defined in the business impact analysis, from flying the aircraft to collecting, analyzing, releasing, and retraining, with how long each can be lost. Each AI use case is defined in the inventory and approved by the review board before work starts. The SSP describes them under [GV-4.1](../06-ssp/11-governance.md#gv-4-aiml-governance), [GV-4.4](../06-ssp/11-governance.md#gv-4-aiml-governance), [RK-3.2](../06-ssp/12-risk.md#rk-3-enterprise-risk-prioritization). |
 | PM-13 | Security and Privacy Workforce | Inherited | Inherited | **Inherited from DoD enterprise services:** The DoD cyber workforce program under DoDM 8140.03. |

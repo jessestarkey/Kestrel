@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.45 |
-| Date | 2027-11-17 |
+| SSP Version | 0.46 |
+| Date | 2027-11-18 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -72,6 +72,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.43 | 2027-11-15 | KESTREL ISSM | Recorded dependency review and its license and provenance criteria |
 | 0.44 | 2027-11-16 | KESTREL ISSM | Recorded the SAST gate and its false-positive baseline |
 | 0.45 | 2027-11-17 | KESTREL ISSM | Recorded the container scanning gate and the accepted vulnerability register |
+| 0.46 | 2027-11-18 | KESTREL ISSM | Recorded the approved risk assessment methodology |
 
 ---
 
@@ -81,7 +82,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 315 planned, 23 partially does, 26 currently does. The board snapshot was taken on 2026-12-08.
+**Status today.** 364 in-scope outcomes: 314 planned, 24 partially does, 26 currently does. The board snapshot was taken on 2026-12-08.
 
 ---
 
@@ -556,9 +557,9 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 26 | 2 | 5 | 0 |
-| [RK: Risk](12-risk.md) | 14 | 14 | 0 | 0 | 0 |
+| [RK: Risk](12-risk.md) | 14 | 13 | 1 | 0 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **364** | **315** | **23** | **26** | **0** |
+| **Total** | **364** | **314** | **24** | **26** | **0** |
 
 ---
 

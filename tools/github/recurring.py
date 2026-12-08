@@ -67,6 +67,18 @@ CYCLES = {
         'triggers': 'a new cryptographic use, a vendor shipping post-quantum support, or new NSA guidance',
         'due': [('2028', '2028-10-03', '2028-11-03')],
     },
+    'RK-1.1.3': {
+        'title': 'Risk assessment methodology annual review',
+        'outcome': 'RK-1.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office (PMO ISSE)',
+        'procedure': f'{WIKI}/Risk-Management-Program-Charter#1-risk-assessment-methodology',
+        'scope': ('Read the distribution of scores in the risk register and any score the AO or the steering committee '
+                  'overturned, recalibrate the scales if ratings cluster at one end, and update every plan that uses '
+                  'the units in the same cycle.'),
+        'triggers': 'ratings clustering at one end, an overturned score, or a shift in the mission, categorization, or threat picture',
+        'due': [('2028', '2028-10-18', '2028-11-18')],
+    },
     'AP-2.3.2': {
         'title': 'SAST false-positive baseline quarterly review',
         'outcome': 'AP-2.3',

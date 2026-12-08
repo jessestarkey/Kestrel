@@ -6,6 +6,8 @@
 
 KESTREL will assess every risk with one method, record it in one register, and accept it only through a defined chain of authority. The PMO ISSE will define the method, based on NIST SP 800-30, scoring likelihood and impact on five-point scales. Impact is anchored to the CCSD's categorization, to mission effects, and to privacy harm. The highest scores go to anything that could cost an aircraft or compromise the command link. The same applies to exposing the key material in CCSD row 13, or tampering with a certified model or signed release.
 
+The method is now approved, as Section 1 of the Risk Management Program Charter, with the evidence each likelihood score needs and the matrix that combines the two scales. The SCRM Plan, the VPMP, the AISP, and the ASP's release score all use its ratings rather than scales of their own, so a change to it updates each of them in the same cycle. The PMO ISSE reviews it each year, first by 2028-11-18. However, its worked examples still come from the threat model rather than scored findings, and the training on them begins in Phase 2.
+
 How much risk KESTREL will tolerate is set in advance. The program manager drafts the risk appetite statement, and the AO approves it. Appetite is lowest where a failure could reach an aircraft or a key, and moderate for analytic availability and development.
 
 The AO accepts every risk. A standing delegation, recorded in the interim authorization to test and carried forward by the ATO decision, extends that authority. It lets the PMO ISSE accept Very Low risks anywhere, and Low risks outside CCSD rows 6, 8, 10, and 13, the flight safety and key material rows. Everything else, including any risk above Very Low to flight safety, the command link, keys, or the High-integrity models and releases, goes to the AO.
@@ -24,7 +26,7 @@ New technologies are assessed before they enter the system. From Phase 3, the ch
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RK-1.1: Risk Assessment Methodology | Planned | PM-9 | [RK-1.1](../04-sip/12-risk.md#rk-11-risk-assessment-methodology) | Risk Management Program Charter [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#1-risk-assessment-methodology) |
+| RK-1.1: Risk Assessment Methodology | Partially Does | PM-9 | [RK-1.1](../04-sip/12-risk.md#rk-11-risk-assessment-methodology) | Risk Management Program Charter [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#1-risk-assessment-methodology) |
 | RK-1.2: Risk Appetite and Tolerance Definition | Planned | PM-28, PM-9 | [RK-1.2](../04-sip/12-risk.md#rk-12-risk-appetite-and-tolerance-definition) | Risk Management Program Charter [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#2-risk-appetite-tolerance-and-acceptance-authority-tiering), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#appendix-reference-data-and-live-registers) |
 | RK-1.3: Risk Register and Tracking | Planned | RA-3, PM-6 | [RK-1.3](../04-sip/12-risk.md#rk-13-risk-register-and-tracking) |  |
 | RK-1.4: Risk Acceptance Process | Planned | RA-7 | [RK-1.4](../04-sip/12-risk.md#rk-14-risk-acceptance-process) |  |
