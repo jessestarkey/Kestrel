@@ -1,0 +1,38 @@
+# Container scanning on every image a pipeline builds, before it is signed. AP-2.5.1 and
+# AP-2.5.2.
+#
+# GitLab Container Scanning scans the image just pushed, by digest, every layer it
+# inherits included. Its analyzer image comes through Artifactory, and GitLab rebuilds it
+# each day with the Trivy vulnerability database inside, so the scan needs no route to
+# the internet. Artifactory refetches the tag as GitLab republishes it.
+#
+# The container-gate job then refuses the image if it has any Critical or High finding
+# that infra/policy/vulnerability-exceptions.yaml does not accept, the ASP's threshold.
+# The signing job needs container-gate, so an image that fails is never signed, and
+# admission refuses an unsigned image. Xray rescans stored images as new vulnerability
+# data arrives, through the kestrel-images watch in infra/xray.
+#
+# The build job pushes the image and passes it on as IMAGE, by digest, in a dotenv report:
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       file: [container-scanning.gitlab-ci.yml, image-signing.gitlab-ci.yml]
+#   build:          { script: [..., 'echo "IMAGE=$PUSHED" > build.env'], artifacts: { reports: { dotenv: build.env } } }
+#   container_scanning: { needs: [build] }
+#   container-gate: { needs: [build, container_scanning] }
+#   sign:           { extends: .sign-image, needs: [build, container-gate] }
+
+include:
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+
+variables:
+  CS_ANALYZER_IMAGE: artifactory.kestrel.mil/gitlab/security-products/container-scanning:8
+
+container_scanning:
+  variables:
+    CS_IMAGE: $IMAGE
+
+container-gate:
+  stage: test
+  script:
+    - python3 infra/pipeline/scripts/container_gate.py gl-container-scanning-report.json "$IMAGE"

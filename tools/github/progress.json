@@ -95,6 +95,18 @@
   "status": "Done",
   "as_of": "2027-11-16"
  },
+ "AP-2.5": {
+  "status": "Done",
+  "as_of": "2027-11-17"
+ },
+ "AP-2.5.1": {
+  "status": "Done",
+  "as_of": "2027-11-17"
+ },
+ "AP-2.5.2": {
+  "status": "Done",
+  "as_of": "2027-11-17"
+ },
  "AP-2.7": {
   "status": "In Progress",
   "as_of": "2027-11-04"

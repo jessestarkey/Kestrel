@@ -1,0 +1,1007 @@
+{
+ "_note": "Trimmed from a real GitLab Container Scanning report: gcs 8.7.2 with Trivy 0.76.0 on alpine:3.18.0, 2026-12-08. Only the fields the gate reads are kept.",
+ "version": "15.1.1",
+ "scan": {
+  "type": "container_scanning",
+  "status": "success",
+  "analyzer": {
+   "id": "gcs",
+   "name": "GitLab Container Scanning",
+   "vendor": {
+    "name": "GitLab"
+   },
+   "version": "8.7.2"
+  },
+  "scanner": {
+   "id": "trivy",
+   "name": "Trivy",
+   "url": "https://github.com/aquasecurity/trivy/",
+   "vendor": {
+    "name": "GitLab"
+   },
+   "version": "0.76.0"
+  }
+ },
+ "vulnerabilities": [
+  {
+   "id": "254909e23f8e57215227d1aa75cb771070ec4db1",
+   "severity": "Critical",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2022-48174"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "5ccb4878611af13f0b68e395c5ad1b66b41b28a0",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42363"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "8e2ea14f268d1bf855034646a5ad42d28f69f359",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42364"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "85118899e19ccc859c4383fd159393fcc0d04bb2",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42365"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "2481b16bf6f3caf02cb03bce43bf93ad9951f739",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42366"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "64bf9d799d5040e1e8ab1267fc406f08aa456abc",
+   "severity": "Critical",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2022-48174"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox-binsh"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "a9cdc9ac393768654a2b6ae55742bc2d35c3e721",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42363"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox-binsh"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "9f943ed80c1aa65f651710924cc0f265ae41e90e",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42364"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox-binsh"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "c8eae75e75473d6de810304e21d634fbe0559311",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42365"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox-binsh"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "3f53fd1325d1e809e9afb124fc8563f1baddb280",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42366"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "busybox-binsh"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "a33477fa30f1fc100e48fd9848260970081cb669",
+   "severity": "High",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-5363"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "b01cdd133c410507c4bad18233a4e0cf2b4f760a",
+   "severity": "High",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-6119"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "a107195eff7486824b7fef1603def9dcb1375875",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-2650"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "d1de60dd452b47a60201fd73b292a42cf0eb1e40",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-2975"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "5d840e3ac80e526979ec189ecdf4bbfd3d3e61c8",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-3446"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "80352ab16922f30cf1923d967bb54847fd203cf3",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-3817"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "9995d7d547f46e1520ea73dccc06798b6390034e",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-5678"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "e77215d7de239c44030bb2633be6b9aa3b73d778",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-6129"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "51b29d1aad944f54373be595ff4d0fa6b58cb63c",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-0727"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "0e8da4e7c0a69766c6d3c8bab6586226c461f0a9",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-6237"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "54a4dc1abc47c39c9522626ac1d98e89e6c86a79",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-13176"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "f0b47de87b2eab81e48105435406fec3c377e839",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-2511"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "4311ecabfcb00c18bb18cef9bbfb4c067c7a6bef",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-4603"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "79b7a1dd043147a650b7e97b023593c52a5dceb8",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-4741"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "300729354d6dd27d026a503fb60d06c94fb75f6c",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-5535"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "7e1ad912fa25ca955ff15329812e7e7eae445030",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-9143"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libcrypto3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "5605fe42e415a7cd0201a6da626cf518056a15af",
+   "severity": "High",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-5363"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "2fd885fd1956c56c3802448a15b3a92f30a9d9ab",
+   "severity": "High",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-6119"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "2eb6de209fea500fdaf79a6f1c7c587a4fede82c",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-2650"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "da318187e9883bb2ffd62c0d41075e439c62e92b",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-2975"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "436d86a71f9d2d2b2094ce5462359a7bc67e0a5b",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-3446"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "67c7a57e7f3bf284a40b68e4a6d9c8839cd1762f",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-3817"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "282477a60313c239114e900c377d3f7e3a9c381f",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-5678"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "c16b9cdc0fbaa5b697bd5b829e12177829c8452e",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-6129"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "f177af3ba722d02892090be3ec232277066a9cd2",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-0727"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "770fa2f748edd3884b0707f39fb22a5ac8230b6b",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-6237"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "b6ac1496afc1f0804bb9932a7366d7a11609ef21",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-13176"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "0cd0b345398c10038f5153955d7effe153d3c370",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-2511"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "2d1e39b17dfe2b3c8606607f7d10e5d46256e6a6",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-4603"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "51bc78ca2cc2d9b1cdc57ef550da3f0f14cd79d0",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-4741"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "93c7f326903fbca0288ecff32e4b4012bb44d8aa",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-5535"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "63eb59ed9ca01c51afce929a6a8dc7839fd778bc",
+   "severity": "Low",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2024-9143"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "libssl3"
+     },
+     "version": "3.1.0-r4"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "999f2d9efddc60467fa014d8e04b45c115849ef3",
+   "severity": "High",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2025-26519"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "musl"
+     },
+     "version": "1.2.4-r0"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "8495294c12cb9c3573e5819b410474654f9260be",
+   "severity": "High",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2025-26519"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "musl-utils"
+     },
+     "version": "1.2.4-r0"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "31443e74982b2290f97f2ee5f8caed932ed4ff79",
+   "severity": "Critical",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2022-48174"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "ssl_client"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "855915b8b288d9bb3496f466c219d73818c259f2",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42363"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "ssl_client"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "d2291cf1a591d7fb85182053899c5f273d4e03b2",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42364"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "ssl_client"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "65b0b0301d11c3866b3a6d6e4b2f62d4b6e6bf6a",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42365"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "ssl_client"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  },
+  {
+   "id": "5b7660eb96cc7daaa001b833b70fa7bd03eabc22",
+   "severity": "Medium",
+   "identifiers": [
+    {
+     "type": "cve",
+     "value": "CVE-2023-42366"
+    }
+   ],
+   "location": {
+    "dependency": {
+     "package": {
+      "name": "ssl_client"
+     },
+     "version": "1.36.0-r9"
+    },
+    "operating_system": "alpine 3.18.0",
+    "image": "alpine:3.18.0"
+   }
+  }
+ ]
+}

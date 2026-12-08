@@ -11,6 +11,11 @@ locals {
   criteria = yamldecode(file("${path.module}/../policy/dependencies/criteria.yaml"))
   eco      = yamldecode(file("${path.module}/../artifactory/repositories.yaml")).ecosystems
   prov     = { for c in local.criteria.provenance : c.id => c }
+  images   = yamldecode(file("${path.module}/../artifactory/repositories.yaml")).images
+  image_repos = merge(
+    { (local.images.local) = "local" },
+    { for k, _ in local.images.remotes : k => "remote" },
+  )
   repos = merge(
     { for k, e in local.eco : e.local => "local" },
     { for k, e in local.eco : e.remote => "remote" },
@@ -139,5 +144,28 @@ resource "xray_watch" "dependency_review" {
   assigned_policy {
     name = xray_operational_risk_policy.maintenance.name
     type = "operational_risk"
+  }
+}
+
+# Every image repository, rescanned as new vulnerability data arrives. AP-2.5.1. A new
+# Critical or High finding in a stored image raises a violation for the VPMP's deadlines.
+resource "xray_watch" "images" {
+  name        = "kestrel-images"
+  description = "Every container image repository"
+  active      = true
+
+  dynamic "watch_resource" {
+    for_each = local.image_repos
+    content {
+      type       = "repository"
+      bin_mgr_id = "default"
+      name       = watch_resource.key
+      repo_type  = watch_resource.value
+    }
+  }
+
+  assigned_policy {
+    name = xray_security_policy.vulnerabilities.name
+    type = "security"
   }
 }

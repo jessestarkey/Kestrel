@@ -47,3 +47,12 @@ run "the_watch_covers_every_package_repository" {
     error_message = "The watch covers the local and remote repository of all five ecosystems."
   }
 }
+
+run "every_image_repository_is_rescanned" {
+  command = plan
+
+  assert {
+    condition     = length(xray_watch.images.watch_resource) == 6
+    error_message = "The image watch covers the platform repository and all five image remotes."
+  }
+}

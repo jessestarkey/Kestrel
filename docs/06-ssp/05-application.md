@@ -61,6 +61,10 @@ KESTREL will also keep a record of what each build contains. Syft produces a Cyc
 
 Containers and infrastructure are checked before they ship. Base images are the Platform Team's hardened images, built on Iron Bank and served from Artifactory. Every build records its base image and digest from Phase 1. In Phase 2, a lineage report and staleness alerts follow, and a base image past its end of life fails the build. GitLab Container Scanning checks every image before it is pushed, and JFrog Xray rescans stored images as new vulnerability data arrives. An image above the ASP's severity threshold cannot be pushed or deployed.
 
+The container gate is now in place for every image a pipeline builds. GitLab Container Scanning scans each image the build pushes, by digest and every inherited layer, with an analyzer GitLab rebuilds daily with its vulnerability database inside. A gate then refuses any Critical or High finding that the accepted vulnerability register does not cover, and signing waits for that gate. An unfixable vulnerability is accepted for one image and one CVE, with a decision and an expiry date at most a year away, and none is accepted today.
+
+However, the image reaches Artifactory before it is scanned, since the scanner pulls it from there. A failing image therefore sits unsigned in the registry, and admission refuses it, rather than being kept out of the registry altogether.
+
 Trivy then checks every image and its Kubernetes manifest against the container hardening benchmark before release. The checks require a non-root user, a read-only filesystem, dropped capabilities, and resource limits. An image that fails cannot reach the release namespace, and each waiver is tracked to its expiry date.
 
 Every workload also ships with a deny-by-default Cilium network policy that permits only its team's mapped flows. Conftest checks the policy against the approved flow map, and Gatekeeper refuses any workload whose policy is missing or loosened.
@@ -105,7 +109,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.2: Secure Coding Standards and Build Hardening | Planned | SA-15, SI-16, SI-11 | [AP-2.2](../04-sip/05-application.md#ap-22-secure-coding-standards-and-build-hardening) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#appendix-reference-catalogs-and-configuration-baselines) |
 | AP-2.3: SAST | Currently Does | SA-11(1), SA-15(7) | [AP-2.3](../04-sip/05-application.md#ap-23-sast) |  |
 | AP-2.4: Secret Scanning | Planned | IA-5(7) | [AP-2.4](../04-sip/05-application.md#ap-24-secret-scanning) |  |
-| AP-2.5: Container Scanning | Planned | RA-5 | [AP-2.5](../04-sip/05-application.md#ap-25-container-scanning) |  |
+| AP-2.5: Container Scanning | Currently Does | RA-5 | [AP-2.5](../04-sip/05-application.md#ap-25-container-scanning) |  |
 | AP-2.6: Malware Scanning | Planned | SI-3, SI-3(10) | [AP-2.6](../04-sip/05-application.md#ap-26-malware-scanning) |  |
 | AP-2.7: Trusted Internal Package Repository | Partially Does | SR-3, SR-4(3) | [AP-2.7](../04-sip/05-application.md#ap-27-trusted-internal-package-repository) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
 | AP-2.8: Dependency Review | Currently Does | RA-5, SR-3, SR-5(2) | [AP-2.8](../04-sip/05-application.md#ap-28-dependency-review) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
