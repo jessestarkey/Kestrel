@@ -1,0 +1,26 @@
+# Retention for the program evidence repository. CO-1.3.2.
+#
+# Each evidence class is held for the longest obligation on it. Both classes come from
+# NARA General Records Schedule 3.2, Information Systems Security Records, Transmittal 33
+# (January 2023). When Regulatory Compliance Mapping (CO-1.1) builds the requirement
+# register, any contract clause that outlives these replaces the period here.
+#
+# The repository's locked retention policy keeps every artifact from change or deletion
+# for the floor, the longest fixed period below. A class held until an event, such as
+# the system's retirement, outlasts the floor. Its artifacts are removed only by a
+# disposition decision recorded in the Configuration Control Board decision log, never
+# by a platform expiry. The repository's change feed records every deletion.
+floor_days: 1095
+classes:
+  - name: Security records
+    covers: Evidence records for each activity and cycle, assessment results, scan results, plans, POA&M history, and authorization decisions
+    source: GRS 3.2 item 010, Systems and data security records, DAA-GRS-2013-0006-0001
+    retain: 1 year after the system is superseded or retired
+    years_after_event: 1
+    event: system superseded or retired
+  - name: Incident records
+    covers: Incident reports, follow-up records, and reporting to external organizations
+    source: GRS 3.2 item 020, Computer security incident handling, reporting and follow-up records, DAA-GRS-2013-0006-0002
+    retain: 3 years after all follow-up actions are complete
+    years_after_event: 3
+    event: follow-up complete

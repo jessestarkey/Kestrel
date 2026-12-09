@@ -18,6 +18,9 @@
 #     DA-3.10.1 and DA-3.10.2.
 #   - azure_roles name a role on one spoke's subscription. A team's pipeline reaches only
 #     its own dev/test spoke, and only the release pipeline reaches a prod spoke. AP-2.22.1.
+#   - evidence_grants give the append role on the program evidence repository's container,
+#     which adds and reads artifacts but never deletes one. Only the evidence filing job's
+#     runner holds it. CO-1.3.1.
 # The spoke roots build the grants and roles for their own spoke, from the identities'
 # principal IDs in spokes/common.tfvars. check_workloads.py tests this file against the
 # runners, the clusters, the Kubernetes manifests, and the spokes.
@@ -46,9 +49,10 @@ identities:
     namespace: gitlab-runner-platform
     service_account: job-platform
     owner: Platform Team
-    purpose: Platform Team pipeline jobs
+    purpose: Platform Team pipeline jobs, including the evidence filing job
     vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
     azure_roles: [{ spoke: plat-devtest, role: Contributor }]
+    evidence_grants: [append]
   - name: runner-data
     spoke: plat-prod
     cluster: prod

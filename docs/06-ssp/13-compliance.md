@@ -8,13 +8,15 @@ KESTREL will know which rules bind it and prove that it follows them. From Phase
 
 Technical controls are checked by machine. From Phase 2, the Platform Team runs authenticated ACAS scans with DISA SCAP content, using scan credentials it holds, and Defender for Cloud checks the cloud and containers. The Security Team reads the results in Splunk and tracks each finding. Fleet equipment is checked against its manufacturer baseline only in maintenance windows, and nothing corrects it automatically.
 
-The proof is kept in one place. One evidence repository, in immutable Blob storage, will exist from Phase 1, so every story can file its evidence as the work is done. The Platform Team administers the storage account, while the Security Team holds only append and read roles, so no one can remove evidence once it is filed. Fleet and OT evidence is entered by hand after each maintenance window. From Phase 3, completeness checks and a Splunk dashboard show where evidence is missing, in time for the SCA's assessment.
+The proof is kept in one place. The evidence repository is a container in Blob storage, reached only through a private endpoint and encrypted with its own customer-managed key. A locked retention policy keeps each artifact from change or deletion for three years, and versioning keeps each earlier version of a record that changes. The Platform Team administers the storage account. The Security Team and the evidence filing job may add and read artifacts but hold no delete permission, and the SCA may only read them.
+
+Each activity files a record when its work is done. After each merge, the filing job writes the changed records to the repository, tagged with the activity, outcome, controls, date, and assessment cycle. A check in the Validate infrastructure workflow holds each record to the project board and to the controls its outcome claims in the SADD, and the job files nothing while the check fails. Under NARA General Records Schedule 3.2, security records are kept until a year after the system is retired, and incident records three years after follow-up ends. An artifact is disposed of only by a decision of the Configuration Control Board. Fleet and OT evidence is entered by hand after each maintenance window. From Phase 3, completeness checks and a Splunk dashboard show where evidence is missing, in time for the SCA's assessment.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | CO-1.1: Regulatory Compliance Mapping | Planned | None | [CO-1.1](../04-sip/13-compliance.md#co-11-regulatory-compliance-mapping) | Compliance Program Plan [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#1-regulatory-and-framework-requirement-mapping), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers) |
 | CO-1.2: Automated Technical Control Compliance Monitoring | Planned | CA-7(6) | [CO-1.2](../04-sip/13-compliance.md#co-12-automated-technical-control-compliance-monitoring) |  |
-| CO-1.3: Compliance Evidence Collection and Retention | Planned | SI-12, PM-6 | [CO-1.3](../04-sip/13-compliance.md#co-13-compliance-evidence-collection-and-retention) |  |
+| CO-1.3: Compliance Evidence Collection and Retention | Partially Does | SI-12, PM-6 | [CO-1.3](../04-sip/13-compliance.md#co-13-compliance-evidence-collection-and-retention) |  |
 
 ## CO-2: Continuous Monitoring Program
 

@@ -10,7 +10,7 @@
 | Issue | [#1163](https://github.com/jessestarkey/Kestrel/issues/1163) |
 | Performed by | Platform Team, with the Security Team |
 | Approved by | Configuration Control Board |
-| Controls supported | AU-12 (partial), SI-10 (partial) |
+| Controls supported | AU-12 (partial) |
 
 ## What Was Done
 

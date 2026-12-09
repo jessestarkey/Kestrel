@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
 
-VERSION, DATE = '0.51', '2027-11-29'
+VERSION, DATE = '0.52', '2027-11-30'
 SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '0.17'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
@@ -372,7 +372,8 @@ def main():
           '| 0.48 | 2027-11-23 | KESTREL ISSM | Recorded the Security Impact Analysis intake |',
           '| 0.49 | 2027-11-26 | KESTREL ISSM | Recorded application intake |',
           '| 0.50 | 2027-11-27 | KESTREL ISSM | Recorded the interim continuous monitoring plan |',
-          f'| 0.51 | {DATE} | KESTREL ISSM | Recorded the approved VPMP |', '',
+          '| 0.51 | 2027-11-29 | KESTREL ISSM | Recorded the approved VPMP |',
+          f'| 0.52 | {DATE} | KESTREL ISSM | Recorded the evidence repository, and removed an evidence link SI-10 does not carry |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '
@@ -383,7 +384,7 @@ def main():
           '- **Designation** is System-Specific when KESTREL implements the whole control, Inherited when a provider does, and Hybrid when both do.',
           "- **Implementation Status** comes from the project board, through the SSP's status snapshot. A control is Planned until its outcomes' work starts reaching Done, Partially implemented once some has, and Implemented when every claiming outcome is done. A Hybrid control's status is KESTREL's own part, since the provider's part is already in place.",
           "- **Narrative** says how KESTREL meets the control, naming the products and where they run, in future tense until the work is built. It then gives any provider's part and any CCSD tailoring. Its last sentence links to the part of the [SSP](../06-ssp/index.md) that tells the whole story, and each linked entry closes with its [Security Implementation Plan](../04-sip/index.md) record.",
-          '- **Evidence** for every row is kept in the program evidence repository under `evidence/<family>/<control>/`, under Compliance Evidence Collection and Retention (`CO-1.3`). Nothing is collected yet.', '',
+          '- **Evidence** for every row links the activity records that support it, one per activity under `evidence/<activity-id>/`, which the program evidence repository keeps under Compliance Evidence Collection and Retention (`CO-1.3`). A check holds each record to the controls its outcome claims in the SADD.', '',
           '---', '', '## Summary', '', '| Designation | Controls |', '|---|---|']
     for d in ['System-Specific', 'Hybrid', 'Inherited', 'Not applicable', 'Unassigned']:
         L.append(f'| {d} | {counts.get(d, 0)} |')
