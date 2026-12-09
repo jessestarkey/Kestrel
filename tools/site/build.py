@@ -53,6 +53,7 @@ DESC = {
     'SIA-2027-0001-Intake-Code-Ownership': 'Security impact analysis of placing the application intake request type under code owner review.',
     'Provider-Authorization-Register': 'Every provider KESTREL inherits from, its authorization, and what KESTREL still needs a provider to confirm.',
     'Plan-of-Action-and-Milestones': 'How KESTREL tracks each weakness it will fix, escalates a slip, and closes an item only on proof.',
+    'Appointment-Letter-Template': 'The form every ISSM and ISSO appointment letter takes, and how letters are issued, tracked, and reissued.',
     'Configuration-Control-Board-Decision-Log': 'Every change and document the Configuration Control Board approved, rejected, or escalated.',
     'Break-Glass-Account-Retrieval': 'Restoring administrative access when the normal identity path has failed.',
     'HSM-Security-World-Ceremony': 'Creating the HSM security world, generating hardware-held keys, and later changes to it.',

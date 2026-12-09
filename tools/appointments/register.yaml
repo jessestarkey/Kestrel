@@ -1,0 +1,64 @@
+# KESTREL's appointment register. GV-1.3.2 and GV-1.3.3.
+#
+# Every appointment letter, current or past. The program manager appoints the ISSM, and
+# the ISSM appoints each ISSO, under the Governance Program Charter's Section 2. Each
+# letter follows the Appointment Letter Template, and its signed copy is filed in the
+# evidence repository. check.py holds this file to the charter and the template, and
+# wiki.py writes the charter's register table from it.
+#
+# A letter that ends is never deleted. It is marked superseded, with the change and the
+# letter that replaces it, or terminated, with the holder's last day.
+#
+# Names are invented. KESTREL is a notional system.
+
+officials:
+  program manager: Dana Whitfield
+
+boundary: The KESTREL authorization boundary, as the System Description sets it
+
+letters:
+  - id: APPT-2026-001
+    role: ISSM
+    holder: Marcus Oyelaran
+    covers: The whole KESTREL boundary, namely the IL5 cloud's hub and spokes, the mission data center, the alternate site, and the UAS fleet with its ground equipment
+    authority: Declaring incidents, approving procedures and runbooks, appointing ISSOs, and maintaining the authorization package, the POA&M, and continuous monitoring
+    responsibilities: The ISSM duties in the Governance Program Charter's Section 2, while keeping DoDM 8140.03 qualification for the ISSM work role
+    signed_by: program manager
+    issued: 2026-12-14
+    accepted: 2026-12-14
+    effective: 2026-12-14
+    status: current
+    note: Signed before Phase 1, and filed in the register on 2027-12-03 after the register was found never to have been updated. Decision CCB-2027-053.
+  - id: APPT-2027-001
+    role: ISSO
+    holder: Priya Raman
+    covers: The IL5 cloud, namely the cloud hub, the ten spokes, and the Microsoft 365 DoD tenant interconnection
+    authority: Day-to-day compliance and investigation in the IL5 cloud, self-assessment between SCA assessments, and POA&M closure verification for items another team owns
+    responsibilities: The ISSO duties in the Governance Program Charter's Section 2, while keeping DoDM 8140.03 qualification for the ISSO work role
+    signed_by: ISSM
+    issued: 2027-12-03
+    accepted: 2027-12-03
+    effective: 2027-12-03
+    status: current
+  - id: APPT-2027-002
+    role: ISSO
+    holder: Tomás Herrera
+    covers: The mission data center and the alternate site, including the IT/OT DMZ
+    authority: Day-to-day compliance and investigation in the data center and at the alternate site, self-assessment between SCA assessments, and POA&M closure verification for items another team owns
+    responsibilities: The ISSO duties in the Governance Program Charter's Section 2, while keeping DoDM 8140.03 qualification for the ISSO work role
+    signed_by: ISSM
+    issued: 2027-12-03
+    accepted: 2027-12-03
+    effective: 2027-12-03
+    status: current
+  - id: APPT-2027-003
+    role: ISSO
+    holder: Kendra Voss
+    covers: The UAS fleet, its ground equipment, and the ground segment conduit
+    authority: Day-to-day compliance and investigation for the fleet and OT, self-assessment between SCA assessments, and POA&M closure verification for items another team owns
+    responsibilities: The ISSO duties in the Governance Program Charter's Section 2, while keeping DoDM 8140.03 qualification for the ISSO work role
+    signed_by: ISSM
+    issued: 2027-12-03
+    accepted: 2027-12-03
+    effective: 2027-12-03
+    status: current

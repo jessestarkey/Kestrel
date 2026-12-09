@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.53 |
-| Date | 2027-12-02 |
+| SCTM Version | 0.54 |
+| Date | 2027-12-03 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -79,6 +79,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.51 | 2027-11-29 | KESTREL ISSM | Recorded the approved VPMP |
 | 0.52 | 2027-11-30 | KESTREL ISSM | Recorded the evidence repository, and removed an evidence link SI-10 does not carry |
 | 0.53 | 2027-12-02 | KESTREL ISSM | Recorded the POA&M procedure |
+| 0.54 | 2027-12-03 | KESTREL ISSM | Recorded the appointment letters |
 
 ---
 

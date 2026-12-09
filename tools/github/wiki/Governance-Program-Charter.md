@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.2 |
-| Date | 2027-08-04 |
+| Charter Version | 0.3 |
+| Date | 2027-12-03 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -27,6 +27,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 |---|---|---|---|
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
 | 0.2 | 2027-08-04 | PMO ISSE | Recorded the approval of Sections 2 and 4. Section 4 is approved by the program manager until the steering committee first meets, since the board had to be chartered before its first decision. |
+| 0.3 | 2027-12-03 | KESTREL ISSM | Filled the appointment register, generated from the register file, after finding it had never been updated. Filed the ISSM's 2026 letter, recorded the three ISSOs' letters, and linked the Appointment Letter Template. Recorded in decision CCB-2027-053. |
 
 ---
 
@@ -112,12 +113,18 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 
 The ISSM tracks every letter in Jira. A letter is reissued within 10 business days when its holder's position, the boundary, or the authority changes. A departing holder's letter is terminated on their last day, and the register is updated the same day.
 
-**Appointment register.** The register lists each current holder of an appointed role, with the letter's date.
+Every letter follows the [Appointment Letter Template](Appointment-Letter-Template). Until Deprovisioning-on-Termination Automation (`ID-1.8.2`) carries the personnel trigger, the program manager's office opens a Jira issue to the ISSM for each change the day it is known.
 
-| Role | Holder | Letter dated |
-|---|---|---|
-| ISSM | To be appointed | Pending, before Phase 1 begins |
-| ISSOs | To be appointed | Pending, after the ISSM's appointment |
+**Appointment register.** The register lists each current holder of an appointed role, with the letter's date. It is generated from the [appointment register](https://github.com/jessestarkey/Kestrel/blob/main/tools/appointments/register.yaml), which also keeps every superseded and terminated letter, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/appointments/check.py) holds it to this section.
+
+<!-- appointments:start -->
+| Role | Holder | Covers | Letter dated |
+|---|---|---|---|
+| ISSM | Marcus Oyelaran | The whole KESTREL boundary | [APPT-2026-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2026-001.md), 2026-12-14 |
+| ISSO | Priya Raman | The IL5 cloud | [APPT-2027-001](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-001.md), 2027-12-03 |
+| ISSO | Tomás Herrera | The mission data center and the alternate site | [APPT-2027-002](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-002.md), 2027-12-03 |
+| ISSO | Kendra Voss | The UAS fleet | [APPT-2027-003](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.3.2/APPT-2027-003.md), 2027-12-03 |
+<!-- appointments:end -->
 
 ---
 

@@ -15,8 +15,8 @@ This procedure sets how KESTREL records each weakness it will fix, tracks the fi
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.0 |
-| Date | 2027-12-02 |
+| Procedure Version | 1.1 |
+| Date | 2027-12-03 |
 | Prepared By | KESTREL ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -28,6 +28,7 @@ This procedure sets how KESTREL records each weakness it will fix, tracks the fi
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 1.0 | 2027-12-02 | KESTREL ISSM | Initial procedure, approved by the Configuration Control Board |
+| 1.1 | 2027-12-03 | KESTREL ISSM | Required the closing ISSO to hold an appointment letter in force on the closure date, now that the ISSOs are appointed, under decision CCB-2027-053 |
 
 ---
 
@@ -80,7 +81,7 @@ The ATO's conditions are tracked here too, so authorization condition tracking r
 
 *Traces to RK-1.8.3.*
 
-**Who closes an item.** An ISSO outside the owning team closes an item, never the owner. Until the ISSOs are appointed, under the Governance Program Charter's appointment register, no item can close.
+**Who closes an item.** An ISSO outside the owning team closes an item, never the owner. The ISSO must hold an appointment letter in force on the closure date, under the Governance Program Charter's appointment register, and the check confirms it.
 
 **How the fix is verified.** The ISSO retests by the method that found the weakness, so a scan finding is rescanned and a test finding retested. The owner's statement that the fix is in place is not enough.
 

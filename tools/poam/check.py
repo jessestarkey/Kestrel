@@ -13,8 +13,9 @@ wiki page:
       passed, each rebaseline was recorded on or before the date it moved, and an item
       whose completion date moved is Delayed.
   (5) A VPMP finding that will miss its deadline was opened on or before that deadline.
-  (6) A Completed item was verified by an ISSO outside the owning team, by the method
-      that found the weakness, with its evidence filed in the evidence repository.
+  (6) A Completed item was verified by an ISSO whose appointment letter was in force that
+      day, from outside the owning team, by the method that found the weakness, with its
+      evidence filed in the evidence repository.
 
 Run from the repository root: python tools/poam/check.py [poam.yaml]
 """
@@ -35,7 +36,16 @@ SOURCES = {'SAR', 'Penetration test', 'Continuous monitoring', 'STIG', 'VPMP dea
 METHODS = {'scan', 'test', 'inspection', 'review'}
 SEVERITIES = {'Critical', 'High', 'Medium', 'Low'}
 FIELDS = ('id', 'weakness', 'source', 'method', 'controls', 'severity', 'owner', 'resources', 'opened', 'milestones', 'scheduled_completion', 'status')
+appointments = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'appointments', 'register.yaml'), encoding='utf-8'))['letters']
 errors = []
+
+
+def issos_on(date):
+    """The ISSOs whose appointment letters were in force on a date, from the appointment register."""
+    def ends(l):
+        end = l.get('ended') or (l.get('change') or {}).get('date')
+        return datetime.date.fromisoformat(str(end)) if end else datetime.date.max
+    return {l['holder'] for l in appointments if l['role'] == 'ISSO' and datetime.date.fromisoformat(str(l['effective'])) <= date < ends(l)}
 
 
 def day(v):
@@ -90,11 +100,11 @@ for it in reg.get('items') or []:
     if done:
         cl = it.get('closure') or {}
         ok = cl.get('date') and opened <= day(cl['date']) <= clock
-        ok = ok and 'ISSO' in str(cl.get('verified_by', '')) and cl.get('verifier_team') and cl['verifier_team'] != it['owner']
+        ok = ok and issos_on(day(cl['date'])) >= {cl.get('verified_by')} and cl.get('verifier_team') and cl['verifier_team'] != it['owner']
         ok = ok and cl.get('method') == it['method']
         ok = ok and str(cl.get('evidence', '')).startswith('evidence/') and os.path.exists(os.path.join(ROOT, cl['evidence']))
         if not ok:
-            errors.append(f'{iid}: closure needs an ISSO outside the owning team, the original method, a date, and evidence in the repository')
+            errors.append(f'{iid}: closure needs an ISSO appointed on the closure date and outside the owning team, the original method, and evidence in the repository')
 
 if errors:
     print('\n'.join(errors))

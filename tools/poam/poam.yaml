@@ -22,7 +22,7 @@
 #     scheduled_completion: 2028-03-15
 #     status: Ongoing          # Ongoing, Delayed, or Completed
 #     rebaselines: []          # { date, field, from, to, reason } for each moved date
-#     closure: { date, verified_by: an ISSO, verifier_team, method, evidence: evidence/... }
+#     closure: { date, verified_by: an appointed ISSO by name, verifier_team, method, evidence: evidence/... }
 #
 # A VPMP finding that will miss its deadline adds deadline: under source, and the item
 # is opened on or before that date.
