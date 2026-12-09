@@ -1,0 +1,36 @@
+# Security Impact Analysis intake on every merge request. GV-5.11.1, GV-5.11.3, and
+# GV-5.11.4.
+#
+# The job classifies the merge request by the paths it changes, against
+# scripts/sia_classification.yaml. A change touching no authorization element is a
+# standard application release, and the merge request is its record. Any other change
+# fails the job until the merge request's description cites its SIA record from the
+# Security Impact Analysis request type in Jira Service Management, so it cannot merge
+# before the ISSM has analyzed it. The classification, with the triggers it signals and
+# the checks that verify it afterward, is kept as the job's sia-intake.json artifact.
+#
+# The job clones the templates project at SIA_REF, as the pipeline integrity guard
+# does, and reads the merge request with the same read_api group token,
+# PIPELINE_GUARD_TOKEN. Every project includes this file, and since adding or removing
+# an include changes a pipeline definition, the Security Team code owner sees it.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: sia-intake.gitlab-ci.yml
+
+variables:
+  SIA_REF: v1.0.0
+
+sia-intake:
+  stage: .pre
+  image: artifactory.kestrel.mil/platform/build-base:2027.11.5
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - git clone --quiet --depth 1 --branch "$SIA_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/sia
+    - python3.12 /tmp/sia/scripts/sia_intake.py
+  artifacts:
+    when: always
+    paths:
+      - sia-intake.json

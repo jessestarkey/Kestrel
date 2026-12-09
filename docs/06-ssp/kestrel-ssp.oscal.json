@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-11-20T00:00:00Z",
-      "version": "0.48",
+      "last-modified": "2027-11-23T00:00:00Z",
+      "version": "0.49",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -5431,13 +5431,30 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.11.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.11.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.11.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.11.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.11.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.11.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "8fe31256-1e66-599d-83c0-c786645ba738",
-              "description": "Implemented through DI-2.2 (Planned), AI-8.10 (Planned), GV-5.11 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-2.2 (Planned), AI-8.10 (Planned), GV-5.11 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -5493,13 +5510,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.11.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.11.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "43d8b864-f1f9-5e0e-bc31-bf4aeaac958d",
-              "description": "Implemented through GV-5.11 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-5.11 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]

@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.13 |
-| Date | 2027-11-02 |
+| CMP Version | 0.14 |
+| Date | 2027-11-23 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -40,6 +40,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.11 | 2027-10-07 | Platform Team lead, with the Security Team | Added resource logging to Section 13 |
 | 0.12 | 2027-10-09 | Platform Team lead, with the Security Team | Added network logging to Section 13, and the out-of-band log path to Section 8 |
 | 0.13 | 2027-11-02 | Platform Team lead | Added the organization and tagging framework to Section 1 |
+| 0.14 | 2027-11-23 | Platform Team lead, with the Security Team | Added the Security Impact Analysis intake and its standing classes to Section 2 |
 
 ---
 
@@ -87,7 +88,7 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 
 ## 2. Change Management
 
-*Traces to DI-2.2.1, DI-2.2.2, DI-2.2.5, and NE-1.1.3.*
+*Traces to DI-2.2.1, DI-2.2.2, DI-2.2.5, NE-1.1.3, and GV-5.11.1.*
 
 **Standard changes.** A merged GitLab merge request is the change record for anything defined as code. Jira Service Management holds the record for everything else, including fleet changes. Each change records the components it touches, its security impact note, and its test result.
 
@@ -101,6 +102,8 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 - Could it reach an aircraft, a station, or a datalink?
 
 The reviewer approves on that assessed risk, not on the change alone. Every change enters Security Impact Analysis (`GV-5.11`) through its note. A change the analysis finds significant goes to the SCA and the AO before it is built. Each analysis is recorded on its own SIA record, not in this plan.
+
+**Security impact analysis intake.** An intake job runs on every merge request and classifies the change by the paths it touches, against a classification file kept with the pipeline templates. A change that touches no part of the authorization is a standard application release, and its merge request is the record. Any other change cannot merge until its description cites an SIA record from the Security Impact Analysis request type in Jira Service Management. The board also approved retraining within a model's approved envelope as a standing class, which the continuous training pipeline will classify once it is built. Service desk changes, including fleet maintenance, are raised in the same request type. Emergency changes are analyzed after the fact, within the board's two business day review.
 
 **Configuration Control Board.** The chief engineer chairs the board, which meets weekly. Its members are the PMO ISSE, the ISSM, the Platform Team lead, and Fleet Operations' operations lead. The lead of any team with a change on the agenda joins them. These changes go to it:
 

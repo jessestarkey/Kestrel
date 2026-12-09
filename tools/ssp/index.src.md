@@ -75,6 +75,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.46 | 2027-11-18 | KESTREL ISSM | Recorded the approved risk assessment methodology |
 | 0.47 | 2027-11-19 | KESTREL ISSM | Recorded the approved business impact analysis method and the provisional tiers |
 | 0.48 | 2027-11-20 | KESTREL ISSM | Recorded the pipeline integrity guard |
+| 0.49 | 2027-11-23 | KESTREL ISSM | Recorded the Security Impact Analysis intake |
 
 ---
 

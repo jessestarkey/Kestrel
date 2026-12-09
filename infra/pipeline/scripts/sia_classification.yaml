@@ -1,0 +1,153 @@
+# Security Impact Analysis intake classification. GV-5.11.1, GV-5.11.3, and GV-5.11.4.
+#
+# templates/sia-intake.gitlab-ci.yml runs scripts/sia_intake.py on every merge request,
+# which classifies the change by the paths it touches, using this file. A change outside
+# every standing class needs an SIA record in Jira Service Management, cited in the merge
+# request's description, before it can merge. infra/pipeline/scripts/check_sia.py checks
+# this file against CODEOWNERS, the security policy, and the Validate infrastructure
+# workflow.
+#
+# Path patterns follow CODEOWNERS: a leading / anchors to the repository root, a
+# trailing / matches everything under a directory, and anything else matches a file's
+# name in any directory.
+
+intake:
+  service_desk: KESTREL Service Desk
+  request_type: Security Impact Analysis
+  analyst: ISSM
+  record_id: 'SIA-\d{4}-\d{4}'
+
+# Every change process that feeds the intake, and how each change arrives.
+sources:
+  - id: asset
+    process: Asset Lifecycle Change Control (DI-2.2), including network, identity, and platform changes made as code
+    arrives_as: merge request
+  - id: application-release
+    process: Application releases through the platform pipeline templates
+    arrives_as: merge request
+  - id: model-and-prompt
+    process: System Prompt Governance (AI-8.10) and agent configuration
+    arrives_as: merge request
+  - id: retraining
+    process: Retraining within the model's approved envelope
+    arrives_as: continuous training pipeline run
+  - id: maintenance
+    process: Controlled Maintenance and Support (DI-2.4), including fleet maintenance
+    arrives_as: service desk change record
+  - id: emergency
+    process: Emergency changes under CMP Section 2, analyzed after the fact
+    arrives_as: service desk change record
+
+# The authorization elements, and the paths whose change touches each. The controls
+# element is CODEOWNERS' sensitive path list itself, which check_sia.py confirms.
+elements:
+  boundary:
+    - /infra/landing-zone/hub/
+    - /infra/landing-zone/edge/
+    - /infra/landing-zone/spoke/
+    - /infra/landing-zone/spokes/
+    - /infra/network/segments.yaml
+    - /infra/network/rulebase.yaml
+  interconnections:
+    - /infra/network/hybrid-connectivity.yaml
+    - /infra/network/service-integration.yaml
+    - /docs/01-system-description.md
+  information_types:
+    - /docs/02-ccsd.md
+  categorization:
+    - /docs/02-ccsd.md
+  privacy:
+    - /infra/identity/
+  controls:
+    - /.gitlab-ci.yml
+    - /.gitlab/
+    - /ci/
+    - /infra/pipeline/
+    - '*.tf'
+    - '*.tfvars'
+    - '*.tftest.hcl'
+    - /infra/landing-zone/
+    - /infra/ansible/
+    - /infra/images/
+    - /infra/policy/
+    - /infra/kubernetes/
+    - /infra/crypto/
+    - /infra/identity/
+    - /infra/network/
+    - /infra/artifactory/
+    - /infra/xray/
+    - /infra/splunk/
+    - /infra/gitlab/
+    - go.mod
+    - go.sum
+    - package.json
+    - package-lock.json
+    - requirements*.txt
+    - pyproject.toml
+    - poetry.lock
+    - uv.lock
+    - Cargo.toml
+    - Cargo.lock
+    - pom.xml
+    - CLAUDE.md
+    - AGENTS.md
+    - .cursorrules
+    - /.cursor/
+    - /.claude/
+    - .mcp.json
+    - /.github/copilot-instructions.md
+
+# Classes the Configuration Control Board approved in advance. A merge request in a
+# standing class is classified by the job alone, and the merge request is its record.
+standing:
+  - id: application-release
+    source: application-release
+    rule: The merge request touches no authorization element
+  - id: retraining-in-envelope
+    source: retraining
+    rule: A retraining run inside the model's approved data, architecture, and evaluation envelope, classified by the continuous training pipeline once it is built
+
+# The reauthorization triggers agreed for the interim authorization to test, from the
+# SSP's GV-5 narrative. A matched signal marks the change potentially significant, and
+# the ISSM decides. Triggers with no path signal are judged by the ISSM on every record.
+triggers:
+  - id: new-interconnection
+    text: A new interconnection
+    signal: { element: interconnections }
+  - id: new-spoke
+    text: A new spoke
+    signal: { added_under: /infra/landing-zone/spokes/ }
+  - id: information-types
+    text: A change to the CCSD's information types
+    signal: { element: information_types }
+  - id: partner-nation
+    text: A new partner nation
+  - id: payload-vendor
+    text: A new payload vendor
+  - id: foundation-model
+    text: A new foundation model
+  - id: alternate-site
+    text: Activating the alternate site
+  - id: tailoring-action-3
+    text: A slip of the payload processing workstation's replacement past 2028-12-31
+  - id: tailoring-action-6
+    text: Tailoring action 6's annual review
+
+# The checks that confirm a changed area's controls still hold after the change, from
+# the Validate infrastructure workflow. Each SIA record cites the results in Section 5.
+verification:
+  /infra/landing-zone/: [Validate each root, Test the cloud hub, Test the DMZ edge, Test every spoke's values, Check every managed service logs to the security workspace]
+  /infra/network/: [Check the circuits and routing, Check the rule base and segments, Test the Panorama rule base]
+  /infra/identity/: [Check the authentication policy against the AMP, Check the privileged access policy against the AMP, Check the cloud workload identities]
+  /infra/crypto/: [Check the cryptographic inventory, Check the HSM security world, Check the customer-managed key register, Check the certificate profiles]
+  /infra/splunk/: [Check the security monitoring platform]
+  /infra/pipeline/: [Check the build runners, Check the container scanning gate, Check the pipeline integrity guard]
+  /infra/gitlab/: [Check the sensitive paths and branch protection]
+  /infra/artifactory/: [Check the package sources, Test the Artifactory repositories]
+  /infra/xray/: [Check the dependency review criteria, Test the Xray dependency review policies]
+  /infra/kubernetes/: [Check image signing and admission, Check the runtime baseline, Test the admission rules with Gatekeeper's own engine]
+  /infra/images/: [Check the compute baselines, Lint the container base images]
+  /infra/ansible/: [Test the directory structure, Test the PAW baseline and the Tier 0 silo]
+  /infra/policy/: [Check each policy exemption against the board's decisions]
+  /infra/inventory/: [Check the asset inventory and licenses, Check the tagging framework, Check the business impact analysis tiers]
+  /docs/02-ccsd.md: [Check the CCSD against itself and the SCTM]
