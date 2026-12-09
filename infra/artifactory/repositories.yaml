@@ -112,6 +112,11 @@ images:
       hosts: [releases-docker.jfrog.io]
       paths: [jfrog/]
       purpose: The JFrog CLI, which runs Xray's dependency review on merge requests
+    quay:
+      upstream: https://quay.io
+      hosts: [quay.io, cdn01.quay.io, cdn02.quay.io, cdn03.quay.io]
+      paths: [jetstack/]
+      purpose: cert-manager's controller, webhook, and CA injector, which renew workload certificates
 
 # C and C++ code builds only against vendor SDKs, which enter through vendor intake
 # rather than a package index. Models enter through the AI component catalog.

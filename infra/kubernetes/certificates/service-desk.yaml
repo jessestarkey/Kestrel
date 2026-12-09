@@ -1,0 +1,50 @@
+# The service desk's certificate, and the gateway that presents it to the edge.
+# DA-3.8.1 and DA-3.8.2.
+#
+# cert-manager renews the certificate 30 days before its 90 days run out, with a new key
+# each time, into the servicedesk-tls secret. The internal ingress gateway reads that
+# secret by its credentialName, and istiod pushes a changed secret to the gateway
+# without restarting it, so the renewed certificate is the one presented.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: servicedesk-tls
+  namespace: aks-istio-ingress
+spec:
+  secretName: servicedesk-tls
+  dnsNames:
+    - servicedesk.plat-prod.az.kestrel.mil
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - server auth
+    - client auth
+  issuerRef:
+    group: command-issuer.keyfactor.com
+    kind: ClusterIssuer
+    name: kestrel-issuing-ca-1
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: servicedesk
+  namespace: aks-istio-ingress
+spec:
+  selector:
+    istio: aks-istio-ingressgateway-internal
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts:
+        - servicedesk.plat-prod.az.kestrel.mil
+      tls:
+        mode: SIMPLE
+        credentialName: servicedesk-tls
+        minProtocolVersion: TLSV1_2

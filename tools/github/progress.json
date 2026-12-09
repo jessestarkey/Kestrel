@@ -315,6 +315,18 @@
   "status": "Done",
   "as_of": "2027-06-15"
  },
+ "DA-3.8": {
+  "status": "Done",
+  "as_of": "2027-12-05"
+ },
+ "DA-3.8.1": {
+  "status": "Done",
+  "as_of": "2027-12-05"
+ },
+ "DA-3.8.2": {
+  "status": "Done",
+  "as_of": "2027-12-05"
+ },
  "DE-2.2": {
   "status": "In Progress",
   "as_of": "2027-10-07"

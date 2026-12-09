@@ -4,7 +4,7 @@
     "metadata": {
       "title": "KESTREL System Security Plan",
       "last-modified": "2027-12-03T00:00:00Z",
-      "version": "0.55",
+      "version": "0.56",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -14026,6 +14026,16 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.7.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for DA-3.7.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.8.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.8.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.8.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.8.2"
             }
           ],
           "by-components": [

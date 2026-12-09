@@ -1,0 +1,18 @@
+{
+  "UseSudo": "Y",
+  "DefaultSudoImpersonatedUser": "",
+  "CreateStoreIfMissing": "N",
+  "UseNegotiate": "N",
+  "SeparateUploadFilePath": "",
+  "DefaultLinuxPermissionsOnStoreCreation": "600",
+  "DefaultOwnerOnStoreCreation": "splunk",
+  "SSHPort": "",
+  "UseShellCommands": "Y",
+  "PostJobCommands": [
+    {
+      "Name": "Splunkd Restart",
+      "Environment": "Linux",
+      "Command": "systemctl restart Splunkd.service"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+# How each certificate KESTREL issues renews, and how the renewed certificate reaches the
+# service that presents it. DA-3.8.1 and DA-3.8.2, under KMP Section 4.
+#
+# check_renewal.py tests this file against certificate-profiles.yaml, the Kubernetes files in
+# infra/kubernetes/certificates, the remote file orchestrator's config.json, the
+# cryptographic inventory, and the edge's applications. tools/certs/probe.py reads the
+# endpoints below and checks what each one actually presents.
+
+# Each renewal method, how long it waits between tries at most, and how a certificate it
+# renews reaches its service. A profile's lead time must cover at least three tries.
+methods:
+  cert-manager:
+    what: cert-manager v1.21 on each cluster, through Keyfactor's command-issuer 2.6
+    retry_hours: 32     # cert-manager's default maximum backoff after a failed issuance
+    bindings: [istio-gateway]
+  keyfactor-renewal-handler:
+    what: A Keyfactor Command expiration alert with its renewal handler, which renews each expiring certificate in an orchestrator-managed store
+    retry_hours: 24     # the alert runs daily
+    bindings: [orchestrator-restart]
+  istiod:
+    what: istiod and each workload's sidecar, which rotate mesh identities on their own
+    built_in: true
+    bindings: [built-in]
+  autoenrollment:
+    what: Windows certificate autoenrollment, set by Group Policy
+    retry_hours: 24     # an upper bound, since a device checks at least at each sign-in and policy refresh
+    bindings: [built-in]
+  maintenance-window:
+    what: Fleet Operations loads the renewed certificate at a scheduled maintenance visit
+    retry_hours: 720    # windows fall at least every 30 days
+    bindings: [loaded-and-checked]
+  manual:
+    what: Renewed by hand, as the KMP requires, and watched for expiry
+    bindings: [manual]
+
+# The method for each profile in certificate-profiles.yaml. A manual profile says why it
+# stays manual and which outcome watches its expiry.
+profiles:
+  workload-tls: { methods: [cert-manager, keyfactor-renewal-handler] }
+  mesh-workload: { methods: [istiod] }
+  device-8021x: { methods: [autoenrollment] }
+  aircraft-station: { methods: [maintenance-window] }
+  code-signing:
+    methods: [manual]
+    reason: Each renewal needs a second Tier 0 approver under KMP Section 4.
+    monitored_by: DA-3.9
+  breakglass:
+    methods: [manual]
+    reason: The break-glass CA is offline, and the AMP sets how its cards are reissued.
+    monitored_by: DA-3.9
+
+# Every service that presents a certificate KESTREL issues and renews automatically, with
+# where its certificate is kept and how the service picks up a new one. probe_from names
+# where tools/certs/probe.py checks it from each day, so that the probe uses paths the
+# service already allows.
+probe_sites:
+  plat-prod-runner: The scheduled certificate-probe job on the Platform Team runner, in infra/pipeline/templates
+  dc-orchestrator: A daily systemd timer on the Keyfactor orchestrator host in the data center, which already reaches each server it manages (Notional)
+endpoints:
+  - id: service-desk
+    profile: workload-tls
+    method: cert-manager
+    binding: istio-gateway
+    phase: 1
+    hosts: [servicedesk.plat-prod.az.kestrel.mil]
+    port: 443
+    cluster: plat-prod/prod
+    certificate: aks-istio-ingress/servicedesk-tls
+    probe_from: plat-prod-runner
+    inventory: [workload-certs]
+
+  - id: splunk-indexers
+    profile: workload-tls
+    method: keyfactor-renewal-handler
+    binding: orchestrator-restart
+    phase: 1
+    hosts: [dc-splunk-idx-01.kestrel.mil, dc-splunk-idx-02.kestrel.mil, dc-splunk-idx-03.kestrel.mil]
+    port: 9997
+    store: { type: RFPEM, path: /opt/splunk/etc/auth/kestrel/server.pem }
+    post_job: Splunkd Restart
+    probe_from: dc-orchestrator
+    inventory: [splunk-forwarding]
+
+  - id: splunk-heavy-forwarders
+    profile: workload-tls
+    method: keyfactor-renewal-handler
+    binding: orchestrator-restart
+    phase: 1
+    hosts: [dc-splunk-hf-01.kestrel.mil, dc-splunk-hf-02.kestrel.mil]
+    port: 8088
+    store: { type: RFPEM, path: /opt/splunk/etc/auth/kestrel/server.pem }
+    post_job: Splunkd Restart
+    probe_from: dc-orchestrator
+    inventory: [splunk-forwarding, syslog-senders]   # the firewalls and Infoblox only check this certificate
+
+  - id: mesh
+    profile: mesh-workload
+    method: istiod
+    binding: built-in
+    phase: 1
+    inventory: [mesh-ca]
+
+# Edge backends that go live in a phase but whose product is not yet selected. Each is
+# registered when its product is, and DA-3.9 watches its certificate until then.
+pending:
+  - id: access-proxy
+    host: proxy.dmz.az.kestrel.mil
+    reason: The identity-aware access proxy's product is not yet selected, so how it reloads a certificate is not yet known.
+    monitored_by: DA-3.9
+
+# Program PKI certificates in the cryptographic inventory that DA-3.8 does not renew.
+outside_scope:
+  pki-root: The root's certificate is renewed at a key ceremony under KMP Section 3.
+  pki-issuing: The issuing authorities' certificates are renewed at a key ceremony under KMP Section 3.
+  fleet-signing: The fleet counter-signing certificate follows the code-signing profile, renewed by hand.

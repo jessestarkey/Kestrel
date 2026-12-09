@@ -1,0 +1,24 @@
+# The cluster issuer cert-manager renews workload certificates through. DA-3.8.1.
+#
+# Keyfactor's command-issuer passes each request to Keyfactor Command, which enrolls it
+# with Issuing CA 1 against the workload TLS template. check_renewal.py holds these
+# fields to certificate-profiles.yaml. The issuer signs in to Command with AKS workload
+# identity, so no commandSecretName is set and no password is stored in the cluster.
+# Command's own TLS certificate comes from the program PKI, so the issuer trusts the
+# root from the kestrel-root-ca config map.
+apiVersion: command-issuer.keyfactor.com/v1alpha1
+kind: ClusterIssuer
+metadata:
+  name: kestrel-issuing-ca-1
+spec:
+  hostname: keyfactor.kestrel.mil
+  apiPath: KeyfactorAPI
+  certificateAuthorityLogicalName: KESTREL-ISSUING-CA-1
+  certificateAuthorityHostname: dc-ca-01.kestrel.mil
+  certificateTemplate: KESTRELWorkloadTLS
+  caBundleConfigMapName: kestrel-root-ca
+  caBundleKey: ca.crt
+  scopes: api://00000000-0000-0000-0000-000000000c11/.default
+  healthcheck:
+    enabled: true
+    interval: 10m

@@ -1,0 +1,23 @@
+# Checks each day that the services the Platform Team runner can reach present a current
+# certificate. DA-3.8.2.
+#
+# The job runs tools/certs/probe.py for the endpoints whose probe_from in
+# infra/crypto/pki/renewal.yaml is plat-prod-runner. It trusts only the program root, and
+# fails if a service presents a certificate inside its renewal window or for another
+# name, which means a renewal was missed or never reached the service. The schedule
+# belongs to the Platform Team, whom GitLab notifies of a failed run. The program root
+# comes from KESTREL_ROOT_CA, a file-type CI/CD variable on the project.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: certificate-probe.gitlab-ci.yml
+
+certificate-probe:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2027.11.5
+  tags: [platform]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $PROBE == "certificates"
+  script:
+    - python3.12 tools/certs/probe.py --ca "$KESTREL_ROOT_CA" --from plat-prod-runner

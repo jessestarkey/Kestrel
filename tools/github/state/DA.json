@@ -564,6 +564,11 @@
    "number": 1622,
    "id": 6631658628,
    "node": "I_kwDOVqDm9M8AAAABi0cUhA"
+  },
+  "DA-3.2.4": {
+   "number": 1650,
+   "id": 6900614107,
+   "node": "I_kwDOVqDm9M8AAAABm08D2w"
   }
  },
  "links": [
@@ -678,7 +683,8 @@
   "DA-3.13.1",
   "DA-3.13.2",
   "DA-3.13.3",
-  "DA-1.8.5"
+  "DA-1.8.5",
+  "DA-3.2.4"
  ],
  "items": {
   "DA": "PVTI_lAHOCZ5vBc4BrOtizhJqQHg",
@@ -793,7 +799,8 @@
   "DA-3.13.1": "PVTI_lAHOCZ5vBc4BrOtizhJqSXs",
   "DA-3.13.2": "PVTI_lAHOCZ5vBc4BrOtizhJqSYg",
   "DA-3.13.3": "PVTI_lAHOCZ5vBc4BrOtizhJqSeI",
-  "DA-1.8.5": "PVTI_lAHOCZ5vBc4BrOtizhMK_f0"
+  "DA-1.8.5": "PVTI_lAHOCZ5vBc4BrOtizhMK_f0",
+  "DA-3.2.4": "PVTI_lAHOCZ5vBc4BrOtizhP7TOo"
  },
  "fields_set": [
   "DA",
@@ -908,7 +915,8 @@
   "DA-3.13.1",
   "DA-3.13.2",
   "DA-3.13.3",
-  "DA-1.8.5"
+  "DA-1.8.5",
+  "DA-3.2.4"
  ],
  "dates_set": [
   "DA",
@@ -1023,7 +1031,8 @@
   "DA-3.13.1",
   "DA-3.13.2",
   "DA-3.13.3",
-  "DA-1.8.5"
+  "DA-1.8.5",
+  "DA-3.2.4"
  ],
  "date_values": {
   "DA": [
@@ -1461,6 +1470,10 @@
   "DA-3.13.3": [
    "2028-07-01",
    "2028-12-31"
+  ],
+  "DA-3.2.4": [
+   "2028-07-01",
+   "2028-12-31"
   ]
  },
  "deps": [
@@ -1548,10 +1561,10 @@
   "DA-2.1.1": "Backlog",
   "DA-2.1.2": "Backlog",
   "DA-2.1.3": "Backlog",
-  "DA-2.2": "Backlog",
-  "DA-2.2.1": "Backlog",
-  "DA-2.2.2": "Backlog",
-  "DA-2.2.3": "Backlog",
+  "DA-2.2": "Ready",
+  "DA-2.2.1": "Ready",
+  "DA-2.2.2": "Ready",
+  "DA-2.2.3": "Ready",
   "DA-2.3": "Ready",
   "DA-2.3.1": "Ready",
   "DA-2.3.2": "Ready",
@@ -1590,9 +1603,9 @@
   "DA-3.7": "Done",
   "DA-3.7.1": "Done",
   "DA-3.7.2": "Done",
-  "DA-3.8": "Ready",
-  "DA-3.8.1": "Ready",
-  "DA-3.8.2": "Ready",
+  "DA-3.8": "Done",
+  "DA-3.8.1": "Done",
+  "DA-3.8.2": "Done",
   "DA-3.9": "Ready",
   "DA-3.9.1": "Ready",
   "DA-3.9.2": "Backlog",
@@ -1609,6 +1622,7 @@
   "DA-3.13": "Ready",
   "DA-3.13.1": "Ready",
   "DA-3.13.2": "Ready",
-  "DA-3.13.3": "Backlog"
+  "DA-3.13.3": "Backlog",
+  "DA-3.2.4": "Backlog"
  }
 }

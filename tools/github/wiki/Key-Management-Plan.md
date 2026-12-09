@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.9 |
-| Date | 2027-11-08 |
+| KMP Version | 0.10 |
+| Date | 2027-12-03 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -36,6 +36,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.7 | 2027-09-29 | KESTREL Tier 0 administrators | Added encryption at rest to Section 2, and extended customer-managed keys to dev/test data |
 | 0.8 | 2027-11-03 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the cryptographic inventory, NSA advisory PP-26-4956's immediate actions, and the crypto-agility requirements to Section 1 |
 | 0.9 | 2027-11-08 | KESTREL Tier 0 administrators, with the Platform Team | Added image signing, its trust at admission, and signing key compromise to Section 3 |
+| 0.10 | 2027-12-03 | KESTREL Tier 0 administrators, with the Platform Team | Added automated renewal and binding, and the daily check of presented certificates, to Section 4 |
 
 ---
 
@@ -214,7 +215,7 @@ A check in the Validate infrastructure workflow tests the file against each rule
 
 ## 4. Certificate Management
 
-*Traces to DA-3.7.1, DA-3.7.2, and DA-3.9.3.*
+*Traces to DA-3.7.1, DA-3.7.2, DA-3.8.1, DA-3.8.2, and DA-3.9.3.*
 
 **Issuers.** Active Directory Certificate Services issues KESTREL's device, workload, and code-signing certificates under the HSM-held root. Keyfactor Command distributes them and keeps the inventory. The PMO ISSE confirms the root's approval under DoDI 8520.02. User, partner, and edge server certificates come from DoD PKI and External Certificate Authorities, whose trust anchors the identity provider holds.
 
@@ -237,7 +238,7 @@ A check in the Validate infrastructure workflow tests the file against each rule
 
 | Purpose | Validity | Key usage | Subject alternative names | Renewal |
 |---|---|---|---|---|
-| Workload and service TLS | 90 days | Digital signature, server and client authentication | DNS names in KESTREL's own zones only | cert-manager, 30 days ahead |
+| Workload and service TLS | 90 days | Digital signature, server and client authentication | DNS names in KESTREL's own zones only | cert-manager on the clusters, or Keyfactor's renewal handler on servers, 30 days ahead |
 | Mesh workload identity | 24 hours | Digital signature, client and server authentication | The workload's SPIFFE ID only | istiod, automatic |
 | Device, for 802.1X | 1 year | Digital signature, client authentication | The device's Assets record name | Automatic enrollment |
 | Aircraft and station | 2 years | Digital signature, client authentication | The tail number or station ID | In a maintenance window |
@@ -245,6 +246,10 @@ A check in the Validate infrastructure workflow tests the file against each rule
 | Break-glass | 1 year, under the dedicated break-glass CA | Digital signature, smart card logon | The break-glass account only | Manual, under the AMP |
 
 Every profile uses ECDSA on P-384 or RSA-3072 or larger. No profile allows wildcard names. Keyfactor and Splunk alert on approaching expiry or on any issuance nobody requested.
+
+**Renewal and binding.** Every certificate KESTREL issues renews without an operator, except code-signing and break-glass certificates, which stay manual as the table sets. On the clusters, cert-manager renews each workload certificate through Keyfactor's issuer, which signs in with AKS workload identity and holds no password. Each renewal makes a new key, and an Istio gateway presents the renewed secret without a restart. On servers, a daily Keyfactor Command expiration alert renews each expiring certificate in its orchestrator-managed store, and the orchestrator then restarts the service.
+
+A lead time must be at least a tenth of the certificate's life and cover three tries at the method's longest wait between tries. A renewed certificate a service never picked up still looks current in Keyfactor, so a daily probe checks what each service actually presents. It fails if a presented certificate is inside its renewal window or names another host. The register of methods, endpoints, and probe sites is [`renewal.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/pki/renewal.yaml), and a check in the Validate infrastructure workflow tests it, with a test that proves nineteen broken settings are rejected.
 
 **Revocation.** A certificate is revoked on compromise, decommissioning, or a change of role. The owning team, the Security Team, or the ISSM may request a revocation. A Tier 0 administrator authorizes each one. The updated revocation list and OCSP responses publish within one hour. The dedicated break-glass CA's revocation list has a seven-day validity, as the AMP sets out.
 

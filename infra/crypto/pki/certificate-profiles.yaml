@@ -76,7 +76,7 @@ profiles:
     eku: [server_auth, client_auth]
     san: DNS names in KESTREL's own zones only
     wildcards: false
-    renewal: cert-manager, through Keyfactor's issuer
+    renewal: cert-manager on the clusters and Keyfactor's renewal handler on servers, under renewal.yaml
 
   - id: mesh-workload
     purpose: Mesh workload identity

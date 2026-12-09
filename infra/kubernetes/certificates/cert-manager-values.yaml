@@ -1,0 +1,10 @@
+# Helm values for cert-manager v1.21.3 on every cluster. DA-3.8.1.
+# Installed with its CRDs, and every image pulled through Artifactory's quay.io mirror. The retry limits are
+# cert-manager's defaults, written out so the lead time check has a stated maximum.
+crds:
+  enabled: true
+imageRegistry: artifactory.kestrel.mil/quay
+imageNamespace: jetstack
+extraArgs:
+  - --certificate-request-minimum-backoff-duration=1h
+  - --certificate-request-maximum-backoff-duration=32h
