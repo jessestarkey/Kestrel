@@ -6,6 +6,11 @@
 # applies this file, with the namespace's own name, before the namespace's first release.
 # Gatekeeper enforces KESTREL's own pod rules at admission as well, from
 # infra/kubernetes/admission/policies (AP-2.19). The AKS Azure Policy add-on stays off.
+#
+# Every pod joins the service mesh at the cluster's add-on revision, which must match
+# mesh_revision in infra/landing-zone/spokes/common.tfvars. Its sidecar reaches istiod
+# for configuration and its certificate, and mutual TLS is STRICT, so the namespace's
+# workloads refuse plaintext from any caller. DA-2.2.2 and DA-2.2.3.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -15,6 +20,7 @@ metadata:
     pod-security.kubernetes.io/enforce-version: latest
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
+    istio.io/rev: asm-1-30
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -53,3 +59,34 @@ metadata:
   name: default
   namespace: workload
 automountServiceAccountToken: false
+---
+# Each sidecar fetches its configuration and workload certificate from istiod.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mesh-control-plane
+  namespace: workload
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aks-istio-system
+          podSelector:
+            matchLabels:
+              app: istiod
+      ports:
+        - { protocol: TCP, port: 15012 }
+---
+# Workloads accept only mutual TLS with a mesh certificate. A plaintext connection is
+# refused at the sidecar.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: workload
+spec:
+  mtls:
+    mode: STRICT

@@ -1,5 +1,5 @@
 # Live detection of weak cryptography still in use. DA-3.2.1, under NSA advisory
-# PP-26-4956, action 6.
+# PP-26-4956, action 6, and plaintext connections to KESTREL's services, DA-2.2.3.
 #
 # The Corelight sensors record every TLS and SSH handshake they see. These detections
 # flag any session that negotiates something below the KMP's CNSA baseline, so the
@@ -38,3 +38,18 @@ detections:
     drilldown:
       name: The server's SSH sessions over the last day
       search: index=corelight sourcetype=corelight_ssh id.resp_h="$id.resp_h$" earliest=-24h
+
+  - name: Plaintext session to a KESTREL service
+    description: A client reached a KESTREL service over a protocol that carries data in the clear, such as HTTP, LDAP without TLS, FTP, Telnet, SMTP, syslog over UDP, or SNMP. The service should refuse it. The source address names a dependent to move to TLS before the service stops accepting plaintext, as Non-TLS Connection Detection and Blocking requires.
+    search: >-
+      index=corelight sourcetype=corelight_conn
+      | where service IN ("http", "ldap", "ftp", "ftp-data", "telnet", "smtp", "pop3", "imap", "syslog", "snmp", "mysql", "postgresql")
+      | stats count values(id.orig_h) AS client values(service) AS service BY id.resp_h id.resp_p
+    severity: low
+    security_domain: network
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [id.resp_h, id.resp_p]
+    drilldown:
+      name: The service's plaintext connections over the last day
+      search: index=corelight sourcetype=corelight_conn id.resp_h="$id.resp_h$" id.resp_p="$id.resp_p$" earliest=-24h

@@ -9,7 +9,9 @@
 # the partner API is. DA-3.2 and NSA advisory PP-26-4956. Application Gateway always
 # offers both TLS 1.3 suites, AES-256 and AES-128, and neither their order nor the key
 # exchange groups can be set through the provider, so AES-128 is recorded in the
-# cryptographic inventory as a residual. Backends are reached over HTTPS. The WAF policy blocks in Prevention mode, and each application
+# cryptographic inventory as a residual. Backends are reached over HTTPS and must present
+# a certificate that chains to the program root, which the gateway trusts from the DMZ's
+# Key Vault. DA-2.2.2. The WAF policy blocks in Prevention mode, and each application
 # has its own request rate limit.
 
 provider "azurerm" {
@@ -142,6 +144,13 @@ resource "azurerm_application_gateway" "edge" {
     key_vault_secret_id = var.certificate_secret_id
   }
 
+  # The program root, so backends' program PKI certificates verify. Version 2 of the
+  # gateway trusts only well-known authorities otherwise.
+  trusted_root_certificate {
+    name                = "kestrel-root-ca"
+    key_vault_secret_id = var.trusted_root_secret_id
+  }
+
   dynamic "backend_address_pool" {
     for_each = var.apps
     content {
@@ -173,6 +182,7 @@ resource "azurerm_application_gateway" "edge" {
       request_timeout                     = 60
       pick_host_name_from_backend_address = true
       probe_name                          = "probe-${backend_http_settings.key}"
+      trusted_root_certificate_names      = ["kestrel-root-ca"]
     }
   }
 

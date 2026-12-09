@@ -38,6 +38,7 @@ variables {
   system_pool                = { vm_size = "Standard_D4s_v5", node_count = 2 }
   user_pools                 = { apps = { vm_size = "Standard_D8s_v5", min_count = 2, max_count = 6 } }
   log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
+  mesh_revision              = "asm-1-30"
   tags                       = { owner-team = "Mission Team 1" }
 }
 
@@ -165,4 +166,63 @@ run "workloads_get_federated_identities_and_no_secret" {
     condition     = azurerm_kubernetes_cluster.this.network_profile[0].advanced_networking[0].security_enabled
     error_message = "Advanced Container Networking security is on, for the Entra FQDN policy."
   }
+}
+
+run "the_mesh_runs_with_an_internal_gateway_only" {
+  command = plan
+
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.service_mesh_profile[0].mode == "Istio" && azurerm_kubernetes_cluster.this.service_mesh_profile[0].revisions == tolist(["asm-1-30"])
+    error_message = "Every cluster runs the Istio add-on at the program's revision."
+  }
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.service_mesh_profile[0].internal_ingress_gateway_enabled && !azurerm_kubernetes_cluster.this.service_mesh_profile[0].external_ingress_gateway_enabled
+    error_message = "The mesh has an internal ingress gateway only. Users arrive through the edge."
+  }
+  assert {
+    condition     = length(azurerm_kubernetes_cluster.this.service_mesh_profile[0].certificate_authority) == 0 && length(azurerm_role_assignment.mesh_ca) == 0
+    error_message = "A spoke whose vault holds no mesh CA configures none and grants nothing."
+  }
+}
+
+run "the_mesh_ca_comes_from_the_vault_one_secret_at_a_time" {
+  command = plan
+  variables {
+    mesh_ca = { root = "mesh-root-cert", chain = "mesh-cert-chain", cert = "mesh-ca-cert", key = "mesh-ca-key" }
+  }
+  override_resource {
+    target = azurerm_kubernetes_cluster.this
+    values = {
+      id              = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-aks/providers/Microsoft.ContainerService/managedClusters/aks-mt1-prod"
+      oidc_issuer_url = "https://usgovvirginia.oic.prod-aks.azure.us/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000001/"
+      key_vault_secrets_provider = {
+        secret_identity = [{ client_id = "00000000-0000-0000-0000-000000000304", object_id = "00000000-0000-0000-0000-000000000303", user_assigned_identity_id = "" }]
+      }
+    }
+  }
+
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.service_mesh_profile[0].certificate_authority[0].key_vault_id == var.key_vault_id && azurerm_kubernetes_cluster.this.service_mesh_profile[0].certificate_authority[0].key_object_name == "mesh-ca-key"
+    error_message = "istiod's plug-in CA comes from the spoke's own vault."
+  }
+  assert {
+    condition     = length(azurerm_role_assignment.mesh_ca) == 4 && alltrue([for r in azurerm_role_assignment.mesh_ca : r.role_definition_name == "Key Vault Secrets User" && strcontains(r.scope, "/secrets/")])
+    error_message = "The CSI driver reads each of the four CA secrets, and nothing else in the vault."
+  }
+}
+
+run "a_revision_outside_the_add_on_is_refused" {
+  command = plan
+  variables {
+    mesh_revision = "1.30.1"
+  }
+  expect_failures = [var.mesh_revision]
+}
+
+run "a_revision_that_needs_privileged_init_containers_is_refused" {
+  command = plan
+  variables {
+    mesh_revision = "asm-1-27"
+  }
+  expect_failures = [var.mesh_revision]
 }

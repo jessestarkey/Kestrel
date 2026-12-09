@@ -1,8 +1,10 @@
 # The constraint that refuses an unsigned or untrusted image. AP-2.13.3.
 #
-# It uses the ratifyverification template from Ratify's v1.4.0 policy library, applied
-# with Ratify. Every pod outside kube-system and gatekeeper-system is checked, and a pod
-# whose image Ratify cannot verify is denied.
+# It uses KESTREL's copy of the ratifyverification template from Ratify's v1.4.0 policy
+# library, in ratify-verification-template.yaml, applied with Ratify. Every pod
+# outside kube-system and gatekeeper-system is checked, and a pod whose image Ratify
+# cannot verify is denied. Only the Istio add-on's two sidecars are not sent to Ratify,
+# under the same rule as the registry constraint. DA-2.2.2.
 apiVersion: constraints.gatekeeper.sh/v1beta1
 kind: RatifyVerification
 metadata:
@@ -14,3 +16,7 @@ spec:
       - apiGroups: [""]
         kinds: [Pod]
     excludedNamespaces: [kube-system, gatekeeper-system]
+  parameters:
+    sidecars:
+      - { name: istio-proxy, image_prefix: "mcr.microsoft.com/oss/istio/proxyv2:" }
+      - { name: istio-validation, image_prefix: "mcr.microsoft.com/oss/istio/proxyv2:" }

@@ -14,6 +14,9 @@ tests:
       - { name: a host that only starts like Artifactory, object: samples/lookalike-host.yaml, assertions: [{ violations: yes }] }
       - { name: an init container from elsewhere, object: samples/bad-init.yaml, assertions: [{ violations: 1 }] }
       - { name: an unexempted vendor image, object: samples/vendor-exempt.yaml, assertions: [{ violations: yes }] }
+      - { name: the add-on's two sidecars under their own names, object: samples/meshed.yaml, assertions: [{ violations: no }] }
+      - { name: a sidecar name on an image from elsewhere, object: samples/sidecar-name-elsewhere.yaml, assertions: [{ violations: 1 }] }
+      - { name: the add-on's image under another name, object: samples/add-on-image-other-name.yaml, assertions: [{ violations: 1 }] }
   - name: allowed-registry-exemption
     template: ../templates/allowed-registry.yaml
     constraint: registry-exempt.yaml

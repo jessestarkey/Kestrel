@@ -1,6 +1,10 @@
 # Every container image comes from Artifactory, the only source the firewall lets images
 # through. AP-2.19.2. An exemption names one image by digest, its decision, and its
 # expiry date, and lapses on that date. AP-2.19.3.
+#
+# The Istio add-on injects two containers the program cannot rebuild, istio-proxy and
+# istio-validation, from Microsoft's registry. Each is admitted only under its own name
+# and only from the add-on's image repository, under CCB-2027-055. DA-2.2.2.
 apiVersion: templates.gatekeeper.sh/v1
 kind: ConstraintTemplate
 metadata:
@@ -23,6 +27,13 @@ spec:
                   image: { type: string }
                   decision: { type: string }
                   expires: { type: string }
+            sidecars:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: { type: string }
+                  image_prefix: { type: string }
   targets:
     - target: admission.k8s.gatekeeper.sh
       rego: |
@@ -38,9 +49,16 @@ spec:
           time.now_ns() < time.parse_rfc3339_ns(sprintf("%sT00:00:00Z", [e.expires]))
         }
 
+        sidecar(c) {
+          s := input.parameters.sidecars[_]
+          c.name == s.name
+          startswith(c.image, s.image_prefix)
+        }
+
         violation[{"msg": msg}] {
           c := containers[_]
           not startswith(c.image, sprintf("%s/", [input.parameters.registry]))
           not exempt(c.image)
+          not sidecar(c)
           msg := sprintf("container %v: image %v is not from %v", [c.name, c.image, input.parameters.registry])
         }

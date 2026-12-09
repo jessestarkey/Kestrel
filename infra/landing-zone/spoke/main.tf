@@ -125,6 +125,8 @@ module "aks" {
   user_pools                 = each.value.user_pools
   maintenance_day            = each.value.maintenance_day
   log_analytics_workspace_id = var.log_analytics_workspace_id
+  mesh_revision              = var.mesh_revision
+  mesh_ca                    = var.mesh_ca
   workload_identities        = { for w in local.workloads : w.name => { namespace = w.namespace, service_account = w.service_account, owner = w.owner } if w.cluster == each.key }
   tags                       = var.tags
 }

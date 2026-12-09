@@ -55,3 +55,12 @@ clusters = {
     maintenance_day  = "Sunday"
   }
 }
+
+# The mesh CA, an intermediate under the program root whose key is held here as istiod's
+# plug-in CA (KMP Section 4). The Tier 0 administrators import its four secrets.
+mesh_ca = {
+  root  = "mesh-root-cert"
+  chain = "mesh-cert-chain"
+  cert  = "mesh-ca-cert"
+  key   = "mesh-ca-key"
+}

@@ -117,10 +117,12 @@ jobs:
           python3 infra/policy/check_exemptions.py
           python3 infra/policy/test_check_exemptions.py
       - run: python3 infra/crypto/check.py
-      - name: Check the cryptographic inventory
+      - name: Check the cryptographic inventory and TLS baseline
         run: |
           python3 infra/crypto/check_inventory.py
           python3 infra/crypto/test_check_inventory.py
+          python3 infra/crypto/check_tls.py
+          python3 infra/crypto/test_check_tls.py
       - name: Check the HSM security world
         run: |
           python3 infra/crypto/hsm/check.py
@@ -202,7 +204,7 @@ jobs:
           python3 infra/images/check.py
           python3 infra/images/test_check.py
       - name: Validate the cluster baseline manifests
-        run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /k/baseline
+        run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/baseline
       - name: Validate the cluster-wide policies against the Cilium schema
         run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/cluster
       - name: Validate the certificate manifests against the cert-manager and Istio schemas

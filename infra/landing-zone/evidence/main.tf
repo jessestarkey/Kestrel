@@ -46,6 +46,7 @@ resource "azurerm_storage_account" "evidence" {
   account_tier                      = "Standard"
   account_replication_type          = "GRS"
   min_tls_version                   = "TLS1_2"
+  https_traffic_only_enabled        = true
   infrastructure_encryption_enabled = true
   shared_access_key_enabled         = false
   allow_nested_items_to_be_public   = false

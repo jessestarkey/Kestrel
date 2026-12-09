@@ -40,7 +40,12 @@ mock_provider "azurerm" {
     }
   }
   mock_resource "azurerm_kubernetes_cluster" {
-    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-aks/providers/Microsoft.ContainerService/managedClusters/aks-spoke" }
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-aks/providers/Microsoft.ContainerService/managedClusters/aks-spoke"
+      key_vault_secrets_provider = {
+        secret_identity = [{ client_id = "00000000-0000-0000-0000-000000000304", object_id = "00000000-0000-0000-0000-000000000303", user_assigned_identity_id = "" }]
+      }
+    }
   }
 }
 

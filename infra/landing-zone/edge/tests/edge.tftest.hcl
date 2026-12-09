@@ -97,3 +97,24 @@ run "analysts_get_tls_1_3_and_partners_cnsa_tls_1_2" {
     error_message = "Every HTTPS listener but the partner API's takes TLS 1.3 only."
   }
 }
+
+run "backends_verify_against_the_program_root" {
+  command = plan
+
+  assert {
+    condition     = one(azurerm_application_gateway.edge.trusted_root_certificate).name == "kestrel-root-ca"
+    error_message = "The gateway trusts the program root."
+  }
+  assert {
+    condition     = alltrue([for b in azurerm_application_gateway.edge.backend_http_settings : b.trusted_root_certificate_names == tolist(["kestrel-root-ca"])])
+    error_message = "Every backend must present a certificate that chains to the program root."
+  }
+}
+
+run "a_pinned_root_version_is_rejected" {
+  command = plan
+  variables {
+    trusted_root_secret_id = "https://kv-kestrel-dmz.vault.usgovcloudapi.net/secrets/kestrel-root-ca/0123456789abcdef0123456789abcdef"
+  }
+  expect_failures = [var.trusted_root_secret_id]
+}

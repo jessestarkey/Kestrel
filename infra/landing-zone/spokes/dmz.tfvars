@@ -19,3 +19,10 @@ tags = {
   criticality    = "tier2"
   end-of-support = "service-managed"
 }
+
+# Secrets the DMZ vault holds, imported by the Tier 0 administrators rather than generated.
+# The edge's gateway reads both, under its grants in infra/identity/workloads.yaml.
+held_secrets = {
+  edge-tls        = "The DoD PKI server certificate the edge presents"
+  kestrel-root-ca = "The program root, which the edge verifies backends against"
+}

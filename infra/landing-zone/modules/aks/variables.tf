@@ -132,3 +132,23 @@ variable "workload_identities" {
   }))
   default = {}
 }
+
+variable "mesh_revision" {
+  description = "The Istio add-on's control plane revision, one AKS supports in Azure Government. From asm-1-30, Istio CNI redirects traffic, so injected pods need no NET_ADMIN and meet the restricted Pod Security Standard."
+  type        = string
+  validation {
+    condition     = can(regex("^asm-1-[0-9]+$", var.mesh_revision)) && try(tonumber(split("-", var.mesh_revision)[2]) >= 30, false)
+    error_message = "Use an add-on revision of asm-1-30 or later, where Istio CNI is the default."
+  }
+}
+
+variable "mesh_ca" {
+  description = "The names of the mesh CA's root, chain, certificate, and key secrets in the spoke's vault, or null where the vault does not hold the mesh CA."
+  type = object({
+    root  = string
+    chain = string
+    cert  = string
+    key   = string
+  })
+  default = null
+}

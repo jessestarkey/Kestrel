@@ -16,6 +16,10 @@
 #   reach only Entra ID's sign-in host for their tokens.
 # - Each workload that needs Azure access gets a user-assigned identity federated to
 #   this cluster's OIDC issuer for one namespace's service account, and no secret.
+# - The Istio add-on runs the service mesh at one revision, with an internal ingress
+#   gateway only. Where the spoke's vault holds the mesh CA, istiod issues workload
+#   identities under it, so they chain to the program PKI. Each workload namespace's
+#   baseline sets mutual TLS to STRICT. DA-2.2.
 # - The Azure Policy add-on enforces the baseline's pod rules at admission, and the
 #   cluster takes patch upgrades and weekly node image updates in its maintenance window.
 
@@ -153,6 +157,30 @@ resource "azurerm_kubernetes_cluster" "this" {
     }
   }
 
+  service_mesh_profile {
+    mode                             = "Istio"
+    revisions                        = [var.mesh_revision]
+    internal_ingress_gateway_enabled = true
+    external_ingress_gateway_enabled = false
+
+    dynamic "certificate_authority" {
+      for_each = var.mesh_ca == null ? [] : [var.mesh_ca]
+      content {
+        key_vault_id           = var.key_vault_id
+        root_cert_object_name  = certificate_authority.value.root
+        cert_chain_object_name = certificate_authority.value.chain
+        cert_object_name       = certificate_authority.value.cert
+        key_object_name        = certificate_authority.value.key
+      }
+    }
+  }
+
+  # The secrets store CSI driver, which reads istiod's plug-in CA and any secret a
+  # workload mounts. It reaches only the secrets it is granted one at a time.
+  key_vault_secrets_provider {
+    secret_rotation_enabled = true
+  }
+
   maintenance_window_node_os {
     frequency   = "Weekly"
     interval    = 1
@@ -227,4 +255,14 @@ resource "azurerm_federated_identity_credential" "workload" {
   issuer                    = azurerm_kubernetes_cluster.this.oidc_issuer_url
   subject                   = "system:serviceaccount:${each.value.namespace}:${each.value.service_account}"
   audience                  = ["api://AzureADTokenExchange"]
+}
+
+# The CSI driver's identity reads only the four mesh CA objects, one secret at a time.
+resource "azurerm_role_assignment" "mesh_ca" {
+  for_each             = var.mesh_ca == null ? {} : var.mesh_ca
+  scope                = "${var.key_vault_id}/secrets/${each.value}"
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_kubernetes_cluster.this.key_vault_secrets_provider[0].secret_identity[0].object_id
+  principal_type       = "ServicePrincipal"
+  description          = "The mesh's plug-in CA, KMP Section 4"
 }

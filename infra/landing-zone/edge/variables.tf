@@ -23,6 +23,15 @@ variable "certificate_secret_id" {
   type        = string
 }
 
+variable "trusted_root_secret_id" {
+  description = "The program root certificate, held in the DMZ spoke's Key Vault. Versionless, so the gateway follows the root when it is renewed."
+  type        = string
+  validation {
+    condition     = can(regex("^https://[a-z0-9-]+\\.vault\\.usgovcloudapi\\.net/secrets/[A-Za-z0-9-]+$", var.trusted_root_secret_id))
+    error_message = "Use a versionless secret ID in an Azure Government Key Vault."
+  }
+}
+
 variable "cipher_suites" {
   description = "TLS 1.2 cipher suites. TLS 1.3 suites are always on. CNSA allows only AES-256-GCM with SHA-384."
   type        = list(string)

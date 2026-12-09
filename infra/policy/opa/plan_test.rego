@@ -26,6 +26,10 @@ test_public_storage_denied if {
 	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": true, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
+test_plain_http_storage_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "https_traffic_only_enabled": false, "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+}
+
 test_old_storage_tls_denied if {
 	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_0", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }

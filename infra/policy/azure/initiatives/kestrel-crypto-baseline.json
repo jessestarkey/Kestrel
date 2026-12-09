@@ -6,13 +6,18 @@
     "policyType": "Custom",
     "metadata": {
       "category": "KESTREL",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "parameters": {},
     "policyDefinitions": [
       {
         "policyDefinitionReferenceId": "kestrel-storage-min-tls",
         "policyDefinitionName": "kestrel-storage-min-tls",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-https-only",
+        "policyDefinitionName": "kestrel-storage-https-only",
         "parameters": {}
       },
       {

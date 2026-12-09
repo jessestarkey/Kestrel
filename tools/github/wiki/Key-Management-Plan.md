@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.10 |
-| Date | 2027-12-03 |
+| KMP Version | 0.11 |
+| Date | 2027-12-06 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -37,6 +37,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.8 | 2027-11-03 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the cryptographic inventory, NSA advisory PP-26-4956's immediate actions, and the crypto-agility requirements to Section 1 |
 | 0.9 | 2027-11-08 | KESTREL Tier 0 administrators, with the Platform Team | Added image signing, its trust at admission, and signing key compromise to Section 3 |
 | 0.10 | 2027-12-03 | KESTREL Tier 0 administrators, with the Platform Team | Added automated renewal and binding, and the daily check of presented certificates, to Section 4 |
+| 0.11 | 2027-12-06 | KESTREL Tier 0 administrators, with the Platform Team | Added mesh mutual TLS, plain HTTP denial, the plaintext detection, the TLS baseline check, and a review trigger to Section 1 |
 
 ---
 
@@ -50,7 +51,7 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 ## 1. TLS and Algorithm Baselines
 
-*Traces to DA-2.2.1, DA-3.1.1, DA-3.1.2, and DA-3.2.1 to DA-3.2.3.*
+*Traces to DA-2.2.1 to DA-2.2.3, DA-3.1.1, DA-3.1.2, and DA-3.2.1 to DA-3.2.3.*
 
 **Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes.
 
@@ -74,9 +75,13 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 Key exchange uses P-384, and certificates sign with ECDSA on P-384 or RSA-3072 or larger. Service-to-service connections use mutual TLS with program PKI certificates. User-facing edge services present DoD PKI server certificates. Corelight flags plaintext attempts on premises, and the firewalls block and log them.
 
+**Mesh and gateways.** Each AKS cluster runs the Istio add-on, and every workload namespace joins the mesh with a policy that requires STRICT mutual TLS on every port. Platform Prod's mesh signs workload certificates under an intermediate from the program PKI, held in Key Vault. The other clusters use the add-on's own authority until each has its own intermediate. Each internal Istio gateway takes TLS 1.2 or later with the two TLS 1.2 suites above. Application Gateway checks each backend's certificate against the program root, which it reads from Key Vault.
+
 Two services fall short of this table, and the cryptographic inventory records both. Application Gateway always offers TLS_AES_128_GCM_SHA256 under TLS 1.3, and the provider does not let KESTREL remove it or choose the key exchange groups. The partner API stays at TLS 1.2 with the CNSA suites until each partner confirms TLS 1.3. Every other edge application takes TLS 1.3 only. Splunk's listeners accept only the two TLS 1.2 suites above, on P-384.
 
-**Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies. Scanning for anything that slips past both starts in Phase 2.
+**Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage that accepts plain HTTP, storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies. Scanning for anything that slips past both starts in Phase 2.
+
+**Checking the baseline.** A check in the Validate infrastructure workflow compares every TLS setting in the repository with the tables above. It covers the edge, Splunk, the Istio gateways, the storage, SQL, and Event Hub minimums, and the mesh baseline. A Splunk detection flags any connection Corelight sees to a KESTREL service over HTTP, LDAP without TLS, or another plaintext protocol. This section is reviewed whenever the approved algorithm baseline changes, as well as each year, and the check and detection change with it.
 
 **Provider endpoints.** A provider-managed endpoint presents the provider's certificates under its own minimum TLS setting. Azure Policy enforces TLS 1.2 as that minimum. Where a provider's suites fall outside the table, the cryptographic inventory records them, and the ISSM tracks them as a known exception.
 

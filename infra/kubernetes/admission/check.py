@@ -11,6 +11,9 @@ The rules:
   (4) The verifier checks only images from Artifactory, against those keys, and never
       calls the public transparency log.
   (5) The constraint denies, checks pods, and exempts the same namespaces as Gatekeeper.
+      KESTREL's copy of Ratify's template skips only the Istio add-on's two sidecars, by
+      name and image repository, in every container list, and both the signature and
+      registry constraints allow exactly those two. DA-2.2.2.
   (6) The signing template signs only by digest, keeps signatures off the public
       transparency log, verifies after signing, uses Azure Government, and names the
       same vault keys. Only the release runner's identity may use the release key.
@@ -98,6 +101,21 @@ if set(c['spec']['match'].get('excludedNamespaces', [])) != SYSTEM:
     errors.append('constraint: must exempt the same namespaces as Gatekeeper')
 if not any('Pod' in k.get('kinds', []) for k in c['spec']['match'].get('kinds', [])):
     errors.append('constraint: must check pods')
+SIDECARS = [{'name': 'istio-proxy', 'image_prefix': 'mcr.microsoft.com/oss/istio/proxyv2:'},
+            {'name': 'istio-validation', 'image_prefix': 'mcr.microsoft.com/oss/istio/proxyv2:'}]
+rt_tpl = load('ratify-verification-template.yaml')[0]
+rego = rt_tpl['spec']['targets'][0]['rego']
+if rt_tpl['spec']['crd']['spec']['names']['kind'] != 'RatifyVerification' or 'external_data({"provider": "ratify-provider"' not in rego:
+    errors.append('ratify template: must define RatifyVerification and ask the Ratify provider')
+for field in ('containers', 'initContainers', 'ephemeralContainers'):
+    if f'c := input.review.object.spec.{field}[_]; not sidecar(c)]' not in rego:
+        errors.append(f'ratify template: must send every {field} image to Ratify except the add-on sidecars')
+if 'c.name == s.name' not in rego or 'startswith(c.image, s.image_prefix)' not in rego:
+    errors.append('ratify template: a sidecar must match both its name and its image repository')
+reg_c = yaml.safe_load(open(os.path.join(D, 'policies', 'constraints', 'allowed-registry.yaml'), encoding='utf-8'))
+for where, params in (('constraint', c['spec'].get('parameters', {})), ('allowed-registry', reg_c['spec'].get('parameters', {}))):
+    if params.get('sidecars') != SIDECARS:
+        errors.append(f'{where}: may allow only the Istio add-on sidecars, {SIDECARS}')
 
 # (6) The signing template and who may sign for release.
 tpl = open(os.path.join(INFRA, 'pipeline', 'templates', 'image-signing.gitlab-ci.yml'), encoding='utf-8').read()

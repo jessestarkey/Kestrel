@@ -62,6 +62,12 @@ variable "generated_keys" {
   default = {}
 }
 
+variable "held_secrets" {
+  description = "Secrets the spoke's vault holds that are imported rather than generated, with what each one is. Grants on them come from infra/identity/workloads.yaml."
+  type        = map(string)
+  default     = {}
+}
+
 variable "workload_grants" {
   type    = any
   default = {}
@@ -128,4 +134,20 @@ variable "state_passphrase" {
   description = "Encrypts state and plans. Supplied by the pipeline from Key Vault."
   type        = string
   sensitive   = true
+}
+
+variable "mesh_revision" {
+  description = "The Istio add-on revision every cluster runs."
+  type        = string
+}
+
+variable "mesh_ca" {
+  description = "The mesh CA's secrets in this spoke's vault, where it holds them."
+  type = object({
+    root  = string
+    chain = string
+    cert  = string
+    key   = string
+  })
+  default = null
 }

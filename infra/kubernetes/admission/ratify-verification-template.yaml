@@ -1,0 +1,74 @@
+# KESTREL's copy of the ratifyverification template from Ratify's v1.4.0 policy library,
+# library/default/template.yaml. AP-2.13.3.
+#
+# One change: the Istio add-on's two injected sidecars, istio-proxy and istio-validation,
+# are not sent to Ratify when they carry their own name and come from the add-on's image
+# repository. Microsoft builds and signs those images, not KESTREL, so no KESTREL key can
+# verify them. Every other container, including any other image under those names, is
+# verified as before. CCB-2027-055 and DA-2.2.2.
+apiVersion: templates.gatekeeper.sh/v1beta1
+kind: ConstraintTemplate
+metadata:
+  name: ratifyverification
+spec:
+  crd:
+    spec:
+      names:
+        kind: RatifyVerification
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            sidecars:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: { type: string }
+                  image_prefix: { type: string }
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package ratifyverification
+
+        # KESTREL: the add-on's sidecars, by name and image repository.
+        sidecar(c) {
+          s := input.parameters.sidecars[_]
+          c.name == s.name
+          startswith(c.image, s.image_prefix)
+        }
+
+        # Get data from Ratify
+        remote_data := response {
+          images := [c.image | c := input.review.object.spec.containers[_]; not sidecar(c)]
+          images_init := [c.image | c := input.review.object.spec.initContainers[_]; not sidecar(c)]
+          images_ephemeral := [c.image | c := input.review.object.spec.ephemeralContainers[_]; not sidecar(c)]
+          other_images := array.concat(images_init, images_ephemeral)
+          all_images := array.concat(other_images, images)
+          response := external_data({"provider": "ratify-provider", "keys": all_images})
+        }
+
+        # Base Gatekeeper violation
+        violation[{"msg": msg}] {
+          general_violation[{"result": msg}]
+        }
+
+        # Check if there are any system errors
+        general_violation[{"result": result}] {
+          err := remote_data.system_error
+          err != ""
+          result := sprintf("System error calling external data provider: %s", [err])
+        }
+
+        # Check if there are errors for any of the images
+        general_violation[{"result": result}] {
+          count(remote_data.errors) > 0
+          result := sprintf("Error validating one or more images: %s", remote_data.errors)
+        }
+
+        # Check if the success criteria is true
+        general_violation[{"result": result}] {
+          subject_validation := remote_data.responses[_]
+          subject_validation[1].isSuccess == false
+          result := sprintf("Time=%s, failed to verify the artifact: %s, trace-id: %s", [subject_validation[1].timestamp, subject_validation[0], subject_validation[1].traceID])
+        }

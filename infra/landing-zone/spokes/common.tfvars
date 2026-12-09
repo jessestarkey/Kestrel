@@ -14,6 +14,12 @@ tier0_admin_group_object_id = "00000000-0000-0000-0000-000000000099"
 kubernetes_version      = "1.34"
 aks_private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.usgovvirginia.azmk8s.io"
 
+# The Istio add-on revision every cluster runs, changed only through a canary upgrade.
+# From asm-1-30 the add-on redirects traffic with Istio CNI, which the restricted Pod
+# Security Standard needs. To be confirmed against az aks mesh get-revisions in
+# usgovvirginia before deployment.
+mesh_revision = "asm-1-30"
+
 # The recovery key network in US Gov Arizona, from the recovery-keys root. Each spoke's
 # recovery vault puts its private endpoint there. DA-3.5.1.
 recovery_private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-recovery-keys-network/providers/Microsoft.Network/virtualNetworks/vnet-recovery-keys/subnets/private-endpoints"
@@ -27,8 +33,8 @@ flow_log = {
 }
 
 # Each registered workload identity's principal ID, from Platform Prod's spoke output
-# workload_principal_ids, which the pipeline writes here. IDs are notional. DA-3.10 and
-# AP-2.22.
+# workload_principal_ids, or the edge root's gateway_principal_id, which the pipeline
+# writes here. IDs are notional. DA-3.10, AP-2.22, and DA-2.2.2.
 workload_principal_ids = {
   runner-platform = "00000000-0000-0000-0000-000000000211"
   runner-data     = "00000000-0000-0000-0000-000000000212"
@@ -36,4 +42,5 @@ workload_principal_ids = {
   runner-mt1      = "00000000-0000-0000-0000-000000000214"
   runner-mt2      = "00000000-0000-0000-0000-000000000215"
   runner-release  = "00000000-0000-0000-0000-000000000216"
+  edge-gateway    = "00000000-0000-0000-0000-000000000217"
 }

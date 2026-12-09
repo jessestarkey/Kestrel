@@ -140,7 +140,7 @@ verification:
   /infra/landing-zone/: [Validate each root, Test the cloud hub, Test the DMZ edge, Test every spoke's values, Check every managed service logs to the security workspace]
   /infra/network/: [Check the circuits and routing, Check the rule base and segments, Test the Panorama rule base]
   /infra/identity/: [Check the authentication policy against the AMP, Check the privileged access policy against the AMP, Check the cloud workload identities]
-  /infra/crypto/: [Check the cryptographic inventory, Check the HSM security world, Check the customer-managed key register, Check the certificate profiles]
+  /infra/crypto/: [Check the cryptographic inventory and TLS baseline, Check the HSM security world, Check the customer-managed key register, Check the certificate profiles]
   /infra/splunk/: [Check the security monitoring platform]
   /infra/pipeline/: [Check the build runners, Check the container scanning gate, Check the pipeline integrity guard, Check the Security Impact Analysis intake]
   /infra/gitlab/: [Check the sensitive paths and branch protection]

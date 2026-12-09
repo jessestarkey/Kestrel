@@ -32,7 +32,7 @@ mechanisms:
     pod_label: azure.workload.identity/use
     sa_annotation: azure.workload.identity/client-id
   user-assigned-managed-identity:
-    applies_to: Azure ML compute, Container Instances groups, and virtual machines
+    applies_to: Azure ML compute, Container Instances groups, virtual machines, and the edge's Application Gateway
 
 # The Entra sign-in host a pod reaches for its token, allowed by the cluster-wide FQDN
 # policy in infra/kubernetes/cluster/entra-token-egress.yaml.
@@ -108,3 +108,14 @@ identities:
       - { spoke: ml-prod, role: Contributor }
       - { spoke: mt1-prod, role: Contributor }
       - { spoke: mt2-prod, role: Contributor }
+  # The edge's Application Gateway, whose identity the edge root creates. It reads its
+  # DoD PKI server certificate and the program root it verifies backends against. DA-2.2.2.
+  - name: edge-gateway
+    spoke: dmz
+    mechanism: user-assigned-managed-identity
+    owner: Platform Team
+    purpose: Application Gateway reads its server certificate and the program root
+    vault_grants:
+      - { spoke: dmz, kind: secret, name: edge-tls, role: Key Vault Secrets User }
+      - { spoke: dmz, kind: secret, name: kestrel-root-ca, role: Key Vault Secrets User }
+    azure_roles: []

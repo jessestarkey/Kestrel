@@ -83,6 +83,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.54 | 2027-12-02 | KESTREL ISSM | Recorded the approved POA&M procedure |
 | 0.55 | 2027-12-03 | KESTREL ISSM | Recorded the ISSM's and ISSOs' appointment letters |
 | 0.56 | 2027-12-03 | KESTREL ISSM | Recorded automated certificate renewal and binding |
+| 0.57 | 2027-12-06 | KESTREL ISSM | Recorded TLS enforcement and mesh mutual TLS |
 
 ---
 
