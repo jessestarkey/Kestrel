@@ -51,6 +51,10 @@ jobs:
         run: |
           python3 tools/conmon/check.py
           python3 tools/conmon/test_check.py
+      - name: Check the VPMP against its sources
+        run: |
+          python3 tools/vpmp/check.py
+          python3 tools/vpmp/test_check.py
       - name: Check the demo clock keeps pace with the work
         run: python3 tools/github/pace.py --check
 

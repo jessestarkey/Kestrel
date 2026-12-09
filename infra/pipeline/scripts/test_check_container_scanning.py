@@ -8,7 +8,7 @@ import os, subprocess, sys, tempfile
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GOOD = {'image': 'ironbank/ironbank/redhat/ubi/ubi9-minimal', 'cve': 'CVE-2025-26519', 'decision': 'CCB-2027-036', 'expires': '2028-05-01'}
+GOOD = {'image': 'ironbank/ironbank/redhat/ubi/ubi9-minimal', 'cve': 'CVE-2025-26519', 'decision': 'CCB-2027-036', 'expires': '2028-05-01', 'review_by': '2028-02-01'}
 
 def run(threshold, accepted):
     with tempfile.NamedTemporaryFile('w', suffix='.yaml', delete=False, encoding='utf-8', dir=HERE) as f:
@@ -26,6 +26,8 @@ CASES = {
     'an acceptance with no approved decision': run(T, [{**GOOD, 'decision': 'CCB-2027-999'}]),
     'an acceptance that runs more than a year': run(T, [{**GOOD, 'expires': '2029-12-31'}]),
     'an acceptance with no expiry': run(T, [{k: v for k, v in GOOD.items() if k != 'expires'}]),
+    'an acceptance with no review date': run(T, [{k: v for k, v in GOOD.items() if k != 'review_by'}]),
+    'a review more than 90 days after the decision': run(T, [{**GOOD, 'review_by': '2028-03-01'}]),
 }
 failed = [n for n, rc in CASES.items() if rc == 0]
 for n, rc in CASES.items():

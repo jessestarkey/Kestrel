@@ -2,8 +2,9 @@
 
 The rules:
   (1) The gate's threshold is Critical and High, as the ASP sets, and every acceptance
-      names an image repository KESTREL pulls from, one CVE, an approved decision, and an
-      expiry date no more than a year away.
+      names an image repository KESTREL pulls from, one CVE, an approved decision, an
+      expiry no more than a year from the decision, and a review date no more than 90
+      days from it, the VPMP's limits for a Critical or High exception.
   (2) The template scans with GitLab's analyzer through Artifactory, runs the gate on its
       report, and signing waits for the gate.
   (3) Xray watches every image repository with the vulnerability policy.
@@ -13,6 +14,9 @@ Run from the repository root: python infra/pipeline/scripts/check_container_scan
 import datetime as dt, os, re, sys
 import yaml
 
+# The VPMP's limits for a Critical or High exception. tools/vpmp/check.py confirms the
+# plan still states them.
+MAX_DAYS, REVIEW_DAYS = 366, 90
 HERE = os.path.dirname(os.path.abspath(__file__))
 INFRA = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.dirname(INFRA)
@@ -40,8 +44,15 @@ for e in ex.get('accepted') or []:
         errors.append(f"{e}: needs an expiry date")
     else:
         when = dt.date.fromisoformat(re.search(rf"^\| {re.escape(e['decision'])} \| (\d{{4}}-\d{{2}}-\d{{2}})", log, re.M).group(1)) if e.get('decision') in approved else None
-        if when and (exp - when).days > 366:
+        if when and (exp - when).days > MAX_DAYS:
             errors.append(f"{e}: an acceptance may run at most a year from its decision")
+    rev = e.get('review_by')
+    rev = dt.date.fromisoformat(str(rev)) if rev else None
+    when = re.search(rf"^\| {re.escape(str(e.get('decision')))} \| (\d{{4}}-\d{{2}}-\d{{2}})", log, re.M) if e.get('decision') in approved else None
+    if not rev:
+        errors.append(f"{e}: needs a review date")
+    elif when and (rev - dt.date.fromisoformat(when.group(1))).days > REVIEW_DAYS:
+        errors.append(f"{e}: must be reviewed within {REVIEW_DAYS} days of its decision")
 
 # (2) The template.
 tpl = open(os.path.join(INFRA, 'pipeline', 'templates', 'container-scanning.gitlab-ci.yml'), encoding='utf-8').read()

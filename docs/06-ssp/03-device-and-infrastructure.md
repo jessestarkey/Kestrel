@@ -184,10 +184,10 @@ The plan is approved in parts as the build reaches them. The Configuration Contr
 
 ## DI-7: Vulnerability and Patch Management Planning
 
-The Vulnerability and Patch Management Plan (VPMP) sets the deadlines that every vulnerability finding in KESTREL is measured against. One plan will cover every location. The Security Team writes it, since it owns the POA&M and continuous monitoring, with IT Operations writing the patch windows and Fleet Operations the fleet procedures.
+The Vulnerability and Patch Management Plan (VPMP) sets the deadlines that every vulnerability finding in KESTREL is measured against. One plan covers every location. The Security Team writes it, since it owns the POA&M and continuous monitoring, with IT Operations writing the patch windows and Fleet Operations the fleet procedures.
 
-The plan is written in Phase 1, so Tier 0 runs under its deadlines from the interim authorization to test. The Configuration Control Board approves it, and risk acceptances under it go through the risk acceptance process. It is revised each year and whenever an exception such as CCSD tailoring action 3 changes.
+The Configuration Control Board approved it on 2027-11-29, so Tier 0 runs under its deadlines from the interim authorization to test. Risk acceptances under it go through the risk acceptance process, and the risk charter's table decides who may accept each one. An exception lasts at most a year, and a High or Critical one is reviewed within 90 days, which the container gate enforces on accepted image vulnerabilities. A check in the Validate infrastructure workflow holds the plan to the SIP, the charter, and the gate. It is revised each year and whenever an exception such as CCSD tailoring action 3 changes.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-7.1: Vulnerability and Patch Management Plan (VPMP) | Planned | RA-1, SI-1 | [DI-7.1](../04-sip/03-device-and-infrastructure.md#di-71-vulnerability-and-patch-management-plan-vpmp) | [Vulnerability and Patch Management Plan](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan) |
+| DI-7.1: Vulnerability and Patch Management Plan (VPMP) | Currently Does | RA-1, SI-1 | [DI-7.1](../04-sip/03-device-and-infrastructure.md#di-71-vulnerability-and-patch-management-plan-vpmp) | [Vulnerability and Patch Management Plan](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan) |

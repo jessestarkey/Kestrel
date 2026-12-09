@@ -139,6 +139,18 @@ CYCLES = {
         'triggers': 'a trend analysis proposal, a missed metric found another way, an AO retailoring, or a significant change',
         'due': [('2028', '2028-10-27', '2028-11-27')],
     },
+    'DI-7.1.3': {
+        'title': 'VPMP annual review',
+        'outcome': 'DI-7.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team',
+        'procedure': f'{WIKI}/Vulnerability-and-Patch-Management-Plan#periodic-review-and-revision',
+        'scope': ('Review each deadline against the year\'s findings and exceptions, since a severity routinely met by '
+                  'exception signals an unrealistic deadline. Recheck the plan against the threat environment, the risk '
+                  'charter, and the scanning and patching tools, and return any change to the Configuration Control Board.'),
+        'triggers': 'a campaign against a product KESTREL runs, a risk charter change, a tool change, or a change to CCSD tailoring action 3',
+        'due': [('2028', '2028-10-29', '2028-11-29')],
+    },
     'GV-5.1.3': {
         'title': 'SADD annual review',
         'outcome': 'GV-5.1',
