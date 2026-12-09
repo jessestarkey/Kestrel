@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.3 |
-| Date | 2027-11-26 |
+| ASP Version | 1.4 |
+| Date | 2027-12-08 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -33,6 +33,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.1 | 2027-11-13 | PMO ISSE, with the Platform Team | Pointed the appendix's Runtime Configuration Baseline to its versioned file, with what enforces each setting |
 | 1.2 | 2027-11-15 | PMO ISSE, with program counsel for the licenses | Stated the license and provenance criteria as thresholds the dependency review gate evaluates, with what checks each |
 | 1.3 | 2027-11-26 | PMO ISSE | Moved intake to Jira Service Management, asked the threat modeling methodology's checklist items at intake, and added review, approval, and routing to Section 1 |
+| 1.4 | 2027-12-08 | PMO ISSE, with the Platform Team | Added SBOM generation, storage, and distribution to Section 3 |
 
 ---
 
@@ -126,7 +127,7 @@ An accepted risk joins the Architecture Risk Tracking register (`AP-5.1`). A cha
 
 ## 3. Secure Coding and Dependency Standards
 
-*Traces to AP-2.2.1, AP-2.7.1, AP-2.7.2, AP-2.8.2, and AP-2.8.3.*
+*Traces to AP-2.2.1, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, and AP-2.11.4.*
 
 **Approved languages.**
 
@@ -185,6 +186,10 @@ Every change to a dependency manifest needs the Security Team's approval (`AP-2.
 **Reserved names.** KESTREL's own packages are published only to Artifactory, under a reserved name. These are the kestrel.mil module path for Go, a kestrel- prefix for Python and Rust, the @kestrel scope for npm, and the mil.kestrel group for Java. Artifactory refuses those names from every public index, so a build that cannot find one fails rather than taking a stranger's package. The list of internal package names is not shared outside KESTREL.
 
 Xray and GitLab Dependency Scanning check these at every merge request. A component that fails cannot merge without an exception under Risk Acceptance Process (`RK-1.4`). The exception records the reason, the compensating measure, and a review date.
+
+**Software bill of materials.** Every image a build pushes gets a CycloneDX 1.6 SBOM. Syft reads the pushed image itself by its digest, so the SBOM lists the package versions the build resolved and shipped, not the ranges a manifest declared. Cosign attaches the SBOM to the image as a signed attestation in Artifactory, keyed to the image's digest rather than a version tag. Artifactory runs no cleanup policy on KESTREL's images, so an SBOM stays as long as the image it describes. The release pipeline verifies the attestation before the release key signs, and a release without one stops (Section 5).
+
+**Distribution.** Anyone with read access to Artifactory retrieves an image's SBOM by its digest with `cosign verify-attestation`, which also proves the SBOM came from KESTREL's pipeline. The Government customer, the SCA, and other consumers without that access ask the PMO ISSE, and the Platform Team sends the verified SBOM over the approved HTTPS or SFTP transfer within five business days. The [pipeline template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/sbom.gitlab-ci.yml) does the work, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/check_sbom.py) in the Validate infrastructure workflow tests it. Packages other than images, such as the Python and Go packages KESTREL publishes, get no SBOM yet. Matching SBOMs against new vulnerability data in Dependency-Track starts in Phase 2.
 
 ---
 

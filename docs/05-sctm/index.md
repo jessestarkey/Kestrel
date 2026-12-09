@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.56 |
-| Date | 2027-12-06 |
+| SCTM Version | 0.57 |
+| Date | 2027-12-08 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -82,6 +82,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.54 | 2027-12-03 | KESTREL ISSM | Recorded the appointment letters |
 | 0.55 | 2027-12-03 | KESTREL ISSM | Recorded automated certificate renewal |
 | 0.56 | 2027-12-06 | KESTREL ISSM | Recorded TLS enforcement |
+| 0.57 | 2027-12-08 | KESTREL ISSM | Recorded SBOM generation |
 
 ---
 

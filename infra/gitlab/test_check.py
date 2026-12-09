@@ -30,7 +30,7 @@ CASES = {
     'the guard template at a branch': ('pol', '          ref: v1.0.0', '          ref: main'),
     'the guard in an ordinary stage': ('tpl', 'stage: .pipeline-policy-pre', 'stage: test'),
     'the guard script from another release': ('tpl', 'GUARD_REF: v1.0.0', 'GUARD_REF: v0.9.0'),
-    'the guard in an unapproved image': ('tpl', 'build-base:2027.11.5', 'build-base:2027.11.4'),
+    'the guard in an unapproved image': ('tpl', 'build-base:2027.12.1', 'build-base:2027.11.5'),
 }
 failed = []
 for name, (which, old, new) in CASES.items():

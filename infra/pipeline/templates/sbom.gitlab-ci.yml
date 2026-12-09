@@ -1,0 +1,49 @@
+# A CycloneDX SBOM for every image, attached to the image by its digest, and its check at
+# the release gate. AP-2.11.1 and AP-2.11.4.
+#
+# Generation. After a build pushes its image to Artifactory, Syft reads the pushed image
+# by digest and lists every package it holds, so the SBOM records the versions the build
+# resolved and shipped rather than the ranges a manifest declared. The format is pinned
+# to CycloneDX 1.6 JSON, which Dependency-Track and the Government customer's tools read,
+# since Syft's own default moves to newer versions as it is updated.
+#
+# Storage. Cosign attaches the SBOM to the image as a signed attestation, kept beside the
+# image in Artifactory and keyed to its digest, never to a version tag. Two builds of one
+# version therefore never share an SBOM. Artifactory runs no cleanup policy on KESTREL's
+# images, so an image and its SBOM stay as long as any release that used them is kept.
+#
+# Verification. Before the release key signs anything, the release pipeline verifies the
+# SBOM attestation against the dev/test key, as it does provenance. A release without
+# one stops there, as ASP Section 5 requires.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [image-signing.gitlab-ci.yml, provenance.gitlab-ci.yml, sbom.gitlab-ci.yml]
+#   build:     { extends: .build-provenance, script: [..., 'echo "$IMAGE" > image-ref.txt'] }
+#   sbom:      { extends: .generate-sbom, needs: [build] }
+#   release:   { extends: .verify-sbom, needs: [build], then the provenance check and release signing }
+
+.generate-sbom:
+  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  variables:
+    AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+    COSIGN_YES: "true"
+    SYFT_CHECK_FOR_APP_UPDATE: "false"
+  script:
+    - IMAGE=$(cat image-ref.txt)
+    - 'case "$IMAGE" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "describe only an image in Artifactory, by digest: $IMAGE"; exit 1;; esac'
+    - syft scan "registry:$IMAGE" -o cyclonedx-json@1.6=sbom.cdx.json
+    - jq -e '.bomFormat == "CycloneDX" and .specVersion == "1.6" and (.components | length) > 0' sbom.cdx.json
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type cyclonedx --predicate sbom.cdx.json --tlog-upload=false "$IMAGE"
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$IMAGE" > /dev/null
+  artifacts:
+    paths: [sbom.cdx.json]
+    expire_in: 90 days
+
+.verify-sbom:
+  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  script:
+    - IMAGE=$(cat image-ref.txt)
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$IMAGE" | head -n 1 | jq -r '.payload' | base64 -d > sbom-statement.json
+    - jq -e '.predicateType == "https://cyclonedx.org/bom" and .predicate.specVersion == "1.6" and (.predicate.components | length) > 0' sbom-statement.json

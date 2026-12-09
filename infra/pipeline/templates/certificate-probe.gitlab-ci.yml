@@ -15,7 +15,7 @@
 
 certificate-probe:
   stage: test
-  image: artifactory.kestrel.mil/platform/build-base:2027.11.5
+  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
   tags: [platform]
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule" && $PROBE == "certificates"

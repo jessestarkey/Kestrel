@@ -105,8 +105,8 @@ images:
     ghcr:
       upstream: https://ghcr.io
       hosts: [ghcr.io, pkg-containers.githubusercontent.com]
-      paths: [ratify-project/, sigstore/]
-      purpose: Ratify and its CRD image, and Cosign
+      paths: [ratify-project/, sigstore/, anchore/]
+      purpose: Ratify and its CRD image, Cosign, and Syft
     jfrog:
       upstream: https://releases-docker.jfrog.io
       hosts: [releases-docker.jfrog.io]

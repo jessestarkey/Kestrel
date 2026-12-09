@@ -76,7 +76,7 @@ BROKEN = {
     'a trigger on no element': ('cls', 'signal: { element: information_types }', 'signal: { element: info_types }'),
     'a record ID pattern the records miss': ('cls', "record_id: 'SIA-\\d{4}-\\d{4}'", "record_id: 'SIA-\\d{6}'"),
     'the template at another release': ('tpl', 'SIA_REF: v1.0.0', 'SIA_REF: v0.9.0'),
-    'the template in an unapproved image': ('tpl', 'build-base:2027.11.5', 'build-base:2027.11.4'),
+    'the template in an unapproved image': ('tpl', 'build-base:2027.12.1', 'build-base:2027.11.5'),
     'the template off merge requests': ('tpl', '$CI_PIPELINE_SOURCE == "merge_request_event"', '$CI_COMMIT_BRANCH'),
     'the classification lost on failure': ('tpl', '    when: always\n', '    when: on_success\n'),
 }

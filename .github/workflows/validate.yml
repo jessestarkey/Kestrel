@@ -164,6 +164,10 @@ jobs:
         run: |
           python3 infra/kubernetes/admission/check.py
           python3 infra/kubernetes/admission/test_check.py
+      - name: Check the SBOM generation
+        run: |
+          python3 infra/pipeline/check_sbom.py
+          python3 infra/pipeline/test_check_sbom.py
       - name: Check the container scanning gate
         run: |
           python3 infra/pipeline/scripts/check_container_scanning.py
