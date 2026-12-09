@@ -15,3 +15,10 @@ merge_request_approvals:
   reset_approvals_on_push: true
   author_can_approve: false
   committers_can_approve: false
+# Release tags on the platform templates project, which every pipeline includes by tag.
+# Only the Platform Team's maintainers create one, and a protected tag cannot be moved or
+# deleted by anyone else, so a tag names one reviewed version. AP-2.23.2.
+templates_release_tags:
+  project: platform/pipeline-templates
+  pattern: v*
+  allowed_to_create: Maintainers

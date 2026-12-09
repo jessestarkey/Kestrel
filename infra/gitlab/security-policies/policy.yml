@@ -20,3 +20,24 @@ approval_policy:
       - type: require_approval
         approvals_required: 1
         group_approvers: [kestrel/pmo-isse]
+
+# The pipeline integrity guard, in every pipeline in the group. AP-2.23.2.
+#
+# inject_policy adds the guard job beside the project's own jobs, in the reserved
+# .pipeline-policy-pre stage, without replacing the project's configuration. Neither
+# [skip ci] nor a project variable can turn the guard off. The template is pinned to the
+# same release tag the guard clones its script from.
+pipeline_execution_policy:
+  - name: Pipeline definition integrity
+    description: Runs the pipeline integrity guard first in every pipeline, so a definition changed outside an approved merge stops the run.
+    enabled: true
+    pipeline_config_strategy: inject_policy
+    content:
+      include:
+        - project: platform/pipeline-templates
+          file: pipeline-integrity.gitlab-ci.yml
+          ref: v1.0.0
+    skip_ci:
+      allowed: false
+    variables_override:
+      allowed: false

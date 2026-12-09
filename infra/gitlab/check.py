@@ -1,4 +1,4 @@
-"""Check KESTREL's sensitive paths and the protection that enforces them. AP-2.18.1 and AP-2.18.2.
+"""Check KESTREL's sensitive paths and the protection that enforces them. AP-2.18.1, AP-2.18.2, and AP-2.23.2.
 
 The rules:
   (1) CODEOWNERS has two required sections, one owned by the Platform Team and one by the
@@ -11,18 +11,28 @@ The rules:
   (4) The default branch takes no direct pushes or force pushes, requires code owner
       approval, and resets approvals on a new push, and authors cannot approve their own.
   (5) Splunk alerts on any change that loosens branch protection or merge approvals.
+  (6) A pipeline execution policy injects the pipeline integrity guard into every
+      pipeline, first, from the templates at a release tag, with [skip ci] and variable
+      overrides refused. The guard clones its script at the policy's tag, runs in the
+      runners' image, and treats as pipeline paths only paths CODEOWNERS holds. The
+      templates' release tags are protected, and Splunk keeps and alerts on the guard's
+      job events.
 
-Run from the repository root: python infra/gitlab/check.py [codeowners] [protected-branches]
+Run from the repository root:
+    python infra/gitlab/check.py [codeowners] [protected-branches] [policy] [integrity-template]
 """
-import fnmatch, os, re, sys
+import fnmatch, importlib.util, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INFRA = os.path.dirname(HERE)
 ROOT = os.path.dirname(INFRA)
-args = sys.argv[1:] + [None, None]
+args = sys.argv[1:] + [None] * 4
 co = open(args[0] or os.path.join(HERE, 'CODEOWNERS'), encoding='utf-8').read()
 pb = yaml.safe_load(open(args[1] or os.path.join(HERE, 'protected-branches.yaml'), encoding='utf-8'))
+pol = yaml.safe_load(open(args[2] or os.path.join(HERE, 'security-policies', 'policy.yml'), encoding='utf-8'))
+TEMPLATES_DIR = os.path.join(INFRA, 'pipeline', 'templates')
+integrity = yaml.safe_load(open(args[3] or os.path.join(TEMPLATES_DIR, 'pipeline-integrity.gitlab-ci.yml'), encoding='utf-8'))
 errors = []
 
 # (1) Sections.
@@ -105,8 +115,62 @@ for t in ('protected_branch_code_owner_approval_required_updated', 'protected_br
     if t not in det:
         errors.append(f'splunk: the source control detection must alert on {t}')
 
+# (6) The pipeline integrity guard.
+spec = importlib.util.spec_from_file_location('pipeline_guard', os.path.join(INFRA, 'pipeline', 'scripts', 'pipeline_guard.py'))
+guard = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(guard)
+FILE = 'pipeline-integrity.gitlab-ci.yml'
+peps = [p for p in pol.get('pipeline_execution_policy', [])
+        if any(i.get('file') == FILE for i in p.get('content', {}).get('include', []))]
+if len(peps) != 1:
+    errors.append(f'security policy: exactly one pipeline execution policy must inject {FILE}')
+    pep, inc = {}, {}
+else:
+    pep = peps[0]
+    inc = [i for i in pep['content']['include'] if i.get('file') == FILE][0]
+if pep and (pep.get('enabled') is not True or pep.get('pipeline_config_strategy') != 'inject_policy'):
+    errors.append('security policy: the guard policy must be enabled, with inject_policy, so it runs beside every project pipeline')
+if pep and (pep.get('skip_ci', {}).get('allowed') is not False or pep.get('variables_override', {}).get('allowed') is not False):
+    errors.append('security policy: the guard policy must refuse [skip ci] and project variable overrides')
+if pep and pep.get('policy_scope'):
+    errors.append('security policy: the guard policy must cover the whole group, with no policy_scope')
+if inc and (inc.get('project') != guard.TEMPLATES or not guard.RELEASE_TAG.fullmatch(str(inc.get('ref', '')))):
+    errors.append(f'security policy: the guard must come from {guard.TEMPLATES} at a release tag, not {inc.get("project")} at {inc.get("ref")!r}')
+job = (integrity or {}).get('pipeline-integrity', {})
+if job.get('stage') != '.pipeline-policy-pre':
+    errors.append('integrity template: the pipeline-integrity job must run in .pipeline-policy-pre, before every other stage')
+if inc and (integrity or {}).get('variables', {}).get('GUARD_REF') != inc.get('ref'):
+    errors.append('integrity template: GUARD_REF must be the policy\'s own ref, so the script and the template are one release')
+runners = yaml.safe_load(open(os.path.join(INFRA, 'pipeline', 'runners.yaml'), encoding='utf-8'))
+if job.get('image') != runners['defaults']['image']:
+    errors.append(f"integrity template: the guard must run in the runners' image, {runners['defaults']['image']}")
+if not any(guard.TEMPLATES in line and 'scripts/pipeline_guard.py' not in line for line in job.get('script', [])) or \
+        not any('scripts/pipeline_guard.py' in line for line in job.get('script', [])):
+    errors.append(f'integrity template: the job must clone {guard.TEMPLATES} and run scripts/pipeline_guard.py')
+for p in guard.PIPELINE_PATHS:
+    if not matches(p if not p.endswith('/') else p + 'x.yml'):
+        errors.append(f'pipeline guard: treats {p} as a pipeline path, but CODEOWNERS does not hold it')
+for sample in ('.gitlab-ci.yml', '.gitlab/ci/build.yml', 'ci/build.yml'):
+    if not guard.is_pipeline_path(sample):
+        errors.append(f'pipeline guard: does not treat {sample} as a pipeline path')
+tags = pb.get('templates_release_tags', {})
+if tags.get('project') != guard.TEMPLATES or not tags.get('pattern', '').startswith('v') or tags.get('allowed_to_create') != 'Maintainers':
+    errors.append(f'protected tags: the release tags of {guard.TEMPLATES} must be protected, created only by its maintainers')
+hook = yaml.safe_load(open(os.path.join(HERE, 'webhooks.yaml'), encoding='utf-8'))
+if hook.get('group') != 'kestrel' or 'job_events' not in hook.get('events', []) or 'sourcetype=gitlab:job' not in hook.get('url', '') \
+        or hook.get('enable_ssl_verification') is not True:
+    errors.append('webhook: the KESTREL group must send job events to Splunk as gitlab:job, over verified TLS')
+spec = importlib.util.spec_from_file_location('splunk_render', os.path.join(INFRA, 'splunk', 'render.py'))
+render = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(render)
+if not re.search(render.GUARD_JOB_REGEX, '"build_name": "pipeline-integrity",'):
+    errors.append('splunk: the job event filter must keep the pipeline-integrity job')
+if 'build_name="pipeline-integrity" build_status=failed' not in det:
+    errors.append('splunk: the source control detection must alert on a failed pipeline-integrity job')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f'{len(paths)} sensitive paths, each needing Platform Team and Security Team approval, covering every enforcing file '
-      'in the repository and every ecosystem\'s manifests, with protection changes alerted in Splunk')
+      'in the repository and every ecosystem\'s manifests, with protection changes alerted in Splunk, and the pipeline '
+      'integrity guard injected first into every pipeline from a protected release tag')

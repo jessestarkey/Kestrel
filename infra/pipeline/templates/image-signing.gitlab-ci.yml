@@ -18,6 +18,7 @@
 #
 #   include:
 #     - project: platform/pipeline-templates
+#       ref: v1.0.0
 #       file: image-signing.gitlab-ci.yml
 #   build:
 #     extends: .sign-image

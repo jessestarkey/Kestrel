@@ -10,6 +10,7 @@
 #
 #   include:
 #     - project: platform/pipeline-templates
+#       ref: v1.0.0
 #       file: azure-workload-identity.gitlab-ci.yml
 #   plan:
 #     extends: .azure-workload-identity

@@ -29,4 +29,11 @@ RUN microdnf -y install git-core python3.12 python3.12-pip tar gzip jq \
 # image for another ecosystem carries that ecosystem's resolver setting the same way.
 ENV PIP_INDEX_URL=https://artifactory.kestrel.mil/artifactory/api/pypi/pypi/simple
 
+# PyYAML lets the pipeline integrity guard read GitLab CI YAML, AP-2.23.2. It comes
+# through Artifactory, pinned by the hash PyPI publishes for the wheel, so a changed file
+# fails the build.
+RUN printf 'pyyaml==6.0.2 --hash=sha256:80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476\n' > /tmp/requirements.txt \
+    && python3.12 -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r /tmp/requirements.txt \
+    && rm /tmp/requirements.txt
+
 USER 10001

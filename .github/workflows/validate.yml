@@ -144,6 +144,8 @@ jobs:
           python3 infra/pipeline/scripts/check_container_scanning.py
           python3 infra/pipeline/scripts/test_check_container_scanning.py
           python3 infra/pipeline/scripts/test_container_gate.py
+      - name: Check the pipeline integrity guard
+        run: python3 infra/pipeline/scripts/test_pipeline_guard.py
       - name: Check the SAST gate and its baseline
         run: |
           python3 infra/policy/sast/check.py

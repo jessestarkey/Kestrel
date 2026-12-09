@@ -15,6 +15,7 @@
 #
 #   include:
 #     - project: platform/pipeline-templates
+#       ref: v1.0.0
 #       file: policy-gate.gitlab-ci.yml
 #   plan:      { extends: .policy-gate-plan, script: [tofu plan -out=plan.tfplan, !reference [.policy-gate-plan, script]] }
 #   manifests: { extends: .policy-gate-manifests, variables: { MANIFESTS: deploy/ } }

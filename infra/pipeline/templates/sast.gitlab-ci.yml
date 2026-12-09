@@ -13,6 +13,7 @@
 #
 #   include:
 #     - project: platform/pipeline-templates
+#       ref: v1.0.0
 #       file: sast.gitlab-ci.yml
 
 include:

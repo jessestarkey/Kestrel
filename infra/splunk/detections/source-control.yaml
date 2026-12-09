@@ -1,9 +1,12 @@
-# Changes that weaken the review of sensitive paths. AP-2.18.2.
+# Changes that weaken the review of sensitive paths, AP-2.18.2, and pipelines whose
+# definition got around that review, AP-2.23.2.
 #
 # Code owner approval and branch protection are what hold a sensitive change until the
 # Platform Team and the Security Team approve it. These detections alert when anyone
-# loosens them, from GitLab's audit event stream. The event type names are GitLab's, and
-# are confirmed against the first events the stream delivers.
+# loosens them, from GitLab's audit event stream. They also alert when the pipeline
+# integrity guard refuses a pipeline on a protected ref, from the group's job event
+# webhook. The event type names are GitLab's, and are confirmed against the first events
+# the stream delivers.
 detections:
   - name: Branch protection or merge approval weakened
     description: A GitLab audit event shows a change to branch protection, code owner approval, or merge request approval rules or settings. Any of these can let a sensitive path change merge without the Platform Team's and the Security Team's approval.
@@ -19,3 +22,19 @@ detections:
     drilldown:
       name: The project's audit events over the last day
       search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" earliest=-24h
+
+  # AP-2.23.2. The pipeline integrity guard refused a pipeline on main or a tag. A refusal
+  # on a feature branch is the developer's to fix before merging, so it does not alert.
+  - name: Pipeline definition refused on a protected ref
+    description: The pipeline integrity guard stopped a pipeline on main or a release tag. The definition changed without an approved merge, includes something unpinned, or runs from a file outside the code-owned paths.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="pipeline-integrity" build_status=failed (ref=main OR tag=true)
+      | stats latest(build_status_changed_at) AS refused_at values(user.username) AS user BY project_name ref sha pipeline_id
+    severity: high
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [project_name, sha]
+    drilldown:
+      name: The project's pipeline jobs at that commit
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" sha="$sha$" earliest=-24h

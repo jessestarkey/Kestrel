@@ -1,0 +1,13 @@
+# The KESTREL group's job event webhook into Splunk. AP-2.23.2, with DE-3.1.
+#
+# Audit event streaming does not carry pipeline jobs, so a group webhook sends every job
+# status change in the group to Splunk's HTTP Event Collector, where the pipeline
+# integrity detection alerts on a refused definition. GitLab marks each delivery with an
+# X-Gitlab-Event header of Job Hook. The collector's token is a custom header, set from
+# Key Vault by the Platform Team, the same way as the audit stream's.
+group: kestrel
+url: https://dc-splunk-hf-01.kestrel.mil:8088/services/collector/raw?sourcetype=gitlab:job&index=app
+events: [job_events]
+enable_ssl_verification: true
+custom_headers:
+  Authorization: Splunk <HEC token, set from Key Vault>

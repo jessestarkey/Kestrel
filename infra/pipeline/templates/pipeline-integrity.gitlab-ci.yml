@@ -1,0 +1,25 @@
+# The pipeline integrity guard, which runs first in every KESTREL pipeline. AP-2.23.2.
+#
+# No project includes this file. The pipeline execution policy in
+# infra/gitlab/security-policies/policy.yml injects it into every pipeline in the KESTREL
+# group, in the reserved .pipeline-policy-pre stage. The project's own configuration
+# cannot override or remove a policy job, and from GitLab 18.10 a failure here skips
+# every later stage, jobs with needs: [] or when: always included.
+#
+# The job clones the templates project at GUARD_REF with its job token, which the
+# templates project's job token allowlist admits for the KESTREL group, and runs
+# scripts/pipeline_guard.py against the project. GUARD_REF matches the policy's own
+# ref, which infra/gitlab/check.py confirms. PIPELINE_GUARD_TOKEN is a read_api group
+# access token, held as a protected, masked, and hidden CI/CD variable on the KESTREL
+# group, which the policy forbids a project from overriding. A failure reaches Splunk
+# through the group's job event webhook, in infra/gitlab/webhooks.yaml.
+
+variables:
+  GUARD_REF: v1.0.0
+
+pipeline-integrity:
+  stage: .pipeline-policy-pre
+  image: artifactory.kestrel.mil/platform/build-base:2027.11.5
+  script:
+    - git clone --quiet --depth 1 --branch "$GUARD_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/guard
+    - python3.12 /tmp/guard/scripts/pipeline_guard.py

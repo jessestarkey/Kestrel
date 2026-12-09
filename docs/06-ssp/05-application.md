@@ -97,6 +97,10 @@ Every team's pipeline extends the Platform Team's templates. From Phase 1, an un
 
 The sensitive path list is now in place, in two required code owner sections that list the same 37 paths, so each change needs both teams. It also covers the policies, admission rules, trusted keys, signing templates, and runtime baseline, and the list itself. Nobody pushes to a default branch, force pushes are off, and approvals reset when new commits arrive. A check confirms every file in the repository that sets what the pipeline enforces matches a sensitive path.
 
+A pipeline integrity guard now runs first in every pipeline in the group, injected by a GitLab pipeline execution policy that a project cannot override or skip. It refuses a pipeline that runs from a file other than the default definition, or that includes anything but GitLab's own templates, code-owned files, and the platform templates at a protected release tag. On a protected branch, it also refuses a commit that arrived without a merged merge request, or whose merge request changed a pipeline definition without every code owner rule approved. A refusal stops every later stage, and on main or a release tag it raises a high-severity alert in Splunk from the group's job events. Splunk keeps only the guard's job events and drops the rest before indexing, so the alert adds no licensed volume.
+
+However, the guard depends on GitLab 18.10 or later, since earlier versions still run jobs with needs: [] after the first stage fails. It also reads the merge request and approval records through a read_api token, and until the templates are signed in Phase 2, a protected release tag is what fixes the template version.
+
 However, Splunk alerts on changes that weaken branch protection or merge approvals, not on each sensitive change, since GitLab's audit events do not name the files a merge request touched. The event type names in that detection are confirmed against the first events GitLab streams.
 
 Finally, the pipeline keeps the threat models honest. A merge request that adds an interface, a data flow, an external connection, or an agent tool marks its threat model as stale. The pipeline validates the model's YAML and runs the custom Threagile image on it, pulled through Artifactory, so a change that skips the model is caught at merge. The owning team updates the model, and the PMO ISSE reviews it again before the change reaches production. Every model is also re-reviewed each year.
@@ -127,7 +131,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.20: Threat Model Staleness Check | Planned | SA-11(2) | [AP-2.20](../04-sip/05-application.md#ap-220-threat-model-staleness-check) |  |
 | AP-2.21: Ephemeral/Isolated Build Environments | Currently Does | CM-2(6), SA-3(1), SC-39 | [AP-2.21](../04-sip/05-application.md#ap-221-ephemeralisolated-build-environments) |  |
 | AP-2.22: Least-Privilege CI/Build Infrastructure Access | Currently Does | AC-6, CM-5, CM-5(5), SA-3(1) | [AP-2.22](../04-sip/05-application.md#ap-222-least-privilege-cibuild-infrastructure-access) |  |
-| AP-2.23: Signed/Verified Pipeline Definitions | Planned | CM-14, SA-10 | [AP-2.23](../04-sip/05-application.md#ap-223-signedverified-pipeline-definitions) |  |
+| AP-2.23: Signed/Verified Pipeline Definitions | Partially Does | CM-14, SA-10 | [AP-2.23](../04-sip/05-application.md#ap-223-signedverified-pipeline-definitions) |  |
 | AP-2.24: Build Provenance and Attestation (SLSA) | Currently Does | SR-4, SR-4(3) | [AP-2.24](../04-sip/05-application.md#ap-224-build-provenance-and-attestation-slsa) |  |
 | AP-2.25: CI Credential and Secrets Management | Planned | IA-5(6), IA-5(7), SA-3(1) | [AP-2.25](../04-sip/05-application.md#ap-225-ci-credential-and-secrets-management) |  |
 

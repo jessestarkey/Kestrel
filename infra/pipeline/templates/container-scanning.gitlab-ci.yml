@@ -16,6 +16,7 @@
 #
 #   include:
 #     - project: platform/pipeline-templates
+#       ref: v1.0.0
 #       file: [container-scanning.gitlab-ci.yml, image-signing.gitlab-ci.yml]
 #   build:          { script: [..., 'echo "IMAGE=$PUSHED" > build.env'], artifacts: { reports: { dotenv: build.env } } }
 #   container_scanning: { needs: [build] }

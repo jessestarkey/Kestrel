@@ -1,7 +1,7 @@
 """Prove check.py rejects broken sensitive paths or branch protection.
 
-Each case writes an edited copy of CODEOWNERS or protected-branches.yaml and expects the
-check to fail.
+Each case writes an edited copy of CODEOWNERS, protected-branches.yaml, the security
+policy, or the pipeline integrity template, and expects the check to fail.
 Run from the repository root: python infra/gitlab/test_check.py
 """
 import os, subprocess, sys, tempfile
@@ -9,6 +9,8 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 CO = open(os.path.join(HERE, 'CODEOWNERS'), encoding='utf-8').read()
 PB = open(os.path.join(HERE, 'protected-branches.yaml'), encoding='utf-8').read()
+POL = open(os.path.join(HERE, 'security-policies', 'policy.yml'), encoding='utf-8').read()
+TPL = open(os.path.join(os.path.dirname(HERE), 'pipeline', 'templates', 'pipeline-integrity.gitlab-ci.yml'), encoding='utf-8').read()
 CASES = {
     'the Security Team section made optional': ('co', '[Security Team review][1]', '^[Security Team review][1]'),
     'a path only the Platform Team owns': ('co', '[Security Team review][1] @kestrel/security-reviewers\n# Pipeline definitions and templates\n/.gitlab-ci.yml\n',
@@ -20,18 +22,25 @@ CASES = {
     'direct pushes allowed': ('pb', 'allowed_to_push: no one', 'allowed_to_push: Maintainers'),
     'code owner approval not required': ('pb', 'code_owner_approval_required: true', 'code_owner_approval_required: false'),
     'authors approving their own change': ('pb', 'author_can_approve: false', 'author_can_approve: true'),
+    'template release tags unprotected': ('pb', 'templates_release_tags:', 'unused_tags:'),
+    'the guard policy disabled': ('pol', 'enabled: true\n    pipeline_config_strategy: inject_policy', 'enabled: false\n    pipeline_config_strategy: inject_policy'),
+    'the guard replacing project pipelines': ('pol', 'pipeline_config_strategy: inject_policy', 'pipeline_config_strategy: override_project_ci'),
+    'the guard skipped by [skip ci]': ('pol', 'skip_ci:\n      allowed: false', 'skip_ci:\n      allowed: true'),
+    'the guard template at a branch': ('pol', '          ref: v1.0.0', '          ref: main'),
+    'the guard in an ordinary stage': ('tpl', 'stage: .pipeline-policy-pre', 'stage: test'),
+    'the guard script from another release': ('tpl', 'GUARD_REF: v1.0.0', 'GUARD_REF: v0.9.0'),
+    'the guard in an unapproved image': ('tpl', 'build-base:2027.11.5', 'build-base:2027.11.4'),
 }
 failed = []
 for name, (which, old, new) in CASES.items():
-    co, pb = CO, PB
+    texts = {'co': CO, 'pb': PB, 'pol': POL, 'tpl': TPL}
     if which == 'co':
-        assert old in co, f'{name}: the case no longer matches CODEOWNERS'
-        co = co.replace(old, new)  # removes a path from both sections, or edits one section
+        assert old in CO, f'{name}: the case no longer matches CODEOWNERS'
     else:
-        assert pb.count(old) == 1, f'{name}: the case no longer matches protected-branches.yaml'
-        pb = pb.replace(old, new)
+        assert texts[which].count(old) == 1, f'{name}: the case no longer matches its file'
+    texts[which] = texts[which].replace(old, new)  # in CODEOWNERS, removes a path from both sections
     paths = []
-    for text in (co, pb):
+    for text in texts.values():
         with tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', dir=HERE, suffix='.tmp') as f:
             f.write(text)
         paths.append(f.name)

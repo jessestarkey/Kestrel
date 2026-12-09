@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-11-19T00:00:00Z",
-      "version": "0.47",
+      "last-modified": "2027-11-20T00:00:00Z",
+      "version": "0.48",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -12810,13 +12810,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.23.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.23.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "7b767133-54a1-5d7f-8edd-d92af999a144",
-              "description": "Implemented through AP-2.23 (Planned), AI-4.12 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-2.23 (Partially Does), AI-4.12 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

@@ -51,8 +51,10 @@ for x in sources:
         errors.append(f"{x['id']}: needs a parser and the data models its records fill")
     if set(x.get('data_models', [])) - CIM:
         errors.append(f"{x['id']}: names a data model outside the CIM: {sorted(set(x['data_models']) - CIM)}")
-    if x['parser'].get('kind') == 'kestrel-app' and f"[{x['parser']['sourcetype']}]" not in props:
-        errors.append(f"{x['id']}: its sourcetype {x['parser']['sourcetype']} has no parsing in kestrel_parsing")
+    sts = x['parser'].get('sourcetype', [])
+    for st in sts if isinstance(sts, list) else [sts]:
+        if x['parser'].get('kind') == 'kestrel-app' and f'[{st}]' not in props:
+            errors.append(f"{x['id']}: its sourcetype {st} has no parsing in kestrel_parsing")
 for i in sorted(set(s['indexes']) - used):
     errors.append(f'{i}: an index no source fills')
 hsm_src = [x for x in sources if x['id'] == 'hsm-audit']
