@@ -52,7 +52,7 @@ run "every_image_repository_is_rescanned" {
   command = plan
 
   assert {
-    condition     = length(xray_watch.images.watch_resource) == 6
-    error_message = "The image watch covers the platform repository and all five image remotes."
+    condition     = length(xray_watch.images.watch_resource) == 7
+    error_message = "The image watch covers the platform repository and all six image remotes."
   }
 }
