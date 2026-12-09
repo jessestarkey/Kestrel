@@ -1,0 +1,29 @@
+# Intake record, backfilled. GitLab was built in Phase 1 before intake existed, so this
+# record was written after the fact from its built configuration, and the PMO ISSE
+# approved it on 2027-11-26. Answers marked [ANSWER REQUIRED] wait for the threat model
+# to confirm them.
+record: GitLab
+backfilled: true
+status: Approved
+approved: 2027-11-26
+fields:
+  purpose: Source control, merge request review, and the pipelines that build, scan, sign, and release KESTREL's software
+  owning_team: Platform Team
+  product_owner: Platform Team lead
+  host: Platform Prod
+  payload_vendor_terms: None
+  delivery_date: Delivered in Phase 1, with branch protection under CCB-2027-040
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: Credentials or keys
+  KESTREL data and contractual scope: CUI, Export-controlled technical data [ANSWER REQUIRED]
+  Reach into the fleet: No [ANSWER REQUIRED]
+  AI use and model sourcing: None
+  Agent capabilities: None
+  Called by AI agents: 'Yes'
+  AI inputs and outputs: None
+  Development and delivery: Commercial or open-source software only
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface

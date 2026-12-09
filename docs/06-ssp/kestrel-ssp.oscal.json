@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-11-23T00:00:00Z",
-      "version": "0.49",
+      "last-modified": "2027-11-26T00:00:00Z",
+      "version": "0.50",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -11973,6 +11973,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.2.2"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.4.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for GV-5.4.1"
@@ -12017,6 +12022,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.2.2"
             }
           ],
           "by-components": [
@@ -12403,13 +12415,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.2.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-1.2.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1de9da2f-234c-5ac5-ae18-65d401b9998a",
-              "description": "Implemented through AP-1.1 (Planned), AP-1.2 (Planned), AI-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-1.1 (Planned), AP-1.2 (Currently Does), AI-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

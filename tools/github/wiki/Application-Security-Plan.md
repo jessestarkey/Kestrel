@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.2 |
-| Date | 2027-11-15 |
+| ASP Version | 1.3 |
+| Date | 2027-11-26 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -32,6 +32,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.0 | 2027-11-06 | PMO ISSE | Aligned the cryptography requirement and the transport baseline with KMP Section 1 after the Security Team's review, and approved by the Configuration Control Board |
 | 1.1 | 2027-11-13 | PMO ISSE, with the Platform Team | Pointed the appendix's Runtime Configuration Baseline to its versioned file, with what enforces each setting |
 | 1.2 | 2027-11-15 | PMO ISSE, with program counsel for the licenses | Stated the license and provenance criteria as thresholds the dependency review gate evaluates, with what checks each |
+| 1.3 | 2027-11-26 | PMO ISSE | Moved intake to Jira Service Management, asked the threat modeling methodology's checklist items at intake, and added review, approval, and routing to Section 1 |
 
 ---
 
@@ -45,28 +46,40 @@ Certification to Field's Branch Protection Compliance Report (`AP-4.1`) and the 
 
 ## 1. Application Intake and Onboarding
 
-*Traces to AP-1.2.1 and AP-1.2.2.*
+*Traces to AP-1.2.1, AP-1.2.2, AP-1.2.3, and AP-1.2.4.*
 
-**One way in.** Every new application, service, agent, or COTS product enters through one intake request in Jira. So does a major addition to an existing one, such as a new external interface or a new data source. The request comes before design starts or a purchase is made. The PMO ISSE approves it before any work begins.
+**One way in.** Every new application, service, agent, or COTS product enters through one intake request, the Application Intake request type in Jira Service Management. So does a major addition to an existing one, such as a new external interface or a new data source. The request comes before design starts or a purchase is made. The PMO ISSE approves it before any work begins. The request type is defined in [`infra/jira/intake.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/jira/intake.yaml), which a check holds to this section.
 
 **What the request records.**
 
-- What the software is for, and whether it is built or bought
-- The owning team and its product owner
+- What the software is for
+- The owning team
+- The product owner
 - The spoke or host it will run on
-- The payload vendor terms it falls under, if any
+- The payload vendor terms it falls under
 - The expected delivery date
 
-**The fixed questions.** Every requesting team answers the same questions at intake.
+**The fixed questions.** Every requesting team answers the same questions at intake, choosing from fixed options. Ten are the threat modeling methodology's feature checklist items, asked word for word, so the answers carry into the threat model. The other three cover what that generic checklist cannot ask about KESTREL.
 
-- **Data.** Will it handle CUI, payload vendor A or B data, mission imagery and signals, export-controlled technical data, or personal information?
-- **Exposure.** Who can reach it: KESTREL staff only, mission partners, the internet through the access point, or the IL6 enclave?
-- **Reach.** Can it send anything to an aircraft, a station, or a datalink?
-- **Agents.** Can an AI agent call it, or is it an agent itself?
+- **Users and exposure.** Who can reach it: KESTREL staff, mission partners, the public, or the internet through the access point.
+- **Authorization boundary crossings.** Whether it exchanges data with any system outside KESTREL.
+- **Cross-domain solution roles.** Whether it submits, receives, or brokers transfers through a cross domain solution, on either side.
+- **Sensitive data handled.** Personal information, credentials or keys, ongoing external data feeds, or files released outside the boundary.
+- **KESTREL data and contractual scope.** CUI, payload vendor A or B data, mission imagery and signals, or export-controlled technical data.
+- **Reach into the fleet.** Whether it can send anything to an aircraft, a station, or a datalink.
+- **AI use and model sourcing.** Whether it uses a model, and whether that model is vendor-hosted, self-hosted, trained, or fielded.
+- **Agent capabilities.** Whether an AI agent in it keeps memory, calls tools or MCP servers, or runs code.
+- **Called by AI agents.** Whether any AI agent can call it.
+- **AI inputs and outputs.** Whether a model reads user prompts or outside content, or its output drives decisions or reaches OT.
+- **Development and delivery.** Whether the team writes code, runs a pipeline, and builds images, or deploys commercial or open-source software only.
+- **Vendor-hosted or SaaS components.** Whether any part runs in a vendor's service.
+- **Administrative and support access.** Whether it has an administrative interface, or a vendor supports it remotely.
 
-The answers set the threat model's rigor under Section 2 and decide whether Section 4's review applies. A wrong answer found later reopens the intake.
+The answers set the threat model's rigor under Section 2 and decide whether Section 4's review applies. They are self-reported and unverified, so the checklist answers enter the threat model marked [ANSWER REQUIRED], and the threat model confirms or corrects each one. A wrong answer found later reopens the intake.
 
-**What intake starts.** An approved request opens the threat model and the security impact analysis (`GV-5.11`). It also registers the application in Jira Service Management Assets, and nothing deploys without that record (`AP-4.7`).
+**Review and approval.** The PMO ISSE reviews each request, and sends it back to the team when an answer is missing or implausible. The PMO ISSE then approves or declines it in the workflow's approval step, which has no other way forward. Approval admits the work into the secure development lifecycle and is not an authorization decision.
+
+**What intake starts.** On approval, an Automation for Jira rule opens linked items for the downstream work, each assigned to the product owner. Every request opens its security impact analysis (`GV-5.11`) and registers the application in Jira Service Management Assets, and nothing deploys without that record (`AP-4.7`). Software the team builds also opens its security requirements and its threat model. A COTS product opens its vendor risk assessment, its boundary threat model, its secure baseline, and its patching instead. An answer showing AI use opens AI use case intake as well.
 
 ---
 
@@ -280,7 +293,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log). Version 1.1, to the appendix, went back to the board under [CCB-2027-039](Configuration-Control-Board-Decision-Log), and version 1.2, to Section 3, under [CCB-2027-041](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log). Version 1.1, to the appendix, went back to the board under [CCB-2027-039](Configuration-Control-Board-Decision-Log), version 1.2, to Section 3, under [CCB-2027-041](Configuration-Control-Board-Decision-Log), and version 1.3, to Section 1, under [CCB-2027-047](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, the mission teams, the Data Team, the ML Team, the Security Team, and the CSSP.
 

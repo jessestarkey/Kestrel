@@ -37,9 +37,9 @@
 
 ### AP-1.2: Application Intake and Onboarding
 
-**Selected Tool / Product / Service:** Jira Software Data Center, Confluence Data Center
+**Selected Tool / Product / Service:** Jira Service Management Data Center, Confluence Data Center
 
-**Environment-Specific Tailoring:** Every application, service, or COTS product enters through one intake request in Jira, starting with the platform services built in Phase 1. The request names the owning team, product owner, data handled, payload vendor terms, and spoke or host. The PMO ISSE approves it before work starts. Intake opens the threat model and the security impact analysis, and nothing deploys without it.
+**Environment-Specific Tailoring:** Every application, service, or COTS product enters through one intake request in Jira Service Management, starting with the platform services built in Phase 1. The request names the owning team, product owner, data handled, payload vendor terms, and spoke or host. The PMO ISSE approves it before work starts. Intake opens the threat model and the security impact analysis, and nothing deploys without it.
 
 **Accountable Team:** Program Office (PMO ISSE)
 

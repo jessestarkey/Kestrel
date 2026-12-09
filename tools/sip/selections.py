@@ -353,8 +353,8 @@ OUT = {
 # Application
 'AP-1.1': dict(tools=['confluence', 'jira'], deps='AP-1.3',
                tailoring="The PMO ISSE measures each team's practice against the SADD's Application outcomes once the mission teams are building in Phase 2. Each gap gets an owning team and a target date in this plan. The gap list is reviewed at every Certification to Field threshold review."),
-'AP-1.2': dict(tools=['jira', 'confluence'], team='Program Office (PMO ISSE)', deps='GV-5.1, GV-5.11',
-                tailoring='Every application, service, or COTS product enters through one intake request in Jira, starting with the platform services built in Phase 1. The request names the owning team, product owner, data handled, payload vendor terms, and spoke or host. The PMO ISSE approves it before work starts. Intake opens the threat model and the security impact analysis, and nothing deploys without it.'),
+'AP-1.2': dict(tools=['jsm', 'confluence'], team='Program Office (PMO ISSE)', deps='GV-5.1, GV-5.11',
+                tailoring='Every application, service, or COTS product enters through one intake request in Jira Service Management, starting with the platform services built in Phase 1. The request names the owning team, product owner, data handled, payload vendor terms, and spoke or host. The PMO ISSE approves it before work starts. Intake opens the threat model and the security impact analysis, and nothing deploys without it.'),
 'AP-1.3': dict(tools=['confluence', 'jira'], deps='GV-5.1, GV-5.4',
                tailoring="The PMO ISSE turns the CCSD's control set into requirements kept in Confluence, such as identity provider sign-in, team-scoped authorization, and audit events. Each enters the team backlogs in Jira as an acceptance criterion with a test that proves it. Product owners accept no story until its security requirements pass."),
 'AP-1.4': dict(tools=['threagile', 'confluence'], team='Program Office (PMO ISSE), with each owning team', deps='AP-1.2',

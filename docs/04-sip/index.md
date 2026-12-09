@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.17 |
-| Date | 2027-10-27 |
+| SIP Version | 0.18 |
+| Date | 2027-11-26 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -39,6 +39,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.15 | 2027-10-16 | KESTREL PMO ISSE | Rebased on SADD version 1.0, which the AO approved |
 | 0.16 | 2027-10-18 | KESTREL PMO ISSE | Recorded Trestle's role in the SSP as it is used: loading and checking the generated OSCAL, rather than drafting it |
 | 0.17 | 2027-10-27 | KESTREL PMO ISSE | Corrected DA-3.10's tailoring: key administration is Tier 0, activated from a privileged access workstation rather than an admin VDI session |
+| 0.18 | 2027-11-26 | KESTREL PMO ISSE | Moved AP-1.2's intake from Jira Software to Jira Service Management, for its approval step and request portal, and to keep intake beside the SIA records and the asset inventory |
 
 ---
 

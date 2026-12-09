@@ -68,7 +68,8 @@
  "GV-1.5.3@2027-11": {
   "number": 1638,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhN9TKw",
-  "due": "2027-11-30"
+  "due": "2027-11-30",
+  "closed": "2027-11-26"
  },
  "DA-3.2.1@2028": {
   "number": 1639,
@@ -99,5 +100,10 @@
   "number": 1645,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhPn1Ug",
   "due": "2028-11-18"
+ },
+ "GV-1.5.3@2027-12": {
+  "number": 1646,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhPteJc",
+  "due": "2027-12-31"
  }
 }

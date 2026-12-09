@@ -1,0 +1,29 @@
+# Intake record, backfilled. Artifactory was built in Phase 1 before intake existed, so
+# this record was written after the fact from its built configuration, and the PMO
+# ISSE approved it on 2027-11-26. Answers marked [ANSWER REQUIRED] wait for the threat
+# model to confirm them.
+record: Artifactory
+backfilled: true
+status: Approved
+approved: 2027-11-26
+fields:
+  purpose: The package and image mirror every build resolves through, with Xray auditing what it serves
+  owning_team: Platform Team
+  product_owner: Platform Team lead
+  host: Platform Prod
+  payload_vendor_terms: None
+  delivery_date: Delivered 2027-11-04, under CCB-2027-033
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: Exchanges data with systems outside the program
+  Cross-domain solution roles: None
+  Sensitive data handled: None
+  KESTREL data and contractual scope: CUI [ANSWER REQUIRED]
+  Reach into the fleet: 'No'
+  AI use and model sourcing: None
+  Agent capabilities: None
+  Called by AI agents: No [ANSWER REQUIRED]
+  AI inputs and outputs: None
+  Development and delivery: Commercial or open-source software only
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface

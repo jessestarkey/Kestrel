@@ -6,7 +6,9 @@
 
 Security work on an application will start before any code is written. Every application, service, or COTS product enters through one intake request, the PMO ISSE turns the CCSD's controls into testable requirements, and each team threat-models what it builds. The Application Security Plan (ASP) sets the standards for all three.
 
-The intake request is filed in Jira before design starts or a purchase is made, from the first platform services in Phase 1. It names the owning team and product owner, and the data the application handles. It also names any payload vendor terms it falls under, and the spoke or host it will run on. The PMO ISSE approves each request before work starts. An approved request opens the threat model and the security impact analysis, and nothing deploys without a completed intake record.
+The intake request is the Application Intake request type in Jira Service Management, filed before design starts or a purchase is made. It records what the software is for, the owning team and product owner, the spoke or host, any payload vendor terms, and the expected delivery date. Its fixed questions reuse ten of the threat modeling methodology's checklist items word for word, with three KESTREL questions on program data, reach into the fleet, and calls from AI agents. The answers are self-reported, so they enter the threat model marked for confirmation. The PMO ISSE reviews each request and approves or declines it in an approval step that nothing else can move past.
+
+On approval, an automation rule opens linked items for the downstream work. Every request opens its security impact analysis and registers the application in the asset inventory, and nothing deploys without that record. Built software also opens its requirements and threat model, while a COTS product opens its vendor assessment, boundary threat model, baseline, and patching. GitLab and Artifactory, built in Phase 1 before intake existed, have intake records written after the fact.
 
 The requirements come next. The PMO ISSE will turn the CCSD's control set into security requirements for applications, kept in Confluence. Examples are sign-in through the identity provider, authorization scoped to the user's team, and the audit events each application must record. Each requirement enters the team backlogs in Jira as an acceptance criterion with a test that proves it. A product owner accepts no story until its security requirements pass.
 
@@ -17,7 +19,7 @@ The practice itself is measured too. From Phase 2, once the mission teams are bu
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AP-1.1: Capability Gap Identification and Planning | Planned | SA-2, SA-3 | [AP-1.1](../04-sip/05-application.md#ap-11-capability-gap-identification-and-planning) |  |
-| AP-1.2: Application Intake and Onboarding | Planned | SA-3 | [AP-1.2](../04-sip/05-application.md#ap-12-application-intake-and-onboarding) | ASP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#1-application-intake-and-onboarding) |
+| AP-1.2: Application Intake and Onboarding | Currently Does | SA-3 | [AP-1.2](../04-sip/05-application.md#ap-12-application-intake-and-onboarding) | ASP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#1-application-intake-and-onboarding) |
 | AP-1.3: Security Requirements Definition | Planned | SA-2, SA-4, SA-8, SA-17 | [AP-1.3](../04-sip/05-application.md#ap-13-security-requirements-definition) | ASP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#2-security-requirements-and-threat-modeling) |
 | AP-1.4: Application Threat Modeling | Planned | SA-11(2), SA-15, SA-15(2), SA-15(8) | [AP-1.4](../04-sip/05-application.md#ap-14-application-threat-modeling) | ASP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#2-security-requirements-and-threat-modeling) |
 

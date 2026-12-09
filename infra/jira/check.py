@@ -1,0 +1,112 @@
+"""Check the Application Intake request type. AP-1.2.1 to AP-1.2.4.
+
+The rules, from the AP-1 design and ASP Section 1:
+  (1) The request records exactly the fields ASP Section 1 lists, in its order.
+  (2) The fixed questions are exactly the ones ASP Section 1 lists, in its order.
+  (3) Each library question keeps the pinned checklist item's selection rule and options
+      word for word, so its answers carry into the threat model unchanged. With
+      --library, the pin is compared with the methodology's file itself.
+  (4) The approval step has only its approve and decline transitions, with the PMO ISSE
+      as its one required approver.
+  (5) Every request opens the security impact analysis and the inventory registration,
+      a built application opens its requirements and threat model, and a COTS product
+      opens its vendor assessment and boundary threat model. Every routed item is a
+      SABER outcome or activity in the plan.
+  (6) Every filed intake record answers the form completely and validly, and an
+      approved record carries its approval date.
+
+Run from the repository root:
+    python infra/jira/check.py [intake.yaml] [asp.md] [--library 01-metadata-lib.yml]
+"""
+import glob, json, os, re, sys
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import intake as I
+
+argv = sys.argv[1:]
+lib = argv[argv.index('--library') + 1] if '--library' in argv else None
+argv = [a for i, a in enumerate(argv) if a != '--library' and (i == 0 or argv[i - 1] != '--library')] + [None] * 2
+form = I.load(argv[0])
+asp = open(argv[1] or os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-Plan.md'), encoding='utf-8').read()
+errors = []
+
+# (1) and (2) ASP Section 1.
+def bullets(text):
+    """The first run of bullet lines after a label."""
+    out = []
+    for line in text.splitlines():
+        if line.startswith('- '):
+            out.append(line[2:].strip())
+        elif out and line.strip():
+            break
+    return out
+
+
+sec = asp.split('## 1. Application Intake and Onboarding', 1)[1].split('\n## ', 1)[0]
+listed = bullets(sec.split('**What the request records.**', 1)[1])
+if listed != [f['label'] for f in form['fields']]:
+    errors.append(f"fields: the form records {[f['label'] for f in form['fields']]}, but ASP Section 1 lists {listed}")
+asked = [m.group(1) if (m := re.match(r'\*\*(.+?)\.\*\*', b)) else b
+         for b in bullets(sec.split('**The fixed questions.**', 1)[1])]
+if asked != [q['item'] for q in form['questions']]:
+    errors.append(f"questions: the form asks {[q['item'] for q in form['questions']]}, but ASP Section 1 lists {asked}")
+
+# (3) The pinned library items.
+if not re.fullmatch(r'[0-9a-f]{40}', str(form.get('library_pin', {}).get('commit', ''))):
+    errors.append('library_pin: the methodology must be pinned to a full commit')
+for q in form['questions']:
+    if q['source'] not in ('library', 'kestrel') or q['select'] not in ('one', 'multiple') or not q['options']:
+        errors.append(f"questions: {q['item']} needs a source, a selection rule, and options")
+    if any(',' in o for o in q['options']):
+        errors.append(f"questions: {q['item']} has an option with a comma, which the answer format cannot hold")
+if lib:
+    have = {f['feature']: f for c in yaml.safe_load(open(lib, encoding='utf-8'))['categories'] for f in c.get('features') or []}
+    for q in form['questions']:
+        if q['source'] != 'library':
+            continue
+        f = have.get(q['item'])
+        opts = [o['option'] if isinstance(o, dict) else o for o in (f or {}).get('options', [])]
+        if not f or f['select'] != q['select'] or opts != q['options']:
+            errors.append(f"library: {q['item']} no longer matches the methodology's checklist item")
+
+# (4) The approval step.
+wf = form['workflow']
+ap = wf.get('approval', {})
+if ap.get('status') not in wf.get('statuses', []) or sorted(ap.get('transitions', [])) != ['Approve', 'Decline']:
+    errors.append('workflow: the approval step must sit on a workflow status with only Approve and Decline')
+if ap.get('approvers') != ['PMO ISSE'] or ap.get('required') != 1:
+    errors.append('workflow: the PMO ISSE must be the one required approver')
+
+# (5) Routing.
+plan = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))
+known = {o['id'] for o in plan['outcomes']} | set(plan['activities'])
+for r in form['routing']:
+    for o in r['open']:
+        if o not in known:
+            errors.append(f'routing: {o} is not a SABER outcome or activity in the plan')
+dd = next((q['options'] for q in form['questions'] if q['item'] == 'Development and delivery'), [])
+NEED = {'any request': ({'answers': {}}, {'GV-5.11', 'AP-4.7'}),
+        'a built application': ({'answers': {'Development and delivery': dd[0] if dd else ''}}, {'AP-1.3', 'AP-1.4'}),
+        'a COTS product': ({'answers': {'Development and delivery': I.COTS}}, {'GV-3.1', 'AP-1.4.5'})}
+for what, (req, need) in NEED.items():
+    missing = need - set(I.route(form, req))
+    if missing:
+        errors.append(f"routing: {what} must open {', '.join(sorted(missing))}")
+
+# (6) The filed records.
+records = sorted(glob.glob(os.path.join(HERE, 'records', '*.yaml')))
+for p in records:
+    r = yaml.safe_load(open(p, encoding='utf-8'))
+    for e in I.validate(form, r):
+        errors.append(f'{os.path.basename(p)}: {e}')
+    if r.get('status') == 'Approved' and not r.get('approved'):
+        errors.append(f'{os.path.basename(p)}: approved, with no approval date')
+
+if errors:
+    print('\n'.join(errors))
+    sys.exit(1)
+print(f"Application intake: {len(form['fields'])} fields and {len(form['questions'])} questions matching ASP Section 1, "
+      f"{len(form['routing'])} routes, and {len(records)} filed records{', with the pin matching the methodology' if lib else ''}")

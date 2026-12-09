@@ -1,0 +1,119 @@
+# The Application Intake request type in Jira Service Management. AP-1.2.1 to AP-1.2.4.
+#
+# Every new application, service, agent, or COTS product, and every major addition to
+# one, enters KESTREL through this request type, as ASP Section 1 requires. The PMO ISSE
+# reviews each request and approves or declines it in the workflow's approval step. On
+# approval, an Automation for Jira rule opens the linked downstream items that routing
+# names below, assigned to the request's product owner. Automation for Jira is part of
+# Jira Service Management Data Center from version 5.0.
+#
+# The fixed questions reuse the threat modeling methodology's feature checklist items
+# word for word, pinned below, so the threat model starts from the same answers. Intake
+# answers are self-reported and unverified, so they enter the model's 01-metadata.yml
+# with [ANSWER REQUIRED] until the threat model confirms them. check.py tests this file
+# against the ASP, the pinned items, the plan, and the filed intake records.
+
+service_desk: KESTREL Service Desk
+request_type: Application Intake
+
+# What the request records, in ASP Section 1's order.
+fields:
+  - id: purpose
+    label: What the software is for
+  - id: owning_team
+    label: The owning team
+  - id: product_owner
+    label: The product owner
+  - id: host
+    label: The spoke or host it will run on
+  - id: payload_vendor_terms
+    label: The payload vendor terms it falls under
+  - id: delivery_date
+    label: The expected delivery date
+
+# The fixed questions. Items marked library are the methodology's checklist items,
+# copied from the pin. The kestrel items cover what the generic checklist cannot ask.
+library_pin:
+  repository: https://github.com/jessestarkey/threat-modeling-2
+  file: models/central-security-repo/libraries/01-metadata-lib.yml
+  commit: 8cf21f3b350612350ddb85395183332ebfc39dc1
+questions:
+  - item: Users and exposure
+    source: library
+    select: multiple
+    options: [Internal users, Mission partners, Public users, Internet-facing endpoints]
+  - item: Authorization boundary crossings
+    source: library
+    select: multiple
+    options: [Exchanges data with systems outside the program, None]
+  - item: Cross-domain solution roles
+    source: library
+    select: multiple
+    options: [Low-side submitter, Low-side receiver, Low-side broker, High-side submitter, High-side receiver, High-side broker, None]
+  - item: Sensitive data handled
+    source: library
+    select: multiple
+    options: [Personal information, Credentials or keys, Credentials brokered for other services, Ongoing external data feeds, Files or datasets released outside the boundary, None]
+  - item: KESTREL data and contractual scope
+    source: kestrel
+    select: multiple
+    options: [CUI, Payload vendor A data, Payload vendor B data, Mission imagery and signals, Export-controlled technical data, None]
+  - item: Reach into the fleet
+    source: kestrel
+    select: one
+    options: ['Yes', 'No']
+  - item: AI use and model sourcing
+    source: library
+    select: multiple
+    options: [Vendor-hosted model, Self-hosted model, Training or fine-tuning, Data labeling, Model served in production, Model delivered into an air-gapped enclave, None]
+  - item: Agent capabilities
+    source: library
+    select: multiple
+    options: [Memory or RAG index, Tool calls, MCP servers, Code execution by the agent, Agent skills, Source citation in output, None]
+  - item: Called by AI agents
+    source: kestrel
+    select: one
+    options: ['Yes', 'No']
+  - item: AI inputs and outputs
+    source: library
+    select: multiple
+    options: [Prompts from end users, External content read by the model, Output used for consequential decisions, Output that can reach OT or safety-critical processes, AI assistant on user endpoints, None]
+  - item: Development and delivery
+    source: library
+    select: multiple
+    options: [Custom-developed code, CI/CD pipeline the team runs, Container images the team builds, Commercial or open-source software only]
+  - item: Vendor-hosted or SaaS components
+    source: library
+    select: one
+    options: ['Yes', 'No']
+  - item: Administrative and support access
+    source: library
+    select: multiple
+    options: [Administrative interface, Vendor remote support, None]
+unconfirmed_marker: '[ANSWER REQUIRED]'
+
+# The workflow. The PMO ISSE asks for more information from Intake review, and the
+# approval step has only its two transitions, so no one can move a request past it
+# without the approver's decision.
+workflow:
+  statuses: [Submitted, Intake review, Waiting for customer, Waiting for approval, Approved, Declined]
+  approval:
+    status: Waiting for approval
+    approvers_field: Approvers
+    approvers: [PMO ISSE]
+    required: 1
+    transitions: [Approve, Decline]
+
+# The downstream items opened on approval, by the SABER outcome each serves. A request
+# can match more than one route, and every route it matches opens its items.
+routing:
+  - when: always
+    open: [GV-5.11, AP-4.7]
+  - when: { item: Development and delivery, any_of: [Custom-developed code, CI/CD pipeline the team runs, Container images the team builds] }
+    open: [AP-1.3, AP-1.4]
+  - when: { item: Development and delivery, any_of: [Commercial or open-source software only] }
+    open: [GV-3.1, AP-1.4.5, DI-3.4.2, DI-4.8]
+  - when: { item: Vendor-hosted or SaaS components, any_of: ['Yes'] }
+    open: [GV-3.1]
+  - when: { item: [AI use and model sourcing, Agent capabilities, AI inputs and outputs], any_but: None }
+    open: [AI-1.1]
