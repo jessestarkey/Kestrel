@@ -60,6 +60,11 @@ jobs:
           python3 tools/appointments/check.py
           python3 tools/appointments/test_check.py
           python3 tools/appointments/build.py --check
+      - name: Check the AI use case inventory and discovery sweep
+        run: |
+          python3 tools/ai/check.py
+          python3 tools/ai/test_check.py
+          python3 tools/ai/build.py --check
       - name: Check the POA&M against its procedure
         run: |
           python3 tools/poam/check.py

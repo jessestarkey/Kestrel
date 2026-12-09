@@ -228,6 +228,19 @@ CYCLES = {
         'triggers': 'a slip on an item tied to an authorization condition, or a new SAR',
         'due': [('2027-12', '2027-12-24', '2027-12-31')],
     },
+    'GV-4.1.3': {
+        'title': 'AI use case inventory review and discovery sweep',
+        'outcome': 'GV-4.1',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Program Office (PMO ISSE)',
+        'procedure': f'{WIKI}/AI-ML-Governance-Charter#1-aiml-use-case-inventory-and-risk-tiering',
+        'scope': ('Run the Resource Graph query in tools/ai/discovery.kql across every subscription, check the license '
+                  'register for AI purchases, and confirm each vendor AI feature in discovery.yaml is still in its recorded '
+                  'state. Send anything found through intake or switch it off, record the sweep, and reassess any use case '
+                  'whose purpose, data, autonomy, or users changed.'),
+        'triggers': 'a new product or contract, a vendor release that adds an AI feature, or a change to a use case',
+        'due': [('2028-Q1', '2028-03-15', '2028-03-31')],
+    },
     'GV-1.5.3': {
         'title': 'Board decision log review',
         'outcome': 'GV-1.5',

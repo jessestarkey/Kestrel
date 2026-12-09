@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.2 |
-| Date | 2026-11-25 |
+| Charter Version | 0.3 |
+| Date | 2027-12-11 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.9 |
@@ -31,6 +31,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 |---|---|---|---|
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
 | 0.2 | 2026-11-25 | PMO ISSE | Recorded the coding agent's persistent memory, which the board reviews again before the agent is fielded, and named each tier's assurance level as the AISP sets it |
+| 0.3 | 2027-12-11 | PMO ISSE | Section 1 approved. Sharpened the tier criteria so an action a person approves no longer counts as acting alone, and added data sensitivity and who can reach the model. Generated the inventory from its register, and recorded the vendor AI features the discovery sweep checks |
 
 ---
 
@@ -54,7 +55,7 @@ This charter is the single reference for everyone who proposes, approves, or ove
 - Procurement records for anything sold with AI
 - AI features vendors have switched on in products KESTREL owns
 
-Anything found that was never submitted goes through intake, or is switched off.
+The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each vendor feature is recorded in `tools/ai/discovery.yaml` with its state and how it is kept off. A feature not in the inventory must have no vendor host allowed by the firewall. Anything found that was never submitted goes through intake, or is switched off.
 
 **What is registered.** The inventory registers the use case, meaning the decision or action the AI supports. Each entry links to the Jira Service Management Assets records of the model versions it runs on. A change to one model therefore resolves to every use case it affects. An entry survives retraining and a model swap, since only its links change.
 
@@ -62,23 +63,27 @@ Anything found that was never submitted goes through intake, or is switched off.
 
 | Tier | Criteria | Review | Testing | Reassessed |
 |---|---|---|---|---|
-| High | Can act, or can affect a flight, an aircraft, or a release to partners | Full board | AI Cyber T&E at AL 4, red teaming, and the OT-adjacent assessment if it reaches the fleet | Every 6 months |
-| Moderate | Produces mission output a person reviews before it is used, or changes code a person reviews | Full board | AI Cyber T&E at AL 2 or AL 3, as the AISP sets | Every year |
-| Low | Internal support with no mission effect and no ability to act | PMO ISSE desk review | AI Cyber T&E at AL 1 | Every year |
+| High | Can affect a flight, an aircraft, or a release to partners, or acts without a person approving each action, or produces mission output no person reviews | Full board | AI Cyber T&E at AL 4, red teaming, and the OT-adjacent assessment if it reaches the fleet | Every 6 months |
+| Moderate | Produces mission output a person reviews before it is used, or acts only by proposing changes a person approves, such as code | Full board | AI Cyber T&E at AL 2 or AL 3, as the AISP sets | Every year |
+| Low | Internal support with no mission effect, no ability to act, and none of the raising factors below | PMO ISSE desk review | AI Cyber T&E at AL 1 | Every year |
+
+**Raising factors.** A use case is at least Moderate when it handles personal information beyond the account names in system logs, or partner or payload vendor data. The same holds when mission partners or other agents can call its inference interface.
 
 **Reassessment.** A use case is re-tiered when its purpose, data sources, autonomy, or users change, not only its model. A tier increase sends the use case back to the board for a new decision.
 
-**The inventory today.**
+**The inventory today.** The table below is generated from `tools/ai/use-cases.yaml`, which stands in for the Jira project. Each entry records its answers to the criteria above, and the check fails if a recorded tier differs from the one they give. Every entry stays proposed until the board decides it under Section 4.
 
-| Use case | Sponsor | Models | Can act | Tier |
-|---|---|---|---|---|
-| Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High |
-| Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate |
-| Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High |
-| LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate |
-| Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High |
-| AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low |
-| Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate |
+<!-- ai-use-cases:start -->
+| Use case | Sponsor | Models | Can act | Tier | Status | Reassess by |
+|---|---|---|---|---|---|---|
+| AIUC-001: Onboard detection | Intelligence mission leads | Onboard EO/IR and RF detection models | No, it cues the operator in flight | High | Proposed | 2028-06-10 |
+| AIUC-002: Cloud detection | Intelligence mission leads | Cloud EO/IR and RF detection models | No, analysts review every detection | Moderate | Proposed | 2028-12-10 |
+| AIUC-003: Imagery sanitizing | Intelligence mission leads | Person-detection model | No, but its misses reach partner releases | High | Proposed | 2028-06-10 |
+| AIUC-004: LLM analyst assistant with report search | Mission Team 1's mission lead | Foundation model deployment, embedding model | No | Moderate | Proposed | 2028-12-10 |
+| AIUC-005: Mission-planning agent | Mission Team 2's mission lead | Foundation model deployment | Yes, it drafts flight plans an operator approves | High | Proposed | 2028-06-10 |
+| AIUC-006: AI-assisted alert triage | ISSM | Foundation model deployment | No, it summarizes and takes no action | Low | Proposed | 2028-12-10 |
+| AIUC-007: Coding agent | Engineering lead | Foundation model deployment | Yes, it opens merge requests a developer approves, and keeps notes per repository and developer | Moderate | Proposed | 2028-12-10 |
+<!-- ai-use-cases:end -->
 
 **Platform models.** A model adopted before any use case is listed here with its sponsor, provisional tier, and removal review date. It is reached only from ML Dev/Test until a use case is certified on it. KESTREL has none today.
 
@@ -271,7 +276,7 @@ The requirement-to-control traceability record (`GV-4.5.2`) lives with the SCTM,
 
 | Section | Approved by | Status |
 |---|---|---|
-| 1. Use Case Inventory and Risk Tiering | The board's chair | Pending |
+| 1. Use Case Inventory and Risk Tiering | The board's chair | Approved 2027-12-11 by Ruth Castellanos, chief engineer, as recorded in CCB-2027-058 |
 | 2. Program-Level AI Threat Assessment | The ISSM | Pending |
 | 3. Responsible AI Policy and Principles | The Configuration Control Board, as a standard under the Governance Program Charter | Pending |
 | 4. AI/ML Governance Review Board | The program manager, who charters the board for the program office | Pending |

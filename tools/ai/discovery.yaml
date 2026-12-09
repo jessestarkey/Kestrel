@@ -1,0 +1,69 @@
+# KESTREL's AI discovery sweep. GV-4.1.1 and GV-4.1.3.
+#
+# Each quarter the PMO ISSE checks three sources for AI that never came through intake:
+# Azure AI services in every subscription, the procurement records in the license
+# register, and AI features vendors ship inside products KESTREL owns. Anything found
+# goes through intake or is switched off. check.py holds this file to the use case
+# inventory, the license register, the firewall rulebase, and the OpenTofu code.
+#
+# NOTIONAL: KESTREL is fictional, so the sweep results are invented. The vendor facts
+# below come from each vendor's documentation, cited in source.
+
+# OpenTofu resource types that create an AI service. Every one declared in infra/ must
+# map to a model in use-cases.yaml under iac below. KESTREL declares none yet.
+iac_ai_types:
+  - azurerm_cognitive_account
+  - azurerm_cognitive_deployment
+  - azurerm_ai_services
+  - azurerm_ai_foundry
+  - azurerm_machine_learning_workspace
+iac: {}
+
+# AI features in products KESTREL owns. Each names its contract in the license register,
+# its state, how it is kept in that state, and any vendor host it needs. A feature that
+# is not inventoried must not have its vendor host allowed by any firewall rule.
+# States: off, not licensed, not installed, none found, or inventoried (with a use case).
+vendor_features:
+  - product: GitLab
+    contract: C04
+    feature: GitLab Duo, including Code Suggestions, Duo Core, and the Duo Agent Platform
+    state: 'off'
+    kept_off: GitLab Duo availability is set to Always off under Admin, GitLab Duo, and Allow Code Suggestions is cleared. The option label is confirmed in the installed version's admin page at each sweep.
+    hosts: [cloud.gitlab.com, customers.gitlab.com, duo-workflow-svc.runway.gitlab.net]
+    source: https://docs.gitlab.com/administration/gitlab_duo/setup/
+  - product: Microsoft 365
+    contract: C02
+    feature: Microsoft 365 Copilot
+    state: not licensed
+    kept_off: Microsoft offers Copilot in the DoD environment only with Copilot licenses, and contract C02 buys none. Whether Copilot Chat appears without a license is confirmed in the tenant at each sweep.
+    hosts: []
+    source: https://learn.microsoft.com/en-us/microsoft-365/copilot/gov-overview
+  - product: Splunk Enterprise
+    contract: C06
+    feature: Splunk AI Assistant for SPL
+    state: not installed
+    kept_off: On premises the app needs Splunk's Cloud Connected service and its own license agreement, and Splunk does not support it on FedRAMP stacks. The app is absent from the approved Splunk app list.
+    hosts: [scs.splunk.com]
+    source: https://www.splunk.com/en_us/products/splunk-ai-assistant-for-spl/faq.html
+  - product: Panorama and the PA-Series and VM-Series firewalls
+    contract: C08
+    feature: AIOps for NGFW, fed by device telemetry
+    state: 'off'
+    kept_off: Telemetry is cleared under Device, Setup, Telemetry on Panorama and every firewall. Newer PAN-OS releases switch telemetry on when a device joins Strata Cloud Manager, which KESTREL does not use.
+    hosts: []
+    source: https://docs.paloaltonetworks.com/ngfw/administration/device-telemetry/device-telemetry-configure
+  - product: Jira and Confluence Data Center
+    contract: C03
+    feature: Atlassian's AI features
+    state: none found
+    kept_off: Atlassian documents Rovo and its AI features for Cloud only. The sweep found no Data Center equivalent. The program asks Atlassian at each sweep, since a release could add one.
+    hosts: []
+    source: https://support.atlassian.com/organization-administration/docs/deactivate-ai-in-apps
+
+sweeps:
+  - date: 2027-12-11
+    by: PMO ISSE
+    azure: The Resource Graph query in discovery.kql, run across every subscription, returned no AI services
+    procurement: Contracts C01 to C33 in the license register, none of which buys an AI product or add-on
+    vendor_features: The five products listed above, each in the state recorded
+    found: []

@@ -1,0 +1,113 @@
+# KESTREL's AI/ML use case inventory. GV-4.1.1 to GV-4.1.3.
+#
+# This file stands in for the export of the use case inventory's Jira project. Every AI
+# use case KESTREL runs or has proposed is one entry, meaning the decision or action the
+# AI supports, not the model. Each entry records its answers to the tier criteria in the
+# AI/ML Governance Charter's Section 1, and check.py derives the tier from those answers
+# and fails if the recorded tier differs. build.py writes the charter's inventory table
+# from this file.
+#
+# An entry stays proposed until the AI/ML Governance Review Board decides it under GV-4.4.
+# A retired entry is never deleted. It keeps its retirement date and reason, and loses its
+# model links.
+#
+# NOTIONAL: KESTREL is fictional, so these entries and dates are invented.
+
+# The models a use case may name. Each is a row of the charter's Section 7 model
+# inventory, which summarizes Artifactory's model registry and the Assets records.
+models:
+  onboard-detection: Onboard EO/IR and RF detection models
+  cloud-detection: Cloud EO/IR and RF detection models
+  person-detection: Person-detection model
+  embedding: Embedding model
+  foundation: Foundation model deployment
+
+# A model adopted before any use case is certified on it. Each records its sponsor,
+# provisional tier, and the date the board reviews it for removal. KESTREL has none.
+platform_models: []
+
+# The tier criteria, answered for each use case:
+#   affects_flight  its output can affect a flight, an aircraft, or a release to partners
+#   acts            none, proposes (a person approves each action), or autonomous
+#   output          mission, code, or support (internal support with no mission effect)
+#   reviewed        a person reviews mission output before it is used
+#   data            personal (beyond the account names in system logs), partner, vendor
+#   reach           internal, partners, agents (who can call its inference interface)
+use_cases:
+  - id: AIUC-001
+    name: Onboard detection
+    sponsor: Intelligence mission leads
+    purpose: Detects objects in EO/IR and RF payload data aboard the aircraft and cues the operator in flight
+    models: [onboard-detection]
+    criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [vendor], reach: [internal] }
+    can_act: No, it cues the operator in flight
+    tier: High
+    assessed: 2027-12-11
+    status: proposed
+    intake: pending
+  - id: AIUC-002
+    name: Cloud detection
+    sponsor: Intelligence mission leads
+    purpose: Detects objects in downlinked EO/IR and RF data in ML Prod for analyst review
+    models: [cloud-detection]
+    criteria: { affects_flight: false, acts: none, output: mission, reviewed: true, data: [vendor], reach: [internal] }
+    can_act: No, analysts review every detection
+    tier: Moderate
+    assessed: 2027-12-11
+    status: proposed
+    intake: pending
+  - id: AIUC-003
+    name: Imagery sanitizing
+    sponsor: Intelligence mission leads
+    purpose: Finds people in imagery so the sanitizing pipeline can blur them before release to partners
+    models: [person-detection]
+    criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [personal], reach: [internal] }
+    can_act: No, but its misses reach partner releases
+    tier: High
+    assessed: 2027-12-11
+    status: proposed
+    intake: pending
+  - id: AIUC-004
+    name: LLM analyst assistant with report search
+    sponsor: Mission Team 1's mission lead
+    purpose: Answers analyst questions from finished mission reports, citing the reports it drew on
+    models: [foundation, embedding]
+    criteria: { affects_flight: false, acts: none, output: mission, reviewed: true, data: [], reach: [internal] }
+    can_act: 'No'
+    tier: Moderate
+    assessed: 2027-12-11
+    status: proposed
+    intake: pending
+  - id: AIUC-005
+    name: Mission-planning agent
+    sponsor: Mission Team 2's mission lead
+    purpose: Drafts flight plans and collection plans for an operator to approve
+    models: [foundation]
+    criteria: { affects_flight: true, acts: proposes, output: mission, reviewed: true, data: [], reach: [internal] }
+    can_act: Yes, it drafts flight plans an operator approves
+    tier: High
+    assessed: 2027-12-11
+    status: proposed
+    intake: pending
+  - id: AIUC-006
+    name: AI-assisted alert triage
+    sponsor: ISSM
+    purpose: Summarizes Splunk alerts for the analyst on duty, who decides every response
+    models: [foundation]
+    criteria: { affects_flight: false, acts: none, output: support, reviewed: true, data: [], reach: [internal] }
+    can_act: No, it summarizes and takes no action
+    tier: Low
+    assessed: 2027-12-11
+    status: proposed
+    intake: pending
+  - id: AIUC-007
+    name: Coding agent
+    sponsor: Engineering lead
+    purpose: Proposes code changes as merge requests, keeping notes per repository and developer
+    models: [foundation]
+    criteria: { affects_flight: false, acts: proposes, output: code, reviewed: true, data: [], reach: [internal] }
+    can_act: Yes, it opens merge requests a developer approves, and keeps notes per repository and developer
+    tier: Moderate
+    assessed: 2027-12-11
+    status: proposed
+    intake: pending

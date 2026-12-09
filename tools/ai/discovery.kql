@@ -1,0 +1,7 @@
+// KESTREL AI discovery sweep, Azure portion. GV-4.1.1.
+// Run in Azure Resource Graph Explorer across every KESTREL subscription each quarter.
+// Every row must match a model in tools/ai/use-cases.yaml, or go through intake.
+resources
+| where type in~ ('microsoft.cognitiveservices/accounts', 'microsoft.machinelearningservices/workspaces')
+| project subscriptionId, resourceGroup, name, type, kind, location
+| order by subscriptionId asc, name asc
