@@ -128,6 +128,17 @@ CYCLES = {
                      'application, or a change to a governing requirement'),
         'due': [('2028', '2028-10-06', '2028-11-06')],
     },
+    'CO-2.1.2': {
+        'title': 'Continuous Monitoring Plan annual review',
+        'outcome': 'CO-2.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Continuous-Monitoring-Plan#periodic-review-and-revision',
+        'scope': ('Review every metric, frequency, and reporting cadence against what monitoring actually produced, '
+                  'and against the current SIP, CCSD, and SCTM. Return any change to the AO for approval.'),
+        'triggers': 'a trend analysis proposal, a missed metric found another way, an AO retailoring, or a significant change',
+        'due': [('2028', '2028-10-27', '2028-11-27')],
+    },
     'GV-5.1.3': {
         'title': 'SADD annual review',
         'outcome': 'GV-5.1',

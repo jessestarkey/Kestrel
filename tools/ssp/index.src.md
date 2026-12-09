@@ -77,6 +77,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.48 | 2027-11-20 | KESTREL ISSM | Recorded the pipeline integrity guard |
 | 0.49 | 2027-11-23 | KESTREL ISSM | Recorded the Security Impact Analysis intake |
 | 0.50 | 2027-11-26 | KESTREL ISSM | Recorded application intake |
+| 0.51 | 2027-11-27 | KESTREL ISSM | Recorded the AO's approval of the interim continuous monitoring plan |
 
 ---
 

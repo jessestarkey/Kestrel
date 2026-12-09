@@ -15,13 +15,13 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ConMon Version | 0.1 |
-| Date | 2026-11-25 |
+| ConMon Version | 1.0, the interim plan |
+| Date | 2027-11-27 |
 | Prepared By | KESTREL ISSM, with the Platform Team and the Security Team as owners of the monitoring tools |
-| Approved By | The AO |
-| Source SADD Version | 0.5 |
-| Source SIP Version | 0.3 |
-| Source SCTM Version | None yet. The SCTM's first version follows in Phase 1, and this plan's frequencies are rechecked against it. |
+| Approved By | The AO, as the interim plan, on 2027-11-27 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.18 |
+| Source SCTM Version | 0.49. The assessment tiers were rechecked against it, and every control family it holds has a tier. |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -29,6 +29,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | KESTREL ISSM | Initial draft, marking the metrics that form the interim plan for Phase 1 |
+| 1.0 | 2027-11-27 | KESTREL ISSM | Re-dated the tailoring action 3 metric to 2028-12-31, started each metric in its producing outcome's phase, named who schedules checks before CO-1.2 exists, and approved by the AO as the interim plan |
 
 ---
 
@@ -47,22 +48,22 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 | Focus Area | Metric | Producing Outcome | Threshold That Triggers Action | Owner | From |
 |---|---|---|---|---|---|
 | Identity | Accounts dormant 35 days and still enabled | ID-1.8 | Any | Platform Team | Phase 1 |
-| Identity | Access reviews completed on time | ID-1.9 | Any review past its due date | ISSM | Phase 1 |
+| Identity | Access reviews completed on time | ID-1.9 | Any review past its due date | ISSM | Phase 2 |
 | Identity | Standing privileged role assignments outside break-glass | ID-4.3 | Any | Platform Team | Phase 1 |
 | Identity | Break-glass account use | ID-4.6 | Any use | ISSM | Phase 1 |
 | Identity | AI agent tool approvals past their expiry | ID-3.3 | Any still in use | Owning team lead | Phase 3 |
 | Device and Infrastructure | Critical and high vulnerabilities past their VPMP deadline | DI-4.8 | Any | Owning team | Phase 1 |
-| Device and Infrastructure | Unapproved configuration drift on Tier 0 or DMZ assets | DI-4.4 | Any | Platform Team | Phase 1 |
+| Device and Infrastructure | Unapproved configuration drift on Tier 0 or DMZ assets | DI-4.4 | Any | Platform Team | Phase 2 |
 | Device and Infrastructure | Agentable hosts without a reporting EDR sensor | DI-5.4 | Any for more than 24 hours | Platform Team | Phase 1 |
 | Device and Infrastructure | Assets without a resolving owner | DI-1.3 | Any for more than 14 days | Platform Team | Phase 1 |
 | Device and Infrastructure | Fleet configuration drift from the manufacturer baseline | DI-4.7 | Any | Fleet Operations | Phase 3 |
 | Network and Environment | Firewall running policy differing from its repository | NE-1.1 | Any for more than 1 business day | Platform Team | Phase 1 |
 | Network and Environment | Public access re-enabled on a managed service | NE-2.1 | Any | Platform Team | Phase 1 |
-| Network and Environment | Reachable services missing from the PPSM baseline | NE-2.12 | Any | Security Team | Phase 2 |
+| Network and Environment | Reachable services missing from the PPSM baseline | NE-2.12 | Any | Security Team | Phase 1 |
 | Network and Environment | Rogue access points or unauthorized radios | NE-1.8 | Any | Security Team | Phase 2 |
 | Application | Pipeline gate overrides | AP-4.5 | Any without a recorded approval | PMO ISSE | Phase 1 |
-| Application | Fielded dependencies with critical vulnerabilities past deadline | AP-5.12 | Any | Owning team | Phase 2 |
-| Application | Unsigned images admitted to a cluster | AP-2.13 | Any | Platform Team | Phase 2 |
+| Application | Fielded dependencies with critical vulnerabilities past deadline | AP-5.12 | Any | Owning team | Phase 1 |
+| Application | Unsigned images admitted to a cluster | AP-2.13 | Any | Platform Team | Phase 1 |
 | AI | Model drift past its certified threshold | AI-9.1 | Any | ML Team | Phase 3 |
 | AI | Canary prompt failures | AI-9.5 | Any | ML Team | Phase 3 |
 | AI | Agent actions outside approved scope | AI-8.7 | Any | Owning team lead | Phase 3 |
@@ -76,12 +77,12 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 | Recovery | Restore tests failed | RC-3.2 | Any | IT Operations | Phase 2 |
 | Governance | Expired exceptions still in effect | GV-2.2 | Any | ISSM | Phase 1 |
 | Governance | Accounts with lapsed training or rules of behavior still enabled | GV-2.3 | Any | Platform Team | Phase 1 |
-| Governance | CCSD tailoring action 3's date | GV-5.10 | The replacement payload processing workstation not fielded by 2027-07-31 | PMO ISSE | Phase 1 |
+| Governance | CCSD tailoring action 3's date | GV-5.10 | The replacement payload processing workstation not fielded by 2028-12-31 | PMO ISSE | Phase 1 |
 | Governance | CCSD tailoring action 6's annual review | GV-5.10 | Review not held within 30 days of its anniversary | PMO ISSE | Phase 1 |
 | Risk | POA&M milestones overdue | RK-1.8 | Any | ISSM | Phase 1 |
 | Risk | Risk acceptances within 30 days of expiry | RK-1.4 | Any without a renewal decision | ISSM | Phase 1 |
-| Compliance | Hosts not scanned in their scan window | CO-1.2 | Any | Platform Team | Phase 1 |
-| Compliance | Evidence gaps for controls in the next assessment cycle | CO-1.3 | Any 30 days before the cycle | ISSOs | Phase 2 |
+| Compliance | Hosts not scanned in their scan window | CO-1.2 | Any | Platform Team | Phase 2 |
+| Compliance | Evidence gaps for controls in the next assessment cycle | CO-1.3 | Any 30 days before the cycle | ISSOs | Phase 1 |
 
 **Ground segment and fleet.** Fleet equipment is never actively scanned in flight. Its metrics come from the passive sensors and from checks in maintenance windows or on landed aircraft.
 
@@ -91,7 +92,7 @@ KESTREL monitors what would change a decision. Each metric below names the decis
 
 *Traces to CO-2.1.1.*
 
-**Monitoring frequencies.** Automated Technical Control Compliance Monitoring (`CO-1.2`) schedules from this table.
+**Monitoring frequencies.** Automated Technical Control Compliance Monitoring (`CO-1.2`) schedules from this table once it is built in Phase 2. Until then, each owning team schedules its checks in its own tool at these frequencies.
 
 | Check | Frequency |
 |---|---|
@@ -187,15 +188,15 @@ Relaxing a frequency is as legitimate as tightening one. Each proposed change go
 
 **Reviewed By:** The ISSM, and the program manager as system owner.
 
-**Approved By:** Pending. The AO approves the interim plan in Phase 1 and the full plan in Phase 2.
+**Approved By:** The AO, as the interim ConMon plan for the interim authorization to test, version 1.0. Decision [CCB-2027-049](Configuration-Control-Board-Decision-Log) records it. The full plan returns to the AO in Phase 2.
 
-**Approval Date:** Pending.
+**Approval Date:** 2027-11-27.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor.
+**Review Cadence:** Annually, as a floor. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/check.py) in the Validate infrastructure workflow holds the plan to the SIP, the CCSD, and the SCTM on every change.
 
 **Revision Triggers:**
 - The trend analysis proposes a change the AO approves
