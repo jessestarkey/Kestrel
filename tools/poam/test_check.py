@@ -1,0 +1,79 @@
+"""Prove check.py accepts a sound POA&M and rejects one that breaks its procedure.
+
+The register is empty today, so the test writes a sample one: an open item and a closed
+one. The sample must pass, and each case breaks it one way and expects the check to fail.
+Run from the repository root: python tools/poam/test_check.py
+"""
+import copy, datetime, json, os, subprocess, sys, tempfile
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CLOCK = datetime.date.fromisoformat(json.load(open(os.path.join(HERE, '..', 'clock.json'), encoding='utf-8'))['as_of'])
+
+
+def d(days):
+    """A date this many days from the demo clock, so the sample stays current as it advances."""
+    return (CLOCK + datetime.timedelta(days=days)).isoformat()
+
+
+OPEN = {
+    'id': 'POAM-2027-001', 'weakness': 'A sample weakness that a scan found', 'source': {'kind': 'Continuous monitoring', 'ref': 'ACAS plugin 12345'},
+    'method': 'scan', 'controls': ['SI-2'], 'severity': 'High', 'owner': 'Platform Team', 'resources': 'Two days of Platform Team time',
+    'opened': d(-31), 'milestones': [{'due': d(-17), 'action': 'Test the fix', 'done': d(-18)}, {'due': d(13), 'action': 'Deploy the fix'}],
+    'scheduled_completion': d(18), 'status': 'Ongoing', 'rebaselines': [],
+}
+CLOSED = {
+    'id': 'POAM-2027-002', 'weakness': 'A sample weakness that a test found', 'source': {'kind': 'SAR', 'ref': 'SAR finding 7'},
+    'method': 'test', 'controls': ['AC-2'], 'severity': 'Medium', 'owner': 'IT Operations', 'resources': 'One week of IT Operations time',
+    'opened': d(-62), 'milestones': [{'due': d(-43), 'action': 'Fix it', 'done': d(-45)}],
+    'scheduled_completion': d(-32), 'status': 'Completed',
+    'rebaselines': [{'date': d(-53), 'field': 'scheduled_completion', 'from': d(-48), 'to': d(-32), 'reason': 'A change freeze'}],
+    'closure': {'date': d(-38), 'verified_by': 'ISSO for the data center', 'verifier_team': 'Security Team', 'method': 'test', 'evidence': 'evidence/DI-3.1.2/README.md'},
+}
+
+
+def case(fn):
+    items = [copy.deepcopy(OPEN), copy.deepcopy(CLOSED)]
+    fn(*items)
+    return items
+
+
+CASES = {
+    'an item with no resources': lambda o, c: o.pop('resources'),
+    'a duplicate ID': lambda o, c: c.update(id=o['id']),
+    'a source the procedure does not list': lambda o, c: o['source'].update(kind='Hallway conversation'),
+    'a control outside the SCTM': lambda o, c: o.update(controls=['ZZ-99']),
+    'an owner that is not a team': lambda o, c: o.update(owner='Someone'),
+    'milestones out of order': lambda o, c: o['milestones'].reverse(),
+    'a milestone after the scheduled completion': lambda o, c: o.update(scheduled_completion=d(8)),
+    'a missed milestone never escalated': lambda o, c: o['milestones'][1].update(due=d(-12)),
+    'a rebaseline recorded after the slip': lambda o, c: c['rebaselines'][0].update(date=d(-43)),
+    'a moved completion still marked Ongoing': lambda o, c: o['rebaselines'].append({'date': d(-12), 'field': 'scheduled_completion', 'from': d(18), 'to': d(49), 'reason': 'Parts'}),
+    'a VPMP finding opened after its deadline': lambda o, c: o['source'].update(kind='VPMP deadline', deadline=d(-48)),
+    'a closure verified by the owning team': lambda o, c: c['closure'].update(verifier_team='IT Operations'),
+    'a closure by a different method': lambda o, c: c['closure'].update(method='review'),
+    'a closure with no evidence filed': lambda o, c: c['closure'].update(evidence='evidence/NONE/README.md'),
+}
+
+
+def run(items):
+    with tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8', dir=HERE, suffix='.tmp') as f:
+        yaml.safe_dump({'items': items}, f, sort_keys=False)
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), f.name], capture_output=True, text=True)
+    os.unlink(f.name)
+    return r
+
+
+good = run(case(lambda o, c: None))
+if good.returncode:
+    sys.exit(f'The sound sample failed the check:\n{good.stdout}')
+print('accepted: the sound sample')
+failed = []
+for name, fn in CASES.items():
+    r = run(case(fn))
+    failed += [name] if r.returncode == 0 else []
+    print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+if failed:
+    sys.exit(f'{len(failed)} broken registers passed the check')
+print(f'{len(CASES)} broken registers rejected')

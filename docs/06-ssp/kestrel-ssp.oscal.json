@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-11-30T00:00:00Z",
-      "version": "0.53",
+      "last-modified": "2027-12-02T00:00:00Z",
+      "version": "0.54",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -4758,13 +4758,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.8.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.8.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b8d92db6-de96-5f11-91e0-8a613395499a",
-              "description": "Implemented through AP-5.2 (Planned), RK-1.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-5.2 (Planned), RK-1.8 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -10737,13 +10749,30 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.8.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.8.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.8.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "59bde185-28bb-5bef-a4ed-ee72b927abdc",
-              "description": "Implemented through RK-1.8 (Planned), RK-3.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RK-1.8 (Currently Does), RK-3.1 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

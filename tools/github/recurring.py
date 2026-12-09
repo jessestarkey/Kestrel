@@ -216,6 +216,18 @@ CYCLES = {
         'triggers': 'a new managed service, a retired application, or a change to a documented data flow',
         'due': [('2027-Q4', '2027-09-28', '2027-10-20')],
     },
+    'RK-1.8.2': {
+        'title': 'POA&M milestone review',
+        'outcome': 'RK-1.8',
+        'conmon': 'Periodic (Monthly)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Plan-of-Action-and-Milestones#2-milestone-monitoring-and-reporting',
+        'scope': ('Confirm every milestone due this month was met or escalated before its date, record each rebaseline '
+                  'with its reason, and mark Delayed any item whose completion moved. Send open items by severity to '
+                  'the AO in the monthly summary.'),
+        'triggers': 'a slip on an item tied to an authorization condition, or a new SAR',
+        'due': [('2027-12', '2027-12-24', '2027-12-31')],
+    },
     'GV-1.5.3': {
         'title': 'Board decision log review',
         'outcome': 'GV-1.5',

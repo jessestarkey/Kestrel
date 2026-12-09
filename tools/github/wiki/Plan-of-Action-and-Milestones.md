@@ -1,0 +1,117 @@
+> **Notional system.** KESTREL is fictional. This page stands in for the POA&M procedure in KESTREL's self-hosted Confluence, and for the POA&M eMASS holds. Its names and decisions are invented to show a completed procedure.
+
+# KESTREL Plan of Action and Milestones (POA&M)
+
+This procedure sets how KESTREL records each weakness it will fix, tracks the fix against dated milestones, and closes it only on proof. The POA&M itself lives in eMASS. This page sets the rules every item follows, and its item table mirrors the eMASS export.
+
+**NIST Control Mapping:** CA-5 (partial) and PM-4 (partial), held through RK-1.8.
+
+**How it is kept.** The register is [`poam.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/poam/poam.yaml), which stands in for the eMASS export. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/poam/check.py) in the Validate infrastructure workflow holds every item to this procedure, and the item table below is [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/poam/wiki.py) from the register. Once the first item is opened, the OSCAL POA&M is built for the authorization package, and the workflow fails until it is.
+
+---
+
+## Document Control
+
+| Field | Value |
+|---|---|
+| Program / System Name | KESTREL |
+| Procedure Version | 1.0 |
+| Date | 2027-12-02 |
+| Prepared By | KESTREL ISSM |
+| Approved By | Configuration Control Board, chaired by the chief engineer |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.18 |
+| Classification / Handling | CUI |
+
+### Version History
+
+| Version | Date | Author | Description of Changes |
+|---|---|---|---|
+| 1.0 | 2027-12-02 | KESTREL ISSM | Initial procedure, approved by the Configuration Control Board |
+
+---
+
+## Purpose and Scope
+
+The POA&M holds every weakness KESTREL intends to fix, whatever found it and wherever it sits, in the cloud, the data center, the alternate site, or the fleet. A weakness KESTREL will carry instead goes through Risk Acceptance Process (`RK-1.4`), not here. A finding that is both fixed in part and accepted in part carries an entry in each.
+
+The ATO's conditions are tracked here too, so authorization condition tracking reads this plan rather than keeping a second register. The risk register (`RK-1.3`) records the risk each weakness poses, and this plan records the fix.
+
+---
+
+## 1. Opening an Item
+
+*Traces to RK-1.8.1.*
+
+**When an item is opened.** The ISSM opens an item in eMASS for each weakness KESTREL will fix, from any of these sources:
+
+- The Security Assessment Report. Every SAR weakness gets an item or a risk acceptance.
+- A penetration test, an AI Cyber T&E report, an inspection, or an audit
+- Continuous monitoring and STIG findings, once a finding will not close within its normal process
+- A finding that will miss its VPMP deadline, opened on or before that deadline so the slip is planned rather than discovered
+- A CSSP directive KESTREL cannot meet by its compliance date
+- A requirement gap in the requirement register with no owner, under the Compliance Program Plan
+
+**What every item holds.** Each item carries the fields CA-5 names, so an assessor can read the plan without asking:
+
+- The weakness, in one sentence, and the source finding's identifier
+- How it was found, by scan, test, inspection, or review
+- The controls it bears on
+- Its severity on the VPMP's scale
+- The owning team, which is accountable for the fix
+- The resources the fix needs, in staff time and money
+- Dated milestones, ending on or before the scheduled completion date
+
+---
+
+## 2. Milestone Monitoring and Reporting
+
+*Traces to RK-1.8.2.*
+
+**The monthly review.** The ISSM reviews every open item each month, through a recurring issue on the board. The review confirms each milestone due that month was met, and that the owner expects to meet the next one.
+
+**Escalating a slip.** An owner who will miss a milestone tells the ISSM before its date, not after. The ISSM records the change as a rebaseline, with the new date and the reason, and marks the item Delayed if its scheduled completion moves. A missed interim milestone with an unchanged completion date is treated as a slip, since it usually hides one. An item tied to an authorization condition is escalated on the authorization's terms, under Ongoing Authorization (`GV-5.10`).
+
+**Reporting.** Open items go to the AO by severity in the monthly summary, and milestone status in the quarterly report, under the Continuous Monitoring Plan's reporting section. Rebaselines appear in the quarterly milestone status.
+
+---
+
+## 3. Closure Verification
+
+*Traces to RK-1.8.3.*
+
+**Who closes an item.** An ISSO outside the owning team closes an item, never the owner. Until the ISSOs are appointed, under the Governance Program Charter's appointment register, no item can close.
+
+**How the fix is verified.** The ISSO retests by the method that found the weakness, so a scan finding is rescanned and a test finding retested. The owner's statement that the fix is in place is not enough.
+
+**Where the proof goes.** The closure evidence is filed in the program evidence repository, under Compliance Evidence Collection and Retention (`CO-1.3`), and the item links it. Where the fix changed how a control is implemented, the SSP is updated through its periodic review.
+
+---
+
+## 4. Items
+
+<!-- items:start -->
+No items are open or closed. The first comes from the first finding KESTREL will fix rather than accept.
+<!-- items:end -->
+
+---
+
+## Approval
+
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-052](Configuration-Control-Board-Decision-Log).
+
+**Circulated To:** The program manager, the AO's representative, the Platform Team, IT Operations, Fleet Operations, the Data Team, the ML Team, the mission teams, and the Security Team.
+
+**Approval Date:** 2027-12-02.
+
+---
+
+## Periodic Review and Revision
+
+**Review Cadence:** Annually, as a floor, together with the Continuous Monitoring Plan's annual review. The check holds every item to this procedure on every change.
+
+**Revision Triggers:**
+- A change to the CA-5 or PM-4 requirements, or to eMASS's POA&M fields
+- A change to the VPMP's deadlines or the Continuous Monitoring Plan's reporting
+- An assessment finding about the POA&M itself
+- A product substitution recorded in the Security Implementation Plan, for any product this document names

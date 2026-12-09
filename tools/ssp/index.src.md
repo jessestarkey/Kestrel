@@ -80,6 +80,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.51 | 2027-11-27 | KESTREL ISSM | Recorded the AO's approval of the interim continuous monitoring plan |
 | 0.52 | 2027-11-29 | KESTREL ISSM | Recorded the approved VPMP |
 | 0.53 | 2027-11-30 | KESTREL ISSM | Recorded the program evidence repository and its retention schedule |
+| 0.54 | 2027-12-02 | KESTREL ISSM | Recorded the approved POA&M procedure |
 
 ---
 

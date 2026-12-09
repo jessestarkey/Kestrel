@@ -52,6 +52,7 @@ DESC = {
     'SIA-2026-0001-Coding-Agent-Memory': 'Security impact analysis of persistent memory for the coding agent.',
     'SIA-2027-0001-Intake-Code-Ownership': 'Security impact analysis of placing the application intake request type under code owner review.',
     'Provider-Authorization-Register': 'Every provider KESTREL inherits from, its authorization, and what KESTREL still needs a provider to confirm.',
+    'Plan-of-Action-and-Milestones': 'How KESTREL tracks each weakness it will fix, escalates a slip, and closes an item only on proof.',
     'Configuration-Control-Board-Decision-Log': 'Every change and document the Configuration Control Board approved, rejected, or escalated.',
     'Break-Glass-Account-Retrieval': 'Restoring administrative access when the normal identity path has failed.',
     'HSM-Security-World-Ceremony': 'Creating the HSM security world, generating hardware-held keys, and later changes to it.',

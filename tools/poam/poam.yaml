@@ -1,0 +1,29 @@
+# KESTREL's Plan of Action and Milestones. RK-1.8.
+#
+# This file stands in for the POA&M export from eMASS, which holds the plan. Each item is
+# a weakness KESTREL will fix, with the fields CA-5 names. A weakness KESTREL will carry
+# instead goes through Risk Acceptance Process, not here. check.py holds every item to
+# the procedure on the Plan of Action and Milestones wiki page, and wiki.py writes the
+# page's item table from this file.
+#
+# An item looks like this:
+#   - id: POAM-2028-001
+#     weakness: What is wrong, in one sentence
+#     source: { kind: SAR, ref: the finding's identifier in its source }
+#     method: test             # scan, test, inspection, or review: how it was found
+#     controls: [SI-2]
+#     severity: High           # the VPMP's scale
+#     owner: Platform Team
+#     resources: Who and what the fix needs
+#     opened: 2028-01-10
+#     milestones:
+#       - { due: 2028-02-01, action: The first step, done: 2028-01-30 }
+#       - { due: 2028-03-01, action: The fix in production }
+#     scheduled_completion: 2028-03-15
+#     status: Ongoing          # Ongoing, Delayed, or Completed
+#     rebaselines: []          # { date, field, from, to, reason } for each moved date
+#     closure: { date, verified_by: an ISSO, verifier_team, method, evidence: evidence/... }
+#
+# A VPMP finding that will miss its deadline adds deadline: under source, and the item
+# is opened on or before that date.
+items: []

@@ -55,6 +55,11 @@ jobs:
         run: |
           python3 tools/vpmp/check.py
           python3 tools/vpmp/test_check.py
+      - name: Check the POA&M against its procedure
+        run: |
+          python3 tools/poam/check.py
+          python3 tools/poam/test_check.py
+          python3 tools/poam/wiki.py --check
       - name: Check the evidence records and the retention schedule
         run: |
           python3 tools/evidence/check.py
