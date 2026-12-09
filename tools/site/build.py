@@ -50,6 +50,7 @@ DESC = {
     'AI-ML-Governance-Charter': 'The AI use case inventory, review board, responsible AI policy, and AI supplier risk.',
     'Privacy-Program-Charter-and-Policy': 'What personal information KESTREL holds, who answers for it, and how it is corrected.',
     'SIA-2026-0001-Coding-Agent-Memory': 'Security impact analysis of persistent memory for the coding agent.',
+    'SIA-2027-0001-Intake-Code-Ownership': 'Security impact analysis of placing the application intake request type under code owner review.',
     'Provider-Authorization-Register': 'Every provider KESTREL inherits from, its authorization, and what KESTREL still needs a provider to confirm.',
     'Configuration-Control-Board-Decision-Log': 'Every change and document the Configuration Control Board approved, rejected, or escalated.',
     'Break-Glass-Account-Retrieval': 'Restoring administrative access when the normal identity path has failed.',

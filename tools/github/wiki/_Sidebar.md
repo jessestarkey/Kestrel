@@ -27,6 +27,7 @@
 **Records**
 
 - [SIA-2026-0001: Coding Agent Memory](SIA-2026-0001-Coding-Agent-Memory)
+- [SIA-2027-0001: Intake Code Ownership](SIA-2027-0001-Intake-Code-Ownership)
 - [CCB Decision Log](Configuration-Control-Board-Decision-Log)
 - [Provider Authorization Register](Provider-Authorization-Register)
 

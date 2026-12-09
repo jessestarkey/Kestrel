@@ -19,6 +19,7 @@ CASES = {
     'a dependency manifest left off the list': ('co', 'Cargo.lock\n', ''),
     'AI agent instructions left off the list': ('co', 'AGENTS.md\n', ''),
     'the list no longer covering itself': ('co', '/.gitlab/\n', ''),
+    'the intake request type left off the list': ('co', '/infra/jira/\n', ''),
     'direct pushes allowed': ('pb', 'allowed_to_push: no one', 'allowed_to_push: Maintainers'),
     'code owner approval not required': ('pb', 'code_owner_approval_required: true', 'code_owner_approval_required: false'),
     'authors approving their own change': ('pb', 'author_can_approve: false', 'author_can_approve: true'),

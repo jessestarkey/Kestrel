@@ -75,7 +75,7 @@ def matches(rel):
 NEED = {'pipeline definitions': '.gitlab-ci.yml', 'infrastructure as code': 'infra/landing-zone/hub/main.tf',
         'admission policy': 'infra/kubernetes/admission/policies/constraints/allowed-registry.yaml',
         'pipeline policy': 'infra/policy/opa/crypto.rego', 'the hubs\' rule base': 'infra/network/rulebase.yaml',
-        'this file': '.gitlab/CODEOWNERS', 'its own rules': 'infra/gitlab/check.py',
+        'this file': '.gitlab/CODEOWNERS', 'its own rules': 'infra/gitlab/check.py', 'the application intake request type': 'infra/jira/intake.yaml',
         'AI agent instructions': 'CLAUDE.md', 'AI agent tool configuration': '.mcp.json', 'nested agent instructions': 'services/portal/AGENTS.md'}
 for what, sample in NEED.items():
     if not matches(sample):

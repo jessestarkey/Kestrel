@@ -78,6 +78,7 @@ elements:
     - /infra/xray/
     - /infra/splunk/
     - /infra/gitlab/
+    - /infra/jira/
     - go.mod
     - go.sum
     - package.json
@@ -141,8 +142,9 @@ verification:
   /infra/identity/: [Check the authentication policy against the AMP, Check the privileged access policy against the AMP, Check the cloud workload identities]
   /infra/crypto/: [Check the cryptographic inventory, Check the HSM security world, Check the customer-managed key register, Check the certificate profiles]
   /infra/splunk/: [Check the security monitoring platform]
-  /infra/pipeline/: [Check the build runners, Check the container scanning gate, Check the pipeline integrity guard]
+  /infra/pipeline/: [Check the build runners, Check the container scanning gate, Check the pipeline integrity guard, Check the Security Impact Analysis intake]
   /infra/gitlab/: [Check the sensitive paths and branch protection]
+  /infra/jira/: [Check the application intake request type]
   /infra/artifactory/: [Check the package sources, Test the Artifactory repositories]
   /infra/xray/: [Check the dependency review criteria, Test the Xray dependency review policies]
   /infra/kubernetes/: [Check image signing and admission, Check the runtime baseline, Test the admission rules with Gatekeeper's own engine]
