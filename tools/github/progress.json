@@ -183,6 +183,14 @@
   "status": "Done",
   "as_of": "2027-11-13"
  },
+ "AP-5.12": {
+  "status": "In Progress",
+  "as_of": "2027-12-09"
+ },
+ "AP-5.12.1": {
+  "status": "Done",
+  "as_of": "2027-12-09"
+ },
  "AP-6.1": {
   "status": "In Progress",
   "as_of": "2027-11-06"

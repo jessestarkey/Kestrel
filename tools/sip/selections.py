@@ -482,7 +482,7 @@ OUT = {
 'AP-5.12': dict(tools=['deptrack', 'jsm'],
                  team='Platform Team, with the owning teams',
                  deps='AP-2.11, DI-7.1',
-                 tailoring="Dependency-Track matches every fielded release's SBOM daily against new disclosures. A newly vulnerable dependency opens a Jira Service Management ticket to the owning team with the VPMP's deadline. The fix ships as a rebuilt release through the normal pipeline."),
+                 tailoring="Dependency-Track matches every fielded release's SBOM daily against new disclosures. A newly vulnerable dependency opens a Jira Service Management ticket to the owning team with the VPMP's deadline. The fix ships as a rebuilt release through the normal pipeline. Standing Dependency-Track up in Phase 1 for this outcome also puts most of AP-2.11.2's enrichment in place early."),
 'AP-6.1': dict(deps="The SADD's Application design decisions, GV-1.5",
                tailoring="The PMO ISSE authors the ASP in Phase 1, since its thresholds gate the first releases, and the Platform Team writes the pipeline sections. The Security Team reviews it and the Configuration Control Board approves it. It is revised each year and whenever a threshold or the coding standard changes."),
 # Artificial Intelligence

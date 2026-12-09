@@ -1,0 +1,166 @@
+# Dependency-Track's namespace on Platform Prod's prod cluster. AP-5.12.1.
+#
+# The namespace starts from the cluster baseline in infra/kubernetes/baseline/namespace.yaml,
+# which denies all traffic, allows cluster DNS, joins the mesh, and requires mutual TLS.
+# The policies below add only what Dependency-Track needs:
+#   - The internal ingress gateway reaches the UI and the API, for staff and the pipeline
+#   - The API server reaches its database's private endpoint on 5432
+#   - The API server reaches the service desk through the internal gateway, to open tickets
+#   - The API server reaches GitLab in the shared services subnet, for its signing keys
+#   - The API server reaches the three vulnerability sources on 443, by name, under F30
+# The hub firewalls allow those three hosts only from this cluster's subnet and only for
+# F30, in infra/network/rulebase.yaml.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-internal-gateway
+  namespace: dependency-track
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aks-istio-ingress
+      ports:
+        - { protocol: TCP, port: 8080 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-database
+  namespace: dependency-track
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: api-server
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.20.75.0/24
+      ports:
+        - { protocol: TCP, port: 5432 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-service-desk
+  namespace: dependency-track
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: api-server
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aks-istio-ingress
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gitlab-keys
+  namespace: dependency-track
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: api-server
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.20.72.0/23
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+# The vulnerability sources, by name. Cilium learns their addresses from the pod's own
+# DNS answers, as in infra/kubernetes/cluster/entra-token-egress.yaml.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: advisory-feeds
+  namespace: dependency-track
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: api-server
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: ANY }
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: nvd.nist.gov
+        - matchName: api.github.com
+        - matchName: storage.googleapis.com
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
+---
+# Dependency-Track's database credentials and its key encryption keyset, read from
+# Platform Prod's vault with the namespace's workload identity and kept in sync as
+# Kubernetes secrets the chart mounts. The GitHub App key and the Jira token stay in the
+# vault as the copies of record, and an administrator enters them into
+# Dependency-Track's encrypted store.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: dependency-track
+  namespace: dependency-track
+spec:
+  provider: azure
+  parameters:
+    clientID: "00000000-0000-0000-0000-000000000731"
+    keyvaultName: kv-kestrel-plat-prod
+    tenantId: "00000000-0000-0000-0000-000000000000"
+    cloudName: AzureUSGovernmentCloud
+    objects: |
+      array:
+        - |
+          objectName: dtrack-db-username
+          objectType: secret
+        - |
+          objectName: dtrack-db-password
+          objectType: secret
+        - |
+          objectName: dtrack-kek
+          objectType: secret
+  secretObjects:
+    - secretName: dtrack-db
+      type: Opaque
+      data:
+        - { objectName: dtrack-db-username, key: username }
+        - { objectName: dtrack-db-password, key: password }
+    - secretName: dtrack-kek
+      type: Opaque
+      data:
+        - { objectName: dtrack-kek, key: keyset.json }
+---
+# The UI's settings, mounted read-only in place of the file the image would rewrite.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dtrack-frontend-config
+  namespace: dependency-track
+data:
+  config.json: |
+    {
+      "API_BASE_URL": "https://dtrack.plat-prod.az.kestrel.mil",
+      "API_WITH_CREDENTIALS": "false",
+      "OIDC_ISSUER": "https://login.microsoftonline.us/00000000-0000-0000-0000-000000000000/v2.0",
+      "OIDC_CLIENT_ID": "00000000-0000-0000-0000-000000000732",
+      "OIDC_SCOPE": "openid profile email",
+      "OIDC_FLOW": "code",
+      "OIDC_LOGIN_BUTTON_TEXT": "Sign in with Entra ID"
+    }

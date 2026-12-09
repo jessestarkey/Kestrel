@@ -23,6 +23,10 @@ CASES = {
     'storage at TLS 1.0': ('infra/landing-zone/evidence/main.tf', 'min_tls_version                   = "TLS1_2"', 'min_tls_version                   = "TLS1_0"'),
     'storage that accepts plain HTTP': ('infra/landing-zone/logging/main.tf', 'https_traffic_only_enabled        = true', 'https_traffic_only_enabled        = false'),
     'an Event Hub namespace at TLS 1.1': ('infra/landing-zone/logging/main.tf', 'minimum_tls_version           = "1.2"', 'minimum_tls_version           = "1.1"'),
+    'PostgreSQL at TLS 1.1': ('infra/landing-zone/databases/main.tf', 'name = "ssl_min_protocol_version", value = "TLSv1.2"',
+                              'name = "ssl_min_protocol_version", value = "TLSv1.1"'),
+    'PostgreSQL that accepts plaintext': ('infra/landing-zone/databases/main.tf', 'name = "require_secure_transport", value = "on"',
+                                          'name = "require_secure_transport", value = "off"'),
     'a baseline on another mesh revision': ('infra/kubernetes/baseline/namespace.yaml', 'istio.io/rev: asm-1-30', 'istio.io/rev: asm-1-31'),
     'a baseline that permits plaintext': ('infra/kubernetes/baseline/namespace.yaml', 'mode: STRICT', 'mode: PERMISSIVE'),
 }

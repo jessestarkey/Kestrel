@@ -1,0 +1,17 @@
+{# KESTREL's Jira template for Dependency-Track's NEW_VULNERABILITY notifications. AP-5.12.1.
+   It is Dependency-Track 5.2.2's default Jira template with two labels added. vpmp-<severity>
+   carries the finding's severity, and vpmp-faster marks a project whose intake selected the
+   faster clock. The service desk's due-date rule in infra/jira/vpmp-due-dates.yaml reads both. #}
+{
+    "fields": {
+       "project": {
+          "key": "{{ jiraProjectKey }}"
+       },
+       "issuetype": {
+          "name": "{{ jiraTicketType }}"
+       },
+       "labels": ["vpmp-{{ subject.vulnerability.severity | lower }}"{% if subject.project.tagsList contains "vpmp-faster" %}, "vpmp-faster"{% endif %}],
+       "summary": "[Dependency-Track] [{{ notification.group | escape(strategy="json") }}] [{{ subject.vulnerability.severity }}] New {{ subject.vulnerability.severity | lower }} vulnerability identified: {{ subject.vulnerability.vulnId }} in {{ subject.project.name | escape(strategy="json") }} {{ subject.project.version | escape(strategy="json") }}",
+       "description": "A new vulnerability has been identified in a fielded release.\n\\\n\\\n*Vulnerability description*\n{code:none|bgColor=white|borderStyle=none}{{ subject.vulnerability.description | escape(strategy="json") }}{code}\n\n*VulnID*\n{{ subject.vulnerability.vulnId }}\n\n*Severity*\n{{ subject.vulnerability.severity | lower | capitalize }}\n\n*Component*\n[{{ subject.component | summarize | escape(strategy="json") }}|{{ baseUrl }}/components/{{ subject.component.uuid }}]\n\n*Release*\n[{{ subject.project.name | escape(strategy="json") }} ({{ subject.project.version | escape(strategy="json") }})|{{ baseUrl }}/projects/{{ subject.project.uuid }}]\n"
+   }
+}

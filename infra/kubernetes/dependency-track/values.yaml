@@ -1,0 +1,145 @@
+# Helm values for Dependency-Track 5.2.2, chart dependency-track 2.10.0, on Platform
+# Prod's prod cluster in the dependency-track namespace. AP-5.12.1.
+#
+# Dependency-Track holds the SBOM of every fielded release and matches its components
+# against NVD, GitHub Security Advisories, and OSV as their data changes, so a
+# vulnerability published after release still reaches the owning team (VPMP, Section 1).
+# check.py tests this file against the database root, the rule base, and the VPMP.
+#
+# Images come through Artifactory's ghcr.io mirror, pinned by digest. The database is
+# psql-kestrel-dtrack, reached at its private endpoint over TLS that verifies the
+# server's certificate. Its credentials and the key that encrypts Dependency-Track's own
+# stored secrets come from Platform Prod's vault through the secrets store CSI driver,
+# never from this file.
+image:
+  registry: artifactory.kestrel.mil/ghcr
+
+database:
+  jdbcUrl: "jdbc:postgresql://psql-kestrel-dtrack.postgres.database.usgovcloudapi.net:5432/dtrack?sslmode=verify-full&sslrootcert=/etc/kestrel/postgres-roots/roots.pem&reWriteBatchedInserts=true"
+  existingSecret:
+    name: dtrack-db
+    usernameKey: username
+    passwordKey: password
+
+serviceAccount:
+  create: true
+  name: dependency-track
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000731"
+
+# One replica on a ReadWriteOnce disk, which the cluster's disk key encrypts.
+fileStorage:
+  provider: local
+  local:
+    size: 20Gi
+    storageClassName: managed-csi-premium
+
+# Dependency-Track encrypts the GitHub App key and the Jira token it stores under a key
+# encryption key from the vault. The keyset form allows that key to rotate.
+secretManagement:
+  provider: database
+  database:
+    kek:
+      mode: keyset
+      existingSecret:
+        name: dtrack-kek
+        key: keyset.json
+
+apiServer:
+  topology: monolith
+  image:
+    repository: dependencytrack/apiserver
+    tag: "sha256:cd5bed12ff30fd36980dbee2d6c3b177c37b99c63b60f5a5b15fbca0b31d0f38"
+  podLabels:
+    azure.workload.identity/use: "true"
+  extraEnv:
+    # Only the three vulnerability sources, the service desk, and GitLab, whose signing
+    # keys verify the release pipeline's tokens, may be reached.
+    - name: DT_OUTBOUND_ALLOWED_DESTINATIONS
+      value: "nvd.nist.gov,api.github.com,storage.googleapis.com,servicedesk.plat-prod.az.kestrel.mil,gitlab.kestrel.mil"
+    # Every project is analyzed again at least once a day, against that day's data.
+    - name: DT_TASK_PORTFOLIO_ANALYSIS_MAX_ANALYSIS_AGE_MS
+      value: "86400000"
+    - name: DT_TELEMETRY_SUBMISSION_DEFAULT_ENABLED
+      value: "false"
+    # Staff sign in with Entra ID, and their Entra groups map to Dependency-Track teams.
+    - name: DT_OIDC_ENABLED
+      value: "true"
+    - name: DT_OIDC_ISSUER
+      value: "https://login.microsoftonline.us/00000000-0000-0000-0000-000000000000/v2.0"
+    - name: DT_OIDC_CLIENT_ID
+      value: "00000000-0000-0000-0000-000000000732"
+    - name: DT_OIDC_USERNAME_CLAIM
+      value: preferred_username
+    - name: DT_OIDC_USER_PROVISIONING
+      value: "true"
+    - name: DT_OIDC_TEAM_SYNCHRONIZATION
+      value: "true"
+    - name: DT_OIDC_TEAMS_CLAIM
+      value: groups
+  additionalVolumes:
+    - name: vault
+      csi:
+        driver: secrets-store.csi.k8s.io
+        readOnly: true
+        volumeAttributes:
+          secretProviderClass: dependency-track
+    - name: postgres-roots
+      configMap:
+        name: postgres-roots
+  additionalVolumeMounts:
+    - name: vault
+      mountPath: /mnt/vault
+      readOnly: true
+    - name: postgres-roots
+      mountPath: /etc/kestrel/postgres-roots
+      readOnly: true
+  web:
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: "1"
+        memory: 4Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+
+# The UI's settings come from the mounted config.json, so its root file system stays
+# read-only. nginx writes only to /tmp, which the chart provides, and to two empty directories.
+frontend:
+  enabled: true
+  image:
+    repository: dependencytrack/frontend
+    tag: "sha256:fd15b6cdc38692518a703eab0ed2867fa34e1276034cbe00773c61a9975cf719"
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 150m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 128Mi
+  additionalVolumes:
+    - name: frontend-config
+      configMap:
+        name: dtrack-frontend-config
+    - name: nginx-cache
+      emptyDir: {}
+    - name: nginx-conf
+      emptyDir: {}
+  additionalVolumeMounts:
+    - name: frontend-config
+      mountPath: /opt/owasp/dependency-track-frontend/static/config.json
+      subPath: config.json
+      readOnly: true
+    - name: nginx-cache
+      mountPath: /var/cache/nginx
+    - name: nginx-conf
+      mountPath: /etc/nginx/conf.d

@@ -85,6 +85,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.56 | 2027-12-03 | KESTREL ISSM | Recorded automated certificate renewal and binding |
 | 0.57 | 2027-12-06 | KESTREL ISSM | Recorded TLS enforcement and mesh mutual TLS |
 | 0.58 | 2027-12-08 | KESTREL ISSM | Recorded SBOM generation and storage |
+| 0.59 | 2027-12-09 | KESTREL ISSM | Recorded fielded dependency monitoring |
 
 ---
 

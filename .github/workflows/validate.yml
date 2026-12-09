@@ -183,6 +183,7 @@ jobs:
         run: |
           python3 infra/jira/check.py
           python3 infra/jira/test_check.py
+          python3 infra/jira/check_due_dates.py
       - name: Check the SAST gate and its baseline
         run: |
           python3 infra/policy/sast/check.py
@@ -195,6 +196,18 @@ jobs:
         run: |
           python3 infra/gitlab/check.py
           python3 infra/gitlab/test_check.py
+      - name: Check Dependency-Track and its fielded vulnerability tickets
+        run: |
+          python3 infra/kubernetes/dependency-track/check.py
+          python3 infra/kubernetes/dependency-track/test_check.py
+          python3 infra/pipeline/scripts/test_vpmp_clock.py
+      - name: Test Dependency-Track's rendered pods against the admission rules
+        run: |
+          mkdir -p /tmp/dtrack
+          docker run --rm -v "$PWD/infra/kubernetes/dependency-track:/v" -v /tmp/dtrack:/out --entrypoint sh alpine/helm:3.19.0 -c 'helm repo add dt https://dependencytrack.github.io/helm-charts >/dev/null && helm template dtrack dt/dependency-track --version 2.10.0 -n dependency-track -f /v/values.yaml > /out/chart.yaml'
+          python3 infra/kubernetes/dependency-track/pods.py /tmp/dtrack/chart.yaml /tmp/dtrack/pods.yaml
+          docker run --rm -v "$PWD/infra/kubernetes/admission:/a" -v /tmp/dtrack:/out openpolicyagent/gator:v3.18.0 test -f /a/policies/templates -f /a/policies/constraints -f /out/pods.yaml
+          docker run --rm -v "$PWD/infra/kubernetes:/k" -v /tmp/dtrack:/out ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/dependency-track/namespace.yaml /out/chart.yaml
       - name: Check the runtime baseline
         run: |
           python3 infra/kubernetes/runtime-baseline/check.py
@@ -254,7 +267,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence identity/entra network/panorama artifactory xray; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases identity/entra network/panorama artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -282,6 +295,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/logging test
       - name: Test the program evidence repository
         run: tofu -chdir=infra/landing-zone/evidence test
+      - name: Test the managed PostgreSQL servers
+        run: tofu -chdir=infra/landing-zone/databases test
       - name: Test the spoke Key Vault, dedicated hosts, and AKS baseline
         run: |
           for m in key-vault dedicated-hosts aks; do

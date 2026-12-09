@@ -10,6 +10,7 @@ private_endpoint_zones = [
   "privatelink.blob.core.usgovcloudapi.net",
   "privatelink.file.core.usgovcloudapi.net",
   "privatelink.database.usgovcloudapi.net",
+  "privatelink.postgres.database.usgovcloudapi.net",
   "privatelink.azurecr.us",
   "usgovvirginia.privatelink.azurecr.us",
   "usgovarizona.privatelink.azurecr.us",

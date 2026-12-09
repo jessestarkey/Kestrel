@@ -57,6 +57,11 @@ url_categories:
   kestrel-package-sources:
     flows: [F30]
     urls: [registry1.dso.mil, registry.gitlab.com, registry-1.docker.io, auth.docker.io, production.cloudflare.docker.com, ghcr.io, pkg-containers.githubusercontent.com, releases-docker.jfrog.io, quay.io, cdn01.quay.io, cdn02.quay.io, cdn03.quay.io, pypi.org, files.pythonhosted.org, registry.npmjs.org, repo.maven.apache.org, proxy.golang.org, index.crates.io, static.crates.io]
+  # The vulnerability sources Dependency-Track mirrors, the scanner advisory data F30
+  # names. AP-5.12.1.
+  kestrel-advisory-feeds:
+    flows: [F30]
+    urls: [nvd.nist.gov, api.github.com, storage.googleapis.com]
   kestrel-revocation:
     flows: [F29]
     urls: [crl.disa.mil, ocsp.disa.mil]
@@ -194,6 +199,18 @@ rules:
     source: [plat-prod-shared-services]
     destination: [any]
     url_category: kestrel-package-sources
+    applications: [ssl]
+    action: allow
+
+  # Dependency-Track runs on Platform Prod's cluster, whose pods take addresses in the
+  # cluster's subnet. A Cilium policy in its namespace lets only its pods reach these hosts.
+  - name: f30-dependency-track-to-advisory-feeds
+    flows: [F30]
+    from: [plat-prod]
+    to: [outside]
+    source: [plat-prod-runners]
+    destination: [any]
+    url_category: kestrel-advisory-feeds
     applications: [ssl]
     action: allow
 

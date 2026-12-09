@@ -111,6 +111,19 @@ entries:
     status: provider
     pqc_path: { route: provider, depends_on: Microsoft and DoD PKI }
 
+  - id: advisory-feeds
+    use: Dependency-Track's mirrors of NVD, GitHub Security Advisories, and OSV, and its sign-in to GitHub as the program's GitHub App
+    protocol: TLS 1.2 or later, and an RS256 JSON Web Token for the GitHub App
+    product: Dependency-Track 5.2, reaching nvd.nist.gov, api.github.com, and storage.googleapis.com
+    owner: Platform
+    key_establishment: Chosen by the provider
+    signature: The providers' certificates, and the GitHub App's RSA-2048 key
+    certificate: The providers' public CAs
+    flags: []
+    status: below-cnsa1
+    pqc_path: { route: provider, depends_on: GitHub accepting stronger App keys, and the providers' PQC roadmaps }
+    mitigation: M10
+
   - id: cac-credentials
     use: Every person's identity credential, for sign-in and smart card logon
     protocol: X.509 and smart card logon
@@ -337,4 +350,11 @@ mitigations:
     algorithm: The IKE peer authentication method, not yet recorded
     criticality: tier1
     path: Record it in hybrid-connectivity.yaml, using program PKI certificates on ECDSA P-384 rather than a pre-shared key.
+    review_by: 2028-02-01
+  - id: M10
+    entry: advisory-feeds
+    product: GitHub Apps
+    algorithm: RSA-2048, the only key GitHub issues for an App, below CNSA 1.0's 3072-bit minimum
+    criticality: tier2
+    path: The key only signs requests for public advisory data and protects no KESTREL data. It stays in Platform Prod's vault, rotates yearly, and moves to a stronger key when GitHub offers one.
     review_by: 2028-02-01

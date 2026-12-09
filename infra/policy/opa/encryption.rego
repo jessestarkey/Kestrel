@@ -1,6 +1,6 @@
 # Encryption at rest, checked in the pipeline before Azure Policy sees a change. DA-2.4.1.
 # Every virtual machine and node pool encrypts at the host, every VM and cluster disk is
-# encrypted through a disk encryption set, and storage and SQL take customer-managed keys
+# encrypted through a disk encryption set, and storage, SQL, and PostgreSQL take customer-managed keys
 # set on the resource itself (KMP, Section 2).
 package main
 
@@ -77,4 +77,11 @@ deny contains msg if {
 	r.type == "azurerm_mssql_server"
 	not has_id(value(after(r), "transparent_data_encryption_key_vault_key_id"))
 	msg := sprintf("%s: SQL must protect its data with a customer-managed key", [r.address])
+}
+
+deny contains msg if {
+	some r in changed
+	r.type == "azurerm_postgresql_flexible_server"
+	count(object.get(after(r), "customer_managed_key", [])) == 0
+	msg := sprintf("%s: PostgreSQL must protect its data with a customer-managed key", [r.address])
 }

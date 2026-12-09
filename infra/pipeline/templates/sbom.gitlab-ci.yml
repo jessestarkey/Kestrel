@@ -47,3 +47,45 @@
     - IMAGE=$(cat image-ref.txt)
     - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$IMAGE" | head -n 1 | jq -r '.payload' | base64 -d > sbom-statement.json
     - jq -e '.predicateType == "https://cyclonedx.org/bom" and .predicate.specVersion == "1.6" and (.predicate.components | length) > 0' sbom-statement.json
+  artifacts:
+    paths: [sbom-statement.json]
+    expire_in: 90 days
+
+# Monitoring. Once a release is signed and fielded, the release pipeline sends its
+# verified SBOM to Dependency-Track, which analyzes it again every day as vulnerability
+# data changes (AP-5.12.1). The job signs in with a GitLab ID token, which
+# Dependency-Track exchanges for a session of its release-pipeline service account, so
+# the pipeline stores no Dependency-Track key. The project is named for the application's
+# intake record and versioned by the release tag, and its tag names the VPMP clock that
+# intake selects. KESTREL_ROOT_CA is the instance's file variable holding the program
+# root certificate, which the Dependency-Track gateway's certificate chains to.
+#
+#   record-release: { extends: .record-fielded-release, needs: [release], variables: { INTAKE_RECORD: gitlab } }
+.record-fielded-release:
+  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  variables:
+    DTRACK_URL: https://dtrack.plat-prod.az.kestrel.mil
+  id_tokens:
+    DTRACK_ID_TOKEN:
+      aud: https://dtrack.plat-prod.az.kestrel.mil
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - test -n "$INTAKE_RECORD" || { echo "name the application's intake record in INTAKE_RECORD"; exit 1; }
+    - CLOCK=$(python3.12 infra/pipeline/scripts/vpmp_clock.py "infra/jira/records/$INTAKE_RECORD.yaml")
+    - APP=$(python3.12 -c 'import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))["record"])' "infra/jira/records/$INTAKE_RECORD.yaml")
+    - jq '.predicate' sbom-statement.json > sbom.cdx.json
+    - >
+      ACCESS_TOKEN=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v2/oauth/token"
+      --data-urlencode "grant_type=urn:ietf:params:oauth:grant-type:token-exchange"
+      --data-urlencode "subject_token_type=urn:ietf:params:oauth:token-type:jwt"
+      --data-urlencode "subject_token=$DTRACK_ID_TOKEN"
+      --data-urlencode "workload_identity_provider=kestrel-gitlab"
+      --data-urlencode "service_account=release-pipeline" | jq -r .access_token)
+    - >
+      curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v1/bom"
+      -H "Authorization: Bearer $ACCESS_TOKEN"
+      --form-string "projectName=$APP" --form-string "projectVersion=$CI_COMMIT_TAG"
+      -F "autoCreate=true" -F "isLatest=true" --form-string "projectTags=$CLOCK,fielded"
+      -F "bom=@sbom.cdx.json" | tee upload.json
+    - jq -e '.token' upload.json > /dev/null

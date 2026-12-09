@@ -1,0 +1,76 @@
+# Dependency-Track's certificate, and its route through the internal ingress gateway.
+# AP-5.12.1, with renewal under DA-3.8.1.
+#
+# Staff reach the UI and the release pipeline reaches the API at
+# dtrack.plat-prod.az.kestrel.mil, inside the boundary only. cert-manager renews the
+# certificate 30 days before its 90 days run out, as for the service desk.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: dtrack-tls
+  namespace: aks-istio-ingress
+spec:
+  secretName: dtrack-tls
+  dnsNames:
+    - dtrack.plat-prod.az.kestrel.mil
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - server auth
+    - client auth
+  issuerRef:
+    group: command-issuer.keyfactor.com
+    kind: ClusterIssuer
+    name: kestrel-issuing-ca-1
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: dtrack
+  namespace: aks-istio-ingress
+spec:
+  selector:
+    istio: aks-istio-ingressgateway-internal
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts:
+        - dtrack.plat-prod.az.kestrel.mil
+      tls:
+        mode: SIMPLE
+        credentialName: dtrack-tls
+        minProtocolVersion: TLSV1_2
+        cipherSuites: [ECDHE-ECDSA-AES256-GCM-SHA384, ECDHE-RSA-AES256-GCM-SHA384]
+---
+# API paths go to the API server and everything else to the UI.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: dtrack
+  namespace: dependency-track
+spec:
+  hosts:
+    - dtrack.plat-prod.az.kestrel.mil
+  gateways:
+    - aks-istio-ingress/dtrack
+  http:
+    - match:
+        - uri:
+            prefix: /api
+      route:
+        - destination:
+            host: dtrack-dependency-track-api-server.dependency-track.svc.cluster.local
+            port:
+              number: 8080
+    - route:
+        - destination:
+            host: dtrack-dependency-track-frontend.dependency-track.svc.cluster.local
+            port:
+              number: 8080

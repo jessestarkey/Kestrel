@@ -24,6 +24,19 @@ generated_keys = {
   release-signing = { type = "EC-HSM", operations = ["sign", "verify"], rotate_days = 365 }
 }
 
+# Secrets the vault holds, imported by the Tier 0 administrators rather than generated.
+# Dependency-Track reads the first three under its grants in infra/identity/workloads.yaml.
+# The GitHub App key and the service desk token are the copies of record for what an
+# administrator enters into Dependency-Track's encrypted store. AP-5.12.1.
+held_secrets = {
+  dtrack-db-username    = "The database role Dependency-Track signs in as"
+  dtrack-db-password    = "That role's password, rotated yearly"
+  dtrack-kek            = "The Tink keyset that encrypts Dependency-Track's stored secrets"
+  dtrack-github-app-key = "The program GitHub App's private key, in PKCS#8, for GitHub Security Advisories"
+  dtrack-jira-token     = "The service desk account's personal access token, for opening tickets"
+  psql-admin-dtrack     = "The database server's administrator password, which the databases root reads"
+}
+
 # Workload grants on this vault come from infra/identity/workloads.yaml.
 
 # Dedicated hosts, since IL5 requires them for every virtual machine in the US Gov

@@ -8,7 +8,8 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'inventory.yaml'), encoding='utf-8').read()
 CASES = {
-    'RSA-2048 claimed as CNSA 1.0': ('    status: below-cnsa1\n', '    status: cnsa1\n'),
+    'RSA-2048 claimed as CNSA 1.0': ('    certificate: DoD PKI, inherited\n    flags: [mission-critical, widely-depended]\n    status: below-cnsa1\n',
+                                     '    certificate: DoD PKI, inherited\n    flags: [mission-critical, widely-depended]\n    status: cnsa1\n'),
     'an unverified entry with no mitigation': ('    status: unverified\n    pqc_path: { route: update, depends_on: the datalink crypto modules\' manufacturer }\n    mitigation: M7\n',
                                                '    status: unverified\n    pqc_path: { route: update, depends_on: the datalink crypto modules\' manufacturer }\n'),
     'a signing key not marked as code signing': ("supporting LMS or ML-DSA-87 }\n    code_signing: true\n", "supporting LMS or ML-DSA-87 }\n"),

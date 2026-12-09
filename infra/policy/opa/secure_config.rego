@@ -17,6 +17,7 @@ deny contains msg if {
 	r.type in {
 		"azurerm_storage_account", "azurerm_key_vault", "azurerm_mssql_server",
 		"azurerm_cognitive_account", "azurerm_container_registry", "azurerm_search_service",
+		"azurerm_postgresql_flexible_server",
 	}
 
 	# Azure defaults these services to public access, so a plan that omits the setting is public.

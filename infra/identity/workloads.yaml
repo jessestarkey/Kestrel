@@ -108,6 +108,21 @@ identities:
       - { spoke: ml-prod, role: Contributor }
       - { spoke: mt1-prod, role: Contributor }
       - { spoke: mt2-prod, role: Contributor }
+  # Dependency-Track, which reads its database credentials and its keyset from Platform
+  # Prod's vault through the secrets store CSI driver. AP-5.12.1.
+  - name: dependency-track
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: dependency-track
+    service_account: dependency-track
+    owner: Platform Team
+    purpose: Dependency-Track reads its database credentials and its key encryption keyset
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: dtrack-db-username, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: dtrack-db-password, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: dtrack-kek, role: Key Vault Secrets User }
+    azure_roles: []
   # The edge's Application Gateway, whose identity the edge root creates. It reads its
   # DoD PKI server certificate and the program root it verifies backends against. DA-2.2.2.
   - name: edge-gateway

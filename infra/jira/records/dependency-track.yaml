@@ -1,0 +1,30 @@
+# Intake record. The Platform Team requested Dependency-Track through Application Intake
+# before building it, and the PMO ISSE approved it on 2027-12-09. On approval the rule
+# opened its routed items: the security impact analysis and inventory entry for every
+# request, and the vendor, STIG, and patching items for open-source software. Answers
+# marked [ANSWER REQUIRED] wait for the threat model to confirm them.
+record: Dependency-Track
+backfilled: false
+status: Approved
+approved: 2027-12-09
+fields:
+  purpose: Holds the SBOM of every fielded release and matches its components against NVD, GitHub Security Advisories, and OSV every day, opening a ticket for each new vulnerability
+  owning_team: Platform Team
+  product_owner: Platform Team lead
+  host: Platform Prod
+  payload_vendor_terms: None
+  delivery_date: Phase 1, under CCB-2027-057
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: Exchanges data with systems outside the program
+  Cross-domain solution roles: None
+  Sensitive data handled: Credentials or keys, Ongoing external data feeds
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: No [ANSWER REQUIRED]
+  AI use and model sourcing: None
+  Agent capabilities: None
+  Called by AI agents: 'No'
+  AI inputs and outputs: None
+  Development and delivery: Commercial or open-source software only
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface

@@ -11,7 +11,7 @@ FILES = ['infra/images/containers/build-base/Containerfile', 'infra/artifactory/
 T = 'infra/pipeline/templates/sbom.gitlab-ci.yml'
 CASES = {
     'Syft by tag alone': ('infra/images/containers/build-base/Containerfile', 'syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a', 'syft:v1.57.2'),
-    'a mirror that does not serve Syft': ('infra/artifactory/repositories.yaml', 'sigstore/, anchore/]', 'sigstore/]'),
+    'a mirror that does not serve Syft': ('infra/artifactory/repositories.yaml', 'sigstore/, anchore/, dependencytrack/]', 'sigstore/, dependencytrack/]'),
     'an SBOM of the source tree': (T, 'syft scan "registry:$IMAGE"', 'syft scan "dir:."'),
     "Syft's moving default format": (T, '-o cyclonedx-json@1.6=sbom.cdx.json', '-o cyclonedx-json=sbom.cdx.json'),
     'an image by tag': (T, "artifactory.kestrel.mil/*@sha256:*)", "artifactory.kestrel.mil/*)"),

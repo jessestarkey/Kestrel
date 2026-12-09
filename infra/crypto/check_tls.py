@@ -7,8 +7,8 @@ The rules:
       P-384 alone.
   (3) Every Istio gateway server that terminates TLS starts at TLS 1.2 or 1.3 and offers
       only the KMP's TLS 1.2 suites.
-  (4) Every storage, SQL, and Event Hub minimum in OpenTofu is TLS 1.2 or later, and
-      every storage account refuses plain HTTP.
+  (4) Every storage, SQL, and Event Hub minimum in OpenTofu is TLS 1.2 or later, every
+      storage account refuses plain HTTP, and every PostgreSQL root requires TLS 1.2 or later.
   (5) The workload namespace baseline joins the mesh revision the clusters run and
       requires STRICT mutual TLS.
 
@@ -75,12 +75,20 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'infra', 'kubernetes', '**', '*.yam
                 errors.append(f'{name}: must offer only the KMP\'s TLS 1.2 suites')
 
 # (4) Azure data services in OpenTofu.
-stores = 0
+stores = pg_roots = 0
 for f in sorted(glob.glob(os.path.join(ROOT, 'infra', 'landing-zone', '**', '*.tf'), recursive=True)):
     if '.terraform' in f:
         continue
     text = open(f, encoding='utf-8').read()
     rel = os.path.relpath(f, ROOT)
+    # A root that builds PostgreSQL servers must require TLS and set its floor at 1.2 or later.
+    if 'resource "azurerm_postgresql_flexible_server" ' in text:
+        pg_roots += 1
+        floor = re.search(r'name = "ssl_min_protocol_version", value = "([^"]+)"', text)
+        if not re.search(r'name = "require_secure_transport", value = "on"', text):
+            errors.append(f'{rel}: PostgreSQL must set require_secure_transport to on')
+        if not floor or floor[1] not in ('TLSv1.2', 'TLSv1.3'):
+            errors.append(f'{rel}: PostgreSQL must set ssl_min_protocol_version to TLSv1.2 or later')
     for v in re.findall(r'^\s*min(?:imum)?_tls_version\s*=\s*"([^"]+)"', text, re.M):
         if v not in ('TLS1_2', 'TLS1_3', '1.2', '1.3'):
             errors.append(f'{rel}: a minimum TLS version of {v}')
@@ -102,5 +110,5 @@ if len(pa) != 1 or pa[0]['spec'].get('mtls', {}).get('mode') != 'STRICT' or pa[0
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f'The edge, Splunk, {gateways} gateway server{'s' * (gateways != 1)}, and {stores} storage accounts match the KMP\'s TLS baseline, '
+print(f'The edge, Splunk, {gateways} gateway server{'s' * (gateways != 1)}, {stores} storage accounts, and {pg_roots} PostgreSQL root{'s' * (pg_roots != 1)} match the KMP\'s TLS baseline, '
       f'and the namespace baseline joins mesh revision {revision[1]} with STRICT mutual TLS')

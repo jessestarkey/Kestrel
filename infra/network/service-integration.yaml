@@ -154,5 +154,15 @@ services:
     owner: Platform Team
     reviewed: 2027-10-16
 
+  - id: vuln-database
+    service: Azure Database for PostgreSQL flexible server, Dependency-Track's database
+    spoke: plat-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: PostgreSQL over TLS 1.2 or later on 5432 at a private endpoint, reached only from Platform Prod's AKS cluster
+    connections: []
+    owner: Platform Team
+    reviewed: 2027-12-08
+
 # Connections ended at a review, with the reason. None have been ended yet.
 terminated: []

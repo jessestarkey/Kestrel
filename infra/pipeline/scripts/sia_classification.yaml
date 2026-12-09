@@ -137,17 +137,17 @@ triggers:
 # The checks that confirm a changed area's controls still hold after the change, from
 # the Validate infrastructure workflow. Each SIA record cites the results in Section 5.
 verification:
-  /infra/landing-zone/: [Validate each root, Test the cloud hub, Test the DMZ edge, Test every spoke's values, Check every managed service logs to the security workspace]
+  /infra/landing-zone/: [Validate each root, Test the cloud hub, Test the DMZ edge, Test every spoke's values, Check every managed service logs to the security workspace, Test the managed PostgreSQL servers]
   /infra/network/: [Check the circuits and routing, Check the rule base and segments, Test the Panorama rule base]
   /infra/identity/: [Check the authentication policy against the AMP, Check the privileged access policy against the AMP, Check the cloud workload identities]
   /infra/crypto/: [Check the cryptographic inventory and TLS baseline, Check the HSM security world, Check the customer-managed key register, Check the certificate profiles]
   /infra/splunk/: [Check the security monitoring platform]
   /infra/pipeline/: [Check the build runners, Check the SBOM generation, Check the container scanning gate, Check the pipeline integrity guard, Check the Security Impact Analysis intake]
   /infra/gitlab/: [Check the sensitive paths and branch protection]
-  /infra/jira/: [Check the application intake request type]
+  /infra/jira/: [Check the application intake request type, Check Dependency-Track and its fielded vulnerability tickets]
   /infra/artifactory/: [Check the package sources, Test the Artifactory repositories]
   /infra/xray/: [Check the dependency review criteria, Test the Xray dependency review policies]
-  /infra/kubernetes/: [Check image signing and admission, Check the runtime baseline, Test the admission rules with Gatekeeper's own engine]
+  /infra/kubernetes/: [Check image signing and admission, Check the runtime baseline, Test the admission rules with Gatekeeper's own engine, Check Dependency-Track and its fielded vulnerability tickets, Test Dependency-Track's rendered pods against the admission rules]
   /infra/images/: [Check the compute baselines, Lint the container base images]
   /infra/ansible/: [Test the directory structure, Test the PAW baseline and the Tier 0 silo]
   /infra/policy/: [Check each policy exemption against the board's decisions]

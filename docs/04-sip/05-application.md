@@ -1534,7 +1534,7 @@
 
 **Selected Tool / Product / Service:** OWASP Dependency-Track, Jira Service Management Data Center
 
-**Environment-Specific Tailoring:** Dependency-Track matches every fielded release's SBOM daily against new disclosures. A newly vulnerable dependency opens a Jira Service Management ticket to the owning team with the VPMP's deadline. The fix ships as a rebuilt release through the normal pipeline.
+**Environment-Specific Tailoring:** Dependency-Track matches every fielded release's SBOM daily against new disclosures. A newly vulnerable dependency opens a Jira Service Management ticket to the owning team with the VPMP's deadline. The fix ships as a rebuilt release through the normal pipeline. Standing Dependency-Track up in Phase 1 for this outcome also puts most of AP-2.11.2's enrichment in place early.
 
 **Accountable Team:** Platform Team, with the owning teams
 

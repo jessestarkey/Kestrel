@@ -150,3 +150,32 @@ test_exempt_storage_with_an_ip_rule_denied if {
 test_public_storage_without_its_decision_denied if {
 	count(deny) == 1 with input as plan("azurerm_storage_account", object.union(object.remove(flow_log_storage, ["tags"]), {"tags": good_tags}))
 }
+
+good_postgres := {"public_network_access_enabled": false, "customer_managed_key": [{"key_vault_key_id": "k"}]}
+
+test_private_postgres_on_its_key_allowed if {
+	count(deny) == 0 with input as plan("azurerm_postgresql_flexible_server", good_postgres)
+}
+
+test_public_postgres_denied if {
+	count(deny) == 1 with input as plan("azurerm_postgresql_flexible_server", object.union(good_postgres, {"public_network_access_enabled": true}))
+}
+
+test_postgres_on_platform_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_postgresql_flexible_server", {"public_network_access_enabled": false})
+}
+
+test_postgres_tls_1_1_denied if {
+	count(deny) == 1 with input as plan("azurerm_postgresql_flexible_server_configuration", {"name": "ssl_min_protocol_version", "value": "TLSv1.1"})
+}
+
+test_postgres_plaintext_denied if {
+	count(deny) == 1 with input as plan("azurerm_postgresql_flexible_server_configuration", {"name": "require_secure_transport", "value": "off"})
+}
+
+test_postgres_tls_settings_allowed if {
+	count(deny) == 0 with input as {"resource_changes": [
+		{"address": "a", "type": "azurerm_postgresql_flexible_server_configuration", "change": {"actions": ["create"], "after": {"name": "ssl_min_protocol_version", "value": "TLSv1.2"}}},
+		{"address": "b", "type": "azurerm_postgresql_flexible_server_configuration", "change": {"actions": ["create"], "after": {"name": "require_secure_transport", "value": "ON"}}},
+	]}
+}

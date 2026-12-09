@@ -1,0 +1,47 @@
+# Dependency-Track's own settings, which a Platform Team administrator applies through its
+# REST API after each install and upgrade, and records in the change ticket. AP-5.12.1.
+# check.py tests this file against the Helm values, the rule base, the release pipeline,
+# the service desk's due-date rule, and the VPMP.
+
+# The vulnerability sources Dependency-Track mirrors and matches against. NVD matches
+# components by CPE, and GitHub and OSV by package URL, which most SBOM components carry.
+# GitHub is reached as the program's GitHub App, never a personal token.
+vulnerability_sources:
+  nvd: { enabled: true, mirror_cron: "0 4 * * *" }
+  github: { enabled: true, auth: github-app, app_key_secret: dtrack-github-app-key, mirror_cron: "0 2 * * *" }
+  osv: { enabled: true, ecosystems: [PyPI, npm, Maven, Go, crates.io], mirror_cron: "0 3 * * *" }
+
+# The release pipeline signs in with its GitLab ID token, as the release-pipeline service
+# account, which may only upload SBOMs and create projects for them. Only a job on a
+# protected tag matches, which is how the release runner's jobs start.
+workload_identity:
+  provider:
+    name: kestrel-gitlab
+    type: OpenID Connect
+    issuer: https://gitlab.kestrel.mil
+    audience: https://dtrack.plat-prod.az.kestrel.mil
+    signing_keys: discover
+  service_account:
+    name: release-pipeline
+    permissions: [BOM_UPLOAD, PROJECT_CREATION_UPLOAD]
+  binding:
+    subject: "project_path:*"
+    condition: 'claims.ref_type == "tag" && claims.ref_protected == "true"'
+
+# Each new vulnerability in a fielded release opens a ticket in the service desk's
+# vulnerability project, through the service desk account whose token the vault keeps.
+notifications:
+  jira:
+    api_url: https://servicedesk.plat-prod.az.kestrel.mil
+    username: svc-dtrack
+    token_secret: dtrack-jira-token
+  rules:
+    - name: Fielded release vulnerabilities
+      group: NEW_VULNERABILITY
+      level: INFORMATIONAL
+      scope: PORTFOLIO
+      publisher: jira
+      project_key: VULN
+      issue_type: Bug
+      template: jira-template.peb
+      tags: [fielded]

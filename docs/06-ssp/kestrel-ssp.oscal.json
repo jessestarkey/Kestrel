@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-12-08T00:00:00Z",
-      "version": "0.58",
+      "last-modified": "2027-12-09T00:00:00Z",
+      "version": "0.59",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -844,6 +844,22 @@
               "name": "deployment-type",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "Proxies and caches third-party packages and base images, so builds never pull directly from the internet"
+            }
+          ],
+          "status": {
+            "state": "under-development"
+          }
+        },
+        {
+          "uuid": "569b50a5-ea61-5165-af08-4414bc3e510b",
+          "type": "service",
+          "title": "Vulnerability monitor",
+          "description": "Platform Prod",
+          "props": [
+            {
+              "name": "deployment-type",
+              "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
+              "value": "Holds the SBOM of every fielded release and matches it daily against public vulnerability sources, opening a ticket for each new match"
             }
           ],
           "status": {
@@ -12175,13 +12191,18 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.8.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.8.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-5.12.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-5.12.1"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0e2812a1-8cfd-5342-bf9f-51b8fa498c1f",
-              "description": "Implemented through DI-4.8 (Planned), DI-5.4 (Planned), AP-2.5 (Currently Does), AP-2.8 (Currently Does), AP-3.2 (Planned), AP-5.12 (Planned), AI-4.6 (Planned), AI-7.1 (Planned), AI-9.9 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-4.8 (Planned), DI-5.4 (Planned), AP-2.5 (Currently Does), AP-2.8 (Currently Does), AP-3.2 (Planned), AP-5.12 (Partially Does), AI-4.6 (Planned), AI-7.1 (Planned), AI-9.9 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -14475,9 +14496,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "3dccf18a-663f-5a12-a35b-c1df954e5c59",
-              "description": "Implemented through DI-4.8 (Planned), AP-5.12 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-4.8 (Planned), AP-5.12 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

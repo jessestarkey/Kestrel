@@ -69,6 +69,18 @@ endpoints:
     probe_from: plat-prod-runner
     inventory: [workload-certs]
 
+  - id: dependency-track
+    profile: workload-tls
+    method: cert-manager
+    binding: istio-gateway
+    phase: 1
+    hosts: [dtrack.plat-prod.az.kestrel.mil]
+    port: 443
+    cluster: plat-prod/prod
+    certificate: aks-istio-ingress/dtrack-tls
+    probe_from: plat-prod-runner
+    inventory: [workload-certs]
+
   - id: splunk-indexers
     profile: workload-tls
     method: keyfactor-renewal-handler
