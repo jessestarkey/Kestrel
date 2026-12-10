@@ -17,6 +17,9 @@ mock_provider "azurerm" {
   mock_resource "azurerm_log_analytics_workspace" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security" }
   }
+  mock_resource "azurerm_monitor_private_link_scope" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Insights/privateLinkScopes/ampls-kestrel" }
+  }
   mock_resource "azurerm_storage_account" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Storage/storageAccounts/stkestrelflowlogsva" }
   }
@@ -83,4 +86,25 @@ run "the_flow_log_storage_meets_its_exemption" {
     condition     = azurerm_storage_account.flow_logs.tags["policy-exemption"] == "CCB-2027-022" && tolist(azurerm_resource_policy_exemption.flow_logs.policy_definition_reference_ids) == tolist(["kestrel-storage-public-network-disabled"])
     error_message = "The exemption is tagged with its decision and relaxes only the one policy."
   }
+}
+
+run "the_workspace_is_reached_only_through_the_private_link" {
+  command = plan
+
+  assert {
+    condition     = azurerm_monitor_private_link_scope.security.ingestion_access_mode == "PrivateOnly" && azurerm_monitor_private_link_scope.security.query_access_mode == "PrivateOnly"
+    error_message = "The private link scope admits ingestion and queries only through private endpoints."
+  }
+  assert {
+    condition     = tolist(azurerm_private_endpoint.monitor.private_service_connection[0].subresource_names) == tolist(["azuremonitor"]) && length(azurerm_private_endpoint.monitor.private_dns_zone_group[0].private_dns_zone_ids) == 6
+    error_message = "The endpoint connects to the scope's azuremonitor subresource with all six zones."
+  }
+}
+
+run "a_missing_monitor_zone_is_refused" {
+  command = plan
+  variables {
+    monitor_private_dns_zone_ids = ["/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.monitor.azure.us"]
+  }
+  expect_failures = [var.monitor_private_dns_zone_ids]
 }

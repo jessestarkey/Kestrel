@@ -1,0 +1,1213 @@
+# The asset types tools/threat-models/build_libraries.py expands into one technical asset
+# per resource the code declares. Edit a description, a rating, or a tag here, then run
+# the builder: every instance of that type changes with it. Placeholders in braces are
+# filled from the code for each instance. AP-1.4.1.
+# Display names and managed service ids for the instances of each map-keyed root.
+labels:
+  dtrack: Dependency-Track
+  confluence: Confluence
+services:
+  postgres:
+    dtrack: vuln-database
+    confluence: confluence-database
+  nfs-share:
+    confluence: confluence-shared-home
+resources:
+  firewall:
+    title: Hub Firewall {KEY}
+    component: Cloud network hub
+    asset:
+      description: VM-Series firewall {name}, on its own dedicated host in availability zone {zone}. It is one of
+        the active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and
+        the internet under the shared Panorama rule base.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: ips
+      tags:
+      - icon:azure-ngfw
+      - net:ids-monitored
+      - mgmt:self-managed-network-hardened
+      internet: false
+      machine: virtual
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: mission-critical
+      availability: mission-critical
+      justification_cia_rating: 'Confidentiality (Confidential): Sees every flow between the spokes, the circuits,
+        and the internet.
+
+        Integrity (Mission-Critical): A changed rule base opens any path in the cloud.
+
+        Availability (Mission-Critical): Every cloud flow stops without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  firewall-lb:
+    title: Hub Firewall Load Balancer
+    component: Cloud network hub
+    asset:
+      description: Internal Standard Load Balancer {name}, whose HA ports rule sends every flow the spokes route
+        to the hub to a healthy firewall in the pair. Its frontend spans zones 1 to 3, and a firewall that fails
+        its health probe stops receiving flows.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: load-balancer
+      tags:
+      - icon:azure-load-balancer
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: mission-critical
+      availability: mission-critical
+      justification_cia_rating: 'Confidentiality (Confidential): Every cloud flow passes through it.
+
+
+        Integrity (Mission-Critical): A changed rule could send traffic around the firewalls.
+
+
+        Availability (Mission-Critical): Every cloud flow stops without it.'
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  key-vault:
+    title: '{spoke} Key Vault'
+    component: Spoke secrets vaults
+    service: spoke-vaults
+    asset:
+      description: Key Vault Premium {name}, holding {spoke}'s customer-managed keys in HSMs and its workload secrets.
+        Public access is off, so it is reached only through {pe}.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: vault
+      tags:
+      - icon:azure-key-vault
+      - sec:secrets-broker
+      - compliance:fips-validated
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: data-with-asymmetric-shared-key
+      owner: Each spoke's owning team
+      confidentiality: strictly-confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Holds the spoke''s customer-managed keys
+        and workload secrets.
+
+        Integrity (Critical): A replaced key or secret compromises every store it protects.
+
+        Availability (Critical): The spoke''s services cannot start without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  recovery-vault:
+    title: '{spoke} Recovery Key Vault'
+    component: Recovery key vaults
+    asset:
+      description: Key Vault Premium {name} in US Gov Arizona, holding the same imported keys as {spoke}'s own vault.
+        It is reached only from the recovery key network, through {pe}.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: vault
+      tags:
+      - icon:azure-key-vault
+      - icon:azure-private-link
+      - compliance:fips-validated
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: data-with-asymmetric-shared-key
+      owner: Platform Team
+      confidentiality: strictly-confidential
+      integrity: critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Holds copies of each spoke''s customer-managed
+        keys.
+
+        Integrity (Critical): A replaced key would break recovery.
+
+        Availability (Important): Needed only when a region is lost.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  private-endpoint:
+    title: '{target} Private Endpoint'
+    asset:
+      description: Private endpoint {name} in the {subnet}, the only network path to {target_name}. The subnet's
+        NSG admits only the flows the approved-flow baseline maps.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: reverse-proxy
+      tags:
+      - icon:azure-private-link
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Carries everything sent to {target_name}.
+
+
+        Integrity (Important): It forwards traffic but cannot change what the service stores.
+
+
+        Availability (Important): The service is unreachable without it.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  aks-control-plane:
+    title: '{cluster} AKS Control Plane'
+    component: Dev, test, and stage clusters
+    service: aks-
+    asset:
+      description: The private API server and etcd of {name}, with Entra ID authentication, local accounts disabled,
+        etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: container-platform
+      tags:
+      - icon:azure-aks
+      - icon:kubernetes
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Each spoke's owning team
+      confidentiality: confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Confidential): Holds the cluster''s configuration and secrets
+        in etcd, encrypted with the spoke''s key.
+
+        Integrity (Critical): A changed workload or policy runs anything in the cluster.
+
+        Availability (Critical): No workload is scheduled without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  istio-ingress:
+    title: '{cluster} Istio Ingress Gateway'
+    asset:
+      description: The internal Istio ingress gateway of {name}, which receives traffic from the DMZ edge on a private
+        address and routes it to each app namespace over mutual TLS.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: reverse-proxy
+      tags:
+      - icon:azure-load-balancer
+      - net:ingress-path
+      - net:tls-terminator
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Confidential): Terminates the edge re-encrypted TLS for every
+        app in its cluster.
+
+        Integrity (Critical): A changed route sends traffic to the wrong namespace.
+
+        Availability (Critical): Every app in the cluster is unreachable without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  csi-driver:
+    title: '{cluster} Secrets Store CSI Driver'
+    asset:
+      description: The Key Vault provider add-on of {name}, which mounts {spoke}'s vault secrets into a pod's file
+        system under the pod's workload identity and rotates them.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: component
+      technology: tool
+      tags:
+      - icon:k8s-secret-csi
+      - mgmt:workload-identity-least-privilege
+      - mgmt:csp-managed
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: strictly-confidential
+      integrity: critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Mounts workload secrets into pods.
+
+        Integrity (Critical): A changed mount hands a pod the wrong secret.
+
+        Availability (Important): Pods needing secrets cannot start without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  app-gateway:
+    title: DMZ Application Gateway
+    component: Edge services
+    service: app-gateway
+    asset:
+      description: Application Gateway WAF v2 {name}, with WAF policy {policy}. It terminates user and partner TLS
+        in the DMZ edge subnet and re-encrypts to each spoke over the program PKI.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: waf
+      tags:
+      - icon:azure-app-gateway
+      - icon:azure-waf
+      - net:ingress-path
+      - net:tls-terminator
+      - net:ids-monitored
+      - zone:dmz
+      - mgmt:csp-managed
+      internet: true
+      machine: serverless
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Confidential): Terminates TLS for every user and partner session.
+
+        Integrity (Critical): A changed route or WAF policy exposes the apps behind it.
+
+        Availability (Critical): User and partner access stops without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  postgres:
+    title: '{label} Database Server'
+    asset:
+      description: Azure Database for PostgreSQL {version} flexible server {name}, holding {label}'s database on
+        its own customer-managed key, with a zone-redundant standby. Public access is off, so it is reached only
+        through {pe}.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: database
+      tags:
+      - icon:azure-database
+      - icon:postgresql
+      - mgmt:csp-managed
+      - ops:requires-backup
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Holds every team''s pages, up to CUI.
+
+        Integrity (Important): Altered procedures mislead the people who follow them.
+
+        Availability (Important): Teams lose their runbooks during an outage.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  nfs-share:
+    title: '{label} Shared Home'
+    asset:
+      description: Azure Files Premium NFS share {share} in storage account {name}, holding {label}'s shared home
+        on its own customer-managed key. Secure transfer is required, so every mount uses encryption in transit,
+        and it is reached only through {pe}.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: file-server
+      tags:
+      - icon:azure-storage
+      - mgmt:csp-managed
+      - ops:requires-backup
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Holds attachments and shared caches, up to CUI.
+
+        Integrity (Important): An altered attachment misleads its readers.
+
+        Availability (Important): Attachments are unavailable during an outage.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  log-analytics:
+    title: Security Log Analytics Workspace
+    asset:
+      description: Log Analytics workspace {name} in Platform Prod, receiving diagnostic and audit logs from every
+        cloud resource and the tenant. Local authentication, internet ingestion, and internet queries are off.
+        Agents and analysts reach it only through the Azure Monitor private link scope ampls-kestrel, while
+        diagnostic settings arrive on Azure's own channel.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: monitoring
+      tags:
+      - icon:azure-monitor
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Holds resource and audit logs from every spoke.
+
+        Integrity (Critical): Deleted or altered logs hide an attack.
+
+        Availability (Important): Detection slows, but operations continue.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  event-hub:
+    title: Security Export Event Hubs
+    service: security-export
+    asset:
+      description: Event Hubs namespace {name}, holding the security workspace's export for up to seven days. Only
+        the data center's Splunk forwarders read it, with Entra ID, through {pe}.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: stream-processing
+      tags:
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Holds up to seven days of security logs.
+
+        Integrity (Important): Altered events mislead the monitoring platform.
+
+        Availability (Important): The data center forwarders catch up after an outage.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  flow-log-storage:
+    title: Flow Log Storage
+    asset:
+      description: Storage account {name} in Platform Prod, holding every VNet flow log on its own customer-managed
+        key, with shared keys allowed only under the board's recorded exemption.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: block-storage
+      tags:
+      - icon:azure-storage
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: operational
+      justification_cia_rating: 'Confidentiality (Confidential): Flow logs map who talks to whom across the cloud.
+
+
+        Integrity (Important): Altered logs mislead an investigation.
+
+
+        Availability (Operational): Losing them delays investigations but stops no mission.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  evidence-storage:
+    title: Program Evidence Repository
+    asset:
+      description: Storage account {name} in Platform Prod, where every compliance record the teams produce lands
+        in one container under a locked time-based retention policy. It is reached only through {pe}.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: block-storage
+      tags:
+      - icon:azure-storage
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Security Team
+      confidentiality: confidential
+      integrity: critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Holds assessment evidence, up to CUI.
+
+
+        Integrity (Critical): Altered evidence would mislead the assessor and the AO.
+
+
+        Availability (Important): Filing and review wait during an outage.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  image-gallery:
+    title: VDI Image Gallery
+    asset:
+      description: Compute gallery {name}, holding the STIG golden image every VDI session host is built from, encrypted
+        under the desktops' disk encryption set.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: artifact-registry
+      tags:
+      - icon:azure-storage
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: critical
+      availability: operational
+      justification_cia_rating: 'Confidentiality (Confidential): The image reveals the desktops'' hardening.
+
+
+        Integrity (Critical): A tampered image would reach every administrator''s desktop.
+
+
+        Availability (Operational): New desktops wait during an outage, existing ones keep running.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+apps:
+  dependency-track:
+    title: Dependency-Track
+    asset:
+      description: OWASP Dependency-Track in its own Platform Prod namespace, matching every fielded SBOM daily
+        against public feeds and opening Jira tickets.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-application
+      tags:
+      - feature:file-upload-processing
+      - feature:background-jobs
+      - feature:public-api-endpoint
+      - net:external-api-consumer
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Holds every fielded release SBOM.
+
+        Integrity (Important): A suppressed finding hides a vulnerable release.
+
+        Availability (Important): New matches wait during an outage.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  gitlab-runners:
+    title: GitLab Runners
+    asset:
+      description: GitLab Runner on ephemeral pods in Platform Prod's runners node pool, one pod per job, with no
+        standing credentials.
+      type: process
+      usage: devops
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: build-pipeline
+      tags:
+      - feature:dynamic-code-execution
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: mission-critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Handle source code and signing requests in each
+        job.
+
+        Integrity (Mission-Critical): A compromised job can alter what is signed and released.
+
+        Availability (Important): Builds wait without them.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  coding-agent:
+    title: Coding Agent Service
+    asset:
+      description: The self-hosted coding agent, which clones and pushes code for each developer, makes every model
+        call, and runs each session in a sandbox reaching only cached packages.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: ai
+      tags:
+      - ai:code-execution
+      - ai:agent-memory
+      - ai:indirect-prompt-input
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: critical
+      availability: operational
+      justification_cia_rating: 'Confidentiality (Confidential): Reads the code a developer works on.
+
+        Integrity (Critical): A misled agent could propose harmful changes.
+
+        Availability (Operational): Developers work without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  service-desk:
+    title: Jira Service Management
+    asset:
+      description: Jira Service Management Data Center in Platform Prod, where IT Operations handles tickets, access
+        requests, and change records.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-application
+      tags:
+      - feature:admin-panel
+      - feature:file-upload-processing
+      - feature:email-sending
+      - feature:third-party-plugins
+      internet: false
+      machine: container
+      encryption: none
+      owner: IT Operations
+      confidentiality: confidential
+      integrity: critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Holds incident details and access requests.
+
+        Integrity (Critical): An altered approval grants access.
+
+        Availability (Important): Requests and incidents wait without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  confluence:
+    title: Confluence
+    asset:
+      description: Confluence Data Center from Atlassian's Helm chart, in its own Platform Prod namespace, with
+        Entra ID single sign-on and pages restricted by space.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-application
+      tags:
+      - icon:confluence
+      - feature:third-party-plugins
+      - feature:file-upload-processing
+      - feature:ugc-rendering
+      - feature:search-index
+      - feature:admin-panel
+      - feature:saml-sp
+      - feature:dynamic-code-execution
+      - feature:deserialization
+      - feature:import-export
+      - feature:pdf-generation
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Processes every team''s pages and attachments,
+        up to CUI.
+
+        Integrity (Important): Altered runbooks mislead the people who follow them.
+
+        Availability (Important): Teams work from cached copies during an outage.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  detection-serving:
+    title: Detection Model Serving
+    asset:
+      description: KServe in ML Prod, serving the cloud EO/IR and RF detection models to each mission team.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: ai
+      tags:
+      - ai:decision-support-output
+      - ai:model-package-signed
+      internet: false
+      machine: container
+      encryption: none
+      owner: ML Team
+      confidentiality: strictly-confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Processes mission imagery and signals.
+
+        Integrity (Critical): A replaced model yields wrong detections.
+
+        Availability (Critical): Analysts lose detections without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  embedding-endpoint:
+    title: Embedding Model Endpoint
+    asset:
+      description: The embedding model in ML Prod, which turns mission reports into embeddings for the report index.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: ai
+      tags:
+      - ai:model-package-signed
+      internet: false
+      machine: container
+      encryption: none
+      owner: ML Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Processes mission report text.
+
+        Integrity (Important): A replaced model degrades retrieval.
+
+        Availability (Important): Index updates wait without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  federated-aggregator:
+    title: Federated Learning Aggregator
+    asset:
+      description: The Flower server that combines model updates contributed by the aircraft into a candidate model.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: ai
+      tags:
+      - ai:air-gapped-model-delivery
+      internet: false
+      machine: container
+      encryption: none
+      owner: ML Team
+      confidentiality: confidential
+      integrity: critical
+      availability: operational
+      justification_cia_rating: 'Confidentiality (Confidential): Handles model updates from the aircraft.
+
+        Integrity (Critical): A poisoned update shapes the next model.
+
+        Availability (Operational): Federated rounds wait without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  experimentation-workspaces:
+    title: Experimentation Workspaces
+    asset:
+      description: A notebook service giving each data scientist an individual server, reached only from the ML
+        VDI pool, with downloads disabled.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-application
+      tags:
+      - feature:dynamic-code-execution
+      - feature:vdi-path
+      internet: false
+      machine: container
+      encryption: none
+      owner: ML Team
+      confidentiality: strictly-confidential
+      integrity: important
+      availability: operational
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Each workspace reads mission data.
+
+        Integrity (Important): Altered notebooks mislead experiments.
+
+        Availability (Operational): Exploration waits without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  analyst-portal:
+    title: Analyst Portal
+    asset:
+      description: The web application where imagery analysts search detections, review imagery and full- motion
+        video, and submit corrections.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-application
+      tags:
+      - data:payload
+      - feature:sensitive-business-flow
+      internet: false
+      machine: container
+      encryption: none
+      owner: Mission Team 1
+      confidentiality: strictly-confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Shows mission imagery and detections.
+
+        Integrity (Critical): An altered correction feeds retraining.
+
+        Availability (Critical): Analysts cannot review imagery without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  llm-assistant:
+    title: LLM Analyst Assistant
+    asset:
+      description: The retrieval application that answers analyst questions from mission reports, citing the reports
+        it drew on.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: ai
+      tags:
+      - ai:user-prompt-input
+      - ai:indirect-prompt-input
+      - ai:decision-support-output
+      - ai:output-confidence-disclosed
+      internet: false
+      machine: container
+      encryption: none
+      owner: Mission Team 1
+      confidentiality: strictly-confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Retrieves mission reports from both teams.
+
+        Integrity (Important): A poisoned report misleads its answers.
+
+        Availability (Important): Analysts search reports by hand without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  feedback-endpoint:
+    title: Feedback Endpoint
+    asset:
+      description: The team's endpoint that captures analyst corrections and routes them to its data lake zone.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-service-rest
+      tags:
+      - ai:human-labeling
+      internet: false
+      machine: container
+      encryption: none
+      owner: Mission Teams 1 and 2
+      confidentiality: confidential
+      integrity: critical
+      availability: operational
+      justification_cia_rating: 'Confidentiality (Confidential): Carry analyst corrections.
+
+        Integrity (Critical): A forged correction poisons retraining.
+
+        Availability (Operational): Corrections queue without them.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  signals-workbench:
+    title: Signals Workbench
+    asset:
+      description: The web application where signals analysts review RF detections, characterize emitters, and submit
+        corrections.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-application
+      tags:
+      - data:payload
+      - feature:sensitive-business-flow
+      internet: false
+      machine: container
+      encryption: none
+      owner: Mission Team 2
+      confidentiality: strictly-confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Shows RF detections and emitter data.
+
+        Integrity (Critical): An altered correction feeds retraining.
+
+        Availability (Critical): Signals analysts cannot work without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  partner-api:
+    title: Partner API
+    asset:
+      description: The API that releases approved detections and reports from both teams to coalition partner systems.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: web-service-rest
+      tags:
+      - feature:public-api-endpoint
+      - ops:api-abuse-logging-enabled
+      internet: false
+      machine: container
+      encryption: none
+      owner: Mission Team 2
+      confidentiality: confidential
+      integrity: critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Releases approved products to partners.
+
+        Integrity (Critical): A wrong release discloses data to a partner.
+
+        Availability (Important): Releases pause without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  planning-agent:
+    title: Mission-Planning Agent
+    asset:
+      description: The agent that drafts flight plans and collection requests, which an operator must approve before
+        they take effect.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: ai
+      tags:
+      - ai:user-prompt-input
+      - ai:ot-adjacent-output
+      - ai:decision-support-output
+      internet: false
+      machine: container
+      encryption: none
+      owner: Mission Team 2
+      confidentiality: strictly-confidential
+      integrity: mission-critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Reads collection requirements and flight
+        constraints.
+
+        Integrity (Mission-Critical): A misled plan could put an aircraft at risk if approved.
+
+        Availability (Important): Planners draft by hand without it.
+
+        '
+      multi_tenant: false
+      redundant: true
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+  report-index:
+    title: Report Indexer
+    asset:
+      description: The service that embeds new mission reports through the embedding endpoint and writes them into
+        the mission report index for the assistant's retrieval.
+      type: process
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: batch-processing
+      tags: []
+      internet: false
+      machine: container
+      encryption: none
+      owner: Mission Team 1
+      confidentiality: strictly-confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Strictly-Confidential): Reads mission reports from both teams.
+
+
+        Integrity (Important): A poisoned index misleads the assistant''s answers.
+
+
+        Availability (Important): New reports wait to be searchable during an outage.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}

@@ -13,7 +13,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.65 |
+| SCTM Version | 0.66 |
 | Date | 2027-12-23 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
@@ -91,6 +91,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.63 | 2027-12-18 | KESTREL ISSM | Recorded the privileged role catalog and group baseline |
 | 0.64 | 2027-12-19 | KESTREL ISSM | Recorded the approved-flow baseline and micro-segmentation |
 | 0.65 | 2027-12-23 | KESTREL ISSM | Recorded threat modeling, its asset libraries, and the design gate |
+| 0.66 | 2027-12-23 | KESTREL ISSM | Recorded threat models built with one asset per declared resource |
 
 ---
 

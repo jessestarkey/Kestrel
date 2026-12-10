@@ -1,49 +1,16 @@
 # ==============================================================================
-# KESTREL technical assets: The mission teams' applications.
+# KESTREL technical assets: The mission teams' managed services that no OpenTofu root declares yet.
 #
 # Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
 # and stores and its communication links. Each entry names the system description
 # component or managed service it stands for, and check_libraries.py tests the trace.
+#
+# Resources the code declares are generated, one entry per instance, into 10-cloud-resources.yml,
+# 11-cluster-services.yml, and 12-cluster-apps.yml. When a resource here gains an OpenTofu
+# declaration, move its description into tools/threat-models/asset-types.yaml and delete it here.
 # ==============================================================================
 
 technical_assets:
-  # component: Analyst portal
-  Analyst Portal:
-    id: analyst-portal
-    description: >
-      The web application where imagery analysts search detections, review imagery and full-
-      motion video, and submit corrections.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: web-application
-    tags:
-      - data:payload
-      - feature:sensitive-business-flow
-    internet: false
-    machine: container
-    encryption: none
-    owner: Mission Team 1
-    confidentiality: strictly-confidential
-    integrity: critical
-    availability: critical
-    justification_cia_rating: >
-      Confidentiality (Strictly-Confidential): Shows mission imagery and detections.
-
-      Integrity (Critical): An altered correction feeds retraining.
-
-      Availability (Critical): Analysts cannot review imagery without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: true
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
   # component: Portal database
   # service: portal-database
   Portal Database:
@@ -79,45 +46,6 @@ technical_assets:
     multi_tenant: false
     redundant: true
     custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: LLM analyst assistant
-  LLM Analyst Assistant:
-    id: llm-analyst-assistant
-    description: >
-      The retrieval application that answers analyst questions from mission reports, citing the
-      reports it drew on.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: ai
-    tags:
-      - ai:user-prompt-input
-      - ai:indirect-prompt-input
-      - ai:decision-support-output
-      - ai:output-confidence-disclosed
-    internet: false
-    machine: container
-    encryption: none
-    owner: Mission Team 1
-    confidentiality: strictly-confidential
-    integrity: important
-    availability: important
-    justification_cia_rating: >
-      Confidentiality (Strictly-Confidential): Retrieves mission reports from both teams.
-
-      Integrity (Important): A poisoned report misleads its answers.
-
-      Availability (Important): Analysts search reports by hand without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: true
     data_assets_processed: []
     data_assets_stored: []
     data_formats_accepted: []
@@ -160,119 +88,6 @@ technical_assets:
     data_formats_accepted: []
     communication_links: {}
 
-  # component: Signals workbench
-  Signals Workbench:
-    id: signals-workbench
-    description: >
-      The web application where signals analysts review RF detections, characterize emitters,
-      and submit corrections.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: web-application
-    tags:
-      - data:payload
-      - feature:sensitive-business-flow
-    internet: false
-    machine: container
-    encryption: none
-    owner: Mission Team 2
-    confidentiality: strictly-confidential
-    integrity: critical
-    availability: critical
-    justification_cia_rating: >
-      Confidentiality (Strictly-Confidential): Shows RF detections and emitter data.
-
-      Integrity (Critical): An altered correction feeds retraining.
-
-      Availability (Critical): Signals analysts cannot work without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: true
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Partner API
-  Partner API:
-    id: partner-api
-    description: >
-      The API that releases approved detections and reports from both teams to coalition partner
-      systems.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: web-service-rest
-    tags:
-      - feature:public-api-endpoint
-      - ops:api-abuse-logging-enabled
-    internet: false
-    machine: container
-    encryption: none
-    owner: Mission Team 2
-    confidentiality: confidential
-    integrity: critical
-    availability: important
-    justification_cia_rating: >
-      Confidentiality (Confidential): Releases approved products to partners.
-
-      Integrity (Critical): A wrong release discloses data to a partner.
-
-      Availability (Important): Releases pause without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: true
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Mission-planning agent
-  Mission-Planning Agent:
-    id: mission-planning-agent
-    description: >
-      The agent that drafts flight plans and collection requests, which an operator must approve
-      before they take effect.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: ai
-    tags:
-      - ai:user-prompt-input
-      - ai:ot-adjacent-output
-      - ai:decision-support-output
-    internet: false
-    machine: container
-    encryption: none
-    owner: Mission Team 2
-    confidentiality: strictly-confidential
-    integrity: mission-critical
-    availability: important
-    justification_cia_rating: >
-      Confidentiality (Strictly-Confidential): Reads collection requirements and flight
-      constraints.
-
-      Integrity (Mission-Critical): A misled plan could put an aircraft at risk if approved.
-
-      Availability (Important): Planners draft by hand without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: true
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
   # service: aci-agent-tools
   Agent Tool Containers:
     id: agent-tools
@@ -302,42 +117,6 @@ technical_assets:
       Integrity (Critical): A misused tool takes action for the agent.
 
       Availability (Operational): The agent cannot use its tools without them.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: true
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Feedback endpoints
-  Feedback Endpoints:
-    id: feedback-endpoints
-    description: >
-      Each team's endpoint that captures analyst corrections and routes them to that team's data
-      lake zone.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: web-service-rest
-    tags:
-      - ai:human-labeling
-    internet: false
-    machine: container
-    encryption: none
-    owner: Mission Teams 1 and 2
-    confidentiality: confidential
-    integrity: critical
-    availability: operational
-    justification_cia_rating: >
-      Confidentiality (Confidential): Carry analyst corrections.
-
-      Integrity (Critical): A forged correction poisons retraining.
-
-      Availability (Operational): Corrections queue without them.
     multi_tenant: false
     redundant: true
     custom_developed_parts: true

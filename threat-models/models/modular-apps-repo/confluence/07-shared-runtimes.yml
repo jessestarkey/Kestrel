@@ -1,7 +1,9 @@
 # ==============================================================================
 # Shared Runtimes
 # Confluence
-# Copied from the KESTREL libraries, with this application's links and data assets added.
+# Copied from the KESTREL libraries, one asset per resource the code declares, with this
+# application's links and data assets added. Each technical asset keeps its library
+# trace to the declaration it stands for.
 # ==============================================================================
 
 shared_runtimes:
@@ -9,13 +11,50 @@ shared_runtimes:
   # Source library: 01-aks-node-pools.yml
   Platform Prod Apps Node Pool:
     id: pool-plat-prod-apps
-    description: 'The prod cluster in Platform Prod: the apps pool of Standard_D8s_v5 nodes, scaling from
-      2 to 6. Every node runs the hardened AKS node image with host encryption, and pods share its kernel.'
+    description: 'The prod cluster in Platform Prod: the apps pool of Standard_D8s_v5 nodes, scaling from 2 to 6.
+      Every node runs the hardened AKS node image with host encryption, and pods share its kernel.'
     tags:
     - scope:ato-boundary
     - zone:restricted
     - compliance:fips-validated
     technical_assets_running:
-    - confluence
-    - istio-ingress-gateway
-    - secrets-store-csi-driver
+    - istio-ingress-plat-prod
+    - secrets-csi-plat-prod
+    - confluence-plat-prod
+    - service-desk-plat-prod
+
+  # Source library: 01-aks-node-pools.yml
+  Platform Prod Runners Node Pool:
+    id: pool-plat-prod-runners
+    description: 'The prod cluster in Platform Prod: the runners pool of Standard_D8s_v5 nodes, scaling from 2 to
+      10. Every node runs the hardened AKS node image with host encryption, and pods share its kernel.'
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    technical_assets_running:
+    - gitlab-runners-plat-prod
+
+  # Source library: 02-dedicated-hosts.yml
+  # iac: infra/landing-zone/hub module.hosts.azurerm_dedicated_host.this["zone1"]
+  Hub Dedicated Host zone1:
+    id: host-hub-zone1
+    description: Dedicated host host-hub-zone1 in host group hg-hub-zone1. Only one hub firewall run on it, so no
+      other tenant shares its hardware, as IL5 requires.
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    technical_assets_running:
+    - vm-hub-fw1
+
+  # Source library: 02-dedicated-hosts.yml
+  # iac: infra/landing-zone/hub module.hosts.azurerm_dedicated_host.this["zone2"]
+  Hub Dedicated Host zone2:
+    id: host-hub-zone2
+    description: Dedicated host host-hub-zone2 in host group hg-hub-zone2. Only one hub firewall run on it, so no
+      other tenant shares its hardware, as IL5 requires.
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    technical_assets_running:
+    - vm-hub-fw2

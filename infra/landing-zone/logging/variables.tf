@@ -18,6 +18,18 @@ variable "servicebus_private_dns_zone_id" {
   type        = string
 }
 
+variable "monitor_private_dns_zone_ids" {
+  description = "The Azure Monitor private link zones, from the private-dns root."
+  type        = list(string)
+
+  # Microsoft's Government zone list for Azure Monitor (subresource azuremonitor).
+  validation {
+    condition = alltrue([for z in ["privatelink.monitor.azure.us", "privatelink.adx.monitor.azure.us", "privatelink.oms.opinsights.azure.us", "privatelink.ods.opinsights.azure.us", "privatelink.agentsvc.azure-automation.us", "privatelink.blob.core.usgovcloudapi.net"] :
+    anytrue([for id in var.monitor_private_dns_zone_ids : endswith(id, "/privateDnsZones/${z}")])])
+    error_message = "The Azure Monitor private endpoint needs all six of its Azure Government zones."
+  }
+}
+
 variable "key_vault_id" {
   description = "Platform Prod's vault, which holds the imported flow log key."
   type        = string

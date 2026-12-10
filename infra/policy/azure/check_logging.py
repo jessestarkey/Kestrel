@@ -33,6 +33,7 @@ COVER = {
     'security-export': (['kestrel-log-eventhub'], None),
     'vuln-database': ([], ('databases', 'main.tf')),
     'confluence-database': ([], ('databases', 'main.tf')),
+    'confluence-shared-home': ([], ('file-shares', 'main.tf')),
 }
 for s in services:
     key = next((k for k in COVER if s['id'] == k or (k.endswith('-') and s['id'].startswith(k))), None)

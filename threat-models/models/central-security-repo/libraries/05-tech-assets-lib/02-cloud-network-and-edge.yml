@@ -1,94 +1,17 @@
 # ==============================================================================
-# KESTREL technical assets: The cloud network and its edge: the hub firewalls, the DMZ services, and the resolvers.
+# KESTREL technical assets: The cloud edge services no OpenTofu root declares yet: API Management,
+# the access proxy, the VDI brokers and session hosts, the cross domain gateway, and the resolvers.
 #
 # Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
 # and stores and its communication links. Each entry names the system description
 # component or managed service it stands for, and check_libraries.py tests the trace.
+#
+# Resources the code declares are generated, one entry per instance, into 10-cloud-resources.yml,
+# 11-cluster-services.yml, and 12-cluster-apps.yml. When a resource here gains an OpenTofu
+# declaration, move its description into tools/threat-models/asset-types.yaml and delete it here.
 # ==============================================================================
 
 technical_assets:
-  # component: Cloud network hub
-  Cloud Network Hub Firewalls:
-    id: cloud-network-hub
-    description: >
-      The VM-Series firewall pair at the center of the IL5 network, inspecting all traffic
-      between the spokes, the circuits, and the internet under the shared Panorama rule base.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: ips
-    tags:
-      - icon:azure-ngfw
-      - net:ids-monitored
-      - mgmt:self-managed-network-hardened
-    internet: false
-    machine: virtual
-    encryption: none
-    owner: Platform Team
-    confidentiality: confidential
-    integrity: mission-critical
-    availability: mission-critical
-    justification_cia_rating: >
-      Confidentiality (Confidential): Sees every flow between the spokes, the circuits, and the
-      internet.
-
-      Integrity (Mission-Critical): A changed rule base opens any path in the cloud.
-
-      Availability (Mission-Critical): Every cloud flow stops without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Edge services
-  # service: app-gateway
-  Application Gateway WAF:
-    id: app-gateway
-    description: >
-      Application Gateway WAF v2 in the DMZ, which terminates user and partner TLS, applies the
-      WAF policy, and re-encrypts to each spoke over the program PKI.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: waf
-    tags:
-      - icon:azure-app-gateway
-      - icon:azure-waf
-      - net:ingress-path
-      - net:tls-terminator
-      - net:ids-monitored
-      - zone:dmz
-      - mgmt:csp-managed
-    internet: true
-    machine: serverless
-    encryption: none
-    owner: Platform Team
-    confidentiality: confidential
-    integrity: critical
-    availability: critical
-    justification_cia_rating: >
-      Confidentiality (Confidential): Terminates TLS for every user and partner session.
-
-      Integrity (Critical): A changed route or WAF policy exposes the apps behind it.
-
-      Availability (Critical): User and partner access stops without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
   # service: api-management
   API Management Gateway:
     id: api-management
@@ -274,44 +197,6 @@ technical_assets:
       Integrity (Critical): A poisoned answer redirects any workload.
 
       Availability (Mission-Critical): No spoke resolves its private endpoints without them.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  Istio Ingress Gateway:
-    id: istio-ingress-gateway
-    description: >
-      The AKS add-on's internal Istio ingress gateway, which receives traffic from the DMZ edge
-      on a private address and routes it to each app namespace over mutual TLS.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: reverse-proxy
-    tags:
-      - icon:azure-load-balancer
-      - net:ingress-path
-      - net:tls-terminator
-    internet: false
-    machine: container
-    encryption: none
-    owner: Platform Team
-    confidentiality: confidential
-    integrity: critical
-    availability: critical
-    justification_cia_rating: >
-      Confidentiality (Confidential): Terminates the edge re-encrypted TLS for every app in its
-      cluster.
-
-      Integrity (Critical): A changed route sends traffic to the wrong namespace.
-
-      Availability (Critical): Every app in the cluster is unreachable without it.
     multi_tenant: false
     redundant: true
     custom_developed_parts: false

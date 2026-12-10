@@ -556,7 +556,7 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Mission Team 1 Prod Prod AKS Cluster:
+  Mission Team 1 Prod AKS Cluster:
     id: aks-mt1-prod-prod
     description: 'The prod AKS cluster in Mission Team 1 Prod: a private API server, Entra ID authentication with
       local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
@@ -852,7 +852,7 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Mission Team 2 Prod Prod AKS Cluster:
+  Mission Team 2 Prod AKS Cluster:
     id: aks-mt2-prod-prod
     description: 'The prod AKS cluster in Mission Team 2 Prod: a private API server, Entra ID authentication with
       local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
@@ -1061,7 +1061,7 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Platform Prod Gitlab Runners Namespace:
+  Platform Prod GitLab Runners Namespace:
     id: ns-plat-prod-gitlab-runners
     description: The gitlab-runners app's namespace. It starts from the default-deny baseline and allows only the
       flows the approved-flow baseline maps for the app.
@@ -1097,7 +1097,7 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Platform Prod Prod AKS Cluster:
+  Platform Prod AKS Cluster:
     id: aks-plat-prod-prod
     description: 'The prod AKS cluster in Platform Prod: a private API server, Entra ID authentication with local
       accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'

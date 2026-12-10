@@ -14,7 +14,7 @@
 
 ## What Was Done
 
-Confluence Data Center is modeled at the boundary KESTREL builds around it, not its internals. The model covers sign-in through Entra ID and the path from the DMZ edge through the hub firewall and the Istio gateway. It also covers the managed PostgreSQL server, the NFS shared home, the secrets read from the spoke's Key Vault, and the logs sent to the security workspace.
+Confluence Data Center is modeled at the boundary KESTREL builds around it, not its internals. The model covers sign-in through Entra ID, scripts calling the REST API with personal access tokens, and the path from the DMZ edge through the hub load balancer, both hub firewalls, and the Istio gateway. It also covers the managed PostgreSQL server, the NFS shared home, and the Platform Prod Key Vault, each reached through its own private endpoint, and the logs sent to the security workspace. The application link with the service desk and the pipeline job that publishes plans appear as links, with the service desk and the runners out of scope.
 
 Each asset in the model is copied from the program's libraries, so it describes what the code builds. Confluence was added to Platform Prod for this model, beside the service desk and under the same Atlassian license, with flow F44 and its own deny-all namespace. GitLab, Artifactory, and Dependency-Track follow as boundary models, due 2028-03-31.
 

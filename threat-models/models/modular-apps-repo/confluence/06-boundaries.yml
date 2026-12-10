@@ -1,7 +1,9 @@
 # ==============================================================================
 # Trust Boundaries
 # Confluence
-# Copied from the KESTREL libraries, with this application's links and data assets added.
+# Copied from the KESTREL libraries, one asset per resource the code declares, with this
+# application's links and data assets added. Each technical asset keeps its library
+# trace to the declaration it stands for.
 # ==============================================================================
 
 trust_boundaries:
@@ -9,8 +11,8 @@ trust_boundaries:
   # Source library: 01-perimeters.yml
   Azure Government:
     id: azure-government
-    description: Microsoft Azure Government, under its FedRAMP High and DoD IL5 authorizations. Microsoft
-      runs the physical infrastructure and the platform services.
+    description: Microsoft Azure Government, under its FedRAMP High and DoD IL5 authorizations. Microsoft runs the
+      physical infrastructure and the platform services.
     type: network-cloud-provider
     tags:
     - mgmt:csp-managed
@@ -24,8 +26,8 @@ trust_boundaries:
   # Source library: 01-perimeters.yml
   KESTREL Cloud Boundary:
     id: kestrel-cloud
-    description: 'KESTREL''s IL5 subscriptions: the hub and every spoke network, inside the authorization
-      boundary. All traffic in or out passes the hub firewalls.'
+    description: 'KESTREL''s IL5 subscriptions: the hub and every spoke network, inside the authorization boundary.
+      All traffic in or out passes the hub firewalls.'
     type: network-cloud-provider
     tags:
     - scope:ato-boundary
@@ -39,24 +41,24 @@ trust_boundaries:
   # Source library: 01-perimeters.yml
   Azure PaaS Services:
     id: azure-paas-services
-    description: Microsoft-managed platform services in KESTREL's subscriptions, such as Key Vault, managed
-      databases, and storage. Each is reached only through a private endpoint in its spoke.
+    description: Microsoft-managed platform services in KESTREL's subscriptions, such as Key Vault, managed databases,
+      and storage. Each is reached only through a private endpoint in its spoke.
     type: network-cloud-security-group
     tags:
     - mgmt:csp-managed
     - zone:restricted
     technical_assets_inside:
-    - confluence-database
-    - confluence-shared-home
-    - spoke-vault
-    - log-analytics-workspace
+    - kv-kestrel-plat-prod
+    - psql-kestrel-confluence
+    - stkestrelconfhomeva
+    - law-kestrel-security
     trust_boundaries_nested: []
 
   # Source library: 01-perimeters.yml
   Azure Tenant Services:
     id: azure-tenant-services
-    description: Services scoped to KESTREL's Entra ID tenant rather than deployed into a region, such as
-      Entra ID itself.
+    description: Services scoped to KESTREL's Entra ID tenant rather than deployed into a region, such as Entra ID
+      itself.
     type: network-cloud-provider
     tags:
     - mgmt:csp-managed
@@ -67,8 +69,8 @@ trust_boundaries:
   # Source library: 02-cloud-networks.yml
   DMZ VNet:
     id: vnet-dmz
-    description: The DMZ spoke network. It peers only with the hub, and its routes send all traffic leaving
-      it through the hub firewalls.
+    description: The DMZ spoke network. It peers only with the hub, and its routes send all traffic leaving it through
+      the hub firewalls.
     type: network-cloud-security-group
     tags:
     - zone:dmz
@@ -80,22 +82,22 @@ trust_boundaries:
   # Source library: 02-cloud-networks.yml
   DMZ Edge Subnet:
     id: snet-dmz-edge
-    description: The edge subnet of the DMZ network, 10.20.16.0/24, where its NSG admits only the flows
-      the approved-flow baseline and the rule base allow.
+    description: The edge subnet of the DMZ network, 10.20.16.0/24, where its NSG admits only the flows the approved-flow
+      baseline and the rule base allow.
     type: network-cloud-security-group
     tags:
     - zone:dmz
     - icon:azure-subnet
     - icon:azure-nsg
     technical_assets_inside:
-    - app-gateway
+    - agw-dmz-edge
     trust_boundaries_nested: []
 
   # Source library: 02-cloud-networks.yml
   Hub VNet:
     id: vnet-hub
-    description: The cloud hub network, holding the VM-Series firewall pair that inspects all traffic between
-      the spokes, the circuits, and the internet.
+    description: The cloud hub network, holding the VM-Series firewall pair that inspects all traffic between the
+      spokes, the circuits, and the internet.
     type: network-cloud-security-group
     tags:
     - zone:dmz
@@ -107,21 +109,22 @@ trust_boundaries:
   # Source library: 02-cloud-networks.yml
   Hub Trust Subnet:
     id: snet-hub-trust
-    description: The trust subnet of the Hub network, 10.20.0.0/26, where it carries the firewall pair's
-      interfaces.
+    description: The trust subnet of the Hub network, 10.20.0.0/26, where it carries the firewall pair's interfaces.
     type: network-cloud-security-group
     tags:
     - zone:dmz
     - icon:azure-subnet
     technical_assets_inside:
-    - cloud-network-hub
+    - lb-hub-firewalls
+    - vm-hub-fw1
+    - vm-hub-fw2
     trust_boundaries_nested: []
 
   # Source library: 02-cloud-networks.yml
   Platform Prod VNet:
     id: vnet-plat-prod
-    description: The Platform Prod spoke network. It peers only with the hub, and its routes send all traffic
-      leaving it through the hub firewalls.
+    description: The Platform Prod spoke network. It peers only with the hub, and its routes send all traffic leaving
+      it through the hub firewalls.
     type: network-cloud-security-group
     tags:
     - zone:restricted
@@ -129,12 +132,29 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested:
     - snet-plat-prod-aks
+    - snet-plat-prod-private-endpoints
+
+  # Source library: 02-cloud-networks.yml
+  Platform Prod Private Endpoints Subnet:
+    id: snet-plat-prod-private-endpoints
+    description: The private-endpoints subnet of the Platform Prod network, 10.20.75.0/24, where its NSG admits only
+      the flows the approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside:
+    - pe-kv-kestrel-plat-prod
+    - pe-psql-kestrel-confluence
+    - pe-stkestrelconfhomeva
+    trust_boundaries_nested: []
 
   # Source library: 02-cloud-networks.yml
   Platform Prod AKS Subnet:
     id: snet-plat-prod-aks
-    description: The aks subnet of the Platform Prod network, 10.20.64.0/21, where its NSG admits only the
-      flows the approved-flow baseline and the rule base allow.
+    description: The aks subnet of the Platform Prod network, 10.20.64.0/21, where its NSG admits only the flows the
+      approved-flow baseline and the rule base allow.
     type: network-cloud-security-group
     tags:
     - zone:restricted
@@ -145,52 +165,79 @@ trust_boundaries:
     - aks-plat-prod-prod
 
   # Source library: 03-clusters-and-namespaces.yml
-  Platform Prod Prod AKS Cluster:
+  Platform Prod AKS Cluster:
     id: aks-plat-prod-prod
-    description: 'The prod AKS cluster in Platform Prod: a private API server, Entra ID authentication with
-      local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
+    description: 'The prod AKS cluster in Platform Prod: a private API server, Entra ID authentication with local
+      accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
     tags:
     - zone:restricted
     - icon:azure-aks
-    technical_assets_inside: []
+    technical_assets_inside:
+    - aks-plat-prod
     trust_boundaries_nested:
     - ns-plat-prod-aks-istio-ingress
     - ns-plat-prod-kube-system
     - ns-plat-prod-confluence
+    - ns-plat-prod-service-desk
+    - ns-plat-prod-gitlab-runners
 
   # Source library: 03-clusters-and-namespaces.yml
   Platform Prod AKS Istio Ingress Namespace:
     id: ns-plat-prod-aks-istio-ingress
-    description: The internal Istio ingress gateway, which receives traffic from the DMZ edge and routes
-      it to each app namespace over mutual TLS.
+    description: The internal Istio ingress gateway, which receives traffic from the DMZ edge and routes it to each
+      app namespace over mutual TLS.
     type: network-policy-namespace-isolation
     tags:
     - icon:k8s-namespace
     technical_assets_inside:
-    - istio-ingress-gateway
+    - istio-ingress-plat-prod
     trust_boundaries_nested: []
 
   # Source library: 03-clusters-and-namespaces.yml
   Platform Prod Kube System Namespace:
     id: ns-plat-prod-kube-system
-    description: The cluster add-ons Microsoft manages, including the Secrets Store CSI driver that mounts
-      Key Vault secrets into pods.
+    description: The cluster add-ons Microsoft manages, including the Secrets Store CSI driver that mounts Key Vault
+      secrets into pods.
     type: network-policy-namespace-isolation
     tags:
     - icon:k8s-namespace
     technical_assets_inside:
-    - secrets-store-csi-driver
+    - secrets-csi-plat-prod
     trust_boundaries_nested: []
 
   # Source library: 03-clusters-and-namespaces.yml
   Platform Prod Confluence Namespace:
     id: ns-plat-prod-confluence
-    description: The confluence app's namespace. It starts from the default-deny baseline and allows only
-      the flows the approved-flow baseline maps for the app.
+    description: The confluence app's namespace. It starts from the default-deny baseline and allows only the flows
+      the approved-flow baseline maps for the app.
     type: network-policy-namespace-isolation
     tags:
     - icon:k8s-namespace
     technical_assets_inside:
-    - confluence
+    - confluence-plat-prod
+    trust_boundaries_nested: []
+
+  # Source library: 03-clusters-and-namespaces.yml
+  Platform Prod Service Desk Namespace:
+    id: ns-plat-prod-service-desk
+    description: The service-desk app's namespace. It starts from the default-deny baseline and allows only the flows
+      the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside:
+    - service-desk-plat-prod
+    trust_boundaries_nested: []
+
+  # Source library: 03-clusters-and-namespaces.yml
+  Platform Prod GitLab Runners Namespace:
+    id: ns-plat-prod-gitlab-runners
+    description: The gitlab-runners app's namespace. It starts from the default-deny baseline and allows only the
+      flows the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside:
+    - gitlab-runners-plat-prod
     trust_boundaries_nested: []

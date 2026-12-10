@@ -23,6 +23,7 @@ private_endpoint_zones = [
   "privatelink.servicebus.usgovcloudapi.net",
   "privatelink.azure-api.us",
   "privatelink.monitor.azure.us",
+  "privatelink.adx.monitor.azure.us",
   "privatelink.oms.opinsights.azure.us",
   "privatelink.ods.opinsights.azure.us",
   "privatelink.agentsvc.azure-automation.us",

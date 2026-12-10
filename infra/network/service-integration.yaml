@@ -174,5 +174,15 @@ services:
     owner: Platform Team
     reviewed: 2027-12-23
 
+  - id: confluence-shared-home
+    service: Azure Files Premium NFS share, Confluence's shared home
+    spoke: plat-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: NFS 4.1 with encryption in transit on 2049 at a private endpoint, reached only from Platform Prod's AKS cluster
+    connections: []
+    owner: Platform Team
+    reviewed: 2027-12-23
+
 # Connections ended at a review, with the reason. None have been ended yet.
 terminated: []

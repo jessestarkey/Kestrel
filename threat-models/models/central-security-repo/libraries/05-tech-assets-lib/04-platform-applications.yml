@@ -1,9 +1,14 @@
 # ==============================================================================
-# KESTREL technical assets: The applications every team builds and works through, in Platform Prod.
+# KESTREL technical assets: The platform applications that run outside the clusters: GitLab and
+# Artifactory with its package mirror.
 #
 # Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
 # and stores and its communication links. Each entry names the system description
 # component or managed service it stands for, and check_libraries.py tests the trace.
+#
+# Resources the code declares are generated, one entry per instance, into 10-cloud-resources.yml,
+# 11-cluster-services.yml, and 12-cluster-apps.yml. When a resource here gains an OpenTofu
+# declaration, move its description into tools/threat-models/asset-types.yaml and delete it here.
 # ==============================================================================
 
 technical_assets:
@@ -38,41 +43,6 @@ technical_assets:
       Integrity (Mission-Critical): A changed merge or pipeline ships code to the aircraft.
 
       Availability (Critical): Builds and releases stop without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  GitLab Runners:
-    id: gitlab-runners
-    description: >
-      GitLab Runner on ephemeral pods in Platform Prod's runners node pool, one pod per job,
-      with no standing credentials.
-    type: process
-    usage: devops
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: build-pipeline
-    tags:
-      - feature:dynamic-code-execution
-    internet: false
-    machine: container
-    encryption: none
-    owner: Platform Team
-    confidentiality: confidential
-    integrity: mission-critical
-    availability: important
-    justification_cia_rating: >
-      Confidentiality (Confidential): Handle source code and signing requests in each job.
-
-      Integrity (Mission-Critical): A compromised job can alter what is signed and released.
-
-      Availability (Important): Builds wait without them.
     multi_tenant: false
     redundant: true
     custom_developed_parts: false
@@ -147,167 +117,6 @@ technical_assets:
       Integrity (Critical): A poisoned package reaches every build.
 
       Availability (Important): Builds that need new packages wait.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Vulnerability monitor
-  Dependency-Track:
-    id: dependency-track
-    description: >
-      OWASP Dependency-Track in its own Platform Prod namespace, matching every fielded SBOM
-      daily against public feeds and opening Jira tickets.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: web-application
-    tags:
-      - feature:file-upload-processing
-      - feature:background-jobs
-      - feature:public-api-endpoint
-      - net:external-api-consumer
-    internet: false
-    machine: container
-    encryption: none
-    owner: Platform Team
-    confidentiality: confidential
-    integrity: important
-    availability: important
-    justification_cia_rating: >
-      Confidentiality (Confidential): Holds every fielded release SBOM.
-
-      Integrity (Important): A suppressed finding hides a vulnerable release.
-
-      Availability (Important): New matches wait during an outage.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Coding agent service
-  Coding Agent Service:
-    id: coding-agent-service
-    description: >
-      The self-hosted coding agent, which clones and pushes code for each developer, makes every
-      model call, and runs each session in a sandbox reaching only cached packages.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: ai
-    tags:
-      - ai:code-execution
-      - ai:agent-memory
-      - ai:indirect-prompt-input
-    internet: false
-    machine: container
-    encryption: none
-    owner: Platform Team
-    confidentiality: confidential
-    integrity: critical
-    availability: operational
-    justification_cia_rating: >
-      Confidentiality (Confidential): Reads the code a developer works on.
-
-      Integrity (Critical): A misled agent could propose harmful changes.
-
-      Availability (Operational): Developers work without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: true
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Service desk platform
-  Jira Service Management:
-    id: service-desk
-    description: >
-      Jira Service Management Data Center in Platform Prod, where IT Operations handles tickets,
-      access requests, and change records.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: web-application
-    tags:
-      - feature:admin-panel
-      - feature:file-upload-processing
-      - feature:email-sending
-      - feature:third-party-plugins
-    internet: false
-    machine: container
-    encryption: none
-    owner: IT Operations
-    confidentiality: confidential
-    integrity: critical
-    availability: important
-    justification_cia_rating: >
-      Confidentiality (Confidential): Holds incident details and access requests.
-
-      Integrity (Critical): An altered approval grants access.
-
-      Availability (Important): Requests and incidents wait without it.
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
-    data_formats_accepted: []
-    communication_links: {}
-
-  # component: Documentation platform
-  Confluence:
-    id: confluence
-    description: >
-      Confluence Data Center from Atlassian's Helm chart, in its own Platform Prod namespace,
-      with Entra ID single sign-on and pages restricted by space.
-    type: process
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope:
-    size: service
-    technology: web-application
-    tags:
-      - feature:third-party-plugins
-      - feature:file-upload-processing
-      - feature:ugc-rendering
-      - feature:search-index
-      - feature:admin-panel
-      - feature:saml-sp
-      - feature:dynamic-code-execution
-      - feature:deserialization
-      - feature:import-export
-      - feature:pdf-generation
-    internet: false
-    machine: container
-    encryption: none
-    owner: Platform Team
-    confidentiality: confidential
-    integrity: important
-    availability: important
-    justification_cia_rating: >
-      Confidentiality (Confidential): Processes every team's pages and attachments, up to CUI.
-
-      Integrity (Important): Altered runbooks mislead the people who follow them.
-
-      Availability (Important): Teams work from cached copies during an outage.
     multi_tenant: false
     redundant: true
     custom_developed_parts: false

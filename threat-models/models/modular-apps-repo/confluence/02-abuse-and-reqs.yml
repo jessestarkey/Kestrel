@@ -787,7 +787,9 @@ security_design:
         default-deny baseline, allows only the flows in flows.yaml, and mounts no service
         account token. The Helm values drop every Linux capability and bar privilege escalation.
         Confluence's local home and Tomcat's temp, work, and logs directories are mounted
-        volumes, so the root file system is mounted read-only.
+        volumes, so the root file system is mounted read-only. Every application namespace
+        enforces the restricted Pod Security Standard, which refuses privileged pods, host
+        namespaces, and host paths, so no workload in the cluster can reach its node.
 
     - name: Virtual Machine Hardening
       description: >
@@ -842,8 +844,8 @@ security_design:
       implementation: >
         Confluence has no sequential workflow to skip, since every action passes the same
         permission check whatever the order. Bulk space export lets an authorized user copy a
-        whole space quickly, so it is limited to space administrators, and Splunk alerts on
-        export events in Confluence's audit log.
+        whole space quickly, so it is limited to space administrators. Each export is recorded
+        in Confluence's audit log, and Splunk alerts on it once DE-2.1 collects that log.
 
     - name: API and Real-Time Interface Security
       description: >
@@ -855,6 +857,15 @@ security_design:
         Confluence's REST API is reached only through the edge, never from the internet
         directly. The Application Gateway WAF applies the OWASP Core Rule Set, and pod resource
         limits keep a saturated Confluence from exhausting the node.
+
+        Scripts call the API with personal access tokens. Every token expires within 90 days,
+        tokens without an expiry are turned off, and a user may hold at most five. The pipeline
+        publishes plans with a dedicated publisher account whose token sits in the Platform Prod
+        vault.
+
+        Confluence and the service desk reach each other only through an OAuth 2.0 application
+        link, which a system administrator configures with a fixed base URL. Each call acts as
+        the signed-in user, so a page shows only the issues that user may read.
 
     - name: File Handling
       description: >
@@ -940,10 +951,11 @@ security_design:
       status: planned
       requirements: ["ASVS V16.1", "ASVS V16.2", "ASVS V16.3", "ASVS V16.4", "ASVS V16.5"]
       implementation: >
-        Confluence's audit log records sign-ins, permission changes, and exports. Its container
-        logs reach the security Log Analytics workspace through the monitoring agent, and the
-        workspace's export reaches Splunk. The database sends its own audit logs through its
-        diagnostic settings. Entra ID's sign-in, audit, and provisioning logs reach the same
+        Confluence's audit log records sign-ins, permission changes, and exports, and it is
+        kept in Confluence's database. Confluence's audit, access, and application logs do not
+        reach Splunk yet, since no cluster collects container logs. Container log collection
+        comes with Log Collection (DE-2.1), through Azure Monitor Agent and the Azure Monitor
+        private link. The database sends its own audit logs through its diagnostic settings. Entra ID's sign-in, audit, and provisioning logs reach the same
         workspace through the tenant's diagnostic setting in the logging root, and from there
         Splunk. Production error pages show no stack traces.
 

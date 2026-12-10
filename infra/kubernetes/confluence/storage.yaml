@@ -1,0 +1,73 @@
+# Confluence's shared home and secrets, in the confluence namespace. AP-1.4.
+#
+# The shared home is the NFS share the file shares root builds, bound statically so the
+# claim can only reach that share. The Azure Files CSI driver mounts it through the AZNFS
+# helper with encryption in transit, since the account requires secure transfer.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: confluence-shared-home
+spec:
+  capacity:
+    storage: 512Gi
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: azurefile-csi-premium
+  mountOptions: [nconnect=4, noresvport, actimeo=30]
+  csi:
+    driver: file.csi.azure.com
+    volumeHandle: stkestrelconfhomeva_shared-home
+    volumeAttributes:
+      resourceGroup: rg-plat-prod-file-shares
+      storageAccount: stkestrelconfhomeva
+      shareName: shared-home
+      protocol: nfs
+      encryptInTransit: "true"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: confluence-shared-home
+  namespace: confluence
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi-premium
+  volumeName: confluence-shared-home
+  resources:
+    requests:
+      storage: 512Gi
+---
+# The database credentials and the license, synced from the vault when the pod mounts them.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: confluence
+  namespace: confluence
+spec:
+  provider: azure
+  parameters:
+    clientID: "00000000-0000-0000-0000-000000000219"
+    keyvaultName: kv-kestrel-plat-prod
+    tenantId: "00000000-0000-0000-0000-000000000000"
+    cloudName: AzureUSGovernmentCloud
+    objects: |
+      array:
+        - |
+          objectName: confluence-db-username
+          objectType: secret
+        - |
+          objectName: confluence-db-password
+          objectType: secret
+        - |
+          objectName: confluence-license
+          objectType: secret
+  secretObjects:
+    - secretName: confluence-db
+      type: Opaque
+      data:
+        - { objectName: confluence-db-username, key: username }
+        - { objectName: confluence-db-password, key: password }
+    - secretName: confluence-license
+      type: Opaque
+      data:
+        - { objectName: confluence-license, key: license-key }

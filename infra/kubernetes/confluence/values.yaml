@@ -1,0 +1,98 @@
+# Helm values for Confluence Data Center 10.2.22, chart confluence 2.0.22, on Platform
+# Prod's prod cluster in the confluence namespace. AP-1.4.
+#
+# Confluence is the documentation platform where every team keeps its plans, runbooks,
+# designs, and procedures (system description, Platform Prod). check.py tests this file
+# against the database and file share roots, the vault register, and the threat model.
+#
+# Images come through Artifactory's Docker Hub mirror, pinned by digest. The database is
+# psql-kestrel-confluence, reached at its private endpoint over TLS that verifies the
+# server's certificate. The shared home is the NFS share in stkestrelconfhomeva, mounted
+# with encryption in transit. Credentials and the license come from Platform Prod's vault
+# through the secrets store CSI driver, never from this file.
+image:
+  repository: artifactory.kestrel.mil/dockerhub/atlassian/confluence
+  tag: "10.2.22@sha256:17a530bd67a66797174965e4980518883c576b9b08be7f701051527426433b24"
+
+replicaCount: 1
+
+serviceAccount:
+  create: true
+  name: confluence
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000219"
+
+database:
+  type: postgresql
+  url: "jdbc:postgresql://psql-kestrel-confluence.postgres.database.usgovcloudapi.net:5432/confluence?sslmode=verify-full&sslrootcert=/etc/kestrel/postgres-roots/roots.pem"
+  credentials:
+    secretName: confluence-db
+    usernameSecretKey: username
+    passwordSecretKey: password
+
+volumes:
+  localHome:
+    persistentVolumeClaim:
+      create: true
+      storageClassName: managed-csi-premium
+      resources:
+        requests:
+          storage: 50Gi
+  sharedHome:
+    persistentVolumeClaim:
+      create: false
+    customVolume:
+      persistentVolumeClaim:
+        claimName: confluence-shared-home
+
+podLabels:
+  azure.workload.identity/use: "true"
+
+confluence:
+  # The namespace baseline admits pod traffic on 8080 only, so Confluence listens there.
+  ports:
+    http: 8080
+  license:
+    secretName: confluence-license
+    secretKey: license-key
+  # One node today. A second node needs a Hazelcast flow between the pods, which the
+  # namespace baseline denies.
+  clustering:
+    enabled: false
+  session:
+    timeout: 15
+  additionalJvmArgs:
+    # Personal access tokens stay available to scripts and integrations, but each must
+    # expire within 90 days, and a user may hold at most five. ID-2.4.
+    - -Datlassian.pats.enabled=true
+    - -Datlassian.pats.eternal.tokens.enabled=false
+    - -Datlassian.pats.max.tokens.expiry.days=90
+    - -Datlassian.pats.max.tokens.per.user=5
+
+# Collaborative editing stays off, so Synchrony's separate service and its flows are not
+# deployed.
+synchrony:
+  enabled: false
+
+# Nothing is sent to Atlassian's analytics pipeline from inside the boundary.
+atlassianAnalyticsAndSupport:
+  analytics:
+    enabled: false
+  helmValues:
+    enabled: false
+
+# clamd runs beside Confluence so Attachment Checker can scan each upload in the pod.
+# Its signatures come through Artifactory under AP-2.6. The clamdscan client the app
+# calls arrives with the program's Confluence image, also under AP-2.6, so scanning
+# starts when that image replaces Atlassian's.
+additionalContainers:
+  - name: clamd
+    image: artifactory.kestrel.mil/dockerhub/clamav/clamav:1.5.5-debian@sha256:486d0e5f2f54efe773304043ea26b74b1e4d64d7d22c54b32e596ad3634c58fd
+    env:
+      - name: CLAMAV_NO_FRESHCLAMD
+        value: "true"
+    ports:
+      - { name: clamd, containerPort: 3310 }
+    resources:
+      requests: { cpu: 500m, memory: 2Gi }
+      limits: { cpu: "1", memory: 4Gi }

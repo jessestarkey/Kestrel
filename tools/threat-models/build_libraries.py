@@ -75,7 +75,7 @@ SPOKES = spokes()
 
 ACRONYMS = {'aks': 'AKS', 'ml': 'ML', 'dns': 'DNS', 'apim': 'APIM', 'cds': 'CDS', 'vdi': 'VDI', 'llm': 'LLM',
             'oob': 'OOB', 'it': 'IT', 'ot': 'OT', 'dmz': 'DMZ', 'api': 'API', 'tier0': 'Tier 0',
-            'mt1': 'Mission Team 1', 'mt2': 'Mission Team 2'}
+            'mt1': 'Mission Team 1', 'mt2': 'Mission Team 2', 'gitlab': 'GitLab'}
 
 
 def title(text):
@@ -93,6 +93,15 @@ def boundary(id_, desc, type_, tags, nested=None):
 
 def cluster_id(spoke, cluster):
     return f'aks-{spoke}-{cluster}'
+
+
+def cluster_label(spoke, cluster):
+    """A prod spoke's single cluster takes the spoke's name, as the AKS module names it."""
+    return NAMES[spoke] if cluster == 'prod' else f'{NAMES[spoke]} {title(cluster)}'
+
+
+def cluster_name(spoke, cluster):
+    return spoke if cluster == 'prod' else f'{spoke}-{cluster}'
 
 
 def cloud_networks():
@@ -130,7 +139,7 @@ def clusters_and_namespaces():
                 label = f'{NAMES[spoke]} {title(c) + " " if many else ""}{title(ns)} Namespace'
                 out[label] = boundary(nid, desc, 'network-policy-namespace-isolation', ['icon:k8s-namespace'])
                 nested.append(nid)
-            out[f'{NAMES[spoke]} {title(c)} AKS Cluster'] = boundary(
+            out[f'{cluster_label(spoke, c)} AKS Cluster'] = boundary(
                 cid, f'The {c} AKS cluster in {NAMES[spoke]}: a private API server, Entra ID authentication with local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.',
                 'network-cloud-security-group', [zone(spoke), 'icon:azure-aks'], nested)
     return out
@@ -153,7 +162,7 @@ def node_pools():
     for spoke, s in SPOKES.items():
         many = len(s['clusters']) > 1
         for c, p in s['clusters'].items():
-            prefix = f'{NAMES[spoke]} {title(c) + " " if many else ""}'
+            prefix = f'{cluster_label(spoke, c)} '
             pools = {'system': f'the system pool of {p["system"]} nodes, which runs only the cluster' + chr(39) + 's add-ons'}
             for u, v in p['user'].items():
                 pools[u] = f'the {u} pool of {v["vm_size"]} nodes, scaling from {v["min"]} to {v["max"]}'
@@ -165,6 +174,179 @@ def node_pools():
                     'technical_assets_running': []}
     return out
 
+
+# ---------------------------------------------------------------------------------------
+# Technical assets and dedicated hosts: one entry per resource the code declares.
+# ---------------------------------------------------------------------------------------
+TYPES = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'threat-models', 'asset-types.yaml'), encoding='utf-8'))
+
+
+def tf_name(root, rtype, label):
+    """The literal name a root gives one of its resources."""
+    for f in sorted(glob.glob(os.path.join(LZ, root, '*.tf'))):
+        m = re.search('^resource "' + rtype + '" "' + label + '" [{](.*?)^[}]', open(f, encoding='utf-8').read(), re.M | re.S)
+        if m:
+            return re.search('^  name += "([^"]+)"', m.group(1), re.M).group(1)
+    raise SystemExit(f'{root}: declares no {rtype}.{label}')
+
+
+def tfvars_map(root, var):
+    """Each entry of a map variable in a root's values, with its string and number fields."""
+    t = tfvars(os.path.join(LZ, root, 'kestrel.auto.tfvars'))
+    block = re.search('^' + var + ' = [{](.*?)^[}]', t, re.M | re.S).group(1)
+    return {k: dict(re.findall('([a-z_]+) += "?([^",' + NL + ']+)"?', body))
+            for k, body in re.findall('^  ([a-z0-9-]+) = [{](.*?)^  [}]', block, re.M | re.S)}
+
+
+def hosts(spoke):
+    t = tfvars(os.path.join(LZ, 'spokes', spoke + '.tfvars'))
+    block = re.search('^hosts = [{](.*?)^[}]', t, re.M | re.S)
+    return dict(re.findall('^ +([a-z0-9-]+) = [{] *group *= *"([^"]+)"', block.group(1), re.M)) if block else {}
+
+
+def fill(text, values):
+    return text.format(**values) if isinstance(text, str) else text
+
+
+def asset(kind, values, id_, traces, group='resources'):
+    t = TYPES[group][kind]
+    a = {k: fill(v, values) for k, v in t['asset'].items()}
+    title_ = fill(t['title'], values)
+    comments = list(traces)
+    if t.get('component'):
+        comments.insert(0, ('component', t['component']))
+    if t.get('service'):
+        comments.insert(1 if t.get('component') else 0, ('service', t['service']))
+    return title_, dict({'id': id_}, **a), comments
+
+
+def pe(out, target_title, target_name, pe_name, subnet_spoke, trace, target_asset):
+    values = {'name': pe_name, 'target': target_title, 'target_name': target_name,
+              'subnet': f'{NAMES[subnet_spoke]} {title("private-endpoints")} Subnet'}
+    t, a, c = asset('private-endpoint', values, pe_name, [trace])
+    for k in ('confidentiality', 'integrity', 'availability'):
+        a[k] = target_asset[k]
+    out[t] = (a, c)
+
+
+def cloud_resources():
+    out = {}
+    hub = open(os.path.join(LZ, 'hub', 'main.tf'), encoding='utf-8').read()
+    fws = dict(re.findall('([a-z0-9]+) = "([0-9])"', re.search('firewalls = [{]([^}]*)[}]', hub).group(1)))
+    for fw, zone in fws.items():
+        name = f'vm-hub-{fw}'
+        t, a, c = asset('firewall', {'name': name, 'zone': zone, 'KEY': fw.upper()}, name,
+                        [('iac', f'infra/landing-zone/hub azurerm_linux_virtual_machine.firewall["{fw}"]')])
+        out[t] = (a, c)
+    lb = tf_name('hub', 'azurerm_lb', 'firewalls')
+    t, a, c = asset('firewall-lb', {'name': lb}, lb, [('iac', 'infra/landing-zone/hub azurerm_lb.firewalls')])
+    out[t] = (a, c)
+    agw = tf_name('edge', 'azurerm_application_gateway', 'edge')
+    waf = tf_name('edge', 'azurerm_web_application_firewall_policy', 'edge')
+    t, a, c = asset('app-gateway', {'name': agw, 'policy': waf}, agw, [('iac', 'infra/landing-zone/edge azurerm_application_gateway.edge')])
+    out[t] = (a, c)
+    # Each spoke's vault and recovery vault, and the hub's, with their private endpoints.
+    for spoke in [s for s in SPOKES if s != 'recovery-keys']:
+        root, vars_ = ('infra/landing-zone/hub', '') if spoke == 'hub' else ('infra/landing-zone/spoke', f' (infra/landing-zone/spokes/{spoke}.tfvars)')
+        for kind, name, module, subnet_spoke in (('key-vault', f'kv-kestrel-{spoke}', 'key_vault', 'plat-prod' if spoke == 'hub' else spoke),
+                                                 ('recovery-vault', f'kv-kdr-{spoke}', 'recovery_vault', 'recovery-keys')):
+            values = {'name': name, 'spoke': NAMES[spoke], 'pe': f'pe-{name}'}
+            t, a, c = asset(kind, values, name, [('iac', f'{root} module.{module}.azurerm_key_vault.this{vars_}')])
+            out[t] = (a, c)
+            pe(out, t, name, f'pe-{name}', subnet_spoke, ('iac', f'{root} module.{module}.azurerm_private_endpoint.vault{vars_}'), a)
+    labels = TYPES['labels']
+    for k, v in tfvars_map('databases', 'servers').items():
+        name = f'psql-kestrel-{k}'
+        values = {'name': name, 'version': v['version'], 'label': labels[k], 'pe': f'pe-{name}'}
+        t, a, c = asset('postgres', values, name, [('service', TYPES['services']['postgres'][k]),
+                                                     ('iac', f'infra/landing-zone/databases azurerm_postgresql_flexible_server.this["{k}"]')])
+        out[t] = (a, c)
+        pe(out, t, name, f'pe-{name}', 'plat-prod', ('iac', f'infra/landing-zone/databases azurerm_private_endpoint.server["{k}"]'), a)
+    for k, v in tfvars_map('file-shares', 'shares').items():
+        name = v['account_name']
+        values = {'name': name, 'share': v['share_name'], 'label': labels[k], 'pe': f'pe-{name}'}
+        t, a, c = asset('nfs-share', values, name, [('service', TYPES['services']['nfs-share'][k]),
+                                                      ('iac', f'infra/landing-zone/file-shares azurerm_storage_account.share["{k}"]')])
+        out[t] = (a, c)
+        pe(out, t, name, f'pe-{name}', 'plat-prod', ('iac', f'infra/landing-zone/file-shares azurerm_private_endpoint.share["{k}"]'), a)
+    law = tf_name('logging', 'azurerm_log_analytics_workspace', 'security')
+    t, a, c = asset('log-analytics', {'name': law}, law, [('iac', 'infra/landing-zone/logging azurerm_log_analytics_workspace.security')])
+    out[t] = (a, c)
+    ampls = tf_name('logging', 'azurerm_private_endpoint', 'monitor')
+    pe(out, t, law, ampls, 'plat-prod', ('iac', 'infra/landing-zone/logging azurerm_private_endpoint.monitor'), a)
+    evh = tf_name('logging', 'azurerm_eventhub_namespace', 'export')
+    t, a, c = asset('event-hub', {'name': evh, 'pe': f'pe-{evh}'}, evh, [('iac', 'infra/landing-zone/logging azurerm_eventhub_namespace.export')])
+    out[t] = (a, c)
+    pe(out, t, evh, f'pe-{evh}', 'plat-prod', ('iac', 'infra/landing-zone/logging azurerm_private_endpoint.export'), a)
+    st = tf_name('logging', 'azurerm_storage_account', 'flow_logs')
+    t, a, c = asset('flow-log-storage', {'name': st}, st, [('iac', 'infra/landing-zone/logging azurerm_storage_account.flow_logs')])
+    out[t] = (a, c)
+    ev = tf_name('evidence', 'azurerm_storage_account', 'evidence')
+    t, a, c = asset('evidence-storage', {'name': ev, 'pe': f'pe-{ev}'}, ev, [('iac', 'infra/landing-zone/evidence azurerm_storage_account.evidence')])
+    out[t] = (a, c)
+    pe(out, t, ev, f'pe-{ev}', 'plat-prod', ('iac', 'infra/landing-zone/evidence azurerm_private_endpoint.evidence'), a)
+    gal = tf_name('vdi-images', 'azurerm_shared_image_gallery', 'vdi')
+    t, a, c = asset('image-gallery', {'name': gal}, gal.replace('_', '-'), [('iac', 'infra/landing-zone/vdi-images azurerm_shared_image_gallery.vdi')])
+    out[t] = (a, c)
+    return out
+
+
+def cluster_services():
+    out = {}
+    for spoke, s in SPOKES.items():
+        for c in s['clusters']:
+            name = f'aks-{cluster_name(spoke, c)}'
+            values = {'name': name, 'cluster': cluster_label(spoke, c), 'spoke': NAMES[spoke]}
+            address = f'infra/landing-zone/spoke module.aks["{c}"].azurerm_kubernetes_cluster.this'
+            for kind, id_, block in (('aks-control-plane', name, ''), ('istio-ingress', f'istio-ingress-{cluster_name(spoke, c)}', ' service_mesh_profile'),
+                                     ('csi-driver', f'secrets-csi-{cluster_name(spoke, c)}', ' key_vault_secrets_provider')):
+                trace = ('iac', f'{address}{block} (infra/landing-zone/spokes/{spoke}.tfvars)')
+                t, a, cm = asset(kind, values, id_, [trace])
+                out[t] = (a, cm)
+    return out
+
+
+def cluster_apps():
+    out = {}
+    for spoke, cfg in FLOWS['spokes'].items():
+        cluster = 'prod' if 'prod' in SPOKES[spoke]['clusters'] else 'dev'
+        for app in cfg.get('apps', []):
+            t = TYPES['apps'][app['name']]
+            a = dict({'id': f'{app["name"]}-{spoke}'}, **t['asset'])
+            a['description'] = (t['asset']['description'] + f' This instance runs in the {app["name"]} namespace of the {cluster_label(spoke, cluster)} cluster.')
+            comments = [('component', app['serves']), ('iac', f'infra/network/flows.yaml spokes.{spoke}.apps.{app["name"]}')]
+            deploy = f'infra/kubernetes/{app["name"]}/values.yaml'
+            if os.path.exists(os.path.join(ROOT, deploy)):
+                comments.append(('iac', deploy))
+            out[f'{NAMES[spoke]} {t["title"]}'] = (a, comments)
+    return out
+
+
+def dedicated_hosts():
+    out = {}
+    hub = {f'zone{z}': f'zone{z}' for z in re.findall('"([0-9])"', re.search('firewalls = [{]([^}]*)[}]', open(os.path.join(LZ, 'hub', 'main.tf'), encoding='utf-8').read()).group(1))}
+    purpose = {'nodes': 'AKS nodes', 'desktops': 'virtual desktops'}
+    for spoke, hs in [('hub', hub)] + [(sp, hosts(sp)) for sp in SPOKES if sp not in ('hub', 'recovery-keys')]:
+        for h, group in hs.items():
+            name = f'host-{spoke}-{h}'
+            what = 'one hub firewall' if spoke == 'hub' else f'{NAMES[spoke]}' + chr(39) + f's {purpose.get(group, group)}'
+            out[f'{NAMES[spoke]} Dedicated Host {h}'] = ({
+                'id': name,
+                'description': f'Dedicated host {name} in host group hg-{spoke}-{group}. Only {what} run on it, so no other tenant shares its hardware, as IL5 requires.',
+                'tags': ['scope:ato-boundary', 'zone:restricted'],
+                'technical_assets_running': []},
+                [('iac', f'infra/landing-zone/{"hub" if spoke == "hub" else "spoke"} module.hosts.azurerm_dedicated_host.this["{h}"]' + ('' if spoke == 'hub' else f' (infra/landing-zone/spokes/{spoke}.tfvars)'))])
+    return out
+
+
+def dump_traced(key, entries, head):
+    lines = [head + key + ':']
+    for t, (a, comments) in entries.items():
+        lines.append('')
+        lines += [f'  # {k}: {v}' for k, v in comments]
+        body = yaml.safe_dump({t: a}, sort_keys=False, width=110, allow_unicode=True)
+        lines += ['  ' + l if l else l for l in body.rstrip().split(NL)]
+    return NL.join(lines) + NL
 
 HEAD = ('# Generated by tools/threat-models/build_libraries.py from KESTREL' + chr(39) + 's code: do not edit.' + NL +
         '# Copy the entries a model needs into its own fragment, then list the assets inside each' + NL +
@@ -178,6 +360,10 @@ def files():
         os.path.join(LIB, '06-boundaries-lib', '03-clusters-and-namespaces.yml'): dump('trust_boundaries', clusters_and_namespaces()),
         os.path.join(LIB, '06-boundaries-lib', '04-on-premises-segments.yml'): dump('trust_boundaries', on_premises()),
         os.path.join(LIB, '07-shared-runtimes-lib', '01-aks-node-pools.yml'): dump('shared_runtimes', node_pools()),
+        os.path.join(LIB, '07-shared-runtimes-lib', '02-dedicated-hosts.yml'): dump_traced('shared_runtimes', dedicated_hosts(), HEAD),
+        os.path.join(LIB, '05-tech-assets-lib', '10-cloud-resources.yml'): dump_traced('technical_assets', cloud_resources(), HEAD),
+        os.path.join(LIB, '05-tech-assets-lib', '11-cluster-services.yml'): dump_traced('technical_assets', cluster_services(), HEAD),
+        os.path.join(LIB, '05-tech-assets-lib', '12-cluster-apps.yml'): dump_traced('technical_assets', cluster_apps(), HEAD),
     }
 
 

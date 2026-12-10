@@ -157,6 +157,12 @@ keys:
     data_class: every team's plans, runbooks, designs, and procedures, up to CUI
     owner: Platform Team
   - spoke: plat-prod
+    name: confluence-home
+    protects: Confluence's shared home, its attachments, and their share snapshots
+    consumers: [confluence-shared-home]
+    data_class: every team's page attachments, up to CUI
+    owner: Platform Team
+  - spoke: plat-prod
     name: flow-logs
     protects: Every VNet flow log, in Platform Prod's flow log storage account
     data_class: network telemetry

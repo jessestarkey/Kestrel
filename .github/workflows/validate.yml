@@ -220,6 +220,10 @@ jobs:
           python3 infra/kubernetes/dependency-track/check.py
           python3 infra/kubernetes/dependency-track/test_check.py
           python3 infra/pipeline/scripts/test_vpmp_clock.py
+      - name: Check Confluence's deployment
+        run: |
+          python3 infra/kubernetes/confluence/check.py
+          python3 infra/kubernetes/confluence/test_check.py
       - name: Test Dependency-Track's rendered pods against the admission rules
         run: |
           mkdir -p /tmp/dtrack
@@ -291,7 +295,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases identity/entra network/panorama network/aci artifactory xray; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares identity/entra network/panorama network/aci artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -323,6 +327,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/evidence test
       - name: Test the managed PostgreSQL servers
         run: tofu -chdir=infra/landing-zone/databases test
+      - name: Test the NFS file shares
+        run: tofu -chdir=infra/landing-zone/file-shares test
       - name: Test the spoke Key Vault, dedicated hosts, and AKS baseline
         run: |
           for m in key-vault dedicated-hosts aks; do

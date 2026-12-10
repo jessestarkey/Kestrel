@@ -8,7 +8,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 LIB = 'threat-models/models/central-security-repo/libraries'
-COPY = [LIB, 'infra/landing-zone', 'infra/network', 'docs/01-system-description.md', 'tools/threat-models']
+COPY = [LIB, 'infra/landing-zone', 'infra/network', 'infra/kubernetes', 'docs/01-system-description.md', 'tools/threat-models']
 SKIP = shutil.ignore_patterns('.terraform', '*.tfstate*', '__pycache__')
 
 
@@ -35,13 +35,18 @@ CASES = {
     'a technology Threagile does not know': (f'{TECH}/04-platform-applications.yml', 'technology: sourcecode-repository', 'technology: git-server', "technology 'git-server'"),
     'a confidentiality off the scale': (f'{LIB}/04-data-assets-lib/03-software-supply-chain.yml', 'confidentiality: public', 'confidentiality: secret', "confidentiality 'secret'"),
     'a boundary type Threagile does not know': (f'{LIB}/06-boundaries-lib/01-perimeters.yml', 'type: network-cloud-security-group', 'type: network-paas', "type 'network-paas'"),
-    'a tag outside the tag library': (f'{TECH}/04-platform-applications.yml', '      - feature:saml-sp', '      - feature:sso', 'tag feature:sso'),
+    'a tag outside the tag library': (f'{TECH}/04-platform-applications.yml', '      - feature:webhook-receiver', '      - feature:webhooks', 'tag feature:webhooks'),
     'a duplicate technical asset id': (f'{TECH}/08-alternate-site.yml', 'id: standby-dns', 'id: data-center-dns', 'id data-center-dns is also used'),
-    'a component with no asset': (f'{TECH}/04-platform-applications.yml', '  # component: Documentation platform\n', '', 'component Documentation platform: no technical asset'),
+    'a component with no asset': (f'{TECH}/04-platform-applications.yml', '  # component: Artifact and model registry\n', '', 'component Artifact and model registry: no technical asset'),
     'a trace to a renamed component': ('docs/01-system-description.md', '| Documentation platform |', '| Wiki platform |', 'traces to component Documentation platform'),
-    'a managed service with no asset': (f'{TECH}/03-cloud-platform-services.yml', '  # service: confluence-database\n', '', 'service confluence-database: no technical asset'),
-    'a trace to a service that is gone': (f'{TECH}/03-cloud-platform-services.yml', '  # service: security-export', '  # service: security-archive', 'traces to service security-archive'),
-    'a title shared by two kinds': (f'{LIB}/04-data-assets-lib/07-business-content.yml', '  Tickets and Change Records:', '  Confluence:', 'both a technical asset and a data asset'),
+    'a managed service with no asset': (f'{TECH}/06-mission-applications.yml', '  # service: portal-database\n', '', 'service portal-database: no technical asset'),
+    'a trace to a service that is gone': (f'{TECH}/06-mission-applications.yml', '  # service: report-index', '  # service: report-archive', 'traces to service report-archive'),
+    'a title shared by two kinds': (f'{LIB}/04-data-assets-lib/07-business-content.yml', '  Tickets and Change Records:', '  GitLab:', 'both a technical asset and a data asset'),
+    'a trace to a firewall the hub does not build': (f'{TECH}/02-cloud-network-and-edge.yml', '  VDI Brokers:', '  # iac: infra/landing-zone/hub azurerm_linux_virtual_machine.firewall["fw3"]\n  VDI Brokers:', 'which the code does not declare'),
+    'a cluster add-on that is not turned on': (f'{TECH}/02-cloud-network-and-edge.yml', '  VDI Brokers:', '  # iac: infra/landing-zone/spoke module.aks["prod"].azurerm_kubernetes_cluster.this web_app_routing (infra/landing-zone/spokes/plat-prod.tfvars)\n  VDI Brokers:', 'which the code does not declare'),
+    'one resource modeled twice': (f'{TECH}/02-cloud-network-and-edge.yml', '  VDI Brokers:', '  # iac: infra/landing-zone/hub azurerm_lb.firewalls\n  VDI Brokers:', 'so one resource is modeled twice'),
+    'an asset type edited without rebuilding': ('tools/threat-models/asset-types.yaml', 'VM-Series firewall {name}', 'VM-Series appliance {name}', 'generated libraries'),
+    'a third firewall without its asset': ('infra/landing-zone/hub/main.tf', 'firewalls = { fw1 = "1", fw2 = "2" }', 'firewalls = { fw1 = "1", fw2 = "2", fw3 = "3" }', 'generated libraries'),
 }
 
 failed = []

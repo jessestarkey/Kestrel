@@ -1,7 +1,9 @@
 # ==============================================================================
 # Data Assets
 # Confluence
-# Copied from the KESTREL libraries, with this application's links and data assets added.
+# Copied from the KESTREL libraries, one asset per resource the code declares, with this
+# application's links and data assets added. Each technical asset keeps its library
+# trace to the declaration it stands for.
 # ==============================================================================
 
 data_assets:
@@ -9,8 +11,8 @@ data_assets:
   # Source library: 04-credentials-and-keys.yml
   Customer-Managed Keys:
     id: customer-managed-keys
-    description: 'Each spoke''s customer-managed keys, generated in the HSMs and imported to its Key Vault
-      and recovery vault.
+    description: 'Each spoke''s customer-managed keys, generated in the HSMs and imported to its Key Vault and recovery
+      vault.
 
       '
     usage: business
@@ -33,8 +35,8 @@ data_assets:
   # Source library: 07-business-content.yml
   Documentation Attachments:
     id: documentation-attachments
-    description: 'Files attached to Confluence pages, such as diagrams, exports, and scanned forms, held
-      in the shared home.
+    description: 'Files attached to Confluence pages, such as diagrams, exports, and scanned forms, held in the shared
+      home.
 
       '
     usage: business
@@ -57,8 +59,8 @@ data_assets:
   # Source library: 07-business-content.yml
   Documentation Pages:
     id: documentation-pages
-    description: 'Every team''s plans, runbooks, designs, and procedures as Confluence pages, with their
-      comments and space permissions.
+    description: 'Every team''s plans, runbooks, designs, and procedures as Confluence pages, with their comments
+      and space permissions.
 
       '
     usage: business
@@ -94,8 +96,7 @@ data_assets:
     confidentiality: strictly-confidential
     integrity: critical
     availability: important
-    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A stolen token acts as its user
-      until it expires.
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A stolen token acts as its user until it expires.
 
       Integrity (Critical): A forged token grants any role.
 
@@ -106,8 +107,8 @@ data_assets:
   # Source library: 05-identity-and-access.yml
   Identities and Memberships:
     id: identities
-    description: 'Every user, group, and role membership, sourced from Active Directory and synchronized
-      to Entra ID.
+    description: 'Every user, group, and role membership, sourced from Active Directory and synchronized to Entra
+      ID.
 
       '
     usage: business
@@ -127,11 +128,38 @@ data_assets:
 
       '
 
+  # Source library: 04-credentials-and-keys.yml
+  Personal Access Tokens:
+    id: personal-access-tokens
+    description: 'Bearer tokens a user creates in an application, such as Confluence, so a script or integration can
+      call its REST API as that user without CAC authentication. Each expires within 90 days, and a user may hold
+      at most five.
+
+      '
+    usage: business
+    tags:
+    - data:credential
+    - auth:human
+    origin: Each application, at the user's request
+    owner: Each token's user
+    quantity: many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A stolen token acts as its user until it expires,
+      without a CAC.
+
+      Integrity (Critical): A forged or altered token grants its user''s access.
+
+      Availability (Operational): A lost token is replaced by creating another.
+
+      '
+
   # Source library: 06-observability.yml
   Security and Audit Logs:
     id: security-logs
-    description: 'Sign-ins, access decisions, privileged actions, resource logs, and firewall logs from
-      every spoke and segment.
+    description: 'Sign-ins, access decisions, privileged actions, resource logs, and firewall logs from every spoke
+      and segment.
 
       '
     usage: devops
@@ -147,6 +175,28 @@ data_assets:
       Integrity (Critical): Altered or deleted logs hide an attack.
 
       Availability (Important): Detection waits, but operations continue.
+
+      '
+
+  # Source library: 07-business-content.yml
+  Tickets and Change Records:
+    id: tickets
+    description: 'Incidents, requests, problems, and change records in the service desk.
+
+      '
+    usage: business
+    tags: []
+    origin: Users, IT Operations, and the automations
+    owner: IT Operations
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Tickets describe incidents and weaknesses.
+
+      Integrity (Important): An altered record misleads response.
+
+      Availability (Important): Work waits during an outage.
 
       '
 
@@ -175,8 +225,7 @@ data_assets:
   # Source library: 04-credentials-and-keys.yml
   Workload Secrets:
     id: workload-secrets
-    description: 'Database credentials, API tokens, and the other secrets workloads read from their spoke
-      vault.
+    description: 'Database credentials, API tokens, and the other secrets workloads read from their spoke vault.
 
       '
     usage: business
@@ -189,8 +238,7 @@ data_assets:
     confidentiality: strictly-confidential
     integrity: critical
     availability: important
-    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A secret grants what its workload
-      can do.
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A secret grants what its workload can do.
 
       Integrity (Critical): A replaced secret redirects a workload.
 

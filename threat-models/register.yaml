@@ -27,12 +27,14 @@ models:
       decision: returned
       note: >
         Reviewed again the same day after two design changes. Attachment malware scanning and
-        the Entra ID log export now mitigate two of the four High findings. Two stay open
-        until Risk Acceptance Process (RK-1.4) exists to accept them: no binding of the
+        the Entra ID log export now mitigate two of the four High findings. Reviewed a third
+        time after the model was rebuilt with one asset per resource the code declares, which
+        raised the findings from 139 to 177 without opening any new High finding. Two stay
+        open until Risk Acceptance Process (RK-1.4) exists to accept them: no binding of the
         session cookie to the device, and no client authentication on the NFS shared home.
         Building waits for both.
       open:
-        - missing-authentication@confluence>shared-home@confluence@confluence-shared-home
+        - missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
         - missing-token-binding@entra-id
 
   - id: TM-002

@@ -49,8 +49,10 @@ identities:
     namespace: gitlab-runner-platform
     service_account: job-platform
     owner: Platform Team
-    purpose: Platform Team pipeline jobs, including the evidence filing job
-    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    purpose: Platform Team pipeline jobs, including the evidence filing job and the job that publishes generated plans to Confluence
+    vault_grants:
+      - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
+      - { spoke: plat-prod, kind: secret, name: confluence-publisher-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: plat-devtest, role: Contributor }]
     evidence_grants: [append]
   - name: runner-data
@@ -122,6 +124,21 @@ identities:
       - { spoke: plat-prod, kind: secret, name: dtrack-db-username, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: dtrack-db-password, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: dtrack-kek, role: Key Vault Secrets User }
+    azure_roles: []
+  # Confluence, which reads its database credentials and its license from Platform
+  # Prod's vault through the secrets store CSI driver. AP-1.4.
+  - name: confluence
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: confluence
+    service_account: confluence
+    owner: Platform Team
+    purpose: Confluence reads its database credentials and its Data Center license
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: confluence-db-username, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: confluence-db-password, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: confluence-license, role: Key Vault Secrets User }
     azure_roles: []
   # The edge's Application Gateway, whose identity the edge root creates. It reads its
   # DoD PKI server certificate and the program root it verifies backends against. DA-2.2.2.

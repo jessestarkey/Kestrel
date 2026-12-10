@@ -1,7 +1,9 @@
 # ==============================================================================
 # Technical Assets
 # Confluence
-# Copied from the KESTREL libraries, with this application's links and data assets added.
+# Copied from the KESTREL libraries, one asset per resource the code declares, with this
+# application's links and data assets added. Each technical asset keeps its library
+# trace to the declaration it stands for.
 # ==============================================================================
 
 technical_assets:
@@ -9,17 +11,17 @@ technical_assets:
   # Source library: 01-external-entities.yml
   KESTREL User Browser:
     id: kestrel-user-browser
-    description: 'The browser a KESTREL user runs on an approved, CAC-enabled device, reaching KESTREL through
-      the Boundary Cloud Access Point and the DMZ edge.
+    description: 'The browser a KESTREL user runs on an approved, CAC-enabled device, reaching KESTREL through the
+      Boundary Cloud Access Point and the DMZ edge.
 
       '
     type: external-entity
     usage: business
     used_as_client_by_human: true
     out_of_scope: true
-    justification_out_of_scope: 'The device sits outside the authorization boundary. Its configuration,
-      patching, and endpoint protection belong to the device owner, and KESTREL admits it only after CAC
-      authentication and, for performer laptops, a posture check.
+    justification_out_of_scope: 'The device sits outside the authorization boundary. Its configuration, patching,
+      and endpoint protection belong to the device owner, and KESTREL admits it only after CAC authentication and,
+      for performer laptops, a posture check.
 
       '
     size: component
@@ -33,8 +35,7 @@ technical_assets:
     confidentiality: confidential
     integrity: important
     availability: important
-    justification_cia_rating: 'Confidentiality (Confidential): Displays whatever the user may read, up to
-      CUI.
+    justification_cia_rating: 'Confidentiality (Confidential): Displays whatever the user may read, up to CUI.
 
       Integrity (Important): A tampered browser could alter what the user submits.
 
@@ -54,15 +55,13 @@ technical_assets:
     communication_links:
       Entra Sign-In:
         target: entra-id
-        description: CAC certificate-based sign-in to Entra ID, which issues the SAML assertion Confluence
-          accepts.
+        description: Signs in with CAC through Entra ID and receives the session token.
         protocol: https
         authentication: two-factor
         authorization: none
-        tags:
-        - path:identity
+        tags: []
         vpn: false
-        ip_filtered: true
+        ip_filtered: false
         readonly: false
         usage: business
         data_assets_sent:
@@ -70,13 +69,12 @@ technical_assets:
         data_assets_received:
         - human-session-tokens
       Edge Session:
-        target: app-gateway
-        description: 'F44: page reads and edits through the Boundary Cloud Access Point to the DMZ edge.'
+        target: agw-dmz-edge
+        description: Reads and edits pages and attachments over TLS through the Boundary Cloud Access Point.
         protocol: https
         authentication: session-id
         authorization: end-user-identity-propagation
-        tags:
-        - path:network
+        tags: []
         vpn: false
         ip_filtered: false
         readonly: false
@@ -89,13 +87,137 @@ technical_assets:
         - documentation-pages
         - documentation-attachments
 
-  # Source library: 02-cloud-network-and-edge.yml
-  Application Gateway WAF:
-    id: app-gateway
-    description: 'Application Gateway WAF v2 in the DMZ, which terminates user and partner TLS, applies
-      the WAF policy, and re-encrypts to each spoke over the program PKI.
+  # Source library: 01-external-entities.yml
+  KESTREL Script Client:
+    id: kestrel-script-client
+    description: 'A script or integration a KESTREL user runs on an approved device, calling an application''s REST
+      API with that user''s personal access token through the Boundary Cloud Access Point and the DMZ edge.
 
       '
+    type: external-entity
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: 'The device and the script sit outside the authorization boundary. The token they
+      present is the control KESTREL enforces, with its expiry and its user''s permissions.
+
+      '
+    size: component
+    technology: cli
+    tags:
+    - icon:machine-client
+    internet: true
+    machine: physical
+    encryption: none
+    owner: Each user and their device owner
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: 'Confidentiality (Confidential): Holds a token and whatever data its user may read.
+
+      Integrity (Important): A tampered script could change pages as its user.
+
+      Availability (Operational): Loss stops one user''s automation.
+
+      '
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - documentation-pages
+    - documentation-attachments
+    - user-input
+    - personal-access-tokens
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      REST API:
+        target: agw-dmz-edge
+        description: Calls Confluence's REST API over TLS with its user's personal access token, through the Boundary
+          Cloud Access Point.
+        protocol: https
+        authentication: token
+        authorization: end-user-identity-propagation
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - user-input
+        - personal-access-tokens
+        - documentation-attachments
+        data_assets_received:
+        - documentation-pages
+        - documentation-attachments
+
+  # Source library: 03-cloud-platform-services.yml
+  Entra ID:
+    id: entra-id
+    description: 'KESTREL''s Entra ID tenant in Azure Government, synchronized from the on-premises directory, with
+      CAC certificate-based authentication, Conditional Access, and Privileged Identity Management.
+
+      '
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: system
+    technology: identity-provider
+    tags:
+    - icon:azure-entra-id
+    - mgmt:csp-managed
+    - feature:oauth-oidc-provider
+    internet: false
+    machine: serverless
+    encryption: transparent
+    owner: Platform Team (Tier 0 administrators)
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): Holds every cloud identity, group, and token
+      signing key.
+
+      Integrity (Mission-Critical): A forged token or changed role reaches every spoke.
+
+      Availability (Mission-Critical): No one signs in to the cloud without it.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - identities
+    - human-session-tokens
+    - workload-tokens
+    data_assets_stored:
+    - identities
+    data_formats_accepted: []
+    communication_links:
+      Sign-In Logs:
+        target: law-kestrel-security
+        description: Sign-in and audit logs sent to the security workspace through the tenant's diagnostic setting.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - security-logs
+        data_assets_received: []
+
+  # Source library: 10-cloud-resources.yml
+  # component: Edge services
+  # service: app-gateway
+  # iac: infra/landing-zone/edge azurerm_application_gateway.edge
+  DMZ Application Gateway:
+    id: agw-dmz-edge
+    description: Application Gateway WAF v2 agw-dmz-edge, with WAF policy waf-dmz-edge. It terminates user and partner
+      TLS in the DMZ edge subnet and re-encrypts to each spoke over the program PKI.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -118,8 +240,7 @@ technical_assets:
     confidentiality: confidential
     integrity: critical
     availability: critical
-    justification_cia_rating: 'Confidentiality (Confidential): Terminates TLS for every user and partner
-      session.
+    justification_cia_rating: 'Confidentiality (Confidential): Terminates TLS for every user and partner session.
 
       Integrity (Critical): A changed route or WAF policy exposes the apps behind it.
 
@@ -134,17 +255,18 @@ technical_assets:
     - documentation-attachments
     - user-input
     - human-session-tokens
+    - personal-access-tokens
     data_assets_stored: []
     data_formats_accepted: []
     communication_links:
       Hub Inspection:
-        target: cloud-network-hub
-        description: F44 re-encrypted to the program PKI and routed through the hub firewalls.
+        target: lb-hub-firewalls
+        description: Re-encrypts each request to Platform Prod over the program PKI, routed to the hub firewalls'
+          load balancer.
         protocol: https
         authentication: none
         authorization: technical-user
-        tags:
-        - path:network
+        tags: []
         vpn: false
         ip_filtered: true
         readonly: false
@@ -152,32 +274,117 @@ technical_assets:
         data_assets_sent:
         - user-input
         - human-session-tokens
+        - personal-access-tokens
         - documentation-attachments
         data_assets_received:
         - documentation-pages
         - documentation-attachments
       Gateway Logs:
-        target: log-analytics-workspace
-        description: Diagnostic and audit logs, sent through the diagnostic settings or the monitoring agent.
+        target: law-kestrel-security
+        description: Diagnostic logs sent to the security workspace through Azure Monitor.
         protocol: https
         authentication: token
         authorization: technical-user
         tags: []
         vpn: false
-        ip_filtered: true
+        ip_filtered: false
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
         - security-logs
         data_assets_received: []
 
-  # Source library: 02-cloud-network-and-edge.yml
-  Cloud Network Hub Firewalls:
-    id: cloud-network-hub
-    description: 'The VM-Series firewall pair at the center of the IL5 network, inspecting all traffic between
-      the spokes, the circuits, and the internet under the shared Panorama rule base.
+  # Source library: 10-cloud-resources.yml
+  # component: Cloud network hub
+  # iac: infra/landing-zone/hub azurerm_lb.firewalls
+  Hub Firewall Load Balancer:
+    id: lb-hub-firewalls
+    description: Internal Standard Load Balancer lb-hub-firewalls, whose HA ports rule sends every flow the spokes
+      route to the hub to a healthy firewall in the pair. Its frontend spans zones 1 to 3, and a firewall that fails
+      its health probe stops receiving flows.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: load-balancer
+    tags:
+    - icon:azure-load-balancer
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: 'Confidentiality (Confidential): Every cloud flow passes through it.
 
-      '
+
+      Integrity (Mission-Critical): A changed rule could send traffic around the firewalls.
+
+
+      Availability (Mission-Critical): Every cloud flow stops without it.'
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - documentation-pages
+    - documentation-attachments
+    - user-input
+    - human-session-tokens
+    - personal-access-tokens
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      HA Ports to FW1:
+        target: vm-hub-fw1
+        description: Sends each flow to the first firewall while its health probe passes.
+        protocol: https
+        authentication: none
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - user-input
+        - human-session-tokens
+        - personal-access-tokens
+        - documentation-attachments
+        data_assets_received:
+        - documentation-pages
+        - documentation-attachments
+      HA Ports to FW2:
+        target: vm-hub-fw2
+        description: Sends each flow to the second firewall while its health probe passes.
+        protocol: https
+        authentication: none
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - user-input
+        - human-session-tokens
+        - personal-access-tokens
+        - documentation-attachments
+        data_assets_received:
+        - documentation-pages
+        - documentation-attachments
+
+  # Source library: 10-cloud-resources.yml
+  # component: Cloud network hub
+  # iac: infra/landing-zone/hub azurerm_linux_virtual_machine.firewall["fw1"]
+  Hub Firewall FW1:
+    id: vm-hub-fw1
+    description: VM-Series firewall vm-hub-fw1, on its own dedicated host in availability zone 1. It is one of the
+      active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and the internet
+      under the shared Panorama rule base.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -196,8 +403,8 @@ technical_assets:
     confidentiality: confidential
     integrity: mission-critical
     availability: mission-critical
-    justification_cia_rating: 'Confidentiality (Confidential): Sees every flow between the spokes, the circuits,
-      and the internet.
+    justification_cia_rating: 'Confidentiality (Confidential): Sees every flow between the spokes, the circuits, and
+      the internet.
 
       Integrity (Mission-Critical): A changed rule base opens any path in the cloud.
 
@@ -212,17 +419,18 @@ technical_assets:
     - documentation-attachments
     - user-input
     - human-session-tokens
+    - personal-access-tokens
     data_assets_stored: []
     data_formats_accepted: []
     communication_links:
       Platform Prod Gateway:
-        target: istio-ingress-gateway
-        description: Rule f14-f38-f40-edge-to-platform admits the edge to the internal gateway on 443.
+        target: istio-ingress-plat-prod
+        description: Forwards the inspected flow to Platform Prod's internal ingress gateway under the shared rule
+          base.
         protocol: https
         authentication: none
         authorization: technical-user
-        tags:
-        - path:network
+        tags: []
         vpn: false
         ip_filtered: true
         readonly: false
@@ -230,33 +438,85 @@ technical_assets:
         data_assets_sent:
         - user-input
         - human-session-tokens
+        - personal-access-tokens
         - documentation-attachments
         data_assets_received:
         - documentation-pages
         - documentation-attachments
-      Firewall Logs:
-        target: log-analytics-workspace
-        description: Diagnostic and audit logs, sent through the diagnostic settings or the monitoring agent.
+
+  # Source library: 10-cloud-resources.yml
+  # component: Cloud network hub
+  # iac: infra/landing-zone/hub azurerm_linux_virtual_machine.firewall["fw2"]
+  Hub Firewall FW2:
+    id: vm-hub-fw2
+    description: VM-Series firewall vm-hub-fw2, on its own dedicated host in availability zone 2. It is one of the
+      active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and the internet
+      under the shared Panorama rule base.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: ips
+    tags:
+    - icon:azure-ngfw
+    - net:ids-monitored
+    - mgmt:self-managed-network-hardened
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: 'Confidentiality (Confidential): Sees every flow between the spokes, the circuits, and
+      the internet.
+
+      Integrity (Mission-Critical): A changed rule base opens any path in the cloud.
+
+      Availability (Mission-Critical): Every cloud flow stops without it.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - documentation-pages
+    - documentation-attachments
+    - user-input
+    - human-session-tokens
+    - personal-access-tokens
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Platform Prod Gateway:
+        target: istio-ingress-plat-prod
+        description: Forwards the inspected flow to Platform Prod's internal ingress gateway under the shared rule
+          base.
         protocol: https
-        authentication: token
+        authentication: none
         authorization: technical-user
         tags: []
         vpn: false
         ip_filtered: true
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
-        - security-logs
-        data_assets_received: []
-    internet_reachable: true
+        - user-input
+        - human-session-tokens
+        - personal-access-tokens
+        - documentation-attachments
+        data_assets_received:
+        - documentation-pages
+        - documentation-attachments
 
-  # Source library: 02-cloud-network-and-edge.yml
-  Istio Ingress Gateway:
-    id: istio-ingress-gateway
-    description: 'The AKS add-on''s internal Istio ingress gateway, which receives traffic from the DMZ
-      edge on a private address and routes it to each app namespace over mutual TLS.
-
-      '
+  # Source library: 11-cluster-services.yml
+  # iac: infra/landing-zone/spoke module.aks["prod"].azurerm_kubernetes_cluster.this service_mesh_profile (infra/landing-zone/spokes/plat-prod.tfvars)
+  Platform Prod Istio Ingress Gateway:
+    id: istio-ingress-plat-prod
+    description: The internal Istio ingress gateway of aks-plat-prod, which receives traffic from the DMZ edge on
+      a private address and routes it to each app namespace over mutual TLS.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -275,8 +535,8 @@ technical_assets:
     confidentiality: confidential
     integrity: critical
     availability: critical
-    justification_cia_rating: 'Confidentiality (Confidential): Terminates the edge re-encrypted TLS for
-      every app in its cluster.
+    justification_cia_rating: 'Confidentiality (Confidential): Terminates the edge re-encrypted TLS for every app
+      in its cluster.
 
       Integrity (Critical): A changed route sends traffic to the wrong namespace.
 
@@ -291,17 +551,17 @@ technical_assets:
     - documentation-attachments
     - user-input
     - human-session-tokens
+    - personal-access-tokens
     data_assets_stored: []
     data_formats_accepted: []
     communication_links:
       Confluence Route:
-        target: confluence
-        description: The route to the confluence namespace over mutual TLS under the STRICT mesh policy.
+        target: confluence-plat-prod
+        description: Routes requests for Confluence's host name to its namespace over mutual TLS.
         protocol: https
         authentication: client-certificate
         authorization: end-user-identity-propagation
-        tags:
-        - path:mission
+        tags: []
         vpn: false
         ip_filtered: true
         readonly: false
@@ -309,19 +569,21 @@ technical_assets:
         data_assets_sent:
         - user-input
         - human-session-tokens
+        - personal-access-tokens
         - documentation-attachments
         data_assets_received:
         - documentation-pages
         - documentation-attachments
-    internet_reachable: true
 
-  # Source library: 04-platform-applications.yml
-  Confluence:
-    id: confluence
-    description: 'Confluence Data Center from Atlassian''s Helm chart, in its own Platform Prod namespace,
-      with Entra ID single sign-on and pages restricted by space.
-
-      '
+  # Source library: 12-cluster-apps.yml
+  # component: Documentation platform
+  # iac: infra/network/flows.yaml spokes.plat-prod.apps.confluence
+  # iac: infra/kubernetes/confluence/values.yaml
+  Platform Prod Confluence:
+    id: confluence-plat-prod
+    description: Confluence Data Center from Atlassian's Helm chart, in its own Platform Prod namespace, with Entra
+      ID single sign-on and pages restricted by space. This instance runs in the confluence namespace of the Platform
+      Prod cluster.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -330,6 +592,7 @@ technical_assets:
     size: service
     technology: web-application
     tags:
+    - icon:confluence
     - feature:third-party-plugins
     - feature:file-upload-processing
     - feature:ugc-rendering
@@ -347,8 +610,8 @@ technical_assets:
     confidentiality: confidential
     integrity: important
     availability: important
-    justification_cia_rating: 'Confidentiality (Confidential): Processes every team''s pages and attachments,
-      up to CUI.
+    justification_cia_rating: 'Confidentiality (Confidential): Processes every team''s pages and attachments, up to
+      CUI.
 
       Integrity (Important): Altered runbooks mislead the people who follow them.
 
@@ -363,15 +626,17 @@ technical_assets:
     - documentation-attachments
     - user-input
     - human-session-tokens
+    - personal-access-tokens
     - workload-secrets
     - identities
+    - tickets
     data_assets_stored: []
     data_formats_accepted: []
     communication_links:
       Database:
-        target: confluence-database
-        description: Reads and writes pages, comments, and space permissions over TLS through the private
-          endpoint.
+        target: pe-psql-kestrel-confluence
+        description: Reads and writes pages, comments, space permissions, and token hashes over TLS that verifies
+          the server's certificate.
         protocol: sql-access-protocol-encrypted
         authentication: credentials
         authorization: technical-user
@@ -386,9 +651,8 @@ technical_assets:
         data_assets_received:
         - documentation-pages
       Shared Home:
-        target: confluence-shared-home
-        description: Reads and writes attachments over NFS 4.1 inside TLS, through AZNFS and the private
-          endpoint, admitted by network rules only.
+        target: pe-stkestrelconfhomeva
+        description: Reads and writes attachments in the shared home over NFS with encryption in transit.
         protocol: nfs
         authentication: none
         authorization: none
@@ -402,22 +666,141 @@ technical_assets:
         data_assets_received:
         - documentation-attachments
       Mounted Secrets:
-        target: secrets-store-csi-driver
-        description: Reads the database credential from the file the driver mounts.
+        target: secrets-csi-plat-prod
+        description: Reads its database credentials and license from the files the driver mounts.
         protocol: local-file-access
         authentication: none
         authorization: technical-user
         tags: []
         vpn: false
         ip_filtered: true
-        readonly: true
+        readonly: false
         usage: business
         data_assets_sent: []
         data_assets_received:
         - workload-secrets
-      Application Logs:
-        target: log-analytics-workspace
-        description: Diagnostic and audit logs, sent through the diagnostic settings or the monitoring agent.
+      Application Link to the Service Desk:
+        target: service-desk-plat-prod
+        description: Shows issue details on pages through the OAuth 2.0 application link, as the signed-in user.
+        protocol: https
+        authentication: token
+        authorization: end-user-identity-propagation
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: business
+        data_assets_sent:
+        - workload-tokens
+        data_assets_received:
+        - tickets
+
+  # Source library: 12-cluster-apps.yml
+  # component: Service desk platform
+  # iac: infra/network/flows.yaml spokes.plat-prod.apps.service-desk
+  Platform Prod Jira Service Management:
+    id: service-desk-plat-prod
+    description: Jira Service Management Data Center in Platform Prod, where IT Operations handles tickets, access
+      requests, and change records. This instance runs in the service-desk namespace of the Platform Prod cluster.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: The service desk gets its own threat model when it goes through Application Intake.
+      This model covers only the application link between it and Confluence.
+    size: service
+    technology: web-application
+    tags:
+    - feature:admin-panel
+    - feature:file-upload-processing
+    - feature:email-sending
+    - feature:third-party-plugins
+    internet: false
+    machine: container
+    encryption: none
+    owner: IT Operations
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Holds incident details and access requests.
+
+      Integrity (Critical): An altered approval grants access.
+
+      Availability (Important): Requests and incidents wait without it.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - tickets
+    - documentation-pages
+    - workload-tokens
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Knowledge Base Link:
+        target: confluence-plat-prod
+        description: Shows knowledge base articles in the service desk through the OAuth 2.0 application link, as
+          the signed-in user.
+        protocol: https
+        authentication: token
+        authorization: end-user-identity-propagation
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: business
+        data_assets_sent:
+        - workload-tokens
+        data_assets_received:
+        - documentation-pages
+
+  # Source library: 12-cluster-apps.yml
+  # component: Source repository and CI/CD pipeline
+  # iac: infra/network/flows.yaml spokes.plat-prod.apps.gitlab-runners
+  Platform Prod GitLab Runners:
+    id: gitlab-runners-plat-prod
+    description: GitLab Runner on ephemeral pods in Platform Prod's runners node pool, one pod per job, with no standing
+      credentials. This instance runs in the gitlab-runners namespace of the Platform Prod cluster.
+    type: process
+    usage: devops
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: The runners are modeled with GitLab, in TM-002. This model covers only the job that
+      publishes plans to Confluence and the token it reads.
+    size: service
+    technology: build-pipeline
+    tags:
+    - feature:dynamic-code-execution
+    internet: false
+    machine: container
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Handle source code and signing requests in each job.
+
+      Integrity (Mission-Critical): A compromised job can alter what is signed and released.
+
+      Availability (Important): Builds wait without them.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - documentation-pages
+    - workload-secrets
+    - workload-tokens
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Plan Publishing:
+        target: confluence-plat-prod
+        description: Publishes generated plans and procedures to their spaces with the publisher account's personal
+          access token.
         protocol: https
         authentication: token
         authorization: technical-user
@@ -425,19 +808,33 @@ technical_assets:
         vpn: false
         ip_filtered: true
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
-        - security-logs
+        - documentation-pages
+        - workload-secrets
         data_assets_received: []
-    internet_reachable: true
+      Publisher Token:
+        target: pe-kv-kestrel-plat-prod
+        description: Reads the publisher token from the vault with the runner's federated workload identity.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: business
+        data_assets_sent:
+        - workload-tokens
+        data_assets_received:
+        - workload-secrets
 
-  # Source library: 03-cloud-platform-services.yml
-  Secrets Store CSI Driver:
-    id: secrets-store-csi-driver
-    description: 'The AKS add-on that mounts Key Vault secrets into a pod''s file system under the pod''s
-      workload identity.
-
-      '
+  # Source library: 11-cluster-services.yml
+  # iac: infra/landing-zone/spoke module.aks["prod"].azurerm_kubernetes_cluster.this key_vault_secrets_provider (infra/landing-zone/spokes/plat-prod.tfvars)
+  Platform Prod Secrets Store CSI Driver:
+    id: secrets-csi-plat-prod
+    description: The Key Vault provider add-on of aks-plat-prod, which mounts Platform Prod's vault secrets into a
+      pod's file system under the pod's workload identity and rotates them.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -446,6 +843,7 @@ technical_assets:
     size: component
     technology: tool
     tags:
+    - icon:k8s-secret-csi
     - mgmt:workload-identity-least-privilege
     - mgmt:csp-managed
     internet: false
@@ -472,8 +870,136 @@ technical_assets:
     data_formats_accepted: []
     communication_links:
       Spoke Vault:
-        target: spoke-vault
-        description: Reads Confluence's secrets under its workload identity through the private endpoint.
+        target: pe-kv-kestrel-plat-prod
+        description: Reads Confluence's secrets with its workload identity token.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: business
+        data_assets_sent:
+        - workload-tokens
+        data_assets_received:
+        - workload-secrets
+      Synced Secrets:
+        target: aks-plat-prod
+        description: Writes the mounted secrets into Kubernetes secrets, which Confluence's pod reads as environment
+          values.
+        protocol: https
+        authentication: client-certificate
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - workload-secrets
+        data_assets_received: []
+
+  # Source library: 11-cluster-services.yml
+  # component: Dev, test, and stage clusters
+  # service: aks-
+  # iac: infra/landing-zone/spoke module.aks["prod"].azurerm_kubernetes_cluster.this (infra/landing-zone/spokes/plat-prod.tfvars)
+  Platform Prod AKS Control Plane:
+    id: aks-plat-prod
+    description: The private API server and etcd of aks-plat-prod, with Entra ID authentication, local accounts disabled,
+      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: container-platform
+    tags:
+    - icon:azure-aks
+    - icon:kubernetes
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: transparent
+    owner: Each spoke's owning team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Confidential): Holds the cluster''s configuration and secrets in etcd,
+      encrypted with the spoke''s key.
+
+      Integrity (Critical): A changed workload or policy runs anything in the cluster.
+
+      Availability (Critical): No workload is scheduled without it.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - workload-secrets
+    data_assets_stored:
+    - workload-secrets
+    data_formats_accepted: []
+    communication_links:
+      Control Plane Logs:
+        target: law-kestrel-security
+        description: Diagnostic logs sent to the security workspace through Azure Monitor.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - security-logs
+        data_assets_received: []
+
+  # Source library: 10-cloud-resources.yml
+  # iac: infra/landing-zone/spoke module.key_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/plat-prod.tfvars)
+  Platform Prod Key Vault Private Endpoint:
+    id: pe-kv-kestrel-plat-prod
+    description: Private endpoint pe-kv-kestrel-plat-prod in the Platform Prod Private Endpoints Subnet, the only
+      network path to kv-kestrel-plat-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: reverse-proxy
+    tags:
+    - icon:azure-private-link
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Confidential): Carries everything sent to kv-kestrel-plat-prod.
+
+
+      Integrity (Important): It forwards traffic but cannot change what the service stores.
+
+
+      Availability (Important): The service is unreachable without it.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - workload-secrets
+    - workload-tokens
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Vault:
+        target: kv-kestrel-plat-prod
+        description: Carries vault requests over Microsoft's backbone.
         protocol: https
         authentication: token
         authorization: technical-user
@@ -487,73 +1013,131 @@ technical_assets:
         data_assets_received:
         - workload-secrets
 
-  # Source library: 03-cloud-platform-services.yml
-  Entra ID:
-    id: entra-id
-    description: 'KESTREL''s Entra ID tenant in Azure Government, synchronized from the on-premises directory,
-      with CAC certificate-based authentication, Conditional Access, and Privileged Identity Management.
-
-      '
-    type: process
+  # Source library: 10-cloud-resources.yml
+  # component: Spoke secrets vaults
+  # service: spoke-vaults
+  # iac: infra/landing-zone/spoke module.key_vault.azurerm_key_vault.this (infra/landing-zone/spokes/plat-prod.tfvars)
+  Platform Prod Key Vault:
+    id: kv-kestrel-plat-prod
+    description: Key Vault Premium kv-kestrel-plat-prod, holding Platform Prod's customer-managed keys in HSMs and
+      its workload secrets. Public access is off, so it is reached only through pe-kv-kestrel-plat-prod.
+    type: datastore
     usage: business
     used_as_client_by_human: false
     out_of_scope: false
     justification_out_of_scope: null
-    size: system
-    technology: identity-provider
+    size: service
+    technology: vault
     tags:
-    - icon:azure-entra-id
+    - icon:azure-key-vault
+    - sec:secrets-broker
+    - compliance:fips-validated
     - mgmt:csp-managed
-    - feature:oauth-oidc-provider
     internet: false
     machine: serverless
-    encryption: transparent
-    owner: Platform Team (Tier 0 administrators)
+    encryption: data-with-asymmetric-shared-key
+    owner: Each spoke's owning team
     confidentiality: strictly-confidential
-    integrity: mission-critical
-    availability: mission-critical
-    justification_cia_rating: 'Confidentiality (Strictly-Confidential): Holds every cloud identity, group,
-      and token signing key.
+    integrity: critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): Holds the spoke''s customer-managed keys and
+      workload secrets.
 
-      Integrity (Mission-Critical): A forged token or changed role reaches every spoke.
+      Integrity (Critical): A replaced key or secret compromises every store it protects.
 
-      Availability (Mission-Critical): No one signs in to the cloud without it.
+      Availability (Critical): The spoke''s services cannot start without it.
 
       '
     multi_tenant: false
     redundant: true
     custom_developed_parts: false
     data_assets_processed:
-    - identities
-    - human-session-tokens
-    - workload-tokens
+    - workload-secrets
+    - customer-managed-keys
     data_assets_stored:
-    - identities
+    - workload-secrets
+    - customer-managed-keys
     data_formats_accepted: []
     communication_links:
-      Sign-In Logs:
-        target: log-analytics-workspace
-        description: Diagnostic and audit logs, sent through the diagnostic settings or the monitoring agent.
+      Vault Logs:
+        target: law-kestrel-security
+        description: Diagnostic logs sent to the security workspace through Azure Monitor.
         protocol: https
         authentication: token
         authorization: technical-user
         tags: []
         vpn: false
-        ip_filtered: true
+        ip_filtered: false
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
         - security-logs
         data_assets_received: []
-    internet_reachable: true
 
-  # Source library: 03-cloud-platform-services.yml
-  Confluence Database:
-    id: confluence-database
-    description: 'Azure Database for PostgreSQL 17 flexible server holding Confluence''s data, on its own
-      customer-managed key, with a zone-redundant standby, reached only through a private endpoint.
+  # Source library: 10-cloud-resources.yml
+  # iac: infra/landing-zone/databases azurerm_private_endpoint.server["confluence"]
+  Confluence Database Server Private Endpoint:
+    id: pe-psql-kestrel-confluence
+    description: Private endpoint pe-psql-kestrel-confluence in the Platform Prod Private Endpoints Subnet, the only
+      network path to psql-kestrel-confluence. The subnet's NSG admits only the flows the approved-flow baseline maps.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: reverse-proxy
+    tags:
+    - icon:azure-private-link
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Carries everything sent to psql-kestrel-confluence.
 
-      '
+
+      Integrity (Important): It forwards traffic but cannot change what the service stores.
+
+
+      Availability (Important): The service is unreachable without it.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - documentation-pages
+    - workload-secrets
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Database Server:
+        target: psql-kestrel-confluence
+        description: Carries database sessions over Microsoft's backbone.
+        protocol: sql-access-protocol-encrypted
+        authentication: credentials
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - documentation-pages
+        - workload-secrets
+        data_assets_received:
+        - documentation-pages
+
+  # Source library: 10-cloud-resources.yml
+  # service: confluence-database
+  # iac: infra/landing-zone/databases azurerm_postgresql_flexible_server.this["confluence"]
+  Confluence Database Server:
+    id: psql-kestrel-confluence
+    description: Azure Database for PostgreSQL 17 flexible server psql-kestrel-confluence, holding Confluence's database
+      on its own customer-managed key, with a zone-redundant standby. Public access is off, so it is reached only
+      through pe-psql-kestrel-confluence.
     type: datastore
     usage: business
     used_as_client_by_human: false
@@ -564,7 +1148,6 @@ technical_assets:
     tags:
     - icon:azure-database
     - icon:postgresql
-    - icon:azure-private-link
     - mgmt:csp-managed
     - ops:requires-backup
     internet: false
@@ -591,27 +1174,82 @@ technical_assets:
     data_formats_accepted: []
     communication_links:
       Database Logs:
-        target: log-analytics-workspace
-        description: Diagnostic and audit logs, sent through the diagnostic settings or the monitoring agent.
+        target: law-kestrel-security
+        description: Diagnostic logs sent to the security workspace through Azure Monitor.
         protocol: https
         authentication: token
         authorization: technical-user
         tags: []
         vpn: false
-        ip_filtered: true
+        ip_filtered: false
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
         - security-logs
         data_assets_received: []
 
-  # Source library: 03-cloud-platform-services.yml
-  Confluence Shared Home:
-    id: confluence-shared-home
-    description: 'The NFS share Confluence Data Center needs for its shared home, on Azure Files Premium
-      through a private endpoint, mounted with encryption in transit. Designed, not yet built.
+  # Source library: 10-cloud-resources.yml
+  # iac: infra/landing-zone/file-shares azurerm_private_endpoint.share["confluence"]
+  Confluence Shared Home Private Endpoint:
+    id: pe-stkestrelconfhomeva
+    description: Private endpoint pe-stkestrelconfhomeva in the Platform Prod Private Endpoints Subnet, the only network
+      path to stkestrelconfhomeva. The subnet's NSG admits only the flows the approved-flow baseline maps.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: reverse-proxy
+    tags:
+    - icon:azure-private-link
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Carries everything sent to stkestrelconfhomeva.
 
-      '
+
+      Integrity (Important): It forwards traffic but cannot change what the service stores.
+
+
+      Availability (Important): The service is unreachable without it.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - documentation-attachments
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      File Share:
+        target: stkestrelconfhomeva
+        description: Carries NFS sessions over Microsoft's backbone.
+        protocol: nfs
+        authentication: none
+        authorization: none
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - documentation-attachments
+        data_assets_received:
+        - documentation-attachments
+
+  # Source library: 10-cloud-resources.yml
+  # service: confluence-shared-home
+  # iac: infra/landing-zone/file-shares azurerm_storage_account.share["confluence"]
+  Confluence Shared Home:
+    id: stkestrelconfhomeva
+    description: Azure Files Premium NFS share shared-home in storage account stkestrelconfhomeva, holding Confluence's
+      shared home on its own customer-managed key. Secure transfer is required, so every mount uses encryption in
+      transit, and it is reached only through pe-stkestrelconfhomeva.
     type: datastore
     usage: business
     used_as_client_by_human: false
@@ -621,7 +1259,6 @@ technical_assets:
     technology: file-server
     tags:
     - icon:azure-storage
-    - icon:azure-private-link
     - mgmt:csp-managed
     - ops:requires-backup
     internet: false
@@ -631,8 +1268,7 @@ technical_assets:
     confidentiality: confidential
     integrity: important
     availability: important
-    justification_cia_rating: 'Confidentiality (Confidential): Holds attachments and shared caches, up to
-      CUI.
+    justification_cia_rating: 'Confidentiality (Confidential): Holds attachments and shared caches, up to CUI.
 
       Integrity (Important): An altered attachment misleads its readers.
 
@@ -649,88 +1285,28 @@ technical_assets:
     data_formats_accepted: []
     communication_links:
       Storage Logs:
-        target: log-analytics-workspace
-        description: Diagnostic and audit logs, sent through the diagnostic settings or the monitoring agent.
+        target: law-kestrel-security
+        description: Diagnostic logs sent to the security workspace through Azure Monitor.
         protocol: https
         authentication: token
         authorization: technical-user
         tags: []
         vpn: false
-        ip_filtered: true
+        ip_filtered: false
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
         - security-logs
         data_assets_received: []
 
-  # Source library: 03-cloud-platform-services.yml
-  Spoke Key Vault:
-    id: spoke-vault
-    description: 'Key Vault Premium, one per spoke, holding that spoke''s customer-managed keys in HSMs
-      and its workload secrets, reached only through a private endpoint.
-
-      '
-    type: datastore
-    usage: business
-    used_as_client_by_human: false
-    out_of_scope: false
-    justification_out_of_scope: null
-    size: service
-    technology: vault
-    tags:
-    - icon:azure-key-vault
-    - icon:azure-private-link
-    - sec:secrets-broker
-    - compliance:fips-validated
-    - mgmt:csp-managed
-    internet: false
-    machine: serverless
-    encryption: data-with-asymmetric-shared-key
-    owner: Each spoke's owning team
-    confidentiality: strictly-confidential
-    integrity: critical
-    availability: critical
-    justification_cia_rating: 'Confidentiality (Strictly-Confidential): Holds the spoke''s customer-managed
-      keys and workload secrets.
-
-      Integrity (Critical): A replaced key or secret compromises every store it protects.
-
-      Availability (Critical): The spoke''s services cannot start without it.
-
-      '
-    multi_tenant: false
-    redundant: true
-    custom_developed_parts: false
-    data_assets_processed:
-    - workload-secrets
-    - customer-managed-keys
-    data_assets_stored:
-    - workload-secrets
-    - customer-managed-keys
-    data_formats_accepted: []
-    communication_links:
-      Vault Logs:
-        target: log-analytics-workspace
-        description: Diagnostic and audit logs, sent through the diagnostic settings or the monitoring agent.
-        protocol: https
-        authentication: token
-        authorization: technical-user
-        tags: []
-        vpn: false
-        ip_filtered: true
-        readonly: false
-        usage: devops
-        data_assets_sent:
-        - security-logs
-        data_assets_received: []
-
-  # Source library: 03-cloud-platform-services.yml
-  Log Analytics Security Workspace:
-    id: log-analytics-workspace
-    description: 'The security Log Analytics workspace in Platform Prod, receiving diagnostic and audit
-      logs from every cloud resource and the tenant.
-
-      '
+  # Source library: 10-cloud-resources.yml
+  # iac: infra/landing-zone/logging azurerm_log_analytics_workspace.security
+  Security Log Analytics Workspace:
+    id: law-kestrel-security
+    description: Log Analytics workspace law-kestrel-security in Platform Prod, receiving diagnostic and audit logs
+      from every cloud resource and the tenant. Local authentication, internet ingestion, and internet queries are
+      off. Agents and analysts reach it only through the Azure Monitor private link scope ampls-kestrel, while diagnostic
+      settings arrive on Azure's own channel.
     type: datastore
     usage: business
     used_as_client_by_human: false
@@ -748,8 +1324,7 @@ technical_assets:
     confidentiality: confidential
     integrity: critical
     availability: important
-    justification_cia_rating: 'Confidentiality (Confidential): Holds resource and audit logs from every
-      spoke.
+    justification_cia_rating: 'Confidentiality (Confidential): Holds resource and audit logs from every spoke.
 
       Integrity (Critical): Deleted or altered logs hide an attack.
 

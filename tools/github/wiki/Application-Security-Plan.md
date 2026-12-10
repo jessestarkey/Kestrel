@@ -15,7 +15,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.5 |
+| ASP Version | 1.6 |
 | Date | 2027-12-23 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -35,6 +35,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.3 | 2027-11-26 | PMO ISSE | Moved intake to Jira Service Management, asked the threat modeling methodology's checklist items at intake, and added review, approval, and routing to Section 1 |
 | 1.4 | 2027-12-08 | PMO ISSE, with the Platform Team | Added SBOM generation, storage, and distribution to Section 3 |
 | 1.5 | 2027-12-23 | PMO ISSE | Brought the threat modeling methodology and its asset libraries into the program repository, and added rigor scoping, the threat model register, and the design gate check to Section 2 |
+| 1.6 | 2027-12-23 | PMO ISSE | Generated one asset for each resource the infrastructure code declares, with a trace to its declaration, in Section 2 |
 
 ---
 
@@ -105,7 +106,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 **The methodology.** KESTREL threat-models with Threagile, using the program's custom image. That image adds IL5 rules and a risk engine that cites MITRE ATLAS for AI. The methodology, its risk rules, and its templates live in the program repository's `threat-models` folder, imported from the threat modeling methodology at a recorded commit. The intake form's checklist questions are always compared with that copy. Each model is YAML in the same folder, built from the program's modular templates and asset libraries, never from a blank page. A team starts by reusing the closest existing model for the same kind of architecture.
 
-**The asset libraries.** The libraries describe KESTREL's own estate, so a model copies assets that exist. The networks, clusters, namespaces, segments, and node pools are generated from the infrastructure code. The technical assets, data assets, perimeters, and hosts are written by hand, and each technical asset names the system description component or managed service it stands for. A check fails if any component or managed service has no library entry, or if a generated library no longer matches the code.
+**The asset libraries.** The libraries describe KESTREL's own estate, so a model copies assets that exist. Every resource the infrastructure code declares becomes its own technical asset, so each firewall, load balancer, private endpoint, vault, database server, and cluster add-on appears separately. A builder generates these assets, with the networks, clusters, namespaces, segments, and node pools, from the code and from one description per resource type in `tools/threat-models/asset-types.yaml`. Each generated asset carries a trace to the declaration it stands for, which makes the code the source of truth for every modeled resource. Components with no infrastructure code yet, such as the aircraft, ground stations, and data center hardware, stay one asset per kind and trace to the system description until the asset inventory lists each device. A check fails if any component or managed service has no library entry, or if a generated library no longer matches the code. It also fails if a trace names a declaration the code does not have, or if two entries claim one declaration.
 
 **The tooling.** The threat model workflow runs every model on each change. It builds the custom image from the Threagile fork at the commit the threat model register pins. It then merges the model's fragments, adds the program's risk rules, runs the analysis, gates the result, and keeps the report. In the real system the image comes through Artifactory's ghcr.io mirror after its signature is verified.
 

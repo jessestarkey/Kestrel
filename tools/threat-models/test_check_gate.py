@@ -39,7 +39,7 @@ CASES = {
     'a gate reviewed before the intake approval': (REG, '      date: 2027-12-23', '      date: 2027-12-01', 'between the intake approval and the clock'),
     'a snapshot from another engine': ('threat-models/gate/TM-001-confluence.json', '"engine_commit": "8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99"', '"engine_commit": "abc"', 'not this model run on the pinned engine'),
     'a gate cleared with findings open': (REG, 'decision: returned', 'decision: cleared', 'the gate is cleared, but 2'),
-    'a Critical left unchecked': (TRACK, '  exposed-admin-panel@confluence:\n    status: mitigated', '  exposed-admin-panel@confluence:\n    status: unchecked', 'the open findings are not the ones the gate review lists'),
+    'a Critical left unchecked': (TRACK, '  dynamic-code-rce@confluence-plat-prod:\n    status: mitigated', '  dynamic-code-rce@confluence-plat-prod:\n    status: unchecked', 'the open findings are not the ones the gate review lists'),
     'a mitigation citing a row the model lacks': (TRACK, 'Mitigated in the design by the Session Management row.', 'Mitigated in the design by the Session Policy row.', 'cites a design row the model does not have'),
     'an acceptance with no expiration': (TRACK, '  missing-token-binding@entra-id:\n    status: in-discussion', '  missing-token-binding@entra-id:\n    status: accepted', 'accepted with no expiration'),
     'an Elevated finding with no owner': (TRACK, 'Owner: Platform Team. Due: 2028-03-31. Run and record a restore', 'Due: 2028-03-31. Run and record a restore', 'is Elevated with no owner'),

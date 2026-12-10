@@ -19,6 +19,7 @@ tags_available:
   - feature:admin-panel         # Asset exposes an administrative interface for user management, system configuration, or audit log access
   - feature:deserialization         # Asset deserializes objects from user-supplied or externally-sourced byte streams (such as Java serialization, .NET BinaryFormatter, Python Pickle outside AI model context, YAML.load). Marks the feature only: for the risk, set data_formats_accepted: serialization on the asset, which Threagile's built-in untrusted-deserialization reads
   - feature:dynamic-code-execution  # Asset interprets and runs code, scripts, or complex expressions provided by a user (such as template engines, eval(), formula processors)
+  - feature:email-sending           # Asset constructs and sends email where any part of the recipient address, subject, or body is derived from user-supplied input
   - feature:file-upload-processing  # Asset accepts and parses complex file formats uploaded by users (such as PDFs, Office documents, ZIP files, images)
   - feature:import-export           # Asset supports bulk data import (CSV/Excel/JSON batch upload) or bulk data export (full dataset download, report generation)
   - feature:oauth-oidc-provider # Asset issues or validates OAuth 2.0/OIDC tokens (IdP, authorization server, or custom token validation middleware,for example, Keycloak, Entra ID app registration)
@@ -43,8 +44,12 @@ tags_available:
   - icon:azure-subscription  # Azure subscription or tenant-level boundary
   - icon:azure-vnet          # Virtual network boundary (the VNet itself,see icon:azure-subnet below for a subnet nested inside one)
   - icon:azure-waf           # Web Application Firewall / App Gateway with WAF policy
+  - icon:confluence  # Atlassian Confluence
   - icon:human-web       # External human user accessing via an ordinary web browser
   - icon:k8s-namespace     # Kubernetes namespace boundary (NetworkPolicy-isolated)
+  - icon:k8s-secret-csi # Kubernetes Secrets Store CSI Driver (cloud-provider-independent, same reasoning as icon:k8s-namespace)
+  - icon:kubernetes        # Self-managed/baseline Kubernetes cluster boundary (cloud-provider-independent). Pair with icon:azure-aks/icon:aws-eks's own reasoning: use this instead of them when the cluster's control plane is customer-administered rather than a managed PaaS offering (such as kubeadm on IaaS VMs), since "AKS" or "EKS" would misstate whose control plane it actually is
+  - icon:machine-client  # External non-human system/API caller (machine-to-machine, no human in the loop)
   - icon:postgresql  # PostgreSQL database engine
   - mgmt:csp-managed   # Boundary where Azure owns the underlying security controls (Shared Responsibility Model)
   - mgmt:self-managed-network-hardened # Default-deny segmentation, rogue AP detection, and RPKI route origin validation are confirmed for this self-managed network. Suppresses the self-managed network risks
@@ -53,9 +58,6 @@ tags_available:
   - net:ingress-path   # Asset is part of the traffic inspection and routing chain from the perimeter to the cluster
   - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here)
   - ops:requires-backup            # Asset requires backup for DR/COOP. Presence triggers backup integrity risk
-  - path:identity  # Explicitly Identity Path. Overrides/extends the automatic guess
-  - path:mission   # Explicitly Mission Flows. Overrides/extends the automatic guess
-  - path:network   # Explicitly Network Path. Overrides/extends the automatic guess
   - risk:malware-vector # Unstructured data that could harbor malicious payloads (such as file uploads, email attachments)
   - scope:ato-boundary # Asset is within the formal ATO accreditation boundary. Assets without this tag are external dependencies
   - sec:secrets-broker # Asset fetches, caches, or distributes credentials on behalf of other services

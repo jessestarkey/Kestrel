@@ -129,6 +129,44 @@ resource "azurerm_private_endpoint" "export" {
   }
 }
 
+# One private link scope for the whole network, as Microsoft advises where peered networks
+# share one DNS. Private-only modes keep ingestion and queries off the public endpoints.
+# Diagnostic settings do not use this path, since Azure delivers them on its own channel.
+resource "azurerm_monitor_private_link_scope" "security" {
+  name                  = "ampls-kestrel"
+  resource_group_name   = azurerm_resource_group.logging.name
+  ingestion_access_mode = "PrivateOnly"
+  query_access_mode     = "PrivateOnly"
+  tags                  = var.tags
+}
+
+resource "azurerm_monitor_private_link_scoped_service" "security" {
+  name                = "ampls-kestrel-law"
+  resource_group_name = azurerm_resource_group.logging.name
+  scope_name          = azurerm_monitor_private_link_scope.security.name
+  linked_resource_id  = azurerm_log_analytics_workspace.security.id
+}
+
+resource "azurerm_private_endpoint" "monitor" {
+  name                = "pe-ampls-kestrel"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.logging.name
+  subnet_id           = var.private_endpoint_subnet_id
+  tags                = var.tags
+
+  private_service_connection {
+    name                           = "ampls-kestrel"
+    private_connection_resource_id = azurerm_monitor_private_link_scope.security.id
+    subresource_names              = ["azuremonitor"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "azuremonitor"
+    private_dns_zone_ids = var.monitor_private_dns_zone_ids
+  }
+}
+
 # The flow log storage account's identity, which may use only the flow log key.
 resource "azurerm_user_assigned_identity" "flow_logs" {
   name                = "id-kestrel-flow-logs"

@@ -13,7 +13,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.66 |
+| SSP Version | 0.67 |
 | Date | 2027-12-23 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
@@ -93,6 +93,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.64 | 2027-12-18 | KESTREL ISSM | Recorded the privileged role catalog and group baseline |
 | 0.65 | 2027-12-19 | KESTREL ISSM | Recorded the approved-flow baseline and micro-segmentation |
 | 0.66 | 2027-12-23 | KESTREL ISSM | Recorded threat modeling, its asset libraries, and the design gate |
+| 0.67 | 2027-12-23 | KESTREL ISSM | Recorded threat models built with one asset per declared resource |
 
 ---
 
@@ -354,7 +355,9 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F41 | VDI image build VM | Platform Prod | The STIG GPO package and its policy tool from Artifactory, and DNS lookups, while the VDI golden image is built | Spoke to spoke | Cloud hub inspection, rules allowing only these services, checksums verified before use, a build VM that exists only during the build on the VDI spoke's dedicated hosts |
 | F42 | Key import host in the data center's Tier 0 segment | Every spoke's Key Vault and its recovery vault in the second IL5 region | Customer-managed keys wrapped under each vault's key exchange key, the key exchange keys' public halves, and expiry checks | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, private endpoints, keys wrapped inside the HSMs and unwrapped only inside Key Vault's HSMs, Tier 0 identity |
 | F43 | Management interfaces of the firewalls and other devices on the out-of-band networks and the cloud hub's management subnet | Splunk heavy forwarders in the data center's security monitoring segment | Firewall traffic, threat, configuration, and system logs, and device event logs | Out-of-band network to the data center, and cloud to on-premises | One direction only, syslog over TLS to one port, data center hub inspection, dedicated circuit and IPsec tunnel between the hubs for the cloud hub's logs, nothing may connect into a management network |
-| F44 | KESTREL users on their approved devices | Documentation platform in Platform Prod | Plans, runbooks, designs, and procedures, read and edited in the browser, with their attachments | Internet to boundary | Boundary Cloud Access Point, cloud hub inspection, DMZ edge WAF, TLS, CAC authentication |
+| F44 | KESTREL users on their approved devices | Documentation platform in Platform Prod | Plans, runbooks, designs, and procedures, read and edited in the browser or through the REST API with personal access tokens, with their attachments | Internet to boundary | Boundary Cloud Access Point, cloud hub inspection, DMZ edge WAF, TLS, CAC authentication |
+| F45 | Service desk and documentation platform in Platform Prod | Each other | Knowledge base articles shown in the service desk, and issue details shown on Confluence pages, under each signed-in user's own permissions | Namespace to namespace | OAuth 2.0 application link with impersonation, the JSM_KB and READ scopes, mutual TLS, namespace policies admitting only the other app |
+| F46 | Pipeline runners in Platform Prod | Documentation platform in Platform Prod | Generated plans and procedures, published to their spaces | Namespace to namespace | A service account's personal access token from the vault, expiring within 90 days, write access only to the plan spaces, mutual TLS, namespace policies |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 

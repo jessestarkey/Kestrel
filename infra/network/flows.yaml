@@ -90,6 +90,7 @@ spokes:
         serves: Source repository and CI/CD pipeline
         egress:
           - { to: workloads, ports: [ssl, ssh] }
+          - { to: confluence, ports: [app] }
           - { to: plat-devtest, ports: [ssl] }
           - { to: ml-devtest, ports: [ssl] }
           - { to: mt1-devtest, ports: [ssl] }
@@ -105,13 +106,15 @@ spokes:
           - { to: private-endpoints, ports: [ssl] }
       - name: service-desk
         serves: Service desk platform
-        ingress: [gateway]
+        ingress: [gateway, confluence]
         egress:
           - { to: private-endpoints, ports: [ssl] }
+          - { to: confluence, ports: [app] }
       - name: confluence
         serves: Documentation platform
-        ingress: [gateway]
+        ingress: [gateway, service-desk, gitlab-runners]
         egress:
+          - { to: service-desk, ports: [app] }
           - { to: private-endpoints, ports: [ssl] }
           - { to: private-endpoints, ports: [postgres] }
           - { to: private-endpoints, ports: [nfs] }
