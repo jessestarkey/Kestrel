@@ -33,6 +33,9 @@ platform_models: []
 #   reviewed        a person reviews mission output before it is used
 #   data            personal (beyond the account names in system logs), partner, vendor
 #   reach           internal, partners, agents (who can call its inference interface)
+#
+# partner_release marks a use case whose output reaches a release to partners, which
+# brings the foreign disclosure officer to its board review. It defaults to false.
 use_cases:
   - id: AIUC-001
     name: Onboard detection
@@ -63,6 +66,7 @@ use_cases:
     models: [person-detection]
     criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [personal], reach: [internal] }
     can_act: No, but its misses reach partner releases
+    partner_release: true
     tier: High
     assessed: 2027-12-11
     status: proposed

@@ -1,10 +1,11 @@
-"""Write the AI/ML Governance Charter's inventory table from use-cases.yaml. GV-4.1.1.
+"""Write the AI/ML Governance Charter's generated tables. GV-4.1.1 and GV-4.4.1.
 
-The table sits in the charter's Section 1, between its markers, and lists every use case
-that is not retired, with its tier and the date its reassessment falls due.
+The inventory table sits in the charter's Section 1 and lists every use case that is not
+retired, with its tier and the date its reassessment falls due, from use-cases.yaml. The
+roster table sits in Section 4 and lists the board's standing members, from board.yaml.
 
 Run from the repository root: python tools/ai/build.py
-With --check, it fails if the committed table differs from what it would write.
+With --check, it fails if a committed table differs from what it would write.
 """
 import datetime, os, re, sys
 
@@ -13,9 +14,11 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHARTER = os.path.join(ROOT, 'tools', 'github', 'wiki', 'AI-ML-Governance-Charter.md')
-START, END = '<!-- ai-use-cases:start -->', '<!-- ai-use-cases:end -->'
+MARKERS = {'inventory': ('<!-- ai-use-cases:start -->', '<!-- ai-use-cases:end -->'),
+           'roster': ('<!-- ai-board:start -->', '<!-- ai-board:end -->')}
 REVIEW_DAYS = {'High': 182, 'Moderate': 365, 'Low': 365}
 reg = yaml.safe_load(open(os.path.join(HERE, 'use-cases.yaml'), encoding='utf-8'))
+board = yaml.safe_load(open(os.path.join(HERE, 'board.yaml'), encoding='utf-8'))
 
 
 def due(u):
@@ -23,18 +26,29 @@ def due(u):
     return (assessed + datetime.timedelta(days=REVIEW_DAYS[u['tier']])).isoformat()
 
 
-rows = ['| Use case | Sponsor | Models | Can act | Tier | Status | Reassess by |', '|---|---|---|---|---|---|---|']
+def lower_first(text):
+    return text[0].lower() + text[1:]
+
+
+tables = {'inventory': ['| Use case | Sponsor | Models | Can act | Tier | Status | Reassess by |', '|---|---|---|---|---|---|---|'],
+          'roster': ['| Position | Holder | Joins |', '|---|---|---|']}
 for u in reg['use_cases']:
     if u['status'] != 'retired':
-        models = ', '.join(reg['models'][m][0].lower() + reg['models'][m][1:] if i else reg['models'][m] for i, m in enumerate(u['models']))
-        rows.append(f"| {u['id']}: {u['name']} | {u['sponsor']} | {models} | {u['can_act']} | {u['tier']} | {u['status'].capitalize()} | {due(u)} |")
+        models = ', '.join(reg['models'][m] if i == 0 else lower_first(reg['models'][m]) for i, m in enumerate(u['models']))
+        tables['inventory'].append(f"| {u['id']}: {u['name']} | {u['sponsor']} | {models} | {u['can_act']} | {u['tier']} | {u['status'].capitalize()} | {due(u)} |")
+for m in board['members']:
+    tables['roster'].append(f"| {m['title']} | {m['holder']} | {m.get('joins', 'every review').capitalize()} |")
+
 charter = open(CHARTER, encoding='utf-8').read()
-new = re.sub(re.escape(START) + r'.*?' + re.escape(END), lambda _: START + '\n' + '\n'.join(rows) + '\n' + END, charter, flags=re.S)
+new = charter
+for key, (start, end) in MARKERS.items():
+    body = start + '\n' + '\n'.join(tables[key]) + '\n' + end
+    new = re.sub(re.escape(start) + r'.*?' + re.escape(end), lambda _: body, new, flags=re.S)
 
 if '--check' in sys.argv:
-    if START not in charter or new != charter:
-        sys.exit('The charter\'s inventory table is out of date with use-cases.yaml, run python tools/ai/build.py')
-    print('The charter\'s inventory table matches use-cases.yaml')
+    if any(start not in charter for start, _ in MARKERS.values()) or new != charter:
+        sys.exit('The charter\'s generated tables are out of date with use-cases.yaml and board.yaml, run python tools/ai/build.py')
+    print('The charter\'s inventory and roster tables match use-cases.yaml and board.yaml')
 else:
     open(CHARTER, 'w', encoding='utf-8', newline='\n').write(new)
-    print(f'Wrote {len(rows) - 2} use cases to the charter\'s inventory table')
+    print(f"Wrote {len(tables['inventory']) - 2} use cases and {len(tables['roster']) - 2} board members to the charter")

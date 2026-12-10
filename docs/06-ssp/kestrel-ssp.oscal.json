@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-12-11T00:00:00Z",
-      "version": "0.60",
+      "last-modified": "2027-12-13T00:00:00Z",
+      "version": "0.61",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -10848,7 +10848,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "4abb7fa3-fade-5666-84e8-561d97134f79",
-              "description": "Implemented through GV-1.4 (Planned), GV-4.4 (Planned), RK-1.3 (Planned), CO-1.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-1.4 (Planned), GV-4.4 (Partially Does), RK-1.3 (Planned), CO-1.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -11015,6 +11015,21 @@
               "text": "Evidence record for GV-4.1.2"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-4.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-4.4.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-4.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-4.4.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-4.4.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-4.4.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-3.2.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for RK-3.2.1"
@@ -11024,7 +11039,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "3faee533-3f5c-5749-b5b9-7725a2aac128",
-              "description": "Implemented through GV-4.1 (Partially Does), GV-4.4 (Planned), RK-3.2 (Partially Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-4.1 (Partially Does), GV-4.4 (Partially Does), RK-3.2 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

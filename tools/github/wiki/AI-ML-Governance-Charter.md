@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.3 |
-| Date | 2027-12-11 |
+| Charter Version | 0.4 |
+| Date | 2027-12-13 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.9 |
@@ -32,6 +32,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
 | 0.2 | 2026-11-25 | PMO ISSE | Recorded the coding agent's persistent memory, which the board reviews again before the agent is fielded, and named each tier's assurance level as the AISP sets it |
 | 0.3 | 2027-12-11 | PMO ISSE | Section 1 approved. Sharpened the tier criteria so an action a person approves no longer counts as acting alone, and added data sensitivity and who can reach the model. Generated the inventory from its register, and recorded the vendor AI features the discovery sweep checks |
+| 0.4 | 2027-12-13 | PMO ISSE | Section 4 approved, with the board's roster, how its decisions and conditions are recorded and verified, and the residual risk it recommends to the AO |
 
 ---
 
@@ -133,13 +134,24 @@ The policy is part of every user's training on JKO.
 
 ## 4. AI/ML Governance Review Board
 
-*Traces to GV-4.4.1, GV-4.4.2, and AI-1.8.1.*
+*Traces to GV-4.4.1, GV-4.4.2, GV-4.4.3, and AI-1.8.1.*
 
 **NIST Control Mapping:** PM-11 (partial) for the review workflow. The prohibited use case list carries no mapping of its own, since its technical enforcement stays with AI-1.8.4.
 
 **Takes effect in late Phase 1.**
 
-**Members.** The program office charters the board, and the chief engineer chairs it. Its members are the PMO ISSE, the privacy officer, program legal counsel, the ML Team lead, and the use case's sponsor. The foreign disclosure officer joins for any use case that touches a partner release. A quorum is the chair or the PMO ISSE, plus the privacy officer or counsel, the ML Team lead, and the sponsor.
+**Members.** The program office charters the board, and the chief engineer chairs it. Its members are the PMO ISSE, the privacy officer, program legal counsel, the ML Team lead, and the use case's sponsor. The foreign disclosure officer joins for any use case the inventory marks as reaching a partner release. A quorum is the chair or the PMO ISSE, plus the privacy officer or counsel, the ML Team lead, and the sponsor. The program manager chartered the board on 2027-12-13. The roster below is generated from `tools/ai/board.yaml`.
+
+<!-- ai-board:start -->
+| Position | Holder | Joins |
+|---|---|---|
+| Chief engineer (chair) | Ruth Castellanos | Every review |
+| PMO ISSE | Jordan Ellery | Every review |
+| Privacy officer | Mei Hartigan | Every review |
+| Program legal counsel | Samuel Okafor | Every review |
+| ML Team lead | Ingrid Solberg | Every review |
+| Foreign disclosure officer | Victor Alvarado | Partner-release reviews |
+<!-- ai-board:end -->
 
 **The review path.**
 
@@ -155,14 +167,16 @@ Every use case gets one of three recorded decisions before any corpus is assembl
 - Approved with conditions, each naming its owner and deadline
 - Rejected, with the basis stated
 
-**Platform models.** The board admits a platform model for experimentation only. If no use case is certified on it by its recorded date, the board reviews it for removal.
+**How decisions are recorded.** Every decision is recorded against its use case, with the date the intake request reached the board, who was present by position, the tier, and the outcome. `tools/ai/board.yaml` stands in for the Jira decision record. A decision is never edited. A changed outcome is a new decision that names the one it replaces. Each condition is written into the use case's intake record with its owner and due date. The PMO ISSE verifies every condition closed, with its evidence, at Certification to Field, and no use case is certified while one is open. A condition still open past its due date goes to the steering committee. A check in the validation workflow fails when any of these is missing, or when a decision's tier differs from the inventory's.
+
+**Platform models.** The board admits a platform model for experimentation only, by a recorded decision. If no use case is certified on it by its recorded date, the board reviews it for removal.
 
 **What the board decides and does not.**
 
 | The board decides | It escalates | It may not decide |
 |---|---|---|
-| Whether a use case may proceed, and on what conditions | A disputed decision, to the steering committee | Accepting risk, which goes through Risk Acceptance Process (`RK-1.4`) |
-| A use case's tier | A condition the team will not accept, to the steering committee | Certifying a model, which is the PMO ISSE's Certification to Field |
+| Whether a use case may proceed, and on what conditions | A disputed decision, or a condition overdue and still open, to the steering committee | Accepting risk, which goes through Risk Acceptance Process (`RK-1.4`) |
+| A use case's tier | A condition the team will not accept, to the steering committee, and residual risk it will not resolve, to the AO as a recommendation through Risk Acceptance Process (`RK-1.4`) | Certifying a model, which is the PMO ISSE's Certification to Field |
 | Treatment of each AI supplier finding, under Section 6 | | Approving a release to a partner, which is the foreign disclosure officer's |
 
 **Prohibited use cases.** The board rejects these at intake without review:
@@ -241,7 +255,7 @@ Any supplier risk KESTREL chooses to carry goes through Risk Acceptance Process 
 | Measure | Value |
 |---|---|
 | Use cases by tier | High 3, Moderate 3, Low 1 |
-| Use cases approved | None yet. The board is chartered in late Phase 1. |
+| Use cases approved | None yet. The board was chartered on 2027-12-13, and its first decisions follow AI use case intake. |
 | Open board conditions | None |
 | Open AI supplier findings | None yet. Section 6's tiers are proposed. |
 | Open regulatory gaps | The 3 permanent gaps in Section 5 |
@@ -260,7 +274,7 @@ Any supplier risk KESTREL chooses to carry goes through Risk Acceptance Process 
 
 ## Appendix: Reference Data and Live Registers
 
-**Review Board Decision/Condition Tracking Record** *(GV-4.4.3)*: Every board decision, its tier, its conditions and their owners, and proof each condition closed before certification. It is held in Jira from late Phase 1.
+**Review Board Decision/Condition Tracking Record** *(GV-4.4.3)*: Every board decision, its tier, its conditions and their owners, and proof each condition closed before certification. It is held in Jira from late Phase 1, and `tools/ai/board.yaml` stands in for it.
 
 **AI/ML Vendor/Model Risk Escalation and Remediation Register** *(GV-4.6.2)*: Every AI supplier finding, with its severity, treatment, owner, and target date, held in Jira.
 
@@ -279,7 +293,7 @@ The requirement-to-control traceability record (`GV-4.5.2`) lives with the SCTM,
 | 1. Use Case Inventory and Risk Tiering | The board's chair | Approved 2027-12-11 by Ruth Castellanos, chief engineer, as recorded in CCB-2027-058 |
 | 2. Program-Level AI Threat Assessment | The ISSM | Pending |
 | 3. Responsible AI Policy and Principles | The Configuration Control Board, as a standard under the Governance Program Charter | Pending |
-| 4. AI/ML Governance Review Board | The program manager, who charters the board for the program office | Pending |
+| 4. AI/ML Governance Review Board | The program manager, who charters the board for the program office | Approved 2027-12-13 by Dana Whitfield, program manager, as recorded in CCB-2027-059 |
 | 5. AI/ML Regulatory and Framework Mapping | The ISSM | Pending |
 | 6. AI/ML Vendor/Model Risk Tiering | The ISSM, with any accepted risk routed through RK-1.4 | Pending |
 | 7. AI/ML Governance Posture Report | The AO, as its reader | Pending |

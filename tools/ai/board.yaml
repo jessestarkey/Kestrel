@@ -1,0 +1,49 @@
+# KESTREL's AI/ML Governance Review Board. GV-4.4.1 to GV-4.4.3.
+#
+# This file stands in for the board's Jira decision record. It holds the board's
+# membership by position, its quorum, the turnaround it commits to at each tier, every
+# decision it makes, and every escalation to the steering committee. check_board.py holds
+# it to the AI/ML Governance Charter's Section 4 and to the use case inventory, and
+# build.py writes the charter's roster table from it.
+#
+# A decision is never edited after it is recorded. A changed outcome is a new decision
+# that names the one it replaces.
+#
+# NOTIONAL: KESTREL is fictional, so these people are invented.
+
+chartered:
+  by: Dana Whitfield, program manager
+  date: 2027-12-13
+
+# Standing members by position. The use case's sponsor joins each review of their use
+# case, and the foreign disclosure officer joins any review of a partner-release use case.
+members:
+  - { position: chair, title: Chief engineer (chair), holder: Ruth Castellanos }
+  - { position: pmo-isse, title: PMO ISSE, holder: Jordan Ellery }
+  - { position: privacy, title: Privacy officer, holder: Mei Hartigan }
+  - { position: counsel, title: Program legal counsel, holder: Samuel Okafor }
+  - { position: ml-lead, title: ML Team lead, holder: Ingrid Solberg }
+  - { position: fdo, title: Foreign disclosure officer, holder: Victor Alvarado, joins: partner-release reviews }
+
+# The quorum: every group must have at least one of its positions present.
+quorum:
+  - [chair, pmo-isse]
+  - [privacy, counsel]
+  - [ml-lead]
+  - [sponsor]
+
+# The review path and turnaround in business days, matching the charter's table.
+turnaround:
+  Low: { path: desk, days: 5 }
+  Moderate: { path: board, days: 10 }
+  High: { path: board, days: 10 }
+
+# Each decision records the use case, the date its intake request reached the board, the
+# path, who was present by position, the tier, and the outcome. Outcomes are approved,
+# conditions, or rejected. A condition names its owner and due date, and closes with the
+# date and the evidence that proves it. A rejection states its basis and the route back.
+decisions: []
+
+# Each escalation names the decision, the date, what was escalated, and what the steering
+# committee decided.
+escalations: []
