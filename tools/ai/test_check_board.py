@@ -42,6 +42,9 @@ def decision(did, uid, outcome, path='board', present=FULL, **kw):
 
 def sample():
     board, reg = copy.deepcopy(BOARD), copy.deepcopy(REG)
+    for u in reg['use_cases']:
+        u['status'] = 'proposed'
+        u.pop('decision', None)
     board['decisions'] = [
         decision('AIRB-2027-001', 'AIUC-002', 'approved', threat_model={'due': ago(-90)}),
         decision('AIRB-2027-002', 'AIUC-003', 'conditions', present=FULL + ['fdo'], threat_model={'due': ago(-90)},

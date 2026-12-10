@@ -40,7 +40,7 @@ ai:
     Data: People in imagery or records, Payload vendor data
     Origin: Fine-tuned here
     Reach: KESTREL users
-    Effect: Mission output a person reviews before use
+    Effect: Mission output used without review
     Consequence: 'Yes'
   submitted: '2027-12-16'
   proposed_tier: High

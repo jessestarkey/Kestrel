@@ -15,13 +15,13 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 0.3 |
-| Date | 2027-12-16 |
+| AISP Version | 1.0 |
+| Date | 2027-12-17 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
-| Reviewed By | ISSM and the AI/ML Governance Review Board |
+| Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
-| Source SADD Version | 0.9 |
-| Source SIP Version | 0.7 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.18 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -31,6 +31,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 0.1 | 2026-11-25 | ML Team lead | Initial draft for review board and Configuration Control Board review |
 | 0.2 | 2026-11-25 | ML Team lead | Recorded the coding agent's persistent memory, and added memory poisoning to testing, threat modeling, and disposal |
 | 0.3 | 2027-12-16 | ML Team lead | Matched Section 1 to the intake request type, added the consequence question, and set the review hold and the handoff, with a draft threat model for every use case at intake |
+| 1.0 | 2027-12-17 | ML Team lead | Approved by the Configuration Control Board after ISSM and review board review. Named the government AI test lead, and set distribution and modification rights |
 
 ---
 
@@ -142,7 +143,7 @@ Foundation models come only from the Azure OpenAI catalog inside the IL5 authori
 
 *Traces to AI-1.6.1, AI-1.6.2, AI-6.5.3, AI-9.9.1, and AI-9.9.3.*
 
-> This section is the program-wide method. Each use case applies it in its own AI Cyber T&E Plan and Report, which records its assurance level, test classes, datasets, and results. The PMO ISSE directs AI Cyber T&E and wrote this section. A named government AI test lead backs the PMO ISSE, so certification does not rest on one person.
+> This section is the program-wide method. Each use case applies it in its own AI Cyber T&E Plan and Report, which records its assurance level, test classes, datasets, and results. The PMO ISSE directs AI Cyber T&E and wrote this section. Teresa Quinlan, the government AI test lead, backs the PMO ISSE, so certification does not rest on one person.
 
 **Robustness properties.** Each property comes from the model's threat model and from how much the mission relies on its output.
 
@@ -407,11 +408,17 @@ Distillation is not approved. An unlisted technique needs the ISSO's and the rev
 
 ## Approval
 
-**Approved By:** Pending. The review board and the ISSM review version 0.1 in late Phase 1, and then the Configuration Control Board approves it.
+**Reviewed By:** Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board, on 2027-12-17.
+
+**Approved By:** The Configuration Control Board, chaired by Ruth Castellanos, chief engineer, as recorded in CCB-2027-061. Dana Whitfield, program manager, approved the thresholds in Section 3 as System Owner.
 
 **Circulated To:** the ML Team, the mission teams, the Data Team, the Platform Team, Fleet Operations, the Security Team, the privacy officer, the government AI test lead, and the program's airworthiness and systems-safety authority.
 
-**Approval Date:** Pending.
+**Approval Date:** 2027-12-17.
+
+**Distribution.** The plan is CUI. It goes only to the list above and to the AO and the SCA on request, never outside the program.
+
+**Modification rights.** The ML Team lead maintains the plan. The PMO ISSE alone edits Section 3, and mission teams propose changes to their use case rows. Every change after approval goes to the Configuration Control Board as a new version.
 
 ---
 

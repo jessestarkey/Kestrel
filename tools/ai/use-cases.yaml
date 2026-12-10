@@ -47,7 +47,8 @@ use_cases:
     can_act: No, it cues the operator in flight
     tier: High
     assessed: 2027-12-11
-    status: proposed
+    status: approved
+    decision: AIRB-2027-006
     intake: ai-onboard-detection
   - id: AIUC-002
     name: Cloud detection
@@ -58,19 +59,21 @@ use_cases:
     can_act: No, analysts review every detection
     tier: Moderate
     assessed: 2027-12-11
-    status: proposed
+    status: approved
+    decision: AIRB-2027-002
     intake: ai-cloud-detection
   - id: AIUC-003
     name: Imagery sanitizing
     sponsor: Intelligence mission leads
     purpose: Finds people in imagery so the sanitizing pipeline can blur them before release to partners
     models: [person-detection]
-    criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [personal, vendor], reach: [internal] }
+    criteria: { affects_flight: true, acts: none, output: mission, reviewed: false, data: [personal, vendor], reach: [internal] }
     can_act: No, but its misses reach partner releases
     partner_release: true
     tier: High
     assessed: 2027-12-11
-    status: proposed
+    status: approved
+    decision: AIRB-2027-005
     intake: ai-imagery-sanitizing
   - id: AIUC-004
     name: LLM analyst assistant with report search
@@ -81,7 +84,8 @@ use_cases:
     can_act: 'No'
     tier: Moderate
     assessed: 2027-12-11
-    status: proposed
+    status: approved
+    decision: AIRB-2027-003
     intake: ai-analyst-assistant
   - id: AIUC-005
     name: Mission-planning agent
@@ -92,7 +96,8 @@ use_cases:
     can_act: Yes, it drafts flight plans an operator approves
     tier: High
     assessed: 2027-12-11
-    status: proposed
+    status: approved
+    decision: AIRB-2027-007
     intake: ai-mission-planning-agent
   - id: AIUC-006
     name: AI-assisted alert triage
@@ -103,7 +108,8 @@ use_cases:
     can_act: No, it summarizes and takes no action
     tier: Low
     assessed: 2027-12-11
-    status: proposed
+    status: approved
+    decision: AIRB-2027-001
     intake: ai-alert-triage
   - id: AIUC-007
     name: Coding agent
@@ -114,5 +120,6 @@ use_cases:
     can_act: Yes, it opens merge requests a developer approves, and keeps notes per repository and developer
     tier: Moderate
     assessed: 2027-12-11
-    status: proposed
+    status: approved
+    decision: AIRB-2027-004
     intake: ai-coding-agent

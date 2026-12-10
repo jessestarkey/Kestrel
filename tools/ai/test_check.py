@@ -84,7 +84,7 @@ CASES = [
     case('a Section 7 model no use case names fails', 'named by no current use case', lambda r, d: uc(r, 'AIUC-004')['models'].remove('embedding')),
     case('an overdue High reassessment fails', 'overdue', lambda r, d: uc(r, 'AIUC-001').update(assessed=ago(200))),
     case('an assessment after the clock fails', 'after the demo clock', lambda r, d: uc(r, 'AIUC-002').update(assessed=ago(-3))),
-    case('an approval without the board decision fails', 'approved without', lambda r, d: uc(r, 'AIUC-002').update(status='approved', intake='SD-1042')),
+    case('an approval without the board decision fails', 'approved without', lambda r, d: uc(r, 'AIUC-002').pop('decision')),
     case('a retired use case still linking models fails', 'retired without', retire),
     case('a platform model past its removal review fails', 'past its removal review',
          lambda r, d: r['platform_models'].append({'model': 'embedding', 'sponsor': 'ML Team lead', 'tier': 'Moderate', 'removal_review': ago(5)})),

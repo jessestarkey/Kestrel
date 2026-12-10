@@ -42,7 +42,88 @@ turnaround:
 # path, who was present by position, the tier, and the outcome. Outcomes are approved,
 # conditions, or rejected. A condition names its owner and due date, and closes with the
 # date and the evidence that proves it. A rejection states its basis and the route back.
-decisions: []
+decisions:
+  # The board's first meeting, 2027-12-17, after the Configuration Control Board approved
+  # the AISP that morning (CCB-2027-061). Every approval carries the standing threat model
+  # condition, due before any corpus is assembled in Phase 2.
+  - id: AIRB-2027-001
+    use_case: AIUC-006
+    received: 2027-12-16
+    date: 2027-12-17
+    path: desk
+    present: [pmo-isse]
+    tier: Low
+    outcome: approved
+    threat_model: { due: 2028-07-31 }
+  - id: AIRB-2027-002
+    use_case: AIUC-002
+    received: 2027-12-16
+    date: 2027-12-17
+    path: board
+    present: [chair, pmo-isse, privacy, counsel, ml-lead, sponsor]
+    tier: Moderate
+    outcome: approved
+    threat_model: { due: 2028-07-31 }
+  - id: AIRB-2027-003
+    use_case: AIUC-004
+    received: 2027-12-16
+    date: 2027-12-17
+    path: board
+    present: [chair, pmo-isse, privacy, counsel, ml-lead, sponsor]
+    tier: Moderate
+    outcome: conditions
+    conditions:
+      - { text: Every answer cites the finished reports it drew on, tested before first use, owner: "Mission Team 1's mission lead", due: 2028-09-30 }
+      - { text: The deployment sends no raw collection or imagery of people to the foundation model, under AISP Section 2, owner: ML Team lead, due: 2028-09-30 }
+    threat_model: { due: 2028-07-31 }
+  - id: AIRB-2027-004
+    use_case: AIUC-007
+    received: 2027-12-16
+    date: 2027-12-17
+    path: board
+    present: [chair, pmo-isse, privacy, counsel, ml-lead, sponsor]
+    tier: Moderate
+    outcome: conditions
+    conditions:
+      - { text: OPA authorizes every memory write and blocks writes the agent attempts alone before memory is turned on, under AISP Section 9, owner: Platform Team lead, due: 2028-09-30 }
+    threat_model: { due: 2028-07-31 }
+  - id: AIRB-2027-005
+    use_case: AIUC-003
+    received: 2027-12-16
+    date: 2027-12-17
+    path: board
+    present: [chair, pmo-isse, privacy, counsel, ml-lead, sponsor, fdo]
+    tier: High
+    outcome: conditions
+    conditions:
+      - { text: The person-detection model shows recall of at least 99 percent for people in a frame before any partner release, under AISP Section 1, owner: ML Team lead, due: 2029-03-31 }
+      - { text: The foreign disclosure officer approves a sample of sanitized imagery before the first partner release, owner: Foreign disclosure officer, due: 2029-03-31 }
+    threat_model: { due: 2028-07-31 }
+  - id: AIRB-2027-006
+    use_case: AIUC-001
+    received: 2027-12-16
+    date: 2027-12-17
+    path: board
+    present: [chair, pmo-isse, privacy, counsel, ml-lead, sponsor]
+    tier: High
+    outcome: conditions
+    conditions:
+      - { text: An OT-adjacent AI risk assessment with a safety-impact determination is complete before fielding, under AISP Section 5, owner: ML Team lead, due: 2029-03-31 }
+      - { text: The ISSO and Fleet Operations sign the AI-to-fleet boundary diagram showing a display-only path, owner: ISSO, due: 2029-03-31 }
+    threat_model: { due: 2028-07-31 }
+  - id: AIRB-2027-007
+    use_case: AIUC-005
+    received: 2027-12-16
+    date: 2027-12-17
+    path: board
+    present: [chair, pmo-isse, privacy, counsel, ml-lead, sponsor]
+    tier: High
+    outcome: conditions
+    conditions:
+      - { text: The operator approval queue is the agent's only path to a station, built and tested before fielding, owner: "Mission Team 2's mission lead", due: 2029-03-31 }
+      - { text: An OT-adjacent AI risk assessment with a safety-impact determination is complete before fielding, under AISP Section 5, owner: ML Team lead, due: 2029-03-31 }
+      - { text: The ISSO and Fleet Operations sign the AI-to-fleet boundary diagram before fielding, owner: ISSO, due: 2029-03-31 }
+    threat_model: { due: 2028-07-31 }
 
 # Each escalation names the decision, the date, what was escalated, and what the steering
 # committee decided.
