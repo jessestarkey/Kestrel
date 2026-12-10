@@ -23,9 +23,14 @@ CASES = {
     'an alternate site queue too small': ('platform.yaml', '    disk_queue_gb: 600\n', '    disk_queue_gb: 200\n'),
     'forwarders without acknowledgment': ('platform.yaml', 'use_ack: true', 'use_ack: false'),
     'forwarders that skip certificate checks': ('platform.yaml', '  verify_server_cert: true', '  verify_server_cert: false'),
-    'a severity with no routing': ('detections/platform-health.yaml', '    severity: medium\n', '    severity: urgent\n'),
+    'a severity with no routing': ('detections/platform-health.yaml', '    severity: medium\n    security_domain: audit\n    schedule: "*/15 * * * *"\n    earliest: -15m\n', '    severity: urgent\n    security_domain: audit\n    schedule: "*/15 * * * *"\n    earliest: -15m\n'),
     'a detection with no drilldown records': ('detections/platform-health.yaml', '      search: index=_internal sourcetype=splunkd host="$peer$" earliest=-1h\n', '      search: ""\n'),
     'a detection with no suppression fields': ('detections/platform-health.yaml', '    suppress_fields: [host]\n', '    suppress_fields: []\n'),
+    'a configured source with no path': ('sources.yaml', '    covered_by: [directory, hypervisors, privileged-access, management-controllers, firewalls]\n', ''),
+    'a forwarder for an inventory group that does not exist': ('sources.yaml', '      groups: [kvm_hosts]', '      groups: [hypervisor_hosts]'),
+    'an identity table missing from the export': ('sources.yaml', 'cloud: [AzureActivity, SigninLogs,', 'cloud: [AzureActivity, RiskyUsers, SigninLogs,'),
+    'a role that does not exist': ('sources.yaml', '    role: hsm_audit\n', '    role: hsm_logging\n'),
+    'coverage by a source with no path': ('sources.yaml', 'covered_by: [directory, hypervisors,', 'covered_by: [directory, cloud-data-services, hypervisors,'),
     'a severity routed to no queue': ('routing.yaml', '  low: { suppress: 24h, queue: security-team-triage }', '  low: { suppress: 24h, queue: nobody }'),
 }
 

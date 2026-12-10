@@ -34,3 +34,19 @@ detections:
     drilldown:
       name: The forwarder's queue metrics over the last day
       search: index=_internal source=*metrics.log group=queue host="$host$" earliest=-24h
+
+  - name: Log source gone silent
+    description: A host that sent records to a security index in the last week has sent none in the last hour, so its logging has stopped or its path is broken. DE-2.1.6.
+    search: >-
+      | tstats latest(_time) AS last WHERE index=* NOT index=_* earliest=-7d BY index host
+      | where last < relative_time(now(), "-60m")
+      | eval silent_minutes=round((now() - last) / 60, 0)
+      | table index host silent_minutes
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -7d
+    suppress_fields: [index, host]
+    drilldown:
+      name: The host's records in that index over the last day
+      search: index="$index$" host="$host$" earliest=-24h

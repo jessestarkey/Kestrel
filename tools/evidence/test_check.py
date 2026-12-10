@@ -27,7 +27,7 @@ CASES = {
     'a record dated after the demo clock': [(record('DI-7.1.3'), '| As of | 2027-11-29,', '| As of | 2099-01-01,')],
     'a record linking the wrong issue': [(record('DI-7.1.3'), 'issues/320)', 'issues/321)')],
     'a control the outcome does not claim': [(record('DE-2.6.1'), '| Controls supported | AU-12 (partial) |', '| Controls supported | AU-12 (partial), SI-10 (partial) |')],
-    'a cycle record for no closed cycle': [('mv', '{ev}/GV-1.5.3/2027-11.md', '{ev}/GV-1.5.3/2027-12.md')],
+    'a cycle record for no closed cycle': [('mv', '{ev}/GV-1.5.3/2027-11.md', '{ev}/GV-1.5.3/2099-01.md')],
     'a floor shorter than the longest period': [('{sc}', 'floor_days: 1095', 'floor_days: 365')],
     'a class with no disposition authority': [('{sc}', ', DAA-GRS-2013-0006-0002', '')],
     'a floor the repository does not lock': [('{sc}', 'floor_days: 1095', 'floor_days: 1460'), ('{sc}', 'years_after_event: 3', 'years_after_event: 4')],

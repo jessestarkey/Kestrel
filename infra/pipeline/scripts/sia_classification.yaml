@@ -149,7 +149,7 @@ verification:
   /infra/xray/: [Check the dependency review criteria, Test the Xray dependency review policies]
   /infra/kubernetes/: [Check the approved-flow baseline, Check image signing and admission, Check the runtime baseline, Test the admission rules with Gatekeeper's own engine, Check Dependency-Track and its fielded vulnerability tickets, Test Dependency-Track's rendered pods against the admission rules, Check Confluence's deployment]
   /infra/images/: [Check the compute baselines, Lint the container base images]
-  /infra/ansible/: [Test the directory structure, Test the PAW baseline and the Tier 0 silo]
+  /infra/ansible/: [Test the directory structure, Test the PAW baseline and the Tier 0 silo, Test the domain controllers' audit policy]
   /infra/policy/: [Check each policy exemption against the board's decisions, Check every Azure log reaches the security workspace and Splunk]
   /infra/inventory/: [Check the asset inventory and licenses, Check the tagging framework, Check the business impact analysis tiers]
   /docs/02-ccsd.md: [Check the CCSD against itself and the SCTM]

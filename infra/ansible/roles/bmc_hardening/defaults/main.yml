@@ -36,3 +36,18 @@ bmc_hardening_account_role: Administrator
 # model's inventory group names it. A new server's default password is vaulted in
 # CyberArk on receipt and used only for the first run.
 bmc_hardening_default_account: ""
+
+# Every event the controller records goes to Splunk as syslog over TLS, through a Redfish
+# event subscription of type Syslog (EventDestination 1.9 or later). The destination is
+# the data center heavy forwarders' controller listener, reached over F43, and the
+# controller verifies the forwarder's certificate. The Context names the subscription,
+# so a later run finds it instead of adding a second one. DE-2.1.1.
+bmc_hardening_event_context: kestrel-splunk
+bmc_hardening_event_destination: syslog://dc-splunk-hf-01.kestrel.mil:6516
+bmc_hardening_event_subscription:
+  Destination: "{{ bmc_hardening_event_destination }}"
+  Context: "{{ bmc_hardening_event_context }}"
+  Protocol: SyslogTLS
+  SubscriptionType: Syslog
+  SyslogFilters: [{ LowestSeverity: All }]
+  VerifyCertificate: true

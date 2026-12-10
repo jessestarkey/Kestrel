@@ -41,8 +41,8 @@ risk_tracking:
     status: mitigated
     justification: >
       Mitigated in the design by the Business Logic Abuse Controls row. Space export is
-      limited to space administrators. The Splunk alert on export events follows when DE-2.1
-      collects Confluence's audit log.
+      limited to space administrators. The Splunk alert on export events follows when
+      container logging (DE-2.3.4) collects Confluence's audit log.
     ticket: CCB-2027-064
     date: 2027-12-23
     checked_by: Jordan Ellery
@@ -281,9 +281,10 @@ risk_tracking:
   insufficient-audit-logging@confluence-plat-prod:
     status: in-progress
     justification: >
-      Owner: Platform Team. Due: 2028-03-31. Collect Confluence's audit, access, and
-      application logs into the security workspace and Splunk, through the container log
-      collection that Log Collection (DE-2.1) adds to each cluster.
+      Owner: Platform Team. Due: 2028-09-30, moved from 2028-03-31 by CCB-2027-068, since
+      the work is a Phase 2 activity. Collect Confluence's audit, access, and application
+      logs into the security workspace and Splunk, through the container log collection
+      that Container and Orchestration Logging Automation (DE-2.3.4) adds to each cluster.
     ticket: PLAT-1218
     date: 2027-12-23
     checked_by: Jordan Ellery

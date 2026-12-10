@@ -95,6 +95,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.66 | 2027-12-23 | KESTREL ISSM | Recorded threat modeling, its asset libraries, and the design gate |
 | 0.67 | 2027-12-23 | KESTREL ISSM | Recorded threat models built with one asset per declared resource |
 | 0.68 | 2027-12-23 | KESTREL ISSM | Recorded every Azure log routed to Splunk |
+| 0.69 | 2027-12-27 | KESTREL ISSM | Recorded infrastructure and identity logging, the domain controller audit policy, and the audit and accountability procedures |
 
 ---
 

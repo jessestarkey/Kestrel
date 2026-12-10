@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-12-23T00:00:00Z",
-      "version": "0.68",
+      "last-modified": "2027-12-27T00:00:00Z",
+      "version": "0.69",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -2097,13 +2097,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.1.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "213cba05-f39b-5eeb-8073-6382fd4138bd",
-              "description": "Implemented through DE-2.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DE-2.1 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -3708,13 +3715,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.6/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.1.6"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "8ac7b815-4368-55b0-93ab-e5b3a193b031",
-              "description": "Implemented through DE-2.1 (Planned), GV-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DE-2.1 (Currently Does), GV-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -4478,6 +4492,31 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.1.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.1.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.1.5"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.2.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DE-2.2.1"
@@ -4532,7 +4571,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "6d5eb714-dc0a-5569-bd95-8d2fc84d9a82",
-              "description": "Implemented through AP-4.3 (Planned), AI-4.16 (Planned), AI-6.4 (Planned), DA-2.3 (Planned), DE-2.1 (Planned), DE-2.2 (Partially Does), DE-2.3 (Partially Does), DE-2.4 (Planned), DE-2.5 (Planned), DE-2.6 (Partially Does), DE-2.7 (Partially Does), DE-2.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-4.3 (Planned), AI-4.16 (Planned), AI-6.4 (Planned), DA-2.3 (Planned), DE-2.1 (Currently Does), DE-2.2 (Partially Does), DE-2.3 (Partially Does), DE-2.4 (Planned), DE-2.5 (Planned), DE-2.6 (Partially Does), DE-2.7 (Partially Does), DE-2.8 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

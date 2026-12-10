@@ -59,3 +59,31 @@
     network_protocols: "{{ bmc_hardening_protocols }}"
   delegate_to: localhost
   no_log: true
+
+- name: Read the controller's event subscriptions
+  ansible.builtin.uri:
+    url: "https://{{ bmc_address }}/redfish/v1/EventService/Subscriptions?$expand=.($levels=1)"
+    user: "{{ bmc_hardening_account }}"
+    password: "{{ bmc_hardening_account_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: bmc_subscriptions
+  delegate_to: localhost
+  no_log: true
+
+- name: Send every controller event to Splunk as syslog over TLS
+  ansible.builtin.uri:
+    url: "https://{{ bmc_address }}/redfish/v1/EventService/Subscriptions"
+    method: POST
+    user: "{{ bmc_hardening_account }}"
+    password: "{{ bmc_hardening_account_password }}"
+    force_basic_auth: true
+    body_format: json
+    body: "{{ bmc_hardening_event_subscription }}"
+    status_code: [200, 201, 204]
+  delegate_to: localhost
+  no_log: true
+  when: >-
+    bmc_subscriptions.json.Members | default([])
+    | selectattr('Context', 'defined')
+    | selectattr('Context', 'equalto', bmc_hardening_event_context) | list | length == 0

@@ -13,6 +13,13 @@
 # forwarder runs both pulls, platform.yaml's cloud_inputs, and an operator moves them to an
 # alternate site forwarder if the data center is lost.
 #
+# A DE-2.1 source records its path in code, which check.py requires before it may be
+# configured. forward names the Ansible inventory groups whose hosts run a universal
+# forwarder, and the inputs the render writes for them, served to each site's hosts by a
+# server class. listen is a TLS syslog listener on the data center's heavy forwarders.
+# role names the Ansible role that installs the source's forwarder, cloud the workspace
+# path in infra/policy/azure, and covered_by the sources whose paths carry another's.
+#
 # status is configured when the connection is set up, or names what the source waits on.
 # NOTIONAL: the daily volumes are invented planning figures.
 
@@ -25,6 +32,8 @@ sources:
     index: azure
     parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
     data_models: [Authentication, Change]
+    # The tables these settings write, which the log routing check traces to Splunk.
+    cloud: [AzureActivity, SigninLogs, AuditLogs, AADNonInteractiveUserSignInLogs, AADServicePrincipalSignInLogs, AADManagedIdentitySignInLogs, AADProvisioningLogs]
     gb_per_day: 25
     status: configured
 
@@ -35,6 +44,15 @@ sources:
     transport: Universal forwarders
     index: wineventlog
     parser: { kind: vendor-addon, product: Microsoft Windows }
+    # The Security log carries sign-ins, Kerberos, and account and group changes under the
+    # audit policy the dc_audit_policy role sets. Directory Service carries replication and
+    # directory changes, and System the services and time changes.
+    forward:
+      groups: [domain_controllers]
+      inputs:
+        "WinEventLog://Security": { renderXml: "true" }
+        "WinEventLog://Directory Service": { renderXml: "true" }
+        "WinEventLog://System": { renderXml: "true" }
     data_models: [Authentication, Change]
     gb_per_day: 20
     status: configured
@@ -43,9 +61,13 @@ sources:
     outcome: DE-2.1
     what: The APIC's audit and fault records
     collected_at: data_center
-    transport: Syslog over TLS to the heavy forwarders
+    transport: Syslog over TLS from the APIC's out-of-band interface to the heavy forwarders, under F43
     index: network
     parser: { kind: vendor-addon, product: Cisco ACI }
+    # Accepts only the data center's out-of-band network, where the APIC's management
+    # interface sits. The APIC's remote syslog destination uses TLS, confirmed on the
+    # running APIC release before deployment.
+    listen: { port: 6517, sourcetype: "cisco:apic:syslog", accept_from: [10.10.250.0/24] }
     data_models: [Change]
     gb_per_day: 5
     status: configured
@@ -57,6 +79,13 @@ sources:
     transport: Universal forwarders
     index: os
     parser: { kind: vendor-addon, product: Unix and Linux }
+    # auditd carries the STIG's audit rules, including account and privilege changes.
+    forward:
+      groups: [kvm_hosts]
+      inputs:
+        "monitor:///var/log/audit/audit.log": { sourcetype: linux_audit }
+        "monitor:///var/log/secure": { sourcetype: linux_secure }
+        "monitor:///var/log/libvirt/qemu": { sourcetype: "libvirt:qemu" }
     data_models: [Change, Endpoint]
     gb_per_day: 10
     status: configured
@@ -65,20 +94,25 @@ sources:
     outcome: DE-2.1
     what: The servers' management controllers' event logs
     collected_at: data_center
-    transport: Redfish event subscriptions to the heavy forwarders
+    transport: Redfish event subscriptions of type Syslog, sent as syslog over TLS from the out-of-band networks over F43
     index: network
     parser: { kind: vendor-addon, product: DMTF Redfish }
+    # The heavy forwarders' controller listener, which accepts only the out-of-band networks.
+    listen: { port: 6516, sourcetype: "redfish:syslog", accept_from: [10.10.250.0/24, 10.30.250.0/24] }
     data_models: [Change]
     gb_per_day: 1
-    status: Waits on each controller model's Redfish event subscription, now that F43 carries logs from the out-of-band networks
+    status: configured
 
   - id: privileged-access
     outcome: DE-2.1
     what: The CyberArk vault and session manager records
     collected_at: data_center
-    transport: Syslog over TLS to the heavy forwarders
+    transport: Syslog over TLS from the vaults and session managers to the heavy forwarders, under F10
     index: pam
     parser: { kind: vendor-addon, product: CyberArk }
+    # Accepts only the two sites' Tier 0 segments, which hold the vaults and the session
+    # managers. Each vault's SIEM integration sends over TLS.
+    listen: { port: 6518, sourcetype: "cyberark:epv:cef", accept_from: [10.10.8.0/22, 10.30.8.0/22] }
     data_models: [Authentication, Change]
     gb_per_day: 5
     status: configured
@@ -90,6 +124,7 @@ sources:
     transport: Universal forwarders on the HSM client hosts
     index: hsm
     parser: { kind: kestrel-app, sourcetype: "nshield:audit" }
+    role: hsm_audit
     data_models: [Change]
     gb_per_day: 1
     status: configured
@@ -212,8 +247,9 @@ sources:
     outcome: DE-2.1
     what: The alternate site's standby directory, issuing authority, CyberArk vault, and firewall
     collected_at: alternate_site
-    transport: Universal forwarders and syslog to the alternate site's heavy forwarders
+    transport: The data center sources' forwarder apps, served to the alternate site's hosts with its own outputs, and their syslog listeners
     index: os
+    covered_by: [directory, hypervisors, privileged-access, management-controllers, firewalls]
     parser: { kind: vendor-addon, product: Microsoft Windows, Unix and Linux, and Palo Alto Networks }
     data_models: [Authentication, Change, Network_Traffic]
     gb_per_day: 15

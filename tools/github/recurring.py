@@ -226,7 +226,7 @@ CYCLES = {
                   'with its reason, and mark Delayed any item whose completion moved. Send open items by severity to '
                   'the AO in the monthly summary.'),
         'triggers': 'a slip on an item tied to an authorization condition, or a new SAR',
-        'due': [('2027-12', '2027-12-24', '2027-12-31')],
+        'due': [('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31')],
     },
     'GV-4.1.3': {
         'title': 'AI use case inventory review and discovery sweep',
@@ -251,7 +251,7 @@ CYCLES = {
                   'its source and rationale, and that each open condition is still tracked or has been closed by '
                   'a later decision. Report the month\'s decisions to the program manager.'),
         'triggers': 'an escalation to the steering committee or the AO',
-        'due': [('2027-08', '2027-08-25', '2027-08-31'), ('2027-09', '2027-09-24', '2027-09-30'), ('2027-10', '2027-10-25', '2027-10-31'), ('2027-11', '2027-11-24', '2027-11-30'), ('2027-12', '2027-12-24', '2027-12-31')],
+        'due': [('2027-08', '2027-08-25', '2027-08-31'), ('2027-09', '2027-09-24', '2027-09-30'), ('2027-10', '2027-10-25', '2027-10-31'), ('2027-11', '2027-11-24', '2027-11-30'), ('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31')],
     },
     'DI-1.1.5': {
         'title': 'License and usage review',

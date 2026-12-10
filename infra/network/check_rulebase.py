@@ -17,6 +17,8 @@ The rules:
       ranges match hybrid-connectivity.yaml.
   (9) A management network is never a rule's destination, and as a source it sends
       only logs, for F43, to the security monitoring segment.
+  (10) Every service a rule names is defined, and the log rules for F10 and F43 cover
+      every syslog listener port in infra/splunk, and F10 also Splunk's receiving port.
 
 Run from the repository root: python infra/network/check_rulebase.py
 """
@@ -97,6 +99,27 @@ for name, cidr in rb['addresses'].items():
     parents = [p for p, c in rb['addresses'].items() if p != name and net != ipaddress.ip_network(c) and net.subnet_of(ipaddress.ip_network(c))]
     if name not in zones and not parents:
         errors.append(f'{name}: sits inside no zone\'s range')
+
+# (10) Services, and the ports Splunk listens on.
+def ports(svc):
+    lo, _, hi = str(rb['services'][svc]['port']).partition('-')
+    return set(range(int(lo), int(hi or lo) + 1))
+for r in rb['rules']:
+    for svc in r.get('services', []):
+        if svc not in rb.get('services', {}):
+            errors.append(f"{r['name']}: service {svc} is not defined")
+sources = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'sources.yaml'), encoding='utf-8'))['sources']
+platform = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'platform.yaml'), encoding='utf-8'))
+listeners = {s['listen']['port'] for s in sources if 'listen' in s}
+for flow, need in (('F10', listeners | {platform['cluster']['receiving_port']}), ('F43', listeners)):
+    rule = next((r for r in rb['rules'] if flow in r['flows'] and 'dc-security-monitoring' in r['destination']), None)
+    if rule is None:
+        continue
+    if not rule.get('services'):
+        errors.append(f"{rule['name']}: carries TLS logs on Splunk's ports but uses application-default, where ssl means 443")
+    have = set().union(*[ports(s) for s in rule.get('services', []) if s in rb.get('services', {})])
+    for port in sorted(need - have):
+        errors.append(f"{flow}: Splunk listens on {port}, which the rule's services do not allow")
 
 if errors:
     print('\n'.join(errors))

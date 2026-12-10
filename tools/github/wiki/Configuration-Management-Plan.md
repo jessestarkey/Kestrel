@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.15 |
-| Date | 2027-12-19 |
+| CMP Version | 0.16 |
+| Date | 2027-12-27 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -42,6 +42,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.13 | 2027-11-02 | Platform Team lead | Added the organization and tagging framework to Section 1 |
 | 0.14 | 2027-11-23 | Platform Team lead, with the Security Team | Added the Security Impact Analysis intake and its standing classes to Section 2 |
 | 0.15 | 2027-12-19 | Platform Team lead, with the Security Team | Added the approved-flow baseline and micro-segmentation to Section 8, decision CCB-2027-063 |
+| 0.16 | 2027-12-27 | Platform Team lead, with the Security Team | Added infrastructure and identity logging and identity log retention to Section 13, and the audit and accountability procedures as Section 15, decision CCB-2027-068 |
 
 ---
 
@@ -402,7 +403,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 13. Detection and Alert Data Retention
 
-*Traces to DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
+*Traces to DE-2.1.1 to DE-2.1.5, DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
 
 **The platform as code.** Splunk's layout, sources, and routing live in [`infra/splunk/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/splunk), and a renderer writes the Splunk apps each tier reads from them. A change to any of them is a merge request like any other baseline.
 
@@ -420,6 +421,18 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 - The [DNS logging role](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/dns_logging/defaults/main.yml) turns on query and response logging at the Infoblox Grid level and sends it over TLS, from each member's LAN interface.
 
 Flow logs are not sampled. They cover traffic inside each virtual network as well as between them, are kept 30 days in storage, and reach the workspace every 10 minutes. Each syslog source has its own TLS listener on the data center's forwarders, accepting only its senders' networks. The daily key job turns every flow log off and on after rotating the flow log key, since a rotation stops them.
+
+**Infrastructure and identity logging.** Every subscription and the Entra ID tenant send their control-plane and identity logs to the security workspace, which sits in a subscription of its own. A policy in the resource logging initiative gives each subscription its activity log setting, and the logging root sets the tenant's. On premises, each source's path is set in the [source register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/sources.yaml):
+
+- The domain controllers and KVM hosts run universal forwarders. The deployment server gives each host its source's inputs and its own site's outputs, so the alternate site's hosts send to the alternate site's forwarders.
+- The APIC, the CyberArk vaults and session managers, and the management controllers send syslog over TLS to their own listeners. The controllers use a Redfish event subscription, and they verify the forwarder's certificate.
+- The [domain controller audit policy](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/dc_audit_policy/defaults/main.yml) records every sign-in, Kerberos ticket, lockout, and account, group, and directory change, with failures as well as successes.
+
+The Splunk check fails any infrastructure or identity source marked configured without its path in code, and any forwarder whose inventory group is missing or empty. A change class a platform cannot record is listed here with the reason, and none is known today.
+
+The rule base names the ports these logs use. TLS hides syslog's contents, so the firewalls identify it as ssl, whose default port is 443. The F10 and F43 rules therefore allow Splunk's listener and receiving ports explicitly, and the rule base check confirms they cover every listener.
+
+**Identity log retention.** Entra ID keeps its own sign-in and audit logs for 30 days, and the security workspace keeps them 90. Neither is the record. Splunk holds every identity record under the tiers below, so sign-ins and identity changes stay searchable for 12 months and are kept for 30. That covers an investigation reaching back a full year, and the archive covers OMB M-21-31's 30 months. The Security Team confirms the period each year with the restore test.
 
 **Tiers.**
 
@@ -460,6 +473,26 @@ Incident records follow the IRP's retention terms. Where the IRP or a POA&M item
 **After maintenance.** A compliance scan confirms the component still meets its baseline before the record closes. A spare used for penetration testing is reimaged and re-verified before it returns to the pool.
 
 Maintenance runs through the change workflow in Section 2, so a maintenance action and its change share one record.
+
+---
+
+## 15. Audit and Accountability Procedures
+
+*Traces to DE-2.1.6.*
+
+These procedures carry out the audit and accountability policy the program manager issues, across every logging outcome. The Security Team owns them and reviews them each year, and after any change to the logging platform.
+
+**Choosing what to log.** Each source class in the source register names the events it must carry and the CIM data models they fill. A new component joins only once its source is in the register with a path in code. The audit policy on each platform records failures as well as successes, so attacks that fail show in the logs.
+
+**Collecting it.** Records go to Splunk over TLS, by the paths Section 13 sets, and never to a store the producing account can change. A source is connected only when a search of its data models returns its records with their entity fields filled.
+
+**Keeping it.** Records follow Section 13's tiers. An investigation, a legal hold, or a POA&M item that needs a record longer extends its retention, and the extension is recorded with the case.
+
+**Protecting it.** Only the Security Team's Splunk administrators can delete indexed data, through the vaulted logging safe under ISSO dual control. The archive is under S3 Object Lock, and the CSSP keeps its own copy.
+
+**Reviewing it.** The detections in Splunk Enterprise Security review records as they arrive, and analysts work each finding from its queue. Log source health is checked every 5 minutes, under the Continuous Monitoring Plan.
+
+**When logging fails.** A host that stops sending for an hour raises the Medium log source gone silent finding. A forwarder that cannot reach the indexers queues to disk, and a queue past half full raises a Medium finding. A down indexer raises a High one. Where a loss of logging cannot be fixed within a day, the ISSM tells the AO and records the gap in the POA&M.
 
 ---
 

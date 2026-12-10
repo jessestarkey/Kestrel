@@ -71,3 +71,16 @@ run "every_firewall_shows_the_notice_and_consent_banner" {
     error_message = "The firewalls' administrative logon shows the DoD notice and consent banner."
   }
 }
+
+run "log_rules_name_splunk_ports_not_application_default" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for r in panos_security_policy.shared.rules : r.services != tolist(["application-default"]) if startswith(r.name, "f10-") || startswith(r.name, "f43-")])
+    error_message = "The F10 and F43 log rules must name the Splunk ports, since App-ID sees syslog over TLS as ssl."
+  }
+  assert {
+    condition     = panos_service.kestrel["kestrel-syslog-tls"].protocol.tcp.destination_port == "6514-6518"
+    error_message = "The syslog over TLS service must cover every Splunk listener."
+  }
+}

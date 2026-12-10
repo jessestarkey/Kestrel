@@ -31,6 +31,38 @@ def load(name):
     return yaml.safe_load(open(os.path.join(HERE, name), encoding='utf-8'))
 
 
+INVENTORY = os.path.join(HERE, '..', 'ansible', 'inventories', 'datacenter', 'hosts.yml')
+
+
+def group_hosts(name, node=None):
+    """Every host in an inventory group, its children's included."""
+    if node is None:
+        inv = yaml.safe_load(open(INVENTORY, encoding='utf-8'))
+        node = find_group(inv, name)
+        if node is None:
+            return None
+    hosts = list((node.get('hosts') or {}).keys())
+    for child, sub in (node.get('children') or {}).items():
+        hosts += group_hosts(child, sub or {})
+    return hosts
+
+
+def find_group(tree, name):
+    for k, v in (tree or {}).items():
+        v = v or {}
+        if k == name:
+            return v
+        found = find_group(v.get('children'), name)
+        if found is not None:
+            return found
+    return None
+
+
+def site_of(host):
+    """A host's site, from its name: the alternate site's hosts begin alt-."""
+    return 'alternate_site' if host.startswith('alt-') else 'data_center'
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
@@ -134,6 +166,13 @@ def render():
                 'alert.suppress': 'true', 'alert.suppress.fields': ','.join(d['suppress_fields']), 'alert.suppress.period': sev['suppress']})
     files['kestrel_detections/default/savedsearches.conf'] = out
 
+    # Universal forwarder inputs, one app per source that names inventory groups. DE-2.1.
+    for x in s['sources']:
+        if x.get('forward'):
+            files[f"kestrel_uf_{x['id']}/default/inputs.conf"] = HEAD + ''.join(
+                stanza(name, {'disabled': 'false', 'index': x['index'], **settings})
+                for name, settings in x['forward']['inputs'].items())
+
     # The deployment server's classes: each forwarder tier gets its outputs and the parsing.
     sc = HEAD + stanza('global', {'restartSplunkd': 'true'})
     for site, hf in p['heavy_forwarders'].items():
@@ -145,6 +184,19 @@ def render():
     # The cloud pulls run on one forwarder only, so nothing is read twice.
     sc += stanza('serverClass:hf_cloud_pull', {'whitelist.0': p['cloud_inputs']['host']})
     sc += stanza('serverClass:hf_cloud_pull:app:kestrel_cloud_inputs', {'stateOnClient': 'enabled'})
+    # Each forwarded source's hosts, by site, get its inputs and their site's outputs.
+    for x in s['sources']:
+        if not x.get('forward'):
+            continue
+        hosts = sorted({h for g in x['forward']['groups'] for h in (group_hosts(g) or [])})
+        for site in ('data_center', 'alternate_site'):
+            mine = [h for h in hosts if site_of(h) == site]
+            if not mine:
+                continue
+            name = f"uf_{x['id']}_{site}"
+            sc += stanza(f'serverClass:{name}', {f'whitelist.{n}': h for n, h in enumerate(mine)})
+            sc += stanza(f'serverClass:{name}:app:kestrel_uf_{x["id"]}', {'stateOnClient': 'enabled'})
+            sc += stanza(f'serverClass:{name}:app:kestrel_outputs_{site}', {'stateOnClient': 'enabled'})
     files['deployment_server/serverclass.conf'] = sc
     return files
 

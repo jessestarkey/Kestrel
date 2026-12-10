@@ -23,6 +23,19 @@
           - bmc_hardening_lockout.AccountLockoutThreshold | int <= 3
           - bmc_hardening_lockout.AccountLockoutDuration | int >= 900
 
+    - name: Every event goes to Splunk's controller listener as verified syslog over TLS
+      vars:
+        sources: "{{ lookup('ansible.builtin.file', '../../splunk/sources.yaml') | from_yaml }}"
+        listener: "{{ sources.sources | selectattr('id', 'equalto', 'management-controllers') | first }}"
+        forwarders: "{{ (lookup('ansible.builtin.file', '../../splunk/platform.yaml') | from_yaml).heavy_forwarders.data_center.hosts }}"
+      ansible.builtin.assert:
+        that:
+          - bmc_hardening_event_subscription.Protocol == 'SyslogTLS'
+          - bmc_hardening_event_subscription.SubscriptionType == 'Syslog'
+          - bmc_hardening_event_subscription.VerifyCertificate
+          - bmc_hardening_event_destination == 'syslog://' ~ forwarders[0] ~ ':' ~ listener.listen.port
+          - "'10.10.250.0/24' in listener.listen.accept_from and '10.30.250.0/24' in listener.listen.accept_from"
+
 - name: Check the management controller inventory
   hosts: bmcs
   connection: local

@@ -1,0 +1,37 @@
+---
+# The advanced audit policy on every domain controller. DE-2.1.3 and DE-2.1.4.
+#
+# These are the subcategories the Windows Server STIG requires on a domain controller,
+# with the result each must record. They produce the sign-in, Kerberos, lockout, and
+# account, group, and computer change events the directory source sends to Splunk. The
+# role sets them directly, so the policy does not depend on which GPO backups a run
+# applies, and the SCAP Compliance Checker scan confirms them against the STIG.
+dc_audit_policy_subcategories:
+  # Authentication, DE-2.1.3: successful, failed, and locked-out sign-ins, including
+  # Kerberos and NTLM credential validation.
+  Credential Validation: success, failure
+  Kerberos Authentication Service: success, failure
+  Kerberos Service Ticket Operations: success, failure
+  Logon: success, failure
+  Logoff: success
+  Account Lockout: failure
+  Special Logon: success
+  Group Membership: success
+  # Identity changes, DE-2.1.4: account creation, change, enabling, disabling, and
+  # removal, group membership, and changes to directory objects.
+  User Account Management: success, failure
+  Computer Account Management: success
+  Security Group Management: success
+  Other Account Management Events: success
+  Directory Service Access: success, failure
+  Directory Service Changes: success, failure
+  # Changes to the audit and authentication policy itself, and privileged use.
+  Audit Policy Change: success, failure
+  Authentication Policy Change: success
+  Authorization Policy Change: success
+  Sensitive Privilege Use: success, failure
+  # The host's own integrity.
+  Process Creation: success
+  Security State Change: success
+  Security System Extension: success
+  System Integrity: success, failure

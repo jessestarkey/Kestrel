@@ -136,6 +136,16 @@ resource "panos_system_log_settings" "splunk" {
   send_to_panorama = true
 }
 
+# The log-forwarding services the rule base names. TLS hides syslog, so App-ID sees it as
+# ssl, whose default port is 443. The log rules name these ports instead.
+resource "panos_service" "kestrel" {
+  for_each    = try(local.rb.services, {})
+  location    = local.where
+  name        = each.key
+  description = "Port ${each.value.port} for log forwarding to Splunk"
+  protocol    = { (each.value.protocol) = { destination_port = tostring(each.value.port) } }
+}
+
 resource "panos_security_policy" "shared" {
   location = { device_group = { name = local.rb.device_group, rulebase = "pre-rulebase" } }
   rules = [for r in local.rb.rules : {
@@ -146,12 +156,12 @@ resource "panos_security_policy" "shared" {
     source_addresses      = r.source
     destination_addresses = r.destination
     applications          = r.applications
-    services              = ["application-default"]
+    services              = try(r.services, ["application-default"])
     category              = [try(r.url_category, "any")]
     action                = r.action
     log_end               = true
     log_setting           = panos_log_forwarding_profile.splunk.name
     profile_setting       = r.action == "allow" ? { group = [panos_security_profile_group.strict.name] } : null
   }]
-  depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed]
+  depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel]
 }

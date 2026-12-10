@@ -386,6 +386,9 @@ jobs:
       - name: Test the PAW baseline and the Tier 0 silo
         run: ansible-playbook tests/paw-settings.yml
         working-directory: infra/ansible
+      - name: Test the domain controllers' audit policy
+        run: ansible-playbook tests/dc-audit-policy-settings.yml
+        working-directory: infra/ansible
 
   packer:
     name: Server images (Packer)

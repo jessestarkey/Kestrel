@@ -1,0 +1,37 @@
+---
+# Checks the domain controllers' audit policy without reaching a host.
+# Run from infra/ansible: ansible-playbook tests/dc-audit-policy-settings.yml
+- name: Check the domain controllers' audit policy
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/dc_audit_policy/defaults/main.yml
+  vars:
+    both: [Credential Validation, Kerberos Authentication Service, Kerberos Service Ticket Operations, Logon,
+           User Account Management, Directory Service Changes, Audit Policy Change]
+    success: [Security Group Management, Computer Account Management, Other Account Management Events]
+  tasks:
+    - name: Sign-ins and identity changes record both success and failure
+      ansible.builtin.assert:
+        that: dc_audit_policy_subcategories[item] | default('') == 'success, failure'
+        fail_msg: "{{ item }} must record success and failure"
+      loop: "{{ both }}"
+
+    - name: Group, computer, and other account changes are recorded
+      ansible.builtin.assert:
+        that: "'success' in dc_audit_policy_subcategories[item] | default('')"
+        fail_msg: "{{ item }} must record success"
+      loop: "{{ success }}"
+
+    - name: Lockouts are recorded
+      ansible.builtin.assert:
+        that: "'failure' in dc_audit_policy_subcategories['Account Lockout'] | default('')"
+
+    - name: Every value is one the module accepts
+      ansible.builtin.assert:
+        that: item.value | split(', ') | difference(['success', 'failure']) | length == 0
+        fail_msg: "{{ item.key }} has an unknown audit type"
+      loop: "{{ dc_audit_policy_subcategories | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"

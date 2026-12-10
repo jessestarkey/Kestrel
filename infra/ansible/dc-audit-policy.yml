@@ -1,0 +1,8 @@
+---
+# Sets the advanced audit policy on every domain controller, at both sites, so the
+# directory source carries every sign-in and identity change. DE-2.1.3 and DE-2.1.4.
+- name: Set the domain controllers' audit policy
+  hosts: domain_controllers
+  gather_facts: false
+  roles:
+    - dc_audit_policy

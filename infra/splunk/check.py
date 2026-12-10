@@ -15,6 +15,10 @@ The rules:
       and each syslog listener has its own port and accepts only named networks.
   (6) Every detection has a severity routing.yaml knows, an allowed security domain, a
       schedule, suppression fields, and a drilldown that brings back its records.
+  (7) Every configured infrastructure and identity source (DE-2.1) has its path in code:
+      forwarder inputs for inventory groups that exist and hold hosts, a TLS listener, an
+      Ansible role that exists, cloud tables the security workspace exports, or other
+      sources whose paths carry it. DE-2.1.2.
 
 Run from the repository root: python infra/splunk/check.py [platform] [sources] [routing] [detections-dir]
 """
@@ -103,6 +107,32 @@ for path in sorted(glob.glob(os.path.join(args[3] or os.path.join(HERE, 'detecti
 for sev, v in r['severities'].items():
     if v['queue'] not in r['queues']:
         errors.append(f'{sev}: routes to {v["queue"]}, which is not a queue')
+
+# (7) Every configured DE-2.1 source has its path in code.
+sys.path.insert(0, HERE)
+from render import group_hosts
+lz = open(os.path.join(ROOT, 'infra', 'landing-zone', 'logging', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+exported = set(re.findall(r'"(\w+)"', re.search(r'exported_tables\s*=\s*\[(.*?)\]', lz, re.S).group(1)))
+by_id = {x['id']: x for x in sources}
+for x in sources:
+    if x['outcome'] != 'DE-2.1' or x['status'] != 'configured':
+        continue
+    paths = [k for k in ('forward', 'listen', 'role', 'cloud', 'covered_by') if x.get(k)]
+    if not paths:
+        errors.append(f"{x['id']}: configured with no path in code, so nothing yet sends its records")
+    for g in x.get('forward', {}).get('groups', []):
+        if not group_hosts(g):
+            errors.append(f"{x['id']}: forwards from inventory group {g}, which is missing or empty")
+    if x.get('forward') and not x['forward'].get('inputs'):
+        errors.append(f"{x['id']}: forwards with no inputs")
+    if x.get('role') and not os.path.isdir(os.path.join(ROOT, 'infra', 'ansible', 'roles', x['role'])):
+        errors.append(f"{x['id']}: names role {x['role']}, which does not exist")
+    for t in sorted(set(x.get('cloud', [])) - exported):
+        errors.append(f"{x['id']}: table {t} is not in the security workspace's export")
+    for c in x.get('covered_by', []):
+        other = by_id.get(c)
+        if not other or not any(other.get(k) for k in ('forward', 'listen', 'role', 'cloud')):
+            errors.append(f"{x['id']}: covered by {c}, which has no path of its own")
 
 if errors:
     print('\n'.join(errors))

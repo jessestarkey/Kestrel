@@ -12,6 +12,16 @@
 
 device_group: kestrel-hubs
 
+# Ports for log forwarding. A rule's service defaults to each application's own ports.
+# TLS hides syslog's contents, so App-ID sees syslog over TLS and Splunk forwarding as
+# ssl, whose default port is 443, and drops them on Splunk's ports. The log rules name
+# these services instead, and check_rulebase.py confirms they cover every listener port
+# in infra/splunk.
+services:
+  kestrel-syslog-tls: { protocol: tcp, port: "6514-6518" }
+  kestrel-splunk-forwarding: { protocol: tcp, port: "9997" }
+  kestrel-splunk-hec: { protocol: tcp, port: "8088" }
+
 zones:
   spokes: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
   sites: [datacenter, alternate-site, it-ot-dmz]
@@ -347,6 +357,7 @@ rules:
     source: [any]
     destination: [dc-security-monitoring]
     applications: [ssl, syslog]
+    services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec]
     action: allow
 
   # One data center heavy forwarder pulls the cloud's logs: the security workspace's
@@ -370,6 +381,7 @@ rules:
     source: [hub-management, dc-oob-management, alt-oob-management]
     destination: [dc-security-monitoring]
     applications: [ssl, syslog]
+    services: [kestrel-syslog-tls]
     action: allow
 
   - name: deny-everything-else
