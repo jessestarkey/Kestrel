@@ -55,6 +55,7 @@ tags_available:
   - icon:kubernetes        # Self-managed/baseline Kubernetes cluster boundary (cloud-provider-independent). Pair with icon:azure-aks/icon:aws-eks's own reasoning: use this instead of them when the cluster's control plane is customer-administered rather than a managed PaaS offering (such as kubeadm on IaaS VMs), since "AKS" or "EKS" would misstate whose control plane it actually is
   - icon:machine-client  # External non-human system/API caller (machine-to-machine, no human in the loop)
   - icon:postgresql  # PostgreSQL database engine
+  - icon:splunk      # Splunk SIEM/logging platform, self-hosted (not the managed Splunk Cloud offering)
   - mgmt:csp-managed   # Boundary where Azure owns the underlying security controls (Shared Responsibility Model)
   - mgmt:self-managed-network-hardened # Default-deny segmentation, rogue AP detection, and RPKI route origin validation are confirmed for this self-managed network. Suppresses the self-managed network risks
   - mgmt:workload-identity-least-privilege # This workload identity's role assignments are scoped to only the specific resources and actions its function requires. No subscription/resource-group-wide or wildcard data-plane roles. And its credential/token endpoint is not reachable from code outside this asset's own trust boundary. Suppresses the over-privileged workload identity risk

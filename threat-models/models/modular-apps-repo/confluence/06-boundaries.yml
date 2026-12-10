@@ -77,7 +77,6 @@ trust_boundaries:
     - psql-kestrel-confluence
     - stkestrelconfhomeva
     - law-kestrel-security
-    - evhns-kestrel-security
     trust_boundaries_nested: []
 
   # Source library: 01-perimeters.yml
@@ -174,8 +173,6 @@ trust_boundaries:
     - pe-kv-kestrel-plat-prod
     - pe-psql-kestrel-confluence
     - pe-stkestrelconfhomeva
-    - pe-evhns-kestrel-security
-    - pe-ampls-kestrel
     trust_boundaries_nested: []
 
   # Source library: 02-cloud-networks.yml

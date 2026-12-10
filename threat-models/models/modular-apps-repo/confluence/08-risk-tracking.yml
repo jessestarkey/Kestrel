@@ -803,23 +803,3 @@ risk_tracking:
     ticket: PLAT-1215
     date: 2027-12-23
     checked_by: Jordan Ellery
-
-  insufficient-audit-logging@evhns-kestrel-security:
-    status: mitigated
-    justification: >
-      Mitigated in the design. The logging initiative's Event Hubs policy deploys a diagnostic
-      setting with every category, which lands in AzureDiagnostics. Splunk queries that table
-      from the workspace, and check_log_routing.py fails if any table stops reaching Splunk.
-    ticket: CCB-2027-067
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  mishandling-exceptional-conditions@evhns-kestrel-security:
-    status: mitigated
-    justification: >
-      Mitigated in the design. The export hub keeps seven days of records, and the Splunk
-      input checkpoints each partition, so a heavy forwarder or circuit outage resumes where
-      it stopped. The Government pilot under CCB-2027-067 confirms the resume before production.
-    ticket: CCB-2027-067
-    date: 2027-12-23
-    checked_by: Jordan Ellery

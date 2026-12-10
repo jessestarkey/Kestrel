@@ -242,6 +242,7 @@ technical_assets:
     size: system
     technology: monitoring
     tags:
+      - icon:splunk
       - net:ids-monitored
     internet: false
     machine: virtual
