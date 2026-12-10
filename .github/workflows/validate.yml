@@ -115,6 +115,11 @@ jobs:
         run: |
           python3 infra/identity/check_privileged.py
           python3 infra/identity/test_check_privileged.py
+      - name: Check the privileged role catalog against the AMP
+        run: |
+          python3 infra/identity/check_roles.py
+          python3 infra/identity/test_check_roles.py
+          python3 infra/identity/build_roles.py --check
       - name: Check the cloud workload identities
         run: |
           python3 infra/identity/check_workloads.py

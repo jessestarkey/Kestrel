@@ -76,6 +76,8 @@ entra_groups:
     approvers: KESTREL Tier 0 Identity Administrators
   - group: KESTREL IT Operations Account Administrators
     tier: tier1
+  - group: KESTREL EDR Responders
+    tier: tier1
 
 # Azure roles at the KESTREL management group, activated through PIM for Azure
 # resources. Owner and User Access Administrator can grant access, so they are Tier 0.
@@ -84,7 +86,9 @@ azure_roles:
   - { role: User Access Administrator, id: 18d7d88d-d35e-4fb5-a5c3-7773c20a72d9, tier: tier0 }
   - { role: Contributor, id: b24988ac-6180-42a0-ab88-20f7382dd24c, tier: tier1 }
 
-# CyberArk safes, one per class of built-in account AMP Section 10 names. Each safe's
+# CyberArk safes, one per class of built-in account AMP Section 10 names. The HSM and PKI
+# safes' users are the Tier 0 Key Custodians, never the cloud tenant's Tier 0 group, so
+# no group spans the HSMs and the cloud tenants (ID-4.1). Each safe's
 # users may only request an account, and with dual_control a member of its approvers
 # group must approve each request first. Every account is rotated by the CPM after each
 # checkout, and every session through it is brokered and recorded by PSM.
@@ -92,13 +96,14 @@ cyberark:
   managing_cpm: PasswordManager
   retention_days: 30
   safes:
-    - { name: KESTREL-HSM, holds: "nShield HSM and RFS administrator accounts", tier: tier0, users: KESTREL Tier 0 Identity Administrators, approvers: KESTREL HSM Custodians, dual_control: true }
-    - { name: KESTREL-PKI, holds: "Certificate authority administrator accounts", tier: tier0, users: KESTREL Tier 0 Identity Administrators, approvers: KESTREL PKI Officers, dual_control: true }
+    - { name: KESTREL-HSM, holds: "nShield HSM and RFS administrator accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL HSM Custodians, dual_control: true }
+    - { name: KESTREL-PKI, holds: "Certificate authority administrator accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL PKI Officers, dual_control: true }
     - { name: KESTREL-Network, holds: "Firewall, fabric, and Infoblox appliance administrators", tier: tier1, users: KESTREL Platform Network Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-Hypervisors, holds: "KVM host root accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-OOB, holds: "Server management controller accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-Databases, holds: "Database engine administrator accounts", tier: tier1, users: KESTREL Platform Database Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-Backup, holds: "Veeam administrator accounts", tier: tier1, users: KESTREL IT Operations Backup Administrators, approvers: KESTREL ISSOs, dual_control: true }
+    - { name: KESTREL-Logging, holds: "Splunk administrator accounts", tier: tier1, users: KESTREL Logging Administrators, approvers: KESTREL ISSOs, dual_control: true }
     - { name: KESTREL-GroundSegment, holds: "Ground control station and launch equipment local accounts", tier: tier1, users: KESTREL Fleet Operations Maintainers, approvers: KESTREL Fleet Operations Leads, dual_control: false }
 
   # Vault-wide rules in CyberArk's Master Policy. The PAM REST API does not expose the
@@ -117,6 +122,6 @@ two_person:
   - { action: "nShield HSM key generation, backup, and destruction", enforced_by: "The HSMs' card quorum, and dual control on KESTREL-HSM" }
   - { action: "Root and issuing certificate authority operations", enforced_by: "Dual control on KESTREL-PKI" }
   - { action: "Retrieving break-glass credentials", enforced_by: "The second custodian's sealed half, AMP Section 11" }
-  - { action: "Deleting audit records or shortening log retention", enforced_by: "Configuration Control Board approval, and Splunk's own audit log" }
+  - { action: "Deleting audit records or shortening log retention", enforced_by: "Configuration Control Board approval, dual control on KESTREL-Logging, and Splunk's own audit log" }
   - { action: "Deleting Veeam backups or changing backup retention", enforced_by: "Dual control on KESTREL-Backup" }
   - { action: "Expanding an AI agent's tool or data scope", enforced_by: "The AI/ML Governance Review Board's approval" }

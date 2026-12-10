@@ -137,9 +137,9 @@ triggers:
 # The checks that confirm a changed area's controls still hold after the change, from
 # the Validate infrastructure workflow. Each SIA record cites the results in Section 5.
 verification:
-  /infra/landing-zone/: [Validate each root, Test the cloud hub, Test the DMZ edge, Test every spoke's values, Check every managed service logs to the security workspace, Test the managed PostgreSQL servers, Check the AI use case inventory and review board]
+  /infra/landing-zone/: [Check the privileged role catalog against the AMP, Validate each root, Test the cloud hub, Test the DMZ edge, Test every spoke's values, Check every managed service logs to the security workspace, Test the managed PostgreSQL servers, Check the AI use case inventory and review board]
   /infra/network/: [Check the circuits and routing, Check the rule base and segments, Test the Panorama rule base, Check the AI use case inventory and review board]
-  /infra/identity/: [Check the authentication policy against the AMP, Check the privileged access policy against the AMP, Check the cloud workload identities]
+  /infra/identity/: [Check the authentication policy against the AMP, Check the privileged access policy against the AMP, Check the privileged role catalog against the AMP, Check the cloud workload identities]
   /infra/crypto/: [Check the cryptographic inventory and TLS baseline, Check the HSM security world, Check the customer-managed key register, Check the certificate profiles]
   /infra/splunk/: [Check the security monitoring platform]
   /infra/pipeline/: [Check the build runners, Check the SBOM generation, Check the container scanning gate, Check the pipeline integrity guard, Check the Security Impact Analysis intake]

@@ -135,3 +135,12 @@ run "the_hub_logs_every_flow" {
     error_message = "The hub's VNet flow log is on, with traffic analytics to the security workspace."
   }
 }
+
+run "only_the_platform_team_is_eligible_on_the_hub" {
+  command = plan
+
+  assert {
+    condition     = keys(azurerm_pim_eligible_role_assignment.hub) == ["KESTREL Platform Cloud Administrators|azure/Contributor"]
+    error_message = "Only the Platform Team's cloud administrators are eligible on the hub, for Contributor."
+  }
+}

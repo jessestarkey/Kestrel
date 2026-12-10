@@ -57,3 +57,24 @@ run "no_azure_role_is_standing" {
     error_message = "Contributor is Tier 1: four hours."
   }
 }
+
+run "only_tier0_is_eligible_to_administer_the_tenant" {
+  command = plan
+
+  variables {
+    tier0_approver_group_object_id = "00000000-0000-0000-0000-00000000a200"
+  }
+
+  assert {
+    condition     = length(azurerm_pim_eligible_role_assignment.tenant) == 2 && alltrue([for v in azurerm_pim_eligible_role_assignment.tenant : v.principal_id == "00000000-0000-0000-0000-00000000a200"])
+    error_message = "Only the Tier 0 group is eligible for Owner and User Access Administrator at the management group."
+  }
+  assert {
+    condition     = alltrue([for v in azurerm_pim_eligible_role_assignment.tenant : v.schedule[0].expiration[0].duration_days == 90])
+    error_message = "Tenant eligibility lapses with the 90-day privileged access review."
+  }
+  assert {
+    condition     = alltrue([for k, v in azurerm_role_assignment.tenant_read : !strcontains(k, "Contributor") && !strcontains(k, "Owner")])
+    error_message = "Standing assignments at the management group are read roles only."
+  }
+}

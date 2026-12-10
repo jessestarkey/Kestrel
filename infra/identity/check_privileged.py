@@ -8,7 +8,7 @@ The rules:
   (3) Every Entra group the policy names exists in the Entra root, and a Tier 0 group
       names its approvers. Owner and User Access Administrator are Tier 0.
   (4) Every class of built-in account the plan names has a CyberArk safe, the HSM,
-      PKI, and backup safes need dual control, and no dual control safe's approvers are
+      PKI, backup, and logging safes need dual control, and no dual control safe's approvers are
       its own users.
   (5) Every Master Policy rule the vault relies on is on.
   (6) Tier 0 administers only from privileged access workstations and Tier 1 only from
@@ -78,8 +78,8 @@ for key, word in classes.items():
     if not any(s['name'] == f'KESTREL-{key}' and word.lower() in s['holds'].lower() for s in safes):
         errors.append(f'no safe holds the {word} accounts the plan names')
 dual = {s['name'] for s in safes if s['dual_control']}
-if not {'KESTREL-HSM', 'KESTREL-PKI', 'KESTREL-Backup'} <= dual:
-    errors.append('the HSM, PKI, and backup safes must need a second person')
+if not {'KESTREL-HSM', 'KESTREL-PKI', 'KESTREL-Backup', 'KESTREL-Logging'} <= dual:
+    errors.append('the HSM, PKI, backup, and logging safes must need a second person')
 for s in safes:
     if s['dual_control'] and s['approvers'] == s['users']:
         errors.append(f"{s['name']}: its approvers may not be its own users")

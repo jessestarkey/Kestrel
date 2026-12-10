@@ -90,6 +90,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.61 | 2027-12-13 | KESTREL ISSM | Recorded the AI/ML Governance Review Board and its decision record |
 | 0.62 | 2027-12-16 | KESTREL ISSM | Recorded AI use case intake, its questionnaire, and the review hold |
 | 0.63 | 2027-12-17 | KESTREL ISSM | Recorded the approved AI/ML Security Plan and the review board's first decisions |
+| 0.64 | 2027-12-18 | KESTREL ISSM | Recorded the privileged role catalog and group baseline |
 
 ---
 

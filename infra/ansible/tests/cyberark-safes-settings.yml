@@ -20,10 +20,10 @@
           - defaults.cyberark_safes_approver_permissions.RequestsAuthorizationLevel1
           - not (defaults.cyberark_safes_approver_permissions.UseAccounts | default(false))
 
-    - name: The HSM, PKI, and backup safes need a second person, who is never one of a safe's own users
+    - name: The HSM, PKI, backup, and logging safes need a second person, who is never one of a safe's own users
       ansible.builtin.assert:
         that:
-          - dual | sort == ['KESTREL-Backup', 'KESTREL-HSM', 'KESTREL-PKI']
+          - dual | sort == ['KESTREL-Backup', 'KESTREL-HSM', 'KESTREL-Logging', 'KESTREL-PKI']
           - policy.cyberark.safes | rejectattr('approvers', 'defined') | list | length == 0
           - policy.cyberark.safes | map(attribute='users') | intersect(dual_approvers) | length == 0
 

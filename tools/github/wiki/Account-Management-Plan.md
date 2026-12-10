@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.5 |
-| Date | 2027-11-01 |
+| AMP Version | 1.6 |
+| Date | 2027-12-18 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -38,6 +38,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.3 | 2027-10-24 | KESTREL ISSM | Recorded privileged access as code in Section 10: the PIM windows and eligibility, the CyberArk safes, and dual control, approved by the Configuration Control Board, decision CCB-2027-027 |
 | 1.4 | 2027-10-27 | KESTREL ISSM | Added workload identities' vault grants and Azure roles, and the pipeline runners' scopes, to Section 6's workload review, approved by the Configuration Control Board, decision CCB-2027-028 |
 | 1.5 | 2027-11-01 | KESTREL ISSM | Added administrative origin and credential isolation to Section 10, approved by the Configuration Control Board, decision CCB-2027-030 |
+| 1.6 | 2027-12-18 | KESTREL ISSM | Added the privileged role catalog to Section 5 and the Appendix, and split the HSM and PKI safes from the cloud's Tier 0 group, approved by the Configuration Control Board, decision CCB-2027-062 |
 
 ---
 
@@ -149,7 +150,13 @@ OT and legacy devices that can hold a certificate get a constrained lifecycle. C
 
 KESTREL uses group-based access control. Permissions are granted to Active Directory groups, which own membership and synchronize to Entra ID, and a person or workload gains access only through group membership, never through a one-off grant. IT Operations changes membership through the Jira Service Management request that records each approval, and Entra ID Governance access packages are used only for cloud-only resources. Every role is built to the least privilege its function needs, whether the platform ships it or KESTREL defines it.
 
-Team membership is part of every role, so a role never spans two mission teams' payload vendor data. A platform-shipped role that grants broader access than its tier warrants, such as the Azure Owner or Contributor role at the tenant root, is disabled for daily use rather than adopted.
+Team membership is part of every role, so a role never spans two mission teams' payload vendor data.
+
+**Privileged roles.** Each administrative surface has its own privileged groups. These surfaces are the cloud tenant, the hub, each spoke, each spoke's cluster, the data center, the alternate site, the PKI and HSMs, the vault, the security monitoring platform, and the ground segment. In the cloud, a team holds administrative roles only on spokes it owns, and only once it runs its own production spoke. The Data Team runs no spoke, so it holds no cloud role. On premises, each owning team holds the roles for the systems it runs, such as Fleet Operations for the ground segment. Tier 0 roles go only to the named Tier 0 administrators, Owen Pritchard and Lena Marsh of the Platform Team.
+
+The Security Team and the CSSP hold read and audit roles. The Security Team's exceptions are the endpoint responder role, the logging administrator role, and the detection content role, which reaches only the project whose pipeline deploys detection rules. Containment playbooks are the fourth exception, and their role waits for Splunk SOAR in Phase 2. No group spans the HSMs and the cloud tenants: the Tier 0 Key Custodians use the HSM and PKI safes, and a separate Tier 0 group holds the tenant's roles. One person may belong to both.
+
+Each platform's built-in privileged roles are adopted first, and a role is refused when it grants more than any function needs. Global Administrator, for example, is held only by the break-glass accounts in Section 11. The catalog, the baseline, and every refusal's reason are held in [`roles.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/roles.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_roles.py) confirms the baseline still matches this section and what the landing zone builds. Needs no built-in role fits wait for custom roles in Phase 2. A platform-shipped role that grants broader access than its tier warrants, such as the Azure Owner or Contributor role at the tenant root, is disabled for daily use rather than adopted.
 
 ---
 
@@ -240,7 +247,7 @@ Tier 0 roles may be activated only by the Platform Team's named Tier 0 administr
 - Entra PIM for Groups governs the role-assignable administrative groups, and PIM for Azure resources governs Owner, User Access Administrator, and Contributor at the KESTREL management group. Every activation needs a justification and a fresh certificate sign-in, and ends on its own when its window closes.
 - Eligibility lasts at most 90 days, so an assignment the quarterly privileged access review does not renew lapses. An active assignment, made only by a Tier 0 administrator in an emergency, lasts at most 15 days.
 - Each class of built-in account has its own CyberArk safe. Its users connect only through the session manager, which injects the credential and records the session, and they never see the password. The central policy manager rotates the account after each use.
-- The HSM, PKI, and backup safes need a second person: one of the safe's approvers, never one of its users, approves each request first. ISSOs can watch any privileged session live from the PVWA and end it.
+- The HSM, PKI, backup, and logging safes need a second person: one of the safe's approvers, never one of its users, approves each request first. ISSOs can watch any privileged session live from the PVWA and end it.
 
 CyberArk's Master Policy, which turns on dual control, exclusive one-time access, session isolation, and recording for the whole vault, is not reachable through its REST API. A Tier 0 administrator sets it in the console under a change record, and the quarterly privileged access review confirms each rule against the file. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_privileged.py) confirms the file still matches this section.
 
@@ -253,7 +260,7 @@ CyberArk's Master Policy, which turns on dual control, exclusive one-time access
 | nShield HSM key generation, backup, and destruction, under the HSMs' card quorum | Present |
 | Root and issuing certificate authority operations | Present |
 | Retrieving break-glass credentials | Present, as the second custodian |
-| Deleting audit records or shortening log retention | Approves |
+| Deleting audit records or shortening log retention | Approves, through CyberArk dual control on the Splunk administrator accounts |
 | Deleting Veeam backups or changing backup retention | Approves, through CyberArk dual control |
 | Expanding an AI agent's tool or data scope | Approves |
 
@@ -305,7 +312,50 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 
 **Approved Client Application Certificates** *(ID-3.4.2)*: The program PKI's issuing authorities, and the workload certificates each service accepts, held in the certificate management service.
 
-**Privileged Role Catalog / GBAC Baseline** *(ID-4.1.1 to ID-4.1.3)*: One eligible group per tier and administrative surface, exported from the identity provider and the privileged access platform.
+**Privileged Role Catalog / GBAC Baseline** *(ID-4.1.1 to ID-4.1.3)*: One group per tier and administrative surface, built from [`roles.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/roles.yaml). The table below is generated from it.
+
+<!-- roles:start -->
+| Group | Tier | Team | Surfaces | Activation | Roles |
+|---|---|---|---|---|---|
+| KESTREL Tier 0 Identity Administrators | Tier 0 | Tier 0 | tenant | PIM for Groups | entra: Privileged Role Administrator, entra: Privileged Authentication Administrator, entra: Conditional Access Administrator, entra: Hybrid Identity Administrator, entra: Security Administrator, entra: Application Administrator, entra: User Administrator, entra: Groups Administrator, entra: Authentication Administrator, azure: Owner, azure: User Access Administrator |
+| KESTREL Tier 0 Key Custodians | Tier 0 | Tier 0 | pki-hsm, vault | CyberArk checkout | cyberark: Safe user, cyberark: Vault Admins |
+| KESTREL HSM Custodians | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
+| KESTREL PKI Officers | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
+| KESTREL Platform Cloud Administrators | Tier 1 | Platform | hub, spoke:plat-prod, spoke:plat-devtest, spoke:dmz, spoke:vdi | PIM for Azure resources | azure: Contributor |
+| KESTREL Platform Cluster Administrators | Tier 1 | Platform | cluster:plat-prod, cluster:plat-devtest | PIM for Groups | aks: Azure Kubernetes Service RBAC Cluster Admin |
+| KESTREL ML Cloud Administrators | Tier 1 | ML | spoke:ml-prod, spoke:ml-devtest | PIM for Azure resources | azure: Contributor |
+| KESTREL ML Cluster Administrators | Tier 1 | ML | cluster:ml-prod, cluster:ml-devtest | PIM for Groups | aks: Azure Kubernetes Service RBAC Cluster Admin |
+| KESTREL Mission Team 1 Cloud Administrators | Tier 1 | Mission Team 1 | spoke:mt1-prod, spoke:mt1-devtest | PIM for Azure resources | azure: Contributor |
+| KESTREL Mission Team 1 Cluster Administrators | Tier 1 | Mission Team 1 | cluster:mt1-prod, cluster:mt1-devtest | PIM for Groups | aks: Azure Kubernetes Service RBAC Cluster Admin |
+| KESTREL Mission Team 2 Cloud Administrators | Tier 1 | Mission Team 2 | spoke:mt2-prod, spoke:mt2-devtest | PIM for Azure resources | azure: Contributor |
+| KESTREL Mission Team 2 Cluster Administrators | Tier 1 | Mission Team 2 | cluster:mt2-prod, cluster:mt2-devtest | PIM for Groups | aks: Azure Kubernetes Service RBAC Cluster Admin |
+| KESTREL IT Operations Account Administrators | Tier 1 | IT Operations | tenant | PIM for Groups | entra: User Administrator, entra: Groups Administrator, entra: Authentication Administrator |
+| KESTREL Platform Server Administrators | Tier 1 | Platform | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
+| KESTREL Platform Network Administrators | Tier 1 | Platform | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
+| KESTREL Platform Database Administrators | Tier 1 | Platform | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
+| KESTREL IT Operations Backup Administrators | Tier 1 | IT Operations | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
+| KESTREL Fleet Operations Maintainers | Tier 1 | Fleet Operations | ground-segment | CyberArk checkout | cyberark: Safe user |
+| KESTREL Platform Team Leads | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |
+| KESTREL ISSOs | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |
+| KESTREL Fleet Operations Leads | Tier 1 | Approvers | ground-segment | Standing | cyberark: Safe approver |
+| KESTREL Security Readers | Tier 1 | Security Team | tenant, vault, security-platform | Standing | entra: Global Reader, entra: Security Reader, entra: Reports Reader, azure: Reader, azure: Security Reader, azure: Log Analytics Reader, aks: Azure Kubernetes Service RBAC Reader, cyberark: Auditors, splunk: user |
+| KESTREL CSSP Readers | Tier 1 | CSSP | tenant, security-platform | Standing | azure: Reader, azure: Security Reader, azure: Log Analytics Reader, splunk: user |
+| KESTREL EDR Responders | Tier 1 | Security Team | tenant | PIM for Groups | entra: Security Operator |
+| KESTREL Logging Administrators | Tier 1 | Security Team | security-platform | CyberArk checkout | splunk: admin, cyberark: Safe user |
+| KESTREL Detection Engineers | Tier 1 | Security Team | security-platform | Standing | gitlab: Developer |
+
+Built-in roles not adopted:
+
+| Platform | Role | Reason |
+|---|---|---|
+| Entra ID | Global Administrator | Held permanently only by the two break-glass accounts, AMP Section 11, and never by a group |
+| Entra ID | Cloud Application Administrator | Application Administrator already covers app registrations, so a second overlapping role adds nothing |
+| Entra ID | Helpdesk Administrator | KESTREL users sign in with certificates, so no one needs a password-reset role |
+| Azure | Role Based Access Control Administrator | Granting Azure roles stays with Tier 0 through User Access Administrator |
+| Azure | Security Admin | Owner, held only by the Tier 0 group, already covers Defender for Cloud settings, so a second write role is not needed |
+| AKS | Azure Kubernetes Service Cluster Admin Role | It lists the cluster's local admin credential, and every cluster has local accounts disabled |
+| Splunk | can_delete | Deleting audit records needs Configuration Control Board approval, AMP Section 10, so no standing role carries it |
+<!-- roles:end -->
 
 ---
 
@@ -321,7 +371,7 @@ AMP Compliance Verification (ID-5.2) compares the identity provider's and the pr
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Later amendments each went back to the board: version 1.1 to Section 2 under [CCB-2027-023](Configuration-Control-Board-Decision-Log), and version 1.2 to Section 4 under [CCB-2027-024](Configuration-Control-Board-Decision-Log). Versions 1.3 and 1.5 to Section 10 came under [CCB-2027-027](Configuration-Control-Board-Decision-Log) and [CCB-2027-030](Configuration-Control-Board-Decision-Log), and version 1.4 to Section 6 under [CCB-2027-028](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0. Decision [CCB-2027-006](Configuration-Control-Board-Decision-Log). Later amendments each went back to the board: version 1.1 to Section 2 under [CCB-2027-023](Configuration-Control-Board-Decision-Log), and version 1.2 to Section 4 under [CCB-2027-024](Configuration-Control-Board-Decision-Log). Versions 1.3 and 1.5 to Section 10 came under [CCB-2027-027](Configuration-Control-Board-Decision-Log) and [CCB-2027-030](Configuration-Control-Board-Decision-Log), and version 1.4 to Section 6 under [CCB-2027-028](Configuration-Control-Board-Decision-Log). Version 1.6 to Section 5 and the Appendix came under [CCB-2027-062](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the PSO, and the CSSP.
 

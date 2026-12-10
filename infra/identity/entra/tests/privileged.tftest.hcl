@@ -63,3 +63,24 @@ run "each_tier_administers_only_from_its_own_devices" {
     error_message = "Each policy blocks, and spares the break-glass accounts."
   }
 }
+
+run "directory_roles_follow_the_baseline" {
+  command = plan
+
+  assert {
+    condition     = length([for k, v in azuread_directory_role_assignment.tenant : k if startswith(k, "KESTREL Tier 0 Identity Administrators|")]) == 6
+    error_message = "The Tier 0 group holds its six tenant-wide directory roles."
+  }
+  assert {
+    condition     = alltrue([for k, v in azuread_directory_role_assignment.tenant : !strcontains(k, "|Global Administrator")])
+    error_message = "No group holds Global Administrator, which only the break-glass accounts hold."
+  }
+  assert {
+    condition     = alltrue([for k, v in azuread_directory_role_assignment.tenant : !startswith(k, "KESTREL IT Operations Account Administrators|")])
+    error_message = "IT Operations holds its roles only within the administrative units, never tenant-wide."
+  }
+  assert {
+    condition     = contains(keys(azuread_directory_role_assignment.tenant), "KESTREL EDR Responders|Security Operator")
+    error_message = "The endpoint responders hold Security Operator, their stated exception."
+  }
+}

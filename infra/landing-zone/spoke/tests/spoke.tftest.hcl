@@ -77,3 +77,16 @@ run "the_spoke_plans_with_its_values" {
     error_message = "Every workload identity registered for this spoke names one of its clusters."
   }
 }
+
+run "only_the_owning_team_is_eligible_on_the_spoke" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for k, v in azurerm_pim_eligible_role_assignment.spoke : endswith(k, "|azure/Contributor") && v.scope == "/subscriptions/${var.subscription_id}"])
+    error_message = "A spoke's only eligible role is its owning team's Contributor, on its own subscription."
+  }
+  assert {
+    condition     = length(azurerm_pim_eligible_role_assignment.spoke) == 1
+    error_message = "Exactly one group, the owning team's cloud administrators, is eligible on each spoke."
+  }
+}

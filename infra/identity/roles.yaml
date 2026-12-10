@@ -1,0 +1,138 @@
+# KESTREL's privileged role catalog and group baseline, as data. ID-4.1.1 and ID-4.1.3,
+# under AMP Section 5 and the AMP Appendix.
+#
+# platform_roles lists each platform's built-in privileged roles, adopted or not, with
+# the reason for each refusal. groups is the group-based baseline: every privileged
+# role reaches a person only through one of these groups, on the surfaces and at the
+# scope the group names. The Entra root assigns the directory roles, the management
+# root and each spoke make the Azure roles eligible, and check_roles.py tests the file
+# against the AMP. Object IDs are notional placeholders. Role IDs are Microsoft's
+# published built-in role IDs.
+
+# The named Tier 0 administrators, both Platform Team. Tier 0 groups hold these people
+# and no one else.
+tier0_administrators: [Owen Pritchard, Lena Marsh]
+
+# Each administrative surface the SADD names. A spoke surface or cluster surface exists
+# for every spoke the landing zone builds, and the check reads them from the spokes'
+# values.
+surfaces:
+  tenant: The Entra ID tenant and the KESTREL management group above every subscription
+  hub: The cloud hub subscription, with the firewalls and shared network
+  datacenter: Servers, hypervisors, network fabric, and databases in the data center
+  alternate-site: The same systems at the alternate site
+  pki-hsm: The certificate authorities and the nShield HSMs
+  vault: CyberArk, which holds the credentials of every other surface
+  security-platform: Splunk and the detection content it runs
+  ground-segment: Ground control stations and launch equipment
+
+# Surfaces in the cloud tenants. No group may span one of these and pki-hsm.
+cloud_surfaces: [tenant, hub, "spoke:*", "cluster:*"]
+
+# Built-in privileged roles, by platform. tier is the highest tier a holder may sit in.
+# access is admin, read, or approve.
+platform_roles:
+  entra:
+    - { role: Global Administrator, id: 62e90394-69f5-4237-9190-012177145e10, adopted: false, reason: "Held permanently only by the two break-glass accounts, AMP Section 11, and never by a group" }
+    - { role: Privileged Role Administrator, id: e8611ab8-c189-46e8-94e1-60213ab1f814, adopted: true, tier: tier0, access: admin }
+    - { role: Privileged Authentication Administrator, id: 7be44c8a-adaf-4e2a-84d6-ab2649e08a13, adopted: true, tier: tier0, access: admin }
+    - { role: Conditional Access Administrator, id: b1be1c3e-b65d-4f19-8427-f6fa0d97feb9, adopted: true, tier: tier0, access: admin }
+    - { role: Hybrid Identity Administrator, id: 8ac3fc64-6eca-42ea-9e69-59f4c7b60eb2, adopted: true, tier: tier0, access: admin }
+    - { role: Security Administrator, id: 194ae4cb-b126-40b2-bd5b-6091b380977d, adopted: true, tier: tier0, access: admin }
+    - { role: Application Administrator, id: 9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3, adopted: true, tier: tier0, access: admin }
+    - { role: Cloud Application Administrator, id: 158c047a-c907-4556-b7ef-446551a6b5f7, adopted: false, reason: "Application Administrator already covers app registrations, so a second overlapping role adds nothing" }
+    - { role: User Administrator, id: fe930be7-5e62-47db-91af-98c3a49a38b1, adopted: true, tier: tier1, access: admin }
+    - { role: Groups Administrator, id: fdd7a751-b60b-444a-984c-02652fe8fa1c, adopted: true, tier: tier1, access: admin }
+    - { role: Authentication Administrator, id: c4e39bd9-1100-46d3-8c65-fb160da0071f, adopted: true, tier: tier1, access: admin }
+    - { role: Helpdesk Administrator, id: 729827e3-9c14-49f7-bb1b-9608f156bbb8, adopted: false, reason: "KESTREL users sign in with certificates, so no one needs a password-reset role" }
+    - { role: Security Operator, id: 5f2222b1-57c3-48ba-8ad5-d4759f1fde6f, adopted: true, tier: tier1, access: admin }
+    - { role: Global Reader, id: f2ef992c-3afb-46b9-b7cf-a126ee74c451, adopted: true, tier: tier1, access: read }
+    - { role: Security Reader, id: 5d6b6bb7-de71-4623-b4af-96380a352509, adopted: true, tier: tier1, access: read }
+    - { role: Reports Reader, id: 4a5d8f65-41da-4de4-8968-e035b65339cf, adopted: true, tier: tier1, access: read }
+  azure:
+    - { role: Owner, id: 8e3af657-a8ff-443c-a75c-2fe8c4bcb635, adopted: true, tier: tier0, access: admin }
+    - { role: User Access Administrator, id: 18d7d88d-d35e-4fb5-a5c3-7773c20a72d9, adopted: true, tier: tier0, access: admin }
+    - { role: Role Based Access Control Administrator, id: f58310d9-a9f6-439a-9e8d-f62e7b41a168, adopted: false, reason: "Granting Azure roles stays with Tier 0 through User Access Administrator" }
+    - { role: Contributor, id: b24988ac-6180-42a0-ab88-20f7382dd24c, adopted: true, tier: tier1, access: admin }
+    - { role: Reader, id: acdd72a7-3385-48ef-bd42-f606fba81ae7, adopted: true, tier: tier1, access: read }
+    - { role: Security Reader, id: 39bc4728-0917-49c7-9d2c-d95423bc2eb4, adopted: true, tier: tier1, access: read }
+    - { role: Log Analytics Reader, id: 73c42c96-874c-492b-b04d-ab87d138a893, adopted: true, tier: tier1, access: read }
+    - { role: Security Admin, id: fb1c8493-542b-48eb-b624-b4c8fea62acd, adopted: false, reason: "Owner, held only by the Tier 0 group, already covers Defender for Cloud settings, so a second write role is not needed" }
+  aks:
+    - { role: Azure Kubernetes Service RBAC Cluster Admin, id: b1ff04bb-8a4e-4dc4-8eb5-8693973ce19b, adopted: true, tier: tier1, access: admin }
+    - { role: Azure Kubernetes Service RBAC Reader, id: 7f6c6a51-bcf8-42ba-9220-52d62157d7db, adopted: true, tier: tier1, access: read }
+    - { role: Azure Kubernetes Service Cluster Admin Role, id: 0ab0b1a8-8aac-4efd-b8c2-3ee1fb270be8, adopted: false, reason: "It lists the cluster's local admin credential, and every cluster has local accounts disabled" }
+  cyberark:
+    - { role: Vault Admins, adopted: true, tier: tier0, access: admin }
+    - { role: Auditors, adopted: true, tier: tier1, access: read }
+    # A safe's own tier, in privileged.yaml, decides who may use or approve it.
+    - { role: Safe user, adopted: true, tier: tier1, access: admin }
+    - { role: Safe approver, adopted: true, tier: tier1, access: approve }
+  splunk:
+    - { role: admin, adopted: true, tier: tier1, access: admin }
+    - { role: user, adopted: true, tier: tier1, access: read }
+    - { role: can_delete, adopted: false, reason: "Deleting audit records needs Configuration Control Board approval, AMP Section 10, so no standing role carries it" }
+  gitlab:
+    - { role: Developer, adopted: true, tier: tier1, access: admin }
+
+# Directory roles granted only within administrative units, never tenant-wide. Each
+# unit's administering group holds them over that unit alone, so IT Operations reaches
+# team accounts and only the Tier 0 group reaches the Tier 0 unit.
+unit_scoped_roles: [entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator]
+
+# Exceptions to the rule that the Security Team and the CSSP hold read and audit roles
+# only. Each names the group that carries it.
+security_exceptions:
+  edr-responder: KESTREL EDR Responders
+  logging-admin: KESTREL Logging Administrators
+  detection-content: KESTREL Detection Engineers
+  containment: pending
+
+# Gaps no built-in role fits, left for Custom Privileged Roles (ID-4.1.2, Phase 2).
+gaps:
+  - { need: "Run containment playbooks", reason: "Splunk SOAR is deployed in Phase 2, so its roles are not yet defined", outcome: ID-4.1.2 }
+  - { need: "Deploy detection rules only through the pipeline", reason: "GitLab Developer reaches the detection project, but no built-in Splunk role limits a person to pipeline deployment", outcome: ID-4.1.2 }
+
+# The group baseline. jit names how a member activates the group's roles: pim-group
+# (PIM for Groups membership), pim-azure (PIM for Azure resources), cyberark (a vault
+# checkout), or standing for read and approve groups.
+groups:
+  # Tier 0
+  - { group: KESTREL Tier 0 Identity Administrators, object_id: 00000000-0000-0000-0000-00000000a200, tier: tier0, team: Tier 0, jit: pim-group, surfaces: [tenant],
+      scope: "The tenant, and the Tier 0 administrative unit for the unit-scoped roles",
+      roles: [entra/Privileged Role Administrator, entra/Privileged Authentication Administrator, entra/Conditional Access Administrator, entra/Hybrid Identity Administrator, entra/Security Administrator, entra/Application Administrator, entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator, azure/Owner, azure/User Access Administrator] }
+  - { group: KESTREL Tier 0 Key Custodians, object_id: 00000000-0000-0000-0000-00000000a201, tier: tier0, team: Tier 0, jit: cyberark, surfaces: [pki-hsm, vault],
+      roles: [cyberark/Safe user, cyberark/Vault Admins] }
+  - { group: KESTREL HSM Custodians, object_id: 00000000-0000-0000-0000-00000000a202, tier: tier0, team: Approvers, jit: standing, surfaces: [pki-hsm], roles: [cyberark/Safe approver] }
+  - { group: KESTREL PKI Officers, object_id: 00000000-0000-0000-0000-00000000a203, tier: tier0, team: Approvers, jit: standing, surfaces: [pki-hsm], roles: [cyberark/Safe approver] }
+
+  # Tier 1, cloud. Each team administers only spokes it owns.
+  - { group: KESTREL Platform Cloud Administrators, object_id: 00000000-0000-0000-0000-00000000a210, tier: tier1, team: Platform, jit: pim-azure, surfaces: [hub, "spoke:plat-prod", "spoke:plat-devtest", "spoke:dmz", "spoke:vdi"], roles: [azure/Contributor] }
+  - { group: KESTREL Platform Cluster Administrators, object_id: 00000000-0000-0000-0000-000000000111, tier: tier1, team: Platform, jit: pim-group, surfaces: ["cluster:plat-prod", "cluster:plat-devtest"], roles: [aks/Azure Kubernetes Service RBAC Cluster Admin] }
+  - { group: KESTREL ML Cloud Administrators, object_id: 00000000-0000-0000-0000-00000000a212, tier: tier1, team: ML, jit: pim-azure, surfaces: ["spoke:ml-prod", "spoke:ml-devtest"], roles: [azure/Contributor] }
+  - { group: KESTREL ML Cluster Administrators, object_id: 00000000-0000-0000-0000-000000000112, tier: tier1, team: ML, jit: pim-group, surfaces: ["cluster:ml-prod", "cluster:ml-devtest"], roles: [aks/Azure Kubernetes Service RBAC Cluster Admin] }
+  - { group: KESTREL Mission Team 1 Cloud Administrators, object_id: 00000000-0000-0000-0000-00000000a213, tier: tier1, team: Mission Team 1, jit: pim-azure, surfaces: ["spoke:mt1-prod", "spoke:mt1-devtest"], roles: [azure/Contributor] }
+  - { group: KESTREL Mission Team 1 Cluster Administrators, object_id: 00000000-0000-0000-0000-000000000113, tier: tier1, team: Mission Team 1, jit: pim-group, surfaces: ["cluster:mt1-prod", "cluster:mt1-devtest"], roles: [aks/Azure Kubernetes Service RBAC Cluster Admin] }
+  - { group: KESTREL Mission Team 2 Cloud Administrators, object_id: 00000000-0000-0000-0000-00000000a214, tier: tier1, team: Mission Team 2, jit: pim-azure, surfaces: ["spoke:mt2-prod", "spoke:mt2-devtest"], roles: [azure/Contributor] }
+  - { group: KESTREL Mission Team 2 Cluster Administrators, object_id: 00000000-0000-0000-0000-000000000114, tier: tier1, team: Mission Team 2, jit: pim-group, surfaces: ["cluster:mt2-prod", "cluster:mt2-devtest"], roles: [aks/Azure Kubernetes Service RBAC Cluster Admin] }
+  - { group: KESTREL IT Operations Account Administrators, object_id: 00000000-0000-0000-0000-00000000a215, tier: tier1, team: IT Operations, jit: pim-group, surfaces: [tenant], scope: "Each team's administrative unit, never Tier 0's",
+      roles: [entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator] }
+
+  # Tier 1, on premises. Each owning team holds the roles for the systems it runs.
+  - { group: KESTREL Platform Server Administrators, object_id: 00000000-0000-0000-0000-00000000a220, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL Platform Network Administrators, object_id: 00000000-0000-0000-0000-00000000a221, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL Platform Database Administrators, object_id: 00000000-0000-0000-0000-00000000a222, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL IT Operations Backup Administrators, object_id: 00000000-0000-0000-0000-00000000a223, tier: tier1, team: IT Operations, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL Fleet Operations Maintainers, object_id: 00000000-0000-0000-0000-00000000a224, tier: tier1, team: Fleet Operations, jit: cyberark, surfaces: [ground-segment], roles: [cyberark/Safe user] }
+  - { group: KESTREL Platform Team Leads, object_id: 00000000-0000-0000-0000-00000000a225, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }
+  - { group: KESTREL ISSOs, object_id: 00000000-0000-0000-0000-00000000a226, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }
+  - { group: KESTREL Fleet Operations Leads, object_id: 00000000-0000-0000-0000-00000000a227, tier: tier1, team: Approvers, jit: standing, surfaces: [ground-segment], roles: [cyberark/Safe approver] }
+
+  # The Security Team and the CSSP: read and audit, plus the named exceptions.
+  - { group: KESTREL Security Readers, object_id: 00000000-0000-0000-0000-00000000a230, tier: tier1, team: Security Team, jit: standing, surfaces: [tenant, vault, security-platform],
+      roles: [entra/Global Reader, entra/Security Reader, entra/Reports Reader, azure/Reader, azure/Security Reader, azure/Log Analytics Reader, aks/Azure Kubernetes Service RBAC Reader, cyberark/Auditors, splunk/user] }
+  - { group: KESTREL CSSP Readers, object_id: 00000000-0000-0000-0000-00000000a231, tier: tier1, team: CSSP, jit: standing, surfaces: [tenant, security-platform],
+      roles: [azure/Reader, azure/Security Reader, azure/Log Analytics Reader, splunk/user] }
+  - { group: KESTREL EDR Responders, object_id: 00000000-0000-0000-0000-00000000a232, tier: tier1, team: Security Team, jit: pim-group, exception: edr-responder, surfaces: [tenant], roles: [entra/Security Operator] }
+  - { group: KESTREL Logging Administrators, object_id: 00000000-0000-0000-0000-00000000a233, tier: tier1, team: Security Team, jit: cyberark, exception: logging-admin, surfaces: [security-platform], roles: [splunk/admin, cyberark/Safe user] }
+  - { group: KESTREL Detection Engineers, object_id: 00000000-0000-0000-0000-00000000a234, tier: tier1, team: Security Team, jit: standing, exception: detection-content, surfaces: [security-platform], scope: "The detection content project, whose pipeline deploys the rules", roles: [gitlab/Developer] }
