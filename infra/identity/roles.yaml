@@ -23,7 +23,7 @@ surfaces:
   alternate-site: The same systems at the alternate site
   pki-hsm: The certificate authorities and the nShield HSMs
   vault: CyberArk, which holds the credentials of every other surface
-  security-platform: Splunk and the detection content it runs
+  security-platform: Splunk, the operating systems of the servers it runs on, and the detection content it runs
   ground-segment: Ground control stations and launch equipment
 
 # Surfaces in the cloud tenants. No group may span one of these and pki-hsm.
@@ -80,6 +80,10 @@ platform_roles:
 # team accounts and only the Tier 0 group reaches the Tier 0 unit.
 unit_scoped_roles: [entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator]
 
+# The data center and alternate site surfaces hold the security monitoring platform's
+# servers. Every administering group on those surfaces excludes them, so only the
+# logging-admin exception's group administers Splunk and its servers. DE-3.3.2.
+
 # Exceptions to the rule that the Security Team and the CSSP hold read and audit roles
 # only. Each names the group that carries it.
 security_exceptions:
@@ -119,10 +123,10 @@ groups:
       roles: [entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator] }
 
   # Tier 1, on premises. Each owning team holds the roles for the systems it runs.
-  - { group: KESTREL Platform Server Administrators, object_id: 00000000-0000-0000-0000-00000000a220, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
-  - { group: KESTREL Platform Network Administrators, object_id: 00000000-0000-0000-0000-00000000a221, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
-  - { group: KESTREL Platform Database Administrators, object_id: 00000000-0000-0000-0000-00000000a222, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
-  - { group: KESTREL IT Operations Backup Administrators, object_id: 00000000-0000-0000-0000-00000000a223, tier: tier1, team: IT Operations, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL Platform Server Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a220, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL Platform Network Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a221, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL Platform Database Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a222, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
+  - { group: KESTREL IT Operations Backup Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a223, tier: tier1, team: IT Operations, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
   - { group: KESTREL Fleet Operations Maintainers, object_id: 00000000-0000-0000-0000-00000000a224, tier: tier1, team: Fleet Operations, jit: cyberark, surfaces: [ground-segment], roles: [cyberark/Safe user] }
   - { group: KESTREL Platform Team Leads, object_id: 00000000-0000-0000-0000-00000000a225, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }
   - { group: KESTREL ISSOs, object_id: 00000000-0000-0000-0000-00000000a226, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }

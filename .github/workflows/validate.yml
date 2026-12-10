@@ -202,6 +202,7 @@ jobs:
         run: |
           python3 tools/threat-models/check_libraries.py
           python3 tools/threat-models/test_check_libraries.py
+          python3 tools/threat-models/build_confluence.py --check
           python3 threat-models/models/central-security-repo/core-policies/validate_model.py
           python3 tools/threat-models/check_gate.py
           python3 tools/threat-models/test_check_gate.py

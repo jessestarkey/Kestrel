@@ -20,6 +20,11 @@ The rules:
       Entra groups that hold directory roles, and each administrative unit's
       administering group, which holds the unit-scoped roles and states its scope.
   (9) The AMP's appendix still points to this catalog.
+  (10) Only the logging-admin exception's group administers the security monitoring
+      platform. Every other administering group on a data center or alternate site
+      surface excludes it, so no infrastructure administrator holds rights over the
+      servers that store the audit records. The detection content exception reaches only
+      the detection project, not the platform's servers. DE-3.3.2.
 
 Run from the repository root: python infra/identity/check_roles.py [register]
 """
@@ -133,6 +138,17 @@ for g in groups:
     admin = [r for r in g['roles'] if roles.get(r, {}).get('access') == 'admin']
     if g['jit'] == 'standing' and admin and g.get('exception') != 'detection-content':
         errors.append(f"{g['group']}: an administering group must be activated just in time")
+
+# (10) The security monitoring platform's servers.
+logging_admin = exceptions.get('logging-admin')
+for g in groups:
+    admin = [r for r in g['roles'] if roles.get(r, {}).get('access') == 'admin']
+    if not admin or g['group'] == logging_admin or g.get('exception') == 'detection-content':
+        continue
+    if 'security-platform' in g['surfaces']:
+        errors.append(f"{g['group']}: only {logging_admin} administers the security monitoring platform")
+    elif {'datacenter', 'alternate-site'} & set(g['surfaces']) and 'security-platform' not in g.get('excludes', []):
+        errors.append(f"{g['group']}: administers data center servers without excluding the security monitoring platform")
 
 # (8) Matches what is built.
 by_name = {g['group']: g for g in groups}

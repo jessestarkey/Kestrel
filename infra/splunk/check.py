@@ -19,6 +19,10 @@ The rules:
       forwarder inputs for inventory groups that exist and hold hosts, a TLS listener, an
       Ansible role that exists, cloud tables the security workspace exports, or other
       sources whose paths carry it. DE-2.1.2.
+  (8) Every index hashes its records, a copy of every record goes to a compliance-mode
+      object lock held at least as long as the 30-month retention, a full disk stops
+      indexing rather than overwriting, and the detections watch storage, the
+      processing queues, and the break-glass account. DE-3.3.1 and DE-3.3.3.
 
 Run from the repository root: python infra/splunk/check.py [platform] [sources] [routing] [detections-dir]
 """
@@ -133,6 +137,27 @@ for x in sources:
         other = by_id.get(c)
         if not other or not any(other.get(k) for k in ('forward', 'listen', 'role', 'cloud')):
             errors.append(f"{x['id']}: covered by {c}, which has no path of its own")
+
+# (8) Audit log integrity.
+if not p.get('integrity', {}).get('data_integrity_control'):
+    errors.append('every index must hash its records with data integrity control')
+lock = p.get('immutable_copy', {})
+if lock.get('object_lock', {}).get('mode') != 'compliance' or lock.get('object_lock', {}).get('retention_days', 0) < 913 or lock.get('indexes') != 'all':
+    errors.append('every record needs a copy under a compliance-mode object lock held at least 913 days, the 30-month retention')
+if lock.get('status') not in ('pilot', 'configured'):
+    errors.append('the object-locked copy must be a pilot or configured')
+if not p.get('disk', {}).get('min_free_mb') or not 50 <= p['disk'].get('warn_percent_used', 0) < 95:
+    errors.append('indexers need a free space floor and a capacity warning below it')
+names = {}
+for path in glob.glob(os.path.join(args[3] or os.path.join(HERE, 'detections'), '*.yaml')):
+    for d in yaml.safe_load(open(path, encoding='utf-8'))['detections']:
+        names[d.get('name')] = d
+cap = names.get('Indexer storage nearing capacity', {}).get('search', '')
+if f"pct_used >= {p.get('disk', {}).get('warn_percent_used')}" not in cap:
+    errors.append('the storage capacity detection must warn at the threshold platform.yaml sets')
+for n in ('Indexer processing queue blocked', 'Logging platform break-glass sign-in', 'Log source gone silent'):
+    if n not in names:
+        errors.append(f'missing the detection: {n}')
 
 if errors:
     print('\n'.join(errors))

@@ -1,0 +1,48 @@
+# Detections that protect the audit records themselves. DE-3.3.2 and DE-3.3.3.
+#
+# They watch the indexers' storage and processing, and every use of the logging
+# platform's break-glass account, so a threat to the records surfaces as a finding.
+detections:
+  - name: Indexer storage nearing capacity
+    description: An indexer partition is 75 percent full or more. Indexing stops when free space reaches the floor in platform.yaml, and forwarders then queue, so this gives time to add storage first. DE-3.3.3.
+    search: >-
+      | rest splunk_server=dc-splunk-idx-* /services/server/status/partitions-space
+      | eval pct_used=round((capacity - free) / capacity * 100, 1)
+      | where pct_used >= 75
+      | table splunk_server mount_point pct_used
+    severity: medium
+    security_domain: audit
+    schedule: "*/30 * * * *"
+    earliest: -30m
+    suppress_fields: [splunk_server, mount_point]
+    drilldown:
+      name: The indexer's disk usage over the last week
+      search: index=_introspection host="$splunk_server$" component=Partitions earliest=-7d
+
+  - name: Indexer processing queue blocked
+    description: An indexer's processing queue is blocked, so records are not being written and its forwarders are queuing. DE-3.3.3.
+    search: >-
+      index=_internal source=*metrics.log group=queue blocked=true host=dc-splunk-idx-*
+      | stats count AS blocked_samples BY host name
+    severity: high
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host, name]
+    drilldown:
+      name: The indexer's queue metrics over the last day
+      search: index=_internal source=*metrics.log group=queue host="$host$" earliest=-24h
+
+  - name: Logging platform break-glass sign-in
+    description: Splunk's local admin account signed in. Everyone else signs in through the identity provider, so this account is used only as break-glass when sign-in through Entra ID fails. Every use is reviewed by an ISSO. DE-3.3.2.
+    search: >-
+      index=_audit action="login attempt" info=succeeded user=admin
+      | stats count BY host user clientip
+    severity: high
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host, user]
+    drilldown:
+      name: The account's actions over the next four hours
+      search: index=_audit user=admin host="$host$" earliest=-4h

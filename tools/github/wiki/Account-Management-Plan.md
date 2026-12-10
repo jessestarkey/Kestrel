@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.6 |
-| Date | 2027-12-18 |
+| AMP Version | 1.7 |
+| Date | 2027-12-28 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -39,6 +39,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.4 | 2027-10-27 | KESTREL ISSM | Added workload identities' vault grants and Azure roles, and the pipeline runners' scopes, to Section 6's workload review, approved by the Configuration Control Board, decision CCB-2027-028 |
 | 1.5 | 2027-11-01 | KESTREL ISSM | Added administrative origin and credential isolation to Section 10, approved by the Configuration Control Board, decision CCB-2027-030 |
 | 1.6 | 2027-12-18 | KESTREL ISSM | Added the privileged role catalog to Section 5 and the Appendix, and split the HSM and PKI safes from the cloud's Tier 0 group, approved by the Configuration Control Board, decision CCB-2027-062 |
+| 1.7 | 2027-12-28 | KESTREL ISSM | Excluded the logging servers from every other data center administration group in the Appendix catalog, approved by the Configuration Control Board, decision CCB-2027-069 |
 
 ---
 
@@ -330,10 +331,10 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 | KESTREL Mission Team 2 Cloud Administrators | Tier 1 | Mission Team 2 | spoke:mt2-prod, spoke:mt2-devtest | PIM for Azure resources | azure: Contributor |
 | KESTREL Mission Team 2 Cluster Administrators | Tier 1 | Mission Team 2 | cluster:mt2-prod, cluster:mt2-devtest | PIM for Groups | aks: Azure Kubernetes Service RBAC Cluster Admin |
 | KESTREL IT Operations Account Administrators | Tier 1 | IT Operations | tenant | PIM for Groups | entra: User Administrator, entra: Groups Administrator, entra: Authentication Administrator |
-| KESTREL Platform Server Administrators | Tier 1 | Platform | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
-| KESTREL Platform Network Administrators | Tier 1 | Platform | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
-| KESTREL Platform Database Administrators | Tier 1 | Platform | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
-| KESTREL IT Operations Backup Administrators | Tier 1 | IT Operations | datacenter, alternate-site | CyberArk checkout | cyberark: Safe user |
+| KESTREL Platform Server Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
+| KESTREL Platform Network Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
+| KESTREL Platform Database Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
+| KESTREL IT Operations Backup Administrators | Tier 1 | IT Operations | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
 | KESTREL Fleet Operations Maintainers | Tier 1 | Fleet Operations | ground-segment | CyberArk checkout | cyberark: Safe user |
 | KESTREL Platform Team Leads | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |
 | KESTREL ISSOs | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |

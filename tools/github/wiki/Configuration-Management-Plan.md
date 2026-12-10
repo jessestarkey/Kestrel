@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.16 |
-| Date | 2027-12-27 |
+| CMP Version | 0.17 |
+| Date | 2027-12-28 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -43,6 +43,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.14 | 2027-11-23 | Platform Team lead, with the Security Team | Added the Security Impact Analysis intake and its standing classes to Section 2 |
 | 0.15 | 2027-12-19 | Platform Team lead, with the Security Team | Added the approved-flow baseline and micro-segmentation to Section 8, decision CCB-2027-063 |
 | 0.16 | 2027-12-27 | Platform Team lead, with the Security Team | Added infrastructure and identity logging and identity log retention to Section 13, and the audit and accountability procedures as Section 15, decision CCB-2027-068 |
+| 0.17 | 2027-12-28 | Platform Team lead, with the Security Team | Added audit record integrity, the separated logging administration, and full-disk behavior to Section 15, decision CCB-2027-069 |
 
 ---
 
@@ -478,7 +479,7 @@ Maintenance runs through the change workflow in Section 2, so a maintenance acti
 
 ## 15. Audit and Accountability Procedures
 
-*Traces to DE-2.1.6.*
+*Traces to DE-2.1.6, DE-3.3.2, and DE-3.3.3.*
 
 These procedures carry out the audit and accountability policy the program manager issues, across every logging outcome. The Security Team owns them and reviews them each year, and after any change to the logging platform.
 
@@ -488,11 +489,13 @@ These procedures carry out the audit and accountability policy the program manag
 
 **Keeping it.** Records follow Section 13's tiers. An investigation, a legal hold, or a POA&M item that needs a record longer extends its retention, and the extension is recorded with the case.
 
-**Protecting it.** Only the Security Team's Splunk administrators can delete indexed data, through the vaulted logging safe under ISSO dual control. The archive is under S3 Object Lock, and the CSSP keeps its own copy.
+**Protecting it.** No Splunk role holds the delete capability, so no one can remove an indexed record through Splunk. Every index hashes each 128 KB slice of its records with SHA-256 as it writes them, so a later change shows when the integrity check runs. The Security Team runs that check with each annual restore test, and on every record an investigation relies on. A copy of every record also goes to a StorageGRID bucket under S3 Object Lock in compliance mode, held for 30 months. That copy is a pilot until StorageGRID is built and the pilot confirms Splunk can write to it. The CSSP keeps its own copy as well.
+
+**Who administers it.** Only the Logging Administrators, named Security Team members, administer Splunk, its retention, and its servers' operating systems. They check out the Splunk administrator accounts from the logging safe under ISSO dual control. Every other group that administers data center or alternate site servers excludes the logging servers, and the role check enforces this. Tier 0's Owner role at the management group reaches the security workspace, which only stages Azure logs on their way to Splunk. It does not reach Splunk, which holds the record. Splunk's local admin account is the break-glass account for when sign-in through Entra ID fails, and every use raises a High finding that an ISSO reviews.
 
 **Reviewing it.** The detections in Splunk Enterprise Security review records as they arrive, and analysts work each finding from its queue. Log source health is checked every 5 minutes, under the Continuous Monitoring Plan.
 
-**When logging fails.** A host that stops sending for an hour raises the Medium log source gone silent finding. A forwarder that cannot reach the indexers queues to disk, and a queue past half full raises a Medium finding. A down indexer raises a High one. Where a loss of logging cannot be fixed within a day, the ISSM tells the AO and records the gap in the POA&M.
+**When logging fails.** A host that stops sending for an hour raises the Medium log source gone silent finding. A forwarder that cannot reach the indexers queues to disk, and a queue past half full raises a Medium finding. A down indexer raises a High one, and so does a blocked processing queue. An indexer partition 75 percent full raises a Medium finding. A full disk never overwrites records: the indexer stops writing at 50 GB free, and the forwarders hold new records in their disk queues until space is added, so the systems being audited keep running. Where a loss of logging cannot be fixed within a day, the ISSM tells the AO and records the gap in the POA&M.
 
 ---
 

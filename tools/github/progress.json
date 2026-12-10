@@ -518,6 +518,22 @@
   "status": "Done",
   "as_of": "2027-10-02"
  },
+ "DE-3.3": {
+  "status": "In Progress",
+  "as_of": "2027-12-28"
+ },
+ "DE-3.3.1": {
+  "status": "In Progress",
+  "as_of": "2027-12-28"
+ },
+ "DE-3.3.2": {
+  "status": "Done",
+  "as_of": "2027-12-28"
+ },
+ "DE-3.3.3": {
+  "status": "Done",
+  "as_of": "2027-12-28"
+ },
  "DI-1.1": {
   "status": "In Progress",
   "as_of": "2027-08-12"

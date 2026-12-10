@@ -92,3 +92,32 @@ tls:
   ecdh_curves: secp384r1
   verify_server_cert: true
   require_client_cert: true
+
+# Audit log integrity. DE-3.3.1 and DE-3.3.3.
+#
+# Every index hashes each 128 KB slice of raw data with SHA-256 as it is written, and
+# hashes the slice hashes when a bucket rolls to warm, so any later change to a stored
+# record shows when `splunk check-integrity` runs. The Splunk STIG requires it.
+integrity:
+  data_integrity_control: true
+# A copy of every record also goes, on arrival, to a StorageGRID bucket under S3 Object
+# Lock in compliance mode, which no account can shorten or lift, the storage
+# administrator's included. Ingest actions on the indexers clone each event to the S3
+# destination, so the indexed copy is unchanged. StorageGRID is built with the Data
+# Team's storage baselines, so this copy is a pilot. The pilot confirms that ingest
+# actions accept StorageGRID's endpoint, and that its uploads meet Object Lock's
+# checksum rule, before the copy is relied on. NOTIONAL: the endpoint is invented.
+immutable_copy:
+  status: pilot
+  store: NetApp StorageGRID
+  endpoint: https://dc-sgws-01.kestrel.mil:10443
+  bucket: kestrel-security-logs
+  object_lock: { mode: compliance, retention_days: 913 }
+  route: ingest-actions-clone
+  indexes: all
+# When an indexer's disk falls below this free space, it stops indexing rather than
+# overwriting anything. Forwarders then hold new records in their disk queues, so the
+# systems being audited keep running and no record is lost. A warning fires well before.
+disk:
+  min_free_mb: 51200
+  warn_percent_used: 75

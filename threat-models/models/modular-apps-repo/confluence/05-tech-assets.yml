@@ -451,7 +451,7 @@ technical_assets:
       Firewall Logs:
         target: security-monitoring-platform
         description: Sends traffic, threat, configuration, and system logs as syslog over TLS from the management
-          interface to the data center + chr(39) + s heavy forwarders (F43). Panorama keeps its own copy.
+          interface to the data center's heavy forwarders (F43). Panorama keeps its own copy.
         protocol: binary-encrypted
         authentication: none
         authorization: none
@@ -534,7 +534,7 @@ technical_assets:
       Firewall Logs:
         target: security-monitoring-platform
         description: Sends traffic, threat, configuration, and system logs as syslog over TLS from the management
-          interface to the data center + chr(39) + s heavy forwarders (F43). Panorama keeps its own copy.
+          interface to the data center's heavy forwarders (F43). Panorama keeps its own copy.
         protocol: binary-encrypted
         authentication: none
         authorization: none

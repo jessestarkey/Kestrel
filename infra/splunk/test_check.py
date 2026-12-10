@@ -7,7 +7,7 @@ Run from the repository root: python infra/splunk/test_check.py
 import os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml']
+FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml', 'detections/audit-integrity.yaml']
 CASES = {
     'a TLS listener allowing P-256': ('platform.yaml', 'ecdh_curves: secp384r1', 'ecdh_curves: prime256v1'),
     'a syslog listener open to every network': ('sources.yaml', 'accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.20.74.0/28]', 'accept_from: ["0.0.0.0/0"]'),
@@ -31,6 +31,11 @@ CASES = {
     'an identity table missing from the export': ('sources.yaml', 'cloud: [AzureActivity, SigninLogs,', 'cloud: [AzureActivity, RiskyUsers, SigninLogs,'),
     'a role that does not exist': ('sources.yaml', '    role: hsm_audit\n', '    role: hsm_logging\n'),
     'coverage by a source with no path': ('sources.yaml', 'covered_by: [directory, hypervisors,', 'covered_by: [directory, cloud-data-services, hypervisors,'),
+    'indexes that do not hash their records': ('platform.yaml', '  data_integrity_control: true', '  data_integrity_control: false'),
+    'an object lock in governance mode': ('platform.yaml', 'mode: compliance, retention_days: 913', 'mode: governance, retention_days: 913'),
+    'an object lock shorter than retention': ('platform.yaml', 'mode: compliance, retention_days: 913', 'mode: compliance, retention_days: 365'),
+    'a capacity warning that disagrees with the detection': ('platform.yaml', '  warn_percent_used: 75', '  warn_percent_used: 85'),
+    'no break-glass detection': ('detections/audit-integrity.yaml', '  - name: Logging platform break-glass sign-in', '  - name: Splunk admin sign-in'),
     'a severity routed to no queue': ('routing.yaml', '  low: { suppress: 24h, queue: security-team-triage }', '  low: { suppress: 24h, queue: nobody }'),
 }
 

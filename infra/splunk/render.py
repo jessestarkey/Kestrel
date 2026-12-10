@@ -78,7 +78,8 @@ def render():
     files['kestrel_indexes/default/indexes.conf'] = HEAD + '# Searchable for 12 months, the AU-11 parameter. DE-3.2 adds the archive tier.\n\n' + ''.join(
         stanza(i, {'homePath': f'$SPLUNK_DB/{i}/db', 'coldPath': f'$SPLUNK_DB/{i}/colddb',
                    'thawedPath': f'$SPLUNK_DB/{i}/thaweddb', 'repFactor': 'auto',
-                   'frozenTimePeriodInSecs': 31536000})
+                   'frozenTimePeriodInSecs': 31536000,
+                   'enableDataIntegrityControl': str(p['integrity']['data_integrity_control']).lower()})
         for i in s['indexes'])
 
     files['kestrel_cluster_manager/default/server.conf'] = HEAD + stanza('clustering', {
@@ -86,7 +87,8 @@ def render():
         'cluster_label': 'kestrel'}) + '# The indexer discovery key is written to local/ from CyberArk.\n' + stanza('indexer_discovery', {})
 
     files['kestrel_peer/default/server.conf'] = HEAD + stanza('clustering', {'mode': 'peer', 'manager_uri': manager_uri}) + stanza(
-        f"replication_port-ssl://{c['replication_port']}", {'serverCert': CERT, 'requireClientCert': str(tls['require_client_cert']).lower()})
+        f"replication_port-ssl://{c['replication_port']}", {'serverCert': CERT, 'requireClientCert': str(tls['require_client_cert']).lower()}) + stanza(
+        'diskUsage', {'minFreeSpace': p['disk']['min_free_mb']})
     files['kestrel_peer/default/inputs.conf'] = HEAD + stanza(f"splunktcp-ssl:{c['receiving_port']}", {
         'serverCert': CERT, 'requireClientCert': str(tls['require_client_cert']).lower(), 'sslVersions': tls['version'],
         'cipherSuite': tls['cipher_suite'], 'ecdhCurves': tls['ecdh_curves']})

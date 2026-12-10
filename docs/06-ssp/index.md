@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.69 |
-| Date | 2027-12-27 |
+| SSP Version | 0.70 |
+| Date | 2027-12-28 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -96,6 +96,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.67 | 2027-12-23 | KESTREL ISSM | Recorded threat models built with one asset per declared resource |
 | 0.68 | 2027-12-23 | KESTREL ISSM | Recorded every Azure log routed to Splunk |
 | 0.69 | 2027-12-27 | KESTREL ISSM | Recorded infrastructure and identity logging, the domain controller audit policy, and the audit and accountability procedures |
+| 0.70 | 2027-12-28 | KESTREL ISSM | Recorded audit record integrity, separated logging administration, and logging failure alerts |
 
 ---
 
@@ -105,7 +106,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 293 planned, 37 partially does, 34 currently does. The board snapshot was taken on 2026-12-10.
+**Status today.** 364 in-scope outcomes: 292 planned, 38 partially does, 34 currently does. The board snapshot was taken on 2026-12-10.
 
 ---
 
@@ -582,13 +583,13 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [AP: Application](05-application.md) | 55 | 38 | 7 | 10 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 78 | 2 | 0 | 0 |
 | [DA: Data](07-data.md) | 27 | 17 | 4 | 6 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 14 | 5 | 1 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 22 | 4 | 7 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **364** | **293** | **37** | **34** | **0** |
+| **Total** | **364** | **292** | **38** | **34** | **0** |
 
 ---
 
