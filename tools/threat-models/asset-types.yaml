@@ -214,7 +214,9 @@ resources:
     service: aks-
     asset:
       description: The private API server and etcd of {name}, with Entra ID authentication, local accounts disabled,
-        etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+        etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+        operates the control plane in an AKS-managed resource group, and the nodes reach it through a private
+        endpoint AKS places in the cluster's node subnet.
       type: process
       usage: business
       used_as_client_by_human: false
@@ -677,6 +679,7 @@ apps:
       size: service
       technology: build-pipeline
       tags:
+      - icon:gitlab
       - feature:dynamic-code-execution
       internet: false
       machine: container
@@ -738,10 +741,11 @@ apps:
       data_formats_accepted: []
       communication_links: {}
   service-desk:
-    title: Jira Service Management
+    title: Jira
     asset:
-      description: Jira Service Management Data Center in Platform Prod, where IT Operations handles tickets, access
-        requests, and change records.
+      description: Jira Data Center in Platform Prod, running Jira Software for the teams' issues and Jira Service
+        Management, where IT Operations handles tickets, access requests, and change records. Its namespace and
+        host are named service-desk for that main use.
       type: process
       usage: business
       used_as_client_by_human: false
@@ -750,6 +754,7 @@ apps:
       size: service
       technology: web-application
       tags:
+      - icon:jira
       - feature:admin-panel
       - feature:file-upload-processing
       - feature:email-sending

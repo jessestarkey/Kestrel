@@ -59,6 +59,7 @@ technical_assets:
     size: service
     technology: build-pipeline
     tags:
+    - icon:gitlab
     - feature:dynamic-code-execution
     internet: false
     machine: container
@@ -124,10 +125,11 @@ technical_assets:
 
   # component: Service desk platform
   # iac: infra/network/flows.yaml spokes.plat-prod.apps.service-desk
-  Platform Prod Jira Service Management:
+  Platform Prod Jira:
     id: service-desk-plat-prod
-    description: Jira Service Management Data Center in Platform Prod, where IT Operations handles tickets, access
-      requests, and change records. This instance runs in the service-desk namespace of the Platform Prod cluster.
+    description: Jira Data Center in Platform Prod, running Jira Software for the teams' issues and Jira Service Management,
+      where IT Operations handles tickets, access requests, and change records. Its namespace and host are named service-desk
+      for that main use. This instance runs in the service-desk namespace of the Platform Prod cluster.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -136,6 +138,7 @@ technical_assets:
     size: service
     technology: web-application
     tags:
+    - icon:jira
     - feature:admin-panel
     - feature:file-upload-processing
     - feature:email-sending

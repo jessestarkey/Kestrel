@@ -88,10 +88,11 @@ technical_assets:
         - documentation-attachments
 
   # Source library: 01-external-entities.yml
-  KESTREL Script Client:
-    id: kestrel-script-client
-    description: 'A script or integration a KESTREL user runs on an approved device, calling an application''s REST
-      API with that user''s personal access token through the Boundary Cloud Access Point and the DMZ edge.
+  KESTREL User API Client:
+    id: kestrel-user-api-client
+    description: 'A script or integration a KESTREL user runs on an approved device, such as a bulk page update or
+      a space export. It calls an application''s REST API with that user''s personal access token, through the Boundary
+      Cloud Access Point and the DMZ edge.
 
       '
     type: external-entity
@@ -206,7 +207,7 @@ technical_assets:
         vpn: false
         ip_filtered: false
         readonly: false
-        usage: business
+        usage: devops
         data_assets_sent:
         - security-logs
         data_assets_received: []
@@ -291,7 +292,7 @@ technical_assets:
         vpn: false
         ip_filtered: false
         readonly: false
-        usage: business
+        usage: devops
         data_assets_sent:
         - security-logs
         data_assets_received: []
@@ -700,10 +701,11 @@ technical_assets:
   # Source library: 12-cluster-apps.yml
   # component: Service desk platform
   # iac: infra/network/flows.yaml spokes.plat-prod.apps.service-desk
-  Platform Prod Jira Service Management:
+  Platform Prod Jira:
     id: service-desk-plat-prod
-    description: Jira Service Management Data Center in Platform Prod, where IT Operations handles tickets, access
-      requests, and change records. This instance runs in the service-desk namespace of the Platform Prod cluster.
+    description: Jira Data Center in Platform Prod, running Jira Software for the teams' issues and Jira Service Management,
+      where IT Operations handles tickets, access requests, and change records. Its namespace and host are named service-desk
+      for that main use. This instance runs in the service-desk namespace of the Platform Prod cluster.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -713,6 +715,7 @@ technical_assets:
     size: service
     technology: web-application
     tags:
+    - icon:jira
     - feature:admin-panel
     - feature:file-upload-processing
     - feature:email-sending
@@ -774,6 +777,7 @@ technical_assets:
     size: service
     technology: build-pipeline
     tags:
+    - icon:gitlab
     - feature:dynamic-code-execution
     internet: false
     machine: container
@@ -910,7 +914,9 @@ technical_assets:
   Platform Prod AKS Control Plane:
     id: aks-plat-prod
     description: The private API server and etcd of aks-plat-prod, with Entra ID authentication, local accounts disabled,
-      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft operates
+      the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint AKS places
+      in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -957,7 +963,7 @@ technical_assets:
         vpn: false
         ip_filtered: false
         readonly: false
-        usage: business
+        usage: devops
         data_assets_sent:
         - security-logs
         data_assets_received: []
@@ -1074,7 +1080,7 @@ technical_assets:
         vpn: false
         ip_filtered: false
         readonly: false
-        usage: business
+        usage: devops
         data_assets_sent:
         - security-logs
         data_assets_received: []
@@ -1189,7 +1195,7 @@ technical_assets:
         vpn: false
         ip_filtered: false
         readonly: false
-        usage: business
+        usage: devops
         data_assets_sent:
         - security-logs
         data_assets_received: []
@@ -1301,7 +1307,7 @@ technical_assets:
         vpn: false
         ip_filtered: false
         readonly: false
-        usage: business
+        usage: devops
         data_assets_sent:
         - security-logs
         data_assets_received: []

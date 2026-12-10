@@ -45,8 +45,8 @@ trust_boundaries:
     - vnet-recovery-keys
   Azure PaaS Services:
     id: azure-paas-services
-    description: Microsoft-managed platform services in KESTREL's subscriptions, such as Key Vault, managed databases,
-      and storage. Each is reached only through a private endpoint in its spoke.
+    description: Microsoft-managed platform services that KESTREL configures, such as Key Vault, managed databases,
+      storage, and each AKS cluster's control plane. Each is reached only through a private endpoint in its spoke.
     type: network-cloud-security-group
     tags:
     - mgmt:csp-managed

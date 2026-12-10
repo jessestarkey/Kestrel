@@ -9,7 +9,9 @@ technical_assets:
   ML Dev/Test Dev AKS Control Plane:
     id: aks-ml-devtest-dev
     description: The private API server and etcd of aks-ml-devtest-dev, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -127,7 +129,9 @@ technical_assets:
   ML Dev/Test Test AKS Control Plane:
     id: aks-ml-devtest-test
     description: The private API server and etcd of aks-ml-devtest-test, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -245,7 +249,9 @@ technical_assets:
   ML Dev/Test Stage AKS Control Plane:
     id: aks-ml-devtest-stage
     description: The private API server and etcd of aks-ml-devtest-stage, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -363,7 +369,9 @@ technical_assets:
   ML Prod Serving AKS Control Plane:
     id: aks-ml-prod-serving
     description: The private API server and etcd of aks-ml-prod-serving, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -481,7 +489,9 @@ technical_assets:
   Mission Team 1 Dev/Test Dev AKS Control Plane:
     id: aks-mt1-devtest-dev
     description: The private API server and etcd of aks-mt1-devtest-dev, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -599,7 +609,9 @@ technical_assets:
   Mission Team 1 Dev/Test Test AKS Control Plane:
     id: aks-mt1-devtest-test
     description: The private API server and etcd of aks-mt1-devtest-test, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -717,7 +729,9 @@ technical_assets:
   Mission Team 1 Dev/Test Stage AKS Control Plane:
     id: aks-mt1-devtest-stage
     description: The private API server and etcd of aks-mt1-devtest-stage, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -835,7 +849,9 @@ technical_assets:
   Mission Team 1 Prod AKS Control Plane:
     id: aks-mt1-prod
     description: The private API server and etcd of aks-mt1-prod, with Entra ID authentication, local accounts disabled,
-      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft operates
+      the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint AKS places
+      in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -953,7 +969,9 @@ technical_assets:
   Mission Team 2 Dev/Test Dev AKS Control Plane:
     id: aks-mt2-devtest-dev
     description: The private API server and etcd of aks-mt2-devtest-dev, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1071,7 +1089,9 @@ technical_assets:
   Mission Team 2 Dev/Test Test AKS Control Plane:
     id: aks-mt2-devtest-test
     description: The private API server and etcd of aks-mt2-devtest-test, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1189,7 +1209,9 @@ technical_assets:
   Mission Team 2 Dev/Test Stage AKS Control Plane:
     id: aks-mt2-devtest-stage
     description: The private API server and etcd of aks-mt2-devtest-stage, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1307,7 +1329,9 @@ technical_assets:
   Mission Team 2 Prod AKS Control Plane:
     id: aks-mt2-prod
     description: The private API server and etcd of aks-mt2-prod, with Entra ID authentication, local accounts disabled,
-      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft operates
+      the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint AKS places
+      in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1425,7 +1449,9 @@ technical_assets:
   Platform Dev/Test Dev AKS Control Plane:
     id: aks-plat-devtest-dev
     description: The private API server and etcd of aks-plat-devtest-dev, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1543,7 +1569,9 @@ technical_assets:
   Platform Dev/Test Test AKS Control Plane:
     id: aks-plat-devtest-test
     description: The private API server and etcd of aks-plat-devtest-test, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1661,7 +1689,9 @@ technical_assets:
   Platform Dev/Test Stage AKS Control Plane:
     id: aks-plat-devtest-stage
     description: The private API server and etcd of aks-plat-devtest-stage, with Entra ID authentication, local accounts
-      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      disabled, etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft
+      operates the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint
+      AKS places in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1779,7 +1809,9 @@ technical_assets:
   Platform Prod AKS Control Plane:
     id: aks-plat-prod
     description: The private API server and etcd of aks-plat-prod, with Entra ID authentication, local accounts disabled,
-      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify.
+      etcd encrypted under the cluster's key from the HSMs, and admission by Gatekeeper and Ratify. Microsoft operates
+      the control plane in an AKS-managed resource group, and the nodes reach it through a private endpoint AKS places
+      in the cluster's node subnet.
     type: process
     usage: business
     used_as_client_by_human: false

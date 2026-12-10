@@ -47,7 +47,9 @@ tags_available:
   - icon:azure-vnet          # Virtual network boundary (the VNet itself,see icon:azure-subnet below for a subnet nested inside one)
   - icon:azure-waf           # Web Application Firewall / App Gateway with WAF policy
   - icon:confluence  # Atlassian Confluence
+  - icon:gitlab      # GitLab (self-hosted Community/Enterprise Edition)
   - icon:human-web       # External human user accessing via an ordinary web browser
+  - icon:jira        # Atlassian Jira
   - icon:k8s-namespace     # Kubernetes namespace boundary (NetworkPolicy-isolated)
   - icon:k8s-secret-csi # Kubernetes Secrets Store CSI Driver (cloud-provider-independent, same reasoning as icon:k8s-namespace)
   - icon:kubernetes        # Self-managed/baseline Kubernetes cluster boundary (cloud-provider-independent). Pair with icon:azure-aks/icon:aws-eks's own reasoning: use this instead of them when the cluster's control plane is customer-administered rather than a managed PaaS offering (such as kubeadm on IaaS VMs), since "AKS" or "EKS" would misstate whose control plane it actually is

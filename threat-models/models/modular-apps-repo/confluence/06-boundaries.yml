@@ -41,13 +41,14 @@ trust_boundaries:
   # Source library: 01-perimeters.yml
   Azure PaaS Services:
     id: azure-paas-services
-    description: Microsoft-managed platform services in KESTREL's subscriptions, such as Key Vault, managed databases,
-      and storage. Each is reached only through a private endpoint in its spoke.
+    description: Microsoft-managed platform services that KESTREL configures, such as Key Vault, managed databases,
+      storage, and each AKS cluster's control plane. Each is reached only through a private endpoint in its spoke.
     type: network-cloud-security-group
     tags:
     - mgmt:csp-managed
     - zone:restricted
     technical_assets_inside:
+    - aks-plat-prod
     - kv-kestrel-plat-prod
     - psql-kestrel-confluence
     - stkestrelconfhomeva
@@ -173,8 +174,7 @@ trust_boundaries:
     tags:
     - zone:restricted
     - icon:azure-aks
-    technical_assets_inside:
-    - aks-plat-prod
+    technical_assets_inside: []
     trust_boundaries_nested:
     - ns-plat-prod-aks-istio-ingress
     - ns-plat-prod-kube-system
