@@ -69,6 +69,18 @@ endpoints:
     probe_from: plat-prod-runner
     inventory: [workload-certs]
 
+  - id: confluence
+    profile: workload-tls
+    method: cert-manager
+    binding: istio-gateway
+    phase: 1
+    hosts: [confluence.plat-prod.az.kestrel.mil]
+    port: 443
+    cluster: plat-prod/prod
+    certificate: aks-istio-ingress/confluence-tls
+    probe_from: plat-prod-runner
+    inventory: [workload-certs]
+
   - id: dependency-track
     profile: workload-tls
     method: cert-manager

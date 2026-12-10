@@ -9,7 +9,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 CF = 'infra/kubernetes/confluence/'
 V, S = CF + 'values.yaml', CF + 'storage.yaml'
 FILES = [V, S, 'infra/identity/workloads.yaml', 'infra/landing-zone/spokes/plat-prod.tfvars',
-         'infra/landing-zone/databases/kestrel.auto.tfvars', 'infra/landing-zone/file-shares/kestrel.auto.tfvars']
+         'infra/landing-zone/databases/kestrel.auto.tfvars', 'infra/landing-zone/file-shares/kestrel.auto.tfvars',
+         'infra/kubernetes/certificates/confluence.yaml', 'infra/landing-zone/edge/kestrel.auto.tfvars']
+R, E = 'infra/kubernetes/certificates/confluence.yaml', 'infra/landing-zone/edge/kestrel.auto.tfvars'
 CHECK = os.path.join(HERE, 'check.py')
 CASES = {
     'an image pulled straight from Docker Hub': (V, 'repository: artifactory.kestrel.mil/dockerhub/atlassian/confluence', 'repository: atlassian/confluence'),
@@ -28,6 +30,12 @@ CASES = {
     'Confluence on its default port': (V, '    http: 8080', '    http: 8090'),
     'analytics left on': (V, '  analytics:\n    enabled: false', '  analytics:\n    enabled: true'),
     'Synchrony turned on': (V, 'synchrony:\n  enabled: false', 'synchrony:\n  enabled: true'),
+    'a proxy host the edge does not serve': (V, '  host: confluence.kestrel.mil', '  host: wiki.kestrel.mil'),
+    'an Ingress of its own': (V, '  create: false\n  host: confluence.kestrel.mil', '  create: true\n  host: confluence.kestrel.mil'),
+    'no edge listener for Confluence': (E, '  confluence   = { host', '  wiki         = { host'),
+    'a gateway for another host': (R, '      hosts:\n        - confluence.plat-prod.az.kestrel.mil', '      hosts:\n        - servicedesk.plat-prod.az.kestrel.mil'),
+    'a route to another service': (R, 'host: confluence.confluence.svc.cluster.local', 'host: servicedesk.service-desk.svc.cluster.local'),
+    'a route to the clustering port': (R, '              number: 80', '              number: 5701'),
 }
 
 

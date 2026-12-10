@@ -16,7 +16,7 @@
 
 A completed, reviewed threat model is now a recorded condition of the design gate. The PMO ISSE records each review in the threat model register as cleared or returned, with the run's findings kept as the gate snapshot. A returned model lists the findings left open, and building waits until each is mitigated in the design or accepted under RK-1.4.
 
-Confluence's model is the first through the gate. Jordan Ellery, PMO ISSE, first found four High findings open on 2027-12-23. The program changed the design for two of them the same day: ClamAV now scans every attachment, and Entra ID's sign-in and audit logs now reach Splunk. The gate was returned with the other two open: no binding of sessions to the device, and no client authentication on the NFS shared home. Both can only be accepted, and the Risk Acceptance Process (RK-1.4) does not exist yet. The model was then rebuilt with one asset per resource the code declares, which raised its findings from 139 to 177. Jordan Ellery reviewed it again the same day, and no new High finding stayed open. Its 54 open Elevated findings each carry an owner, a due date, and a ticket.
+Confluence's model is the first through the gate. Jordan Ellery, PMO ISSE, first found four High findings open on 2027-12-23. The program changed the design for two of them the same day: ClamAV now scans every attachment, and Entra ID's sign-in and audit logs now reach Splunk. The gate was returned with the other two open: no binding of sessions to the device, and no client authentication on the NFS shared home. Both can only be accepted, and the Risk Acceptance Process (RK-1.4) does not exist yet. The model was then rebuilt with one asset per resource the code declares, which raised its findings from 139 to 177. Jordan Ellery reviewed it again the same day, and no new High finding stayed open. A fix to the program's Threagile fork then stopped charging private endpoints, load balancers, and firewalls with the findings of the assets behind them, and the findings fell to 149. Every finding removed had been recorded as a false positive, apart from one in-progress check on the gateway's route. That check found the route missing from the code, and it now exists and is checked. Its 54 open Elevated findings each carry an owner, a due date, and a ticket.
 
 The Pages site publishes each model's report, data flow diagram, and data asset diagram from the threat model workflow's run, beside the register's status for every intake request.
 
@@ -29,7 +29,7 @@ The Pages site publishes each model's report, data flow diagram, and data asset 
 | [The threat model page on the Pages site](https://jessestarkey.github.io/Kestrel/threat-models/) and [its builder](https://github.com/jessestarkey/Kestrel/blob/main/tools/site/threat_models.py) | Real, in this repository |
 | The Jira items tracking each Elevated finding | Notional, would exist in a live system |
 | [ASP, Section 2](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#2-security-requirements-and-threat-modeling), version 1.6 | Real, in this repository |
-| [Decision CCB-2027-064](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
+| [Decisions CCB-2027-064 and CCB-2027-066](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 
 ## How It Was Verified
 

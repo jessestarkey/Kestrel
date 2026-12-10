@@ -45,6 +45,16 @@ volumes:
       persistentVolumeClaim:
         claimName: confluence-shared-home
 
+# Users reach Confluence at confluence.kestrel.mil through the DMZ edge, which re-encrypts
+# each request to the internal ingress gateway. Setting the host here makes the chart set
+# Confluence's proxy name, port 443, and the HTTPS scheme, so the links Confluence builds
+# use the address users see. The chart creates no Ingress: the gateway and its route are
+# in infra/kubernetes/certificates/confluence.yaml.
+ingress:
+  create: false
+  host: confluence.kestrel.mil
+  https: true
+
 podLabels:
   azure.workload.identity/use: "true"
 

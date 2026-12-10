@@ -221,7 +221,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -299,7 +299,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -378,7 +378,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -456,7 +456,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -535,7 +535,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -613,7 +613,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -692,7 +692,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -770,7 +770,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -850,7 +850,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -928,7 +928,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1008,7 +1008,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1086,7 +1086,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1166,7 +1166,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1244,7 +1244,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1324,7 +1324,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1402,7 +1402,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1482,7 +1482,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1560,7 +1560,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1639,7 +1639,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1717,7 +1717,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1796,7 +1796,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1874,7 +1874,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1952,7 +1952,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -2030,7 +2030,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -2107,7 +2107,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -2183,7 +2183,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -2257,7 +2257,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -2368,7 +2368,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed

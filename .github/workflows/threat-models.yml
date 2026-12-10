@@ -21,7 +21,7 @@ permissions:
 
 env:
   THREAGILE_REPO: https://github.com/jessestarkey/threagile.git
-  THREAGILE_COMMIT: 8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99
+  THREAGILE_COMMIT: bf6b64432012d692d6daab28298ef94e31cb1fa6
 
 jobs:
   discover:

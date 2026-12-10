@@ -1,0 +1,68 @@
+# Confluence's certificate, and its route through the internal ingress gateway. AP-1.4,
+# with renewal under DA-3.8.1.
+#
+# The DMZ edge serves confluence.kestrel.mil and re-encrypts each request to
+# confluence.plat-prod.az.kestrel.mil, inside the boundary only. cert-manager renews the
+# certificate 30 days before its 90 days run out, as for the service desk. The route
+# sends every path to Confluence's own service and to nothing else.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: confluence-tls
+  namespace: aks-istio-ingress
+spec:
+  secretName: confluence-tls
+  dnsNames:
+    - confluence.plat-prod.az.kestrel.mil
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - server auth
+    - client auth
+  issuerRef:
+    group: command-issuer.keyfactor.com
+    kind: ClusterIssuer
+    name: kestrel-issuing-ca-1
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: confluence
+  namespace: aks-istio-ingress
+spec:
+  selector:
+    istio: aks-istio-ingressgateway-internal
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts:
+        - confluence.plat-prod.az.kestrel.mil
+      tls:
+        mode: SIMPLE
+        credentialName: confluence-tls
+        minProtocolVersion: TLSV1_2
+        cipherSuites: [ECDHE-ECDSA-AES256-GCM-SHA384, ECDHE-RSA-AES256-GCM-SHA384]
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: confluence
+  namespace: confluence
+spec:
+  hosts:
+    - confluence.plat-prod.az.kestrel.mil
+  gateways:
+    - aks-istio-ingress/confluence
+  http:
+    - route:
+        - destination:
+            host: confluence.confluence.svc.cluster.local
+            port:
+              number: 80

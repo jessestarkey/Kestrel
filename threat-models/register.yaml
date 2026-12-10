@@ -11,7 +11,7 @@
 engine:
   image: threagile-kestrel
   repository: https://github.com/jessestarkey/threagile
-  commit: 8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99
+  commit: bf6b64432012d692d6daab28298ef94e31cb1fa6
 
 models:
   - id: TM-001
@@ -32,7 +32,9 @@ models:
         raised the findings from 139 to 177 without opening any new High finding. Two stay
         open until Risk Acceptance Process (RK-1.4) exists to accept them: no binding of the
         session cookie to the device, and no client authentication on the NFS shared home.
-        Building waits for both.
+        Building waits for both. Reviewed a fourth time on engine commit bf6b644, which stops
+        charging forwarding hops with the findings of the assets behind them. The findings fell
+        to 149, and the same two stay open.
       open:
         - missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
         - missing-token-binding@entra-id

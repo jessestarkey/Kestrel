@@ -14,6 +14,8 @@ the design names.
   (5) personal access tokens expire within 90 days, and none may be non-expiring
   (6) Confluence listens on the port the namespace baseline admits, sends no analytics,
       and runs without Synchrony
+  (7) the edge serves Confluence at the host its proxy settings name, and the gateway
+      route sends that edge's backend host to Confluence's own service and nowhere else
 
 Run from the repository root: python infra/kubernetes/confluence/check.py [repository-root]
 """
@@ -29,6 +31,8 @@ workloads = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'workloa
 dbvars = open(os.path.join(LZ, 'databases', 'kestrel.auto.tfvars'), encoding='utf-8').read()
 fsvars = open(os.path.join(LZ, 'file-shares', 'kestrel.auto.tfvars'), encoding='utf-8').read()
 plat = open(os.path.join(LZ, 'spokes', 'plat-prod.tfvars'), encoding='utf-8').read()
+route = {d['kind']: d for d in yaml.safe_load_all(open(os.path.join(ROOT, 'infra', 'kubernetes', 'certificates', 'confluence.yaml'), encoding='utf-8')) if d}
+edge = open(os.path.join(LZ, 'edge', 'kestrel.auto.tfvars'), encoding='utf-8').read()
 errors = []
 MIRROR = 'artifactory.kestrel.mil/dockerhub/'
 DIGEST = re.compile('@sha256:[0-9a-f]{64}$')
@@ -100,6 +104,23 @@ if values.get('atlassianAnalyticsAndSupport', {}).get('analytics', {}).get('enab
 if values.get('synchrony', {}).get('enabled') is not False:
     errors.append('Synchrony must stay off, since no flow maps it')
 
+# (7) Edge and gateway route. The chart names its service after the release, confluence,
+# on its service port.
+listener = re.search(r'^  confluence += [{] host = "([^"]+)", backend = "([^"]+)"', edge, re.M)
+host, backend = (listener.group(1), listener.group(2)) if listener else (None, None)
+ingress = values.get('ingress') or {}
+if not listener or ingress.get('host') != host or ingress.get('https') is not True or ingress.get('create') is not False:
+    errors.append('Confluence' + chr(39) + 's proxy host must be the host the edge serves it at, over HTTPS, with no Ingress of its own')
+gateway, vs = route.get('Gateway'), route.get('VirtualService')
+gateway_hosts = [h for s in (gateway or {}).get('spec', {}).get('servers', []) for h in s.get('hosts', [])]
+destinations = [d['destination'] for r in (vs or {}).get('spec', {}).get('http', []) for d in r.get('route', [])]
+service = f'{values.get("fullnameOverride") or "confluence"}.confluence.svc.cluster.local'
+port = (values['confluence'].get('service') or {}).get('port', 80)
+if gateway_hosts != [backend] or (vs or {}).get('spec', {}).get('hosts') != [backend]:
+    errors.append('the gateway and its route must serve exactly the backend host the edge sends Confluence to')
+if not destinations or any(d.get('host') != service or d.get('port', {}).get('number') != port for d in destinations):
+    errors.append(f'the route must send every request to {service} on port {port} and nowhere else')
+
 if errors:
     sys.exit(chr(10).join(errors))
-print(f'Confluence {m.group(0)} from the mirror, on psql-kestrel-confluence and {account}, with {len(objects)} vault secrets and tokens limited to {days} days')
+print(f'Confluence {m.group(0)} from the mirror at {host}, on psql-kestrel-confluence and {account}, with {len(objects)} vault secrets and tokens limited to {days} days')

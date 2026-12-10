@@ -352,14 +352,16 @@ risk_tracking:
     date: 2027-12-23
     checked_by: Jordan Ellery
 
-  sql-nosql-injection@pe-psql-kestrel-confluence@psql-kestrel-confluence@pe-psql-kestrel-confluence>database-server:
-    status: false-positive
+  sql-nosql-injection@confluence-plat-prod@psql-kestrel-confluence@confluence-plat-prod>database:
+    status: mitigated
     justification: >
-      The private endpoint is a network interface that carries the session to the service over
-      Microsoft's backbone. It builds no query. Queries come only from Confluence's
-      persistence layer, which the Dependency Management and Secure Coding row covers on the
-      link from Confluence.
-    ticket: CCB-2027-064
+      Mitigated in the design by the Dependency Management and Secure Coding row. Confluence
+      builds its queries through its persistence layer with bound parameters, and the
+      Vulnerability and Patch Management Plan applies Atlassian's security fixes on its
+      fielded-dependency timeframes. The engine now charges this finding to Confluence, the
+      caller behind the private endpoint, where it was recorded as a false positive on the
+      endpoint before.
+    ticket: CCB-2027-066
     date: 2027-12-23
     checked_by: Jordan Ellery
 
@@ -466,33 +468,6 @@ risk_tracking:
     date: 2027-12-23
     checked_by: Jordan Ellery
 
-  hardcoded-credentials-secrets-sprawl@secrets-csi-plat-prod:
-    status: false-positive
-    justification: >
-      The driver holds no credential of its own. It reads the vault with Confluence's
-      federated workload identity token, which AKS issues and rotates.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  hardcoded-credentials-secrets-sprawl@pe-psql-kestrel-confluence:
-    status: false-positive
-    justification: >
-      The private endpoint is a network interface that carries the session to the service over
-      Microsoft's backbone. It holds no credential, so none can be written into it.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  hardcoded-credentials-secrets-sprawl@istio-ingress-plat-prod:
-    status: false-positive
-    justification: >
-      The gateway is the AKS Istio add-on, which Microsoft configures. It holds only the
-      certificate cert-manager issues, and no credential is written into it.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
   media-sanitization-procedure-gap@vm-hub-fw1:
     status: mitigated
     justification: >
@@ -583,63 +558,10 @@ risk_tracking:
     date: 2027-12-23
     checked_by: Jordan Ellery
 
-  insecure-session-management@agw-dmz-edge:
-    status: false-positive
-    justification: >
-      The Application Gateway passes the session cookie through and keeps no session of its
-      own.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
   insecure-session-management@confluence-plat-prod:
     status: mitigated
     justification: >
       Mitigated in the design by the Session Management row.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  insecure-session-management@pe-psql-kestrel-confluence:
-    status: false-positive
-    justification: >
-      The private endpoint is a network interface that carries the session to the service over
-      Microsoft's backbone. It keeps no application session.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  insecure-session-management@lb-hub-firewalls:
-    status: false-positive
-    justification: >
-      The internal load balancer forwards packets at layer 4 on HA ports and keeps no
-      application session.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  insecure-session-management@istio-ingress-plat-prod:
-    status: false-positive
-    justification: >
-      The Istio gateway passes the session cookie through and keeps no session of its own.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  insecure-session-management@pe-kv-kestrel-plat-prod:
-    status: false-positive
-    justification: >
-      The private endpoint is a network interface that carries the session to the service over
-      Microsoft's backbone. It keeps no application session.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  insecure-session-management@pe-stkestrelconfhomeva:
-    status: false-positive
-    justification: >
-      The private endpoint is a network interface that carries the session to the service over
-      Microsoft's backbone. It keeps no application session.
     ticket: CCB-2027-064
     date: 2027-12-23
     checked_by: Jordan Ellery
@@ -698,96 +620,12 @@ risk_tracking:
     date: 2027-12-23
     checked_by: Jordan Ellery
 
-  server-side-request-forgery@agw-dmz-edge@lb-hub-firewalls@agw-dmz-edge>hub-inspection:
-    status: false-positive
-    justification: >
-      The Application Gateway forwards requests to a fixed backend pool and builds no request
-      from user input.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@agw-dmz-edge@law-kestrel-security@agw-dmz-edge>gateway-logs:
-    status: false-positive
-    justification: >
-      The Application Gateway forwards requests to a fixed backend pool and builds no request
-      from user input.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@psql-kestrel-confluence@law-kestrel-security@psql-kestrel-confluence>database-logs:
-    status: false-positive
-    justification: >
-      The link is the resource's diagnostic setting, which Azure Monitor runs on the platform
-      side. The resource builds no request from user input, and the destination is fixed in
-      the OpenTofu code.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@entra-id@law-kestrel-security@entra-id>sign-in-logs:
-    status: false-positive
-    justification: >
-      The link is the resource's diagnostic setting, which Azure Monitor runs on the platform
-      side. The resource builds no request from user input, and the destination is fixed in
-      the OpenTofu code.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@aks-plat-prod@law-kestrel-security@aks-plat-prod>control-plane-logs:
-    status: false-positive
-    justification: >
-      The link is the resource's diagnostic setting, which Azure Monitor runs on the platform
-      side. The resource builds no request from user input, and the destination is fixed in
-      the OpenTofu code.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
   server-side-request-forgery@confluence-plat-prod@service-desk-plat-prod@confluence-plat-prod>application-link-to-the-service-desk:
     status: mitigated
     justification: >
       Mitigated in the design by the API and Real-Time Interface Security row. A system
       administrator fixes the service desk's base URL in the application link, so no page or
       user input chooses where Confluence sends the request.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@kv-kestrel-plat-prod@law-kestrel-security@kv-kestrel-plat-prod>vault-logs:
-    status: false-positive
-    justification: >
-      The link is the resource's diagnostic setting, which Azure Monitor runs on the platform
-      side. The resource builds no request from user input, and the destination is fixed in
-      the OpenTofu code.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@stkestrelconfhomeva@law-kestrel-security@stkestrelconfhomeva>storage-logs:
-    status: false-positive
-    justification: >
-      The link is the resource's diagnostic setting, which Azure Monitor runs on the platform
-      side. The resource builds no request from user input, and the destination is fixed in
-      the OpenTofu code.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@vm-hub-fw1@istio-ingress-plat-prod@vm-hub-fw1>platform-prod-gateway:
-    status: false-positive
-    justification: >
-      The hub firewalls route traffic and build no request from its content.
-    ticket: CCB-2027-064
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@vm-hub-fw2@istio-ingress-plat-prod@vm-hub-fw2>platform-prod-gateway:
-    status: false-positive
-    justification: >
-      The hub firewalls route traffic and build no request from its content.
     ticket: CCB-2027-064
     date: 2027-12-23
     checked_by: Jordan Ellery
@@ -806,15 +644,6 @@ risk_tracking:
     justification: >
       Owner: Platform Team. Due: 2028-03-31. Confirm the SecretProviderClass names only the
       Platform Prod vault.
-    ticket: PLAT-1217
-    date: 2027-12-23
-    checked_by: Jordan Ellery
-
-  server-side-request-forgery@istio-ingress-plat-prod@confluence-plat-prod@istio-ingress-plat-prod>confluence-route:
-    status: in-progress
-    justification: >
-      Owner: Platform Team. Due: 2028-03-31. Confirm the gateway route forwards only to the
-      confluence service.
     ticket: PLAT-1217
     date: 2027-12-23
     checked_by: Jordan Ellery

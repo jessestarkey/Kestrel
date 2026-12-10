@@ -201,7 +201,8 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags: []
+        tags:
+        - flow:platform-delivered
         vpn: false
         ip_filtered: false
         readonly: false
@@ -285,7 +286,8 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags: []
+        tags:
+        - flow:platform-delivered
         vpn: false
         ip_filtered: false
         readonly: false
@@ -891,7 +893,8 @@ technical_assets:
         protocol: https
         authentication: client-certificate
         authorization: technical-user
-        tags: []
+        tags:
+        - auth:platform-issued
         vpn: false
         ip_filtered: true
         readonly: false
@@ -949,7 +952,8 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags: []
+        tags:
+        - flow:platform-delivered
         vpn: false
         ip_filtered: false
         readonly: false
@@ -970,7 +974,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1065,7 +1069,8 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags: []
+        tags:
+        - flow:platform-delivered
         vpn: false
         ip_filtered: false
         readonly: false
@@ -1086,7 +1091,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1179,7 +1184,8 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags: []
+        tags:
+        - flow:platform-delivered
         vpn: false
         ip_filtered: false
         readonly: false
@@ -1200,7 +1206,7 @@ technical_assets:
     out_of_scope: false
     justification_out_of_scope: null
     size: service
-    technology: reverse-proxy
+    technology: private-endpoint
     tags:
     - icon:azure-private-link
     - mgmt:csp-managed
@@ -1290,7 +1296,8 @@ technical_assets:
         protocol: https
         authentication: token
         authorization: technical-user
-        tags: []
+        tags:
+        - flow:platform-delivered
         vpn: false
         ip_filtered: false
         readonly: false
