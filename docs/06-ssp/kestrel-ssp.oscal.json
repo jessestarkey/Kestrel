@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2027-12-18T00:00:00Z",
-      "version": "0.64",
+      "last-modified": "2027-12-19T00:00:00Z",
+      "version": "0.65",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -2298,13 +2298,25 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.5.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "fd290c99-0c18-5cfb-a0a1-09332740680c",
-              "description": "Implemented through NE-1.5 (Planned), NE-1.6 (Planned), AP-2.17 (Planned), AI-8.7 (Planned), DA-1.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.5 (Partially Does), NE-1.6 (Planned), AP-2.17 (Planned), AI-8.7 (Planned), DA-1.5 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -13645,13 +13657,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.5.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b5b552ed-4714-5c3b-9b27-ffa296698538",
-              "description": "Implemented through NE-1.5 (Planned), NE-1.6 (Planned), AP-2.17 (Planned), AI-4.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.5 (Partially Does), NE-1.6 (Planned), AP-2.17 (Planned), AI-4.3 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

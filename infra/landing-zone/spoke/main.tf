@@ -20,6 +20,7 @@ module "spoke" {
   hub_firewall_ip            = var.hub_firewall_ip
   log_analytics_workspace_id = var.log_analytics_workspace_id
   flow_log                   = var.flow_log
+  inbound_rules              = yamldecode(file("${path.module}/../../network/nsg-rules.yaml"))[var.name]
   tags                       = var.tags
 }
 

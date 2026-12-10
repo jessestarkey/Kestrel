@@ -71,6 +71,24 @@ variable "flow_log" {
   default = null
 }
 
+variable "inbound_rules" {
+  description = "The spoke's inbound allow rules, from infra/network/nsg-rules.yaml."
+  type = list(object({
+    name         = string
+    priority     = number
+    protocol     = string
+    sources      = list(string)
+    destinations = list(string)
+    ports        = list(string)
+    cites        = string
+  }))
+
+  validation {
+    condition     = alltrue([for r in var.inbound_rules : r.priority < 4096])
+    error_message = "Every allow rule must sit above the deny-all rule at priority 4096."
+  }
+}
+
 variable "tags" {
   description = "The asset inventory's required tags."
   type        = map(string)

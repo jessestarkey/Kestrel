@@ -1,0 +1,323 @@
+# KESTREL's approved-flow baseline inside each segment. NE-1.5.1 and NE-1.5.2, under CMP
+# Section 8.
+#
+# The firewall rule base (rulebase.yaml) governs traffic between segments. This file
+# governs traffic inside them: between a spoke's subnets, between the apps in a cluster,
+# and between the data center's endpoint groups. build_flows.py turns it into each
+# spoke's NSG rules (nsg-rules.yaml), each app's namespace and network policies
+# (infra/kubernetes/namespaces), and the ACI contracts the aci root builds. Everything a
+# flow here does not allow is denied: by each NSG's last rule, by each namespace's
+# default-deny policy, and by the ACI VRF's enforced policy.
+#
+# A spoke's inbound rules from other segments are not listed here. build_flows.py derives
+# them from the rule base's allow rules, so an NSG never admits a flow the hub firewall
+# refuses. check_flows.py tests the whole file.
+
+# Firewall applications and the ports each stands for.
+ports:
+  ssl: [tcp/443]
+  web-browsing: [tcp/80]
+  ocsp: [tcp/80]
+  dns: [udp/53, tcp/53]
+  ntp: [udp/123]
+  ssh: [tcp/22]
+  syslog: [udp/514, tcp/6514]
+  kerberos: [tcp/88, udp/88]
+  ldap: [tcp/389, udp/389, tcp/636]
+  msrpc: [tcp/135]
+  postgres: [tcp/5432]
+  app: [tcp/8080]
+
+# The pod range every cluster's Azure CNI Overlay uses. Pod traffic is not encapsulated,
+# so subnet NSG rules apply to it, and Microsoft lists node-to-node, node-to-pod, and
+# pod-to-pod as the rules a cluster needs.
+pod_cidr: 10.244.0.0/16
+
+# Rules a subnet needs for the platform under it, from Microsoft's published
+# requirements. Every subnet keeps Azure Load Balancer probes, which a deny rule must not
+# override. Application Gateway v2 needs GatewayManager on its infrastructure ports.
+platform_rules:
+  all_subnets:
+    - { name: azure-load-balancer, source: AzureLoadBalancer, ports: ["*/*"] }
+  aks:
+    - { name: aks-node-to-node, source: subnet, ports: ["*/*"] }
+    - { name: aks-node-to-pod, source: subnet, destination: pod_cidr, ports: ["*/*"] }
+    - { name: aks-pod-to-pod, source: pod_cidr, destination: pod_cidr, ports: ["*/*"] }
+  application_gateway:
+    - { name: gateway-manager, source: GatewayManager, ports: [tcp/65200-65535] }
+
+# Each spoke: its team, its environment, which subnet holds an Application Gateway, the
+# flows between its subnets, and the apps in its cluster. serves names the system
+# description component a flow or app belongs to.
+spokes:
+  dmz:
+    team: Platform
+    environment: prod
+    application_gateway: edge
+    internal:
+      - { from: [edge, vdi-brokers, cds-gateway, apim], to: private-endpoints, ports: [ssl], serves: Edge services }
+      - { from: [edge], to: apim, ports: [ssl], serves: Edge services }
+    apps: []
+
+  vdi:
+    team: Platform
+    environment: prod
+    internal:
+      - { from: [host-pools, image-build], to: private-endpoints, ports: [ssl], serves: VDI host pools }
+    apps: []
+
+  recovery-keys:
+    team: Platform
+    environment: prod
+    internal: []
+    apps: []
+
+  plat-prod:
+    team: Platform
+    environment: prod
+    internal:
+      - { from: [aks, workloads], to: private-endpoints, ports: [ssl], serves: Artifact and model registry }
+      - { from: [aks], to: private-endpoints, ports: [postgres], serves: Vulnerability monitor }
+      - { from: [aks], to: workloads, ports: [ssl, ssh], serves: Source repository and CI/CD pipeline }
+      - { from: [aks, workloads], to: dns, ports: [dns], serves: Cloud DNS resolvers }
+    apps:
+      - name: dependency-track
+        serves: Vulnerability monitor
+        manifest: infra/kubernetes/dependency-track/namespace.yaml
+      - name: gitlab-runners
+        serves: Source repository and CI/CD pipeline
+        egress:
+          - { to: workloads, ports: [ssl, ssh] }
+          - { to: plat-devtest, ports: [ssl] }
+          - { to: ml-devtest, ports: [ssl] }
+          - { to: mt1-devtest, ports: [ssl] }
+          - { to: mt2-devtest, ports: [ssl] }
+          - { to: datacenter, ports: [ssl, ssh] }
+          - { to: alternate-site, ports: [ssl, ssh] }
+          - { to: it-ot-dmz, ports: [ssl, ssh] }
+      - name: coding-agent
+        serves: Coding agent service
+        ingress: [gateway]
+        egress:
+          - { to: workloads, ports: [ssl] }
+          - { to: private-endpoints, ports: [ssl] }
+      - name: service-desk
+        serves: Service desk platform
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+
+  plat-devtest:
+    team: Platform
+    environment: devtest
+    internal:
+      - { from: [aks, workloads], to: private-endpoints, ports: [ssl], serves: Source repository and CI/CD pipeline }
+      - { from: [aks], to: workloads, ports: [ssl], serves: Source repository and CI/CD pipeline }
+    apps: []
+
+  ml-prod:
+    team: ML
+    environment: prod
+    internal:
+      - { from: [aks], to: private-endpoints, ports: [ssl], serves: Detection model serving }
+    apps:
+      - name: detection-serving
+        serves: Detection model serving
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+      - name: embedding-endpoint
+        serves: Embedding model endpoint
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+
+  ml-devtest:
+    team: ML
+    environment: devtest
+    internal:
+      - { from: [aks, training], to: private-endpoints, ports: [ssl], serves: Model training cluster }
+      - { from: [aks], to: training, ports: [ssl], serves: Model training cluster }
+    apps:
+      - name: federated-aggregator
+        serves: Federated learning aggregator
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+      - name: experimentation-workspaces
+        serves: Experimentation workspaces
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+          - { to: training, ports: [ssl] }
+
+  mt1-prod:
+    team: Mission Team 1
+    payload_vendor: Payload Vendor A
+    environment: prod
+    internal:
+      - { from: [aks, workloads], to: private-endpoints, ports: [ssl], serves: Portal database }
+      - { from: [aks], to: workloads, ports: [ssl], serves: Analyst portal }
+    apps:
+      - name: analyst-portal
+        serves: Analyst portal
+        ingress: [gateway]
+        egress:
+          - { to: llm-assistant, ports: [app] }
+          - { to: private-endpoints, ports: [ssl] }
+          - { to: dc-mt1-data-lake, ports: [ssl] }
+          - { to: dc-shared-reports, ports: [ssl] }
+          - { to: ml-prod, ports: [ssl] }
+      - name: llm-assistant
+        serves: LLM analyst assistant
+        ingress: [analyst-portal]
+        egress:
+          - { to: report-index, ports: [app] }
+          - { to: ml-prod, ports: [ssl] }
+      - name: report-index
+        serves: Mission report index
+        ingress: [llm-assistant]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+          - { to: ml-prod, ports: [ssl] }
+          - { to: dc-mt1-data-lake, ports: [ssl] }
+          - { to: dc-shared-reports, ports: [ssl] }
+      - name: feedback-endpoint
+        serves: Feedback endpoints
+        ingress: [gateway]
+        egress:
+          - { to: dc-mt1-data-lake, ports: [ssl] }
+          - { to: dc-shared-reports, ports: [ssl] }
+
+  mt1-devtest:
+    team: Mission Team 1
+    payload_vendor: Payload Vendor A
+    environment: devtest
+    internal:
+      - { from: [aks], to: private-endpoints, ports: [ssl], serves: Analyst portal }
+    apps:
+      - name: analyst-portal
+        serves: Analyst portal
+        ingress: [gateway]
+        egress:
+          - { to: llm-assistant, ports: [app] }
+          - { to: private-endpoints, ports: [ssl] }
+      - name: llm-assistant
+        serves: LLM analyst assistant
+        ingress: [analyst-portal]
+        egress:
+          - { to: ml-devtest, ports: [ssl] }
+
+  mt2-prod:
+    team: Mission Team 2
+    payload_vendor: Payload Vendor B
+    environment: prod
+    internal:
+      - { from: [aks, agent-tools], to: private-endpoints, ports: [ssl], serves: Mission-planning agent }
+      - { from: [aks], to: agent-tools, ports: [ssl], serves: Mission-planning agent }
+    apps:
+      - name: signals-workbench
+        serves: Signals workbench
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+          - { to: dc-mt2-data-lake, ports: [ssl] }
+          - { to: dc-shared-reports, ports: [ssl] }
+          - { to: ml-prod, ports: [ssl] }
+      - name: partner-api
+        serves: Partner API
+        ingress: [gateway]
+        egress:
+          - { to: dc-mt2-data-lake, ports: [ssl] }
+          - { to: dc-shared-reports, ports: [ssl] }
+      - name: planning-agent
+        serves: Mission-planning agent
+        ingress: [gateway]
+        egress:
+          - { to: agent-tools, ports: [ssl] }
+          - { to: ml-prod, ports: [ssl] }
+      - name: feedback-endpoint
+        serves: Feedback endpoints
+        ingress: [gateway]
+        egress:
+          - { to: dc-mt2-data-lake, ports: [ssl] }
+          - { to: dc-shared-reports, ports: [ssl] }
+
+  mt2-devtest:
+    team: Mission Team 2
+    payload_vendor: Payload Vendor B
+    environment: devtest
+    internal:
+      - { from: [aks], to: private-endpoints, ports: [ssl], serves: Signals workbench }
+    apps:
+      - name: signals-workbench
+        serves: Signals workbench
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+          - { to: ml-devtest, ports: [ssl] }
+      - name: planning-agent
+        serves: Mission-planning agent
+        ingress: [gateway]
+        egress:
+          - { to: ml-devtest, ports: [ssl] }
+
+# The data center's endpoint groups talk only through these contracts. Traffic leaving
+# the fabric goes to the hub firewall through one external endpoint group, and the rule
+# base decides it there. Each contract names the endpoint group that provides it and
+# those that consume it.
+datacenter:
+  tenant: KESTREL
+  vrf: kestrel-mission
+  hub_firewall_contract: via-hub-firewall
+  contracts:
+    - name: core-services
+      provider: dc-infrastructure
+      consumers: [dc-tier0, dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports, dc-security-monitoring, dc-app-hosts, dc-backup, it-ot-dmz]
+      ports: [dns, ntp]
+      serves: Data center DNS
+    - name: directory
+      provider: dc-tier0
+      consumers: [dc-infrastructure, dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports, dc-security-monitoring, dc-app-hosts, dc-backup, it-ot-dmz]
+      ports: [kerberos, ldap, msrpc, ssl, ocsp]
+      serves: Identity provider and directory
+    - name: security-logging
+      provider: dc-security-monitoring
+      consumers: [dc-infrastructure, dc-tier0, dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports, dc-app-hosts, dc-backup, it-ot-dmz, dc-oob-management]
+      ports: [ssl, syslog]
+      serves: Security monitoring platform
+    - name: mt1-training-release
+      provider: dc-mt1-data-lake
+      consumers: [dc-ml-training-zone]
+      ports: [ssl]
+      serves: Mission data lake
+    - name: mt2-training-release
+      provider: dc-mt2-data-lake
+      consumers: [dc-ml-training-zone]
+      ports: [ssl]
+      serves: Mission data lake
+    - name: data-pipelines-mt1
+      provider: dc-mt1-data-lake
+      consumers: [dc-app-hosts, dc-backup]
+      ports: [ssl]
+      serves: Mission data lake
+    - name: data-pipelines-mt2
+      provider: dc-mt2-data-lake
+      consumers: [dc-app-hosts, dc-backup]
+      ports: [ssl]
+      serves: Mission data lake
+    - name: shared-reports
+      provider: dc-shared-reports
+      consumers: [dc-app-hosts, dc-backup]
+      ports: [ssl]
+      serves: Mission data lake
+    - name: training-zone
+      provider: dc-ml-training-zone
+      consumers: [dc-app-hosts, dc-backup]
+      ports: [ssl]
+      serves: Mission data lake
+    - name: oob-administration
+      provider: dc-oob-management
+      consumers: [dc-tier0]
+      ports: [ssh, ssl]
+      serves: Privileged access platform

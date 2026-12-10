@@ -38,6 +38,10 @@ addresses:
   ml-prod-foundation-model: 10.20.104.0/24
   datacenter: 10.10.0.0/16
   dc-mission-data-lake: 10.10.20.0/22
+  dc-mt1-data-lake: 10.10.20.0/24
+  dc-mt2-data-lake: 10.10.21.0/24
+  dc-ml-training-zone: 10.10.22.0/24
+  dc-shared-reports: 10.10.23.0/24
   dc-security-monitoring: 10.10.30.0/24
   dc-time: 10.10.5.0/28
   alternate-site: 10.30.0.0/16
@@ -156,12 +160,32 @@ rules:
     applications: [any]
     action: deny
 
-  - name: f4-f23-data-lake-to-cloud
-    flows: [F4, F23]
+  # Each data lake zone reaches only its own team's dev/test spoke, and the ML training
+  # zone only ML Dev/Test, so the vendor split holds across the circuit (NE-1.5).
+  - name: f4-training-zone-to-ml-devtest
+    flows: [F4]
     from: [datacenter]
-    to: [ml-devtest, mt1-devtest, mt2-devtest]
-    source: [dc-mission-data-lake]
-    destination: [ml-devtest, mt1-devtest, mt2-devtest]
+    to: [ml-devtest]
+    source: [dc-ml-training-zone]
+    destination: [ml-devtest]
+    applications: [ssl]
+    action: allow
+
+  - name: f23-mt1-zone-to-mt1-devtest
+    flows: [F23]
+    from: [datacenter]
+    to: [mt1-devtest]
+    source: [dc-mt1-data-lake]
+    destination: [mt1-devtest]
+    applications: [ssl]
+    action: allow
+
+  - name: f23-mt2-zone-to-mt2-devtest
+    flows: [F23]
+    from: [datacenter]
+    to: [mt2-devtest]
+    source: [dc-mt2-data-lake]
+    destination: [mt2-devtest]
     applications: [ssl]
     action: allow
 
@@ -296,12 +320,22 @@ rules:
     applications: [ssl]
     action: allow
 
-  - name: f8-mission-to-data-lake
+  # Each mission team reaches only its own zone and the shared report zone (NE-1.5).
+  - name: f8-mt1-to-data-lake
     flows: [F8]
-    from: [mt1-prod, mt2-prod]
+    from: [mt1-prod]
     to: [datacenter]
-    source: [mt1-prod, mt2-prod]
-    destination: [dc-mission-data-lake]
+    source: [mt1-prod]
+    destination: [dc-mt1-data-lake, dc-shared-reports]
+    applications: [ssl]
+    action: allow
+
+  - name: f8-mt2-to-data-lake
+    flows: [F8]
+    from: [mt2-prod]
+    to: [datacenter]
+    source: [mt2-prod]
+    destination: [dc-mt2-data-lake, dc-shared-reports]
     applications: [ssl]
     action: allow
 

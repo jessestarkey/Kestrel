@@ -90,3 +90,20 @@ run "only_the_owning_team_is_eligible_on_the_spoke" {
     error_message = "Exactly one group, the owning team's cloud administrators, is eligible on each spoke."
   }
 }
+
+run "the_nsg_admits_the_cluster_and_load_balancer_before_denying_the_rest" {
+  command = plan
+
+  assert {
+    condition     = anytrue([for r in module.spoke.nsg_rules : r.name == "azure-load-balancer-any" && r.source_address_prefix == "AzureLoadBalancer"])
+    error_message = "Azure Load Balancer probes are allowed above the deny-all rule, as Microsoft requires."
+  }
+  assert {
+    condition     = !contains(keys(var.subnets), "aks") || anytrue([for r in module.spoke.nsg_rules : r.name == "aks-node-to-node-any"])
+    error_message = "A spoke with a cluster allows node-to-node traffic within its AKS subnet."
+  }
+  assert {
+    condition     = alltrue([for r in module.spoke.nsg_rules : r.access == "Deny" ? r.priority == 4096 : r.priority < 4096])
+    error_message = "Only the last rule denies, and every allow sits above it."
+  }
+}

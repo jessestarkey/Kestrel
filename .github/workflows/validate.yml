@@ -255,6 +255,11 @@ jobs:
           python3 infra/network/test_check_segments.py
           python3 infra/network/check_services.py
           python3 infra/network/test_check_services.py
+      - name: Check the approved-flow baseline
+        run: |
+          python3 infra/network/build_flows.py --check
+          python3 infra/network/check_flows.py
+          python3 infra/network/test_check_flows.py
 
   opa:
     name: Plan rules (OPA)
@@ -279,7 +284,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases identity/entra network/panorama artifactory xray; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases identity/entra network/panorama network/aci artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -291,6 +296,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/edge test
       - name: Test the Panorama rule base
         run: tofu -chdir=infra/network/panorama test
+      - name: Test the data center fabric policy
+        run: tofu -chdir=infra/network/aci test
       - name: Test the Artifactory repositories
         run: tofu -chdir=infra/artifactory test
       - name: Test the Xray dependency review policies

@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.14 |
-| Date | 2027-11-23 |
+| CMP Version | 0.15 |
+| Date | 2027-12-19 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -41,6 +41,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.12 | 2027-10-09 | Platform Team lead, with the Security Team | Added network logging to Section 13, and the out-of-band log path to Section 8 |
 | 0.13 | 2027-11-02 | Platform Team lead | Added the organization and tagging framework to Section 1 |
 | 0.14 | 2027-11-23 | Platform Team lead, with the Security Team | Added the Security Impact Analysis intake and its standing classes to Section 2 |
+| 0.15 | 2027-12-19 | Platform Team lead, with the Security Team | Added the approved-flow baseline and micro-segmentation to Section 8, decision CCB-2027-063 |
 
 ---
 
@@ -265,7 +266,7 @@ Hosts running payload vendor software stay in audit mode until the Security Team
 
 ## 8. Network Architecture and Segmentation
 
-*Traces to NE-1.1.1 to NE-1.1.3, NE-1.4.1 to NE-1.4.4, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
+*Traces to NE-1.1.1 to NE-1.1.3, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
 
 **Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. The pipeline compares every firewall's running policy with its repository and alerts the Platform Team and the Security Team on any difference. An unapproved difference is reverted within one business day.
 
@@ -293,6 +294,14 @@ A check in the Validate infrastructure workflow tests each property, and a test 
 | Alternate site | Infrastructure, Tier 0, backup, and out-of-band management | 10.30.0.0/16 |
 
 Tier 0, the DMZ, and the VDI spoke are each isolated behind their own managed interface. Each mission team's data lake zone is reachable only from that team's spokes and the ML training zone. A check tests the plan for overlaps, isolation, and reachability, and confirms the rule base's addresses and the hub's spoke entries agree with it.
+
+**Micro-segmentation.** The rule base governs traffic between segments, and the approved-flow baseline in [`flows.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/flows.yaml) governs traffic inside them. Each team maps the flows its apps need, and anything not mapped is denied at three layers:
+
+- **Spoke NSGs.** Each spoke's NSG admits only what Azure's platform needs, the mapped flows between the spoke's subnets, and the rule base's allow rules into the spoke. The NSG rules are generated from the baseline and the rule base, so an NSG never admits a flow the hub firewall refuses. The last rule denies the rest.
+- **Cluster namespaces.** Each app runs in its own namespace, labeled with its team, environment, and payload vendor. The namespace starts from the default-deny baseline, and its policies allow only the app's mapped flows.
+- **Data center fabric.** Each data center segment is its own ACI endpoint group in an enforced VRF, so two segments talk only where a contract joins them. Traffic leaving the fabric goes to the hub firewall through one external endpoint group, and the rule base decides it there. The [ACI root](https://github.com/jessestarkey/Kestrel/tree/main/infra/network/aci) builds the fabric policy from the segment plan and the baseline.
+
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_flows.py) traces every NSG rule, app flow, and contract to the baseline or the rule base. It also rejects any flow that crosses the vendor split or takes a dev/test app to a prod destination. A change to an app's flows is a merge request to the baseline, reviewed as a rule base change is.
 
 **Out-of-band management.** Each site's management interfaces sit on their own network, cabled apart from the production data planes and reachable only from the privileged access platform's session hosts. Their logs leave one way only. Flow F43 carries syslog over TLS from these networks and the cloud hub's management subnet to the data center's Splunk forwarders, and the segment check rejects any other destination.
 

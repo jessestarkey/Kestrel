@@ -61,12 +61,32 @@ resource "azurerm_subnet_route_table_association" "this" {
   route_table_id = azurerm_route_table.this.id
 }
 
-# Inbound is denied unless a team's mapped flow adds a rule above this one.
+# Inbound is denied unless a rule above the last one allows it. The rules come from
+# infra/network/flows.yaml through build_flows.py: the platform's own needs, the flows
+# between this spoke's subnets, and the rule base's allow rules into it. NE-1.5.2.
 resource "azurerm_network_security_group" "this" {
   name                = "nsg-${var.name}"
   location            = var.location
   resource_group_name = azurerm_resource_group.network.name
   tags                = var.tags
+
+  dynamic "security_rule" {
+    for_each = var.inbound_rules
+    content {
+      name                         = security_rule.value.name
+      priority                     = security_rule.value.priority
+      direction                    = "Inbound"
+      access                       = "Allow"
+      protocol                     = security_rule.value.protocol
+      source_port_range            = "*"
+      source_address_prefix        = length(security_rule.value.sources) == 1 ? security_rule.value.sources[0] : null
+      source_address_prefixes      = length(security_rule.value.sources) > 1 ? security_rule.value.sources : null
+      destination_address_prefix   = length(security_rule.value.destinations) == 1 ? security_rule.value.destinations[0] : null
+      destination_address_prefixes = length(security_rule.value.destinations) > 1 ? security_rule.value.destinations : null
+      destination_port_range       = length(security_rule.value.ports) == 1 ? security_rule.value.ports[0] : null
+      destination_port_ranges      = length(security_rule.value.ports) > 1 ? security_rule.value.ports : null
+    }
+  }
 
   security_rule {
     name                       = "deny-all-inbound"

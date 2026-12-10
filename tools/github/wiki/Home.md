@@ -11,7 +11,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Plan | SADD outcome | Status |
 |---|---|---|
 | [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 1.6, 2027-12-18 |
-| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.14, in Configuration Control Board review |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.15, in Configuration Control Board review |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Approved 1.0, 2027-11-29, amended 1.2, 2027-12-09 |
 | [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.4, 2027-12-08 |
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17 |
@@ -38,7 +38,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Sixty-two decisions through 2027-12-18, two conditions open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Sixty-three decisions through 2027-12-19, two conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current, three items open |
 | [Plan of Action and Milestones (POA&M)](Plan-of-Action-and-Milestones) | RK-1.8 | Approved 1.1, 2027-12-03, no items yet |
 | [Appointment Letter Template](Appointment-Letter-Template) | GV-1.3 | Approved 1.0, 2027-12-03, four letters in force |

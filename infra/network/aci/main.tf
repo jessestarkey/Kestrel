@@ -1,0 +1,176 @@
+# The mission data center's ACI fabric policy. NE-1.5.2.
+#
+# Built from ../segments.yaml and ../flows.yaml. One tenant and one VRF hold every data
+# center segment as its own endpoint group, with its own bridge domain and gateway. The
+# VRF enforces policy, so two endpoint groups talk only where a contract in flows.yaml
+# joins them, and everything else is denied. Traffic leaving the fabric reaches the hub
+# PA-Series pair through one external endpoint group, and the rule base decides it
+# there. The alternate site has no fabric: its firewall zones carry its segments.
+#
+# The L3Out's node and interface profiles, its routing to the firewall pair, and the
+# fabric's access policies are set once at build under a change record and are not
+# managed here.
+
+provider "aci" {
+  url         = var.apic_url
+  username    = var.apic_user
+  cert_name   = var.apic_cert_name
+  private_key = var.apic_private_key
+}
+
+locals {
+  segments = { for s in yamldecode(file("${path.module}/../segments.yaml")).segments : s.id => s if s.site == "data_center" }
+  flows    = yamldecode(file("${path.module}/../flows.yaml"))
+  dc       = local.flows.datacenter
+  ports    = local.flows.ports
+
+  # Each contract's filter entries, one per protocol and port.
+  entries = merge([
+    for c in local.dc.contracts : {
+      for p in distinct(flatten([for n in c.ports : local.ports[n]])) :
+      "${c.name}/${p}" => { contract = c.name, prot = split("/", p)[0], port = split("/", p)[1] }
+    }
+  ]...)
+
+  # Each endpoint group's place in each contract.
+  bindings = merge(
+    { for c in local.dc.contracts : "${c.name}/${c.provider}/provider" => { contract = c.name, epg = c.provider, type = "provider" } },
+    merge([for c in local.dc.contracts : { for e in c.consumers : "${c.name}/${e}/consumer" => { contract = c.name, epg = e, type = "consumer" } }]...),
+  )
+}
+
+resource "aci_tenant" "kestrel" {
+  name        = local.dc.tenant
+  description = "KESTREL mission data center"
+}
+
+resource "aci_vrf" "mission" {
+  parent_dn                       = aci_tenant.kestrel.id
+  name                            = local.dc.vrf
+  policy_control_enforcement_mode = "enforced"
+}
+
+resource "aci_bridge_domain" "segment" {
+  for_each  = local.segments
+  parent_dn = aci_tenant.kestrel.id
+  name      = "bd-${each.key}"
+  relation_to_vrf = {
+    vrf_name = aci_vrf.mission.name
+  }
+}
+
+# Each segment's gateway is the first address in its range.
+resource "aci_subnet" "gateway" {
+  for_each  = local.segments
+  parent_dn = aci_bridge_domain.segment[each.key].id
+  ip        = "${cidrhost(each.value.range, 1)}/${split("/", each.value.range)[1]}"
+  scope     = ["private"]
+}
+
+resource "aci_application_profile" "mission" {
+  parent_dn = aci_tenant.kestrel.id
+  name      = "kestrel-segments"
+}
+
+resource "aci_application_epg" "segment" {
+  for_each    = local.segments
+  parent_dn   = aci_application_profile.mission.id
+  name        = each.key
+  description = each.value.holds
+  relation_to_bridge_domain = {
+    bridge_domain_name = aci_bridge_domain.segment[each.key].name
+  }
+}
+
+resource "aci_filter" "contract" {
+  for_each  = { for c in local.dc.contracts : c.name => c }
+  tenant_dn = aci_tenant.kestrel.id
+  name      = "flt-${each.key}"
+}
+
+resource "aci_filter_entry" "port" {
+  for_each    = local.entries
+  filter_dn   = aci_filter.contract[each.value.contract].id
+  name        = replace(each.key, "/", "-")
+  ether_t     = "ipv4"
+  prot        = each.value.prot
+  d_from_port = split("-", each.value.port)[0]
+  d_to_port   = reverse(split("-", each.value.port))[0]
+}
+
+resource "aci_contract" "flow" {
+  for_each  = { for c in local.dc.contracts : c.name => c }
+  tenant_dn = aci_tenant.kestrel.id
+  name      = each.key
+  scope     = "context"
+}
+
+resource "aci_contract_subject" "flow" {
+  for_each                     = aci_contract.flow
+  contract_dn                  = each.value.id
+  name                         = "flows"
+  rev_flt_ports                = "yes"
+  relation_vz_rs_subj_filt_att = [aci_filter.contract[each.key].id]
+}
+
+resource "aci_epg_to_contract" "binding" {
+  for_each           = local.bindings
+  application_epg_dn = aci_application_epg.segment[each.value.epg].id
+  contract_dn        = aci_contract.flow[each.value.contract].id
+  contract_type      = each.value.type
+}
+
+# Traffic between a segment and anywhere outside the fabric goes through the hub
+# firewall, whose rule base decides it. The fabric admits IP between each segment and
+# the firewall's external endpoint group, and nothing between segments.
+resource "aci_filter" "any_ip" {
+  tenant_dn = aci_tenant.kestrel.id
+  name      = "flt-any-ip"
+}
+
+resource "aci_filter_entry" "any_ip" {
+  filter_dn = aci_filter.any_ip.id
+  name      = "ip"
+  ether_t   = "ip"
+}
+
+resource "aci_contract" "hub_firewall" {
+  tenant_dn = aci_tenant.kestrel.id
+  name      = local.dc.hub_firewall_contract
+  scope     = "context"
+}
+
+resource "aci_contract_subject" "hub_firewall" {
+  contract_dn                  = aci_contract.hub_firewall.id
+  name                         = "to-hub-firewall"
+  relation_vz_rs_subj_filt_att = [aci_filter.any_ip.id]
+}
+
+resource "aci_epg_to_contract" "hub_firewall" {
+  for_each           = local.segments
+  application_epg_dn = aci_application_epg.segment[each.key].id
+  contract_dn        = aci_contract.hub_firewall.id
+  contract_type      = "consumer"
+}
+
+resource "aci_l3_outside" "hub_firewall" {
+  tenant_dn              = aci_tenant.kestrel.id
+  name                   = "l3out-hub-firewall"
+  relation_l3ext_rs_ectx = aci_vrf.mission.id
+}
+
+resource "aci_external_network_instance_profile" "hub_firewall" {
+  l3_outside_dn       = aci_l3_outside.hub_firewall.id
+  name                = "hub-firewall"
+  relation_fv_rs_prov = [aci_contract.hub_firewall.id]
+}
+
+resource "aci_l3_ext_subnet" "everything" {
+  external_network_instance_profile_dn = aci_external_network_instance_profile.hub_firewall.id
+  ip                                   = "0.0.0.0/0"
+  scope                                = ["import-security"]
+}
+
+output "endpoint_groups" {
+  value = { for k, v in aci_application_epg.segment : k => v.id }
+}

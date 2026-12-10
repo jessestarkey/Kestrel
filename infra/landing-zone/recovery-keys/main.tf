@@ -24,6 +24,7 @@ module "network" {
   hub_vnet_id                = var.hub_vnet_id
   hub_firewall_ip            = var.hub_firewall_ip
   log_analytics_workspace_id = var.log_analytics_workspace_id
+  inbound_rules              = yamldecode(file("${path.module}/../../network/nsg-rules.yaml"))["recovery-keys"]
   tags                       = var.tags
 }
 

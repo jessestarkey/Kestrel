@@ -922,6 +922,17 @@
   "status": "Done",
   "as_of": "2027-07-15"
  },
+ "NE-1.5": {
+  "status": "In Progress"
+ },
+ "NE-1.5.1": {
+  "status": "Done",
+  "as_of": "2027-12-19"
+ },
+ "NE-1.5.2": {
+  "status": "Done",
+  "as_of": "2027-12-19"
+ },
  "NE-2.1": {
   "status": "In Progress",
   "as_of": "2027-06-15"

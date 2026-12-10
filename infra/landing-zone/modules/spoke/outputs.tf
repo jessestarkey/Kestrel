@@ -12,3 +12,8 @@ output "flow_log_ids" {
   description = "The VNet flow log, if the spoke has one."
   value       = azurerm_network_watcher_flow_log.vnet[*].id
 }
+
+output "nsg_rules" {
+  description = "The NSG's rules, for the spoke root's tests."
+  value       = azurerm_network_security_group.this.security_rule
+}
