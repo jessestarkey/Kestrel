@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.18 |
-| Date | 2027-11-26 |
+| SIP Version | 0.19 |
+| Date | 2027-12-23 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -40,6 +40,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.16 | 2027-10-18 | KESTREL PMO ISSE | Recorded Trestle's role in the SSP as it is used: loading and checking the generated OSCAL, rather than drafting it |
 | 0.17 | 2027-10-27 | KESTREL PMO ISSE | Corrected DA-3.10's tailoring: key administration is Tier 0, activated from a privileged access workstation rather than an admin VDI session |
 | 0.18 | 2027-11-26 | KESTREL PMO ISSE | Moved AP-1.2's intake from Jira Software to Jira Service Management, for its approval step and request portal, and to keep intake beside the SIA records and the asset inventory |
+| 0.19 | 2027-12-23 | KESTREL PMO ISSE | Extended AP-2.6's ClamAV scanning to Confluence's uploads through Akeles Attachment Checker, after Confluence's threat model found attachments unscanned |
 
 ---
 
@@ -66,7 +67,7 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 | Phase | Target Timeframe | Dependencies Satisfied / Rationale | Funding Status | Major Outcomes in This Phase |
 |---|---|---|---|---|
 | Phase 1, Foundation | 2027-01-01 to 2028-06-30 | Builds what everything else assumes, namely the landing zone and hubs, identity and privileged access, keys and PKI, the pipeline, logging into the security monitoring platform, Tier 1 backups, an interim IRP, and the governance bodies and core plans. | Funded (FY27 base RDT&E and O&M, and FY28 base for the extension) | 464 activities. 166 records start here: ID (24), DI (18), NE (17), AP (31), AI (3), DA (22), DE (10), RS (2), RC (7), GV (24), RK (5), CO (3) |
-| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backup tiers and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 494 activities. 135 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (8), RK (4), CO (4) |
+| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backup tiers and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 495 activities. 135 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (8), RK (4), CO (4) |
 | Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 193 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
 | Phase 4, Maturity | 2029-07-01 to 2029-12-31 | Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP. | Unfunded (FY29 and FY30 request) | 29 activities. 4 records start here: AP (1), DE (3) |
 
@@ -85,7 +86,7 @@ Every record's status is Not Started, since the plan precedes Phase 1.
 | Pillar | Focus Area | Records | Activities |
 |---|---|---|---|
 | Protect | [ID: Identity](02-identity.md) | 32 | 141 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 111 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 112 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 |
 | Protect | [AP: Application](05-application.md) | 55 | 152 |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 |
@@ -96,7 +97,7 @@ Every record's status is Not Started, since the plan precedes Phase 1.
 | Manage | [GV: Governance](11-governance.md) | 33 | 117 |
 | Manage | [RK: Risk](12-risk.md) | 14 | 44 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 34 |
-| | **Total** | **364** | **1191** |
+| | **Total** | **364** | **1192** |
 
 ---
 
@@ -125,7 +126,7 @@ Each contract below groups the products bought under one vehicle. The Records co
 |---|---|---|---|---|---|
 | C01 | Microsoft Azure Government (IL5) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 132 |
 | C02 | Microsoft 365 DoD and Windows enterprise licensing | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 42 |
-| C03 | Atlassian Data Center (Jira Software, Jira Service Management, Confluence) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 126 |
+| C03 | Atlassian Data Center (Jira Software, Jira Service Management, Confluence) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 127 |
 | C04 | GitLab Ultimate, self-managed | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 54 |
 | C05 | JFrog Artifactory Enterprise+ with Xray, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 31 |
 | C06 | Splunk Enterprise, Enterprise Security, and SOAR, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 86 |

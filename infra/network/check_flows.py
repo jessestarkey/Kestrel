@@ -144,6 +144,9 @@ for s, cfg in spokes.items():
             continue
         path = os.path.join(ROOT, 'infra', 'kubernetes', 'namespaces', s, a['name'] + '.yaml')
         docs = list(yaml.safe_load_all(open(path, encoding='utf-8'))) if os.path.exists(path) else []
+        names = [d['metadata']['name'] for d in docs if d and d.get('kind') == 'NetworkPolicy']
+        if len(names) != len(set(names)):
+            errors.append(f"{s}/{a['name']}: two of its network policies share a name")
         if not any(d and d.get('kind') == 'NetworkPolicy' and d['metadata']['name'] == 'default-deny'
                    and d['spec'].get('policyTypes') == ['Ingress', 'Egress'] and d['spec'].get('podSelector') == {} for d in docs):
             errors.append(f"{s}/{a['name']}: its namespace does not start from the default-deny baseline")

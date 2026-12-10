@@ -1,7 +1,8 @@
 # Publishes KESTREL's GitHub Pages site: a homepage linking to every program document,
 # the outcome dependency graph under dependencies/, the landing zone console under
-# landing-zone/, and the STIG checklist viewer under checklists/. tools/site/build.py
-# builds them all.
+# landing-zone/, the STIG checklist viewer under checklists/, and each threat model's
+# report and diagrams under threat-models/. tools/site/build.py builds them all, from the
+# Threat models workflow's output for the threat model reports.
 name: Pages site
 
 on:
@@ -23,6 +24,9 @@ on:
       - evidence/*/README.md
       - tools/clock.json
       - tools/ssp/status.json
+      - threat-models/**
+      - tools/threat-models/**
+      - .github/workflows/threat-models.yml
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -36,14 +40,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  threat-models:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/threat-models.yml
+
   build:
+    needs: threat-models
+    # A failed model run still publishes the rest of the site, and the page links that
+    # model's YAML instead of its report.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - run: pip install pyyaml==6.0.2
-      - run: python3 tools/site/build.py _site
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: '*-threat-model'
+          path: threat-model-reports
+      - run: python3 tools/site/build.py _site --threat-model-reports threat-model-reports
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

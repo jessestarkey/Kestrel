@@ -43,6 +43,27 @@ run "the_workspace_and_export_are_private_and_keyless" {
   }
 }
 
+run "entra_logs_reach_splunk" {
+  command = plan
+
+  assert {
+    condition     = azurerm_monitor_aad_diagnostic_setting.entra.log_analytics_workspace_id == azurerm_log_analytics_workspace.security.id
+    error_message = "Entra ID's logs must land in the security workspace."
+  }
+  assert {
+    condition     = alltrue([for t in ["SigninLogs", "AuditLogs", "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs", "AADManagedIdentitySignInLogs"] : contains(azurerm_log_analytics_data_export_rule.splunk.table_names, t)])
+    error_message = "Every Entra sign-in table and the audit table must be exported to Splunk."
+  }
+}
+
+run "missing_sign_in_categories_are_refused" {
+  command = plan
+  variables {
+    entra_log_categories = ["SignInLogs", "AuditLogs"]
+  }
+  expect_failures = [var.entra_log_categories]
+}
+
 run "the_flow_log_storage_meets_its_exemption" {
   command = plan
 

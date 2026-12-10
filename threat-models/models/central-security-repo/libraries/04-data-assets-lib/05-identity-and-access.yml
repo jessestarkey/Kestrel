@@ -1,0 +1,47 @@
+# ==============================================================================
+# KESTREL data assets: Identity and access.
+#
+# Copy an entry into a model's 04-data-assets.yml. Keep its ratings unless the model
+# holds a narrower slice of the data, and say why in its justification.
+# ==============================================================================
+
+data_assets:
+  Identities and Memberships:
+    id: identities
+    description: >
+      Every user, group, and role membership, sourced from Active Directory and synchronized to
+      Entra ID.
+    usage: business
+    tags:
+      - data:pii
+    origin: IT Operations, through the identity workflows
+    owner: Platform Team (Tier 0 administrators)
+    quantity: very-many
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): The directory maps people to teams and roles.
+
+      Integrity (Mission-Critical): A changed membership grants access anywhere.
+
+      Availability (Critical): No one signs in without it.
+
+  Access Requests and Approvals:
+    id: access-requests
+    description: >
+      Access requests, their approvals, and the change records that drive provisioning.
+    usage: business
+    tags: []
+    origin: Users and approvers, through the service desk
+    owner: IT Operations
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Requests reveal who holds what access.
+
+      Integrity (Critical): A forged approval grants access.
+
+      Availability (Important): Requests wait during an outage.

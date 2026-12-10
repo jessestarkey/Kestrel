@@ -1,0 +1,107 @@
+# ==============================================================================
+# KESTREL data assets: Business content.
+#
+# Copy an entry into a model's 04-data-assets.yml. Keep its ratings unless the model
+# holds a narrower slice of the data, and say why in its justification.
+# ==============================================================================
+
+data_assets:
+  Documentation Pages:
+    id: documentation-pages
+    description: >
+      Every team's plans, runbooks, designs, and procedures as Confluence pages, with their
+      comments and space permissions.
+    usage: business
+    tags:
+      - auth:human
+    origin: Every team, through Confluence
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Pages hold designs and procedures up to CUI.
+
+      Integrity (Critical): An altered runbook misleads the people who follow it.
+
+      Availability (Important): Teams lose their procedures during an outage.
+
+  Documentation Attachments:
+    id: documentation-attachments
+    description: >
+      Files attached to Confluence pages, such as diagrams, exports, and scanned forms, held in
+      the shared home.
+    usage: business
+    tags:
+      - risk:malware-vector
+    origin: Every team, through Confluence
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Attachments hold the same data as their pages.
+
+      Integrity (Important): A malicious attachment reaches everyone who opens it.
+
+      Availability (Important): Attachments are unavailable during an outage.
+
+  Tickets and Change Records:
+    id: tickets
+    description: >
+      Incidents, requests, problems, and change records in the service desk.
+    usage: business
+    tags: []
+    origin: Users, IT Operations, and the automations
+    owner: IT Operations
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Tickets describe incidents and weaknesses.
+
+      Integrity (Important): An altered record misleads response.
+
+      Availability (Important): Work waits during an outage.
+
+  User Input:
+    id: user-input
+    description: >
+      Text, files, and form data a user submits to an application.
+    usage: business
+    tags: []
+    origin: Users
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Input can carry anything the user holds.
+
+      Integrity (Important): Malicious input targets the application.
+
+      Availability (Operational): Users retry.
+
+  Screen Buffer:
+    id: screen-buffer
+    description: >
+      The rendered desktop a VDI session streams to its client, which may show any data the
+      session reaches.
+    usage: business
+    tags: []
+    origin: VDI session hosts
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: operational
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): The screen can show mission data.
+
+      Integrity (Operational): Altered pixels mislead only the viewer.
+
+      Availability (Operational): The user reconnects.

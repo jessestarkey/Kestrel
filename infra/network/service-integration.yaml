@@ -17,7 +17,7 @@ services:
     connections:
       - { to: mt1-prod, flows: [F7], ports: [443] }
       - { to: mt2-prod, flows: [F7], ports: [443] }
-      - { to: plat-prod, flows: [F14, F38, F40], ports: [443] }
+      - { to: plat-prod, flows: [F14, F38, F40, F44], ports: [443] }
     owner: Platform Team
     reviewed: 2027-10-16
 
@@ -163,6 +163,16 @@ services:
     connections: []
     owner: Platform Team
     reviewed: 2027-12-08
+
+  - id: confluence-database
+    service: Azure Database for PostgreSQL flexible server, Confluence's database
+    spoke: plat-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: PostgreSQL over TLS 1.2 or later on 5432 at a private endpoint, reached only from Platform Prod's AKS cluster
+    connections: []
+    owner: Platform Team
+    reviewed: 2027-12-23
 
 # Connections ended at a review, with the reason. None have been ended yet.
 terminated: []

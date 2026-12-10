@@ -1,0 +1,106 @@
+# ==============================================================================
+# KESTREL perimeters: the cloud provider, KESTREL's cloud boundary, the platform and
+# tenant services, and the on-premises sites.
+#
+# Written by hand. The networks, clusters, and segments these perimeters nest are in
+# the generated files beside this one. Copy what a model needs and drop nested
+# boundaries it does not use.
+# ==============================================================================
+
+trust_boundaries:
+  Azure Government:
+    id: azure-government
+    description: Microsoft Azure Government, under its FedRAMP High and DoD IL5 authorizations. Microsoft runs the
+      physical infrastructure and the platform services.
+    type: network-cloud-provider
+    tags:
+    - mgmt:csp-managed
+    - icon:azure-management-groups
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - kestrel-cloud
+    - azure-paas-services
+    - azure-tenant-services
+  KESTREL Cloud Boundary:
+    id: kestrel-cloud
+    description: 'KESTREL''s IL5 subscriptions: the hub and every spoke network, inside the authorization boundary.
+      All traffic in or out passes the hub firewalls.'
+    type: network-cloud-provider
+    tags:
+    - scope:ato-boundary
+    - icon:azure-subscription
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - vnet-hub
+    - vnet-dmz
+    - vnet-ml-devtest
+    - vnet-ml-prod
+    - vnet-mt1-devtest
+    - vnet-mt1-prod
+    - vnet-mt2-devtest
+    - vnet-mt2-prod
+    - vnet-plat-devtest
+    - vnet-plat-prod
+    - vnet-vdi
+    - vnet-recovery-keys
+  Azure PaaS Services:
+    id: azure-paas-services
+    description: Microsoft-managed platform services in KESTREL's subscriptions, such as Key Vault, managed databases,
+      and storage. Each is reached only through a private endpoint in its spoke.
+    type: network-cloud-security-group
+    tags:
+    - mgmt:csp-managed
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Azure Tenant Services:
+    id: azure-tenant-services
+    description: Services scoped to KESTREL's Entra ID tenant rather than deployed into a region, such as Entra
+      ID itself.
+    type: network-cloud-provider
+    tags:
+    - mgmt:csp-managed
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Mission Data Center:
+    id: site-data-center
+    description: KESTREL's mission data center, inside the authorization boundary. The PA-Series pair fronts its
+      ACI fabric, and each segment is an endpoint group.
+    type: network-on-prem
+    tags:
+    - scope:ato-boundary
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - seg-dc-infrastructure
+    - seg-dc-tier0
+    - seg-dc-mt1-data-lake
+    - seg-dc-mt2-data-lake
+    - seg-dc-ml-training-zone
+    - seg-dc-shared-reports
+    - seg-dc-security-monitoring
+    - seg-dc-app-hosts
+    - seg-dc-backup
+    - seg-it-ot-dmz
+    - seg-dc-oob-management
+  Alternate Site:
+    id: site-alternate
+    description: The alternate site, holding the standby directory, PKI, backup copies, and resolvers behind its
+      own firewall.
+    type: network-on-prem
+    tags:
+    - scope:ato-boundary
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - seg-alt-infrastructure
+    - seg-alt-tier0
+    - seg-alt-backup
+    - seg-alt-oob-management
+  Operating Site Ground Segment:
+    id: site-ground-segment
+    description: 'An operating site''s ground segment: the station, aircraft, launch, and site services zones behind
+      the ground segment firewall, joined to the IT/OT DMZ only by the site''s conduit.'
+    type: network-on-prem
+    tags:
+    - scope:ato-boundary
+    technical_assets_inside: []
+    trust_boundaries_nested: []

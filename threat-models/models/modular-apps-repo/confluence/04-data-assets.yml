@@ -1,0 +1,223 @@
+# ==============================================================================
+# Data Assets
+# Confluence
+# Copied from the KESTREL libraries, with this application's links and data assets added.
+# ==============================================================================
+
+data_assets:
+
+  # Source library: 04-credentials-and-keys.yml
+  Customer-Managed Keys:
+    id: customer-managed-keys
+    description: 'Each spoke''s customer-managed keys, generated in the HSMs and imported to its Key Vault
+      and recovery vault.
+
+      '
+    usage: business
+    tags:
+    - data:credential
+    origin: The PKI and HSMs, through the key import host
+    owner: Platform Team (Tier 0 administrators)
+    quantity: many
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A key exposes everything it protects.
+
+      Integrity (Mission-Critical): A replaced key locks out or exposes its data.
+
+      Availability (Critical): Its data is unreadable without it.
+
+      '
+
+  # Source library: 07-business-content.yml
+  Documentation Attachments:
+    id: documentation-attachments
+    description: 'Files attached to Confluence pages, such as diagrams, exports, and scanned forms, held
+      in the shared home.
+
+      '
+    usage: business
+    tags:
+    - risk:malware-vector
+    origin: Every team, through Confluence
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Attachments hold the same data as their pages.
+
+      Integrity (Important): A malicious attachment reaches everyone who opens it.
+
+      Availability (Important): Attachments are unavailable during an outage.
+
+      '
+
+  # Source library: 07-business-content.yml
+  Documentation Pages:
+    id: documentation-pages
+    description: 'Every team''s plans, runbooks, designs, and procedures as Confluence pages, with their
+      comments and space permissions.
+
+      '
+    usage: business
+    tags:
+    - auth:human
+    origin: Every team, through Confluence
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Pages hold designs and procedures up to CUI.
+
+      Integrity (Critical): An altered runbook misleads the people who follow it.
+
+      Availability (Important): Teams lose their procedures during an outage.
+
+      '
+
+  # Source library: 04-credentials-and-keys.yml
+  Human Session Tokens:
+    id: human-session-tokens
+    description: 'Entra ID and application session tokens issued to users after CAC authentication.
+
+      '
+    usage: business
+    tags:
+    - data:credential
+    - auth:human
+    origin: Entra ID and each application
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A stolen token acts as its user
+      until it expires.
+
+      Integrity (Critical): A forged token grants any role.
+
+      Availability (Important): Users sign in again.
+
+      '
+
+  # Source library: 05-identity-and-access.yml
+  Identities and Memberships:
+    id: identities
+    description: 'Every user, group, and role membership, sourced from Active Directory and synchronized
+      to Entra ID.
+
+      '
+    usage: business
+    tags:
+    - data:pii
+    origin: IT Operations, through the identity workflows
+    owner: Platform Team (Tier 0 administrators)
+    quantity: very-many
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Confidential): The directory maps people to teams and roles.
+
+      Integrity (Mission-Critical): A changed membership grants access anywhere.
+
+      Availability (Critical): No one signs in without it.
+
+      '
+
+  # Source library: 06-observability.yml
+  Security and Audit Logs:
+    id: security-logs
+    description: 'Sign-ins, access decisions, privileged actions, resource logs, and firewall logs from
+      every spoke and segment.
+
+      '
+    usage: devops
+    tags: []
+    origin: Every component
+    owner: Security Team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Logs reveal users, systems, and defenses.
+
+      Integrity (Critical): Altered or deleted logs hide an attack.
+
+      Availability (Important): Detection waits, but operations continue.
+
+      '
+
+  # Source library: 07-business-content.yml
+  User Input:
+    id: user-input
+    description: 'Text, files, and form data a user submits to an application.
+
+      '
+    usage: business
+    tags: []
+    origin: Users
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: 'Confidentiality (Confidential): Input can carry anything the user holds.
+
+      Integrity (Important): Malicious input targets the application.
+
+      Availability (Operational): Users retry.
+
+      '
+
+  # Source library: 04-credentials-and-keys.yml
+  Workload Secrets:
+    id: workload-secrets
+    description: 'Database credentials, API tokens, and the other secrets workloads read from their spoke
+      vault.
+
+      '
+    usage: business
+    tags:
+    - data:credential
+    - auth:npe
+    origin: Each spoke vault
+    owner: Each owning team
+    quantity: many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A secret grants what its workload
+      can do.
+
+      Integrity (Critical): A replaced secret redirects a workload.
+
+      Availability (Important): Workloads cannot start without them.
+
+      '
+
+  # Source library: 04-credentials-and-keys.yml
+  Workload Tokens:
+    id: workload-tokens
+    description: 'Workload identity tokens that pods and pipelines exchange for Entra ID access tokens.
+
+      '
+    usage: business
+    tags:
+    - data:credential
+    - auth:npe
+    origin: AKS workload identity and Entra ID
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): A stolen token acts as its workload.
+
+      Integrity (Critical): A forged token reaches what the identity can.
+
+      Availability (Important): Workloads request new tokens.
+
+      '

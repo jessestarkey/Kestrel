@@ -137,12 +137,14 @@ def namespace(spoke, cfg, app):
         docs.append(policy(f'allow-from-{peer}', ns, {'podSelector': {}, 'policyTypes': ['Ingress'], 'ingress': [
             {'from': [{'namespaceSelector': {'matchLabels': {'kubernetes.io/metadata.name': peer}}}], 'ports': k8s_ports(['app'])}]}))
     apps = {a['name'] for a in cfg['apps']}
+    targets = [e['to'] for e in app.get('egress', [])]
     for e in app.get('egress', []):
+        name = f"allow-to-{e['to']}" + ('-' + '-'.join(e['ports']) if targets.count(e['to']) > 1 else '')
         if e['to'] in apps:
             to = [{'namespaceSelector': {'matchLabels': {'kubernetes.io/metadata.name': e['to']}}}]
         else:
             to = [{'ipBlock': {'cidr': p}} for p in resolve(e['to'], spoke)]
-        docs.append(policy(f"allow-to-{e['to']}", ns, {'podSelector': {}, 'policyTypes': ['Egress'], 'egress': [{'to': to, 'ports': k8s_ports(e['ports'])}]}))
+        docs.append(policy(name, ns, {'podSelector': {}, 'policyTypes': ['Egress'], 'egress': [{'to': to, 'ports': k8s_ports(e['ports'])}]}))
     return head + body.rstrip() + NL + ''.join('---' + NL + d for d in docs)
 
 

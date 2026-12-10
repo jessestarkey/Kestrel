@@ -205,7 +205,7 @@ Each focus area file follows the SABER template's outcome block. Every in-scope 
 | Pillar | Focus Area | Outcomes In / Out | Activities | Status |
 |---|---|---|---|---|
 | Protect | [ID: Identity](02-identity.md) | 32 / 0 | 141 | Written |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 / 0 | 111 | Written |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 / 0 | 112 | Written |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 / 2 | 125 | Written |
 | Protect | [AP: Application](05-application.md) | 55 / 0 | 152 | Written |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 / 1 | 187 | Written |
@@ -285,7 +285,7 @@ The coverage table is generated from every in-scope outcome's NIST Control Mappi
 | Focus Area | Automate Activities | Visualize Activities |
 |---|---|---|
 | ID: Identity | 32 | 1 |
-| DI: Device and Infrastructure | 29 | 4 |
+| DI: Device and Infrastructure | 30 | 4 |
 | NE: Network and Environment | 32 | 1 |
 | AP: Application | 81 | 6 |
 | AI: Artificial Intelligence | 97 | 2 |
@@ -296,7 +296,7 @@ The coverage table is generated from every in-scope outcome's NIST Control Mappi
 | GV: Governance | 3 | 1 |
 | RK: Risk | 2 | 1 |
 | CO: Compliance | 3 | 1 |
-| **Total** | **329** | **25** |
+| **Total** | **330** | **25** |
 
 **Automate:** automation concentrates where KESTREL releases things, namely the build pipeline, Certification to Field, and the model lifecycle. These are the gates every release to production, the aircraft, and the IL6 enclave must pass.
 

@@ -1,0 +1,178 @@
+# ==============================================================================
+# KESTREL data assets: Mission data.
+#
+# Copy an entry into a model's 04-data-assets.yml. Keep its ratings unless the model
+# holds a narrower slice of the data, and say why in its justification.
+# ==============================================================================
+
+data_assets:
+  EO/IR Imagery and Video:
+    id: eo-ir-imagery
+    description: >
+      Imagery and full-motion video from Payload Vendor A's EO/IR payload, as recorded aboard
+      and as converted into the lake's format.
+    usage: business
+    tags:
+      - data:payload
+      - data:provenance-tracked
+    origin: The aircraft, through the mission storage modules and the IT/OT DMZ
+    owner: Mission Team 1
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): The full sensor record reveals collection
+      capability and targets.
+
+      Integrity (Critical): Altered imagery corrupts analysis and every model trained on it.
+
+      Availability (Important): Analysis waits for a recording, but the aircraft keep flying.
+
+  RF Signals Recordings:
+    id: rf-recordings
+    description: >
+      Recordings from Payload Vendor B's RF payload, as recorded aboard and as converted by the
+      signals conversion server.
+    usage: business
+    tags:
+      - data:payload
+      - data:provenance-tracked
+    origin: The aircraft, through the mission storage modules and the IT/OT DMZ
+    owner: Mission Team 2
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): The record reveals collection capability and
+      emitters.
+
+      Integrity (Critical): Altered recordings corrupt analysis and training.
+
+      Availability (Important): Analysis waits for a recording, but the aircraft keep flying.
+
+  Detections:
+    id: detections
+    description: >
+      Objects and emitters the detection models find, with their confidence, as the analysts
+      review them.
+    usage: business
+    tags:
+      - data:payload
+    origin: Detection model serving and the onboard models
+    owner: Mission Teams 1 and 2
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Detections reveal what was collected and found.
+
+      Integrity (Critical): A false or suppressed detection misleads analysts and partners.
+
+      Availability (Critical): Analysts work from detections in near real time.
+
+  Mission Reports:
+    id: mission-reports
+    description: >
+      Finished mission reports from both teams, in each team's zone and the shared report zone.
+    usage: business
+    tags:
+      - data:payload
+    origin: Analysts in each mission team
+    owner: Mission Teams 1 and 2
+    quantity: many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Reports summarize collection and assessments.
+
+      Integrity (Critical): An altered report misleads every reader and the assistant.
+
+      Availability (Important): Reports are read in planning, not in real time.
+
+  Analyst Corrections:
+    id: analyst-corrections
+    description: >
+      Corrections analysts submit to detections, routed to their own team zone for retraining.
+    usage: business
+    tags:
+      - data:payload
+      - data:provenance-tracked
+    origin: Analysts, through the feedback endpoints
+    owner: Mission Teams 1 and 2
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Corrections reveal model weaknesses.
+
+      Integrity (Critical): A forged correction poisons retraining.
+
+      Availability (Operational): Corrections can queue.
+
+  Labeled Training Sets:
+    id: training-sets
+    description: >
+      Curated, labeled data released to the ML training zone for training and evaluation.
+    usage: business
+    tags:
+      - data:payload
+      - data:provenance-tracked
+    origin: The Data Team, from each team zone
+    owner: Data Team
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Training sets hold the mission record.
+
+      Integrity (Critical): Poisoned labels shape every model trained on them.
+
+      Availability (Important): Training can wait.
+
+  Flight Plans and Collection Requests:
+    id: flight-plans
+    description: >
+      Draft and approved flight plans and collection requests, including those the mission-
+      planning agent drafts.
+    usage: business
+    tags:
+      - data:payload
+    origin: Planners and the mission-planning agent, approved by an operator
+    owner: Fleet Operations
+    quantity: many
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Plans reveal where and when aircraft will fly.
+
+      Integrity (Mission-Critical): An altered plan could put an aircraft at risk.
+
+      Availability (Critical): Missions cannot launch without a plan.
+
+  Partner Releases:
+    id: partner-releases
+    description: >
+      Detections and reports approved for release to a named coalition partner.
+    usage: business
+    tags:
+      - data:payload
+    origin: Release approvals in the portal and the workbench
+    owner: Mission Teams 1 and 2
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Releases are approved for the partner, but not for anyone
+      else.
+
+      Integrity (Critical): A wrong release discloses data to a partner.
+
+      Availability (Important): Partners wait for releases.

@@ -13,7 +13,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 1.6, 2027-12-18 |
 | [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.15, in Configuration Control Board review |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Approved 1.0, 2027-11-29, amended 1.2, 2027-12-09 |
-| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.4, 2027-12-08 |
+| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.5, 2027-12-23 |
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17 |
 | [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Draft 0.1, in Configuration Control Board review |
 | [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.11, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
@@ -38,7 +38,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Sixty-three decisions through 2027-12-19, two conditions open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Sixty-four decisions through 2027-12-23, two conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current, three items open |
 | [Plan of Action and Milestones (POA&M)](Plan-of-Action-and-Milestones) | RK-1.8 | Approved 1.1, 2027-12-03, no items yet |
 | [Appointment Letter Template](Appointment-Letter-Template) | GV-1.3 | Approved 1.0, 2027-12-03, four letters in force |

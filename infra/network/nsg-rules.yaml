@@ -64,7 +64,7 @@ dmz:
   - 10.20.17.0/24
   ports:
   - '443'
-  cites: F7, F14, F15, F37, F38, F40
+  cites: F7, F14, F15, F37, F38, F40, F44
 ml-devtest:
 - name: azure-load-balancer-any
   priority: 100
@@ -742,8 +742,18 @@ plat-prod:
   ports:
   - '5432'
   cites: Vulnerability monitor
-- name: internal-3-to-workloads-tcp
+- name: internal-3-to-private-endpoints-tcp
   priority: 202
+  protocol: Tcp
+  sources:
+  - 10.20.64.0/21
+  destinations:
+  - 10.20.75.0/24
+  ports:
+  - '2049'
+  cites: Documentation platform
+- name: internal-4-to-workloads-tcp
+  priority: 203
   protocol: Tcp
   sources:
   - 10.20.64.0/21
@@ -753,8 +763,8 @@ plat-prod:
   - '22'
   - '443'
   cites: Source repository and CI/CD pipeline
-- name: internal-4-to-dns-tcp
-  priority: 203
+- name: internal-5-to-dns-tcp
+  priority: 204
   protocol: Tcp
   sources: &id001
   - 10.20.64.0/21
@@ -764,8 +774,8 @@ plat-prod:
   ports:
   - '53'
   cites: Cloud DNS resolvers
-- name: internal-4-to-dns-udp
-  priority: 204
+- name: internal-5-to-dns-udp
+  priority: 205
   protocol: Udp
   sources: *id001
   destinations: *id002
@@ -834,7 +844,7 @@ plat-prod:
   - 10.20.64.0/20
   ports:
   - '443'
-  cites: F14, F38, F40
+  cites: F14, F38, F40, F44
 recovery-keys:
 - name: azure-load-balancer-any
   priority: 100

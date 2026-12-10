@@ -1,0 +1,359 @@
+# ==============================================================================
+# KESTREL technical assets: The cloud network and its edge: the hub firewalls, the DMZ services, and the resolvers.
+#
+# Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
+# and stores and its communication links. Each entry names the system description
+# component or managed service it stands for, and check_libraries.py tests the trace.
+# ==============================================================================
+
+technical_assets:
+  # component: Cloud network hub
+  Cloud Network Hub Firewalls:
+    id: cloud-network-hub
+    description: >
+      The VM-Series firewall pair at the center of the IL5 network, inspecting all traffic
+      between the spokes, the circuits, and the internet under the shared Panorama rule base.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ips
+    tags:
+      - icon:azure-ngfw
+      - net:ids-monitored
+      - mgmt:self-managed-network-hardened
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): Sees every flow between the spokes, the circuits, and the
+      internet.
+
+      Integrity (Mission-Critical): A changed rule base opens any path in the cloud.
+
+      Availability (Mission-Critical): Every cloud flow stops without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Edge services
+  # service: app-gateway
+  Application Gateway WAF:
+    id: app-gateway
+    description: >
+      Application Gateway WAF v2 in the DMZ, which terminates user and partner TLS, applies the
+      WAF policy, and re-encrypts to each spoke over the program PKI.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: waf
+    tags:
+      - icon:azure-app-gateway
+      - icon:azure-waf
+      - net:ingress-path
+      - net:tls-terminator
+      - net:ids-monitored
+      - zone:dmz
+      - mgmt:csp-managed
+    internet: true
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): Terminates TLS for every user and partner session.
+
+      Integrity (Critical): A changed route or WAF policy exposes the apps behind it.
+
+      Availability (Critical): User and partner access stops without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # service: api-management
+  API Management Gateway:
+    id: api-management
+    description: >
+      API Management in the DMZ, which authenticates partner systems, applies rate and size
+      limits, and forwards approved calls to the partner API.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: gateway
+    tags:
+      - net:ingress-path
+      - zone:dmz
+      - mgmt:csp-managed
+    internet: true
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Carries partner API calls and their tokens.
+
+      Integrity (Critical): A changed policy could release data to the wrong partner.
+
+      Availability (Important): Partner releases pause without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Identity-aware access proxy
+  Identity-Aware Access Proxy:
+    id: identity-aware-access-proxy
+    description: >
+      Pomerium Enterprise, which admits performer developers and program office staff to GitLab
+      and pipeline approvals after CAC authentication and a device posture check, with no
+      network access to any spoke.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: reverse-proxy
+    tags:
+      - net:ingress-path
+      - zone:dmz
+    internet: true
+    machine: container
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Brokers developer and program office sessions to GitLab
+      and approvals.
+
+      Integrity (Critical): A bypass would expose the pipeline.
+
+      Availability (Important): Developers and approvers wait without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: VDI brokers
+  VDI Brokers:
+    id: vdi-brokers
+    description: >
+      The Azure Virtual Desktop gateway and brokers, which admit each party to its own host pool
+      after CAC or ECA authentication.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: gateway
+    tags:
+      - icon:azure-avd
+      - feature:vdi-path
+      - net:ingress-path
+      - zone:dmz
+      - mgmt:csp-managed
+    internet: true
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Brokers sessions to desktops that reach mission data.
+
+      Integrity (Critical): A bypass would admit an unauthenticated session.
+
+      Availability (Important): Operators and analysts lose their desktops without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Cross domain transfer gateway
+  Cross Domain Transfer Gateway:
+    id: cross-domain-transfer-gateway
+    description: >
+      The only component that talks to the cross domain solution, staging outbound baselines and
+      receiving released products.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: file-server
+    tags:
+      - cds:low-side-submitter
+      - cds:low-side-receiver
+      - zone:dmz
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Stages baselines and released products for the
+      IL6 enclave.
+
+      Integrity (Mission-Critical): A tampered staging area could send the wrong content across.
+
+      Availability (Important): Transfers wait without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Cloud DNS resolvers
+  Cloud DNS Resolvers:
+    id: cloud-dns-resolvers
+    description: >
+      The Infoblox NIOS virtual appliance pair in Platform Prod, which resolves private endpoint
+      names for every spoke and filters outbound lookups.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags:
+      - mgmt:self-managed-network-hardened
+      - ops:dns-record-reconciled
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Platform Team
+    confidentiality: internal
+    integrity: critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Internal): Lookups reveal little beyond service names.
+
+      Integrity (Critical): A poisoned answer redirects any workload.
+
+      Availability (Mission-Critical): No spoke resolves its private endpoints without them.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  Istio Ingress Gateway:
+    id: istio-ingress-gateway
+    description: >
+      The AKS add-on's internal Istio ingress gateway, which receives traffic from the DMZ edge
+      on a private address and routes it to each app namespace over mutual TLS.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: reverse-proxy
+    tags:
+      - icon:azure-load-balancer
+      - net:ingress-path
+      - net:tls-terminator
+    internet: false
+    machine: container
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): Terminates the edge re-encrypted TLS for every app in its
+      cluster.
+
+      Integrity (Critical): A changed route sends traffic to the wrong namespace.
+
+      Availability (Critical): Every app in the cluster is unreachable without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: VDI host pools
+  VDI Session Hosts:
+    id: vdi-session-hosts
+    description: >
+      Hardened Windows 11 session hosts on dedicated hosts, one host pool and access role per
+      team or party, built from the STIG golden image.
+    type: process
+    usage: business
+    used_as_client_by_human: true
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: desktop
+    tags:
+      - icon:azure-avd
+      - feature:vdi-path
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Sessions show mission data, so it stays on the
+      host.
+
+      Integrity (Critical): A compromised host sees every session on it.
+
+      Availability (Important): Operators and analysts lose their desktops without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

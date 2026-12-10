@@ -85,6 +85,20 @@ resource "azurerm_eventhub" "export" {
   message_retention = 7
 }
 
+# Entra ID's sign-in, audit, and provisioning logs. The tenant-wide setting sends them to
+# the security workspace, which exports their tables to Splunk with everything else.
+resource "azurerm_monitor_aad_diagnostic_setting" "entra" {
+  name                       = "entra-to-security-workspace"
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.security.id
+
+  dynamic "enabled_log" {
+    for_each = var.entra_log_categories
+    content {
+      category = enabled_log.value
+    }
+  }
+}
+
 # The tables the workspace sends to Splunk. Each is a table Microsoft supports for export.
 resource "azurerm_log_analytics_data_export_rule" "splunk" {
   name                    = "to-splunk"

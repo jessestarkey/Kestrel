@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -196,6 +196,13 @@ jobs:
           python3 infra/jira/check.py
           python3 infra/jira/test_check.py
           python3 infra/jira/check_due_dates.py
+      - name: Check the threat model libraries and register
+        run: |
+          python3 tools/threat-models/check_libraries.py
+          python3 tools/threat-models/test_check_libraries.py
+          python3 threat-models/models/central-security-repo/core-policies/validate_model.py
+          python3 tools/threat-models/check_gate.py
+          python3 tools/threat-models/test_check_gate.py
       - name: Check the SAST gate and its baseline
         run: |
           python3 infra/policy/sast/check.py

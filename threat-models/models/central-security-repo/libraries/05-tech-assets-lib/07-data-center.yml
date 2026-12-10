@@ -1,0 +1,631 @@
+# ==============================================================================
+# KESTREL technical assets: The mission data center.
+#
+# Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
+# and stores and its communication links. Each entry names the system description
+# component or managed service it stands for, and check_libraries.py tests the trace.
+# ==============================================================================
+
+technical_assets:
+  # component: Mission data lake
+  Mission Data Lake:
+    id: mission-data-lake
+    description: >
+      The on-premises lake, with one zone per mission team, a shared report zone, and an ML
+      training zone, each with its own sanitizing pipeline.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: data-lake
+    tags:
+      - data:payload
+      - data:provenance-tracked
+      - ops:requires-backup
+      - mgmt:self-managed-hardware-hardened
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Data Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Holds the full sensor record and training sets.
+
+      Integrity (Critical): Poisoned data shapes every model.
+
+      Availability (Critical): Retraining and analysis stop without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Signals conversion server
+  Signals Conversion Server:
+    id: signals-conversion-server
+    description: >
+      Payload Vendor B's conversion software on a supported operating system inside Mission Team
+      2's segment.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: batch-processing
+    tags:
+      - data:payload
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Mission Team 2
+    confidentiality: strictly-confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Converts RF recordings.
+
+      Integrity (Important): A faulty conversion corrupts the record.
+
+      Availability (Important): New recordings queue without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Identity provider and directory
+  Active Directory:
+    id: identity-provider-directory
+    description: >
+      Active Directory Domain Services in the Tier 0 segment, the source of identities and
+      memberships that Entra Connect synchronizes to the cloud.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: ldap-server
+    tags:
+      - mgmt:self-managed-identity-hardened
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Platform Team (Tier 0 administrators)
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Holds every identity and group membership.
+
+      Integrity (Mission-Critical): A changed membership grants access anywhere.
+
+      Availability (Mission-Critical): No one signs in without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Privileged access platform
+  CyberArk:
+    id: privileged-access-platform
+    description: >
+      CyberArk Privileged Access Manager, which vaults shared credentials, brokers just-in-time
+      elevation, and records privileged sessions.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: vault
+    tags:
+      - mgmt:self-managed-pam-hardened
+      - sec:secrets-broker
+    internet: false
+    machine: virtual
+    encryption: data-with-symmetric-shared-key
+    owner: Platform Team (Tier 0 administrators)
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Vaults every shared privileged credential.
+
+      Integrity (Mission-Critical): A changed safe grants standing privilege.
+
+      Availability (Critical): Privileged work stops without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Privileged access workstations
+  Privileged Access Workstations:
+    id: privileged-access-workstations
+    description: >
+      Physical workstations in the data center and at the alternate site, the only origin for
+      Tier 0 administration and the tenant-owner roles.
+    type: process
+    usage: business
+    used_as_client_by_human: true
+    out_of_scope: false
+    justification_out_of_scope:
+    size: component
+    technology: desktop
+    tags:
+      - icon:human-web
+    internet: false
+    machine: physical
+    encryption: transparent
+    owner: Platform Team (Tier 0 administrators)
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): The only origin for Tier 0 sessions.
+
+      Integrity (Mission-Critical): A compromised workstation reaches Tier 0.
+
+      Availability (Important): Tier 0 work waits without them.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: PKI and HSMs
+  PKI and HSMs:
+    id: pki-and-hsms
+    description: >
+      Active Directory Certificate Services with Keyfactor Command, on Entrust nShield 5 HSMs,
+      issuing device, workload, and code-signing certificates.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: hsm
+    tags:
+      - compliance:fips-validated
+      - mgmt:self-managed-hardware-hardened
+    internet: false
+    machine: physical
+    encryption: data-with-asymmetric-shared-key
+    owner: Platform Team (Tier 0 administrators)
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Protects the program signing keys.
+
+      Integrity (Mission-Critical): A misissued certificate is trusted everywhere.
+
+      Availability (Critical): Issuance and renewal stop without them.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Security monitoring platform
+  Splunk:
+    id: security-monitoring-platform
+    description: >
+      Splunk Enterprise and Enterprise Security in the security monitoring segment, correlating
+      logs from every spoke and segment and forwarding to the CSSP.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: monitoring
+    tags:
+      - net:ids-monitored
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Security Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Holds logs from every spoke and segment.
+
+      Integrity (Critical): Altered logs hide an attack.
+
+      Availability (Important): Detection stops, but operations continue.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Backup and archive
+  Backup and Archive:
+    id: backup-and-archive
+    description: >
+      Veeam Data Platform writing to NetApp StorageGRID with S3 Object Lock, keeping recovery
+      copies under retention lock.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: file-server
+    tags:
+      - ops:backup-immutable
+      - ops:backup-admin-segregated
+      - ops:backup-recovery-tested
+    internet: false
+    machine: physical
+    encryption: data-with-symmetric-shared-key
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Holds copies of the lake and registries.
+
+      Integrity (Critical): A deleted backup leaves nothing to restore.
+
+      Availability (Critical): Recovery depends on it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Evidence store
+  Evidence Store:
+    id: evidence-store
+    description: >
+      Storage for forensic captures under retention lock, readable only by the Security Team and
+      excluded from backup replication.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: file-server
+    tags:
+      - ir:evidence-handling-documented
+    internet: false
+    machine: physical
+    encryption: data-with-symmetric-shared-key
+    owner: Security Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Holds forensic captures.
+
+      Integrity (Critical): An altered capture loses its evidentiary value.
+
+      Availability (Operational): Needed only during investigations.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Forensic workstation
+  Forensic Workstation:
+    id: forensic-workstation
+    description: >
+      An offline workstation on a segment that cannot reach production, where the Security Team
+      examines copies of evidence.
+    type: process
+    usage: business
+    used_as_client_by_human: true
+    out_of_scope: false
+    justification_out_of_scope:
+    size: component
+    technology: desktop
+    tags: []
+    internet: false
+    machine: physical
+    encryption: transparent
+    owner: Security Team
+    confidentiality: strictly-confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Examines copies of evidence.
+
+      Integrity (Important): A tampered workstation misleads findings.
+
+      Availability (Operational): Needed only during investigations.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Cloud interconnect
+  Cloud Interconnect:
+    id: cloud-interconnect
+    description: >
+      Two ExpressRoute circuits from different carriers on diverse paths, with authenticated BGP
+      and IPsec between the hubs.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: unknown-technology
+    tags:
+      - mgmt:self-managed-network-hardened
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): Carries all traffic between the data center and the cloud,
+      inside IPsec.
+
+      Integrity (Critical): Routes injected on it divert traffic.
+
+      Availability (Mission-Critical): The data center and cloud are cut off without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Data center network hub
+  Data Center Network Hub:
+    id: data-center-network-hub
+    description: >
+      The PA-Series pair in front of the ACI fabric, facing the circuits, the ground segment
+      conduit, and the CSSP, under the shared rule base.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ips
+    tags:
+      - icon:azure-ngfw
+      - net:ids-monitored
+      - mgmt:self-managed-network-hardened
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): Sees every flow entering or leaving the data center.
+
+      Integrity (Mission-Critical): A changed rule opens any path to the fabric.
+
+      Availability (Mission-Critical): The data center is cut off without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: SDN fabric and controller
+  ACI Fabric and APIC:
+    id: sdn-fabric
+    description: >
+      The Cisco ACI fabric and its APIC controllers, segmenting the data center into endpoint
+      groups joined only by contracts.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: unknown-technology
+    tags:
+      - mgmt:self-managed-network-hardened
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): Carries all data center traffic.
+
+      Integrity (Mission-Critical): A changed contract joins segments that must stay apart.
+
+      Availability (Mission-Critical): The data center stops without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Virtualization hosts
+  Virtualization Hosts:
+    id: virtualization-hosts
+    description: >
+      KVM hosts on Red Hat Enterprise Linux in the data center, each provisioned from a hardened
+      golden image.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: unknown-technology
+    tags:
+      - mgmt:self-managed-hardware-hardened
+    internet: false
+    machine: physical
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Run every on-premises server.
+
+      Integrity (Critical): A compromised host controls its guests.
+
+      Availability (Critical): Its guests stop without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Data catalog
+  OpenMetadata Data Catalog:
+    id: data-catalog
+    description: >
+      Self-hosted OpenMetadata, cataloging every data store and running content classifiers for
+      the Data Team.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: web-application
+    tags:
+      - feature:search-index
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Data Team
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Holds metadata and classifier results.
+
+      Integrity (Important): A wrong label misroutes data.
+
+      Availability (Operational): Cataloging waits without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Media intake station
+  Media Intake Station:
+    id: media-intake-station
+    description: >
+      The station that scans and imports encrypted government media into the right data lake
+      zone.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: batch-processing
+    tags:
+      - risk:malware-vector
+      - data:external-feed-ingest
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Data Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Imports prior collection.
+
+      Integrity (Critical): Malicious media reaches the lake.
+
+      Availability (Operational): Imports wait without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Data center DNS
+  Data Center DNS:
+    id: data-center-dns
+    description: >
+      Infoblox NIOS resolving names for the data center and the IT/OT DMZ, integrated with the
+      directory, with outbound filtering.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags:
+      - ops:dns-record-reconciled
+      - mgmt:self-managed-network-hardened
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Platform Team
+    confidentiality: internal
+    integrity: critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Internal): Lookups reveal little beyond names.
+
+      Integrity (Critical): A poisoned answer redirects any host.
+
+      Availability (Mission-Critical): The data center cannot resolve names without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

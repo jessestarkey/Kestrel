@@ -1,0 +1,74 @@
+"""Test check_gate.py: the real register passes, and each broken copy fails for its own reason."""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+CHECK = os.path.join(HERE, 'check_gate.py')
+APP = os.path.join('threat-models', 'models', 'modular-apps-repo', 'confluence')
+COPY = ['threat-models/register.yaml', 'threat-models/gate', APP, 'infra/jira', 'tools/clock.json',
+        'tools/ai/board.yaml', 'tools/ai/tiers.py', '.github/workflows/threat-models.yml']
+
+
+def build(root):
+    for rel in COPY:
+        src, dst = os.path.join(ROOT, rel), os.path.join(root, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, dst)
+
+
+def run(root):
+    p = subprocess.run([sys.executable, CHECK, '--root', root], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+REG = 'threat-models/register.yaml'
+TRACK = os.path.join(APP, '08-risk-tracking.yml')
+CASES = {
+    'an engine on a branch': (REG, 'commit: 8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99', 'commit: master', 'pinned to a full commit'),
+    'a workflow building another commit': ('.github/workflows/threat-models.yml', 'THREAGILE_COMMIT: 8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99',
+                                           'THREAGILE_COMMIT: 0000000000000000000000000000000000000000', 'does not build the pinned commit'),
+    'an intake record with no entry': (REG, '  - id: TM-004\n    application: Dependency-Track\n    intake: dependency-track.yaml\n    rigor: data-flow\n    status: pending\n    due: 2028-03-31\n\n', '', 'dependency-track.yaml: needs exactly one register entry'),
+    'a rigor lighter than the answers require': (REG, '    intake: gitlab.yaml\n    rigor: full', '    intake: gitlab.yaml\n    rigor: data-flow', 'its intake answers require full'),
+    'an entry under the wrong name': (REG, 'application: Artifactory', 'application: JFrog', 'its intake record is Artifactory'),
+    'an overdue pending model': (REG, '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    due: 2028-03-31', '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    due: 2027-12-01', 'was due 2027-12-01'),
+    'a gate reviewed by someone else': (REG, 'reviewer: Jordan Ellery', 'reviewer: Platform Team lead', 'reviewed by the PMO ISSE'),
+    'a gate reviewed before the intake approval': (REG, '      date: 2027-12-23', '      date: 2027-12-01', 'between the intake approval and the clock'),
+    'a snapshot from another engine': ('threat-models/gate/TM-001-confluence.json', '"engine_commit": "8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99"', '"engine_commit": "abc"', 'not this model run on the pinned engine'),
+    'a gate cleared with findings open': (REG, 'decision: returned', 'decision: cleared', 'the gate is cleared, but 2'),
+    'a Critical left unchecked': (TRACK, '  exposed-admin-panel@confluence:\n    status: mitigated', '  exposed-admin-panel@confluence:\n    status: unchecked', 'the open findings are not the ones the gate review lists'),
+    'a mitigation citing a row the model lacks': (TRACK, 'Mitigated in the design by the Session Management row.', 'Mitigated in the design by the Session Policy row.', 'cites a design row the model does not have'),
+    'an acceptance with no expiration': (TRACK, '  missing-token-binding@entra-id:\n    status: in-discussion', '  missing-token-binding@entra-id:\n    status: accepted', 'accepted with no expiration'),
+    'an Elevated finding with no owner': (TRACK, 'Owner: Platform Team. Due: 2028-03-31. Run and record a restore', 'Due: 2028-03-31. Run and record a restore', 'is Elevated with no owner'),
+    'a gate review listing no open findings': (REG, '      open:\n', '      open_findings:\n', 'the open findings are not the ones the gate review lists'),
+    'a stale tracking entry': (TRACK, 'risk_tracking:\n', 'risk_tracking:\n\n  missing-vault@retired-asset:\n    status: mitigated\n    justification: "Mitigated: an old decision."\n    ticket: X\n    date: 2027-12-23\n    checked_by: Jordan Ellery\n', 'matches no finding of the run'),
+}
+
+failed = []
+with tempfile.TemporaryDirectory() as tmp:
+    root = os.path.join(tmp, 'ok')
+    build(root)
+    code, out = run(root)
+    if code != 0:
+        failed.append('the real register: ' + out)
+    for name, (rel, old, new, expect) in CASES.items():
+        root = os.path.join(tmp, name.replace(' ', '-'))
+        build(root)
+        p = os.path.join(root, rel)
+        text = open(p, encoding='utf-8').read()
+        if text.count(old) != 1:
+            failed.append(f'{name}: the case no longer matches its file')
+            continue
+        open(p, 'w', encoding='utf-8', newline='\n').write(text.replace(old, new))
+        code, out = run(root)
+        if code == 0 or expect not in out:
+            failed.append(f'{name}: expected a failure naming "{expect}", got: {out.strip()[:300]}')
+        else:
+            print(f'rejected: {name}')
+
+if failed:
+    sys.exit('\n'.join(failed))
+print(f'The real register passes, and {len(CASES)} broken copies are rejected')

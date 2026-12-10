@@ -26,6 +26,7 @@ ports:
   ldap: [tcp/389, udp/389, tcp/636]
   msrpc: [tcp/135]
   postgres: [tcp/5432]
+  nfs: [tcp/2049]
   app: [tcp/8080]
 
 # The pod range every cluster's Azure CNI Overlay uses. Pod traffic is not encapsulated,
@@ -78,6 +79,7 @@ spokes:
     internal:
       - { from: [aks, workloads], to: private-endpoints, ports: [ssl], serves: Artifact and model registry }
       - { from: [aks], to: private-endpoints, ports: [postgres], serves: Vulnerability monitor }
+      - { from: [aks], to: private-endpoints, ports: [nfs], serves: Documentation platform }
       - { from: [aks], to: workloads, ports: [ssl, ssh], serves: Source repository and CI/CD pipeline }
       - { from: [aks, workloads], to: dns, ports: [dns], serves: Cloud DNS resolvers }
     apps:
@@ -106,6 +108,13 @@ spokes:
         ingress: [gateway]
         egress:
           - { to: private-endpoints, ports: [ssl] }
+      - name: confluence
+        serves: Documentation platform
+        ingress: [gateway]
+        egress:
+          - { to: private-endpoints, ports: [ssl] }
+          - { to: private-endpoints, ports: [postgres] }
+          - { to: private-endpoints, ports: [nfs] }
 
   plat-devtest:
     team: Platform

@@ -1,0 +1,795 @@
+# ==============================================================================
+# Risk Tracking
+# Confluence
+# The design gate under ASP Section 2, reviewed by the PMO ISSE on 2027-12-23.
+# Critical and High findings are mitigated in the design, inherited, false positives,
+# or open (in-discussion) awaiting a decision. Elevated findings carry an owner, a due
+# date, and a Jira ticket (Notional keys).
+# ==============================================================================
+
+risk_tracking:
+
+  broken-function-level-authorization@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row: Confluence checks global, space, page,
+      and attachment permissions on the server for every request.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  dynamic-code-rce@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Injection and Deserialization Defenses row and the
+      Container Hardening row. Macro allow-lists limit what a page can run, and an exploit stays
+      in a pod with no token and three permitted destinations.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  exposed-admin-panel@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Session Management and Authorization rows. Administration
+      requires a CAC sign-in and the secure administrator session, and only system
+      administrators hold the role.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  sql-nosql-injection@confluence@confluence-database@confluence>database:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. Confluence
+      builds its queries through its own persistence layer, so KESTREL writes none. Atlassian
+      advisories are patched within the VPMP timelines, and the credential reaches only the
+      confluence database.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row, which checks every object against its
+      space and page permissions on the server.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row, which checks every object against its
+      space and page permissions on the server.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  bulk-import-export-abuse@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Business Logic Abuse Controls row. Space export is limited
+      to space administrators, and Splunk alerts on export events.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  cross-site-request-forgery@confluence@istio-ingress-gateway>confluence-route:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Browser Security Configuration row, since Confluence
+      protects every form with XSRF tokens.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  cross-site-scripting@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Browser Security Configuration row. Confluence sanitizes
+      page content, and the Istio gateway adds a Content-Security-Policy.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  dlp-egress-blind-spot@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Data Protection and Container Hardening rows. The namespace
+      has no internet egress, so content leaves only through a signed-in user, whose exports
+      Splunk sees.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  hardcoded-credentials-secrets-sprawl@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Configuration and Secrets Management row. The database
+      credential comes from the Platform Prod vault through the CSI driver.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  hardcoded-credentials-secrets-sprawl@istio-ingress-gateway:
+    status: false-positive
+    justification: >
+      The gateway is the AKS Istio add-on, which Microsoft configures. It holds only the
+      certificate cert-manager issues, and no credential is written into it.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insecure-session-management@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Session Management row.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insecure-session-management@app-gateway:
+    status: false-positive
+    justification: >
+      The Application Gateway passes the session cookie through and keeps no session of its own.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insecure-session-management@istio-ingress-gateway:
+    status: false-positive
+    justification: >
+      The Istio gateway passes the session cookie through and keeps no session of its own.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  mishandling-exceptional-conditions@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row, since production error
+      pages show no stack traces.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  mishandling-exceptional-conditions@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  path-traversal@confluence@confluence-shared-home@confluence>shared-home:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. The pod mounts only its own share,
+      so a traversal reaches nothing beyond Confluence's attachments.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  pdf-generation-injection@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. The PDF renderer runs in the
+      Confluence pod, whose egress reaches only its own database, share, and vault endpoint.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  saml-assertion-vulnerabilities@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the OAuth, OIDC, and SAML Federation row.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  search-index-abuse@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row, since Confluence filters every search
+      result by the caller's permissions.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  unauthorized-marketplace-plugin@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. A marketplace
+      app is installed only after a CCB decision, by a system administrator.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-waf@confluence:
+    status: false-positive
+    justification: >
+      The Application Gateway WAF inspects every request two hops upstream, at the DMZ edge. The
+      rule looks only at the asset immediately upstream, which here is the Istio gateway.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  malicious-file-parsing@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the File Handling row, which scans every upload with ClamAV
+      through Akeles Attachment Checker and replaces an infected file with a placeholder.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  dangerous-container-capabilities@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row, whose Helm values drop every Linux
+      capability.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  mutable-container-filesystem@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. The root file system is read-only,
+      and only the mounted volumes are writable.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  untrusted-container-image@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Images come only from Artifactory,
+      and Ratify verifies each signature at admission.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  untrusted-container-image@istio-ingress-gateway:
+    status: mitigated
+    justification: >
+      Mitigated: the AKS Istio add-on image comes from Microsoft's registry under the narrow
+      admission rule CCB-2027-055 recorded.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  untrusted-container-image@secrets-store-csi-driver:
+    status: mitigated
+    justification: >
+      Mitigated: the CSI driver is an AKS add-on that Microsoft builds and AKS deploys into
+      kube-system.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  cluster-control-plane-audit-gap@shared-runtime:pool-plat-prod-apps:
+    status: mitigated
+    justification: >
+      Mitigated: the AKS module sends the kube-audit category to the security Log Analytics
+      workspace, which Splunk reads.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  cui-telemetry-spillage@*:
+    status: mitigated
+    justification: >
+      Mitigated: the security Log Analytics workspace and Splunk sit inside the authorization
+      boundary and are authorized to hold CUI, so logs that carry page content stay at the level
+      of the content itself.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@confluence:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@app-gateway:
+    status: mitigated
+    justification: >
+      Mitigated: the edge stack sends the gateway's access and firewall logs to the security
+      workspace through its diagnostic setting.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@entra-id:
+    status: mitigated
+    justification: >
+      Mitigated: the logging root's tenant diagnostic setting sends Entra ID's sign-in, audit,
+      and provisioning logs to the security workspace, which exports them to Splunk. The
+      Logging and Error Handling row records it.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  oauth-oidc-vulnerabilities@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  oauth-illicit-consent-grant@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant. User consent to
+      applications is a tenant setting the Tier 0 administrators hold.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  unguarded-access-from-internet@entra-id@kestrel-user-browser@kestrel-user-browser>entra-sign-in:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant. Conditional Access admits
+      only CAC sign-ins from approved devices.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  permissive-cors-framing-policy@entra-id:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. Microsoft operates Entra ID under its FedRAMP High and
+      DoD IL5 authorizations, and KESTREL configures only its tenant.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  permissive-cors-framing-policy@app-gateway:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Browser Security Configuration row, since the Istio gateway
+      adds the frame-ancestors and Content-Security-Policy headers to every Confluence response.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  undocumented-containment-disposition@entra-id:
+    status: mitigated
+    justification: >
+      Mitigated: the IRP assigns containment of identity compromise to the Platform Team at the
+      ISSM's direction, and the Tier 0 administrators can revoke sessions and disable accounts
+      in Entra ID.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-token-binding@entra-id:
+    status: in-discussion
+    justification: >
+      Open. Confluence's session cookie is not bound to the device that signed in, so a stolen
+      cookie works from another host until the session ends. The program will request
+      acceptance under RK-1.4 once that process exists, with the 15-minute idle limit as the
+      compensating measure and ID-2.6.6's token binding in Phase 2 as the end of the
+      acceptance.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@app-gateway@cloud-network-hub@app-gateway>hub-inspection:
+    status: false-positive
+    justification: >
+      The Application Gateway forwards requests to a fixed backend pool and builds no request
+      from user input.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@cloud-network-hub@istio-ingress-gateway@cloud-network-hub>platform-prod-gateway:
+    status: false-positive
+    justification: >
+      The hub firewalls route traffic and build no request from its content.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  dangling-dns-subdomain-takeover@app-gateway:
+    status: false-positive
+    justification: >
+      The edge has only a static private frontend behind the Boundary Cloud Access Point, so no
+      KESTREL DNS record points at a public resource that could be released.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  undocumented-containment-disposition@cloud-network-hub:
+    status: mitigated
+    justification: >
+      Mitigated: the IRP assigns containment on the firewalls to the Platform Team, who isolate
+      a spoke by changing the shared rule base through Panorama.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  unhardened-os-missing-patch-management@cloud-network-hub:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Virtual Machine Hardening row.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-endpoint-security-agents@cloud-network-hub:
+    status: false-positive
+    justification: >
+      The VM-Series firewalls are vendor appliances that accept no third-party agent. Their
+      threat logs go to Splunk instead.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  media-sanitization-procedure-gap@cloud-network-hub:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. The firewalls' disks are managed disks, which Microsoft
+      sanitizes under its authorizations when they are released.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-vault-isolation@spoke-vault:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Key Management and Cryptography row. The vault is reached
+      only through its private endpoint with public access off, and each spoke has its own
+      vault.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-authentication@confluence>shared-home@confluence@confluence-shared-home:
+    status: in-discussion
+    justification: >
+      Open. NFS on Azure Files authenticates no client, so any host that reaches the share's
+      private endpoint can mount it. The namespace egress policy and the storage network rules
+      limit who can reach it. The program will request acceptance under RK-1.4 once that
+      process exists, with those as the compensating measures, since Azure Files NFS offers no
+      client authentication.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  unencrypted-communication@confluence>shared-home@confluence@confluence-shared-home:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Transport Encryption row. The share is mounted with
+      encryption in transit, which wraps NFS in TLS, though the engine's protocol list has no
+      encrypted NFS value.
+    ticket: CCB-2027-064
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  backup-admin-privilege-separation-gap@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Separate backup administration from production
+      administration for the Confluence database and shared home, under the CP.
+    ticket: PLAT-1201
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  backup-immutability-not-enforced@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Define immutable backups for the shared home and
+      confirm the database backup cannot be shortened by a production administrator.
+    ticket: PLAT-1202
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  untested-restoration-procedure@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Run and record a restore of Confluence from its
+      database and shared home backups.
+    ticket: PLAT-1203
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  recovery-objective-definition-gap@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Set Confluence's recovery time and recovery point
+      objectives in the CP.
+    ticket: PLAT-1204
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-data-retention-schedule@*:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-03-31. Set the retention schedule for Confluence content and
+      for the vault entries it uses.
+    ticket: PLAT-1205
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  unscanned-data-store@*:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-03-31. Catalog and classify the Confluence database and shared
+      home in OpenMetadata.
+    ticket: PLAT-1206
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  data-store-audit-detection-gap@*:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-03-31. Add Splunk detections for unusual access to the
+      Confluence database, shared home, and vault.
+    ticket: PLAT-1207
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@confluence-database:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm the database's diagnostic setting sends its
+      audit logs to the security workspace.
+    ticket: PLAT-1208
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@spoke-vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm the vault's diagnostic setting sends its
+      audit events to the security workspace.
+    ticket: PLAT-1208
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@confluence-shared-home:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Send the storage account's file logs to the
+      security workspace.
+    ticket: PLAT-1208
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@istio-ingress-gateway:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Send the Istio gateway's access logs to the
+      security workspace.
+    ticket: PLAT-1208
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  cui-telemetry-spillage@confluence-shared-home:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Covered by the wildcard decision for CUI telemetry.
+      Confirm when the shared home's logs are added.
+    ticket: PLAT-1208
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  dangerous-container-capabilities@istio-ingress-gateway:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm the capabilities the AKS Istio add-on
+      grants its gateway and record them.
+    ticket: PLAT-1209
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  dangerous-container-capabilities@secrets-store-csi-driver:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm the capabilities the AKS CSI driver add-on
+      holds and record them.
+    ticket: PLAT-1209
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  mutable-container-filesystem@istio-ingress-gateway:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm whether the Istio gateway add-on runs with
+      a read-only root and record it.
+    ticket: PLAT-1209
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  mutable-container-filesystem@secrets-store-csi-driver:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm whether the CSI driver add-on runs with a
+      read-only root and record it.
+    ticket: PLAT-1209
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  deprecated-tls-weak-ciphers@app-gateway:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm on the deployed gateway that only the KMP
+      Section 1 suites are offered, as the TLS baseline check requires in code.
+    ticket: PLAT-1210
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  fips-non-compliant-cryptography@app-gateway:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Record the FIPS validation of the Application
+      Gateway's TLS module from Microsoft's documentation.
+    ticket: PLAT-1210
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@confluence@cloud-network-hub@cloud-network-hub>platform-prod-gateway->istio-ingress-gateway>confluence-route:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Set rate limits for Confluence at the WAF and
+      confirm the pod limits under load.
+    ticket: PLAT-1211
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  key-management-separation-of-duties-violation@spoke-vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team (Tier 0 administrators). Due: 2028-03-31. Confirm that no role both
+      administers the Platform Prod vault and uses its keys, under the KMP.
+    ticket: PLAT-1212
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  key-rotation-escrow-neglect@spoke-vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team (Tier 0 administrators). Due: 2028-03-31. Record the rotation dates
+      of Confluence's keys in the key register.
+    ticket: PLAT-1212
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  key-storage-ownership-hardening-gap@spoke-vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team (Tier 0 administrators). Due: 2028-03-31. Record the vault's purge
+      protection and soft delete settings in the key register.
+    ticket: PLAT-1212
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  undocumented-credential-blast-radius@spoke-vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. List what each vault entry Confluence reads can
+      reach, as the IRP credential inventory.
+    ticket: PLAT-1213
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  undocumented-containment-disposition@confluence:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-03-31. Add Confluence to the IRP asset list with its
+      containment steps.
+    ticket: PLAT-1213
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Record the hardening baseline each managed service
+      follows, from the Azure Policy initiatives that apply to it.
+    ticket: PLAT-1214
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  missing-cloud-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Record the Azure Policy initiatives that cover each
+      network, cluster, and node pool in this model.
+    ticket: PLAT-1214
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  security-control-tamper-resistance-gap@*:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-03-31. Record who can change the WAF policy, the firewall
+      rule base, and the vault access policy, and the alert on each change.
+    ticket: PLAT-1215
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@istio-ingress-gateway:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-03-31. Record how traffic inside the mesh is inspected, or
+      accept that only the hub firewalls inspect it.
+    ticket: PLAT-1216
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  network-ids-blind-spot@confluence:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-03-31. Record how traffic inside the mesh is inspected, or
+      accept that only the hub firewalls inspect it.
+    ticket: PLAT-1216
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@istio-ingress-gateway@confluence@istio-ingress-gateway>confluence-route:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm the gateway route forwards only to the
+      confluence service.
+    ticket: PLAT-1217
+    date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@secrets-store-csi-driver@spoke-vault@secrets-store-csi-driver>spoke-vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. Confirm the SecretProviderClass names only the
+      Platform Prod vault.
+    ticket: PLAT-1217
+    date: 2027-12-23
+    checked_by: Jordan Ellery

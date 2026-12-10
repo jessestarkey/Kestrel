@@ -1,0 +1,46 @@
+# ==============================================================================
+# KESTREL data assets: Observability.
+#
+# Copy an entry into a model's 04-data-assets.yml. Keep its ratings unless the model
+# holds a narrower slice of the data, and say why in its justification.
+# ==============================================================================
+
+data_assets:
+  Security and Audit Logs:
+    id: security-logs
+    description: >
+      Sign-ins, access decisions, privileged actions, resource logs, and firewall logs from
+      every spoke and segment.
+    usage: devops
+    tags: []
+    origin: Every component
+    owner: Security Team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Logs reveal users, systems, and defenses.
+
+      Integrity (Critical): Altered or deleted logs hide an attack.
+
+      Availability (Important): Detection waits, but operations continue.
+
+  Network Telemetry:
+    id: network-telemetry
+    description: >
+      VNet flow logs, fabric flow telemetry, and sensor records of network sessions.
+    usage: devops
+    tags: []
+    origin: The networks and sensors
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: internal
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Internal): Flows reveal who talks to whom.
+
+      Integrity (Important): Altered telemetry hides lateral movement.
+
+      Availability (Operational): Analysis waits.

@@ -15,7 +15,7 @@ CASES = {
                                    '      - { to: mt2-prod, flows: [F77], ports: [443] }\n    owner: Platform Team\n    reviewed: 2027-10-16\n\n  - id: aks-plat-prod'),
     'a subnet the spoke does not have': ('    subnet: training\n', '    subnet: gpu\n'),
     'a delegation the spoke file lacks': ('    delegation: Microsoft.ContainerInstance/containerGroups\n', '    delegation: Microsoft.Web/serverFarms\n'),
-    'a connection with no ports': ('      - { to: plat-prod, flows: [F14, F38, F40], ports: [443] }', '      - { to: plat-prod, flows: [F14, F38, F40] }'),
+    'a connection with no ports': ('      - { to: plat-prod, flows: [F14, F38, F40, F44], ports: [443] }', '      - { to: plat-prod, flows: [F14, F38, F40, F44] }'),
     'a stale review': ('    owner: ML Team\n    reviewed: 2027-10-16\n\n  - id: aks-mt1-prod', '    owner: ML Team\n    reviewed: 2027-03-01\n\n  - id: aks-mt1-prod'),
     'an ended connection with no reason': ('terminated: []', 'terminated:\n  - { service: report-index, date: 2027-07-01 }'),
 }

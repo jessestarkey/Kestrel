@@ -15,7 +15,7 @@ mock_provider "azurerm" {
 
 variables {
   state_passphrase        = "test-only-passphrase"
-  administrator_passwords = { dtrack = "test-only-password" }
+  administrator_passwords = { dtrack = "test-only-password", confluence = "test-only-password" }
 }
 
 run "the_server_is_private_and_on_its_own_key" {
@@ -29,6 +29,11 @@ run "the_server_is_private_and_on_its_own_key" {
   assert {
     condition     = endswith(azurerm_postgresql_flexible_server.this["dtrack"].customer_managed_key[0].key_vault_key_id, "/keys/dtrack-db")
     error_message = "The server's data and backups must be encrypted under its own key."
+  }
+
+  assert {
+    condition     = endswith(azurerm_postgresql_flexible_server.this["confluence"].customer_managed_key[0].key_vault_key_id, "/keys/confluence-db") && azurerm_postgresql_flexible_server.this["confluence"].public_network_access_enabled == false
+    error_message = "Confluence's server must be private and encrypted under its own key."
   }
 
   assert {

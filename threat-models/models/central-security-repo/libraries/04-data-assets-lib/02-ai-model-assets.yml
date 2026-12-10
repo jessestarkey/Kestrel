@@ -1,0 +1,113 @@
+# ==============================================================================
+# KESTREL data assets: AI model assets.
+#
+# Copy an entry into a model's 04-data-assets.yml. Keep its ratings unless the model
+# holds a narrower slice of the data, and say why in its justification.
+# ==============================================================================
+
+data_assets:
+  Model Packages:
+    id: model-packages
+    description: >
+      Trained and certified model weights, with their signatures, lineage, and evaluation
+      records.
+    usage: business
+    tags:
+      - data:release-candidate
+      - data:provenance-tracked
+    origin: Model training and Certification to Field
+    owner: ML Team
+    quantity: many
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Weights encode what the mission record taught them.
+
+      Integrity (Mission-Critical): A replaced model changes every detection, aboard and in the
+      cloud.
+
+      Availability (Important): The current model keeps serving until a new one is needed.
+
+  Federated Model Updates:
+    id: federated-updates
+    description: >
+      Model updates the aircraft contribute to each federated learning round.
+    usage: business
+    tags:
+      - data:external-feed-ingest
+    origin: The aircraft
+    owner: ML Team
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Updates can leak what the aircraft saw.
+
+      Integrity (Critical): A poisoned update shapes the candidate model.
+
+      Availability (Operational): Rounds can wait.
+
+  Prompts and Responses:
+    id: prompts-and-responses
+    description: >
+      Questions users and agents send to the foundation model, the retrieved context, and the
+      answers.
+    usage: business
+    tags:
+      - data:payload
+    origin: Users, the assistant, and the agents
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Prompts carry mission context and retrieved
+      reports.
+
+      Integrity (Important): An injected instruction changes an answer or an action.
+
+      Availability (Important): Users fall back to search without them.
+
+  Report Embeddings:
+    id: report-embeddings
+    description: >
+      Embeddings of both teams' mission reports in the report index.
+    usage: business
+    tags:
+      - data:payload
+    origin: The embedding model endpoint
+    owner: Mission Team 1
+    quantity: very-many
+    confidentiality: strictly-confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Embeddings can be inverted toward the reports
+      they encode.
+
+      Integrity (Important): Poisoned embeddings steer retrieval.
+
+      Availability (Important): The assistant stops answering without them.
+
+  Agent Memory and Tool Calls:
+    id: agent-memory
+    description: >
+      What an agent keeps between sessions and the calls it makes to its tools, with their
+      results.
+    usage: business
+    tags: []
+    origin: The coding agent and the mission-planning agent
+    owner: Each owning team
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Memory holds what users told the agent.
+
+      Integrity (Critical): Poisoned memory steers later sessions.
+
+      Availability (Operational): Agents work without memory, only less well.

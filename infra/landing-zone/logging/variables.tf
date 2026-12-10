@@ -37,6 +37,15 @@ variable "exported_tables" {
   type        = list(string)
 }
 
+variable "entra_log_categories" {
+  description = "The Entra ID log categories the tenant sends to the security workspace."
+  type        = list(string)
+  validation {
+    condition     = alltrue([for c in ["SignInLogs", "NonInteractiveUserSignInLogs", "ServicePrincipalSignInLogs", "ManagedIdentitySignInLogs", "AuditLogs"] : contains(var.entra_log_categories, c)])
+    error_message = "Every sign-in category and the audit log must be sent."
+  }
+}
+
 variable "tags" {
   type = map(string)
 }

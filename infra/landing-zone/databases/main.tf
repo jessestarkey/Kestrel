@@ -93,11 +93,12 @@ resource "azurerm_postgresql_flexible_server" "this" {
 # TLS 1.2 or later on every connection (KMP, Section 1), and only the extensions each
 # server's application needs.
 locals {
-  parameters = merge([for k, s in var.servers : {
+  parameters = merge([for k, s in var.servers : merge({
     "${k}/require_secure_transport" = { server = k, name = "require_secure_transport", value = "on" }
     "${k}/ssl_min_protocol_version" = { server = k, name = "ssl_min_protocol_version", value = "TLSv1.2" }
-    "${k}/azure.extensions"         = { server = k, name = "azure.extensions", value = join(",", s.extensions) }
-  }]...)
+    }, length(s.extensions) == 0 ? {} : {
+    "${k}/azure.extensions" = { server = k, name = "azure.extensions", value = join(",", s.extensions) }
+  })]...)
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "this" {

@@ -11,6 +11,8 @@ logic, which the Automation for Jira rule and the threat model both follow:
   is_ai(form, request)     the request has an AI answer other than None
   validate_ai(form, req)   an AI request completes the AI section and its questions
   propose_tier(form, req)  the tier the AI answers give, under the charter's criteria
+  rigor(form, request)     the threat model rigor the answers require, full or
+                           data-flow, under ASP Section 2. AP-1.4.3
 
 Run from the repository root to route a filed record:
   python infra/jira/intake.py infra/jira/records/<record>.yaml
@@ -124,6 +126,14 @@ def route(form, request):
         if hit:
             opened += [o for o in r['open'] if o not in opened]
     return opened
+
+
+def rigor(form, request):
+    """The threat model rigor the request's answers require: full or data-flow."""
+    for w in form['rigor']['full_when']:
+        if any(a in w['any_of'] for a in answers(request, w['item'], form['unconfirmed_marker'])):
+            return 'full'
+    return form['rigor']['otherwise']
 
 
 def prefill(form, request):

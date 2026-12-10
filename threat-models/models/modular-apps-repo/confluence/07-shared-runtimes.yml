@@ -1,0 +1,21 @@
+# ==============================================================================
+# Shared Runtimes
+# Confluence
+# Copied from the KESTREL libraries, with this application's links and data assets added.
+# ==============================================================================
+
+shared_runtimes:
+
+  # Source library: 01-aks-node-pools.yml
+  Platform Prod Apps Node Pool:
+    id: pool-plat-prod-apps
+    description: 'The prod cluster in Platform Prod: the apps pool of Standard_D8s_v5 nodes, scaling from
+      2 to 6. Every node runs the hardened AKS node image with host encryption, and pods share its kernel.'
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    technical_assets_running:
+    - confluence
+    - istio-ingress-gateway
+    - secrets-store-csi-driver

@@ -3,9 +3,11 @@
 The rules, from the AP-1 design and ASP Section 1:
   (1) The request records exactly the fields ASP Section 1 lists, in its order.
   (2) The fixed questions are exactly the ones ASP Section 1 lists, in its order.
-  (3) Each library question keeps the pinned checklist item's selection rule and options
-      word for word, so its answers carry into the threat model unchanged. With
-      --library, the pin is compared with the methodology's file itself.
+  (3) Each library question keeps the checklist item's selection rule and options word
+      for word, so its answers carry into the threat model unchanged. The items are
+      compared with KESTREL's own copy of the methodology, which names the commit it was
+      imported from. AP-1.4.1. The rigor rule matches ASP Section 2 and names only
+      options the questions offer. AP-1.4.3.
   (4) The approval step has only its approve and decline transitions, with the PMO ISSE
       as its one required approver.
   (5) Every request opens the security impact analysis and the inventory registration,
@@ -36,6 +38,7 @@ argv = sys.argv[1:]
 lib = argv[argv.index('--library') + 1] if '--library' in argv else None
 argv = [a for i, a in enumerate(argv) if a != '--library' and (i == 0 or argv[i - 1] != '--library')] + [None] * 2
 form = I.load(argv[0])
+lib = lib or os.path.join(ROOT, form.get('library', {}).get('file', ''))
 asp = open(argv[1] or os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-Plan.md'), encoding='utf-8').read()
 errors = []
 
@@ -61,8 +64,11 @@ if asked != [q['item'] for q in form['questions']]:
     errors.append(f"questions: the form asks {[q['item'] for q in form['questions']]}, but ASP Section 1 lists {asked}")
 
 # (3) The pinned library items.
-if not re.fullmatch(r'[0-9a-f]{40}', str(form.get('library_pin', {}).get('commit', ''))):
-    errors.append('library_pin: the methodology must be pinned to a full commit')
+if not re.fullmatch(r'[0-9a-f]{40}', str(form.get('library', {}).get('imported_from', {}).get('commit', ''))):
+    errors.append('library: the imported copy must name the full commit it came from')
+if not os.path.isfile(lib):
+    errors.append(f"library: {form.get('library', {}).get('file')} is not in the repository")
+    lib = None
 for q in form['questions']:
     if q['source'] not in ('library', 'kestrel') or q['select'] not in ('one', 'multiple') or not q['options']:
         errors.append(f"questions: {q['item']} needs a source, a selection rule, and options")
@@ -77,6 +83,17 @@ if lib:
         opts = [o['option'] if isinstance(o, dict) else o for o in (f or {}).get('options', [])]
         if not f or f['select'] != q['select'] or opts != q['options']:
             errors.append(f"library: {q['item']} no longer matches the methodology's checklist item")
+
+# The rigor rule follows ASP Section 2's list.
+rules = form.get('rigor', {}).get('full_when', [])
+by_item = {q['item']: q['options'] for q in form['questions']}
+for w in rules:
+    if w['item'] not in by_item or not set(w['any_of']) <= set(by_item[w['item']]):
+        errors.append(f"rigor: {w['item']} names options the question does not offer")
+if sorted(o for w in rules for o in w['any_of']) != sorted(['Mission partners', 'Public users', 'Internet-facing endpoints', 'Yes', 'Yes']):
+    errors.append('rigor: the full-model rule must match ASP Section 2: partner-facing, internet-reachable, reaching the fleet, or called by an agent')
+if 'partner-facing, internet-reachable, able to act on aircraft, or callable by an agent gets the full model' not in asp:
+    errors.append('rigor: ASP Section 2 no longer states the rule this form encodes')
 
 # (4) The approval step.
 wf = form['workflow']
@@ -144,4 +161,4 @@ if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f"Application intake: {len(form['fields'])} fields and {len(form['questions'])} questions matching ASP Section 1, "
-      f"{len(form['routing'])} routes, and {len(records)} filed records{', with the pin matching the methodology' if lib else ''}")
+      f"{len(form['routing'])} routes, and {len(records)} filed records{', matching the methodology' + chr(39) + 's own checklist' if lib else ''}")

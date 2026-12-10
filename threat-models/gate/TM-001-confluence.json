@@ -1,0 +1,841 @@
+{
+ "model": "TM-001",
+ "engine_commit": "8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99",
+ "run": "2027-12-23",
+ "risks": [
+  {
+   "id": "broken-function-level-authorization@confluence",
+   "category": "broken-function-level-authorization",
+   "severity": "critical",
+   "title": "Broken Function-Level Authorization (BFLA) risk at Confluence"
+  },
+  {
+   "id": "broken-function-level-authorization@entra-id",
+   "category": "broken-function-level-authorization",
+   "severity": "critical",
+   "title": "Broken Function-Level Authorization (BFLA) risk at Entra ID"
+  },
+  {
+   "id": "dynamic-code-rce@confluence",
+   "category": "dynamic-code-rce",
+   "severity": "critical",
+   "title": "RCE Risk at Confluence"
+  },
+  {
+   "id": "exposed-admin-panel@confluence",
+   "category": "exposed-admin-panel",
+   "severity": "critical",
+   "title": "Admin Panel Exposure Risk at Confluence"
+  },
+  {
+   "id": "sql-nosql-injection@confluence@confluence-database@confluence>database",
+   "category": "sql-nosql-injection",
+   "severity": "critical",
+   "title": "SQL/NoSQL-Injection risk at Confluence against database Confluence Database via Database"
+  },
+  {
+   "id": "broken-object-level-authorization@confluence",
+   "category": "broken-object-level-authorization",
+   "severity": "high",
+   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Confluence"
+  },
+  {
+   "id": "broken-object-level-authorization@entra-id",
+   "category": "broken-object-level-authorization",
+   "severity": "high",
+   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Entra ID"
+  },
+  {
+   "id": "broken-object-property-level-authorization@confluence",
+   "category": "broken-object-property-level-authorization",
+   "severity": "high",
+   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Confluence"
+  },
+  {
+   "id": "broken-object-property-level-authorization@entra-id",
+   "category": "broken-object-property-level-authorization",
+   "severity": "high",
+   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Entra ID"
+  },
+  {
+   "id": "bulk-import-export-abuse@confluence",
+   "category": "bulk-import-export-abuse",
+   "severity": "high",
+   "title": "Import/Export Abuse Risk at Confluence"
+  },
+  {
+   "id": "cluster-control-plane-audit-gap@shared-runtime:pool-plat-prod-apps",
+   "category": "cluster-control-plane-audit-gap",
+   "severity": "high",
+   "title": "Container Orchestrator Control-Plane Audit Logging Gap risk at Platform Prod Apps Node Pool"
+  },
+  {
+   "id": "cross-site-request-forgery@confluence@istio-ingress-gateway>confluence-route",
+   "category": "cross-site-request-forgery",
+   "severity": "high",
+   "title": "Cross-Site Request Forgery (CSRF) risk at Confluence via Confluence Route from Istio Ingress Gateway"
+  },
+  {
+   "id": "cross-site-scripting@confluence",
+   "category": "cross-site-scripting",
+   "severity": "high",
+   "title": "Cross-Site Scripting (XSS) risk at Confluence"
+  },
+  {
+   "id": "cui-telemetry-spillage@app-gateway",
+   "category": "cui-telemetry-spillage",
+   "severity": "high",
+   "title": "CUI Telemetry Spillage risk at Application Gateway WAF"
+  },
+  {
+   "id": "cui-telemetry-spillage@confluence",
+   "category": "cui-telemetry-spillage",
+   "severity": "high",
+   "title": "CUI Telemetry Spillage risk at Confluence"
+  },
+  {
+   "id": "cui-telemetry-spillage@confluence-database",
+   "category": "cui-telemetry-spillage",
+   "severity": "high",
+   "title": "CUI Telemetry Spillage risk at Confluence Database"
+  },
+  {
+   "id": "cui-telemetry-spillage@entra-id",
+   "category": "cui-telemetry-spillage",
+   "severity": "high",
+   "title": "CUI Telemetry Spillage risk at Entra ID"
+  },
+  {
+   "id": "cui-telemetry-spillage@spoke-vault",
+   "category": "cui-telemetry-spillage",
+   "severity": "high",
+   "title": "CUI Telemetry Spillage risk at Spoke Key Vault"
+  },
+  {
+   "id": "dangerous-container-capabilities@confluence",
+   "category": "dangerous-container-capabilities",
+   "severity": "high",
+   "title": "Dangerous Container Linux Capabilities risk at Confluence"
+  },
+  {
+   "id": "dangling-dns-subdomain-takeover@app-gateway",
+   "category": "dangling-dns-subdomain-takeover",
+   "severity": "high",
+   "title": "Dangling DNS Risk at Application Gateway WAF"
+  },
+  {
+   "id": "dlp-egress-blind-spot@confluence",
+   "category": "dlp-egress-blind-spot",
+   "severity": "high",
+   "title": "DLP Egress Gap Risk at Confluence"
+  },
+  {
+   "id": "hardcoded-credentials-secrets-sprawl@confluence",
+   "category": "hardcoded-credentials-secrets-sprawl",
+   "severity": "high",
+   "title": "Hardcoded Credentials and Secrets Sprawl risk at Confluence"
+  },
+  {
+   "id": "hardcoded-credentials-secrets-sprawl@istio-ingress-gateway",
+   "category": "hardcoded-credentials-secrets-sprawl",
+   "severity": "high",
+   "title": "Hardcoded Credentials and Secrets Sprawl risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "insecure-session-management@app-gateway",
+   "category": "insecure-session-management",
+   "severity": "high",
+   "title": "Insecure Session Management risk at Application Gateway WAF"
+  },
+  {
+   "id": "insecure-session-management@confluence",
+   "category": "insecure-session-management",
+   "severity": "high",
+   "title": "Insecure Session Management risk at Confluence"
+  },
+  {
+   "id": "insecure-session-management@istio-ingress-gateway",
+   "category": "insecure-session-management",
+   "severity": "high",
+   "title": "Insecure Session Management risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "insufficient-audit-logging@app-gateway",
+   "category": "insufficient-audit-logging",
+   "severity": "high",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Application Gateway WAF"
+  },
+  {
+   "id": "insufficient-audit-logging@confluence",
+   "category": "insufficient-audit-logging",
+   "severity": "high",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Confluence"
+  },
+  {
+   "id": "insufficient-audit-logging@entra-id",
+   "category": "insufficient-audit-logging",
+   "severity": "high",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Entra ID"
+  },
+  {
+   "id": "malicious-file-parsing@confluence",
+   "category": "malicious-file-parsing",
+   "severity": "high",
+   "title": "Archive Processing Risk at Confluence"
+  },
+  {
+   "id": "media-sanitization-procedure-gap@cloud-network-hub",
+   "category": "media-sanitization-procedure-gap",
+   "severity": "high",
+   "title": "Media Sanitization Procedure Gap risk at Cloud Network Hub Firewalls"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@confluence",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "high",
+   "title": "Mishandling of Exceptional Conditions risk at Confluence"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@entra-id",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "high",
+   "title": "Mishandling of Exceptional Conditions risk at Entra ID"
+  },
+  {
+   "id": "missing-authentication@confluence>shared-home@confluence@confluence-shared-home",
+   "category": "missing-authentication",
+   "severity": "high",
+   "title": "Missing Authentication covering communication link Shared Home from Confluence to Confluence Shared Home"
+  },
+  {
+   "id": "missing-endpoint-security-agents@cloud-network-hub",
+   "category": "missing-endpoint-security-agents",
+   "severity": "high",
+   "title": "Missing Endpoint Security Agents risk at Cloud Network Hub Firewalls"
+  },
+  {
+   "id": "missing-token-binding@entra-id",
+   "category": "missing-token-binding",
+   "severity": "high",
+   "title": "Token Binding Gap Risk at Entra ID"
+  },
+  {
+   "id": "missing-vault-isolation@spoke-vault",
+   "category": "missing-vault-isolation",
+   "severity": "high",
+   "title": "Missing Vault Isolation to further encapsulate and protect vault-related asset Spoke Key Vault against unrelated lower protected assets in the same network segment, which might be easier to compromise by attackers"
+  },
+  {
+   "id": "missing-waf@confluence",
+   "category": "missing-waf",
+   "severity": "high",
+   "title": "Missing Web Application Firewall (WAF) risk at Confluence"
+  },
+  {
+   "id": "mutable-container-filesystem@confluence",
+   "category": "mutable-container-filesystem",
+   "severity": "high",
+   "title": "Mutable Container Filesystem risk at Confluence"
+  },
+  {
+   "id": "network-ids-blind-spot@entra-id",
+   "category": "network-ids-blind-spot",
+   "severity": "high",
+   "title": "Network IDS Blind Spot Risk at Entra ID"
+  },
+  {
+   "id": "oauth-illicit-consent-grant@entra-id",
+   "category": "oauth-illicit-consent-grant",
+   "severity": "high",
+   "title": "OAuth Consent Grant Risk at Entra ID"
+  },
+  {
+   "id": "oauth-oidc-vulnerabilities@entra-id",
+   "category": "oauth-oidc-vulnerabilities",
+   "severity": "high",
+   "title": "OAuth/OIDC Risk at Entra ID"
+  },
+  {
+   "id": "path-traversal@confluence@confluence-shared-home@confluence>shared-home",
+   "category": "path-traversal",
+   "severity": "high",
+   "title": "Path-Traversal risk at Confluence against filesystem Confluence Shared Home via Shared Home"
+  },
+  {
+   "id": "pdf-generation-injection@confluence",
+   "category": "pdf-generation-injection",
+   "severity": "high",
+   "title": "PDF Generation Injection Risk at Confluence"
+  },
+  {
+   "id": "permissive-cors-framing-policy@app-gateway",
+   "category": "permissive-cors-framing-policy",
+   "severity": "high",
+   "title": "CORS/Framing Policy Gap Risk at Application Gateway WAF"
+  },
+  {
+   "id": "permissive-cors-framing-policy@entra-id",
+   "category": "permissive-cors-framing-policy",
+   "severity": "high",
+   "title": "CORS/Framing Policy Gap Risk at Entra ID"
+  },
+  {
+   "id": "saml-assertion-vulnerabilities@confluence",
+   "category": "saml-assertion-vulnerabilities",
+   "severity": "high",
+   "title": "SAML Security Risk at Confluence"
+  },
+  {
+   "id": "search-index-abuse@confluence",
+   "category": "search-index-abuse",
+   "severity": "high",
+   "title": "Search Index Risk at Confluence"
+  },
+  {
+   "id": "server-side-request-forgery@app-gateway@cloud-network-hub@app-gateway>hub-inspection",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Application Gateway WAF server-side web-requesting the target Cloud Network Hub Firewalls via Hub Inspection"
+  },
+  {
+   "id": "server-side-request-forgery@cloud-network-hub@istio-ingress-gateway@cloud-network-hub>platform-prod-gateway",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Cloud Network Hub Firewalls server-side web-requesting the target Istio Ingress Gateway via Platform Prod Gateway"
+  },
+  {
+   "id": "unauthorized-marketplace-plugin@confluence",
+   "category": "unauthorized-marketplace-plugin",
+   "severity": "high",
+   "title": "Plugin Risk at Confluence"
+  },
+  {
+   "id": "undocumented-containment-disposition@cloud-network-hub",
+   "category": "undocumented-containment-disposition",
+   "severity": "high",
+   "title": "Containment Disposition Gap Risk at Cloud Network Hub Firewalls"
+  },
+  {
+   "id": "undocumented-containment-disposition@entra-id",
+   "category": "undocumented-containment-disposition",
+   "severity": "high",
+   "title": "Containment Disposition Gap Risk at Entra ID"
+  },
+  {
+   "id": "unencrypted-communication@confluence>shared-home@confluence@confluence-shared-home",
+   "category": "unencrypted-communication",
+   "severity": "high",
+   "title": "Unencrypted Communication named Shared Home between Confluence and Confluence Shared Home"
+  },
+  {
+   "id": "unguarded-access-from-internet@entra-id@kestrel-user-browser@kestrel-user-browser>entra-sign-in",
+   "category": "unguarded-access-from-internet",
+   "severity": "high",
+   "title": "Unguarded Access from Internet of Entra ID by KESTREL User Browser via Entra Sign-In"
+  },
+  {
+   "id": "unhardened-os-missing-patch-management@cloud-network-hub",
+   "category": "unhardened-os-missing-patch-management",
+   "severity": "high",
+   "title": "Unhardened OS / Missing Patch Management risk at Cloud Network Hub Firewalls"
+  },
+  {
+   "id": "untrusted-container-image@confluence",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at Confluence"
+  },
+  {
+   "id": "untrusted-container-image@istio-ingress-gateway",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "untrusted-container-image@secrets-store-csi-driver",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at Secrets Store CSI Driver"
+  },
+  {
+   "id": "backup-admin-privilege-separation-gap@confluence-database",
+   "category": "backup-admin-privilege-separation-gap",
+   "severity": "elevated",
+   "title": "Backup Admin Separation Risk at Confluence Database"
+  },
+  {
+   "id": "backup-admin-privilege-separation-gap@confluence-shared-home",
+   "category": "backup-admin-privilege-separation-gap",
+   "severity": "elevated",
+   "title": "Backup Admin Separation Risk at Confluence Shared Home"
+  },
+  {
+   "id": "backup-immutability-not-enforced@confluence-database",
+   "category": "backup-immutability-not-enforced",
+   "severity": "elevated",
+   "title": "Backup Immutability Risk at Confluence Database"
+  },
+  {
+   "id": "backup-immutability-not-enforced@confluence-shared-home",
+   "category": "backup-immutability-not-enforced",
+   "severity": "elevated",
+   "title": "Backup Immutability Risk at Confluence Shared Home"
+  },
+  {
+   "id": "cui-telemetry-spillage@confluence-shared-home",
+   "category": "cui-telemetry-spillage",
+   "severity": "elevated",
+   "title": "CUI Telemetry Spillage risk at Confluence Shared Home"
+  },
+  {
+   "id": "cui-telemetry-spillage@istio-ingress-gateway",
+   "category": "cui-telemetry-spillage",
+   "severity": "elevated",
+   "title": "CUI Telemetry Spillage risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "dangerous-container-capabilities@istio-ingress-gateway",
+   "category": "dangerous-container-capabilities",
+   "severity": "elevated",
+   "title": "Dangerous Container Linux Capabilities risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "dangerous-container-capabilities@secrets-store-csi-driver",
+   "category": "dangerous-container-capabilities",
+   "severity": "elevated",
+   "title": "Dangerous Container Linux Capabilities risk at Secrets Store CSI Driver"
+  },
+  {
+   "id": "data-store-audit-detection-gap@confluence-database",
+   "category": "data-store-audit-detection-gap",
+   "severity": "elevated",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Confluence Database"
+  },
+  {
+   "id": "data-store-audit-detection-gap@confluence-shared-home",
+   "category": "data-store-audit-detection-gap",
+   "severity": "elevated",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Confluence Shared Home"
+  },
+  {
+   "id": "data-store-audit-detection-gap@spoke-vault",
+   "category": "data-store-audit-detection-gap",
+   "severity": "elevated",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Spoke Key Vault"
+  },
+  {
+   "id": "deprecated-tls-weak-ciphers@app-gateway",
+   "category": "deprecated-tls-weak-ciphers",
+   "severity": "elevated",
+   "title": "Weak TLS Configuration Risk at Application Gateway WAF"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@confluence@cloud-network-hub@cloud-network-hub>platform-prod-gateway->istio-ingress-gateway>confluence-route",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "elevated",
+   "title": "Denial-of-Service risky access of Confluence by Cloud Network Hub Firewalls via Platform Prod Gateway forwarded via Istio Ingress Gateway"
+  },
+  {
+   "id": "fips-non-compliant-cryptography@app-gateway",
+   "category": "fips-non-compliant-cryptography",
+   "severity": "elevated",
+   "title": "FIPS Compliance Check at Application Gateway WAF"
+  },
+  {
+   "id": "insufficient-audit-logging@confluence-database",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Confluence Database"
+  },
+  {
+   "id": "insufficient-audit-logging@confluence-shared-home",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Confluence Shared Home"
+  },
+  {
+   "id": "insufficient-audit-logging@istio-ingress-gateway",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "insufficient-audit-logging@spoke-vault",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Spoke Key Vault"
+  },
+  {
+   "id": "key-management-separation-of-duties-violation@spoke-vault",
+   "category": "key-management-separation-of-duties-violation",
+   "severity": "elevated",
+   "title": "Key Management Separation-of-Duties Violation risk at Spoke Key Vault"
+  },
+  {
+   "id": "key-rotation-escrow-neglect@spoke-vault",
+   "category": "key-rotation-escrow-neglect",
+   "severity": "elevated",
+   "title": "Key Rotation and Escrow Neglect risk at Spoke Key Vault"
+  },
+  {
+   "id": "key-storage-ownership-hardening-gap@spoke-vault",
+   "category": "key-storage-ownership-hardening-gap",
+   "severity": "elevated",
+   "title": "Key Storage and Ownership Hardening Gap risk at Spoke Key Vault"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-plat-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-government",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure Government"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-paas-services",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure PaaS Services"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-tenant-services",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure Tenant Services"
+  },
+  {
+   "id": "missing-cloud-hardening@kestrel-cloud",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at KESTREL Cloud Boundary"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-plat-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-dmz-edge",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at DMZ Edge Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-hub-trust",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Hub Trust Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-dmz",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at DMZ VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-hub",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Hub VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-plat-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod VNet"
+  },
+  {
+   "id": "missing-data-retention-schedule@confluence-database",
+   "category": "missing-data-retention-schedule",
+   "severity": "elevated",
+   "title": "Missing Data Retention and Disposition Schedule risk at Confluence Database"
+  },
+  {
+   "id": "missing-data-retention-schedule@confluence-shared-home",
+   "category": "missing-data-retention-schedule",
+   "severity": "elevated",
+   "title": "Missing Data Retention and Disposition Schedule risk at Confluence Shared Home"
+  },
+  {
+   "id": "missing-data-retention-schedule@spoke-vault",
+   "category": "missing-data-retention-schedule",
+   "severity": "elevated",
+   "title": "Missing Data Retention and Disposition Schedule risk at Spoke Key Vault"
+  },
+  {
+   "id": "missing-hardening@confluence-database",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Confluence Database"
+  },
+  {
+   "id": "missing-hardening@entra-id",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Entra ID"
+  },
+  {
+   "id": "missing-hardening@spoke-vault",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Spoke Key Vault"
+  },
+  {
+   "id": "mutable-container-filesystem@istio-ingress-gateway",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "mutable-container-filesystem@secrets-store-csi-driver",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at Secrets Store CSI Driver"
+  },
+  {
+   "id": "network-ids-blind-spot@confluence",
+   "category": "network-ids-blind-spot",
+   "severity": "elevated",
+   "title": "Network IDS Blind Spot Risk at Confluence"
+  },
+  {
+   "id": "network-ids-blind-spot@istio-ingress-gateway",
+   "category": "network-ids-blind-spot",
+   "severity": "elevated",
+   "title": "Network IDS Blind Spot Risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "recovery-objective-definition-gap@confluence-database",
+   "category": "recovery-objective-definition-gap",
+   "severity": "elevated",
+   "title": "RTO/RPO Gap Risk at Confluence Database"
+  },
+  {
+   "id": "recovery-objective-definition-gap@confluence-shared-home",
+   "category": "recovery-objective-definition-gap",
+   "severity": "elevated",
+   "title": "RTO/RPO Gap Risk at Confluence Shared Home"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@app-gateway",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "elevated",
+   "title": "Security Control Tamper Resistance Gap risk at Application Gateway WAF"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@cloud-network-hub",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "elevated",
+   "title": "Security Control Tamper Resistance Gap risk at Cloud Network Hub Firewalls"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@spoke-vault",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "elevated",
+   "title": "Security Control Tamper Resistance Gap risk at Spoke Key Vault"
+  },
+  {
+   "id": "server-side-request-forgery@istio-ingress-gateway@confluence@istio-ingress-gateway>confluence-route",
+   "category": "server-side-request-forgery",
+   "severity": "elevated",
+   "title": "Server-Side Request Forgery (SSRF) risk at Istio Ingress Gateway server-side web-requesting the target Confluence via Confluence Route"
+  },
+  {
+   "id": "server-side-request-forgery@secrets-store-csi-driver@spoke-vault@secrets-store-csi-driver>spoke-vault",
+   "category": "server-side-request-forgery",
+   "severity": "elevated",
+   "title": "Server-Side Request Forgery (SSRF) risk at Secrets Store CSI Driver server-side web-requesting the target Spoke Key Vault via Spoke Vault"
+  },
+  {
+   "id": "undocumented-containment-disposition@confluence",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at Confluence"
+  },
+  {
+   "id": "undocumented-credential-blast-radius@spoke-vault",
+   "category": "undocumented-credential-blast-radius",
+   "severity": "elevated",
+   "title": "Credential Blast Radius Risk at Spoke Key Vault"
+  },
+  {
+   "id": "unscanned-data-store@confluence-database",
+   "category": "unscanned-data-store",
+   "severity": "elevated",
+   "title": "Unclassified or Unscanned Data Store risk at Confluence Database"
+  },
+  {
+   "id": "unscanned-data-store@confluence-shared-home",
+   "category": "unscanned-data-store",
+   "severity": "elevated",
+   "title": "Unclassified or Unscanned Data Store risk at Confluence Shared Home"
+  },
+  {
+   "id": "unscanned-data-store@spoke-vault",
+   "category": "unscanned-data-store",
+   "severity": "elevated",
+   "title": "Unclassified or Unscanned Data Store risk at Spoke Key Vault"
+  },
+  {
+   "id": "untested-restoration-procedure@confluence-database",
+   "category": "untested-restoration-procedure",
+   "severity": "elevated",
+   "title": "Untested Restore Risk at Confluence Database"
+  },
+  {
+   "id": "untested-restoration-procedure@confluence-shared-home",
+   "category": "untested-restoration-procedure",
+   "severity": "elevated",
+   "title": "Untested Restore Risk at Confluence Shared Home"
+  },
+  {
+   "id": "backup-integrity-recovery-gap@confluence-database",
+   "category": "backup-integrity-recovery-gap",
+   "severity": "medium",
+   "title": "Backup Integrity Risk at Confluence Database"
+  },
+  {
+   "id": "backup-integrity-recovery-gap@confluence-shared-home",
+   "category": "backup-integrity-recovery-gap",
+   "severity": "medium",
+   "title": "Backup Integrity Risk at Confluence Shared Home"
+  },
+  {
+   "id": "backup-key-rotation-retention-mismatch@confluence-database",
+   "category": "backup-key-rotation-retention-mismatch",
+   "severity": "medium",
+   "title": "Backup Key Rotation Risk at Confluence Database"
+  },
+  {
+   "id": "backup-key-rotation-retention-mismatch@confluence-shared-home",
+   "category": "backup-key-rotation-retention-mismatch",
+   "severity": "medium",
+   "title": "Backup Key Rotation Risk at Confluence Shared Home"
+  },
+  {
+   "id": "data-store-audit-detection-gap@log-analytics-workspace",
+   "category": "data-store-audit-detection-gap",
+   "severity": "medium",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Log Analytics Security Workspace"
+  },
+  {
+   "id": "deprecated-tls-weak-ciphers@istio-ingress-gateway",
+   "category": "deprecated-tls-weak-ciphers",
+   "severity": "medium",
+   "title": "Weak TLS Configuration Risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@istio-ingress-gateway@cloud-network-hub@cloud-network-hub>platform-prod-gateway->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of Istio Ingress Gateway by Cloud Network Hub Firewalls via Platform Prod Gateway"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@spoke-vault@secrets-store-csi-driver@secrets-store-csi-driver>spoke-vault->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of Spoke Key Vault by Secrets Store CSI Driver via Spoke Vault"
+  },
+  {
+   "id": "fips-non-compliant-cryptography@istio-ingress-gateway",
+   "category": "fips-non-compliant-cryptography",
+   "severity": "medium",
+   "title": "FIPS Compliance Check at Istio Ingress Gateway"
+  },
+  {
+   "id": "missing-data-retention-schedule@log-analytics-workspace",
+   "category": "missing-data-retention-schedule",
+   "severity": "medium",
+   "title": "Missing Data Retention and Disposition Schedule risk at Log Analytics Security Workspace"
+  },
+  {
+   "id": "mixed-targets-on-shared-runtime@pool-plat-prod-apps",
+   "category": "mixed-targets-on-shared-runtime",
+   "severity": "medium",
+   "title": "Mixed Targets on Shared Runtime named Platform Prod Apps Node Pool might enable attackers moving from one less valuable target to a more valuable one"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@log-analytics-workspace",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "medium",
+   "title": "Security Control Tamper Resistance Gap risk at Log Analytics Security Workspace"
+  },
+  {
+   "id": "server-side-request-forgery@app-gateway@log-analytics-workspace@app-gateway>gateway-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "Server-Side Request Forgery (SSRF) risk at Application Gateway WAF server-side web-requesting the target Log Analytics Security Workspace via Gateway Logs"
+  },
+  {
+   "id": "server-side-request-forgery@cloud-network-hub@log-analytics-workspace@cloud-network-hub>firewall-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "Server-Side Request Forgery (SSRF) risk at Cloud Network Hub Firewalls server-side web-requesting the target Log Analytics Security Workspace via Firewall Logs"
+  },
+  {
+   "id": "server-side-request-forgery@confluence-database@log-analytics-workspace@confluence-database>database-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "Server-Side Request Forgery (SSRF) risk at Confluence Database server-side web-requesting the target Log Analytics Security Workspace via Database Logs"
+  },
+  {
+   "id": "server-side-request-forgery@confluence-shared-home@log-analytics-workspace@confluence-shared-home>storage-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "Server-Side Request Forgery (SSRF) risk at Confluence Shared Home server-side web-requesting the target Log Analytics Security Workspace via Storage Logs"
+  },
+  {
+   "id": "server-side-request-forgery@confluence@log-analytics-workspace@confluence>application-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "Server-Side Request Forgery (SSRF) risk at Confluence server-side web-requesting the target Log Analytics Security Workspace via Application Logs"
+  },
+  {
+   "id": "server-side-request-forgery@entra-id@log-analytics-workspace@entra-id>sign-in-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "Server-Side Request Forgery (SSRF) risk at Entra ID server-side web-requesting the target Log Analytics Security Workspace via Sign-In Logs"
+  },
+  {
+   "id": "server-side-request-forgery@spoke-vault@log-analytics-workspace@spoke-vault>vault-logs",
+   "category": "server-side-request-forgery",
+   "severity": "medium",
+   "title": "Server-Side Request Forgery (SSRF) risk at Spoke Key Vault server-side web-requesting the target Log Analytics Security Workspace via Vault Logs"
+  },
+  {
+   "id": "undocumented-containment-disposition@istio-ingress-gateway",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at Istio Ingress Gateway"
+  },
+  {
+   "id": "unscanned-data-store@log-analytics-workspace",
+   "category": "unscanned-data-store",
+   "severity": "medium",
+   "title": "Unclassified or Unscanned Data Store risk at Log Analytics Security Workspace"
+  },
+  {
+   "id": "missing-identity-store",
+   "category": "missing-identity-store",
+   "severity": "none",
+   "title": "Missing Identity Store in the threat model"
+  },
+  {
+   "id": "wrong-communication-link-content@confluence@confluence>mounted-secrets",
+   "category": "wrong-communication-link-content",
+   "severity": "none",
+   "title": "Wrong Communication Link Content (protocol type \"local-file-access\" does not match target technology type \"tool\": expected \"local-file-system\") at Confluence regarding communication link Mounted Secrets"
+  }
+ ]
+}

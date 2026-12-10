@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.4 |
-| Date | 2027-12-08 |
+| ASP Version | 1.5 |
+| Date | 2027-12-23 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -34,6 +34,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.2 | 2027-11-15 | PMO ISSE, with program counsel for the licenses | Stated the license and provenance criteria as thresholds the dependency review gate evaluates, with what checks each |
 | 1.3 | 2027-11-26 | PMO ISSE | Moved intake to Jira Service Management, asked the threat modeling methodology's checklist items at intake, and added review, approval, and routing to Section 1 |
 | 1.4 | 2027-12-08 | PMO ISSE, with the Platform Team | Added SBOM generation, storage, and distribution to Section 3 |
+| 1.5 | 2027-12-23 | PMO ISSE | Brought the threat modeling methodology and its asset libraries into the program repository, and added rigor scoping, the threat model register, and the design gate check to Section 2 |
 
 ---
 
@@ -86,7 +87,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 ## 2. Security Requirements and Threat Modeling
 
-*Traces to AP-1.3.2 and AP-1.4.1.*
+*Traces to AP-1.3.2, AP-1.4.1, AP-1.4.2, AP-1.4.3, AP-1.4.4, and AP-1.4.5.*
 
 **Where the requirements come from.** The PMO ISSE derives them from the CCSD's control set. OWASP ASVS 5.0 Level 2 is the reference. Level 3 applies to anything partner-facing, internet-reachable, or callable by an agent. Each requirement enters the team's backlog as an acceptance criterion with a test that proves it. A product owner accepts no story until its security tests pass.
 
@@ -102,7 +103,11 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 | Logging | Sign-ins, access decisions, privileged actions, and data exports are logged to Splunk with the user, action, object, and result. | Each event appears in Splunk during the test |
 | Cryptography | Only FIPS 140-3 validated modules through the platform libraries, with the TLS versions and algorithms KMP Section 1 sets. No team writes its own cryptography or fixes an algorithm in code, so the algorithm can change without a rebuild. | SAST finds no unapproved algorithm, library, or hardcoded algorithm choice |
 
-**The methodology.** KESTREL threat-models with Threagile, using the program's custom image. That image adds IL5 rules and a risk engine that cites MITRE ATLAS for AI. Each model is YAML in the GitLab threat model repository. It is built from the program's modular templates and shared asset libraries, never from a blank page. A team starts by reusing the closest existing model for the same kind of architecture.
+**The methodology.** KESTREL threat-models with Threagile, using the program's custom image. That image adds IL5 rules and a risk engine that cites MITRE ATLAS for AI. The methodology, its risk rules, and its templates live in the program repository's `threat-models` folder, imported from the threat modeling methodology at a recorded commit. The intake form's checklist questions are always compared with that copy. Each model is YAML in the same folder, built from the program's modular templates and asset libraries, never from a blank page. A team starts by reusing the closest existing model for the same kind of architecture.
+
+**The asset libraries.** The libraries describe KESTREL's own estate, so a model copies assets that exist. The networks, clusters, namespaces, segments, and node pools are generated from the infrastructure code. The technical assets, data assets, perimeters, and hosts are written by hand, and each technical asset names the system description component or managed service it stands for. A check fails if any component or managed service has no library entry, or if a generated library no longer matches the code.
+
+**The tooling.** The threat model workflow runs every model on each change. It builds the custom image from the Threagile fork at the commit the threat model register pins. It then merges the model's fragments, adds the program's risk rules, runs the analysis, gates the result, and keeps the report. In the real system the image comes through Artifactory's ghcr.io mirror after its signature is verified.
 
 **What a model contains.**
 
@@ -111,7 +116,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 - The risks the image finds, each with its mitigation or acceptance
 - For an AI use case or agent, its models, tools, and the data each tool can reach
 
-**Rigor.** Anything partner-facing, internet-reachable, able to act on aircraft, or callable by an agent gets the full model. Anything else may model only its data flows and trust boundaries, from a template.
+**Rigor.** Anything partner-facing, internet-reachable, able to act on aircraft, or callable by an agent gets the full model. Anything else may model only its data flows and trust boundaries, from a template. The intake answers decide which, by a rule the intake check holds to this paragraph. The threat model register records each intake request's required rigor, its model, and the date a pending model is due.
 
 **The design gate.** The PMO ISSE reviews each model before building starts. Findings use Threagile's own scale, from Low to Critical, as the risk charter sets out.
 
@@ -120,6 +125,8 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 | Critical or High | Mitigated in the design, or accepted under Risk Acceptance Process (`RK-1.4`), before building starts |
 | Elevated | A mitigation with an owner and a date, tracked in Jira |
 | Medium or Low | Tracked by the owning team |
+
+The PMO ISSE records the review in the threat model register as cleared or returned, with the run's findings kept as the gate snapshot. A returned model lists the findings left open, and building waits until each is mitigated in the design or accepted. A check holds every model's ledger to this table, so a gate cannot read cleared while a Critical or High finding is open. A COTS product's model covers the connections KESTREL builds around it, such as its sign-in, its stores, and its network path, and not the product's internals.
 
 An accepted risk joins the Architecture Risk Tracking register (`AP-5.1`). A change that adds an interface, data flow, external connection, or agent tool makes the model stale. The pipeline catches it at merge (`AP-2.20`).
 

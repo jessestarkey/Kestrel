@@ -1,0 +1,72 @@
+# ==============================================================================
+# KESTREL shared runtimes: the VDI host pools and the on-premises virtualization hosts.
+#
+# Written by hand. The AKS node pools are generated in 01-aks-node-pools.yml. Copy the
+# runtimes a model needs and list the assets each one runs.
+# ==============================================================================
+
+shared_runtimes:
+  VDI Platform Host Pool:
+    id: vdi-pool-platform
+    description: The platform host pool on dedicated hosts, serving Tier 1 administrators, with privileged elevation
+      only inside the session. Sessions on one host share its operating system.
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    - feature:vdi-path
+    technical_assets_running: []
+  VDI ML Host Pool:
+    id: vdi-pool-ml
+    description: The ml host pool on dedicated hosts, serving data scientists, reaching the experimentation workspaces
+      so notebook output stays in the session. Sessions on one host share its operating system.
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    - feature:vdi-path
+    technical_assets_running: []
+  VDI Developer Host Pool:
+    id: vdi-pool-developer
+    description: The developer host pool on dedicated hosts, serving developers using the coding agent, so the code
+      it works on stays in the session. Sessions on one host share its operating system.
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    - feature:vdi-path
+    technical_assets_running: []
+  VDI Vendor Host Pool:
+    id: vdi-pool-vendor
+    description: The vendor host pool on dedicated hosts, serving vendor engineers, reaching only brokered sessions
+      for an open support case. Sessions on one host share its operating system.
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    - feature:vdi-path
+    technical_assets_running: []
+  VDI CSSP Host Pool:
+    id: vdi-pool-cssp
+    description: The cssp host pool on dedicated hosts, serving the CSSP's analysts, with read access to the security
+      monitoring platform and no administrative access. Sessions on one host share its operating system.
+    tags:
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    - feature:vdi-path
+    technical_assets_running: []
+  Data Center Virtualization Hosts:
+    id: dc-kvm-hosts
+    description: The data center's KVM hosts on Red Hat Enterprise Linux. Every on-premises server runs on them,
+      sharing each host's hypervisor.
+    tags: &id001
+    - scope:ato-boundary
+    - zone:restricted
+    - compliance:fips-validated
+    technical_assets_running: []
+  Alternate Site Virtualization Hosts:
+    id: alt-kvm-hosts
+    description: The alternate site's KVM hosts, running its standby servers from the data center's golden images.
+    tags: *id001
+    technical_assets_running: []

@@ -1,0 +1,231 @@
+# ==============================================================================
+# KESTREL technical assets: The ML Team's training and serving workloads.
+#
+# Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
+# and stores and its communication links. Each entry names the system description
+# component or managed service it stands for, and check_libraries.py tests the trace.
+# ==============================================================================
+
+technical_assets:
+  # component: Model training cluster
+  # service: aml-training
+  Model Training Cluster:
+    id: model-training-cluster
+    description: >
+      Azure Machine Learning compute clusters of GPU virtual machines in ML Dev/Test, running
+      training and fine-tuning jobs in containers.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: batch-processing
+    tags:
+      - data:payload
+      - mgmt:csp-managed
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: ML Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Reads mission data released for training.
+
+      Integrity (Critical): Poisoned data or code yields a bad model.
+
+      Availability (Important): Training waits without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Federated learning aggregator
+  Federated Learning Aggregator:
+    id: federated-learning-aggregator
+    description: >
+      The Flower server that combines model updates contributed by the aircraft into a candidate
+      model.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ai
+    tags:
+      - ai:air-gapped-model-delivery
+    internet: false
+    machine: container
+    encryption: none
+    owner: ML Team
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Handles model updates from the aircraft.
+
+      Integrity (Critical): A poisoned update shapes the next model.
+
+      Availability (Operational): Federated rounds wait without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: true
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Experimentation workspaces
+  Experimentation Workspaces:
+    id: experimentation-workspaces
+    description: >
+      A notebook service giving each data scientist an individual server, reached only from the
+      ML VDI pool, with downloads disabled.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: web-application
+    tags:
+      - feature:dynamic-code-execution
+      - feature:vdi-path
+    internet: false
+    machine: container
+    encryption: none
+    owner: ML Team
+    confidentiality: strictly-confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Each workspace reads mission data.
+
+      Integrity (Important): Altered notebooks mislead experiments.
+
+      Availability (Operational): Exploration waits without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Detection model serving
+  Detection Model Serving:
+    id: detection-model-serving
+    description: >
+      KServe in ML Prod, serving the cloud EO/IR and RF detection models to each mission team.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ai
+    tags:
+      - ai:decision-support-output
+      - ai:model-package-signed
+    internet: false
+    machine: container
+    encryption: none
+    owner: ML Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Processes mission imagery and signals.
+
+      Integrity (Critical): A replaced model yields wrong detections.
+
+      Availability (Critical): Analysts lose detections without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: true
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Embedding model endpoint
+  Embedding Model Endpoint:
+    id: embedding-model-endpoint
+    description: >
+      The embedding model in ML Prod, which turns mission reports into embeddings for the report
+      index.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ai
+    tags:
+      - ai:model-package-signed
+    internet: false
+    machine: container
+    encryption: none
+    owner: ML Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Processes mission report text.
+
+      Integrity (Important): A replaced model degrades retrieval.
+
+      Availability (Important): Index updates wait without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: true
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Foundation model deployment
+  # service: foundation-model
+  Azure OpenAI Foundation Model:
+    id: foundation-model
+    description: >
+      The foundation model Azure OpenAI hosts in KESTREL's tenant, reached through a private
+      endpoint, with content filters on.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ai
+    tags:
+      - icon:azure-openai
+      - icon:azure-private-link
+      - ai:vendor-model-governed
+      - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: transparent
+    owner: ML Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Processes prompts that carry mission context.
+
+      Integrity (Important): A changed deployment or filter alters every answer.
+
+      Availability (Important): The assistant and agents stop answering without it.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

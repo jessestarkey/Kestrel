@@ -1,0 +1,96 @@
+# ==============================================================================
+# Abuse Cases and Security Requirements
+# Source library: 02-abuse-and-reqs-lib.yml
+# ==============================================================================
+#
+# HOW TO COMPOSE THIS FILE:
+#   1. Answer the feature checklist in 01-metadata.yml first, and place the
+#      tags and fields it implies on the technical assets (see
+#      01-metadata-lib.yml).
+#   2. Open 02-abuse-and-reqs-lib.yml and review each focus area's `triggers`
+#      list. The library header lists every focus area's triggers and sources.
+#   3. If any trigger tag or machine type is present in the technical assets,
+#      copy that focus area's abuse cases and security requirements into the
+#      sections below, exactly as they appear in the library.
+#   4. Tailor the copied requirements with the checklist's scoping notes.
+#      Replace a ruled-out section's rows with "Not applicable: <reason>"
+#      rather than deleting the section, and leave the OWASP rows unedited.
+#   5. Keep each title as it is, since the report pairs an abuse case with the
+#      requirement section that shares its control ID.
+#   6. Document the security design in the security_design section below (see
+#      SECURITY DESIGN).
+#
+# OUTPUT FORMAT (paste blocks from the library as they are):
+#
+#   "ASVS V8.3: Horizontal Privilege Escalation (IDOR)": >
+#     As an authenticated user, I want to ..., so that ...
+#
+#   "ASVS V8.3: Operation Level Authorization": |
+#     8.3.1 | <verbatim requirement text> | 1
+#
+# AI ASSISTANCE (optional):
+#   Provide this template, the library file, and the full system model to an
+#   AI assistant, and ask it to select and tailor the applicable blocks.
+#   Review the output for accuracy before committing.
+#
+# SECURITY DESIGN:
+#   This section records how the application meets the requirements above,
+#   grouped by the same focus areas. The report prints it after the
+#   requirements, as "Security Design".
+#
+#   Start from the design_elements in 01-metadata-lib.yml, which are the shared
+#   vocabulary for these rows. Each one gives the requirement IDs it usually
+#   meets and the checklist selections that make it relevant (suggested_when).
+#   Copy each relevant element's name and description as they are, since they
+#   stay generic so that every application reads the same, and write everything
+#   specific to this application (its tools, settings, and evidence) in the
+#   implementation. Add a row of your own only for a design element the library
+#   lacks, and give it a generic name and description too. Each row has five
+#   fields:
+#     name:           the library element's name
+#     description:    the library element's one-sentence objective
+#     status:         implemented, inherited (met by the platform or program),
+#                     partial, or planned
+#     requirements:   the section IDs the row meets, such as ASVS V6.1 or CP-9,
+#                     as they appear in the titles above
+#     implementation: how the application meets them, which tool or control
+#                     enforces it, and how it is verified
+#   Write each implementation once and list every requirement it meets, rather
+#   than repeating it per requirement. A section can also be met by several
+#   rows. Do not cite a section marked not applicable.
+#
+#   Keep each implementation short: one paragraph of facts, and at most one
+#   paragraph of open items that starts with [ANSWER REQUIRED] and numbers
+#   them (1), (2), and so on. Separate paragraphs with a blank line.
+#     Weak:   "Yes, we use an IdP."
+#     Strong: "All user and administrator logins federate to Entra ID over
+#              OIDC, with MFA enforced by conditional access. No local accounts
+#              exist. Verified by a quarterly sign-in log review."
+#   For an inherited row, name where the control comes from, such as the
+#   platform tool or the system-level control it inherits.
+#
+#   Under each focus area, the report lists the applicable requirement sections
+#   that no row cites, so a missing implementation shows up on review.
+#   validate_model.py warns about an unknown status or focus area, and about a
+#   requirement ID that matches no section or cites one marked not applicable.
+#
+# OUTPUT FORMAT:
+#
+#   security_design:
+#     Identity:
+#       - name: Enterprise SSO
+#         description: Every user and service is authenticated through approved
+#           mechanisms that are enforced at each entry point and documented.
+#         status: inherited
+#         requirements: [ASVS V6.1, ASVS V6.3, ASVS V6.5]
+#         implementation: >
+#           All user and administrator logins federate to Entra ID over OIDC,
+#           with MFA enforced by conditional access. Verified by a quarterly
+#           sign-in log review.
+# ==============================================================================
+
+abuse_cases:
+
+security_requirements:
+
+security_design:

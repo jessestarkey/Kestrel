@@ -12,7 +12,7 @@ KESTREL's real tools would be self-hosted inside its authorization boundary. Her
 
 | Open | Stands in for | Contents |
 |---|---|---|
-| [Program site](https://jessestarkey.github.io/Kestrel/) | The program's document portal | Links to every document below, the [outcome dependency graph](https://jessestarkey.github.io/Kestrel/dependencies/), the [landing zone console](https://jessestarkey.github.io/Kestrel/landing-zone/), and the [STIG checklists](https://jessestarkey.github.io/Kestrel/checklists/) |
+| [Program site](https://jessestarkey.github.io/Kestrel/) | The program's document portal | Links to every document below, the [outcome dependency graph](https://jessestarkey.github.io/Kestrel/dependencies/), the [landing zone console](https://jessestarkey.github.io/Kestrel/landing-zone/), the [STIG checklists](https://jessestarkey.github.io/Kestrel/checklists/), and the [threat models](https://jessestarkey.github.io/Kestrel/threat-models/) |
 | [`docs/`](docs/) | Configuration-controlled documents | The system description, CCSD, SADD, Security Implementation Plan, SCTM, and SSP |
 | [Project board](https://github.com/users/jessestarkey/projects/3) | Jira board | Every focus area's work, with each item's phase, team, dates, and activity metadata, moving through Backlog, Ready, In Progress, Blocked, In Review, and Done |
 | [Issues](https://github.com/jessestarkey/Kestrel/issues) | Jira issues | The same work as initiative, epics, stories, and sub-tasks, with blocked-by links between stories |
@@ -128,7 +128,7 @@ The system description, CCSD, SADD, Security Implementation Plan, SCTM, and SSP 
 
 Three more folders will hold the material that shows the design built, not just documented:
 
-- **`threat-models/`** holds threat models for KESTREL's components and data flows, as Threagile YAML.
+- **`threat-models/`** holds the threat modeling methodology, the asset libraries that describe KESTREL's estate, each application's Threagile model, and the register that records each model's design gate.
 - **`iac/`** holds infrastructure as code, such as OpenTofu, Kubernetes manifests, and policy as code, that implements SABER outcomes.
 - **`src/`** holds code examples, such as pipeline security gates and model serving controls.
 

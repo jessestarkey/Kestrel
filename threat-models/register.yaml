@@ -1,0 +1,106 @@
+# Threat model register. AP-1.4.3 and AP-1.4.4, under ASP Section 2.
+#
+# One entry per Application Intake record. The rigor is the one the intake answers
+# require (infra/jira/intake.py rigor). A modeled entry names its model folder, the
+# engine commit it ran on, and the PMO ISSE's design gate review, whose snapshot is the
+# reviewed run's findings. A pending entry has no model yet and names its due date.
+#
+# check_gate.py tests this register against the intake records, the models, and ASP
+# Section 2's severity table.
+
+engine:
+  image: threagile-kestrel
+  repository: https://github.com/jessestarkey/threagile
+  commit: 8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99
+
+models:
+  - id: TM-001
+    application: Confluence
+    intake: confluence.yaml
+    rigor: full
+    status: modeled
+    model: models/modular-apps-repo/confluence
+    gate:
+      reviewer: Jordan Ellery
+      date: 2027-12-23
+      snapshot: gate/TM-001-confluence.json
+      decision: returned
+      note: >
+        Reviewed again the same day after two design changes. Attachment malware scanning and
+        the Entra ID log export now mitigate two of the four High findings. Two stay open
+        until Risk Acceptance Process (RK-1.4) exists to accept them: no binding of the
+        session cookie to the device, and no client authentication on the NFS shared home.
+        Building waits for both.
+      open:
+        - missing-authentication@confluence>shared-home@confluence@confluence-shared-home
+        - missing-token-binding@entra-id
+
+  - id: TM-002
+    application: GitLab
+    intake: gitlab.yaml
+    rigor: full
+    status: pending
+    due: 2028-03-31
+
+  - id: TM-003
+    application: Artifactory
+    intake: artifactory.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-03-31
+
+  - id: TM-004
+    application: Dependency-Track
+    intake: dependency-track.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-03-31
+
+  - id: TM-005
+    application: Onboard detection
+    intake: ai-onboard-detection.yaml
+    rigor: full
+    status: pending
+    due: 2028-07-31
+
+  - id: TM-006
+    application: Cloud detection
+    intake: ai-cloud-detection.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-07-31
+
+  - id: TM-007
+    application: Imagery sanitizing
+    intake: ai-imagery-sanitizing.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-07-31
+
+  - id: TM-008
+    application: LLM analyst assistant with report search
+    intake: ai-analyst-assistant.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-07-31
+
+  - id: TM-009
+    application: Mission-planning agent
+    intake: ai-mission-planning-agent.yaml
+    rigor: full
+    status: pending
+    due: 2028-07-31
+
+  - id: TM-010
+    application: AI-assisted alert triage
+    intake: ai-alert-triage.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-07-31
+
+  - id: TM-011
+    application: Coding agent
+    intake: ai-coding-agent.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-07-31

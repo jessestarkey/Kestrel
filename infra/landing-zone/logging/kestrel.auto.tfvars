@@ -6,9 +6,17 @@ key_vault_id                   = "/subscriptions/00000000-0000-0000-0000-0000000
 key_vault_uri                  = "https://kv-kestrel-plat-prod.vault.usgovcloudapi.net/"
 il5_baseline_assignment_id     = "/providers/Microsoft.Management/managementGroups/kestrel/providers/Microsoft.Authorization/policyAssignments/kestrel-il5-baseline"
 
+# Entra ID's categories, each landing in the table of the same subject below.
+entra_log_categories = [
+  "SignInLogs", "NonInteractiveUserSignInLogs", "ServicePrincipalSignInLogs",
+  "ManagedIdentitySignInLogs", "AuditLogs", "ProvisioningLogs",
+]
+
 # Each of these is outside Microsoft's list of tables data export does not support.
 exported_tables = [
   "AzureActivity", "AzureDiagnostics", "SigninLogs", "AuditLogs",
+  "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs",
+  "AADManagedIdentitySignInLogs", "AADProvisioningLogs",
   "StorageBlobLogs", "StorageFileLogs", "StorageQueueLogs", "StorageTableLogs",
   "AKSAudit", "AKSAuditAdmin", "AKSControlPlane",
   "AGWFirewallLogs", "AGWAccessLogs", "ApiManagementGatewayLogs",

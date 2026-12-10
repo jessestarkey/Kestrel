@@ -151,6 +151,12 @@ keys:
     data_class: software inventories of every fielded release, and their vulnerability findings
     owner: Platform Team
   - spoke: plat-prod
+    name: confluence-db
+    protects: Confluence's PostgreSQL database and its backups
+    consumers: [confluence-database]
+    data_class: every team's plans, runbooks, designs, and procedures, up to CUI
+    owner: Platform Team
+  - spoke: plat-prod
     name: flow-logs
     protects: Every VNet flow log, in Platform Prod's flow log storage account
     data_class: network telemetry

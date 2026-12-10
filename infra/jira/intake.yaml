@@ -32,11 +32,13 @@ fields:
     label: The expected delivery date
 
 # The fixed questions. Items marked library are the methodology's checklist items,
-# copied from the pin. The kestrel items cover what the generic checklist cannot ask.
-library_pin:
-  repository: https://github.com/jessestarkey/threat-modeling-2
-  file: models/central-security-repo/libraries/01-metadata-lib.yml
-  commit: 8cf21f3b350612350ddb85395183332ebfc39dc1
+# copied from KESTREL's own copy of the methodology (AP-1.4.1), which the intake check
+# always compares them with. The kestrel items cover what the generic checklist cannot ask.
+library:
+  file: threat-models/models/central-security-repo/libraries/01-metadata-lib.yml
+  imported_from:
+    repository: https://github.com/jessestarkey/threat-modeling-2
+    commit: b55e1e94286bfcb3f32d8f7b69c72b9b052d8703
 questions:
   - item: Users and exposure
     source: library
@@ -117,6 +119,15 @@ routing:
     open: [GV-3.1]
   - when: { item: [AI use and model sourcing, Agent capabilities, AI inputs and outputs], any_but: None }
     open: [AI-1.1, AI-1.7]
+
+# Threat model rigor (AP-1.4.3), from ASP Section 2. A request gets the full model when
+# any rule matches, and otherwise models only its data flows and trust boundaries.
+rigor:
+  full_when:
+    - { item: Users and exposure, any_of: [Mission partners, Public users, Internet-facing endpoints] }
+    - { item: Reach into the fleet, any_of: ['Yes'] }
+    - { item: Called by AI agents, any_of: ['Yes'] }
+  otherwise: data-flow
 
 # The AI section. AI-1.1.1 to AI-1.1.4, from AISP Section 1.
 #

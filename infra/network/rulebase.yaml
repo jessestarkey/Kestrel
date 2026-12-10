@@ -276,7 +276,7 @@ rules:
     action: allow
 
   - name: inbound-to-the-edge
-    flows: [F7, F14, F15, F37, F38, F40]
+    flows: [F7, F14, F15, F37, F38, F40, F44]
     from: [outside]
     to: [dmz]
     source: [any]
@@ -294,7 +294,7 @@ rules:
     action: allow
 
   - name: f14-f38-f40-edge-to-platform
-    flows: [F14, F38, F40]
+    flows: [F14, F38, F40, F44]
     from: [dmz]
     to: [plat-prod]
     source: [dmz-edge]

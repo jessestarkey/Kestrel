@@ -1,0 +1,74 @@
+threagile_version: 1.0.0
+
+title: Confluence Threat Model
+
+date: 2027-12-23
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  Confluence is where every KESTREL team keeps its plans, runbooks, designs, and procedures. It holds content up to CUI,
+  restricted by space to the teams that own it. A loss of integrity would mislead the people who follow its procedures,
+  and a loss of availability would leave teams working from copies. This model covers Confluence Data Center as KESTREL
+  deploys it in Platform Prod, and the platform pieces it depends on.
+
+mission_criticality: mission-support
+
+threat_landscape:
+  description: >
+    The main threats are exfiltration of CUI by a compromised account, code execution through Confluence's macro engine
+    or a marketplace app, and tampering with procedures teams rely on. Confluence is reached only through the DMZ edge
+    and the hub firewalls, and its namespace reaches only its own database, shared home, and vault.
+  images:
+
+technical_overview:
+  description: >
+    Users sign in to Entra ID with a CAC and reach Confluence through the Boundary Cloud Access Point, the Application
+    Gateway WAF in the DMZ, the hub firewalls, and the Istio internal gateway in Platform Prod (flow F44). Confluence runs
+    from Atlassian's Helm chart in its own namespace on the Platform Prod cluster, under the default-deny baseline and
+    STRICT mutual TLS. It stores pages in Azure Database for PostgreSQL 17 and attachments in an NFS shared home on Azure
+    Files, each reached through a private endpoint and encrypted with a customer-managed key. The secrets store CSI driver
+    mounts its database credential from the Platform Prod vault.
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml. Checklist answers state only
+  # what this model already records, and mark everything else [ANSWER REQUIRED]. How the
+  # application meets its requirements is in the security_design section of
+  # 02-abuse-and-reqs.yml.
+  # ==============================================================================
+
+  # ----------------------------------------------------------------------------
+  # FEATURE CHECKLIST: the options that apply, separated by commas. Selections follow
+  # this model's own tags and fields. This is a sample model, so every answer is filled
+  # in and confirmed.
+  # ----------------------------------------------------------------------------
+
+  "Feature: Authentication mechanisms": "Enterprise IdP, Local accounts (including break-glass), MFA, Certificates or hardware keys"
+  "Feature: Session model": "Application sessions, Federated login"
+  "Feature: OAuth, OIDC, and SAML roles": "SAML service provider"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Containers, Virtual machines, Managed or serverless platform services"
+  "Feature: Users and exposure": "Internal users, Internet-facing endpoints"
+  "Feature: Authorization boundary crossings": "None"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "Rendered in a browser, Sets cookies"
+  "Feature: Code execution and deserialization": "Dynamic code or template execution, Object deserialization"
+  "Feature: Interfaces exposed": "Search over an index"
+  "Feature: Content handling": "File uploads, Bulk import or export, Server-side PDF generation, Rendering one user's content to others"
+  "Feature: Platform features": "Third-party plugins"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Commercial or open-source software only"
+  "Feature: AI use and model sourcing": "None"
+  "Feature: AI deployment": "None"
+  "Feature: Agent capabilities": "None"
+  "Feature: AI inputs and outputs": "None"
+  "Feature: In-use and client-side data": "Sensitive data reaches a client"
+  "Feature: Sensitive data handled": "Credentials or keys"
+  "Feature: Vendor-hosted or SaaS components": "No"
+  "Feature: Data that requires backup": "Yes"

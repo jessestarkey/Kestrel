@@ -283,9 +283,9 @@
 
 ### AP-2.6: Malware Scanning
 
-**Selected Tool / Product / Service:** ClamAV, JFrog Xray
+**Selected Tool / Product / Service:** ClamAV, JFrog Xray, Akeles Attachment Checker for Confluence, a Marketplace app
 
-**Environment-Specific Tailoring:** ClamAV scans every package and base image the mirror fetches and every build artifact before release, with Xray flagging known malicious packages. Vendor deliveries, such as payload vendor software and COTS updates, are scanned at intake before anyone installs them, and the media intake station scans every government medium before import.
+**Environment-Specific Tailoring:** ClamAV scans every package and base image the mirror fetches and every build artifact before release, with Xray flagging known malicious packages. Vendor deliveries, such as payload vendor software and COTS updates, are scanned at intake before anyone installs them, and the media intake station scans every government medium before import. The same ClamAV signatures scan every Confluence upload through Akeles Attachment Checker, which calls clamdscan against a clamd sidecar in each Confluence pod.
 
 **Accountable Team:** Platform Team
 
@@ -297,7 +297,7 @@
 
 **Target Date / Sprint:** 2028-06-30
 
-**Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), plus open source components
+**Contracting / Procurement Reference:** [C05](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
 **Status:** Not Started
 

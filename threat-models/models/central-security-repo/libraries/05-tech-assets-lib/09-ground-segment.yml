@@ -1,0 +1,329 @@
+# ==============================================================================
+# KESTREL technical assets: The ground segment at each operating site.
+#
+# Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
+# and stores and its communication links. Each entry names the system description
+# component or managed service it stands for, and check_libraries.py tests the trace.
+# ==============================================================================
+
+technical_assets:
+  # component: Aircraft
+  Aircraft:
+    id: aircraft
+    description: >
+      Twelve unmanned aircraft, each with one payload, an onboard detection model, and encrypted
+      mission storage modules.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: iot-device
+    tags:
+      - ai:ot-adjacent-output
+      - ai:model-package-signed
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Fleet Operations
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It handles flight or payload data.
+
+      Integrity (Mission-Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Mission-Critical): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Ground control stations
+  Ground Control Stations:
+    id: ground-control-stations
+    description: >
+      Four stations from which operators fly the aircraft and monitor the payload.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: desktop
+    tags: []
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Fleet Operations
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It handles flight or payload data.
+
+      Integrity (Mission-Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Mission-Critical): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Launch and recovery equipment
+  Launch and Recovery Equipment:
+    id: launch-recovery-equipment
+    description: >
+      The equipment that launches and recovers the aircraft at each operating site.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: iot-device
+    tags: []
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Fleet Operations
+    confidentiality: internal
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Internal): It handles flight or payload data.
+
+      Integrity (Mission-Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Critical): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Command and payload datalinks
+  Command and Payload Datalinks:
+    id: datalinks
+    description: >
+      Encrypted command uplink, telemetry, and payload downlink between aircraft and station.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags:
+      - compliance:fips-validated
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Fleet Operations
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It handles flight or payload data.
+
+      Integrity (Mission-Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Mission-Critical): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Ground segment network
+  Ground Segment Network:
+    id: ground-segment-network
+    description: >
+      The network connecting the stations and launch equipment, zoned apart from the data
+      center's IT network.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags:
+      - net:ids-monitored
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Fleet Operations
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): It handles flight or payload data.
+
+      Integrity (Mission-Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Mission-Critical): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Ground segment firewall
+  Ground Segment Firewall:
+    id: ground-segment-firewall
+    description: >
+      One per operating site, separating the station and launch zones and terminating the site's
+      conduit.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ips
+    tags:
+      - net:ids-monitored
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Fleet Operations
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): It handles flight or payload data.
+
+      Integrity (Mission-Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Mission-Critical): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: IT/OT DMZ
+  IT/OT DMZ Staging Servers:
+    id: it-ot-dmz
+    description: >
+      Staging servers for recordings leaving the ground segment and certified model packages
+      entering it.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: file-server
+    tags:
+      - zone:dmz
+      - ai:air-gapped-model-delivery
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It handles flight or payload data.
+
+      Integrity (Mission-Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Important): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Operating site services
+  Operating Site Services:
+    id: operating-site-services
+    description: >
+      A resolver pair, a network admission policy node, a holdover time reference, and a
+      wireless sensor at each site.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags: []
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Fleet Operations
+    confidentiality: internal
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Internal): It handles flight or payload data.
+
+      Integrity (Critical): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Critical): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Payload processing workstation
+  Payload Processing Workstation:
+    id: payload-processing-workstation
+    description: >
+      Converts Payload Vendor A's raw EO/IR recordings, on an operating system its vendor no
+      longer supports.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: desktop
+    tags:
+      - exception:eol-component
+      - data:payload
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Mission Team 1
+    confidentiality: strictly-confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It handles flight or payload data.
+
+      Integrity (Important): Its integrity bears on safe flight or on the mission record.
+
+      Availability (Important): Flight operations depend on it.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

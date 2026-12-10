@@ -714,6 +714,7 @@
 | DI-5.2.3: Network Protection | 2 | Technical | None | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | DI-5.2.4: Web Protection | 2 | Technical | None | Level 2 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | DI-5.2.5: Container/Workload Runtime Protection (CWPP) | 2 | Technical | None | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| DI-5.2.6: Application Upload Scanning | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** DI-5.2.1: Required for the interim authorization to test, since Tier 0 is scanned and watched from the first build.
 

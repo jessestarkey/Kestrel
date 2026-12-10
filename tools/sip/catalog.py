@@ -110,6 +110,7 @@ PRODUCTS = {
     'jsm': ('Jira Service Management Data Center', 'C03'),
     'assets': ('Jira Service Management Assets', 'C03'),
     'confluence': ('Confluence Data Center', 'C03'),
+    'attachchecker': ('Akeles Attachment Checker for Confluence, a Marketplace app', 'C03'),
     # Others
     'gitlab': ('GitLab Ultimate', 'C04'),
     'glsast': ('GitLab SAST', 'C04'),

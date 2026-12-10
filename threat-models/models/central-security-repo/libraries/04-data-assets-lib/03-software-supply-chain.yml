@@ -1,0 +1,89 @@
+# ==============================================================================
+# KESTREL data assets: The software supply chain.
+#
+# Copy an entry into a model's 04-data-assets.yml. Keep its ratings unless the model
+# holds a narrower slice of the data, and say why in its justification.
+# ==============================================================================
+
+data_assets:
+  Source Code and Infrastructure as Code:
+    id: source-code
+    description: >
+      Every team's source code, pipeline definitions, and infrastructure as code in GitLab.
+    usage: devops
+    tags: []
+    origin: Developers, through merge requests
+    owner: Each owning team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Code reveals how KESTREL works and defends itself.
+
+      Integrity (Mission-Critical): A malicious change ships to production or the aircraft.
+
+      Availability (Important): Work pauses, but running systems continue.
+
+  Signed Artifacts:
+    id: signed-artifacts
+    description: >
+      Container images, packages, and model packages, with their Cosign signatures and
+      attestations.
+    usage: devops
+    tags:
+      - data:release-candidate
+      - data:provenance-tracked
+    origin: The pipeline
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: internal
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Internal): Artifacts carry little that is sensitive on their own.
+
+      Integrity (Mission-Critical): A replaced artifact runs wherever it is deployed.
+
+      Availability (Critical): Deployments stop without them.
+
+  SBOMs and Findings:
+    id: sboms-and-findings
+    description: >
+      The CycloneDX SBOM of every image and fielded release, and the vulnerability findings
+      matched against it.
+    usage: devops
+    tags: []
+    origin: Syft in the pipeline, and Dependency-Track
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Findings show where KESTREL is vulnerable.
+
+      Integrity (Important): A suppressed finding hides a vulnerable release.
+
+      Availability (Important): New matches wait during an outage.
+
+  Third-Party Packages:
+    id: third-party-packages
+    description: >
+      Public packages and base images, as proxied and cached by the package mirror.
+    usage: devops
+    tags:
+      - data:external-feed-ingest
+      - risk:malware-vector
+    origin: Public registries, through the package mirror
+    owner: Platform Team
+    quantity: very-many
+    confidentiality: public
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Public): Packages are public.
+
+      Integrity (Critical): A poisoned package reaches every build that uses it.
+
+      Availability (Important): Builds needing new packages wait.

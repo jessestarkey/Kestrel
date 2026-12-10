@@ -1,0 +1,268 @@
+# ==============================================================================
+# KESTREL technical assets: The alternate site.
+#
+# Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
+# and stores and its communication links. Each entry names the system description
+# component or managed service it stands for, and check_libraries.py tests the trace.
+# ==============================================================================
+
+technical_assets:
+  # component: Standby identity provider and directory
+  Standby Active Directory:
+    id: standby-identity-provider
+    description: >
+      A warm replica of the directory at the alternate site that takes over authentication if
+      the data center is lost.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ldap-server
+    tags:
+      - mgmt:self-managed-identity-hardened
+    internet: false
+    machine: physical
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It holds or carries the same data as its data
+      center counterpart.
+
+      Integrity (Mission-Critical): It must match its primary so a failover is trustworthy.
+
+      Availability (Critical): It matters most when the data center is lost.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Standby PKI and HSM
+  Standby PKI and HSM:
+    id: standby-pki-hsm
+    description: >
+      A standby issuing certificate authority and a second nShield HSM holding backups of the
+      program keys.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: hsm
+    tags:
+      - compliance:fips-validated
+      - mgmt:self-managed-hardware-hardened
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It holds or carries the same data as its data
+      center counterpart.
+
+      Integrity (Mission-Critical): It must match its primary so a failover is trustworthy.
+
+      Availability (Important): It matters most when the data center is lost.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Backup copy repository
+  Backup Copy Repository:
+    id: backup-copy-repository
+    description: >
+      Immutable copies of the data center's backups under the same retention lock.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: file-server
+    tags:
+      - ops:backup-immutable
+      - ops:backup-admin-segregated
+    internet: false
+    machine: physical
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It holds or carries the same data as its data
+      center counterpart.
+
+      Integrity (Critical): It must match its primary so a failover is trustworthy.
+
+      Availability (Important): It matters most when the data center is lost.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Virtualization hosts
+  Alternate Site Virtualization Hosts:
+    id: alternate-virtualization-hosts
+    description: >
+      KVM hosts that run the site's standby servers from the data center's golden images.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags:
+      - mgmt:self-managed-hardware-hardened
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): It holds or carries the same data as its data
+      center counterpart.
+
+      Integrity (Critical): It must match its primary so a failover is trustworthy.
+
+      Availability (Important): It matters most when the data center is lost.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Standby DNS
+  Standby DNS:
+    id: standby-dns
+    description: >
+      Resolvers for the site and the standby directory, which take over the data center's
+      resolution if it is lost.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags:
+      - ops:dns-record-reconciled
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: internal
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Internal): It holds or carries the same data as its data center
+      counterpart.
+
+      Integrity (Critical): It must match its primary so a failover is trustworthy.
+
+      Availability (Critical): It matters most when the data center is lost.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Alternate site firewall
+  Alternate Site Firewall:
+    id: alternate-site-firewall
+    description: >
+      The firewall that inspects all traffic to and from the site under the hubs' shared rule
+      base.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ips
+    tags:
+      - icon:azure-ngfw
+      - net:ids-monitored
+      - mgmt:self-managed-network-hardened
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): It holds or carries the same data as its data center
+      counterpart.
+
+      Integrity (Mission-Critical): It must match its primary so a failover is trustworthy.
+
+      Availability (Critical): It matters most when the data center is lost.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Second cloud interconnect
+  Second Cloud Interconnect:
+    id: second-cloud-interconnect
+    description: >
+      A dedicated circuit on a separate path carrying the site's traffic to the IL5 environment.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: unknown-technology
+    tags:
+      - mgmt:self-managed-network-hardened
+    internet: false
+    machine: physical
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Confidential): It holds or carries the same data as its data center
+      counterpart.
+
+      Integrity (Critical): It must match its primary so a failover is trustworthy.
+
+      Availability (Critical): It matters most when the data center is lost.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

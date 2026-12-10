@@ -1,0 +1,193 @@
+# ==============================================================================
+# KESTREL technical assets: External entities: users, partners, and services outside the authorization boundary.
+#
+# Copy an entry into a model's 05-tech-assets.yml, then add the data assets it processes
+# and stores and its communication links. Each entry names the system description
+# component or managed service it stands for, and check_libraries.py tests the trace.
+# ==============================================================================
+
+technical_assets:
+  KESTREL User Browser:
+    id: kestrel-user-browser
+    description: >
+      The browser a KESTREL user runs on an approved, CAC-enabled device, reaching KESTREL
+      through the Boundary Cloud Access Point and the DMZ edge.
+    type: external-entity
+    usage: business
+    used_as_client_by_human: true
+    out_of_scope: true
+    justification_out_of_scope: >
+      The device sits outside the authorization boundary. Its configuration, patching, and
+      endpoint protection belong to the device owner, and KESTREL admits it only after CAC
+      authentication and, for performer laptops, a posture check.
+    size: component
+    technology: browser
+    tags:
+      - icon:human-web
+    internet: true
+    machine: physical
+    encryption: none
+    owner: Each user and their device owner
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Confidential): Displays whatever the user may read, up to CUI.
+
+      Integrity (Important): A tampered browser could alter what the user submits.
+
+      Availability (Important): Loss affects one user.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  Coalition Partner System:
+    id: coalition-partner-system
+    description: >
+      A coalition partner system that pulls approved detections and reports through the partner
+      API under mutual TLS.
+    type: external-entity
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: >
+      Each partner runs and accredits its own system. KESTREL controls only what the partner API
+      releases to it.
+    size: system
+    technology: client-system
+    tags: []
+    internet: true
+    machine: virtual
+    encryption: none
+    owner: Each coalition partner
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Receives only products approved for release to that
+      partner.
+
+      Integrity (Important): It submits nothing KESTREL acts on without review.
+
+      Availability (Operational): A partner outage delays releases only.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  CSSP:
+    id: cssp
+    description: >
+      The cyber security service provider, which receives KESTREL security telemetry and directs
+      incident handling under its agreement.
+    type: external-entity
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: >
+      The CSSP is a separately accredited DoD service. KESTREL controls only what it forwards
+      and the access the CSSP analysts hold.
+    size: system
+    technology: monitoring
+    tags: []
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: The CSSP
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Receives KESTREL security telemetry under the
+      CSSP agreement.
+
+      Integrity (Critical): Its direction drives containment.
+
+      Availability (Important): An outage delays analysis but not KESTREL operations.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  Cross Domain Solution:
+    id: cross-domain-solution
+    description: >
+      The cross domain service provider's enterprise CDS, which carries baselines to the IL6
+      enclave and released products back.
+    type: external-entity
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: >
+      The CDS is government-furnished and separately accredited. KESTREL's responsibility ends
+      at the cross domain transfer gateway.
+    size: system
+    technology: gateway
+    tags: []
+    internet: false
+    machine: physical
+    encryption: none
+    owner: The cross domain service provider
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: critical
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Mediates content crossing a classification
+      boundary.
+
+      Integrity (Mission-Critical): A failed release decision is a boundary violation.
+
+      Availability (Critical): An outage blocks transfers but causes no violation.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  Public Vulnerability Feeds:
+    id: public-vulnerability-feeds
+    description: >
+      The NVD, GitHub Security Advisories, and OSV, which the vulnerability monitor fetches
+      through the hub firewall.
+    type: external-entity
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: >
+      Public services outside any KESTREL control. KESTREL limits the hosts it reaches and
+      verifies TLS.
+    size: system
+    technology: web-service-rest
+    tags: []
+    internet: true
+    machine: serverless
+    encryption: none
+    owner: NIST, GitHub, and Google
+    confidentiality: public
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Public): The feeds are public.
+
+      Integrity (Important): A poisoned feed could hide or invent findings.
+
+      Availability (Operational): An outage delays new matches only.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

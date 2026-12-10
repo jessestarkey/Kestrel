@@ -118,7 +118,7 @@ KESTREL's network is hub and spoke, with one hub in the IL5 cloud and one in the
 | DMZ | Platform | Everything the Boundary Cloud Access Point reaches, namely edge services, the identity-aware access proxy, the VDI brokers, and the cross domain transfer gateway |
 | VDI | Platform | Virtual desktops, in one host pool per team or party that needs one |
 | Platform Dev/Test | Platform | Dev, test, and stage clusters for platform and infrastructure changes, and for the Data Team's ingest code on synthetic samples only |
-| Platform Prod | Platform | The shared pipeline, registry, package mirror, DNS resolvers, service desk, and coding agent service, plus the test agent server from Phase 4 |
+| Platform Prod | Platform | The shared pipeline, registry, package mirror, DNS resolvers, service desk, documentation platform, and coding agent service, plus the test agent server from Phase 4 |
 | ML Dev/Test | ML | Model training, federated aggregation, experimentation workspaces, and dev, test, and stage clusters |
 | ML Prod | ML | Model serving endpoints, including the CSP-hosted foundation model |
 | Mission Team 1 Dev/Test | Mission Team 1 | Dev, test, and stage clusters for Team 1's applications |
@@ -173,6 +173,7 @@ Platform Prod holds the services every team builds and releases through. Platfor
 | Cloud DNS resolvers | Platform Prod | Resolve private endpoint names for every spoke and filter outbound lookups against known malicious domains | Cloud | DNS Infrastructure |
 | Coding agent service | Platform Prod | Runs the self-hosted coding agent for developers. The service clones and pushes code for the developer and makes every model call, while each session's sandbox container reaches only the package mirror's cached packages | Cloud | AI Agent, AI Agent Identity, Container |
 | Service desk platform | Platform Prod | Self-hosted enterprise service desk where IT Operations handles tickets, access requests, and change records | Cloud | Self-Hosted Third-Party Application (COTS) |
+| Documentation platform | Platform Prod | Self-hosted Confluence where every team keeps its plans, runbooks, designs, and procedures, with pages restricted by space | Cloud | Self-Hosted Third-Party Application (COTS) |
 
 ### ML Team Spokes
 
@@ -311,6 +312,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F41 | VDI image build VM | Platform Prod | The STIG GPO package and its policy tool from Artifactory, and DNS lookups, while the VDI golden image is built | Spoke to spoke | Cloud hub inspection, rules allowing only these services, checksums verified before use, a build VM that exists only during the build on the VDI spoke's dedicated hosts |
 | F42 | Key import host in the data center's Tier 0 segment | Every spoke's Key Vault and its recovery vault in the second IL5 region | Customer-managed keys wrapped under each vault's key exchange key, the key exchange keys' public halves, and expiry checks | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, private endpoints, keys wrapped inside the HSMs and unwrapped only inside Key Vault's HSMs, Tier 0 identity |
 | F43 | Management interfaces of the firewalls and other devices on the out-of-band networks and the cloud hub's management subnet | Splunk heavy forwarders in the data center's security monitoring segment | Firewall traffic, threat, configuration, and system logs, and device event logs | Out-of-band network to the data center, and cloud to on-premises | One direction only, syslog over TLS to one port, data center hub inspection, dedicated circuit and IPsec tunnel between the hubs for the cloud hub's logs, nothing may connect into a management network |
+| F44 | KESTREL users on their approved devices | Documentation platform in Platform Prod | Plans, runbooks, designs, and procedures, read and edited in the browser, with their attachments | Internet to boundary | Boundary Cloud Access Point, cloud hub inspection, DMZ edge WAF, TLS, CAC authentication |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 

@@ -1,0 +1,30 @@
+# Intake record. The Platform Team requested Confluence Data Center through Application
+# Intake before building it, and the PMO ISSE approved it on 2027-12-23 under
+# CCB-2027-064. On approval the rule opened its routed items: the security impact
+# analysis and inventory entry, and the vendor, STIG, patching, and boundary threat model
+# items for COTS. Its threat model is TM-001 in the threat model register.
+record: Confluence
+backfilled: false
+status: Approved
+approved: 2027-12-23
+fields:
+  purpose: Holds every team's plans, runbooks, designs, and procedures, with pages restricted by space
+  owning_team: Platform Team
+  product_owner: Platform Team lead
+  host: Platform Prod
+  payload_vendor_terms: None
+  delivery_date: Phase 1, under CCB-2027-064
+answers:
+  Users and exposure: Internal users, Internet-facing endpoints
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: Credentials or keys
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: 'No'
+  AI use and model sourcing: None
+  Agent capabilities: None
+  Called by AI agents: 'No'
+  AI inputs and outputs: None
+  Development and delivery: Commercial or open-source software only
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface

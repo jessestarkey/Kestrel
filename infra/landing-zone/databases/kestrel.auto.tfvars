@@ -19,6 +19,17 @@ servers = {
     database   = "dtrack"
     extensions = ["PG_TRGM"]
   }
+
+  # Confluence Data Center supports only PostgreSQL 17 on Azure's flexible server, with
+  # one primary node. The zone-redundant standby is never readable, so it stays.
+  confluence = {
+    version    = "17"
+    sku_name   = "GP_Standard_D4ds_v5"
+    storage_mb = 131072
+    key_name   = "confluence-db"
+    database   = "confluence"
+    extensions = []
+  }
 }
 
 tags = {

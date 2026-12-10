@@ -1,0 +1,97 @@
+# Runs every KESTREL threat model through the program's Threagile image and gates each run
+# under ASP Section 2. AP-1.4.2 and AP-1.4.4.
+#
+# The image builds from the Threagile fork at the commit the threat model register pins,
+# never from the fork's moving default branch, so a run is reproducible. In the real
+# system the image is pulled from Artifactory's ghcr.io mirror after its signature is
+# verified (Notional). This demo builds it from source.
+#
+# The Pages workflow calls this one and publishes each model's report and diagrams.
+name: Threat models
+
+on:
+  push:
+    branches: [main]
+    paths: [threat-models/**, infra/jira/**, tools/threat-models/**, .github/workflows/threat-models.yml]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  THREAGILE_REPO: https://github.com/jessestarkey/threagile.git
+  THREAGILE_COMMIT: 8c1fbf0ec65c3592b659ccf12ba7f6ac424cee99
+
+jobs:
+  discover:
+    name: Validate the models
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml==6.0.3 jinja2==3.1.6 openpyxl==3.1.5
+      - name: Validate every model
+        run: python3 threat-models/models/central-security-repo/core-policies/validate_model.py
+      - name: Test the risk engine
+        working-directory: threat-models/models/central-security-repo/core-policies
+        run: python3 -m unittest discover -s tests
+      - id: list
+        run: |
+          apps=$(find threat-models/models/modular-apps-repo -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+
+  model:
+    name: Run and gate ${{ matrix.application }}
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        application: ${{ fromJSON(needs.discover.outputs.apps) }}
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the report dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 libffi-dev shared-mime-info fonts-liberation fonts-freefont-ttf graphviz
+          pip install pyyaml==6.0.3 jinja2==3.1.6 weasyprint==68.1 openpyxl==3.1.5
+          sudo wget -q https://github.com/mikefarah/yq/releases/download/v4.53.6/yq_linux_amd64 -O /usr/bin/yq
+          sudo chmod +x /usr/bin/yq
+      - name: Merge the model's fragments
+        run: |
+          d=threat-models/models/modular-apps-repo/${{ matrix.application }}
+          yq eval-all '. as $item ireduce ({}; . * $item )' \
+            $d/{01-metadata,02-abuse-and-reqs,03-tags,04-data-assets,05-tech-assets,06-boundaries,07-shared-runtimes,08-risk-tracking}.yml > merged_model.yml
+      - name: Inject the KESTREL risks
+        run: python3 threat-models/models/central-security-repo/core-policies/inject_risks.py merged_model.yml
+      - name: Build the pinned Threagile image
+        run: docker build -t "threagile-kestrel:${THREAGILE_COMMIT:0:7}" "${THREAGILE_REPO}#${THREAGILE_COMMIT}"
+      - name: Run Threagile
+        run: |
+          mkdir -p threagile/output
+          chmod 777 threagile/output
+          docker run --rm -v "${{ github.workspace }}:/app/work" "threagile-kestrel:${THREAGILE_COMMIT:0:7}" \
+            analyze-model --model /app/work/threagile_injected.yml --output /app/work/threagile/output \
+            --keep-diagram-source-files --ignore-orphaned-risk-tracking --skip-report-pdf --skip-report-adoc
+      - name: Gate the run under ASP Section 2
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" threagile/output
+          id=$(python3 -c "import yaml,sys; print(next(e['id'] for e in yaml.safe_load(open('threat-models/register.yaml'))['models'] if e.get('model','').endswith('/${{ matrix.application }}')))")
+          python3 tools/threat-models/check_gate.py --risks threagile/output/risks.json --model "$id"
+      - name: Generate the report
+        run: |
+          python3 threat-models/models/central-security-repo/core-policies/generate_report.py \
+            --model threagile_injected.yml --output-dir threagile/output \
+            --logo threat-models/models/modular-apps-repo/${{ matrix.application }}/logo/logo.svg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.application }}-threat-model
+          path: threagile/output

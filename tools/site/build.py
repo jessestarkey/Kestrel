@@ -10,12 +10,16 @@ appears without editing this script. The dependency graph is built by
 tools/sip/graph.py into dependencies/, and the landing zone console by
 tools/site/landing_zone.py into landing-zone/.
 
-Run from the repository root: python tools/site/build.py _site
+Run from the repository root: python tools/site/build.py _site [--threat-model-reports DIR]
 """
 import glob, html, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_site'))
+ARGS = [a for a in sys.argv[1:]]
+TM_REPORTS = ARGS[ARGS.index('--threat-model-reports') + 1] if '--threat-model-reports' in ARGS else None
+if TM_REPORTS:
+    del ARGS[ARGS.index('--threat-model-reports'):ARGS.index('--threat-model-reports') + 2]
+OUT = os.path.abspath(ARGS[0] if ARGS else os.path.join(ROOT, '_site'))
 REPO_URL = 'https://github.com/jessestarkey/Kestrel'
 WIKI_URL = REPO_URL + '/wiki'
 BOARD_URL = 'https://github.com/users/jessestarkey/projects/3'
@@ -351,6 +355,7 @@ footer {{ margin-top: 36px; color: var(--text-muted); font-size: 12px; }}
     <div class="cta">
       <a class="primary" href="{REPO_URL}/blob/main/docs/06-ssp/index.md">Read the SSP</a>
       <a href="dependencies/">Explore dependencies</a>
+      <a href="threat-models/">Threat models</a>
       <a href="{BOARD_URL}">Open the board</a>
     </div>
     <div class="stats">{stats_html}</div>
@@ -379,4 +384,5 @@ for r in reports:
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sip', 'graph.py'), os.path.join(OUT, 'dependencies')], check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'landing_zone.py'), os.path.join(OUT, 'landing-zone', 'index.html')], check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'checklists.py'), os.path.join(OUT, 'checklists', 'index.html')], check=True)
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'threat_models.py'), os.path.join(OUT, 'threat-models')] + ([TM_REPORTS] if TM_REPORTS else []), check=True)
 print(f'{OUT}: homepage with {len(core)} core documents and {len(pages)} wiki pages')
