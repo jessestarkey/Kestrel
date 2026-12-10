@@ -13,7 +13,13 @@ The rules, from the AP-1 design and ASP Section 1:
       opens its vendor assessment and boundary threat model. Every routed item is a
       SABER outcome or activity in the plan.
   (6) Every filed intake record answers the form completely and validly, and an
-      approved record carries its approval date.
+      approved record carries its approval date. An AI request also completes the AI
+      section, proposes the tier its answers give, names its use case, and was submitted
+      to the board on or after its approval. AI-1.1.1 to AI-1.1.3.
+  (7) The AI section's fields and questions match AISP Section 1, and its answers set
+      every tier criterion. An AI request opens its AI review and its threat model on
+      approval, whatever its tier, and the AI review waits for the board and opens the
+      privacy requirements on approval. AI-1.1.3 and AI-1.1.4.
 
 Run from the repository root:
     python infra/jira/check.py [intake.yaml] [asp.md] [--library 01-metadata-lib.yml]
@@ -104,6 +110,35 @@ for p in records:
         errors.append(f'{os.path.basename(p)}: {e}')
     if r.get('status') == 'Approved' and not r.get('approved'):
         errors.append(f'{os.path.basename(p)}: approved, with no approval date')
+    if I.is_ai(form, r):
+        for e in I.validate_ai(form, r):
+            errors.append(f'{os.path.basename(p)}: {e}')
+        sub = (r.get('ai') or {}).get('submitted')
+        if r.get('status') == 'Approved' and (not sub or str(sub) < str(r.get('approved'))):
+            errors.append(f'{os.path.basename(p)}: an approved AI request must be submitted to the board on or after its approval')
+
+# (7) The AI section, against AISP Section 1, and the AI review hold and handoff.
+ai = form.get('ai_section') or {}
+aisp = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'AI-ML-Security-Plan.md'), encoding='utf-8').read()
+asec = aisp.split('## 1. Use Case Intake', 1)[1].split('\n## ', 1)[0]
+if bullets(asec.split('The AI section names:', 1)[1]) != [f['label'] for f in ai.get('fields', [])]:
+    errors.append('ai_section: the fields differ from the AI section AISP Section 1 lists')
+aisp_q = [re.match(r'\*\*(.+?)\.\*\* (.+)', b) for b in bullets(asec.split('**The fixed questions.**', 1)[1])]
+if [(m.group(1), m.group(2)) if m else None for m in aisp_q] != [(q['item'], q['ask']) for q in ai.get('questions', [])]:
+    errors.append('ai_section: the questions differ from the fixed questions AISP Section 1 lists')
+CRITERIA = {'affects_flight', 'acts', 'output', 'reviewed', 'data', 'reach'}
+set_keys = {k for q in ai.get('questions', []) for o in q['options'] for k in o['sets']}
+if set_keys != CRITERIA:
+    errors.append(f"ai_section: the answers set {sorted(set_keys)}, not every tier criterion {sorted(CRITERIA)}")
+for q in ai.get('questions', []):
+    if any(',' in o['option'] for o in q['options']):
+        errors.append(f"ai_section: {q['item']} has an option with a comma, which the answer format cannot hold")
+ai_req = {'answers': {'AI use and model sourcing': 'Self-hosted model'}}
+if not {'AI-1.1', 'AI-1.7'} <= set(I.route(form, ai_req)):
+    errors.append('routing: an AI request must open its AI review and its threat model on intake approval, whatever its tier')
+rev = form.get('ai_review') or {}
+if rev.get('item') != 'AI-1.1' or 'AI-1.2' not in (rev.get('on_approval') or {}).get('open', []) or rev.get('decides') != 'AI/ML Governance Review Board':
+    errors.append('ai_review: the AI review item must wait for the board and open privacy requirements on approval')
 
 if errors:
     print('\n'.join(errors))

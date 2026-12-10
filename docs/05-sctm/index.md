@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.60 |
-| Date | 2027-12-13 |
+| SCTM Version | 0.61 |
+| Date | 2027-12-16 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -86,6 +86,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.58 | 2027-12-09 | KESTREL ISSM | Recorded fielded dependency monitoring |
 | 0.59 | 2027-12-11 | KESTREL ISSM | Recorded the AI use case inventory and its tier criteria |
 | 0.60 | 2027-12-13 | KESTREL ISSM | Recorded the AI/ML Governance Review Board |
+| 0.61 | 2027-12-16 | KESTREL ISSM | Recorded AI use case intake |
 
 ---
 
@@ -551,7 +552,7 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 |---|---|---|---|---|
 | SA-1 | Policy and Procedures | System-Specific | Planned | The program manager will issue the acquisition policy as part of KESTREL's system security policy. The Supply Chain Risk Management Plan will hold the acquisition procedures, including the contract security requirements. The Configuration Control Board will approve both, and each will be reviewed at least once a year. The SSP describes them under [GV-1.1](../06-ssp/11-governance.md#gv-1-security-governance-structure), [GV-3.2](../06-ssp/11-governance.md#gv-3-third-party-and-supply-chain-governance). |
 | SA-2 | Allocation of Resources | System-Specific | Planned | Security will be planned and funded as part of each capability. The PMO ISSE turns the CCSD's controls into requirements that enter each team's backlog. The program managers hold a dedicated application security budget line, which funds closing the gaps the PMO ISSE finds. The SSP describes them under [AP-1.1](../06-ssp/05-application.md#ap-1-planning-requirements-and-design), [AP-1.3](../06-ssp/05-application.md#ap-1-planning-requirements-and-design). |
-| SA-3 | System Development Life Cycle | System-Specific | Partially implemented | KESTREL will manage development through one lifecycle with security built into each stage. Every application, AI use case, and COTS product enters through intake, is threat-modeled before it is built, and is tested and certified before it is fielded. Roles for each stage are set in the ASP and the AISP. The SSP describes them under [AP-1.1](../06-ssp/05-application.md#ap-1-planning-requirements-and-design), [AP-1.2](../06-ssp/05-application.md#ap-1-planning-requirements-and-design), [AI-1.1](../06-ssp/06-artificial-intelligence.md#ai-1-scoping-requirements-and-design). Evidence: [AP-1.2.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.1/README.md), [AP-1.2.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.3/README.md). |
+| SA-3 | System Development Life Cycle | System-Specific | Partially implemented | KESTREL will manage development through one lifecycle with security built into each stage. Every application, AI use case, and COTS product enters through intake, is threat-modeled before it is built, and is tested and certified before it is fielded. Roles for each stage are set in the ASP and the AISP. The SSP describes them under [AP-1.1](../06-ssp/05-application.md#ap-1-planning-requirements-and-design), [AP-1.2](../06-ssp/05-application.md#ap-1-planning-requirements-and-design), [AI-1.1](../06-ssp/06-artificial-intelligence.md#ai-1-scoping-requirements-and-design). Evidence: [AI-1.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-1.1.1/README.md), [AI-1.1.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-1.1.3/README.md), [AP-1.2.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.1/README.md), [AP-1.2.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-1.2.3/README.md). |
 | SA-4 | Acquisition Process | System-Specific | Planned | Each acquisition will state the security functions the product must provide, the evidence the supplier must deliver, and the supplier's configuration and supply chain duties. The PMO ISSE writes these requirements from the SADD, and the supply chain lead draws the contract terms from the clause library the SCRM plan sets out. Model selection records the security criteria each model and publisher was assessed against. The SSP describes them under [AP-1.3](../06-ssp/05-application.md#ap-1-planning-requirements-and-design), [AI-1.3](../06-ssp/06-artificial-intelligence.md#ai-1-scoping-requirements-and-design), [GV-3.2](../06-ssp/11-governance.md#gv-3-third-party-and-supply-chain-governance). |
 | SA-4(1) | Acquisition Process \| Functional Properties of Controls | System-Specific | Planned | Contracts will require suppliers to describe the functional properties of the security controls their products provide, as a clause in the Supply Chain Risk Management Plan's clause library. The SSP describes it under [GV-3.2](../06-ssp/11-governance.md#gv-3-third-party-and-supply-chain-governance). |
 | SA-4(2) | Acquisition Process \| Design and Implementation Information for Controls | System-Specific | Planned | Contracts will require suppliers to provide design and implementation information for the security controls in their products, as a clause in the clause library. The SSP describes it under [GV-3.2](../06-ssp/11-governance.md#gv-3-third-party-and-supply-chain-governance). |

@@ -1,0 +1,46 @@
+# Intake record. The Platform Team requested this AI use case through Application Intake,
+# and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
+# them the AI review, which is with the board, and a draft threat model seeded from these
+# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
+# wait for the threat model to confirm them.
+record: Coding agent
+backfilled: false
+status: Approved
+approved: '2027-12-16'
+fields:
+  purpose: Proposes code changes as merge requests, keeping notes per repository and developer
+  owning_team: Platform Team
+  product_owner: Engineering lead
+  host: Platform Prod, working through GitLab
+  payload_vendor_terms: None
+  delivery_date: Phase 3, when the agents arrive
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: None
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: 'No'
+  AI use and model sourcing: Vendor-hosted model, Model served in production
+  Agent capabilities: Memory or RAG index, Tool calls, Code execution by the agent
+  Called by AI agents: 'No'
+  AI inputs and outputs: Prompts from end users, External content read by the model
+  Development and delivery: Custom-developed code, CI/CD pipeline the team runs, Container images the team builds
+  Vendor-hosted or SaaS components: 'Yes'
+  Administrative and support access: Administrative interface
+ai_use_case: AIUC-007
+ai:
+  fields:
+    decision: Which code changes to propose to a developer
+    sponsor: Engineering lead
+    model_owner: Ingrid Solberg, ML Team lead
+    data: KESTREL repositories and its notes per repository and developer
+    actions: It opens merge requests, and a developer approves each one
+  answers:
+    Data: None of these
+    Origin: Used as the provider delivers it
+    Reach: KESTREL users
+    Effect: Proposes code changes a person approves
+    Consequence: 'No'
+  submitted: '2027-12-16'
+  proposed_tier: Moderate

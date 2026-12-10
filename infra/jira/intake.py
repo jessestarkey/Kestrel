@@ -8,6 +8,9 @@ logic, which the Automation for Jira rule and the threat model both follow:
   route(form, request)     the SABER outcomes whose linked items open on approval
   prefill(form, request)   the library answers as 01-metadata.yml questions, each
                            marked unconfirmed until the threat model confirms it
+  is_ai(form, request)     the request has an AI answer other than None
+  validate_ai(form, req)   an AI request completes the AI section and its questions
+  propose_tier(form, req)  the tier the AI answers give, under the charter's criteria
 
 Run from the repository root to route a filed record:
   python infra/jira/intake.py infra/jira/records/<record>.yaml
@@ -16,7 +19,10 @@ import json, os, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'tools', 'ai'))
+from tiers import tier
 COTS = 'Commercial or open-source software only'
+AI_ITEMS = ('AI use and model sourcing', 'Agent capabilities', 'AI inputs and outputs')
 
 
 def load(path=None):
@@ -52,6 +58,56 @@ def validate(form, request):
     extra = set((request.get('answers') or {})) - {q['item'] for q in form['questions']}
     for x in sorted(extra):
         errors.append(f'{x!r} is not a question on the form')
+    return errors
+
+
+def is_ai(form, request):
+    return any(a != 'None' for i in AI_ITEMS for a in answers(request, i, form['unconfirmed_marker']))
+
+
+def criteria(form, request):
+    """The tier criteria the AI section's answers set, or None if any answer is invalid."""
+    c = {'data': [], 'reach': []}
+    got = (request.get('ai') or {}).get('answers') or {}
+    for q in form['ai_section']['questions']:
+        picked = [a.strip() for a in str(got.get(q['item']) or '').split(',') if a.strip()]
+        opts = {o['option']: o['sets'] for o in q['options']}
+        if not picked or any(p not in opts for p in picked) or (q['select'] == 'one' and len(picked) > 1):
+            return None
+        for p in picked:
+            for k, v in opts[p].items():
+                if k in ('data', 'reach'):
+                    c[k].append(v)
+                else:
+                    c[k] = v
+    return c if all(k in c for k in ('affects_flight', 'acts', 'output', 'reviewed')) else None
+
+
+def propose_tier(form, request):
+    c = criteria(form, request)
+    return tier(c) if c else None
+
+
+def validate_ai(form, request):
+    """An AI request completes the AI section, answers its questions, and proposes the tier they give."""
+    errors = []
+    ai = request.get('ai') or {}
+    for f in form['ai_section']['fields']:
+        if not str((ai.get('fields') or {}).get(f['id']) or '').strip():
+            errors.append(f"AI field {f['id']!r} is empty")
+    got = ai.get('answers') or {}
+    for q in form['ai_section']['questions']:
+        picked = [a.strip() for a in str(got.get(q['item']) or '').split(',') if a.strip()]
+        opts = [o['option'] for o in q['options']]
+        if not picked:
+            errors.append(f"AI question {q['item']!r} is unanswered")
+        elif any(p not in opts for p in picked) or (q['select'] == 'one' and len(picked) > 1):
+            errors.append(f"AI question {q['item']!r}: {', '.join(picked)!r} is not a valid answer")
+    proposed = propose_tier(form, request)
+    if proposed and ai.get('proposed_tier') != proposed:
+        errors.append(f"the AI section proposes {ai.get('proposed_tier')}, but its answers give {proposed}")
+    if not request.get('ai_use_case'):
+        errors.append('the AI request names no use case in the inventory')
     return errors
 
 

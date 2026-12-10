@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 0.2 |
-| Date | 2026-11-25 |
+| AISP Version | 0.3 |
+| Date | 2027-12-16 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | ISSM and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -30,6 +30,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 |---|---|---|---|
 | 0.1 | 2026-11-25 | ML Team lead | Initial draft for review board and Configuration Control Board review |
 | 0.2 | 2026-11-25 | ML Team lead | Recorded the coding agent's persistent memory, and added memory poisoning to testing, threat modeling, and disposal |
+| 0.3 | 2027-12-16 | ML Team lead | Matched Section 1 to the intake request type, added the consequence question, and set the review hold and the handoff, with a draft threat model for every use case at intake |
 
 ---
 
@@ -43,26 +44,31 @@ Before a model is fielded, Certification to Field checks it against this plan. V
 
 ## 1. Use Case Intake and Privacy Requirements
 
-*Traces to AI-1.1.1, AI-1.1.2, AI-1.1.5, AI-1.2.1, and AI-1.2.2.*
+*Traces to AI-1.1.1, AI-1.1.2, AI-1.1.3, AI-1.1.4, AI-1.1.5, AI-1.2.1, and AI-1.2.2.*
 
 **One way in.** Every AI use case and new model enters through the ASP's intake request, with its AI section filled in. So does a materially new use of a fielded model. The AI section names:
 
 - The decision or action the model supports
-- The sponsor and the model owner in the ML Team
+- The sponsor
+- The model owner in the ML Team
 - The data the use case needs
-- Any action it can take, and the proposed risk tier
-- The expected delivery date
+- Any action it can take
+
+The request itself gives the expected delivery date, and the answers below propose a risk tier. `infra/jira/intake.yaml` defines the section, and a check fails if it differs from this list.
 
 The charter's Section 1 names the sponsor for each kind of use case. The review board approves the use case before any corpus is assembled.
 
 **The fixed questions.** Every requesting team answers the same questions.
 
-- **Data.** Which sources will it read, and do any contain imagery of people?
+- **Data.** Which sources will it read, and do any hold people, partner data, or payload vendor data?
 - **Origin.** Will the model be trained here, fine-tuned, or used as the provider delivers it?
 - **Reach.** Who and what can reach its inference interface, and can an agent call it?
 - **Effect.** Is its output advisory, or does it take effect without a person approving it first?
+- **Consequence.** Can its output affect a flight, an aircraft, or a release to partners?
 
-The answers set the use case's assurance level under Section 3.
+The answers are self-reported and unverified. Each option maps onto the tier criteria in the AI/ML Governance Charter's Section 1, so the request proposes a tier, which the board adjudicates. The answers also set the use case's assurance level under Section 3.
+
+**Review and handoff.** Intake approval opens the AI review item and the use case's threat model, whatever its tier. The threat model starts as a draft seeded from the intake answers, so the board sees it before deciding. The review item holds the use case until the board's decision is recorded against it, and no data engineering or training starts before then. From Phase 2 the training pipeline refuses a use case without an approval. On approval, the privacy requirements item opens. It and the threat model are assigned to the model owner, carrying the AI section, the answers, and the board's tier.
 
 **Platform models.** A model adopted before any use case records its sponsor, provisional tier, and removal review date. It is reached only from ML Dev/Test, for experimentation, until a use case is certified on it. The board reviews it for removal at that date.
 

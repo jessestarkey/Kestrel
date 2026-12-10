@@ -1,0 +1,46 @@
+# Intake record. The ML Team requested this AI use case through Application Intake,
+# and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
+# them the AI review, which is with the board, and a draft threat model seeded from these
+# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
+# wait for the threat model to confirm them.
+record: Onboard detection
+backfilled: false
+status: Approved
+approved: '2027-12-16'
+fields:
+  purpose: Detects objects in EO/IR and RF payload data aboard the aircraft and cues the operator in flight
+  owning_team: ML Team
+  product_owner: ML Team lead
+  host: The aircraft, with training in ML Dev/Test
+  payload_vendor_terms: Payload vendor A and B data rights terms, which keep each vendor's data in its own training sets
+  delivery_date: Phase 3, when the fleet arrives
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: None
+  KESTREL data and contractual scope: CUI, Payload vendor A data, Payload vendor B data, Mission imagery and signals
+  Reach into the fleet: 'Yes'
+  AI use and model sourcing: Self-hosted model, Training or fine-tuning, Model served in production, Model delivered into an air-gapped enclave
+  Agent capabilities: None
+  Called by AI agents: 'No'
+  AI inputs and outputs: Output that can reach OT or safety-critical processes [ANSWER REQUIRED]
+  Development and delivery: Custom-developed code, CI/CD pipeline the team runs, Container images the team builds
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface
+ai_use_case: AIUC-001
+ai:
+  fields:
+    decision: Which objects in the payload data to cue to the operator in flight
+    sponsor: Intelligence mission leads
+    model_owner: Ingrid Solberg, ML Team lead
+    data: EO/IR and RF payload data, trained on government-furnished prior collection with synthetic and simulator data
+    actions: None. It cues the operator, who decides.
+  answers:
+    Data: Payload vendor data
+    Origin: Fine-tuned here
+    Reach: KESTREL users
+    Effect: Mission output a person reviews before use
+    Consequence: 'Yes'
+  submitted: '2027-12-16'
+  proposed_tier: High

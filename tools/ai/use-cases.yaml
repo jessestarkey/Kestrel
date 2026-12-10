@@ -8,6 +8,7 @@
 # from this file.
 #
 # An entry stays proposed until the AI/ML Governance Review Board decides it under GV-4.4.
+# Its intake names the application intake record that submitted it, in infra/jira/records.
 # A retired entry is never deleted. It keeps its retirement date and reason, and loses its
 # model links.
 #
@@ -47,7 +48,7 @@ use_cases:
     tier: High
     assessed: 2027-12-11
     status: proposed
-    intake: pending
+    intake: ai-onboard-detection
   - id: AIUC-002
     name: Cloud detection
     sponsor: Intelligence mission leads
@@ -58,19 +59,19 @@ use_cases:
     tier: Moderate
     assessed: 2027-12-11
     status: proposed
-    intake: pending
+    intake: ai-cloud-detection
   - id: AIUC-003
     name: Imagery sanitizing
     sponsor: Intelligence mission leads
     purpose: Finds people in imagery so the sanitizing pipeline can blur them before release to partners
     models: [person-detection]
-    criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [personal], reach: [internal] }
+    criteria: { affects_flight: true, acts: none, output: mission, reviewed: true, data: [personal, vendor], reach: [internal] }
     can_act: No, but its misses reach partner releases
     partner_release: true
     tier: High
     assessed: 2027-12-11
     status: proposed
-    intake: pending
+    intake: ai-imagery-sanitizing
   - id: AIUC-004
     name: LLM analyst assistant with report search
     sponsor: Mission Team 1's mission lead
@@ -81,7 +82,7 @@ use_cases:
     tier: Moderate
     assessed: 2027-12-11
     status: proposed
-    intake: pending
+    intake: ai-analyst-assistant
   - id: AIUC-005
     name: Mission-planning agent
     sponsor: Mission Team 2's mission lead
@@ -92,7 +93,7 @@ use_cases:
     tier: High
     assessed: 2027-12-11
     status: proposed
-    intake: pending
+    intake: ai-mission-planning-agent
   - id: AIUC-006
     name: AI-assisted alert triage
     sponsor: ISSM
@@ -103,7 +104,7 @@ use_cases:
     tier: Low
     assessed: 2027-12-11
     status: proposed
-    intake: pending
+    intake: ai-alert-triage
   - id: AIUC-007
     name: Coding agent
     sponsor: Engineering lead
@@ -114,4 +115,4 @@ use_cases:
     tier: Moderate
     assessed: 2027-12-11
     status: proposed
-    intake: pending
+    intake: ai-coding-agent

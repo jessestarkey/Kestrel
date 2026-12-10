@@ -18,8 +18,13 @@ The rules, from the GV-4.4 design and the AI/ML Governance Charter's Section 4:
       the certification date.
   (8) A condition past its due date and still open has been escalated to the steering
       committee, and every escalation names a decision that exists.
+  (9) Every approval carries the standing condition of a finished threat model, with its
+      due date, which counts as a condition under rules 7 and 8.
+  (10) No use case submitted to the board from its intake record waits undecided beyond
+      its tier's turnaround. AI-1.1.3.
 
 Run from the repository root: python tools/ai/check_board.py [board.yaml [use-cases.yaml]]
+The test points AI_CHECK_RECORDS at sample intake records.
 """
 import datetime, json, os, re, sys
 
@@ -29,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 HERE = os.path.join(ROOT, 'tools', 'ai')
 BOARD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'board.yaml')
 REG = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'use-cases.yaml')
+RECORDS = os.environ.get('AI_CHECK_RECORDS', os.path.join(ROOT, 'infra', 'jira', 'records'))
 board = yaml.safe_load(open(BOARD, encoding='utf-8'))
 reg = yaml.safe_load(open(REG, encoding='utf-8'))
 clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
@@ -41,6 +47,12 @@ errors = []
 
 def day(v):
     return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
+
+
+def conditions(d):
+    """A decision's conditions, with the standing threat model condition of an approval."""
+    tm = d.get('threat_model')
+    return list(d.get('conditions') or []) + ([dict(tm, text='the finished threat model')] if tm else [])
 
 
 def business_days(a, b):
@@ -105,6 +117,8 @@ for d in board.get('decisions') or []:
             errors.append(f'(5) {did} approves with conditions but a condition lacks its text, owner, or due date')
     if d.get('outcome') == 'rejected' and (not d.get('basis') or not d.get('route_back')):
         errors.append(f'(5) {did} rejects without its basis or the route back')
+    if d.get('outcome') in ('approved', 'conditions') and not (d.get('threat_model') or {}).get('due'):
+        errors.append(f'(9) {did} approves without the standing condition of a finished threat model and its due date')
     if d.get('replaces') and d['replaces'] not in decisions:
         errors.append(f'(5) {did} replaces {d["replaces"]}, which the register does not hold')
 
@@ -125,7 +139,7 @@ for u in reg['use_cases']:
     for d in decisions.values():
         if d.get('use_case') != u['id']:
             continue
-        for c in d.get('conditions') or []:
+        for c in conditions(d):
             if not c.get('closed') or not c.get('evidence') or day(c['closed']) > day(u['certified']):
                 errors.append(f'(7) {u["id"]} was certified {u["certified"]} before condition "{c.get("text")}" of {d["id"]} closed with evidence')
 
@@ -135,9 +149,20 @@ for e in board.get('escalations') or []:
     if e.get('decision') not in decisions or not e.get('date') or not e.get('what'):
         errors.append(f'(8) an escalation names no decision in the register, or lacks its date or subject')
 for d in decisions.values():
-    for c in d.get('conditions') or []:
+    for c in conditions(d):
         if not c.get('closed') and c.get('due') and day(c['due']) < clock and d['id'] not in escalated:
             errors.append(f'(8) condition "{c.get("text")}" of {d["id"]} was due {c["due"]}, is still open, and was not escalated')
+
+# (10) Submissions waiting on the board.
+decided = {d.get('use_case') for d in decisions.values()}
+for u in reg['use_cases']:
+    path = os.path.join(RECORDS, f"{u.get('intake')}.yaml")
+    if u.get('status') != 'proposed' or u['id'] in decided or not os.path.exists(path):
+        continue
+    sub = (yaml.safe_load(open(path, encoding='utf-8')).get('ai') or {}).get('submitted')
+    limit = (turn.get(u['tier']) or {}).get('days', 0)
+    if sub and business_days(day(sub), clock) > limit:
+        errors.append(f'(10) {u["id"]} was submitted to the board {sub} and is still undecided after {limit} business days')
 
 if errors:
     sys.exit('AI/ML Governance Review Board check failed:\n  ' + '\n  '.join(errors))

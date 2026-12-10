@@ -1,0 +1,46 @@
+# Intake record. The Mission Team 1 requested this AI use case through Application Intake,
+# and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
+# them the AI review, which is with the board, and a draft threat model seeded from these
+# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
+# wait for the threat model to confirm them.
+record: LLM analyst assistant with report search
+backfilled: false
+status: Approved
+approved: '2027-12-16'
+fields:
+  purpose: Answers analyst questions from finished mission reports, citing the reports it drew on
+  owning_team: Mission Team 1
+  product_owner: Mission Team 1's mission lead
+  host: ML Prod, calling the Azure OpenAI deployment
+  payload_vendor_terms: None
+  delivery_date: Phase 2
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: None
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: 'No'
+  AI use and model sourcing: Vendor-hosted model, Self-hosted model, Model served in production
+  Agent capabilities: Memory or RAG index, Source citation in output
+  Called by AI agents: 'No'
+  AI inputs and outputs: Prompts from end users
+  Development and delivery: Custom-developed code, CI/CD pipeline the team runs, Container images the team builds
+  Vendor-hosted or SaaS components: 'Yes'
+  Administrative and support access: Administrative interface
+ai_use_case: AIUC-004
+ai:
+  fields:
+    decision: Which finished reports answer an analyst question, and what they say
+    sponsor: Mission Team 1's mission lead
+    model_owner: Ingrid Solberg, ML Team lead
+    data: Finished mission reports, indexed by the embedding model
+    actions: None
+  answers:
+    Data: None of these
+    Origin: Used as the provider delivers it
+    Reach: KESTREL users
+    Effect: Mission output a person reviews before use
+    Consequence: 'No'
+  submitted: '2027-12-16'
+  proposed_tier: Moderate

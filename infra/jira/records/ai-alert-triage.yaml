@@ -1,0 +1,46 @@
+# Intake record. The Security Team requested this AI use case through Application Intake,
+# and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
+# them the AI review, which is with the board, and a draft threat model seeded from these
+# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
+# wait for the threat model to confirm them.
+record: AI-assisted alert triage
+backfilled: false
+status: Approved
+approved: '2027-12-16'
+fields:
+  purpose: Summarizes Splunk alerts for the analyst on duty, who decides every response
+  owning_team: Security Team
+  product_owner: ISSM
+  host: The security services spoke, calling the Azure OpenAI deployment
+  payload_vendor_terms: None
+  delivery_date: Phase 2
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: None
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: 'No'
+  AI use and model sourcing: Vendor-hosted model, Model served in production
+  Agent capabilities: None
+  Called by AI agents: 'No'
+  AI inputs and outputs: External content read by the model
+  Development and delivery: Custom-developed code
+  Vendor-hosted or SaaS components: 'Yes'
+  Administrative and support access: Administrative interface
+ai_use_case: AIUC-006
+ai:
+  fields:
+    decision: How an alert is summarized for the analyst on duty
+    sponsor: ISSM
+    model_owner: Ingrid Solberg, ML Team lead
+    data: Splunk alerts and the events behind them
+    actions: None. It summarizes and takes no action.
+  answers:
+    Data: None of these
+    Origin: Used as the provider delivers it
+    Reach: KESTREL users
+    Effect: Internal support with no mission effect
+    Consequence: 'No'
+  submitted: '2027-12-16'
+  proposed_tier: Low

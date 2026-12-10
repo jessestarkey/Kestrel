@@ -1,0 +1,46 @@
+# Intake record. The Mission Team 2 requested this AI use case through Application Intake,
+# and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
+# them the AI review, which is with the board, and a draft threat model seeded from these
+# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
+# wait for the threat model to confirm them.
+record: Mission-planning agent
+backfilled: false
+status: Approved
+approved: '2027-12-16'
+fields:
+  purpose: Drafts flight plans and collection plans for an operator to approve
+  owning_team: Mission Team 2
+  product_owner: Mission Team 2's mission lead
+  host: ML Prod, with drafts to the operator approval queue
+  payload_vendor_terms: None
+  delivery_date: Phase 3, when the agents arrive
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: None
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: 'Yes'
+  AI use and model sourcing: Vendor-hosted model, Model served in production
+  Agent capabilities: Tool calls
+  Called by AI agents: 'No'
+  AI inputs and outputs: Output used for consequential decisions, Output that can reach OT or safety-critical processes
+  Development and delivery: Custom-developed code, CI/CD pipeline the team runs, Container images the team builds
+  Vendor-hosted or SaaS components: 'Yes'
+  Administrative and support access: Administrative interface
+ai_use_case: AIUC-005
+ai:
+  fields:
+    decision: The flight and collection plans an operator reviews
+    sponsor: Mission Team 2's mission lead
+    model_owner: Ingrid Solberg, ML Team lead
+    data: Tasking, airspace, weather, and fleet status
+    actions: It drafts flight plans into the operator approval queue, and an operator approves each one
+  answers:
+    Data: None of these
+    Origin: Used as the provider delivers it
+    Reach: KESTREL users
+    Effect: Proposes mission actions a person approves
+    Consequence: 'Yes'
+  submitted: '2027-12-16'
+  proposed_tier: High

@@ -116,4 +116,81 @@ routing:
   - when: { item: Vendor-hosted or SaaS components, any_of: ['Yes'] }
     open: [GV-3.1]
   - when: { item: [AI use and model sourcing, Agent capabilities, AI inputs and outputs], any_but: None }
-    open: [AI-1.1]
+    open: [AI-1.1, AI-1.7]
+
+# The AI section. AI-1.1.1 to AI-1.1.4, from AISP Section 1.
+#
+# A request whose AI answers are not None also completes this section. Its fields name
+# the decision the model supports and who answers for it. Its fixed questions map onto
+# the tier criteria in the AI/ML Governance Charter's Section 1, so the request proposes
+# a tier with tools/ai/tiers.py. The answers are self-reported and unverified, and the
+# board adjudicates the tier. The AI routing above opens the AI review item (AI-1.1) and
+# the use case's threat model (AI-1.7) on intake approval, for every tier, so the board
+# sees a draft threat model seeded from these answers before it decides.
+ai_section:
+  fields:
+    - id: decision
+      label: The decision or action the model supports
+    - id: sponsor
+      label: The sponsor
+    - id: model_owner
+      label: The model owner in the ML Team
+    - id: data
+      label: The data the use case needs
+    - id: actions
+      label: Any action it can take
+  questions:
+    - item: Data
+      ask: Which sources will it read, and do any hold people, partner data, or payload vendor data?
+      select: multiple
+      options:
+        - { option: People in imagery or records, sets: { data: personal } }
+        - { option: Partner data, sets: { data: partner } }
+        - { option: Payload vendor data, sets: { data: vendor } }
+        - { option: None of these, sets: {} }
+    - item: Origin
+      ask: Will the model be trained here, fine-tuned, or used as the provider delivers it?
+      select: one
+      options:
+        - { option: Trained here, sets: {} }
+        - { option: Fine-tuned here, sets: {} }
+        - { option: Used as the provider delivers it, sets: {} }
+    - item: Reach
+      ask: Who and what can reach its inference interface, and can an agent call it?
+      select: multiple
+      options:
+        - { option: KESTREL users, sets: { reach: internal } }
+        - { option: Mission partners, sets: { reach: partners } }
+        - { option: Other agents, sets: { reach: agents } }
+    - item: Effect
+      ask: Is its output advisory, or does it take effect without a person approving it first?
+      select: one
+      options:
+        - { option: Internal support with no mission effect, sets: { output: support, acts: none, reviewed: true } }
+        - { option: Mission output a person reviews before use, sets: { output: mission, acts: none, reviewed: true } }
+        - { option: Mission output used without review, sets: { output: mission, acts: none, reviewed: false } }
+        - { option: Proposes code changes a person approves, sets: { output: code, acts: proposes, reviewed: true } }
+        - { option: Proposes mission actions a person approves, sets: { output: mission, acts: proposes, reviewed: true } }
+        - { option: Takes effect without a person approving it, sets: { output: mission, acts: autonomous, reviewed: false } }
+    - item: Consequence
+      ask: Can its output affect a flight, an aircraft, or a release to partners?
+      select: one
+      options:
+        - { option: 'Yes', sets: { affects_flight: true } }
+        - { option: 'No', sets: { affects_flight: false } }
+
+# The AI review item. It holds the use case until the board's decision is recorded
+# against it, and no data engineering or training starts before then. The training
+# pipeline enforces the hold from Phase 2 by refusing a use case without an approval.
+# On an approval, the rule opens the privacy requirements item, assigns it and the
+# threat model to the model owner, and carries the AI section, the answers, and the
+# board's tier forward.
+ai_review:
+  item: AI-1.1
+  statuses: [Submitted to board, Decided]
+  decides: AI/ML Governance Review Board
+  on_approval:
+    open: [AI-1.2]
+    assign: model_owner
+    carry: [ai_section, answers, tier]
+

@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.4 |
-| Date | 2027-12-13 |
+| Charter Version | 0.5 |
+| Date | 2027-12-16 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.9 |
@@ -33,6 +33,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.2 | 2026-11-25 | PMO ISSE | Recorded the coding agent's persistent memory, which the board reviews again before the agent is fielded, and named each tier's assurance level as the AISP sets it |
 | 0.3 | 2027-12-11 | PMO ISSE | Section 1 approved. Sharpened the tier criteria so an action a person approves no longer counts as acting alone, and added data sensitivity and who can reach the model. Generated the inventory from its register, and recorded the vendor AI features the discovery sweep checks |
 | 0.4 | 2027-12-13 | PMO ISSE | Section 4 approved, with the board's roster, how its decisions and conditions are recorded and verified, and the residual risk it recommends to the AO |
+| 0.5 | 2027-12-16 | PMO ISSE | Every use case now reaches the board with a draft threat model, and every approval carries a finished threat model as a standing condition |
 
 ---
 
@@ -159,13 +160,15 @@ The policy is part of every user's training on JKO.
 |---|---|---|
 | Low | A recorded desk review by the PMO ISSE, who may send it to the full board | 5 business days |
 | Moderate | Full board | 10 business days |
-| High | Full board, with the use case's threat model in hand | 10 business days |
+| High | Full board | 10 business days |
 
-Every use case gets one of three recorded decisions before any corpus is assembled or any engineering starts:
+Every use case reaches the board with a draft threat model, seeded from its intake answers, whatever its tier. The PMO ISSE reviews the draft at a desk review, and the full board at its review. Every use case gets one of three recorded decisions before any corpus is assembled or any engineering starts:
 
 - Approved
 - Approved with conditions, each naming its owner and deadline
 - Rejected, with the basis stated
+
+Every approval carries one standing condition: the finished threat model, due before any corpus is assembled.
 
 **How decisions are recorded.** Every decision is recorded against its use case, with the date the intake request reached the board, who was present by position, the tier, and the outcome. `tools/ai/board.yaml` stands in for the Jira decision record. A decision is never edited. A changed outcome is a new decision that names the one it replaces. Each condition is written into the use case's intake record with its owner and due date. The PMO ISSE verifies every condition closed, with its evidence, at Certification to Field, and no use case is certified while one is open. A condition still open past its due date goes to the steering committee. A check in the validation workflow fails when any of these is missing, or when a decision's tier differs from the inventory's.
 

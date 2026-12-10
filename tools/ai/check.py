@@ -10,7 +10,8 @@ The rules, from the GV-4.1 design and the AI/ML Governance Charter's Section 1:
   (4) An approved use case names its intake request and the board's decision. A retired
       one names its date and reason and has no model links. A platform model names its
       sponsor and provisional tier, and its removal review is not past.
-  (5) Every intake request with an AI answer maps to a use case in the inventory.
+  (5) Every intake request with an AI answer maps to a use case in the inventory, and
+      every intake record a use case names is filed and submits that use case.
   (6) Every vendor AI feature names a contract in the license register and a valid
       state. A feature that is not inventoried has no vendor host allowed by any
       firewall URL category.
@@ -24,6 +25,9 @@ The test points AI_CHECK_RECORDS and AI_CHECK_IAC at sample intake records and O
 import datetime, glob, json, os, re, sys
 
 import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tiers import tier
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, 'tools', 'ai')
@@ -49,15 +53,6 @@ errors = []
 
 def day(v):
     return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
-
-
-def tier(c):
-    """The charter's Section 1 criteria. Model size and sophistication play no part."""
-    if c['affects_flight'] or c['acts'] == 'autonomous' or (c['output'] == 'mission' and not c['reviewed']):
-        return 'High'
-    if c['output'] in ('mission', 'code') or c['acts'] == 'proposes' or c['data'] or set(c['reach']) - {'internal'}:
-        return 'Moderate'
-    return 'Low'
 
 
 # (1) Models against the charter's Section 7 inventory.
@@ -116,6 +111,12 @@ for path in sorted(glob.glob(os.path.join(RECORDS, '*.yaml'))):
     answers = rec.get('answers') or {}
     if any(str(answers.get(q, 'None')).split(' [')[0] != 'None' for q in AI_QUESTIONS) and rec.get('ai_use_case') not in ids:
         errors.append(f'(5) intake record {os.path.basename(path)} has an AI answer but maps to no use case in the inventory')
+for u in reg['use_cases']:
+    if u.get('intake') in (None, 'pending'):
+        continue
+    path = os.path.join(RECORDS, f"{u['intake']}.yaml")
+    if not os.path.exists(path) or yaml.safe_load(open(path, encoding='utf-8')).get('ai_use_case') != u.get('id'):
+        errors.append(f'(5) {u.get("id")} names intake record {u["intake"]}, which is not filed or submits another use case')
 
 # (6) Vendor AI features.
 contracts = licenses.get('contracts') or {}

@@ -1,0 +1,46 @@
+# Intake record. The Data Team requested this AI use case through Application Intake,
+# and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
+# them the AI review, which is with the board, and a draft threat model seeded from these
+# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
+# wait for the threat model to confirm them.
+record: Imagery sanitizing
+backfilled: false
+status: Approved
+approved: '2027-12-16'
+fields:
+  purpose: Finds people in imagery so the sanitizing pipeline can blur them before release to partners
+  owning_team: Data Team
+  product_owner: Data Team lead
+  host: The data lake sanitizing pipeline
+  payload_vendor_terms: Payload vendor A and B data rights terms, which keep each vendor's data in its own training sets
+  delivery_date: Phase 3, with a Data Team reviewer before then
+answers:
+  Users and exposure: Internal users
+  Authorization boundary crossings: Exchanges data with systems outside the program
+  Cross-domain solution roles: None
+  Sensitive data handled: Personal information, Files or datasets released outside the boundary
+  KESTREL data and contractual scope: CUI, Payload vendor A data, Payload vendor B data, Mission imagery and signals
+  Reach into the fleet: 'No'
+  AI use and model sourcing: Self-hosted model, Training or fine-tuning, Model served in production
+  Agent capabilities: None
+  Called by AI agents: 'No'
+  AI inputs and outputs: Output used for consequential decisions
+  Development and delivery: Custom-developed code, CI/CD pipeline the team runs, Container images the team builds
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface
+ai_use_case: AIUC-003
+ai:
+  fields:
+    decision: Which regions of an image hold people to blur before a partner release
+    sponsor: Intelligence mission leads
+    model_owner: Ingrid Solberg, ML Team lead
+    data: Mission imagery bound for dev/test data and partner releases
+    actions: None, though its misses reach partner releases
+  answers:
+    Data: People in imagery or records, Payload vendor data
+    Origin: Fine-tuned here
+    Reach: KESTREL users
+    Effect: Mission output a person reviews before use
+    Consequence: 'Yes'
+  submitted: '2027-12-16'
+  proposed_tier: High
