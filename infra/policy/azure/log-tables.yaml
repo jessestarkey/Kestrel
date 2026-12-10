@@ -1,0 +1,89 @@
+# Where each kind of Azure log lands in the security workspace, and so how it reaches
+# Splunk. DE-2.2.8 and DE-2.3.5. check_log_routing.py reads this file.
+#
+# A diagnostic setting writes to the workspace in one of two modes. Resource-specific mode
+# writes each category to its own table, which data export can send to Event Hubs. Azure
+# Diagnostics mode writes every category to the shared AzureDiagnostics table, which data
+# export cannot send, so Splunk queries that table from the workspace instead.
+#   dedicated: the type offers both modes, and KESTREL must choose resource-specific.
+#   resource_specific: the type always writes its own tables.
+#   azure_diagnostics: the type always writes AzureDiagnostics.
+# Sources: Microsoft's AzureDiagnostics table reference, which lists the types using Azure
+# Diagnostics mode, each type's supported-logs page for its category tables, the AKS and
+# Application Gateway monitoring pages for their resource-specific mode, and the data
+# export page's unsupported tables.
+
+types:
+  microsoft.network/applicationgateways:
+    mode: dedicated
+    tables: { ApplicationGatewayAccessLog: AGWAccessLogs, ApplicationGatewayFirewallLog: AGWFirewallLogs,
+              ApplicationGatewayPerformanceLog: AGWPerformanceLogs }
+  microsoft.containerservice/managedclusters:
+    mode: dedicated
+    tables: { kube-audit: AKSAudit, kube-audit-admin: AKSAuditAdmin, kube-apiserver: AKSControlPlane,
+              guard: AKSControlPlane }
+  microsoft.apimanagement/service:
+    mode: dedicated
+    tables: { GatewayLogs: ApiManagementGatewayLogs, WebSocketConnectionLogs: ApiManagementWebSocketConnectionLogs,
+              DeveloperPortalAuditLogs: APIMDevPortalAuditDiagnosticLog, GatewayLlmLogs: ApiManagementGatewayLlmLog,
+              GatewayMCPLogs: ApiManagementGatewayMCPLog }
+  microsoft.storage/storageaccounts/blobservices: { mode: resource_specific, tables: { all: StorageBlobLogs } }
+  microsoft.storage/storageaccounts/fileservices: { mode: resource_specific, tables: { all: StorageFileLogs } }
+  microsoft.storage/storageaccounts/queueservices: { mode: resource_specific, tables: { all: StorageQueueLogs } }
+  microsoft.storage/storageaccounts/tableservices: { mode: resource_specific, tables: { all: StorageTableLogs } }
+  microsoft.operationalinsights/workspaces:
+    mode: resource_specific
+    tables: { Audit: LAQueryLogs, Jobs: LAJobLogs, SummaryLogs: LASummaryLogs }
+  microsoft.containerinstance/containergroups:
+    mode: resource_specific
+    tables: { ContainerEvent: ContainerEvent, ContainerInstanceLog: ContainerInstanceLog }
+  microsoft.containerregistry/registries:
+    mode: resource_specific
+    tables: { ContainerRegistryLoginEvents: ContainerRegistryLoginEvents,
+              ContainerRegistryRepositoryEvents: ContainerRegistryRepositoryEvents }
+  microsoft.machinelearningservices/workspaces:
+    mode: resource_specific
+    tables: { AmlComputeClusterEvent: AmlComputeClusterEvent, AmlComputeCpuGpuUtilization: AmlComputeCpuGpuUtilization,
+              AmlComputeJobEvent: AmlComputeJobEvent, AmlRunStatusChangedEvent: AmlRunStatusChangedEvent,
+              AmlComputeInstanceEvent: AmlComputeInstanceEvent, AmlDataLabelEvent: AmlDataLabelEvent,
+              AmlDataSetEvent: AmlDataSetEvent, AmlDataStoreEvent: AmlDataStoreEvent, AmlDeploymentEvent: AmlDeploymentEvent,
+              AmlEnvironmentEvent: AmlEnvironmentEvent, AmlInferencingEvent: AmlInferencingEvent,
+              AmlModelsEvent: AmlModelsEvent, AmlPipelineEvent: AmlPipelineEvent, AmlRunEvent: AmlRunEvent }
+  microsoft.keyvault/vaults: { mode: azure_diagnostics }
+  microsoft.dbforpostgresql/flexibleservers: { mode: azure_diagnostics }
+  microsoft.network/networksecuritygroups: { mode: azure_diagnostics }
+  microsoft.sql/servers: { mode: azure_diagnostics }
+  microsoft.sql/servers/databases: { mode: azure_diagnostics }
+  microsoft.dbformysql/flexibleservers: { mode: azure_diagnostics }
+  microsoft.cognitiveservices/accounts: { mode: azure_diagnostics }
+  microsoft.search/searchservices: { mode: azure_diagnostics }
+  microsoft.servicebus/namespaces: { mode: azure_diagnostics }
+  microsoft.eventhub/namespaces: { mode: azure_diagnostics }
+
+# The Terraform resource each diagnostic setting's target points at, and its Azure type.
+targets:
+  azurerm_application_gateway: microsoft.network/applicationgateways
+  azurerm_kubernetes_cluster: microsoft.containerservice/managedclusters
+  azurerm_key_vault: microsoft.keyvault/vaults
+  azurerm_postgresql_flexible_server: microsoft.dbforpostgresql/flexibleservers
+  azurerm_network_security_group: microsoft.network/networksecuritygroups
+  /fileServices/: microsoft.storage/storageaccounts/fileservices
+
+# Entra ID's tenant categories and their tables.
+entra:
+  SignInLogs: SigninLogs
+  NonInteractiveUserSignInLogs: AADNonInteractiveUserSignInLogs
+  ServicePrincipalSignInLogs: AADServicePrincipalSignInLogs
+  ManagedIdentitySignInLogs: AADManagedIdentitySignInLogs
+  AuditLogs: AuditLogs
+  ProvisioningLogs: AADProvisioningLogs
+
+# Tables other sources write: each subscription's activity log setting, and traffic
+# analytics on the VNet flow logs.
+activity: [AzureActivity]
+traffic_analytics: [NTANetAnalytics, NTAIpDetails]
+
+# Tables data export cannot send at all. AzureActivity's partial support excludes only
+# the Diagnostics extension agent's path, which KESTREL does not use.
+unexportable: [AzureDiagnostics, AlertHistory, NetworkSessions, ProtectionStatus, DeviceAppLaunch,
+               DeviceCalendar, DeviceConnectSession, DeviceHeartbeat, DatabricksDatabricksSQL, DatabricksSQL]

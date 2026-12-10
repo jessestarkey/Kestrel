@@ -304,7 +304,8 @@ technical_assets:
     id: lb-hub-firewalls
     description: Internal Standard Load Balancer lb-hub-firewalls, whose HA ports rule sends every flow the spokes
       route to the hub to a healthy firewall in the pair. Its frontend spans zones 1 to 3, and a firewall that fails
-      its health probe stops receiving flows.
+      its health probe stops receiving flows. It writes no logs of its own, and the hub's VNet flow logs record the
+      flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -343,7 +344,8 @@ technical_assets:
     communication_links:
       HA Ports to FW1:
         target: vm-hub-fw1
-        description: Sends each flow to the first firewall while its health probe passes.
+        description: Sends each flow, users' requests and the heavy forwarder's log pulls alike, to the first firewall
+          while its health probe passes.
         protocol: https
         authentication: none
         authorization: technical-user
@@ -360,9 +362,11 @@ technical_assets:
         data_assets_received:
         - documentation-pages
         - documentation-attachments
+        - security-logs
       HA Ports to FW2:
         target: vm-hub-fw2
-        description: Sends each flow to the second firewall while its health probe passes.
+        description: Sends each flow, users' requests and the heavy forwarder's log pulls alike, to the second firewall
+          while its health probe passes.
         protocol: https
         authentication: none
         authorization: technical-user
@@ -379,6 +383,7 @@ technical_assets:
         data_assets_received:
         - documentation-pages
         - documentation-attachments
+        - security-logs
 
   # Source library: 10-cloud-resources.yml
   # component: Cloud network hub
@@ -387,7 +392,8 @@ technical_assets:
     id: vm-hub-fw1
     description: VM-Series firewall vm-hub-fw1, on its own dedicated host in availability zone 1. It is one of the
       active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and the internet
-      under the shared Panorama rule base.
+      under the shared Panorama rule base. Its traffic, threat, configuration, and system logs go to Panorama and,
+      as syslog over TLS from its management interface, to Splunk (F43).
     type: process
     usage: business
     used_as_client_by_human: false
@@ -446,6 +452,51 @@ technical_assets:
         data_assets_received:
         - documentation-pages
         - documentation-attachments
+      Firewall Logs:
+        target: security-monitoring-platform
+        description: Sends traffic, threat, configuration, and system logs as syslog over TLS from the management
+          interface to the data center + chr(39) + s heavy forwarders (F43). Panorama keeps its own copy.
+        protocol: binary-encrypted
+        authentication: none
+        authorization: none
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - security-logs
+        data_assets_received: []
+      Export Hub Pull:
+        target: pe-evhns-kestrel-security
+        description: Forwards the heavy forwarder + chr(39) + s inspected pull to the export hub + chr(39) + s private
+          endpoint (F47).
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent: []
+        data_assets_received:
+        - security-logs
+      Workspace Query:
+        target: pe-ampls-kestrel
+        description: Forwards the heavy forwarder + chr(39) + s inspected queries to the workspace + chr(39) + s private
+          endpoint (F47).
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent: []
+        data_assets_received:
+        - security-logs
 
   # Source library: 10-cloud-resources.yml
   # component: Cloud network hub
@@ -454,7 +505,8 @@ technical_assets:
     id: vm-hub-fw2
     description: VM-Series firewall vm-hub-fw2, on its own dedicated host in availability zone 2. It is one of the
       active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and the internet
-      under the shared Panorama rule base.
+      under the shared Panorama rule base. Its traffic, threat, configuration, and system logs go to Panorama and,
+      as syslog over TLS from its management interface, to Splunk (F43).
     type: process
     usage: business
     used_as_client_by_human: false
@@ -513,6 +565,51 @@ technical_assets:
         data_assets_received:
         - documentation-pages
         - documentation-attachments
+      Firewall Logs:
+        target: security-monitoring-platform
+        description: Sends traffic, threat, configuration, and system logs as syslog over TLS from the management
+          interface to the data center + chr(39) + s heavy forwarders (F43). Panorama keeps its own copy.
+        protocol: binary-encrypted
+        authentication: none
+        authorization: none
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - security-logs
+        data_assets_received: []
+      Export Hub Pull:
+        target: pe-evhns-kestrel-security
+        description: Forwards the heavy forwarder + chr(39) + s inspected pull to the export hub + chr(39) + s private
+          endpoint (F47).
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent: []
+        data_assets_received:
+        - security-logs
+      Workspace Query:
+        target: pe-ampls-kestrel
+        description: Forwards the heavy forwarder + chr(39) + s inspected queries to the workspace + chr(39) + s private
+          endpoint (F47).
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent: []
+        data_assets_received:
+        - security-logs
 
   # Source library: 11-cluster-services.yml
   # iac: infra/landing-zone/spoke module.aks["prod"].azurerm_kubernetes_cluster.this service_mesh_profile (infra/landing-zone/spokes/plat-prod.tfvars)
@@ -974,6 +1071,7 @@ technical_assets:
     id: pe-kv-kestrel-plat-prod
     description: Private endpoint pe-kv-kestrel-plat-prod in the Platform Prod Private Endpoints Subnet, the only
       network path to kv-kestrel-plat-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1091,6 +1189,7 @@ technical_assets:
     id: pe-psql-kestrel-confluence
     description: Private endpoint pe-psql-kestrel-confluence in the Platform Prod Private Endpoints Subnet, the only
       network path to psql-kestrel-confluence. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1205,7 +1304,8 @@ technical_assets:
   Confluence Shared Home Private Endpoint:
     id: pe-stkestrelconfhomeva
     description: Private endpoint pe-stkestrelconfhomeva in the Platform Prod Private Endpoints Subnet, the only network
-      path to stkestrelconfhomeva. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to stkestrelconfhomeva. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1352,4 +1452,226 @@ technical_assets:
     data_assets_stored:
     - security-logs
     data_formats_accepted: []
+    communication_links:
+      Data Export:
+        target: evhns-kestrel-security
+        description: Exports every table the security workspace can send to the export hub, through the workspace
+          + chr(39) + s data export rule.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - flow:platform-delivered
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - security-logs
+        data_assets_received: []
+
+  # Source library: 10-cloud-resources.yml
+  # service: security-export
+  # iac: infra/landing-zone/logging azurerm_eventhub_namespace.export
+  Security Export Event Hubs:
+    id: evhns-kestrel-security
+    description: Event Hubs namespace evhns-kestrel-security, holding the security workspace's export for up to seven
+      days. Only the data center's Splunk forwarders read it, with Entra ID, through pe-evhns-kestrel-security.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: stream-processing
+    tags:
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Holds up to seven days of security logs.
+
+      Integrity (Important): Altered events mislead the monitoring platform.
+
+      Availability (Important): The data center forwarders catch up after an outage.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - security-logs
+    data_assets_stored:
+    - security-logs
+    data_formats_accepted: []
     communication_links: {}
+
+  # Source library: 10-cloud-resources.yml
+  # iac: infra/landing-zone/logging azurerm_private_endpoint.export
+  Security Export Event Hubs Private Endpoint:
+    id: pe-evhns-kestrel-security
+    description: Private endpoint pe-evhns-kestrel-security in the Platform Prod Private Endpoints Subnet, the only
+      network path to evhns-kestrel-security. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: private-endpoint
+    tags:
+    - icon:azure-private-link
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Carries everything sent to evhns-kestrel-security.
+
+
+      Integrity (Important): It forwards traffic but cannot change what the service stores.
+
+
+      Availability (Important): The service is unreachable without it.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - security-logs
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Export Hub:
+        target: evhns-kestrel-security
+        description: Carries the heavy forwarder + chr(39) + s pull over Microsoft + chr(39) + s backbone.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent: []
+        data_assets_received:
+        - security-logs
+
+  # Source library: 10-cloud-resources.yml
+  # iac: infra/landing-zone/logging azurerm_private_endpoint.monitor
+  Security Log Analytics Workspace Private Endpoint:
+    id: pe-ampls-kestrel
+    description: Private endpoint pe-ampls-kestrel in the Platform Prod Private Endpoints Subnet, the only network
+      path to law-kestrel-security. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: private-endpoint
+    tags:
+    - icon:azure-private-link
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Carries everything sent to law-kestrel-security.
+
+
+      Integrity (Important): It forwards traffic but cannot change what the service stores.
+
+
+      Availability (Important): The service is unreachable without it.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - security-logs
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Workspace:
+        target: law-kestrel-security
+        description: Carries the heavy forwarder + chr(39) + s queries over Microsoft + chr(39) + s backbone.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent: []
+        data_assets_received:
+        - security-logs
+
+  # Source library: 07-data-center.yml
+  # component: Security monitoring platform
+  Splunk:
+    id: security-monitoring-platform
+    description: 'Splunk Enterprise and Enterprise Security in the security monitoring segment, correlating logs from
+      every spoke and segment and forwarding to the CSSP.
+
+      '
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: Splunk is modeled in its own threat model. This model shows only how the logs along
+      Confluence's path reach it.
+    size: system
+    technology: monitoring
+    tags:
+    - net:ids-monitored
+    internet: false
+    machine: virtual
+    encryption: transparent
+    owner: Security Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: 'Confidentiality (Strictly-Confidential): Holds logs from every spoke and segment.
+
+      Integrity (Critical): Altered logs hide an attack.
+
+      Availability (Important): Detection stops, but operations continue.
+
+      '
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed:
+    - security-logs
+    data_assets_stored:
+    - security-logs
+    data_formats_accepted: []
+    communication_links:
+      Cloud Log Pulls:
+        target: lb-hub-firewalls
+        description: Pulls the export hub as AMQP over WebSockets and queries the workspace + chr(39) + s AzureDiagnostics
+          table over HTTPS, from one data center heavy forwarder across the dedicated circuit, signed in to Entra
+          ID with a certificate (F47).
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: devops
+        data_assets_sent: []
+        data_assets_received:
+        - security-logs

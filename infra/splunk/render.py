@@ -81,6 +81,24 @@ def render():
         for x in s['sources'] if x.get('listen'))
     files['kestrel_syslog_inputs/default/inputs.conf'] = listen
 
+    # The cloud pulls, on one heavy forwarder, through the Microsoft Cloud Services add-on.
+    ci = p['cloud_inputs']
+    eh = ci['event_hub']
+    pulls = HEAD + '# The account named here is written to local/ by Ansible, from CyberArk.\n\n' + stanza(
+        f"mscs_azure_event_hub://{eh['name']}", {
+            'account': ci['account'], 'event_hub_namespace': eh['namespace'], 'event_hub_name': eh['name'],
+            'consumer_group': eh['consumer_group'], 'index': eh['index'], 'sourcetype': 'mscs:azure:eventhub',
+            'use_amqp_over_websocket': 1}) + ''.join(stanza(f"mscs_azure_kql://{q['name']}", {
+                'account': ci['account'], 'workspace_id': q['workspace_id'], 'kql_query': q['query'],
+                'interval': q['interval'], 'index': q['index'], 'sourcetype': 'mscs:kql'}) for q in ci['kql'])
+    files['kestrel_cloud_inputs/default/inputs.conf'] = pulls
+    # Exported records name their table in Type, which routes them to their source's index.
+    route = {f'kestrel_route_{ix}': r'"Type"\s*:\s*"(' + '|'.join(t) + ')"' for ix, t in ci['route_tables'].items()}
+    files['kestrel_cloud_inputs/default/props.conf'] = HEAD + stanza('mscs:azure:eventhub', {
+        'TRANSFORMS-kestrel_route': ', '.join(route)})
+    files['kestrel_cloud_inputs/default/transforms.conf'] = HEAD + ''.join(stanza(n, {
+        'REGEX': rx, 'DEST_KEY': '_MetaData:Index', 'FORMAT': n.removeprefix('kestrel_route_')}) for n, rx in route.items())
+
     # Parsing for KESTREL's own sourcetypes.
     own = [st for x in s['sources'] if x['parser']['kind'] == 'kestrel-app' for st in sourcetypes(x)]
     props = {'kestrel:app': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3N%z'},
@@ -124,6 +142,9 @@ def render():
         sc += stanza(f'serverClass:hf_{site}:app:kestrel_parsing', {'stateOnClient': 'enabled'})
         if site == 'data_center':
             sc += stanza(f'serverClass:hf_{site}:app:kestrel_syslog_inputs', {'stateOnClient': 'enabled'})
+    # The cloud pulls run on one forwarder only, so nothing is read twice.
+    sc += stanza('serverClass:hf_cloud_pull', {'whitelist.0': p['cloud_inputs']['host']})
+    sc += stanza('serverClass:hf_cloud_pull:app:kestrel_cloud_inputs', {'stateOnClient': 'enabled'})
     files['deployment_server/serverclass.conf'] = sc
     return files
 

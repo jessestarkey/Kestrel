@@ -845,6 +845,16 @@ plat-prod:
   ports:
   - '443'
   cites: F14, F38, F40, F44
+- name: fw-f47-monitoring-pulls-cloud-logs-tcp
+  priority: 306
+  protocol: Tcp
+  sources:
+  - 10.10.30.0/24
+  destinations:
+  - 10.20.75.0/24
+  ports:
+  - '443'
+  cites: F47
 recovery-keys:
 - name: azure-load-balancer-any
   priority: 100

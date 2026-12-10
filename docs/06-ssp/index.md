@@ -13,7 +13,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.67 |
+| SSP Version | 0.68 |
 | Date | 2027-12-23 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
@@ -94,6 +94,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.65 | 2027-12-19 | KESTREL ISSM | Recorded the approved-flow baseline and micro-segmentation |
 | 0.66 | 2027-12-23 | KESTREL ISSM | Recorded threat modeling, its asset libraries, and the design gate |
 | 0.67 | 2027-12-23 | KESTREL ISSM | Recorded threat models built with one asset per declared resource |
+| 0.68 | 2027-12-23 | KESTREL ISSM | Recorded every Azure log routed to Splunk |
 
 ---
 
@@ -358,6 +359,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F44 | KESTREL users on their approved devices | Documentation platform in Platform Prod | Plans, runbooks, designs, and procedures, read and edited in the browser or through the REST API with personal access tokens, with their attachments | Internet to boundary | Boundary Cloud Access Point, cloud hub inspection, DMZ edge WAF, TLS, CAC authentication |
 | F45 | Service desk and documentation platform in Platform Prod | Each other | Knowledge base articles shown in the service desk, and issue details shown on Confluence pages, under each signed-in user's own permissions | Namespace to namespace | OAuth 2.0 application link with impersonation, the JSM_KB and READ scopes, mutual TLS, namespace policies admitting only the other app |
 | F46 | Pipeline runners in Platform Prod | Documentation platform in Platform Prod | Generated plans and procedures, published to their spaces | Namespace to namespace | A service account's personal access token from the vault, expiring within 90 days, write access only to the plan spaces, mutual TLS, namespace policies |
+| F47 | One Splunk heavy forwarder in the data center's security monitoring segment | Security workspace's export hub and the workspace itself, through their private endpoints in Platform Prod | Exported cloud log tables, and AzureDiagnostics records the export cannot send | On-premises to cloud | Pulled from the data center only, AMQP over WebSockets and HTTPS on one port, Entra sign-in with a certificate, read-only roles, dedicated circuit and IPsec tunnel between the hubs, cloud hub inspection |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 

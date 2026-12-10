@@ -51,6 +51,37 @@ heavy_forwarders:
     # days, so collection continues through a data center loss.
     disk_queue_gb: 600
 
+# The cloud's logs, pulled by one data center heavy forwarder so the export hub's
+# partitions and the workspace queries are each read once. The Microsoft Cloud Services
+# add-on reads the hub the security workspace exports to, and queries the workspace for
+# AzureDiagnostics, the table data export cannot send. It signs in as the Entra root's
+# Splunk application through an account Ansible writes from CyberArk at deployment.
+# Splunk documents the add-on as untested on Azure Government, so a pilot there confirms
+# both inputs, and the routing of exported tables by their Type field, before production.
+# If the pilot fails, the data center heavy forwarders take the hub through another
+# Event Hubs client and the queries through the Log Analytics API directly.
+# NOTIONAL: the workspace ID is invented.
+cloud_inputs:
+  host: dc-splunk-hf-01.kestrel.mil
+  account: kestrel_cloud_logs
+  event_hub:
+    namespace: evhns-kestrel-security.servicebus.usgovcloudapi.net
+    name: security-export
+    consumer_group: $Default
+    index: azure
+  # Exported tables that belong in another index, matched on each record's Type.
+  route_tables:
+    edge: [AGWAccessLogs, AGWFirewallLogs, ApiManagementGatewayLogs]
+    k8s: [AKSAudit, AKSControlPlane]
+  kql:
+    - name: azurediagnostics
+      workspace_id: 8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34
+      # Each run takes one five-minute window of ingestion time, ending five minutes
+      # back so late records land first, so consecutive runs neither overlap nor skip.
+      query: AzureDiagnostics | where ingestion_time() between (ago(10m) .. ago(5m))
+      interval: 300
+      index: azure
+
 # Every forwarder waits for the indexers to acknowledge each block, and checks the
 # indexers' certificates, issued by KESTREL's PKI, over TLS 1.2.
 use_ack: true

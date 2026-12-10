@@ -222,10 +222,13 @@ resource "azurerm_kubernetes_cluster_node_pool" "user" {
   }
 }
 
+# Resource-specific tables, because data export cannot send AzureDiagnostics. kube-audit
+# lands in AKSAudit, and kube-apiserver and guard in AKSControlPlane, both exported.
 resource "azurerm_monitor_diagnostic_setting" "cluster" {
-  name                       = "to-splunk"
-  target_resource_id         = azurerm_kubernetes_cluster.this.id
-  log_analytics_workspace_id = var.log_analytics_workspace_id
+  name                           = "to-splunk"
+  target_resource_id             = azurerm_kubernetes_cluster.this.id
+  log_analytics_workspace_id     = var.log_analytics_workspace_id
+  log_analytics_destination_type = "Dedicated"
 
   enabled_log {
     category = "kube-audit"

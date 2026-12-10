@@ -67,3 +67,8 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "splunk_inputs_principal_id" {
+  description = "The object ID of the Splunk cloud log inputs service principal, from the Entra root's output."
+  type        = string
+}

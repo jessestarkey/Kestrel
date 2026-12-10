@@ -2,7 +2,7 @@
   "name": "kestrel-resource-logging",
   "properties": {
     "displayName": "KESTREL resource logging",
-    "description": "Every data service, vault, registry, and workspace sends its logs to the security workspace, which exports to Splunk. A resource without them gets the diagnostic setting deployed, and a cluster without its audit logs is reported.",
+    "description": "Every subscription's activity log, and every data service, vault, registry, and workspace's logs, go to the security workspace, which Splunk reads. A subscription or resource without them gets the diagnostic setting deployed, and a cluster without its audit logs in resource-specific tables is reported.",
     "policyType": "Custom",
     "metadata": {
       "category": "KESTREL",
@@ -19,6 +19,15 @@
       }
     },
     "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "kestrel-log-activity",
+        "policyDefinitionName": "kestrel-log-activity",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
+      },
       {
         "policyDefinitionReferenceId": "kestrel-log-storage-blob",
         "policyDefinitionName": "kestrel-log-storage-blob",

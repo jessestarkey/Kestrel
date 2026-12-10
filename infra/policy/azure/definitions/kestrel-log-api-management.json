@@ -2,7 +2,7 @@
   "name": "kestrel-log-api-management",
   "properties": {
     "displayName": "KESTREL: API Management logs to the security workspace",
-    "description": "Deploy a diagnostic setting that sends every log to the security workspace, where none exists. Copied from Microsoft's built-in definition 567c93f7-3661-494f-a30f-0a94d9bfebf8: Enable logging by category group for API Management services (microsoft.apimanagement/service) to Log Analytics.",
+    "description": "Deploy a diagnostic setting that sends every log to the security workspace, where none exists. Copied from Microsoft's built-in definition 567c93f7-3661-494f-a30f-0a94d9bfebf8: Enable logging by category group for API Management services (microsoft.apimanagement/service) to Log Analytics. KESTREL sets resource-specific tables, so the gateway logs land in ApiManagementGatewayLogs, which the workspace exports.",
     "policyType": "Custom",
     "mode": "Indexed",
     "metadata": {
@@ -180,7 +180,8 @@
                           "enabled": "[equals(parameters('categoryGroup'), 'allLogs')]"
                         }
                       ],
-                      "metrics": []
+                      "metrics": [],
+                      "logAnalyticsDestinationType": "Dedicated"
                     }
                   }
                 ],

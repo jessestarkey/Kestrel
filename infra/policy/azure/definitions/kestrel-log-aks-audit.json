@@ -2,7 +2,7 @@
   "name": "kestrel-log-aks-audit",
   "properties": {
     "displayName": "KESTREL: AKS audit logs to the security workspace",
-    "description": "Report any AKS cluster without a diagnostic setting that sends kube-audit to the security workspace. The AKS module sets it when it creates a cluster.",
+    "description": "Report any AKS cluster without a diagnostic setting that sends kube-audit to the security workspace. The AKS module sets it when it creates a cluster. The setting must use resource-specific tables, since the export cannot send AzureDiagnostics.",
     "policyType": "Custom",
     "mode": "Indexed",
     "metadata": {
@@ -68,6 +68,10 @@
                   }
                 },
                 "equals": 1
+              },
+              {
+                "field": "Microsoft.Insights/diagnosticSettings/logAnalyticsDestinationType",
+                "equals": "Dedicated"
               }
             ]
           }

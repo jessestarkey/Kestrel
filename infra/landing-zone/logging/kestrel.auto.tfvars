@@ -20,15 +20,22 @@ entra_log_categories = [
   "ManagedIdentitySignInLogs", "AuditLogs", "ProvisioningLogs",
 ]
 
-# Each of these is outside Microsoft's list of tables data export does not support.
+# Every table a KESTREL diagnostic setting writes, except AzureDiagnostics, which data export
+# cannot send and Splunk queries instead. check_log_routing.py keeps the two lists in step.
 exported_tables = [
-  "AzureActivity", "AzureDiagnostics", "SigninLogs", "AuditLogs",
+  "AzureActivity", "SigninLogs", "AuditLogs",
   "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs",
   "AADManagedIdentitySignInLogs", "AADProvisioningLogs",
   "StorageBlobLogs", "StorageFileLogs", "StorageQueueLogs", "StorageTableLogs",
-  "AKSAudit", "AKSAuditAdmin", "AKSControlPlane",
-  "AGWFirewallLogs", "AGWAccessLogs", "ApiManagementGatewayLogs",
-  "NTANetAnalytics", "NTAIpDetails", "LAQueryLogs",
+  "AKSAudit", "AKSControlPlane",
+  "AGWFirewallLogs", "AGWAccessLogs",
+  "ApiManagementGatewayLogs", "ApiManagementWebSocketConnectionLogs", "APIMDevPortalAuditDiagnosticLog",
+  "ApiManagementGatewayLlmLog", "ApiManagementGatewayMCPLog",
+  "NTANetAnalytics", "NTAIpDetails", "LAQueryLogs", "LAJobLogs", "LASummaryLogs",
+  "ContainerRegistryLoginEvents", "ContainerRegistryRepositoryEvents", "ContainerEvent", "ContainerInstanceLog",
+  "AmlComputeClusterEvent", "AmlComputeCpuGpuUtilization", "AmlComputeJobEvent", "AmlRunStatusChangedEvent",
+  "AmlComputeInstanceEvent", "AmlDataLabelEvent", "AmlDataSetEvent", "AmlDataStoreEvent", "AmlDeploymentEvent",
+  "AmlEnvironmentEvent", "AmlInferencingEvent", "AmlModelsEvent", "AmlPipelineEvent", "AmlRunEvent",
 ]
 
 tags = {
@@ -39,3 +46,6 @@ tags = {
   criticality    = "tier1"
   end-of-support = "service-managed"
 }
+
+# NOTIONAL: the Entra root's splunk_inputs_principal_id output.
+splunk_inputs_principal_id = "5b1c3d2e-7a64-4f0e-9c1d-2e8f6a4b3c71"

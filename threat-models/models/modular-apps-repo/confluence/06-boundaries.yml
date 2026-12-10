@@ -24,6 +24,30 @@ trust_boundaries:
     - azure-tenant-services
 
   # Source library: 01-perimeters.yml
+  Mission Data Center:
+    id: site-data-center
+    description: KESTREL's mission data center, inside the authorization boundary. The PA-Series pair fronts its ACI
+      fabric, and each segment is an endpoint group.
+    type: network-on-prem
+    tags:
+    - scope:ato-boundary
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - seg-dc-security-monitoring
+
+  # Source library: 04-on-premises-segments.yml
+  Data Center Security Monitoring Segment:
+    id: seg-dc-security-monitoring
+    description: The security monitoring platform. 10.10.30.0/24, as an ACI endpoint group in an enforced VRF, reached
+      by other segments only through the contracts the approved-flow baseline maps.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside:
+    - security-monitoring-platform
+    trust_boundaries_nested: []
+
+  # Source library: 01-perimeters.yml
   KESTREL Cloud Boundary:
     id: kestrel-cloud
     description: 'KESTREL''s IL5 subscriptions: the hub and every spoke network, inside the authorization boundary.
@@ -53,6 +77,7 @@ trust_boundaries:
     - psql-kestrel-confluence
     - stkestrelconfhomeva
     - law-kestrel-security
+    - evhns-kestrel-security
     trust_boundaries_nested: []
 
   # Source library: 01-perimeters.yml
@@ -149,6 +174,8 @@ trust_boundaries:
     - pe-kv-kestrel-plat-prod
     - pe-psql-kestrel-confluence
     - pe-stkestrelconfhomeva
+    - pe-evhns-kestrel-security
+    - pe-ampls-kestrel
     trust_boundaries_nested: []
 
   # Source library: 02-cloud-networks.yml

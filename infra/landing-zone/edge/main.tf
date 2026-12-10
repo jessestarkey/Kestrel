@@ -246,12 +246,19 @@ resource "azurerm_application_gateway" "edge" {
   }
 }
 
+# Resource-specific tables, because data export cannot send AzureDiagnostics. The access
+# and firewall logs land in AGWAccessLogs and AGWFirewallLogs, which the workspace exports
+# to Splunk. Performance logs carry no security events and are left off.
 resource "azurerm_monitor_diagnostic_setting" "edge" {
-  name                       = "to-security-logging"
-  target_resource_id         = azurerm_application_gateway.edge.id
-  log_analytics_workspace_id = var.log_analytics_workspace_id
+  name                           = "to-security-logging"
+  target_resource_id             = azurerm_application_gateway.edge.id
+  log_analytics_workspace_id     = var.log_analytics_workspace_id
+  log_analytics_destination_type = "Dedicated"
 
   enabled_log {
-    category_group = "allLogs"
+    category = "ApplicationGatewayAccessLog"
+  }
+  enabled_log {
+    category = "ApplicationGatewayFirewallLog"
   }
 }

@@ -63,3 +63,9 @@ variable "tier_account_groups" {
   description = "Object IDs of each tier's administrator account groups, synchronized from Active Directory: tier0_accounts and tier1_accounts."
   type        = map(string)
 }
+
+variable "splunk_inputs_certificate" {
+  description = "The PEM public certificate the Splunk heavy forwarder signs in with, from a GitLab file variable. Null until the program PKI issues it."
+  type        = string
+  default     = null
+}

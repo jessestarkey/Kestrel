@@ -8,8 +8,10 @@
 # for its sourcetypes with their entity fields filled, not just by seeing records arrive.
 #
 # collected_at says where the records enter Splunk. Cloud sources reach it through the
-# security workspace's export to Event Hub, which the data center's heavy forwarders pull,
-# and the alternate site's take over if the data center is lost.
+# security workspace. Tables data export can send go to Event Hub, and the AzureDiagnostics
+# table, which it cannot send, is queried from the workspace. One data center heavy
+# forwarder runs both pulls, platform.yaml's cloud_inputs, and an operator moves them to an
+# alternate site forwarder if the data center is lost.
 #
 # status is configured when the connection is set up, or names what the source waits on.
 # NOTIONAL: the daily volumes are invented planning figures.
@@ -19,7 +21,7 @@ sources:
     outcome: DE-2.1
     what: Activity logs for every subscription, and Entra ID sign-in and audit logs
     collected_at: cloud
-    transport: Diagnostic settings, the security workspace's export to Event Hub, and the Microsoft cloud services add-on on the heavy forwarders
+    transport: Entra ID's tenant diagnostic setting and every subscription's activity log setting, the security workspace's export to Event Hub, and the Microsoft Cloud Services add-on's Event Hub input
     index: azure
     parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
     data_models: [Authentication, Change]
@@ -96,7 +98,7 @@ sources:
     outcome: DE-2.2
     what: Data-plane logs from every cloud database, storage service, vault, and queue
     collected_at: cloud
-    transport: Diagnostic settings, the security workspace's export to Event Hub, and the Microsoft cloud services add-on
+    transport: Diagnostic settings to the security workspace. Storage logs leave through the export to Event Hub, and the vaults', databases', and queues' AzureDiagnostics records through the add-on's query of the workspace
     index: azure
     parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
     data_models: [Data_Access, Change]
@@ -118,7 +120,7 @@ sources:
     outcome: DE-2.3
     what: AKS audit logs, Defender for Containers runtime events, and Artifactory registry events
     collected_at: cloud
-    transport: Diagnostic settings and the Event Hub export, and Artifactory's HTTP Event Collector output
+    transport: Diagnostic settings in resource-specific tables, the Event Hub export, and routing on each record's table, and Artifactory's HTTP Event Collector output
     index: k8s
     parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
     data_models: [Change, Authentication]
@@ -162,7 +164,7 @@ sources:
     outcome: DE-2.6
     what: Application Gateway WAF logs, and API Management's rate-limit and schema rejections
     collected_at: cloud
-    transport: Diagnostic settings and the Event Hub export
+    transport: Diagnostic settings in resource-specific tables, the Event Hub export, and routing on each record's table
     index: edge
     parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
     data_models: [Web, Intrusion_Detection]

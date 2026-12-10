@@ -9,7 +9,8 @@ technical_assets:
     id: vm-hub-fw1
     description: VM-Series firewall vm-hub-fw1, on its own dedicated host in availability zone 1. It is one of the
       active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and the internet
-      under the shared Panorama rule base.
+      under the shared Panorama rule base. Its traffic, threat, configuration, and system logs go to Panorama and,
+      as syslog over TLS from its management interface, to Splunk (F43).
     type: process
     usage: business
     used_as_client_by_human: false
@@ -50,7 +51,8 @@ technical_assets:
     id: vm-hub-fw2
     description: VM-Series firewall vm-hub-fw2, on its own dedicated host in availability zone 2. It is one of the
       active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and the internet
-      under the shared Panorama rule base.
+      under the shared Panorama rule base. Its traffic, threat, configuration, and system logs go to Panorama and,
+      as syslog over TLS from its management interface, to Splunk (F43).
     type: process
     usage: business
     used_as_client_by_human: false
@@ -91,7 +93,8 @@ technical_assets:
     id: lb-hub-firewalls
     description: Internal Standard Load Balancer lb-hub-firewalls, whose HA ports rule sends every flow the spokes
       route to the hub to a healthy firewall in the pair. Its frontend spans zones 1 to 3, and a firewall that fails
-      its health probe stops receiving flows.
+      its health probe stops receiving flows. It writes no logs of its own, and the hub's VNet flow logs record the
+      flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -214,7 +217,8 @@ technical_assets:
   Hub Key Vault Private Endpoint:
     id: pe-kv-kestrel-hub
     description: Private endpoint pe-kv-kestrel-hub in the Platform Prod Private Endpoints Subnet, the only network
-      path to kv-kestrel-hub. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kestrel-hub. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no
+      logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -292,7 +296,8 @@ technical_assets:
   Hub Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-hub
     description: Private endpoint pe-kv-kdr-hub in the Recovery Keys Private Endpoints Subnet, the only network path
-      to kv-kdr-hub. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      to kv-kdr-hub. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
+      its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -371,7 +376,8 @@ technical_assets:
   DMZ Key Vault Private Endpoint:
     id: pe-kv-kestrel-dmz
     description: Private endpoint pe-kv-kestrel-dmz in the DMZ Private Endpoints Subnet, the only network path to
-      kv-kestrel-dmz. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      kv-kestrel-dmz. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
+      its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -449,7 +455,8 @@ technical_assets:
   DMZ Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-dmz
     description: Private endpoint pe-kv-kdr-dmz in the Recovery Keys Private Endpoints Subnet, the only network path
-      to kv-kdr-dmz. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      to kv-kdr-dmz. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
+      its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -528,7 +535,8 @@ technical_assets:
   ML Dev/Test Key Vault Private Endpoint:
     id: pe-kv-kestrel-ml-devtest
     description: Private endpoint pe-kv-kestrel-ml-devtest in the ML Dev/Test Private Endpoints Subnet, the only network
-      path to kv-kestrel-ml-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kestrel-ml-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -606,7 +614,8 @@ technical_assets:
   ML Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-ml-devtest
     description: Private endpoint pe-kv-kdr-ml-devtest in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-ml-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-ml-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -685,7 +694,8 @@ technical_assets:
   ML Prod Key Vault Private Endpoint:
     id: pe-kv-kestrel-ml-prod
     description: Private endpoint pe-kv-kestrel-ml-prod in the ML Prod Private Endpoints Subnet, the only network
-      path to kv-kestrel-ml-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kestrel-ml-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -763,7 +773,8 @@ technical_assets:
   ML Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-ml-prod
     description: Private endpoint pe-kv-kdr-ml-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-ml-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-ml-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no
+      logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -843,7 +854,7 @@ technical_assets:
     id: pe-kv-kestrel-mt1-devtest
     description: Private endpoint pe-kv-kestrel-mt1-devtest in the Mission Team 1 Dev/Test Private Endpoints Subnet,
       the only network path to kv-kestrel-mt1-devtest. The subnet's NSG admits only the flows the approved-flow baseline
-      maps.
+      maps. It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -921,7 +932,8 @@ technical_assets:
   Mission Team 1 Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt1-devtest
     description: Private endpoint pe-kv-kdr-mt1-devtest in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-mt1-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-mt1-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1001,7 +1013,7 @@ technical_assets:
     id: pe-kv-kestrel-mt1-prod
     description: Private endpoint pe-kv-kestrel-mt1-prod in the Mission Team 1 Prod Private Endpoints Subnet, the
       only network path to kv-kestrel-mt1-prod. The subnet's NSG admits only the flows the approved-flow baseline
-      maps.
+      maps. It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1079,7 +1091,8 @@ technical_assets:
   Mission Team 1 Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt1-prod
     description: Private endpoint pe-kv-kdr-mt1-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-mt1-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-mt1-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no
+      logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1159,7 +1172,7 @@ technical_assets:
     id: pe-kv-kestrel-mt2-devtest
     description: Private endpoint pe-kv-kestrel-mt2-devtest in the Mission Team 2 Dev/Test Private Endpoints Subnet,
       the only network path to kv-kestrel-mt2-devtest. The subnet's NSG admits only the flows the approved-flow baseline
-      maps.
+      maps. It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1237,7 +1250,8 @@ technical_assets:
   Mission Team 2 Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt2-devtest
     description: Private endpoint pe-kv-kdr-mt2-devtest in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-mt2-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-mt2-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1317,7 +1331,7 @@ technical_assets:
     id: pe-kv-kestrel-mt2-prod
     description: Private endpoint pe-kv-kestrel-mt2-prod in the Mission Team 2 Prod Private Endpoints Subnet, the
       only network path to kv-kestrel-mt2-prod. The subnet's NSG admits only the flows the approved-flow baseline
-      maps.
+      maps. It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1395,7 +1409,8 @@ technical_assets:
   Mission Team 2 Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt2-prod
     description: Private endpoint pe-kv-kdr-mt2-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-mt2-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-mt2-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no
+      logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1475,7 +1490,7 @@ technical_assets:
     id: pe-kv-kestrel-plat-devtest
     description: Private endpoint pe-kv-kestrel-plat-devtest in the Platform Dev/Test Private Endpoints Subnet, the
       only network path to kv-kestrel-plat-devtest. The subnet's NSG admits only the flows the approved-flow baseline
-      maps.
+      maps. It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1553,7 +1568,8 @@ technical_assets:
   Platform Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-plat-devtest
     description: Private endpoint pe-kv-kdr-plat-devtest in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-plat-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-plat-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1633,6 +1649,7 @@ technical_assets:
     id: pe-kv-kestrel-plat-prod
     description: Private endpoint pe-kv-kestrel-plat-prod in the Platform Prod Private Endpoints Subnet, the only
       network path to kv-kestrel-plat-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1710,7 +1727,8 @@ technical_assets:
   Platform Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-plat-prod
     description: Private endpoint pe-kv-kdr-plat-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-plat-prod. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to kv-kdr-plat-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1789,7 +1807,8 @@ technical_assets:
   VDI Key Vault Private Endpoint:
     id: pe-kv-kestrel-vdi
     description: Private endpoint pe-kv-kestrel-vdi in the VDI Private Endpoints Subnet, the only network path to
-      kv-kestrel-vdi. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      kv-kestrel-vdi. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
+      its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1867,7 +1886,8 @@ technical_assets:
   VDI Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-vdi
     description: Private endpoint pe-kv-kdr-vdi in the Recovery Keys Private Endpoints Subnet, the only network path
-      to kv-kdr-vdi. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      to kv-kdr-vdi. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
+      its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1945,7 +1965,8 @@ technical_assets:
   Dependency-Track Database Server Private Endpoint:
     id: pe-psql-kestrel-dtrack
     description: Private endpoint pe-psql-kestrel-dtrack in the Platform Prod Private Endpoints Subnet, the only network
-      path to psql-kestrel-dtrack. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to psql-kestrel-dtrack. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -2024,6 +2045,7 @@ technical_assets:
     id: pe-psql-kestrel-confluence
     description: Private endpoint pe-psql-kestrel-confluence in the Platform Prod Private Endpoints Subnet, the only
       network path to psql-kestrel-confluence. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -2100,7 +2122,8 @@ technical_assets:
   Confluence Shared Home Private Endpoint:
     id: pe-stkestrelconfhomeva
     description: Private endpoint pe-stkestrelconfhomeva in the Platform Prod Private Endpoints Subnet, the only network
-      path to stkestrelconfhomeva. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to stkestrelconfhomeva. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -2176,7 +2199,8 @@ technical_assets:
   Security Log Analytics Workspace Private Endpoint:
     id: pe-ampls-kestrel
     description: Private endpoint pe-ampls-kestrel in the Platform Prod Private Endpoints Subnet, the only network
-      path to law-kestrel-security. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to law-kestrel-security. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -2251,6 +2275,7 @@ technical_assets:
     id: pe-evhns-kestrel-security
     description: Private endpoint pe-evhns-kestrel-security in the Platform Prod Private Endpoints Subnet, the only
       network path to evhns-kestrel-security. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      It writes no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -2361,7 +2386,8 @@ technical_assets:
   Program Evidence Repository Private Endpoint:
     id: pe-stkestrelevidenceva
     description: Private endpoint pe-stkestrelevidenceva in the Platform Prod Private Endpoints Subnet, the only network
-      path to stkestrelevidenceva. The subnet's NSG admits only the flows the approved-flow baseline maps.
+      path to stkestrelevidenceva. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false

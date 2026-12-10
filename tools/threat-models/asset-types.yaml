@@ -19,7 +19,8 @@ resources:
     asset:
       description: VM-Series firewall {name}, on its own dedicated host in availability zone {zone}. It is one of
         the active/active pair behind lb-hub-firewalls and inspects traffic between the spokes, the circuits, and
-        the internet under the shared Panorama rule base.
+        the internet under the shared Panorama rule base. Its traffic, threat, configuration, and system logs go
+        to Panorama and, as syslog over TLS from its management interface, to Splunk (F43).
       type: process
       usage: business
       used_as_client_by_human: false
@@ -59,7 +60,8 @@ resources:
     asset:
       description: Internal Standard Load Balancer {name}, whose HA ports rule sends every flow the spokes route
         to the hub to a healthy firewall in the pair. Its frontend spans zones 1 to 3, and a firewall that fails
-        its health probe stops receiving flows.
+        its health probe stops receiving flows. It writes no logs of its own, and the hub's VNet flow logs record
+        the flows it carries.
       type: process
       usage: business
       used_as_client_by_human: false
@@ -176,7 +178,8 @@ resources:
     title: '{target} Private Endpoint'
     asset:
       description: Private endpoint {name} in the {subnet}, the only network path to {target_name}. The subnet's
-        NSG admits only the flows the approved-flow baseline maps.
+        NSG admits only the flows the approved-flow baseline maps. It writes no logs of its own, and the spoke's
+        VNet flow logs record the flows it carries.
       type: process
       usage: business
       used_as_client_by_human: false

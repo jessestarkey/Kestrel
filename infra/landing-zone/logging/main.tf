@@ -241,3 +241,18 @@ output "workspace" {
 output "flow_log_storage_account_id" {
   value = azurerm_storage_account.flow_logs.id
 }
+
+# The data center's Splunk heavy forwarder reads the export hub and queries the workspace
+# for the tables data export cannot send, AzureDiagnostics among them. It holds read
+# roles only, and signs in as the application the Entra root builds. DE-2.2.8.
+resource "azurerm_role_assignment" "splunk_export_reader" {
+  scope                = azurerm_eventhub.export.id
+  role_definition_name = "Azure Event Hubs Data Receiver"
+  principal_id         = var.splunk_inputs_principal_id
+}
+
+resource "azurerm_role_assignment" "splunk_workspace_reader" {
+  scope                = azurerm_log_analytics_workspace.security.id
+  role_definition_name = "Log Analytics Reader"
+  principal_id         = var.splunk_inputs_principal_id
+}
