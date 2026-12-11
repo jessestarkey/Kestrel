@@ -16,6 +16,8 @@ CASES = {
     'an open item with no owner': ('    needed_by: 2028-07-01\n    owner: ML Team, with the ISSM\n', '    needed_by: 2028-07-01\n'),
     'an item blocking an unknown outcome': ('    blocks: DE-1.1\n', '    blocks: DE-9.9\n'),
     'a confirmed item with no result': ('    result: Available in both US Gov regions\n', ''),
+    'an overdue item with no fallback': ('    fallback: Run the VM-Series on', '    plan_b: Run the VM-Series on'),
+    'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team, with the ISSM\n    chased: 2027-12-16\n    follow_up: 2028-02-15', '    needed_by: 2027-12-15\n    owner: Platform Team, with the ISSM\n    chased: 2027-12-16\n    follow_up: 2028-09-15'),
 }
 
 failed = []

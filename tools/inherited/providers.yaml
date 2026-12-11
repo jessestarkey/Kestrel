@@ -99,6 +99,9 @@ providers:
     evidence: The component's privacy program page and the cited SORNs
 
 # Specific things KESTREL's design needs a provider to confirm, beyond its authorization.
+# An open item past its needed-by date records when its owner chased the provider, a
+# follow-up date within the next quarter, what KESTREL does meanwhile, and its fallback if
+# the provider says no.
 open_items:
   - id: appgw-private
     provider: azure
@@ -147,6 +150,10 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
+    chased: 2027-12-16
+    follow_up: 2028-02-15
+    interim: No KESTREL subscription has been applied yet, so nothing runs without dedicated hosts. The Platform Team raised the quota request with Azure Government support.
+    fallback: Run cloud virtual machines and node pools on isolated virtual machine sizes, which Microsoft accepts for IL5 in place of dedicated hosts, under a CCB decision.
 
   - id: acns-security
     provider: azure
@@ -155,6 +162,10 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
+    chased: 2027-12-16
+    follow_up: 2028-02-15
+    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed.
+    fallback: Enforce FQDN egress only at the hub firewall, and take the lost pod-level layer through Risk Acceptance Process (RK-1.4).
 
   - id: appgw-tls13-suites
     provider: azure
@@ -187,6 +198,10 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team, with the ISSM
+    chased: 2027-12-16
+    follow_up: 2028-02-15
+    interim: No virtual desktop host pool is deployed, and the first one waits for this answer.
+    fallback: Run the session hosts on isolated virtual machine sizes, which Microsoft accepts for IL5 in place of dedicated hosts, under a CCB decision.
 
   - id: avd-image
     provider: azure
@@ -195,6 +210,10 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
+    chased: 2027-12-16
+    follow_up: 2028-02-15
+    interim: The virtual desktop golden image is not built yet, and its build waits for this answer.
+    fallback: Build the golden image from Microsoft installation media as a custom image in the compute gallery, under a CCB decision.
 
   - id: vmseries-size
     provider: azure
@@ -203,6 +222,10 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
+    chased: 2027-12-16
+    follow_up: 2028-02-15
+    interim: The hub firewall is not deployed, and its first deployment waits for this answer.
+    fallback: Run the VM-Series on a size Palo Alto Networks supports, on a dedicated host type that fits it, under a CCB decision.
 
   - id: content-filtering
     provider: azure

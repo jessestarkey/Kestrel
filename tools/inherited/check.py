@@ -10,6 +10,9 @@ The rules:
   (4) Every open item names the provider, the SABER outcome it blocks, an owner, and a
       date it is needed by. A confirmed item records when and what was confirmed.
   (5) Every outcome an item blocks exists in the Security Implementation Plan.
+  (6) An open item past its needed-by date records when its owner chased the provider,
+      a follow-up date no more than a quarter ahead, what KESTREL does meanwhile, and the
+      fallback if the provider says no.
 
 Run from the repository root: python tools/inherited/check.py [path-to-register]
 """
@@ -68,6 +71,14 @@ for item in reg['open_items']:
         errors.append(f'{iid}: an open item needs an owner and a date it is needed by')
     if item['status'] == 'confirmed' and not (item.get('resolved') and item.get('result')):
         errors.append(f'{iid}: a confirmed item records when and what was confirmed')
+    if item['status'] == 'open' and item.get('needed_by') and day(item['needed_by']) < clock:
+        missing = [f for f in ('chased', 'follow_up', 'interim', 'fallback') if not item.get(f)]
+        if missing:
+            errors.append(f'{iid}: overdue since {item["needed_by"]} and records no {", ".join(missing)}')
+        elif day(item['chased']) > clock:
+            errors.append(f'{iid}: chased after the demo clock')
+        elif not clock < day(item['follow_up']) <= clock + QUARTER:
+            errors.append(f'{iid}: its follow-up date must fall within the next quarter')
     if item['status'] not in ('open', 'confirmed', 'refused'):
         errors.append(f'{iid}: status must be open, confirmed, or refused')
 
@@ -76,5 +87,6 @@ if errors:
     sys.exit(1)
 n = sum(len(v) for v in cited.values())
 openn = sum(i['status'] == 'open' for i in reg['open_items'])
+late = sum(i['status'] == 'open' and day(i['needed_by']) < clock for i in reg['open_items'])
 print(f"{len(providers)} providers current as of {clock}, covering {n} inherited control citations, "
-      f"{len(reg['open_items'])} provider items ({openn} open)")
+      f"{len(reg['open_items'])} provider items ({openn} open, {late} overdue with a follow-up and fallback)")

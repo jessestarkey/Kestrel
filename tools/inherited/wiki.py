@@ -25,7 +25,7 @@ L = ['> **Notional system.** KESTREL is fictional. This page stands in for the p
      'This register records every provider KESTREL inherits a control from, the authorization that makes the inheritance valid, and when the ISSM last confirmed it. It also tracks what KESTREL\'s design needs a provider to confirm beyond its authorization.', '',
      '**NIST Control Mapping:** SA-9 (partial), CA-6(2) (partial), held through GV-5.12.', '',
      '*Traces to GV-5.12.1, GV-5.12.2, and GV-5.12.3.*', '',
-     f'**How it is kept.** The register is generated from [`providers.yaml`]({SRC}/providers.yaml). A [check]({SRC}/check.py) in the Validate infrastructure workflow confirms four things. Every provider the SCTM cites is here, and every authorization is current and verified within the last quarter. Every cloud service and service provider has its customer responsibility matrix integrated into the SCTM, and every open item has an owner and a date it is needed by. The ISSM re-verifies each provider every quarter, through a recurring issue on the board.', '',
+     f'**How it is kept.** The register is generated from [`providers.yaml`]({SRC}/providers.yaml). A [check]({SRC}/check.py) in the Validate infrastructure workflow confirms four things. Every provider the SCTM cites is here, and every authorization is current and verified within the last quarter. Every cloud service and service provider has its customer responsibility matrix integrated into the SCTM, and every open item has an owner and a date it is needed by. An item past that date must record a follow-up within the next quarter, what KESTREL does meanwhile, and a fallback if the provider says no. The ISSM re-verifies each provider every quarter, through a recurring issue on the board.', '',
      '---', '', '## Providers', '',
      '| Provider | Authorization | Granted | Expires | Last verified | Responsibility matrix | Controls inherited |',
      '|---|---|---|---|---|---|---|']
@@ -40,6 +40,9 @@ L += ['', '## Items Providers Must Confirm', '',
 for i in sorted(reg['open_items'], key=lambda x: (x['status'] != 'open', x['id'])):
     who = i['result'] if i['status'] == 'confirmed' else f"{i['owner']}, needed by {i['needed_by']}"
     status = f"Confirmed {i['resolved']}" if i['status'] == 'confirmed' else i['status'].capitalize()
+    if i.get('follow_up'):
+        status = 'Overdue'
+        who += f". Chased {i['chased']}, follow-up {i['follow_up']}. Meanwhile: {i['interim']} Fallback: {i['fallback']}"
     L.append(f"| `{i['id']}` | {reg['providers'][i['provider']]['name']} | {i['need']} | {i['blocks']} | {status} | {who} |")
 L += ['', '## Evidence', '']
 for pid, p in reg['providers'].items():
