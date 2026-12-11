@@ -190,6 +190,19 @@ CYCLES = {
                      'workload whose key traffic the current tier cannot carry'),
         'due': [('2028', '2028-03-14', '2028-04-14')],
     },
+    'GV-5.6.3': {
+        'title': 'Interconnection agreement review',
+        'outcome': 'GV-5.6',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office',
+        'procedure': f'{WIKI}/Interconnection-Agreement-Register',
+        'scope': ('Revalidate each agreement with its counterpart, including the downstream systems its information '
+                  'reaches. Renew, revise, or end it, record the new review date in agreements.yaml, and regenerate the '
+                  'register page. An agreement that is not renewed has its firewall rules removed before it lapses.'),
+        'triggers': ('a change to either party\'s categorization, controls, or authorization, a new or retired flow '
+                     'across the boundary, or a counterpart reporting a compromise'),
+        'due': [('2028', '2028-11-30', '2028-12-30')],
+    },
     'GV-5.12.3': {
         'title': 'Provider authorization status check',
         'outcome': 'GV-5.12',

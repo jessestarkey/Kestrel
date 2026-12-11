@@ -55,6 +55,7 @@ addresses:
   dc-shared-reports: 10.10.23.0/24
   dc-security-monitoring: 10.10.30.0/24
   dc-time: 10.10.5.0/28
+  dc-resolvers: 10.10.4.0/28
   alternate-site: 10.30.0.0/16
   it-ot-dmz: 10.10.200.0/24
   dmz-edge: 10.20.16.0/24
@@ -88,6 +89,16 @@ dynamic_lists:
   cssp-endpoints:
     flows: [F11, F31]
     source: The CSSP's published addresses, under its service agreement
+  # GV-5.6. Each list is published by the party under its interconnection agreement.
+  cds-endpoints:
+    flows: [F12, F13]
+    source: The cross domain service provider's published gateway addresses, under its interconnection agreement
+  dns-feed-endpoints:
+    flows: [F29]
+    source: The DNS threat feed vendor's published distribution addresses, under its interconnection agreement
+  paging-endpoints:
+    flows: [F29]
+    source: The paging service's published API addresses, under its service contract
 
 fqdn_addresses:
   dod-time-1: tick.usno.navy.mil
@@ -286,8 +297,39 @@ rules:
     applications: [ssl]
     action: allow
 
+  # The gateway opens every session with the enterprise cross domain solution, both to
+  # send baselines up and to collect releases coming down, so no inbound rule is needed.
+  - name: f12-f13-cds-provider
+    flows: [F12, F13]
+    from: [dmz]
+    to: [outside]
+    source: [dmz-cds-gateway]
+    destination: [cds-endpoints]
+    applications: [ssl]
+    action: allow
+
+  # The resolvers on both sides collect the feed on the vendor's schedule. GV-5.6.
+  - name: f29-dns-threat-feed
+    flows: [F29]
+    from: [datacenter, plat-prod]
+    to: [outside]
+    source: [dc-resolvers, plat-prod-resolvers]
+    destination: [dns-feed-endpoints]
+    applications: [ssl]
+    action: allow
+
+  # Pages carry only an incident ID and severity. GV-5.6.
+  - name: f29-paging
+    flows: [F29]
+    from: [datacenter]
+    to: [outside]
+    source: [dc-security-monitoring]
+    destination: [paging-endpoints]
+    applications: [ssl]
+    action: allow
+
   - name: inbound-to-the-edge
-    flows: [F7, F14, F15, F37, F38, F40, F44]
+    flows: [F7, F14, F15, F17, F37, F38, F40, F44]
     from: [outside]
     to: [dmz]
     source: [any]

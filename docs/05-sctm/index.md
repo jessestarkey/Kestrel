@@ -13,8 +13,8 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.69 |
-| Date | 2027-12-28 |
+| SCTM Version | 0.70 |
+| Date | 2027-12-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
@@ -95,6 +95,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.67 | 2027-12-23 | KESTREL ISSM | Recorded every Azure log routed to Splunk |
 | 0.68 | 2027-12-27 | KESTREL ISSM | Recorded infrastructure and identity logging and the audit procedures |
 | 0.69 | 2027-12-28 | KESTREL ISSM | Recorded audit record integrity and logging failure alerts |
+| 0.70 | 2027-12-30 | KESTREL ISSM | Recorded the interconnection agreements |
 
 ---
 
@@ -255,7 +256,7 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 | CA-2 | Control Assessments | System-Specific | Planned | The SCA will assess KESTREL's controls under a Security Assessment Plan written from the SCTM, starting on 2029-04-30. The assessment covers the cloud, the data center, the alternate site, the fleet through spares and the simulator, and each model through its evidence annex. Inherited controls are assessed by reviewing each provider's package. After authorization, controls are reassessed on the Continuous Monitoring Plan's calendar. The SSP describes them under [RK-1.5](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment), [RK-1.6](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment), [CO-2.2](../06-ssp/13-compliance.md#co-2-continuous-monitoring-program), [CO-2.3](../06-ssp/13-compliance.md#co-2-continuous-monitoring-program). |
 | CA-2(1) | Control Assessments \| Independent Assessors | System-Specific | Planned | Assessments will be performed by the SCA, who is independent of the teams that build and run KESTREL. The SSP describes it under [CO-2.2](../06-ssp/13-compliance.md#co-2-continuous-monitoring-program). |
 | CA-2(2) | Control Assessments \| Specialized Assessments | System-Specific | Planned | Specialized assessments will add depth where it matters: penetration testing each year, AI red teaming of each new use case, and adversary emulation from Phase 4. The SSP describes it under [CO-2.3](../06-ssp/13-compliance.md#co-2-continuous-monitoring-program). |
-| CA-3 | Information Exchange | System-Specific | Planned | Each information exchange with an outside system will rest on a signed agreement, stored in Confluence and recorded in eMASS. The CSSP and access point agreements are signed in Phase 1, and partner nation agreements before each partner's first release. Each is reviewed every year and whenever its connection changes. The SSP describes it under [GV-5.6](../06-ssp/11-governance.md#gv-5-authorization-management). |
+| CA-3 | Information Exchange | System-Specific | Planned | Each information exchange with an outside system will rest on a signed agreement, stored in Confluence and recorded in eMASS. The CSSP and access point agreements are signed in Phase 1, and partner nation agreements before each partner's first release. Each is reviewed every year and whenever its connection changes. The SSP describes it under [GV-5.6](../06-ssp/11-governance.md#gv-5-authorization-management). Evidence: [GV-5.6.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.6.1/README.md), [GV-5.6.2](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.6.2/README.md), [GV-5.6.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.6.3/README.md). |
 | CA-3(6) | Information Exchange \| Transfer Authorizations | System-Specific | Planned | Each transfer across the cross domain solution will be authorized. Low-to-high baselines need Certification to Field approval before they are staged, and high-to-low products need the IL6 enclave's release review. The interconnection agreements authorize each type of transfer. The SSP describes it under [NE-2.10](../06-ssp/04-network-and-environment.md#ne-2-network-boundary-security). |
 | CA-5 | Plan of Action and Milestones | System-Specific | Partially implemented | POA&M items will live in eMASS from Phase 1, covering the conditions of the interim authorization to test, assessment findings, missed remediation deadlines, and open STIG findings. Milestones are reviewed each month and reported to the AO each quarter, and an ISSO closes an item only after verifying the fix. The SSP describes them under [AP-5.2](../06-ssp/05-application.md#ap-5-operations-and-continuous-monitoring), [RK-1.8](../06-ssp/12-risk.md#rk-1-risk-assessment-and-treatment). Evidence: [RK-1.8.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.1/README.md), [RK-1.8.3](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.8.3/README.md). |
 | CA-6 | Authorization | System-Specific | Planned | The AO will grant an interim authorization to test in Phase 1. It covers the spare aircraft and the simulator, the access point and CSSP connections, and the prior collection. The ATO decision is due on 2029-06-30, on the full package the ISSM submits in eMASS. After that, the authorization is kept current through ongoing authorization, with agreed reauthorization triggers and a status report to the AO each quarter. The SSP describes them under [GV-5.7](../06-ssp/11-governance.md#gv-5-authorization-management), [GV-5.10](../06-ssp/11-governance.md#gv-5-authorization-management). |

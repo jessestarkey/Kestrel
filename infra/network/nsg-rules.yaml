@@ -64,7 +64,7 @@ dmz:
   - 10.20.17.0/24
   ports:
   - '443'
-  cites: F7, F14, F15, F37, F38, F40, F44
+  cites: F7, F14, F15, F17, F37, F38, F40, F44
 ml-devtest:
 - name: azure-load-balancer-any
   priority: 100

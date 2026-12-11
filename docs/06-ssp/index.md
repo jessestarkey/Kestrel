@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.70 |
-| Date | 2027-12-28 |
+| SSP Version | 0.71 |
+| Date | 2027-12-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -97,6 +97,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.68 | 2027-12-23 | KESTREL ISSM | Recorded every Azure log routed to Splunk |
 | 0.69 | 2027-12-27 | KESTREL ISSM | Recorded infrastructure and identity logging, the domain controller audit policy, and the audit and accountability procedures |
 | 0.70 | 2027-12-28 | KESTREL ISSM | Recorded audit record integrity, separated logging administration, and logging failure alerts |
+| 0.71 | 2027-12-30 | KESTREL ISSM | Recorded the signed interconnection agreements and the register that ties them to the firewall rules |
 
 ---
 

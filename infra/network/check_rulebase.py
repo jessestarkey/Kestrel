@@ -39,7 +39,7 @@ prod = {z for z in rb['zones']['spokes'] if not z.endswith('-devtest')}
 mt1 = {z for z in zones if z.startswith('mt1-')}
 mt2 = {z for z in zones if z.startswith('mt2-')}
 names = set(rb['addresses']) | set(rb['fqdn_addresses']) | set(rb['dynamic_lists']) | {'any'}
-OUTBOUND = {'F11', 'F29', 'F30', 'F31'}
+OUTBOUND = {'F11', 'F12', 'F13', 'F29', 'F30', 'F31'}
 
 for r in rb['rules']:
     n, allow = r['name'], r['action'] == 'allow'
