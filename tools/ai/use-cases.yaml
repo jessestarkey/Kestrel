@@ -14,7 +14,7 @@
 #
 # NOTIONAL: KESTREL is fictional, so these entries and dates are invented.
 
-# The models a use case may name. Each is a row of the charter's Section 7 model
+# The models a use case may name. Each is a row of the charter's Section 8 model
 # inventory, which summarizes Artifactory's model registry and the Assets records.
 models:
   onboard-detection: Onboard EO/IR and RF detection models

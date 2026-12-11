@@ -1,7 +1,7 @@
 """Check the AI/ML use case inventory and the discovery sweep. GV-4.1.1 to GV-4.1.3.
 
 The rules, from the GV-4.1 design and the AI/ML Governance Charter's Section 1:
-  (1) Every model a use case names is a row of the charter's Section 7 model inventory,
+  (1) Every model a use case names is a row of the charter's Section 8 model inventory,
       and every row there is named by a use case or listed as a platform model.
   (2) Every use case carries each field the inventory records, and its tier is the one
       the charter's criteria give for its recorded answers.
@@ -55,13 +55,13 @@ def day(v):
     return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
 
 
-# (1) Models against the charter's Section 7 inventory.
-section7 = charter.split('## 7.', 1)[1].split('\n## ', 1)[0]
-table = section7.split('| Model | Vendor or publisher |', 1)[1].split('\n\n', 1)[0]
+# (1) Models against the charter's Section 8 inventory.
+section8 = charter.split('## 8.', 1)[1].split('\n## ', 1)[0]
+table = section8.split('| Model | Vendor or publisher |', 1)[1].split('\n\n', 1)[0]
 rows = {r.split('|')[1].strip() for r in table.splitlines()[2:] if r.startswith('|')}
 models = reg.get('models') or {}
 if set(models.values()) != rows:
-    errors.append(f'(1) models differ from the charter\'s Section 7 inventory: only in the register {sorted(set(models.values()) - rows)}, only in the charter {sorted(rows - set(models.values()))}')
+    errors.append(f'(1) models differ from the charter\'s Section 8 inventory: only in the register {sorted(set(models.values()) - rows)}, only in the charter {sorted(rows - set(models.values()))}')
 platform = {p.get('model') for p in reg.get('platform_models') or []}
 named = {m for u in reg['use_cases'] if u.get('status') != 'retired' for m in u.get('models') or []}
 for key in models:

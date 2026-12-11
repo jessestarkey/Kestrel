@@ -43,12 +43,13 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.19 | 2027-12-23 | KESTREL PMO ISSE | Extended AP-2.6's ClamAV scanning to Confluence's uploads through Akeles Attachment Checker, after Confluence's threat model found attachments unscanned |
 | 0.20 | 2028-01-07 | KESTREL PMO ISSE | Onboarded Defender for Endpoint straight to the DoD tenant and held Azure Arc and Defender for Cloud, since Microsoft does not confirm their DoD tenant integration in Azure Government |
 | 0.21 | 2028-01-08 | KESTREL PMO ISSE | Placed vulnerability findings in remediation tiers by the decision model of CISA BOD 26-04, read from CISA's KEV catalog and CISA Vulnrichment by an hourly tiering job |
+| 0.22 | 2028-01-08 | KESTREL PMO ISSE | Took up SABER v2.0's AI Assistance in Security Functions outcome and its seven AI-assisted security activities, which wait for Phase 4 at Maturity Level 3 |
 
 ---
 
 ## 1. Purpose and Source
 
-This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the products and services chosen for each of the SADD's 364 in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The SADD is still awaiting AO approval, so this plan is drafted against version 0.9 and is re-baselined when the SADD is approved as 1.0.
+This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the products and services chosen for each of the SADD's 365 in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The SADD is still awaiting AO approval, so this plan is drafted against version 0.9 and is re-baselined when the SADD is approved as 1.0.
 
 **Approving authority note:** the AO approves the SADD, but only the program manager commits the staff, contracts, and budget this plan assumes. The program manager therefore approves this plan.
 
@@ -69,9 +70,9 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 | Phase | Target Timeframe | Dependencies Satisfied / Rationale | Funding Status | Major Outcomes in This Phase |
 |---|---|---|---|---|
 | Phase 1, Foundation | 2027-01-01 to 2028-06-30 | Builds what everything else assumes, namely the landing zone and hubs, identity and privileged access, keys and PKI, the pipeline, logging into the security monitoring platform, Tier 1 backups, an interim IRP, and the governance bodies and core plans. | Funded (FY27 base RDT&E and O&M, and FY28 base for the extension) | 464 activities. 166 records start here: ID (24), DI (18), NE (17), AP (31), AI (3), DA (22), DE (10), RS (2), RC (7), GV (24), RK (5), CO (3) |
-| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backup tiers and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 495 activities. 135 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (8), RK (4), CO (4) |
+| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backup tiers and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 499 activities. 136 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (9), RK (4), CO (4) |
 | Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 193 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
-| Phase 4, Maturity | 2029-07-01 to 2029-12-31 | Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP. | Unfunded (FY29 and FY30 request) | 29 activities. 4 records start here: AP (1), DE (3) |
+| Phase 4, Maturity | 2029-07-01 to 2029-12-31 | Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP. | Unfunded (FY29 and FY30 request) | 36 activities. 4 records start here: AP (1), DE (3) |
 
 ---
 
@@ -93,13 +94,13 @@ Every record's status is Not Started, since the plan precedes Phase 1.
 | Protect | [AP: Application](05-application.md) | 55 | 152 |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 |
 | Protect | [DA: Data](07-data.md) | 27 | 83 |
-| Operate | [DE: Detection](08-detection.md) | 20 | 96 |
-| Operate | [RS: Response](09-response.md) | 20 | 60 |
+| Operate | [DE: Detection](08-detection.md) | 20 | 97 |
+| Operate | [RS: Response](09-response.md) | 20 | 62 |
 | Operate | [RC: Recovery](10-recovery.md) | 16 | 41 |
-| Manage | [GV: Governance](11-governance.md) | 33 | 117 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 44 |
-| Manage | [CO: Compliance](13-compliance.md) | 10 | 34 |
-| | **Total** | **364** | **1192** |
+| Manage | [GV: Governance](11-governance.md) | 34 | 123 |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 |
+| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 |
+| | **Total** | **365** | **1203** |
 
 ---
 
@@ -128,10 +129,10 @@ Each contract below groups the products bought under one vehicle. The Records co
 |---|---|---|---|---|---|
 | C01 | Microsoft Azure Government (IL5) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 132 |
 | C02 | Microsoft 365 DoD and Windows enterprise licensing | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, DFARS 252.239-7010 | Standard Security Clause Library | Open | 42 |
-| C03 | Atlassian Data Center (Jira Software, Jira Service Management, Confluence) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 127 |
+| C03 | Atlassian Data Center (Jira Software, Jira Service Management, Confluence) | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 128 |
 | C04 | GitLab Ultimate, self-managed | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 54 |
 | C05 | JFrog Artifactory Enterprise+ with Xray, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 31 |
-| C06 | Splunk Enterprise, Enterprise Security, and SOAR, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 86 |
+| C06 | Splunk Enterprise, Enterprise Security, and SOAR, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 87 |
 | C07 | CyberArk Privileged Access Manager, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 19 |
 | C08 | Palo Alto Networks VM-Series, PA-Series, and Panorama | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, firmware signing | Standard Security Clause Library | Open | 21 |
 | C09 | Cisco ACI, APIC, and Identity Services Engine | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, firmware signing | Standard Security Clause Library | Open | 10 |

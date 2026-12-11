@@ -8,7 +8,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 
 **NIST Control Mapping:** None for the charter as a whole. It bundles the AI/ML governance outcomes for the board and the teams that bring it use cases. Each section carries its own mapping.
 
-> **When each section takes effect.** Sections 1 and 4 take effect in late Phase 1, so the board can approve the first use cases before training. Until the responsible AI policy in Section 3 is issued, the board judges use cases against the AISP. Sections 2, 3, 5, 6, and 7 take effect in Phase 2.
+> **When each section takes effect.** Sections 1 and 4 take effect in late Phase 1, so the board can approve the first use cases before training. Until the responsible AI policy in Section 3 is issued, the board judges use cases against the AISP. Sections 2, 3, 5, 6, 7, and 8 take effect in Phase 2.
 
 ---
 
@@ -17,12 +17,12 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.6 |
-| Date | 2027-12-17 |
+| Charter Version | 0.7 |
+| Date | 2028-01-08 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
-| Source SADD Version | 0.9 |
-| Source SIP Version | 0.7 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.22 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -35,6 +35,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.4 | 2027-12-13 | PMO ISSE | Section 4 approved, with the board's roster, how its decisions and conditions are recorded and verified, and the residual risk it recommends to the AO |
 | 0.5 | 2027-12-16 | PMO ISSE | Every use case now reaches the board with a draft threat model, and every approval carries a finished threat model as a standing condition |
 | 0.6 | 2027-12-17 | PMO ISSE | The inventory records the board's first decisions, approving all seven use cases |
+| 0.7 | 2028-01-08 | PMO ISSE | Added Section 7 for the AI KESTREL uses in its own security work, following SABER v2.0, under decision CCB-2027-077. The Posture Report is now Section 8 |
 
 ---
 
@@ -193,7 +194,7 @@ Every approval carries one standing condition: the finished threat model, due be
 
 Onboard detection models only cue the operator. Agent tool scoping enforces this list technically, under OT and Safety-Critical AI Governance (`AI-1.8`). The list is part of the AI and OT training for the ML Team, the mission teams, and Fleet Operations. The board reviews it each year.
 
-**Reporting.** The board sends a posture report to the steering committee each quarter, as Section 7 sets out.
+**Reporting.** The board sends a posture report to the steering committee each quarter, as Section 8 sets out.
 
 ---
 
@@ -246,7 +247,29 @@ Any supplier risk KESTREL chooses to carry goes through Risk Acceptance Process 
 
 ---
 
-## 7. AI/ML Governance Posture Report
+## 7. AI Assistance in Security Functions
+
+*Traces to GV-4.7.1, GV-4.7.2, GV-4.7.3, and GV-4.7.4.*
+
+**NIST Control Mapping:** None. Its source outcome declines RA-3, AC-4, and SA-9, which other outcomes hold.
+
+**Takes effect in Phase 2.** Until then, the conditions the board set when it approved each assistant apply.
+
+This section covers the AI KESTREL uses for its own security work, as distinct from mission AI. Each assistant is a use case in Section 1, decided by the board, so this section adds only the terms that apply because a security function relies on it.
+
+| Assistant | Use case | May read | May produce | Decisions a person keeps | Model and data boundary | Fallback |
+|---|---|---|---|---|---|---|
+| AI-assisted alert triage | AIUC-006, decided under AIRB-2027-001 | Splunk alerts and the events behind them | A summary of each alert that cites the events it used | Every response, by the analyst on duty | Azure OpenAI in Azure Government at IL5, which may receive CUI but nothing from the IL6 side | The analyst triages from the alert and its events under the Incident Response Plan |
+
+**Decision rule.** An assistant's output informs a security decision but never makes or approves one. A named person owns each decision, and every claim in the output links to its source record. A claim with no source record is treated as unverified, however plausible it reads.
+
+**Accuracy.** Each quarter, the Security Team samples 50 of an assistant's outputs against an analyst's own review of the same records. The board withdraws the assistant if it misses what the analyst found in more than 5 percent of the sample, or asserts something the records do not support in more than 2 percent. The sample is repeated after any change of model version, since the provider can change the model behind a stable endpoint.
+
+**Further assistants.** The SADD schedules the other AI-assisted security activities for Phase 4, from detection rule drafting to POA&M review. Each enters through AI use case intake and gains a row here before anyone relies on it.
+
+---
+
+## 8. AI/ML Governance Posture Report
 
 *Traces to GV-4.4.4, AI-6.7.1, AI-6.7.2, and GV-4.6.3.*
 
@@ -286,7 +309,7 @@ Any supplier risk KESTREL chooses to carry goes through Risk Acceptance Process 
 
 **AI/ML Use Case Inventory** *(GV-4.1.1 and GV-4.1.3)*: The live inventory, held as a Jira project from Phase 1. Section 1 shows it as of this version.
 
-The requirement-to-control traceability record (`GV-4.5.2`) lives with the SCTM, not here. The model registries are summarized in Section 7, not kept here.
+The requirement-to-control traceability record (`GV-4.5.2`) lives with the SCTM, not here. The model registries are summarized in Section 8, not kept here.
 
 ---
 
@@ -300,7 +323,8 @@ The requirement-to-control traceability record (`GV-4.5.2`) lives with the SCTM,
 | 4. AI/ML Governance Review Board | The program manager, who charters the board for the program office | Approved 2027-12-13 by Dana Whitfield, program manager, as recorded in CCB-2027-059 |
 | 5. AI/ML Regulatory and Framework Mapping | The ISSM | Pending |
 | 6. AI/ML Vendor/Model Risk Tiering | The ISSM, with any accepted risk routed through RK-1.4 | Pending |
-| 7. AI/ML Governance Posture Report | The AO, as its reader | Pending |
+| 7. AI Assistance in Security Functions | The board's chair, with the ISSM | Pending |
+| 8. AI/ML Governance Posture Report | The AO, as its reader | Pending |
 
 **Circulated To:** the board, the intelligence mission leads, program legal counsel, the privacy officer, the ML Team, the mission teams, Fleet Operations, and the steering committee.
 
@@ -316,5 +340,6 @@ Each section revises on its own trigger:
 - **Review board:** when its membership, scope, or decision thresholds change. The prohibited use case list is reviewed each year.
 - **Regulatory mapping:** each year, and within a quarter of a new or revised AI directive
 - **Supplier tiering:** each year, and when a supplier or the control baseline changes
+- **AI assistance:** each year for the decision rule, each quarter for each assistant's accuracy sample, and when an assistant gains a data source, a tool, or a function, or its model version changes
 - **Posture report:** exported each quarter
 - **Any section:** a product substitution recorded in the Security Implementation Plan, for any product the section names

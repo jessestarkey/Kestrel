@@ -29,7 +29,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [Governance Program Charter](Governance-Program-Charter) | GV-1, GV-2 | Version 0.3, Sections 2 and 4 approved, the rest pending their approvers |
 | [Risk Management Program Charter](Risk-Management-Program-Charter) | RK-1 to RK-3 | Version 0.4, Sections 1 and 6 approved, the rest pending their approvers |
-| [AI/ML Governance Charter](AI-ML-Governance-Charter) | GV-4 | Draft 0.6, Sections 1 and 4 approved by 2027-12-16, with the board's first decisions recorded |
+| [AI/ML Governance Charter](AI-ML-Governance-Charter) | GV-4 | Draft 0.7, 2028-01-08, Sections 1 and 4 approved, with Section 7 added for AI used in security work |
 | [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | CO-4.1 | Draft 0.2, for Configuration Control Board review in Phase 2 |
 
 ## Records
@@ -38,7 +38,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Seventy-six decisions through 2028-01-08, four conditions open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Seventy-seven decisions through 2028-01-08, four conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current as of 2028-01-08, eleven items open, five past their needed-by date |
 | [Interconnection Agreement Register](Interconnection-Agreement-Register) | GV-5.6 | Seven agreements signed, two partner MOAs drafted |
 | [Supplier Register](Supplier-Register) | GV-3.1 | Thirty-four suppliers, 28 awarded, three findings open |

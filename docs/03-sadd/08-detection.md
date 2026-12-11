@@ -251,6 +251,17 @@
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries no independent control citation, since it extends Custom XDR/Platform-Native Detection Rule Creation to the AI estate and deploys through the same version-controlled pipeline. Open rule formats for agent threats, such as Agent Threat Rules, supply content-pattern rules, and trace analyzers apply data-flow policies across tool calls. Pattern rules miss rephrased attacks, so pair them with behavioral rules over the records Agentic AI Tool-Call and Action Logging produces. It applies only where the program fields AI models or agents.
 
+- **DE-1.3.8: AI-Assisted Detection Rule Drafting**
+    - **Description:** Draft detection rules and their test cases from a threat intelligence report with an AI assistant, and deploy each one only through the version-controlled rule pipeline after an analyst reviews it.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 3 (Optimal, best practice beyond minimum ATO requirements)
+    - **ConMon Activity:** Periodic (Event-Driven)
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Moderate
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries no independent control citation, since it drafts content for Custom XDR/Platform-Native Detection Rule Creation and deploys through Detection-Rule-as-Code / Version-Controlled Rule Deployment Pipeline. Govern the assistant under AI Assistance in Security Functions, and require each rule to name the report behavior it detects. It is Level 3 because analysts author the program's rules without it.
+
 ### DE-1.4: Enterprise Threat Hunting Program
 
 **Design Intent:** The Security Team runs a monthly threat hunt, drawn from threat intelligence about adversaries likely to target ISR programs and from each model's threat model. Hunts cover the cloud, the data center, identity, and the ground segment's passive sensor data. Every hunt that finds something, or finds a blind spot, ends with a new detection rule.
@@ -1270,7 +1281,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: High
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the core of the outcome's AU-6(1) (full) mapping and is tagged Automate as a named practice. Require summaries to trace back to their source records. A program-hosted model is governed under the Artificial Intelligence focus area. It is Level 3, does not apply without a vendor route, and is costed on consumption pricing.
+    - **Supplemental Guidance:** This activity carries the core of the outcome's AU-6(1) (full) mapping and is tagged Automate as a named practice. Govern the analysis under AI Assistance in Security Functions, which requires summaries to trace back to their source records. It is Level 3, does not apply without a vendor route, and is costed on consumption pricing.
 
 ### DE-3.2: Log Retention Strategy
 

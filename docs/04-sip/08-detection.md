@@ -76,11 +76,11 @@
 
 **Dependencies:** DE-2.1, DE-2.7, DE-3.1, RK-2.3, Cyber defense service provider
 
-**Funding Line:** FY28 and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 3 share pending approval, with the Phase 4 share unfunded
 
-**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 3
+**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2029-04-30
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references), [C12](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
@@ -97,6 +97,7 @@
 | DE-1.3.5: Indicator of Compromise (IOC) Feed Management | 2 | Technical | Automate | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: High | Short-term (1–3 months) |
 | DE-1.3.6: Detection-Rule-as-Code / Version-Controlled Rule Deployment Pipeline | 2 (pinned) | Technical | Automate | Level 3 | Continuous | High | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
 | DE-1.3.7: AI and Agent Detection Rule Authoring | 3 (pinned) | Technical | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
+| DE-1.3.8: AI-Assisted Detection Rule Drafting | 4 | Technical | Automate | Level 3 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
 **Pinned:** DE-1.3.6: Detection content deploys through the pipeline from Phase 2, under the detection content role ID-4.1 defines. DE-1.3.7: The agents and their action records arrive in Phase 3, so the rules over them are written then.
 

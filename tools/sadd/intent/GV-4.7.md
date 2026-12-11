@@ -1,0 +1,5 @@
+## Design Intent
+Any AI assistant a KESTREL team uses for its own security work is a use case in the AI inventory, decided by the review board, and listed in the AI/ML Governance Charter's Section 7. Today that is AI-assisted alert triage, with other AI-assisted security activities scheduled for Phase 4. Each entry states what the assistant may read and produce and which decisions stay with a named person. Its output informs a decision but never makes one, and every claim links to its source record. An assistant receives only data its model is accredited to handle, so Azure OpenAI in Azure Government at IL5 may receive CUI but nothing from the IL6 side. Each function keeps a manual procedure for when its assistant is withdrawn. Each quarter the Security Team samples an assistant's output against human review, and the board withdraws it when its error rates pass the thresholds in Section 7.
+
+## External Dependencies
+The cloud provider, for the Azure OpenAI foundation model each assistant runs on.

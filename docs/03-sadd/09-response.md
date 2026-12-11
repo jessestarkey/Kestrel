@@ -499,6 +499,17 @@
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the remainder of the outcome's IR-4 (partial) mapping. It depends on the Detection focus area's Time Synchronization outcome, since clocks that disagree will misorder an adversary's steps. Build saved query sets so a less experienced responder can work a common incident type competently.
 
+- **RS-2.2.4: AI-Assisted Incident Timeline Reconstruction**
+    - **Description:** Build a draft timeline of a declared incident from its correlated records with an AI assistant, each event linked to the record it came from, for the analyst to confirm or correct.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 3 (Optimal, best practice beyond minimum ATO requirements)
+    - **ConMon Activity:** Periodic (Event-Driven)
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Moderate
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity contributes to the outcome's IR-4 (partial) mapping for analysis. Govern the assistant under AI Assistance in Security Functions, and treat an event with no linked record as a lead to check, not a finding. It is Level 3 because analysts reconstruct the timeline without it.
+
 ### RS-2.3: Evidence Preservation and Forensic Capabilities
 
 **Design Intent:** Evidence collection is automated for cloud resources and on-premises hosts, capturing disk snapshots, memory, and the related logs through EDR live response and a snapshot playbook. Evidence goes to a dedicated retention-locked evidence store in the data center, readable only by the Security Team and excluded from backup replication. Captures from fleet equipment and key-handling hosts exclude key material, and datalink crypto modules and HSMs are never imaged, so no row 13 material reaches the store. Analysts examine copies offline on an isolated forensic workstation that cannot reach production. Fleet equipment is imaged only during a maintenance window or after the aircraft has landed. Chain of custody follows the DoD reporting chain's requirements.
@@ -1017,6 +1028,17 @@
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the implement-the-resulting-changes half of the outcome's IR-4 (partial) mapping. Route items onto the engineering organization's own backlog rather than a security-only list. Report closure rate and age into the Incident Response Metrics Dashboard alongside response performance.
+
+- **RS-3.7.3: Cross-Incident Pattern Analysis**
+    - **Description:** Compare closed incident records and exercise reports with an AI assistant to find root causes that recur across them, and bring each recurring cause to the lessons-learned review as a candidate finding.
+    - **Control Type:** Process
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 3 (Optimal, best practice beyond minimum ATO requirements)
+    - **ConMon Activity:** Periodic (Semi-Annual)
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity contributes to the outcome's IR-4 (partial) mapping for lessons learned. Govern the assistant under AI Assistance in Security Functions, and cite the incidents behind each pattern so reviewers can check it. It is Level 3 because a pattern needs more incidents than most programs see in their first year.
 
 ## RS-4: Incident Response Planning
 

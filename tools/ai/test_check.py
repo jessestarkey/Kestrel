@@ -79,7 +79,7 @@ CASES = [
     case('an unknown criteria answer fails', 'invalid or missing criteria', lambda r, d: uc(r, 'AIUC-001')['criteria'].update(acts='sometimes')),
     case('a missing sponsor fails', 'lacks sponsor', lambda r, d: uc(r, 'AIUC-003').pop('sponsor')),
     case('a duplicate id fails', 'more than once', lambda r, d: r['use_cases'].append(copy.deepcopy(uc(r, 'AIUC-001')))),
-    case('a model missing from Section 7 fails', 'differ from the charter', lambda r, d: r['models'].update(speech='Speech-to-text model')),
+    case('a model missing from Section 8 fails', 'differ from the charter', lambda r, d: r['models'].update(speech='Speech-to-text model')),
     case('a use case naming an unlisted model fails', 'does not list', lambda r, d: uc(r, 'AIUC-004')['models'].append('reranker')),
     case('a Section 7 model no use case names fails', 'named by no current use case', lambda r, d: uc(r, 'AIUC-004')['models'].remove('embedding')),
     case('an overdue High reassessment fails', 'overdue', lambda r, d: uc(r, 'AIUC-001').update(assessed=ago(200))),

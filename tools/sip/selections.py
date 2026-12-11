@@ -954,6 +954,8 @@ MANAGE = {
     tailoring="The PMO ISSE maps each use case against the DoD AI Cybersecurity Risk Management Tailoring Guide and the NIST AI RMF in Confluence. A new AI directive is assessed within a quarter of issue."),
 'GV-4.6': dict(tools=['jira', 'confluence', 'assets'], team='Program Office (chief engineer)', deps='GV-4.4, GV-3.1, RK-1.4, IL5 cloud provider',
     tailoring="The board treats each AI supplier finding, and any accepted supplier risk routes through RK-1.4. Azure OpenAI is registered in Assets once its risk is treated. Each use case certified on it is then added, including the coding agent."),
+'GV-4.7': dict(tools=['jira', 'confluence', 'splunk'], team='Program Office (chief engineer)', deps='GV-4.1, GV-4.4',
+    tailoring="The charter's Section 7 lists each assistant KESTREL uses for security work, starting with AI-assisted alert triage. The Security Team samples alert summaries against analyst review in Splunk each quarter, and the board withdraws an assistant that passes its error thresholds."),
 # Governance: Authorization
 'GV-5.1': dict(tools=['gitlab', 'confluence'], team=PMO, deps='GV-5.4',
     tailoring="The SADD is built from the CCSD and the SABER in GitLab, with intents written by hand. The AO approves it as the design basis, and it is rebuilt whenever the CCSD, the system description, or the SABER version changes."),

@@ -13,12 +13,12 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.75 |
+| SCTM Version | 0.76 |
 | Date | 2028-01-08 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.21 |
+| Source SIP Version | 0.22 |
 | SSP Validation | Built from the same sources as the SSP, and compared with it control by control on every change, as Review and Update describes. |
 | Classification / Handling | CUI |
 
@@ -101,6 +101,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.73 | 2028-01-04 | KESTREL ISSM | Recorded the backup coverage baseline |
 | 0.74 | 2028-01-07 | KESTREL ISSM | Recorded endpoint coverage and the vulnerability scanners, and moved to SIP 0.20 |
 | 0.75 | 2028-01-08 | KESTREL ISSM | Recorded remediation tiers and the tiering job, and moved to SIP 0.21 |
+| 0.76 | 2028-01-08 | KESTREL ISSM | Moved to SIP 0.22, which adds AI assistance in security functions and changes no control claim |
 
 ---
 

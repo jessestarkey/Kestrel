@@ -210,12 +210,12 @@ Each focus area file follows the SABER template's outcome block. Every in-scope 
 | Protect | [AP: Application](05-application.md) | 55 / 0 | 152 | Written |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 / 1 | 187 | Written |
 | Protect | [DA: Data](07-data.md) | 27 / 0 | 83 | Written |
-| Operate | [DE: Detection](08-detection.md) | 20 / 1 | 96 | Written |
-| Operate | [RS: Response](09-response.md) | 20 / 0 | 60 | Written |
+| Operate | [DE: Detection](08-detection.md) | 20 / 1 | 97 | Written |
+| Operate | [RS: Response](09-response.md) | 20 / 0 | 62 | Written |
 | Operate | [RC: Recovery](10-recovery.md) | 16 / 0 | 41 | Written |
-| Manage | [GV: Governance](11-governance.md) | 33 / 0 | 117 | Written |
-| Manage | [RK: Risk](12-risk.md) | 14 / 0 | 44 | Written |
-| Manage | [CO: Compliance](13-compliance.md) | 10 / 0 | 34 | Written |
+| Manage | [GV: Governance](11-governance.md) | 34 / 0 | 123 | Written |
+| Manage | [RK: Risk](12-risk.md) | 14 / 0 | 45 | Written |
+| Manage | [CO: Compliance](13-compliance.md) | 10 / 0 | 35 | Written |
 
 Three outcomes drop out across the whole framework by decision rather than footprint. Unidirectional Gateways (`NE-2.9`) drops because the ground segment conduit carries traffic both ways, so a firewalled conduit with protocol inspection protects it instead. User Activity Monitoring (`DE-1.9`) drops because KESTREL has no classified endpoints, so CNSSD 504 does not apply. Native Email Messaging Service (`NE-3.6`) drops because KESTREL runs no email service and the AO approved removing SI-8.
 
@@ -290,13 +290,13 @@ The coverage table is generated from every in-scope outcome's NIST Control Mappi
 | AP: Application | 81 | 6 |
 | AI: Artificial Intelligence | 97 | 2 |
 | DA: Data | 24 | 2 |
-| DE: Detection | 14 | 4 |
-| RS: Response | 9 | 1 |
+| DE: Detection | 15 | 4 |
+| RS: Response | 11 | 1 |
 | RC: Recovery | 3 | 1 |
-| GV: Governance | 3 | 1 |
-| RK: Risk | 2 | 1 |
-| CO: Compliance | 3 | 1 |
-| **Total** | **330** | **25** |
+| GV: Governance | 5 | 1 |
+| RK: Risk | 3 | 1 |
+| CO: Compliance | 4 | 1 |
+| **Total** | **337** | **25** |
 
 **Automate:** automation concentrates where KESTREL releases things, namely the build pipeline, Certification to Field, and the model lifecycle. These are the gates every release to production, the aircraft, and the IL6 enclave must pass.
 

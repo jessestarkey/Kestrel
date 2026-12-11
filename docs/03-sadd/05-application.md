@@ -281,7 +281,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** A generated draft saves blank-page effort but is never the reviewed model the gate requires, and it does not satisfy SA-11(2) on its own. Output quality is bounded by the architecture artifacts it reads. An air-gapped program needs an accredited in-enclave model, or this activity is deferred.
+    - **Supplemental Guidance:** A generated draft saves blank-page effort but is never the reviewed model the gate requires, and it does not satisfy SA-11(2) on its own. Output quality is bounded by the architecture artifacts it reads. Govern the generator under AI Assistance in Security Functions, whose data boundary defers it in an air-gapped program without an accredited in-enclave model.
 
 - **AP-1.4.7: Threat-Model-Finding-to-Backlog Conversion**
     - **Description:** Convert every accepted threat model finding into a tracked backlog item carrying an owner, a severity, and a remediation target date, rather than leaving it recorded only inside the model.
@@ -346,7 +346,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** A suggested fix is a draft the developer stays accountable for. An assistant backed by a vendor-hosted model cannot reach an air-gapped enclave without an accredited in-enclave deployment. It is Level 3 because SAST meets the mandatory static analysis obligation.
+    - **Supplemental Guidance:** A suggested fix is a draft the developer stays accountable for. Govern the assistant under AI Assistance in Security Functions, since a vendor-hosted model cannot reach an air-gapped enclave without an accredited in-enclave deployment. It is Level 3 because SAST meets the mandatory static analysis obligation.
 
 - **AP-2.1.3: Developer Real-Time Finding Triage Workflow**
     - **Description:** Define how a developer confirms, fixes, or dismisses an inline finding, and require that every dismissal be recorded with a stated reason rather than silently cleared from the editor.
@@ -840,7 +840,7 @@
     - **Level of Effort:** High
     - **Cost:** One-Time: Moderate; Recurring: Moderate
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** This activity carries no independent citation, since the SA-11(4) (full) claim rests on human review. Record what the reviewer attempted independently, because a review made entirely of agent findings was not performed. An air-gapped program needs an accredited in-enclave model, or the activity is deferred. It is Level 3 because the manual obligation is met without it.
+    - **Supplemental Guidance:** This activity carries no independent citation, since the SA-11(4) (full) claim rests on human review. Record what the reviewer attempted independently, because a review made entirely of agent findings was not performed. Govern the agent under AI Assistance in Security Functions, whose data boundary defers it in an air-gapped program without an accredited in-enclave model. It is Level 3 because the manual obligation is met without it.
 
 - **AP-2.10.4: Findings Tracking and Remediation**
     - **Description:** Convert every accepted adversarial review finding into a tracked item with an owner, a severity, and a target date, and verify the fix by re-review rather than closing the item on the developer's assertion.

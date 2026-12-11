@@ -218,11 +218,11 @@
 
 **Dependencies:** GV-5.9, CO-1.3
 
-**Funding Line:** FY27 and FY28 O&M, platform and security operations
+**Funding Line:** FY27, FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 4 share unfunded
 
-**Rollout Phase:** Phase 1, Foundation
+**Rollout Phase:** Phase 1, Foundation, with work through Phase 4
 
-**Target Date / Sprint:** 2028-06-30
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
@@ -235,6 +235,7 @@
 | RK-1.8.1: POA&M Item Creation and Tracking | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RK-1.8.2: POA&M Milestone Monitoring and Status Reporting | 1 | Process | None | Level 1 | Periodic (Monthly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RK-1.8.3: POA&M Closure Verification and Evidence Collection | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| RK-1.8.4: POA&M Consistency Review | 4 | Process | Automate | Level 3 | Periodic (Monthly) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### RK-1.9: Emerging Technology Risk Assessment
 

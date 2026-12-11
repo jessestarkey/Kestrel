@@ -10,4 +10,6 @@ Until the threat assessment and the responsible AI policy arrive in Phase 2, the
 
 The threat assessment looks across the whole estate. From Phase 2, the PMO ISSE maps the AI estate's trust zones in Threagile each year, including both agents and every use case on the foundation model. A ranking of the MITRE ATLAS techniques that matter most across that map goes to the review board, and it feeds each model's own threat model. The PMO ISSE also maps each use case in Confluence against two frameworks, the DoD AI Cybersecurity Risk Management Tailoring Guide and the NIST AI Risk Management Framework. A new AI directive is assessed within a quarter of being issued.
 
+AI that KESTREL uses for its own security work is held to further terms. From Phase 2, the charter lists each such assistant, starting with AI-assisted alert triage, with what it may read and produce and which decisions stay with a person. Every claim it makes must link to its source record, and the Security Team samples its output against analyst review each quarter.
+
 AI suppliers are assessed too. From Phase 2, the review board decides how to treat each AI supplier finding, and any supplier risk KESTREL accepts goes through the risk acceptance process. Azure OpenAI is registered in Assets once its risk is treated, and each use case certified on it is linked to it, including the coding agent.

@@ -171,6 +171,17 @@
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the outcome's PM-6 (partial) mapping. It feeds Security Program Metrics/Posture Dashboard for Leadership Reporting rather than duplicating it. Lead with control status read against evidence age, since a control reported satisfied on eleven-month-old evidence is the row an assessor opens first. Read audit findings from Internal Audit Program and External Audit Coordination rather than re-tracking them.
 
+- **CO-1.3.5: AI-Assisted Evidence-to-Control Mapping**
+    - **Description:** Propose which controls each new evidence artifact supports with an AI assistant, and flag each control with no current evidence, for the assessor to confirm before either is recorded.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** Automate
+    - **Maturity Model:** Level 3 (Optimal, best practice beyond minimum ATO requirements)
+    - **ConMon Activity:** Continuous
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Moderate
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity carries no independent control citation, since it supports Evidence Completeness/Quality Validation. Govern the assistant under AI Assistance in Security Functions, which keeps the assessor as the one who records the mapping. It is Level 3 because the evidence collection activities meet the obligation without it.
+
 ## CO-2: Continuous Monitoring Program
 
 ### CO-2.1: Continuous Monitoring Plan (ConMon)

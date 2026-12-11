@@ -43,6 +43,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.19 | 2027-12-23 | KESTREL PMO ISSE | Extended AP-2.6's ClamAV scanning to Confluence's uploads through Akeles Attachment Checker, after Confluence's threat model found attachments unscanned |
 | 0.20 | 2028-01-07 | KESTREL PMO ISSE | Onboarded Defender for Endpoint straight to the DoD tenant and held Azure Arc and Defender for Cloud, since Microsoft does not confirm their DoD tenant integration in Azure Government |
 | 0.21 | 2028-01-08 | KESTREL PMO ISSE | Placed vulnerability findings in remediation tiers by the decision model of CISA BOD 26-04, read from CISA's KEV catalog and CISA Vulnrichment by an hourly tiering job |
+| 0.22 | 2028-01-08 | KESTREL PMO ISSE | Took up SABER v2.0's AI Assistance in Security Functions outcome and its seven AI-assisted security activities, which wait for Phase 4 at Maturity Level 3 |
 
 ---
 

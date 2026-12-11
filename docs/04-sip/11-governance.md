@@ -187,11 +187,11 @@
 
 **Dependencies:** GV-1.1, GV-1.5
 
-**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations, with the Phase 3 share pending approval
+**Funding Line:** FY27, FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 3 share pending approval, with the Phase 4 share unfunded
 
-**Rollout Phase:** Phase 1, Foundation, with work through Phase 3
+**Rollout Phase:** Phase 1, Foundation, with work through Phase 4
 
-**Target Date / Sprint:** 2029-04-30
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references)
 
@@ -206,6 +206,7 @@
 | GV-2.1.3: Policy Retirement/Supersession Process | 2 (pinned) | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Immediate (less than one sprint) |
 | GV-2.1.4: Policy Publication and Version Control | 1 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-2.1.5: Policy-as-Code Implementation for Machine-Enforceable Policies Where Applicable | 3 (pinned) | Technical | Automate | Level 2 | Continuous | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
+| GV-2.1.6: Policy-to-Control Gap Analysis | 4 | Process | Automate | Level 3 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** GV-2.1.3: Nothing is retired from KESTREL during the first build. GV-2.1.5: Moved later to even out the Security Team, which carries most of Phase 2. Policy as code follows the Phase 2 policies it encodes.
 
@@ -620,6 +621,35 @@
 | GV-4.6.2: Governance-Level Risk Assessment Findings Escalation and Remediation Tracking | 2 | Process | None | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-4.6.3: Third-Party Model Registration in Authoritative Inventory | 2 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
+### GV-4.7: AI Assistance in Security Functions
+
+**Selected Tool / Product / Service:** Jira Software Data Center, Confluence Data Center, Splunk Enterprise
+
+**Environment-Specific Tailoring:** The charter's Section 7 lists each assistant KESTREL uses for security work, starting with AI-assisted alert triage. The Security Team samples alert summaries against analyst review in Splunk each quarter, and the board withdraws an assistant that passes its error thresholds.
+
+**Accountable Team:** Program Office (chief engineer)
+
+**Dependencies:** GV-4.1, GV-4.4
+
+**Funding Line:** FY28 and FY29 program management
+
+**Rollout Phase:** Phase 2, Protect and Operate
+
+**Target Date / Sprint:** 2028-12-31
+
+**Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references)
+
+**Status:** Not Started
+
+**Activity-Level Metadata:**
+
+| Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
+|---|---|---|---|---|---|---|---|---|
+| GV-4.7.1: Assistant Scope Definition | 2 | Documentation | None | Level 2 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| GV-4.7.2: Human Decision Authority and Output Traceability | 2 | Documentation | None | Level 2 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| GV-4.7.3: Assistant Data Boundary and Fallback | 2 | Process | None | Level 2 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| GV-4.7.4: Assistant Accuracy Measurement | 2 | Process | None | Level 2 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
+
 ## GV-5: Authorization Management
 
 ### GV-5.1: Security Architecture and Design Document (SADD)
@@ -688,11 +718,11 @@
 
 **Dependencies:** GV-5.1, GV-1.2
 
-**Funding Line:** FY27, FY28, and FY29 O&M, platform and security operations
+**Funding Line:** FY27, FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 4 share unfunded
 
-**Rollout Phase:** Phase 1, Foundation, with work through Phase 2
+**Rollout Phase:** Phase 1, Foundation, with work through Phase 4
 
-**Target Date / Sprint:** 2028-12-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
@@ -706,6 +736,7 @@
 | GV-5.3.2: SSP Review and Approval | 1 | Process | None | Level 1 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-5.3.3: SSP Periodic Review and Revision | 2 (pinned) | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | GV-5.3.4: SSP Machine-Readable Authoring/Maintenance | 1 (pinned) | Technical | Automate | Level 3 | Continuous | High | One-Time: Moderate; Recurring: Low | Medium-term (3–6 months) |
+| GV-5.3.5: SSP Narrative Consistency Check | 4 | Technical | Automate | Level 3 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** GV-5.3.3: Its first review cannot fall in Phase 1, since the document it reviews is approved there. GV-5.3.4: The SSP is kept in OSCAL from its first draft, since converting it later costs far more.
 

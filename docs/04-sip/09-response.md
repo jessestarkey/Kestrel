@@ -247,11 +247,11 @@
 
 **Dependencies:** DE-3.1, DI-1.3
 
-**Funding Line:** FY28 and FY29 O&M, platform and security operations
+**Funding Line:** FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 4 share unfunded
 
-**Rollout Phase:** Phase 2, Protect and Operate
+**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2028-12-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -264,6 +264,7 @@
 | RS-2.2.1: Alert-to-Incident Correlation and Deduplication | 2 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 | RS-2.2.2: Investigative Log Query and Collection | 2 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RS-2.2.3: SIEM-Based Investigation Workbench Usage | 2 | Technical | None | Level 2 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| RS-2.2.4: AI-Assisted Incident Timeline Reconstruction | 4 | Technical | Automate | Level 3 | Periodic (Event-Driven) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
 ### RS-2.3: Evidence Preservation and Forensic Capabilities
 
@@ -539,11 +540,11 @@
 
 **Dependencies:** RS-1.1
 
-**Funding Line:** FY28 and FY29 O&M, platform and security operations
+**Funding Line:** FY28, FY29, and FY30 O&M, platform and security operations, with the Phase 4 share unfunded
 
-**Rollout Phase:** Phase 2, Protect and Operate
+**Rollout Phase:** Phase 2, Protect and Operate, with work through Phase 4
 
-**Target Date / Sprint:** 2028-12-31
+**Target Date / Sprint:** 2029-12-31
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
@@ -555,6 +556,7 @@
 |---|---|---|---|---|---|---|---|---|
 | RS-3.7.1: Lessons Learned Framework | 2 | Process | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RS-3.7.2: Improvement Implementation Tracking | 2 | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| RS-3.7.3: Cross-Incident Pattern Analysis | 4 | Process | Automate | Level 3 | Periodic (Semi-Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ## RS-4: Incident Response Planning
 
