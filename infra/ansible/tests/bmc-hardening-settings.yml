@@ -36,6 +36,12 @@
           - bmc_hardening_event_destination == 'syslog://' ~ forwarders[0] ~ ':' ~ listener.listen.port
           - "'10.10.250.0/24' in listener.listen.accept_from and '10.30.250.0/24' in listener.listen.accept_from"
 
+    - name: Every physical server must boot with Secure Boot and a TPM 2.0
+      ansible.builtin.assert:
+        that:
+          - bmc_hardening_require_secure_boot
+          - bmc_hardening_require_tpm == 'TPM2_0'
+
 - name: Check the management controller inventory
   hosts: bmcs
   connection: local

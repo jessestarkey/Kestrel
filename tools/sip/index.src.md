@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.19 |
-| Date | 2027-12-23 |
+| SIP Version | 0.20 |
+| Date | 2028-01-07 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -41,6 +41,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.17 | 2027-10-27 | KESTREL PMO ISSE | Corrected DA-3.10's tailoring: key administration is Tier 0, activated from a privileged access workstation rather than an admin VDI session |
 | 0.18 | 2027-11-26 | KESTREL PMO ISSE | Moved AP-1.2's intake from Jira Software to Jira Service Management, for its approval step and request portal, and to keep intake beside the SIA records and the asset inventory |
 | 0.19 | 2027-12-23 | KESTREL PMO ISSE | Extended AP-2.6's ClamAV scanning to Confluence's uploads through Akeles Attachment Checker, after Confluence's threat model found attachments unscanned |
+| 0.20 | 2028-01-07 | KESTREL PMO ISSE | Onboarded Defender for Endpoint straight to the DoD tenant and held Azure Arc and Defender for Cloud, since Microsoft does not confirm their DoD tenant integration in Azure Government |
 
 ---
 

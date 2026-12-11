@@ -30,7 +30,7 @@ HERE = os.path.join(ROOT, 'tools', 'ssp')
 OUT = os.path.join(ROOT, 'docs', '06-ssp')
 WIKI_SRC = os.path.join(ROOT, 'tools', 'github', 'wiki')
 WIKI_URL = 'https://github.com/jessestarkey/Kestrel/wiki'
-VERSION, DATE = '0.75', '2028-01-04'
+VERSION, DATE = '0.76', '2028-01-07'
 STATUSES = ['Planned', 'Partially Does', 'Currently Does', 'Does Not']
 
 

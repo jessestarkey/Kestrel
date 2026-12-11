@@ -16,8 +16,8 @@ run "every_segment_is_its_own_endpoint_group_in_an_enforced_vrf" {
     error_message = "The VRF enforces policy, so only contracts join endpoint groups."
   }
   assert {
-    condition     = length(aci_application_epg.segment) == 11 && alltrue([for k, b in aci_bridge_domain.segment : contains(keys(aci_application_epg.segment), k)])
-    error_message = "Each of the data center's eleven segments has its own endpoint group and bridge domain."
+    condition     = length(aci_application_epg.segment) == 12 && alltrue([for k, b in aci_bridge_domain.segment : contains(keys(aci_application_epg.segment), k)])
+    error_message = "Each of the data center's twelve segments has its own endpoint group and bridge domain."
   }
 }
 

@@ -70,11 +70,11 @@ Software and information will be protected against unauthorized change. Tamper p
 
 ## SI-7(1)
 
-Integrity checks will run wherever a change would matter. File integrity monitoring covers Tier 0, and training environments check their own hashes before each run. Training data, recalled agent memory, and retrieved documents are checked before they are used. The retraining pipeline is compared with its certified version each week.
+Integrity checks will run wherever a change would matter. File integrity monitoring covers Tier 0 and CyberArk through AIDE and audited writes, and training environments check their own hashes before each run. Training data, recalled agent memory, and retrieved documents are checked before they are used. The retraining pipeline is compared with its certified version each week.
 
 ## SI-7(2)
 
-File integrity monitoring will alert the Security Team on any integrity violation it finds.
+File integrity monitoring alerts the Security Team through Splunk on any change to a watched file, and on a Tier 0 host whose daily check stops reporting.
 
 ## SI-7(5)
 

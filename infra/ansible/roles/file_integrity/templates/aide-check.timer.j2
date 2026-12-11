@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the AIDE integrity check daily
+
+[Timer]
+OnCalendar={{ file_integrity_aide_schedule }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

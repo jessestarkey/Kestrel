@@ -1,0 +1,22 @@
+---
+# Onboards every server and privileged access workstation to Defender for Endpoint in
+# the Microsoft 365 DoD tenant. DI-5.4.7 and DI-5.4.8. Ansible Automation Platform runs it
+# when a host is provisioned, and supplies the onboarding packages as credential files.
+# infra/endpoint/coverage.yaml lists the hosts each class covers, and its check confirms
+# every inventory group is here or excluded there.
+- name: Onboard the sensor
+  hosts:
+    - rhel9
+    - domain_controllers
+    - hsm_clients
+    - privileged_access_workstations
+    - cyberark_pvwa
+    - cyberark_vaults
+    - splunk_search_heads
+    - splunk_cluster_manager
+    - splunk_indexers
+    - splunk_deployment_server
+    - splunk_heavy_forwarders
+  become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
+  roles:
+    - defender_endpoint

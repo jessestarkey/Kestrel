@@ -43,6 +43,7 @@ az vm create --resource-group "$rg" --name "$vm" \
   --host-group "$host_group" --subnet "$subnet" \
   --public-ip-address "" --nsg "" \
   --encryption-at-host true --os-disk-encryption-set "$disk_set" --license-type Windows_Client \
+  --security-type TrustedLaunch --enable-secure-boot true --enable-vtpm true \
   --os-disk-delete-option Delete --nic-delete-option Delete \
   --admin-username "$account" --admin-password "$password" \
   --tags owner-team=Platform segment=VDI environment=prod classification=CUI criticality=tier1 end-of-support=service-managed \

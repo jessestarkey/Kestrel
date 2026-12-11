@@ -87,3 +87,38 @@
     bmc_subscriptions.json.Members | default([])
     | selectattr('Context', 'defined')
     | selectattr('Context', 'equalto', bmc_hardening_event_context) | list | length == 0
+
+- name: Find the server the controller manages
+  ansible.builtin.uri:
+    url: "https://{{ bmc_address }}/redfish/v1/Systems"
+    user: "{{ bmc_hardening_account }}"
+    password: "{{ bmc_hardening_account_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: bmc_systems
+  delegate_to: localhost
+  no_log: true
+
+- name: Read the server's TPM and Secure Boot state
+  ansible.builtin.uri:
+    url: "https://{{ bmc_address }}{{ bmc_systems.json.Members[0]['@odata.id'] }}{{ item }}"
+    user: "{{ bmc_hardening_account }}"
+    password: "{{ bmc_hardening_account_password }}"
+    force_basic_auth: true
+    return_content: true
+  loop: ["", /SecureBoot]
+  register: bmc_boot
+  delegate_to: localhost
+  no_log: true
+
+- name: Confirm Secure Boot is on and the TPM is enabled
+  vars:
+    tpms: "{{ bmc_boot.results[0].json.TrustedModules | default([]) }}"
+    enabled: "{{ tpms | selectattr('InterfaceType', 'equalto', bmc_hardening_require_tpm) | map(attribute='Status.State') | list }}"
+  ansible.builtin.assert:
+    that:
+      - not bmc_hardening_require_secure_boot or bmc_boot.results[1].json.SecureBootCurrentBoot | default('') == 'Enabled'
+      - "'Enabled' in enabled"
+    fail_msg: >-
+      {{ inventory_hostname }}: its server must boot with Secure Boot on and an enabled
+      {{ bmc_hardening_require_tpm }} TPM. Schedule the change that turns them on.

@@ -1,0 +1,116 @@
+# KESTREL's endpoint coverage baseline. DI-5.4.1, DI-5.4.2, DI-5.4.7, DI-5.4.8, and
+# DI-5.4.10, under CCB-2027-075.
+#
+# Every class of compute KESTREL runs is here once, with how its sensor gets there and
+# runs, which scanner reaches it with which credential, whether file integrity
+# monitoring watches it, and how its boot is verified. A class that cannot take an
+# agent is excluded with the reason and what covers it instead. check.py tests this
+# file against the inventory, the playbooks, the firewall rule base, and the CyberArk
+# safes.
+#
+# Sensors onboard straight to the Microsoft 365 DoD tenant over F29. Azure Arc and
+# Defender for Servers are not used in Phase 1, because Microsoft's documentation does
+# not confirm Defender for Cloud in Azure Government reporting to a DoD tenant
+# (CCB-2027-075). The decision is revisited when it does.
+
+# The tenant settings that make Phase 1 audit mode. The portal holds them, so the
+# quarterly configuration review confirms each against this list.
+tenant:
+  portal: https://security.apps.mil
+  edr_in_block_mode: false   # Turned on in Phase 2, DI-5.4.6.
+  onboarding: direct          # Onboarding packages, no Arc or Defender for Cloud.
+
+# The two scanners. Each scan checks its credential out of its own CyberArk safe.
+scanners:
+  general:
+    host: dc-acas-01
+    address: dc-vulnerability-scanning
+    safe: KESTREL-Scanning
+    feed: Tenable plugin feed through the DISA ACAS distribution, updated daily
+  tier0:
+    host: dc-acas-t0-01
+    address: dc-tier0-scanner
+    safe: KESTREL-ScanTier0
+    feed: Tenable plugin feed through the DISA ACAS distribution, updated daily
+
+# The playbooks that put the sensor and file integrity monitoring on hosts.
+playbooks:
+  sensor: infra/ansible/onboard-defender.yml
+  integrity: infra/ansible/watch-file-integrity.yml
+
+classes:
+  - name: Tier 0 Windows servers and workstations
+    groups: [domain_controllers, privileged_access_workstations, cyberark_pvwa, cyberark_vaults]
+    tier: tier0
+    sensor: { method: onboarding script at provisioning, mode: audit }
+    integrity: audited writes to the watched paths
+    scanner: tier0
+    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+
+  - name: Tier 0 RHEL servers
+    groups: [hsm_clients, key_import]
+    tier: tier0
+    sensor: { method: image, then onboarding script at provisioning, mode: audit }
+    integrity: AIDE
+    scanner: tier0
+    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+
+  - name: RHEL servers
+    groups: [rhel9, splunk_search_heads, splunk_cluster_manager, splunk_indexers, splunk_deployment_server, splunk_heavy_forwarders]
+    tier: tier1
+    sensor: { method: image, then onboarding script at provisioning, mode: audit }
+    scanner: general
+    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+
+  - name: Payload vendor hosts
+    groups: [app_hosts]
+    tier: tier1
+    sensor: { method: image, then onboarding script at provisioning, mode: passive }
+    scanner: general
+    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+    note: A host with kestrel_payload_vendor stays passive until its software is profiled and its exclusions are in the CMP. The rest of the group runs like any RHEL server.
+
+  - name: KVM hosts
+    groups: [kvm_hosts, image_builders]
+    tier: tier1
+    sensor: { method: image, then onboarding script at provisioning, mode: audit }
+    scanner: general
+    boot: { method: Secure Boot and TPM 2.0 confirmed through Redfish, status: in-place, verify: { file: infra/ansible/roles/bmc_hardening/tasks/main.yml, text: "SecureBootCurrentBoot" } }
+
+  - name: VDI session hosts
+    tier: tier2
+    sensor: { method: onboarding script in the session host build, mode: audit, status: planned, note: The host pools are not built yet }
+    scanner: general
+    boot: { method: Trusted Launch, status: pilot, verify: { file: infra/landing-zone/vdi-images/main.tf, text: "trusted_launch_enabled = true" }, note: Microsoft does not document Trusted Launch on Azure Dedicated Host, so a pilot session host on the VDI spoke's hosts confirms it before the first pool }
+
+  - name: AKS nodes
+    tier: tier1
+    sensor: { method: Defender for Containers sensor, mode: audit, status: waits on DE-2.3, note: Defender for Endpoint does not run on AKS nodes, and DE-2.3 decides the container runtime sensor }
+    scanner: none
+    scanner_reason: Microsoft builds and patches the node images, which AKS upgrades on the cluster's schedule, and the container images are scanned in the pipeline
+    boot: { method: Trusted Launch, status: planned, note: Needs azurerm 5.14 or later, where KESTREL pins 4.14, and the same dedicated host pilot as VDI }
+
+excluded:
+  - name: Firewalls
+    what: The cloud hub VM-Series pair, the data center PA-Series pair, and the alternate site firewalls
+    reason: Vendor appliances that take no third-party agent
+    covered_by: Panorama pushes PAN-OS from Palo Alto Networks signed images, its own boot integrity checks run on each boot, and the Network Team applies vendor advisories under the VPMP
+
+  - name: HSMs
+    what: The nShield HSMs at both sites
+    reason: FIPS 140-3 validated modules that take no agent
+    covered_by: The module's validated boot and tamper protections, and the HSM audit forwarding under DA-3.4.3
+
+  - name: Management controllers
+    groups: [bmcs]
+    reason: Embedded firmware that takes no agent
+    covered_by: The management controller baseline under DI-3.2.5, on the out-of-band networks
+
+  - name: Infoblox appliances
+    groups: [infoblox_grid_master]
+    reason: Vendor appliances that take no third-party agent
+    covered_by: Infoblox's signed NIOS images, the Grid Master's audit log in Splunk, and vendor advisories under the VPMP
+
+  - name: Ground control station workstations
+    reason: The fleet integrates in Phase 3
+    covered_by: DI-5.4 extends to them when the fleet integrates, under the same classes

@@ -60,7 +60,7 @@ def port_groups(names):
     for n in names:
         for p in (FLOWS['ports'][n] if n in FLOWS['ports'] else [n]):
             proto, rng = p.split('/')
-            groups.setdefault({'tcp': 'Tcp', 'udp': 'Udp', '*': '*'}[proto], []).append(rng)
+            groups.setdefault({'tcp': 'Tcp', 'udp': 'Udp', 'icmp': 'Icmp', '*': '*'}[proto], []).append(rng)
     return {k: sorted(set(v), key=str) for k, v in sorted(groups.items())}
 
 

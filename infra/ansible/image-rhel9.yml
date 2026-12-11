@@ -28,6 +28,11 @@
               RHEL-09-231190. Every server runs on a KVM host whose guest volume is LUKS2,
               bound to the host's TPM, so a guest's disk is encrypted at rest beneath it.
             approval: CCB-2027-018
+    # The sensor is installed and configured in the image, and onboarded only when a
+    # server is provisioned from it. DI-5.4.8.
+    - role: defender_endpoint
+      vars:
+        defender_endpoint_onboard: false
   post_tasks:
     - name: Remove services no server runs from the image
       ansible.builtin.dnf:

@@ -1,0 +1,5 @@
+{
+  "antivirusEngine": {
+    "enforcementLevel": "{{ defender_endpoint_payload_vendor_enforcement if (kestrel_payload_vendor | default(false)) else defender_endpoint_enforcement }}"
+  }
+}

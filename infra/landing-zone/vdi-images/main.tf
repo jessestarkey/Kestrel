@@ -38,6 +38,11 @@ resource "azurerm_shared_image" "desktop" {
   description         = "Windows 11 Enterprise multi-session, hardened to the DISA STIGs. One image serves every host pool."
   tags                = var.tags
 
+  # Every session host boots with Secure Boot and a vTPM. DI-5.4.10. The endpoint
+  # coverage baseline records the pilot that confirms Trusted Launch on the VDI spoke's
+  # dedicated hosts before the first host pool is built.
+  trusted_launch_enabled = true
+
   identifier {
     publisher = "KESTREL"
     offer     = "vdi"

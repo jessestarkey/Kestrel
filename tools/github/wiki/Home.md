@@ -38,7 +38,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Seventy-four decisions through 2028-01-04, two conditions open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Seventy-five decisions through 2028-01-07, three conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current, three items open |
 | [Interconnection Agreement Register](Interconnection-Agreement-Register) | GV-5.6 | Seven agreements signed, two partner MOAs drafted |
 | [Supplier Register](Supplier-Register) | GV-3.1 | Thirty-four suppliers, 28 awarded, three findings open |

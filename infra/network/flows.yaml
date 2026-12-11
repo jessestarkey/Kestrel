@@ -28,6 +28,12 @@ ports:
   postgres: [tcp/5432]
   nfs: [tcp/2049]
   app: [tcp/8080]
+  # The vulnerability scanners' protocols, F48. Windows management instrumentation answers
+  # on the dynamic RPC range after the endpoint mapper on 135.
+  ping: [icmp/*]
+  ms-ds-smb: [tcp/445]
+  msrpc-base: [tcp/135]
+  ms-wmi: [tcp/49152-65535]
 
 # The pod range every cluster's Azure CNI Overlay uses. Pod traffic is not encapsulated,
 # so subnet NSG rules apply to it, and Microsoft lists node-to-node, node-to-pod, and

@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  role_name: file_integrity
+  namespace: kestrel
+  author: KESTREL Platform Team
+  description: Watches the critical files of Tier 0 and CyberArk hosts and reports every change to Splunk.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+    - name: Windows
+      versions:
+        - "2022"
+dependencies: []

@@ -71,6 +71,19 @@ variable "build_password" {
   sensitive   = true
 }
 
+# The image build host's Secure Boot firmware, from RHEL's edk2-ovmf package. The VARS
+# file has Microsoft's and Red Hat's keys enrolled, so a guest boots only signed loaders.
+# DI-5.4.10.
+variable "ovmf_code" {
+  type    = string
+  default = "/usr/share/edk2/ovmf/OVMF_CODE.secboot.fd"
+}
+
+variable "ovmf_vars" {
+  type    = string
+  default = "/usr/share/edk2/ovmf/OVMF_VARS.secboot.fd"
+}
+
 variable "library" {
   description = "The image library the KVM hosts provision from."
   type        = string
@@ -78,18 +91,25 @@ variable "library" {
 }
 
 source "qemu" "rhel9" {
-  disk_image           = true
-  iso_url              = var.rhel_image_url
-  iso_checksum         = var.rhel_image_checksum
-  format               = "qcow2"
-  disk_size            = "40G"
-  disk_interface       = "virtio"
-  net_device           = "virtio-net"
-  accelerator          = "kvm"
-  cpus                 = 2
-  memory               = 4096
-  headless             = true
-  efi_boot             = true
+  disk_image     = true
+  iso_url        = var.rhel_image_url
+  iso_checksum   = var.rhel_image_checksum
+  format         = "qcow2"
+  disk_size      = "40G"
+  disk_interface = "virtio"
+  net_device     = "virtio-net"
+  accelerator    = "kvm"
+  cpus           = 2
+  memory         = 4096
+  headless       = true
+  efi_boot       = true
+  # Each image is built and booted the way its servers run: Secure Boot, which needs a
+  # q35 machine with its firmware flash secured, and a TPM 2.0. DI-5.4.10.
+  machine_type         = "q35"
+  efi_firmware_code    = var.ovmf_code
+  efi_firmware_vars    = var.ovmf_vars
+  vtpm                 = true
+  qemuargs             = [["-global", "driver=cfi.pflash01,property=secure,value=on"]]
   cd_label             = "cidata"
   cd_content           = { "meta-data" = "", "user-data" = templatefile("${path.root}/cloud-init/user-data.pkrtpl", { key = var.build_ssh_public_key }) }
   communicator         = "ssh"
@@ -103,25 +123,30 @@ source "qemu" "rhel9" {
 }
 
 source "qemu" "windows_server" {
-  iso_url        = var.windows_iso_url
-  iso_checksum   = var.windows_iso_checksum
-  format         = "qcow2"
-  disk_size      = "80G"
-  disk_interface = "virtio"
-  net_device     = "virtio-net"
-  accelerator    = "kvm"
-  cpus           = 4
-  memory         = 8192
-  headless       = true
-  efi_boot       = true
-  cd_files       = ["${path.root}/windows/scripts/*", "${var.virtio_drivers_dir}/viostor", "${var.virtio_drivers_dir}/NetKVM"]
-  cd_content     = { "autounattend.xml" = templatefile("${path.root}/windows/autounattend.xml.pkrtpl", { password = var.build_password }) }
-  communicator   = "winrm"
-  winrm_username = "packer"
-  winrm_password = var.build_password
-  winrm_use_ssl  = true
-  winrm_insecure = true
-  winrm_timeout  = "2h"
+  iso_url           = var.windows_iso_url
+  iso_checksum      = var.windows_iso_checksum
+  format            = "qcow2"
+  disk_size         = "80G"
+  disk_interface    = "virtio"
+  net_device        = "virtio-net"
+  accelerator       = "kvm"
+  cpus              = 4
+  memory            = 8192
+  headless          = true
+  efi_boot          = true
+  machine_type      = "q35"
+  efi_firmware_code = var.ovmf_code
+  efi_firmware_vars = var.ovmf_vars
+  vtpm              = true
+  qemuargs          = [["-global", "driver=cfi.pflash01,property=secure,value=on"]]
+  cd_files          = ["${path.root}/windows/scripts/*", "${var.virtio_drivers_dir}/viostor", "${var.virtio_drivers_dir}/NetKVM"]
+  cd_content        = { "autounattend.xml" = templatefile("${path.root}/windows/autounattend.xml.pkrtpl", { password = var.build_password }) }
+  communicator      = "winrm"
+  winrm_username    = "packer"
+  winrm_password    = var.build_password
+  winrm_use_ssl     = true
+  winrm_insecure    = true
+  winrm_timeout     = "2h"
   # Sysprep generalizes the image. Its answer file, which the playbook places, deletes
   # the build account on the first boot of every server made from the image.
   shutdown_command = "C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown /quiet /unattend:C:\\Windows\\Panther\\kestrel-generalize.xml"

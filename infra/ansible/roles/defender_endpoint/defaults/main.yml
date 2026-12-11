@@ -1,0 +1,32 @@
+---
+# Defender for Endpoint on every server and privileged access workstation KESTREL builds.
+# DI-5.4.7 and DI-5.4.8, under infra/endpoint/coverage.yaml.
+#
+# Each sensor onboards straight to the Microsoft 365 DoD tenant over F29, with no Azure
+# Arc or Defender for Cloud between them (CCB-2027-075). A golden image only installs
+# and configures the sensor. A server onboards when it is provisioned from the image, so
+# no two servers share the image's device identity.
+
+# Set by the image builds, which install and configure but never onboard.
+defender_endpoint_onboard: true
+
+# RHEL 9: Microsoft's package repository, mirrored in Artifactory, and its signing key.
+defender_endpoint_repo: https://artifactory.kestrel.mil/artifactory/microsoft-rpm/rhel/9/prod
+defender_endpoint_gpg_key: https://artifactory.kestrel.mil/artifactory/microsoft-rpm/keys/microsoft.asc
+
+# The onboarding packages, downloaded from the DoD tenant's portal (security.apps.mil)
+# and held by Ansible Automation Platform as credential files, so neither is stored here.
+# Linux takes the Linux Server local script. Windows takes the Group Policy package's
+# script, which runs without the local script's confirmation prompt.
+defender_endpoint_linux_onboarding: "{{ lookup('ansible.builtin.env', 'MDE_LINUX_ONBOARDING') }}"
+defender_endpoint_windows_onboarding: "{{ lookup('ansible.builtin.env', 'MDE_WINDOWS_ONBOARDING') }}"
+
+# Phase 1 runs the sensor in audit mode: it reports every detection, and EDR in block
+# mode stays off in the tenant until Phase 2 (DI-5.4.6). The antivirus engine runs in
+# real time on every host but one class.
+defender_endpoint_enforcement: real_time
+
+# Hosts running payload vendor software carry kestrel_payload_vendor in the inventory.
+# Their engine runs passive, reporting but never blocking or removing, until the
+# software is profiled and its exclusions are recorded in the CMP.
+defender_endpoint_payload_vendor_enforcement: passive

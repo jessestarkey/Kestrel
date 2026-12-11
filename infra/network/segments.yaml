@@ -56,6 +56,14 @@ segments:
     holds: The security monitoring platform
     managed_interface: data center hub PA-Series pair
 
+  # The vulnerability scanner for every host outside Tier 0. The Tier 0 scanner sits in
+  # dc-tier0 instead, so no scanner outside Tier 0 holds a Tier 0 credential. DI-5.4.1.
+  - id: dc-vulnerability-scanning
+    site: data_center
+    range: 10.10.31.0/24
+    holds: The vulnerability scanner for every host outside Tier 0
+    managed_interface: data center hub PA-Series pair
+
   - id: dc-app-hosts
     site: data_center
     range: 10.10.40.0/22

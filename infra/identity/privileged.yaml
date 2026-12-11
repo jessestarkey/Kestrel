@@ -104,6 +104,11 @@ cyberark:
     - { name: KESTREL-Databases, holds: "Database engine administrator accounts", tier: tier1, users: KESTREL Platform Database Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-Backup, holds: "Veeam administrator accounts", tier: tier1, users: KESTREL IT Operations Backup Administrators, approvers: KESTREL ISSOs, dual_control: true }
     - { name: KESTREL-Logging, holds: "Splunk administrator accounts", tier: tier1, users: KESTREL Logging Administrators, approvers: KESTREL ISSOs, dual_control: true }
+    # Vulnerability scan accounts, DI-5.4.1. Each scanner retrieves its accounts through
+    # CyberArk's Central Credential Provider for each scan, and only the Tier 0 scanner's
+    # application identity may read the Tier 0 safe. The users below maintain the accounts.
+    - { name: KESTREL-ScanTier0, holds: "Tier 0 vulnerability scan accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: false }
+    - { name: KESTREL-Scanning, holds: "Vulnerability scan accounts for every host outside Tier 0", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL ISSOs, dual_control: false }
     - { name: KESTREL-GroundSegment, holds: "Ground control station and launch equipment local accounts", tier: tier1, users: KESTREL Fleet Operations Maintainers, approvers: KESTREL Fleet Operations Leads, dual_control: false }
 
   # Vault-wide rules in CyberArk's Master Policy. The PAM REST API does not expose the

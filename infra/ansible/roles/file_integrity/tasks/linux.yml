@@ -1,0 +1,51 @@
+---
+- name: Install AIDE
+  ansible.builtin.dnf:
+    name: aide
+    state: present
+
+- name: Add KESTREL's watched paths to AIDE's rules
+  ansible.builtin.lineinfile:
+    path: /etc/aide.conf
+    line: "{{ item.path }} {{ item.rule }}"
+    regexp: '^{{ item.path | regex_escape }}\s'
+  loop: "{{ file_integrity_aide_paths }}"
+  register: file_integrity_rules
+
+- name: Look for a baseline database
+  ansible.builtin.stat:
+    path: /var/lib/aide/aide.db.gz
+  register: file_integrity_db
+
+- name: Build the baseline, when there is none or the rules changed
+  when: file_integrity_rules is changed or not file_integrity_db.stat.exists
+  block:
+    - name: Build the baseline database
+      ansible.builtin.command:
+        cmd: /usr/sbin/aide --init
+      changed_when: true
+
+    - name: Put the new baseline in place
+      ansible.builtin.copy:
+        src: /var/lib/aide/aide.db.new.gz
+        dest: /var/lib/aide/aide.db.gz
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0600"
+
+- name: Install the daily check
+  ansible.builtin.template:
+    src: "aide-check.{{ item }}.j2"
+    dest: "/etc/systemd/system/aide-check.{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: [service, timer]
+
+- name: Turn on the daily check
+  ansible.builtin.systemd_service:
+    name: aide-check.timer
+    enabled: true
+    state: started
+    daemon_reload: true

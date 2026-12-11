@@ -1,0 +1,8 @@
+---
+- name: Watch files with AIDE on RHEL
+  ansible.builtin.include_tasks: linux.yml
+  when: ansible_facts.os_family == 'RedHat'
+
+- name: Audit file changes on Windows
+  ansible.builtin.include_tasks: windows.yml
+  when: ansible_facts.os_family == 'Windows'

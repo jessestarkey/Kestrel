@@ -1,0 +1,31 @@
+---
+# File integrity monitoring on Tier 0 and CyberArk. DI-5.4.2, under
+# infra/endpoint/coverage.yaml.
+#
+# Defender for Cloud's file integrity monitoring needs Azure Arc, which KESTREL does not
+# use (CCB-2027-075), so each host watches its own files. RHEL hosts run AIDE and report
+# each check to the journal. Windows hosts audit writes to the watched paths, and the
+# universal forwarders carry both to Splunk, where the endpoint integrity detections
+# alert on any change.
+
+# RHEL: the paths AIDE adds to its default rules, which already cover /etc, /boot, and
+# the system binaries and libraries. The nShield software and its key management data
+# hold Tier 0's keys. CONTENT_EX is a rule group RHEL's aide.conf defines.
+file_integrity_aide_paths:
+  - { path: /opt/nfast, rule: CONTENT_EX }
+file_integrity_aide_schedule: "*-*-* 04:05:00"
+
+# Windows: the paths whose changes are audited. A path a host does not have is skipped,
+# so one list serves the domain controllers, the workstations, and CyberArk.
+file_integrity_windows_paths:
+  - C:\Windows\System32\drivers
+  - C:\Windows\System32\GroupPolicy
+  - C:\Windows\NTDS
+  - C:\Windows\SYSVOL\domain\Policies
+  - C:\Program Files\CyberArk
+  - C:\Program Files (x86)\CyberArk
+  - C:\Program Files\PrivateArk
+
+# The access that counts as a change: writing, deleting, or changing permissions or
+# ownership. Reads are not audited.
+file_integrity_windows_rights: Write, Delete, ChangePermissions, TakeOwnership

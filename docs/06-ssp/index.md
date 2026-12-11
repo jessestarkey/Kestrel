@@ -13,13 +13,13 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.75 |
-| Date | 2028-01-04 |
+| SSP Version | 0.76 |
+| Date | 2028-01-07 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.17 |
+| Source SIP Version | 0.20 |
 | Board Status Snapshot | 2026-12-11, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
@@ -102,16 +102,17 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.73 | 2028-01-02 | KESTREL ISSM | Recorded the API questions at intake and the schemas they collect |
 | 0.74 | 2028-01-03 | KESTREL ISSM | Recorded the approved recovery objectives, their basis, and the backup frequencies that meet them |
 | 0.75 | 2028-01-04 | KESTREL ISSM | Recorded the backup coverage baseline and its open gap |
+| 0.76 | 2028-01-07 | KESTREL ISSM | Recorded endpoint coverage, the vulnerability scanners, and direct sensor onboarding |
 
 ---
 
 ## 1. Purpose and Source
 
-This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.17 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
+This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.20 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 288 planned, 40 partially does, 36 currently does. The board snapshot was taken on 2026-12-11.
+**Status today.** 364 in-scope outcomes: 287 planned, 41 partially does, 36 currently does. The board snapshot was taken on 2026-12-11.
 
 ---
 
@@ -232,6 +233,7 @@ This segment holds the authoritative mission data and the services every other s
 | Privileged access workstations | Physical workstations in the data center and at the alternate site, the only origin for Tier 0 administration and the cloud tenant-owner roles | On-Premises | Privileged Access Workstation (PAW), Managed Device (Laptop/Desktop) |
 | PKI and HSMs | Issues device, workload, and code-signing certificates and protects the signing keys | On-Premises | PKI/Certificate Authority, Cryptographic Hardware/HSM |
 | Security monitoring platform | Collects and correlates logs from every spoke and segment, forwards telemetry to the CSSP, and is the working view for the Security Team and the CSSP's analysts | On-Premises, Hybrid | Security Information and Event Management (SIEM) Platform |
+| Vulnerability scanners | Run authenticated scans of every host on a continuously updated feed, with a separate scanner for Tier 0 that alone holds the Tier 0 scan credentials | On-Premises | Virtual Machine/Server |
 | Backup and archive | Keeps recovery copies of the data lake, registries, and configuration under retention lock | On-Premises | Backup/Archive Repository |
 | Evidence store | Holds forensic captures under retention lock, readable only by the Security Team and excluded from backup replication | On-Premises | Object/File Storage |
 | Forensic workstation | Examines copies of evidence offline on a segment that cannot reach production, for the Security Team | On-Premises | Managed Device (Laptop/Desktop) |
@@ -367,6 +369,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F45 | Service desk and documentation platform in Platform Prod | Each other | Knowledge base articles shown in the service desk, and issue details shown on Confluence pages, under each signed-in user's own permissions | Namespace to namespace | OAuth 2.0 application link with impersonation, the JSM_KB and READ scopes, mutual TLS, namespace policies admitting only the other app |
 | F46 | Pipeline runners in Platform Prod | Documentation platform in Platform Prod | Generated plans and procedures, published to their spaces | Namespace to namespace | A service account's personal access token from the vault, expiring within 90 days, write access only to the plan spaces, mutual TLS, namespace policies |
 | F47 | One Splunk heavy forwarder in the data center's security monitoring segment | Security workspace's export hub and the workspace itself, through their private endpoints in Platform Prod | Exported cloud log tables, and AzureDiagnostics records the export cannot send | On-premises to cloud | Pulled from the data center only, AMQP over WebSockets and HTTPS on one port, Entra sign-in with a certificate, read-only roles, dedicated circuit and IPsec tunnel between the hubs, cloud hub inspection |
+| F48 | The vulnerability scanners in the data center | Every host they scan, at both sites, in the IT/OT DMZ, and in the VDI spoke | Authenticated scan probes, and the configuration and package data they read | Segment | Credentials checked out of CyberArk for each scan, only the Tier 0 scanner may reach Tier 0, a firewall rule for each scanner, data center hub inspection |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 
@@ -583,7 +586,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 24 | 4 | 4 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 24 | 2 | 3 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 23 | 3 | 3 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 21 | 5 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 38 | 7 | 10 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 78 | 2 | 0 | 0 |
@@ -594,7 +597,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 33 | 20 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **364** | **288** | **40** | **36** | **0** |
+| **Total** | **364** | **287** | **41** | **36** | **0** |
 
 ---
 

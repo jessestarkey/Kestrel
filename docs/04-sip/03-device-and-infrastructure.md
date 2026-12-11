@@ -753,7 +753,7 @@
 
 **Selected Tool / Product / Service:** Microsoft Defender for Endpoint, Defender for Servers, Azure Arc-enabled servers, Tenable Security Center (ACAS), Azure Trusted Launch, Cisco ACI and APIC, Splunk Enterprise Security
 
-**Environment-Specific Tailoring:** Defender for Endpoint is in every image from Phase 1, in audit mode until blocking is turned on in Phase 2. Hosts running payload vendor software stay in audit mode until that software is profiled. File integrity monitoring covers Tier 0 from Phase 1, cloud virtual machines use Trusted Launch from creation, and the Cisco APIC reports unknown data center devices.
+**Environment-Specific Tailoring:** Defender for Endpoint is in every image from Phase 1, onboarded straight to the Microsoft 365 DoD tenant, in audit mode until blocking is turned on in Phase 2. Azure Arc and Defender for Cloud are held until Microsoft confirms Defender for Cloud in Azure Government reports to a DoD tenant (CCB-2027-075). Hosts running payload vendor software stay in audit mode until that software is profiled. File integrity monitoring covers Tier 0 and CyberArk from Phase 1 through AIDE and audited writes, cloud virtual machines use Trusted Launch from creation, and the Cisco APIC reports unknown data center devices.
 
 **Accountable Team:** Platform Team, with the Security Team for threat hunting and custom indicators
 

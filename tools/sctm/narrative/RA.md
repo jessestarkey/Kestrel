@@ -30,7 +30,7 @@ Tenable Attack Surface Management will watch KESTREL's public names and services
 
 ## RA-5(5)
 
-Vulnerability scans will run authenticated. Scan credentials for Tier 0 are vaulted in CyberArk and used only from a Tier 0 scanner.
+Vulnerability scans run authenticated, and each scanner checks its credentials out of its own CyberArk safe for each scan. Tier 0 scan credentials sit in a Tier 0 safe that only the Tier 0 scanner reads, and the firewall denies the general scanner Tier 0 at both sites.
 
 ## RA-5(11)
 

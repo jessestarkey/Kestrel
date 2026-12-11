@@ -1,0 +1,38 @@
+---
+# Defender is part of Windows Server 2022 and Windows 11, and the DoD Microsoft Defender
+# Antivirus STIG GPOs already set its engine. Only onboarding remains.
+- name: Refuse passive mode on Windows without a STIG deviation
+  ansible.builtin.assert:
+    that: not (kestrel_payload_vendor | default(false))
+    fail_msg: >-
+      {{ inventory_hostname }} runs payload vendor software, but passive mode on Windows
+      turns off the real-time protection the Defender Antivirus STIG requires. Record a
+      deviation through the CCB before onboarding it.
+
+- name: Onboard to the DoD tenant
+  when: defender_endpoint_onboard
+  block:
+    - name: Read the onboarding state
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows Advanced Threat Protection\Status
+        name: OnboardingState
+      register: defender_endpoint_state
+
+    - name: Copy and run the onboarding script
+      when: defender_endpoint_state.value | default(0) != 1
+      block:
+        - name: Copy the onboarding script
+          ansible.windows.win_copy:
+            src: "{{ defender_endpoint_windows_onboarding }}"
+            dest: C:\Windows\Temp\WindowsDefenderATPOnboardingScript.cmd
+          no_log: true
+
+        - name: Run the onboarding script
+          ansible.windows.win_command:
+            cmd: C:\Windows\Temp\WindowsDefenderATPOnboardingScript.cmd
+
+      always:
+        - name: Remove the onboarding script
+          ansible.windows.win_file:
+            path: C:\Windows\Temp\WindowsDefenderATPOnboardingScript.cmd
+            state: absent

@@ -1,0 +1,60 @@
+---
+- name: Add Microsoft's package repository, mirrored in Artifactory
+  ansible.builtin.yum_repository:
+    name: packages-microsoft-com-prod
+    description: Microsoft packages for RHEL 9, through Artifactory
+    baseurl: "{{ defender_endpoint_repo }}"
+    gpgkey: "{{ defender_endpoint_gpg_key }}"
+    gpgcheck: true
+    enabled: true
+
+- name: Install the sensor
+  ansible.builtin.dnf:
+    name: mdatp
+    state: present
+
+- name: Make the managed settings directory
+  ansible.builtin.file:
+    path: /etc/opt/microsoft/mdatp/managed
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Set the antivirus engine's enforcement level
+  ansible.builtin.template:
+    src: mdatp_managed.json.j2
+    dest: /etc/opt/microsoft/mdatp/managed/mdatp_managed.json
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Onboard to the DoD tenant
+  when: defender_endpoint_onboard
+  block:
+    - name: Copy the onboarding script
+      ansible.builtin.copy:
+        src: "{{ defender_endpoint_linux_onboarding }}"
+        dest: /root/MicrosoftDefenderATPOnboardingLinuxServer.py
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Run the onboarding script
+      ansible.builtin.command:
+        cmd: python3 /root/MicrosoftDefenderATPOnboardingLinuxServer.py
+        creates: /etc/opt/microsoft/mdatp/mdatp_onboard.json
+
+    - name: Confirm the sensor reports to the tenant and is healthy
+      ansible.builtin.command:
+        cmd: mdatp health --field healthy
+      register: defender_endpoint_health
+      changed_when: false
+      failed_when: defender_endpoint_health.stdout | trim != 'true'
+  always:
+    - name: Remove the onboarding script
+      ansible.builtin.file:
+        path: /root/MicrosoftDefenderATPOnboardingLinuxServer.py
+        state: absent
+      when: defender_endpoint_onboard

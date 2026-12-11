@@ -1,0 +1,26 @@
+---
+- name: Record successful and failed file system access
+  ansible.windows.win_audit_policy_system:
+    subcategory: File System
+    audit_type: success, failure
+
+- name: Audit changes to each watched path
+  ansible.windows.win_powershell:
+    parameters:
+      Path: "{{ item }}"
+      Rights: "{{ file_integrity_windows_rights }}"
+    script: |
+      param([string]$Path, [string]$Rights)
+      $Ansible.Changed = $false
+      if (-not (Test-Path -LiteralPath $Path)) { return }
+      $acl = Get-Acl -LiteralPath $Path -Audit
+      $rule = New-Object System.Security.AccessControl.FileSystemAuditRule('Everyone', $Rights, 'ContainerInherit, ObjectInherit', 'None', 'Success, Failure')
+      $present = $acl.GetAuditRules($true, $false, [System.Security.Principal.NTAccount]) | Where-Object {
+        $_.IdentityReference -eq 'Everyone' -and $_.FileSystemRights -eq $rule.FileSystemRights -and $_.AuditFlags -eq $rule.AuditFlags
+      }
+      if (-not $present) {
+        $acl.AddAuditRule($rule)
+        Set-Acl -LiteralPath $Path -AclObject $acl
+        $Ansible.Changed = $true
+      }
+  loop: "{{ file_integrity_windows_paths }}"

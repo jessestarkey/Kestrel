@@ -68,6 +68,15 @@ trust_boundaries:
     - zone:restricted
     technical_assets_inside: []
     trust_boundaries_nested: []
+  Data Center Vulnerability Scanning Segment:
+    id: seg-dc-vulnerability-scanning
+    description: The vulnerability scanner for every host outside Tier 0. 10.10.31.0/24, as an ACI endpoint group
+      in an enforced VRF, reached by other segments only through the contracts the approved-flow baseline maps.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
   Data Center App Hosts Segment:
     id: seg-dc-app-hosts
     description: Data center application hosts and the Data Team's pipelines. 10.10.40.0/22, as an ACI endpoint

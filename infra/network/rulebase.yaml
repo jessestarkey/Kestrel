@@ -44,6 +44,7 @@ addresses:
   plat-prod-runners: 10.20.64.0/21
   plat-prod-private-endpoints: 10.20.75.0/24
   vdi-image-build: 10.20.41.0/27
+  vdi-host-pools: 10.20.32.0/21
   recovery-keys: 10.20.176.0/24
   dc-key-import: 10.10.8.20/32
   ml-prod-foundation-model: 10.20.104.0/24
@@ -56,6 +57,10 @@ addresses:
   dc-security-monitoring: 10.10.30.0/24
   dc-time: 10.10.5.0/28
   dc-resolvers: 10.10.4.0/28
+  dc-tier0: 10.10.8.0/22
+  dc-tier0-scanner: 10.10.8.30/32
+  dc-vulnerability-scanning: 10.10.31.0/24
+  alt-tier0: 10.30.8.0/22
   alternate-site: 10.30.0.0/16
   it-ot-dmz: 10.10.200.0/24
   dmz-edge: 10.20.16.0/24
@@ -424,6 +429,37 @@ rules:
     destination: [dc-security-monitoring]
     applications: [ssl, syslog]
     services: [kestrel-syslog-tls]
+    action: allow
+
+  # The vulnerability scanners. DI-5.4.1. The general scanner may never reach Tier 0, at
+  # either site, so its credentials can never be used there. The Tier 0 scanner reaches
+  # only Tier 0. Each scan reads packages and configuration over the host's own
+  # management protocols, with a credential checked out of CyberArk for that scan.
+  - name: f48-general-scanner-not-to-tier0
+    flows: []
+    from: [datacenter]
+    to: [datacenter, alternate-site]
+    source: [dc-vulnerability-scanning]
+    destination: [dc-tier0, alt-tier0]
+    applications: [any]
+    action: deny
+
+  - name: f48-scanning
+    flows: [F48]
+    from: [datacenter]
+    to: [datacenter, alternate-site, it-ot-dmz, vdi]
+    source: [dc-vulnerability-scanning]
+    destination: [datacenter, alternate-site, it-ot-dmz, vdi-host-pools]
+    applications: [ping, ssh, ms-ds-smb, msrpc-base, ms-wmi, ssl]
+    action: allow
+
+  - name: f48-tier0-scanning
+    flows: [F48]
+    from: [datacenter]
+    to: [datacenter, alternate-site]
+    source: [dc-tier0-scanner]
+    destination: [dc-tier0, alt-tier0]
+    applications: [ping, ssh, ms-ds-smb, msrpc-base, ms-wmi, ssl]
     action: allow
 
   - name: deny-everything-else

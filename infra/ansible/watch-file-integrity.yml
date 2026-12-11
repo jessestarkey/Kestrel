@@ -1,0 +1,13 @@
+---
+# Watches the critical files of every Tier 0 and CyberArk host. DI-5.4.2. The endpoint
+# coverage check confirms these groups are the ones coverage.yaml puts in Tier 0.
+- name: Watch Tier 0 and CyberArk files
+  hosts:
+    - domain_controllers
+    - hsm_clients
+    - privileged_access_workstations
+    - cyberark_pvwa
+    - cyberark_vaults
+  become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
+  roles:
+    - file_integrity

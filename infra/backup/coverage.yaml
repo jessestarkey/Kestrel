@@ -181,6 +181,15 @@ systems:
     frequency: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: planned
+  - name: Vulnerability scanners
+    segment: dc-vulnerability-scanning
+    tier: tier3
+    why_tier: A lost scanner delays the next scan but stops no mission process, and the scan history it holds is rebuilt by the next scan.
+    mechanism: Veeam image backup of both Security Center hosts, the general scanner here and the Tier 0 scanner in Tier 0
+    frequency: daily
+    full: weekly
+    retention: 35 days on disk
+    status: planned
   - name: Data center application hosts
     segment: dc-app-hosts
     tier: tier2

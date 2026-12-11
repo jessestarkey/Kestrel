@@ -908,3 +908,25 @@ vdi:
   ports:
   - '443'
   cites: F42
+- name: fw-f48-scanning-icmp
+  priority: 301
+  protocol: Icmp
+  sources: &id007
+  - 10.10.31.0/24
+  destinations: &id008
+  - 10.20.32.0/21
+  ports:
+  - '*'
+  cites: F48
+- name: fw-f48-scanning-tcp
+  priority: 302
+  protocol: Tcp
+  sources: *id007
+  destinations: *id008
+  ports:
+  - '135'
+  - '22'
+  - '443'
+  - '445'
+  - 49152-65535
+  cites: F48

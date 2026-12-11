@@ -1163,5 +1163,29 @@
  "RC-3.1.1": {
   "status": "Done",
   "as_of": "2028-01-03"
+ },
+ "DI-5.4": {
+  "status": "In Progress",
+  "as_of": "2028-01-07"
+ },
+ "DI-5.4.1": {
+  "status": "Done",
+  "as_of": "2028-01-07"
+ },
+ "DI-5.4.2": {
+  "status": "Done",
+  "as_of": "2028-01-07"
+ },
+ "DI-5.4.7": {
+  "status": "Done",
+  "as_of": "2028-01-07"
+ },
+ "DI-5.4.8": {
+  "status": "Done",
+  "as_of": "2028-01-07"
+ },
+ "DI-5.4.10": {
+  "status": "In Progress",
+  "as_of": "2028-01-07"
  }
 }

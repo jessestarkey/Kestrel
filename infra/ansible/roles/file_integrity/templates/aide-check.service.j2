@@ -1,0 +1,10 @@
+[Unit]
+Description=AIDE integrity check, reported to the journal for Splunk
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/aide --check
+SyslogIdentifier=aide
+# AIDE's exit code is a bit mask of what it found. Changes are findings for Splunk, not
+# a failure of the check.
+SuccessExitStatus=1 2 3 4 5 6 7

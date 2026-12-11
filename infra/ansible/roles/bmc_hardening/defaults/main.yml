@@ -51,3 +51,11 @@ bmc_hardening_event_subscription:
   SubscriptionType: Syslog
   SyslogFilters: [{ LowestSeverity: All }]
   VerifyCertificate: true
+
+# Boot integrity on every physical server. DI-5.4.10. The controller reports whether
+# Secure Boot is on for the current boot and whether the TPM is enabled, through the
+# standard Redfish SecureBoot and TrustedModules properties. A server that fails either
+# stops the run, so it surfaces for reconciliation. Turning either on takes a reboot,
+# which a change schedules rather than this role.
+bmc_hardening_require_secure_boot: true
+bmc_hardening_require_tpm: TPM2_0
