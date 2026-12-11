@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.73 |
-| Date | 2028-01-02 |
+| SSP Version | 0.74 |
+| Date | 2028-01-03 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -100,6 +100,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.71 | 2027-12-30 | KESTREL ISSM | Recorded the signed interconnection agreements and the register that ties them to the firewall rules |
 | 0.72 | 2028-01-02 | KESTREL ISSM | Recorded the supplier register, each supplier's tier and assessment, and the third-party products registered in Assets |
 | 0.73 | 2028-01-02 | KESTREL ISSM | Recorded the API questions at intake and the schemas they collect |
+| 0.74 | 2028-01-03 | KESTREL ISSM | Recorded the approved recovery objectives, their basis, and the backup frequencies that meet them |
 
 ---
 
@@ -109,7 +110,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 290 planned, 38 partially does, 36 currently does. The board snapshot was taken on 2026-12-10.
+**Status today.** 364 in-scope outcomes: 289 planned, 39 partially does, 36 currently does. The board snapshot was taken on 2026-12-10.
 
 ---
 
@@ -588,11 +589,11 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DA: Data](07-data.md) | 27 | 17 | 4 | 6 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
-| [RC: Recovery](10-recovery.md) | 16 | 16 | 0 | 0 | 0 |
+| [RC: Recovery](10-recovery.md) | 16 | 15 | 1 | 0 | 0 |
 | [GV: Governance](11-governance.md) | 33 | 20 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **364** | **290** | **38** | **36** | **0** |
+| **Total** | **364** | **289** | **39** | **36** | **0** |
 
 ---
 

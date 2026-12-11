@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.2 |
-| Date | 2027-11-02 |
+| CP Version | 0.3 |
+| Date | 2028-01-03 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -32,6 +32,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 |---|---|---|---|
 | 0.1 | 2026-11-26 | Platform Team lead | Initial draft for Configuration Control Board review |
 | 0.2 | 2027-11-02 | Platform Team lead | Added the platform admin VDI pool to the restoration order, at Tier 1, since every Tier 1 administration runs through it |
+| 0.3 | 2028-01-03 | Platform Team lead, with the program manager | Recorded the basis and the program manager's provisional approval of each tier's objectives in Section 3, and moved Tier 3 backups from weekly to daily to meet its recovery point |
 
 ---
 
@@ -64,7 +65,7 @@ Every function also rests on identity, the PKI, the hubs and circuits, and the s
 |---|---|---|
 | 1 | The identity provider, the PKI, CyberArk, the hubs' rule base, the ground segment's configuration, each spoke's Key Vault, the source repository, the pipeline configuration, and the artifact and model registry | Continuous replication or log shipping, plus a daily full backup |
 | 2 | The data lake, the mission teams' applications and databases, the service desk, and Splunk | Daily |
-| 3 | Dev/test, training scratch, and experimentation | Weekly |
+| 3 | Dev/test, training scratch, and experimentation | Daily incremental, with a weekly full backup |
 
 Every tier also backs up its runbooks and its OpenTofu, so a restore never depends on what was lost. HSM key backups go only to the standby HSM at the alternate site, wrapped, and never into Veeam.
 
@@ -92,13 +93,17 @@ Every tier also backs up its runbooks and its OpenTofu, so a restore never depen
 
 *Traces to RC-3.1.1 and RC-4.1.1.*
 
-**Objectives.** The program manager approves these from the business impact analysis. The Tier 1 figures are provisional from Phase 1 until the analysis confirms them in Phase 2.
+**Objectives.** The program manager approved these on 2028-01-03 from the provisional business impact analysis. They stay provisional until the full analysis confirms them in Phase 2.
 
 | Tier | Recovery time objective | Recovery point objective |
 |---|---|---|
 | 1 | 4 hours | 15 minutes |
 | 2 | 24 hours | 24 hours |
 | 3 | 7 days | 24 hours |
+
+**Where they come from.** Each tier's recovery time is the point at which its processes become intolerable in the analysis. Signing and releasing fails at four hours, collection, analysis, and partner release at a day, and retraining at a week. Flying the aircraft becomes intolerable within the first hour, sooner than Tier 1's recovery time, so it keeps running through the manual fallback in Section 5 rather than through a restore.
+
+The recovery points follow from how much work each tier can lose. A Tier 1 change is a key, a certificate, an account, a rule, or a signed release, and more than fifteen minutes of them would have to be reissued or re-signed by hand. Tier 2 work runs in daily cycles, and Tier 3's experiments can be rerun from a day-old snapshot. Section 1's backup frequencies are set to meet these points, and a check in the Validate infrastructure workflow fails if a tier's backups run less often than its recovery point.
 
 Raw collection has an extra safeguard. Aircraft storage modules keep each recording until the backup that holds it completes. A tier that misses its objective in a test is raised to the AO.
 

@@ -100,6 +100,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.71 | 2027-12-30 | KESTREL ISSM | Recorded the signed interconnection agreements and the register that ties them to the firewall rules |
 | 0.72 | 2028-01-02 | KESTREL ISSM | Recorded the supplier register, each supplier's tier and assessment, and the third-party products registered in Assets |
 | 0.73 | 2028-01-02 | KESTREL ISSM | Recorded the API questions at intake and the schemas they collect |
+| 0.74 | 2028-01-03 | KESTREL ISSM | Recorded the approved recovery objectives, their basis, and the backup frequencies that meet them |
 
 ---
 

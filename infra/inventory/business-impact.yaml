@@ -19,10 +19,35 @@ consequences: [flight-safety, mission-effect, partner-trust, data-exposure]
 tier_for_horizon: {1h: tier1, 4h: tier1, 24h: tier2, 7d: tier3, never: tier3}
 
 # Recovery objectives, in minutes, as the charter and the Contingency Plan state them.
+# RC-3.1.1. Each tier's recovery time is no later than the horizon at which its processes
+# become intolerable, and a process intolerable sooner names the manual fallback that
+# keeps it running. Each tier's backups, in the Contingency Plan's Section 1, run at least
+# as often as its recovery point.
 objectives:
   tier1: {rto: 240, rpo: 15}
   tier2: {rto: 1440, rpo: 1440}
   tier3: {rto: 10080, rpo: 1440}
+
+# Why each objective is what it is. Each follows from the consequences scored below, not
+# from what the backup tooling can do today.
+objective_basis:
+  tier1:
+    rto: Signing and releasing becomes intolerable at four hours, when an emergency patch, a key revocation, or a model rollback can no longer ship.
+    rpo: A Tier 1 change is a key, a certificate, an account, a rule, or a signed release. Losing more than fifteen minutes of them means reissuing credentials and re-signing work by hand.
+  tier2:
+    rto: Collection, analysis, and partner release each become intolerable at twenty-four hours, when the day's products and releases are missed.
+    rpo: Aircraft keep each recording until its backup completes, and analysts and partners work in daily cycles, so a day's loss can be reingested or redone.
+  tier3:
+    rto: Retraining becomes intolerable only at seven days, when the fielded models start to drift from the mission.
+    rpo: A day of experiment and training scratch can be rerun from the last snapshot, but a week of it costs a training cycle.
+
+# The program manager approves the objectives. They stay provisional until the full
+# analysis in Phase 2 confirms them (RK-3.2.2).
+objective_approval:
+  by: Dana Whitfield, program manager
+  date: 2028-01-03
+  status: provisional
+  confirmed_by: RK-3.2.2
 
 # Segments every process rests on: the hub and its circuits, the keys that recover the
 # rest, and the admin pool every Tier 1 administration runs through. They take the tier
@@ -41,6 +66,7 @@ processes:
       data-exposure: [1, 1, 1, 1]
     why: An aircraft without its command link is a flight safety event from the first minute.
     tier: tier1
+    fallback: Flying the aircraft
 
   - name: Signing and releasing software and models
     ccsd_rows: [9, 10, 12, 13]

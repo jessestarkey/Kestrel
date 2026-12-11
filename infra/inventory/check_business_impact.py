@@ -1,4 +1,4 @@
-"""Check KESTREL's provisional business impact analysis. RK-3.2.1.
+"""Check KESTREL's provisional business impact analysis and recovery objectives. RK-3.2.1 and RC-3.1.1.
 
 The rules:
   (1) Every process carries a score from 1 to 5 for each consequence at each horizon.
@@ -11,6 +11,12 @@ The rules:
   (6) Every segment a process needs has a criticality tier, and each segment's tier in the
       tagging framework is that of the most critical process that needs it, or Tier 3 if
       none does.
+  (7) Each tier's recovery time is no later than the horizon at which its processes
+      become intolerable, or the process names a manual fallback the Contingency Plan's
+      Section 5 lists. Each objective states its basis, and the program manager approved
+      them, provisional until the full analysis confirms them. RC-3.1.1.
+  (8) Each tier's backups in the Contingency Plan's Section 1 run at least as often as its
+      recovery point. RC-3.1.1.
 
 Run from the repository root: python infra/inventory/check_business_impact.py [register]
 """
@@ -23,7 +29,8 @@ WIKI = os.path.join(ROOT, 'tools', 'github', 'wiki')
 reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'business-impact.yaml'), encoding='utf-8'))
 fw = yaml.safe_load(open(os.path.join(HERE, 'tagging.yaml'), encoding='utf-8'))
 charter = open(os.path.join(WIKI, 'Risk-Management-Program-Charter.md'), encoding='utf-8').read()
-cp = open(os.path.join(WIKI, 'Contingency-Plan.md'), encoding='utf-8').read()
+# The test points BIA_CP at an edited copy of the Contingency Plan.
+cp = open(os.environ.get('BIA_CP') or os.path.join(WIKI, 'Contingency-Plan.md'), encoding='utf-8').read()
 ccsd = open(os.path.join(ROOT, 'docs', '02-ccsd.md'), encoding='utf-8').read()
 errors = []
 procs = {p['name']: p for p in reg['processes']}
@@ -88,6 +95,40 @@ for tier, o in reg['objectives'].items():
         if got != want:
             errors.append(f'{tier}: {doc} gives objectives {got} minutes, the register {want}')
 
+# (7) Each objective follows from the analysis. RC-3.1.1.
+HORIZON = {'1h': 60, '4h': 240, '24h': 1440, '7d': 10080}
+fallbacks = set(re.findall(r'^\| ([A-Z][^|]+?) \| [^|]+ \| [^|]+ \| [^|]+ \|$', section(cp, '5. Restoration Testing'), re.M)) - {'Process'}
+for name, p in procs.items():
+    first = next((h for i, h in enumerate(reg['horizons'])
+                  if max(p['scores'][c][i] for c in reg['consequences'] if len(p['scores'].get(c, [])) > i) >= reg['threshold']), None)
+    rto = reg['objectives'].get(p['tier'], {}).get('rto')
+    if first and rto and rto > HORIZON[first]:
+        if not p.get('fallback'):
+            errors.append(f"{name}: is intolerable at {first}, sooner than its tier's {rto}-minute recovery time, and names no manual fallback")
+        elif p['fallback'] not in fallbacks:
+            errors.append(f"{name}: names fallback {p['fallback']!r}, which the Contingency Plan's Section 5 does not list")
+for tier in reg['objectives']:
+    basis = (reg.get('objective_basis') or {}).get(tier) or {}
+    for k in ('rto', 'rpo'):
+        if not str(basis.get(k) or '').strip():
+            errors.append(f'{tier}: its {k} has no basis in the analysis')
+ap = reg.get('objective_approval') or {}
+if 'program manager' not in str(ap.get('by', '')) or not ap.get('date'):
+    errors.append('objectives: the program manager must approve them, with a date')
+elif ap.get('status') not in ('provisional', 'confirmed') or (ap['status'] == 'provisional' and ap.get('confirmed_by') != 'RK-3.2.2'):
+    errors.append('objectives: provisional objectives must name the full analysis (RK-3.2.2) that confirms them')
+
+# (8) Each tier's backups run at least as often as its recovery point. RC-3.1.1.
+EVERY = {'continuous': 0, 'every 15 minutes': 15, 'hourly': 60, 'daily': 1440, 'weekly': 10080}
+for t, how in re.findall(r'^\| ([123]) \| [^|]+ \| ([^|]+) \|$', section(cp, '1. Essential Functions'), re.M):
+    tier = f'tier{t}'
+    got = next((m for word, m in EVERY.items() if how.strip().lower().startswith(word)), None)
+    rpo = reg['objectives'].get(tier, {}).get('rpo')
+    if got is None:
+        errors.append(f'{tier}: the Contingency Plan backs it up "{how.strip()}", which names no frequency')
+    elif rpo is not None and got > rpo:
+        errors.append(f'{tier}: backed up "{how.strip()}", which cannot meet its {rpo}-minute recovery point')
+
 # (5) The CCSD rows.
 rows = {int(r) for r in re.findall(r'^\| (\d+) \| ', section(ccsd, '2. Information Type Inventory'), re.M)}
 for name, p in procs.items():
@@ -113,4 +154,5 @@ if errors:
 tiers = [p['tier'] for p in procs.values()]
 print(f"{len(procs)} mission processes tiered from their scores ({tiers.count('tier1')} Tier 1, "
       f"{tiers.count('tier2')} Tier 2, {tiers.count('tier3')} Tier 3), matching the charter and the "
-      f"Contingency Plan, and {len(fw['segment_tiers'])} segment tiers following from them")
+      f"Contingency Plan, {len(fw['segment_tiers'])} segment tiers following from them, and each tier's objectives "
+      f"following from the analysis and met by its backup frequency")

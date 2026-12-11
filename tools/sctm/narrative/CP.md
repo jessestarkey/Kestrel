@@ -106,7 +106,7 @@ Every carrier agreement will require the carrier to keep a contingency plan of i
 
 ## CP-9
 
-Backups will follow three tiers set from the business impact analysis. Tier 1 is replicated continuously with a daily full backup, Tier 2 is backed up daily, and Tier 3 weekly. Azure Backup protects cloud services, and Veeam protects the data center. Services that cannot be backed up directly are exported on schedule, and fleet equipment is captured with the manufacturers' tools in maintenance windows. Every resource is bound to its tier's policy when it is created.
+Backups will follow three tiers set from the business impact analysis. Tier 1 is replicated continuously with a daily full backup, Tier 2 is backed up daily, and Tier 3 daily as an incremental with a weekly full, so each tier meets its recovery point. Azure Backup protects cloud services, and Veeam protects the data center. Services that cannot be backed up directly are exported on schedule, and fleet equipment is captured with the manufacturers' tools in maintenance windows. Every resource is bound to its tier's policy when it is created.
 
 ## CP-9(1)
 

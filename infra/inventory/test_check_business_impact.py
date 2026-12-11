@@ -1,35 +1,51 @@
 """Prove check_business_impact.py rejects a broken business impact analysis.
 
-Each case edits a copy of business-impact.yaml and expects the check to fail.
+Each case edits a copy of business-impact.yaml, or of the Contingency Plan, and expects
+the check to fail for its own reason.
 Run from the repository root: python infra/inventory/test_check_business_impact.py
 """
 import os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ORIG = open(os.path.join(HERE, 'business-impact.yaml'), encoding='utf-8').read()
+ROOT = os.path.dirname(os.path.dirname(HERE))
+CP = os.path.join(ROOT, 'tools', 'github', 'wiki', 'Contingency-Plan.md')
+ORIG = {'register': open(os.path.join(HERE, 'business-impact.yaml'), encoding='utf-8').read(),
+        'cp': open(CP, encoding='utf-8').read()}
+# Each case is (file, text to replace, its replacement, a phrase the failure must contain).
 CASES = {
-    'a score off the scale': ('flight-safety: [5, 5, 5, 5]', 'flight-safety: [6, 5, 5, 5]'),
-    'a horizon left unscored': ('mission-effect: [2, 4, 4, 4]', 'mission-effect: [2, 4, 4]'),
-    'a tier the scores do not give': ('a week without retraining lets them drift from the mission.\n    tier: tier3',
-                                      'a week without retraining lets them drift from the mission.\n    tier: tier2'),
-    'a score that moves a process into Tier 1': ('partner-trust: [1, 2, 4, 4]', 'partner-trust: [1, 4, 4, 4]'),
-    'a process the other documents do not list': ('- name: Retraining models', '- name: Retraining and evaluating models'),
-    'Tier 1 objectives that disagree with the plans': ('tier1: {rto: 240, rpo: 15}', 'tier1: {rto: 240, rpo: 30}'),
-    'a CCSD row that does not exist': ('ccsd_rows: [4]', 'ccsd_rows: [4, 19]'),
-    'a Tier 1 process resting on a Tier 3 segment': ('segments: [Platform Prod]', 'segments: [Platform Prod, Platform Dev/Test]'),
-    'a Tier 1 segment no process needs': ('shared_segments: [Cloud hub, Recovery keys, VDI]', 'shared_segments: [Cloud hub, Recovery keys]'),
-    'a segment with no tier': ('segments: [ML Prod]', 'segments: [ML Prod, ML Stage]'),
+    'a score off the scale': ('register', 'flight-safety: [5, 5, 5, 5]', 'flight-safety: [6, 5, 5, 5]', 'score from 1 to 5'),
+    'a horizon left unscored': ('register', 'mission-effect: [2, 4, 4, 4]', 'mission-effect: [2, 4, 4]', 'score from 1 to 5'),
+    'a tier the scores do not give': ('register', 'a week without retraining lets them drift from the mission.\n    tier: tier3',
+                                      'a week without retraining lets them drift from the mission.\n    tier: tier2', 'which gives'),
+    'a score that moves a process into Tier 1': ('register', 'partner-trust: [1, 2, 4, 4]', 'partner-trust: [1, 4, 4, 4]', 'which gives'),
+    'a process the other documents do not list': ('register', '- name: Retraining models', '- name: Retraining and evaluating models', 'in the register but not'),
+    'Tier 1 objectives that disagree with the plans': ('register', 'tier1: {rto: 240, rpo: 15}', 'tier1: {rto: 240, rpo: 30}', 'gives objectives'),
+    'a CCSD row that does not exist': ('register', 'ccsd_rows: [4]', 'ccsd_rows: [4, 19]', 'does not exist'),
+    'a Tier 1 process resting on a Tier 3 segment': ('register', 'segments: [Platform Prod]', 'segments: [Platform Prod, Platform Dev/Test]', 'most critical process'),
+    'a Tier 1 segment no process needs': ('register', 'shared_segments: [Cloud hub, Recovery keys, VDI]', 'shared_segments: [Cloud hub, Recovery keys]', 'most critical process'),
+    'a segment with no tier': ('register', 'segments: [ML Prod]', 'segments: [ML Prod, ML Stage]', 'no criticality tier'),
+    'a process intolerable sooner than its recovery time, with no fallback': ('register', '    fallback: Flying the aircraft\n', '', 'names no manual fallback'),
+    'a fallback the plan does not list': ('register', '    fallback: Flying the aircraft\n', '    fallback: Flying by hand\n', 'does not list'),
+    'an objective with no basis': ('register', '    rpo: A day of experiment and training scratch can be rerun from the last snapshot, but a week of it costs a training cycle.\n', '', 'has no basis'),
+    'objectives no program manager approved': ('register', 'by: Dana Whitfield, program manager', 'by: Dana Whitfield, Platform Team lead', 'program manager must approve'),
+    'provisional objectives nothing confirms': ('register', 'confirmed_by: RK-3.2.2', 'confirmed_by: RK-3.2.9', 'must name the full analysis'),
+    'backups less often than the recovery point': ('cp', '| Daily incremental, with a weekly full backup |', '| Weekly |', 'cannot meet its'),
+    'backups with no frequency': ('cp', '| 2 | The data lake, the mission teams\' applications and databases, the service desk, and Splunk | Daily |',
+                                  '| 2 | The data lake, the mission teams\' applications and databases, the service desk, and Splunk | As needed |', 'names no frequency'),
 }
 check = os.path.join(HERE, 'check_business_impact.py')
 failed = []
-for name, (old, new) in CASES.items():
-    assert ORIG.count(old) == 1, f'{name}: the case no longer matches business-impact.yaml'
-    with tempfile.NamedTemporaryFile('w', suffix='.yaml', delete=False, encoding='utf-8', dir=HERE) as f:
-        f.write(ORIG.replace(old, new))
-    r = subprocess.run([sys.executable, check, f.name], capture_output=True, text=True)
-    os.unlink(f.name)
-    failed += [name] if r.returncode == 0 else []
-    print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+for name, (which, old, new, expect) in CASES.items():
+    assert ORIG[which].count(old) == 1, f'{name}: the case no longer matches its file'
+    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+        reg, cp = os.path.join(tmp, 'business-impact.yaml'), os.path.join(tmp, 'Contingency-Plan.md')
+        for path, key in ((reg, 'register'), (cp, 'cp')):
+            text = ORIG[key].replace(old, new) if key == which else ORIG[key]
+            open(path, 'w', encoding='utf-8').write(text)
+        r = subprocess.run([sys.executable, check, reg], capture_output=True, text=True, env=dict(os.environ, BIA_CP=cp))
+    ok = r.returncode != 0 and expect in r.stdout
+    failed += [] if ok else [name]
+    print(f"{'rejected' if ok else 'ACCEPTED'}: {name}" + ('' if ok else '\n' + r.stdout))
 if failed:
-    sys.exit(f'{len(failed)} broken cases passed the check')
-print(f'{len(CASES)} broken cases rejected')
+    sys.exit(f'{len(failed)} broken cases passed the check or failed for another reason')
+print(f'{len(CASES)} broken cases rejected, each for its own reason')
