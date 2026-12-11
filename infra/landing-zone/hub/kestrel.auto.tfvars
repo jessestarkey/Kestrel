@@ -39,6 +39,7 @@ tags = {
   environment    = "prod"
   classification = "CUI"
   criticality    = "tier1"
+  exposure       = "public"
   end-of-support = "service-managed"
 }
 

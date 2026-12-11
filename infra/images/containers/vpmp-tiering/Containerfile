@@ -1,0 +1,16 @@
+# The VPMP tiering job's image. DI-4.8.1 and DI-4.8.2.
+#
+# It adds only the job and its tier table to the pipeline's job image, which already
+# carries Python 3.12 and PyYAML, pinned by digest, and keeps the non-root user. The
+# image is rebuilt whenever infra/vpmp/ changes, so the job always applies the tier
+# table the VPMP check approved.
+FROM artifactory.kestrel.mil/platform/build-base@sha256:2222222222222222222222222222222222222222222222222222222222222222
+
+ARG IMAGE_VERSION
+LABEL mil.kestrel.image="vpmp-tiering" \
+      mil.kestrel.version="${IMAGE_VERSION}" \
+      mil.kestrel.baseline="DI-3.2.3"
+
+COPY infra/vpmp/tier.py infra/vpmp/tiers.yaml /opt/vpmp/
+
+USER 10001

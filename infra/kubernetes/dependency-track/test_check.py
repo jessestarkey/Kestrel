@@ -11,7 +11,8 @@ FILES = [DT + f for f in ('values.yaml', 'settings.yaml', 'namespace.yaml', 'jir
     'infra/network/rulebase.yaml', 'infra/artifactory/repositories.yaml', 'infra/identity/workloads.yaml',
     'infra/crypto/keys/cmk-register.yaml', 'infra/landing-zone/spokes/plat-prod.tfvars',
     'infra/landing-zone/databases/kestrel.auto.tfvars', 'infra/pipeline/templates/sbom.gitlab-ci.yml',
-    'infra/pipeline/scripts/vpmp_clock.py', 'infra/jira/vpmp-due-dates.yaml',
+    'infra/pipeline/scripts/vpmp_clock.py', 'infra/jira/vpmp-due-dates.yaml', 'infra/vpmp/tiers.yaml', 'infra/vpmp/tier.py',
+    DT + 'vpmp-tiering.yaml',
     'tools/github/wiki/Vulnerability-and-Patch-Management-Plan.md']
 CHECKS = [os.path.join(HERE, 'check.py'), os.path.join(ROOT, 'infra', 'jira', 'check_due_dates.py')]
 V, S, N = DT + 'values.yaml', DT + 'settings.yaml', DT + 'namespace.yaml'
@@ -19,7 +20,7 @@ CASES = {
     'an image pulled straight from ghcr.io': (V, 'registry: artifactory.kestrel.mil/ghcr', 'registry: ghcr.io'),
     'an image by tag': (V, 'tag: "sha256:fd15b6cdc38692518a703eab0ed2867fa34e1276034cbe00773c61a9975cf719"', 'tag: "5.2.2"'),
     'an extra outbound host': (V, 'storage.googleapis.com,servicedesk', 'storage.googleapis.com,example.com,servicedesk'),
-    'a feed the firewall does not allow': ('infra/network/rulebase.yaml', 'urls: [nvd.nist.gov, api.github.com, storage.googleapis.com]', 'urls: [nvd.nist.gov, api.github.com]'),
+    'a feed the firewall does not allow': ('infra/network/rulebase.yaml', 'urls: [nvd.nist.gov, api.github.com, storage.googleapis.com, www.cisa.gov', 'urls: [nvd.nist.gov, api.github.com, www.cisa.gov'),
     'a feed reached by any pod name': (N, '        - matchName: storage.googleapis.com\n', '        - matchName: storage.googleapis.com\n        - matchName: pypi.org\n'),
     'weekly analysis': (V, 'value: "86400000"', 'value: "604800000"'),
     'telemetry left on': (V, 'name: DT_TELEMETRY_SUBMISSION_DEFAULT_ENABLED\n      value: "false"', 'name: DT_TELEMETRY_SUBMISSION_DEFAULT_ENABLED\n      value: "true"'),
@@ -32,11 +33,15 @@ CASES = {
     'OSV turned off': (S, 'osv: { enabled: true', 'osv: { enabled: false'),
     'sign-in from any branch': (S, 'condition: \'claims.ref_type == "tag" && claims.ref_protected == "true"\'', 'condition: \'claims.ref_type == "tag"\''),
     'a pipeline token for another audience': ('infra/pipeline/templates/sbom.gitlab-ci.yml', '      aud: https://dtrack.plat-prod.az.kestrel.mil', '      aud: https://example.com'),
-    'a release without its clock tag': ('infra/pipeline/templates/sbom.gitlab-ci.yml', 'projectTags=$CLOCK,fielded', 'projectTags=fielded'),
+    'a release without its VPMP tags': ('infra/pipeline/templates/sbom.gitlab-ci.yml', 'projectTags=$CLOCK,fielded', 'projectTags=fielded'),
     'tickets with the default template': (S, 'template: jira-template.peb', 'template: default'),
-    'a critical deadline longer than the VPMP': ('infra/jira/vpmp-due-dates.yaml', 'critical: { standard: 15, faster: 7 }', 'critical: { standard: 30, faster: 7 }'),
-    'unrated findings on the longest clock': ('infra/jira/vpmp-due-dates.yaml', 'unrated: critical', 'unrated: low'),
-    'a template without severity labels': (DT + 'jira-template.peb', '"vpmp-{{ subject.vulnerability.severity | lower }}"', '"vulnerability"'),
+    'untiered tickets on a slow clock': ('infra/jira/vpmp-due-dates.yaml', 'untiered_due_days: 3', 'untiered_due_days: 14'),
+    'tickets never marked untiered': (DT + 'jira-template.peb', '"labels": ["vpmp-untiered", ', '"labels": ['),
+    'a template that drops agent calls': (DT + 'jira-template.peb', '{% if subject.project.tagsList contains "agent-callable" %}, "agent-callable"{% endif %}', ''),
+    'the job reaching another host': (DT + 'vpmp-tiering.yaml', '        - matchName: raw.githubusercontent.com\n', '        - matchName: raw.githubusercontent.com\n        - matchName: pypi.org\n'),
+    'a source the firewall does not allow': ('infra/network/rulebase.yaml', ', www.cisa.gov, raw.githubusercontent.com]', ', raw.githubusercontent.com]'),
+    'a job that runs daily': (DT + 'vpmp-tiering.yaml', 'schedule: "17 * * * *"', 'schedule: "17 3 * * *"'),
+    'a tier the job does not recognize': ('infra/vpmp/tier.py', "'60-day', 'next-upgrade']", "'next-upgrade']"),
 }
 
 

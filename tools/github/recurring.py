@@ -227,7 +227,7 @@ CYCLES = {
                   'chase each open provider item before its needed-by date.'),
         'triggers': ('a provider changing its authorization, scope, or responsibility matrix, or a new service '
                      'KESTREL would inherit from'),
-        'due': [('2027-Q4', '2027-09-15', '2027-10-07')],
+        'due': [('2027-Q4', '2027-09-15', '2027-10-07'), ('2028-Q1', '2027-12-15', '2028-01-07')],
     },
     'NE-2.2.4': {
         'title': 'Internal connection review',
@@ -240,7 +240,7 @@ CYCLES = {
                   'review date and any ended connection in service-integration.yaml, and remove rule base entries '
                   'nothing uses.'),
         'triggers': 'a new managed service, a retired application, or a change to a documented data flow',
-        'due': [('2027-Q4', '2027-09-28', '2027-10-20')],
+        'due': [('2027-Q4', '2027-09-28', '2027-10-20'), ('2028-Q1', '2027-12-28', '2028-01-20')],
     },
     'RK-1.8.2': {
         'title': 'POA&M milestone review',
@@ -289,7 +289,7 @@ CYCLES = {
                   'in licenses.yaml, and license or remove any usage outside its terms. Confirm no peer-to-peer file '
                   'sharing software has been found.'),
         'triggers': 'a new product or contract, a true-up date, or a detected peer-to-peer client',
-        'due': [('2027-Q4', '2027-10-15', '2027-11-01')],
+        'due': [('2027-Q4', '2027-10-15', '2027-11-01'), ('2028-Q1', '2028-01-15', '2028-02-01')],
     },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')

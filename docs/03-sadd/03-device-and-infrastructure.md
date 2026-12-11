@@ -146,7 +146,7 @@
 
 ### DI-1.3: Resource Tagging and Ownership Strategy
 
-**Design Intent:** Every asset carries required tags for its owning team, spoke or data center segment, environment, data classification, mission criticality, and end-of-support date. Assets tied to a payload vendor's data rights also carry that vendor's tag, which lets the vendor split be checked from the inventory. The pipeline's policy-as-code checks reject untagged cloud resources at deployment, and Fleet Operations tags fleet equipment when it is received.
+**Design Intent:** Every asset carries required tags for its owning team, spoke or data center segment, environment, data classification, mission criticality, public exposure, and end-of-support date. The cloud hub and the DMZ are public, since users reach them from the internet before they sign in, and every other segment is internal. Assets tied to a payload vendor's data rights also carry that vendor's tag, which lets the vendor split be checked from the inventory. The pipeline's policy-as-code checks reject untagged cloud resources at deployment, and Fleet Operations tags fleet equipment when it is received.
 
 **NIST Control Mapping:**
 
@@ -174,7 +174,7 @@
     - **Supplemental Guidance:** This activity gives owners and tags a coherent grouping but does not itself carry the outcome's CM-8(4) obligation. That is why it is Level 2, while the Tagging Framework and Tagging Enforcement are mandatory. Revisit the scheme as environments, business units, and boundaries change.
 
 - **DI-1.3.2: Tagging Framework**
-    - **Description:** Define the tag taxonomy applied to every asset, with required tags for owner, environment, data classification, mission-impact criticality tier, system boundary, and the vendor end-of-life and end-of-support dates for the asset's hardware, operating system, or platform version, which establishes the accountable-owner metadata that satisfies the inventory's accountability-information requirement.
+    - **Description:** Define the tag taxonomy applied to every asset, with required tags for owner, environment, data classification, mission-impact criticality tier, system boundary, public exposure, and the vendor end-of-life and end-of-support dates for the asset's hardware, operating system, or platform version, which establishes the accountable-owner metadata that satisfies the inventory's accountability-information requirement.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
@@ -182,7 +182,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity defines the owner tag that carries the outcome's CM-8(4) obligation, plus environment, classification, criticality, boundary, and end-of-life tags. The criticality tier feeds Risk-Based Prioritization Criteria, so define it in the program's own mission-impact language. The end-of-life and end-of-support dates feed End-of-Life and End-of-Support Refresh Planning, so record them separately where the vendor publishes them separately.
+    - **Supplemental Guidance:** This activity defines the owner tag that carries the outcome's CM-8(4) obligation, plus environment, classification, criticality, boundary, exposure, and end-of-life tags. The criticality tier and the exposure tag feed Risk-Based Prioritization Criteria. Define criticality in the program's own mission-impact language, and mark an asset publicly exposed when unauthenticated or untrusted parties can reach it from a public network. The end-of-life and end-of-support dates feed End-of-Life and End-of-Support Refresh Planning, so record them separately where the vendor publishes them separately.
 
 - **DI-1.3.3: Tagging Enforcement**
     - **Description:** Deploy tool-enforced controls that verify required tags are present and current on every asset, blocking or flagging untagged resources so ownership and classification metadata does not decay as assets are provisioned and changed.
@@ -1135,13 +1135,13 @@
 
 ### DI-4.8: Vulnerability and Patch Management
 
-**Design Intent:** The VPMP sets KESTREL's remediation deadlines, with priority raised for the DMZ, Tier 0, and the fleet. Patches move from dev to test to stage before production. Tier 0 and on-premises patches go to the alternate site's standby first. Container images are rebuilt rather than patched. Redundant pairs are patched one node at a time. HSM and datalink crypto module firmware moves only to FIPS 140-3 validated versions. Fleet patches must be validated by the manufacturer, tried on a spare, and loaded in a maintenance window. An asset that cannot be patched follows Unpatchable/Legacy Asset Compensating Controls (`DI-4.9`).
+**Design Intent:** The VPMP sets KESTREL's remediation deadlines by tier. Four inputs place each finding, following CISA BOD 26-04: public exposure, a KEV listing, automatable exploitation, and total control. A tier1 asset, a Tier 0 asset, or an application AI agents call moves up one tier, and a known exploited flaw with total control is also checked for earlier compromise. Patches move from dev to test to stage before production. Tier 0 and on-premises patches go to the alternate site's standby first. Container images are rebuilt rather than patched. Redundant pairs are patched one node at a time. HSM and datalink crypto module firmware moves only to FIPS 140-3 validated versions. Fleet patches must be validated by the manufacturer, tried on a spare, and loaded in a maintenance window. An asset that cannot be patched follows Unpatchable/Legacy Asset Compensating Controls (`DI-4.9`).
 
 **NIST Control Mapping:**
 
 - **SI-2 (partial):** Patch/Vulnerability Remediation SLA Policy sets the remediation time period, and this outcome owns identify, report, policy, and tracking. Partial because Patch Testing, Staged Rollout, and Rollback tests before install, and Patching and Updates and OT/ICS Vendor-Validated Patch Remediation apply the fix, all tracked jointly.
 - **SI-2(2) (partial):** cited for Patch Compliance Tracking and Reporting, which automatically determines whether updates are installed.
-- **SI-2(3) (partial):** the same SLA policy sets the severity-tiered benchmarks for corrective action that this enhancement names, partial on the same basis as the SI-2 base.
+- **SI-2(3) (partial):** the same SLA policy sets the tiered benchmarks for corrective action that this enhancement names, partial on the same basis as the SI-2 base.
 - **SI-5 (partial):** carried by IAVM/Security Directive Intake and Compliance Tracking, which implements external alerts and directives within their own time frames. Partial because internal alert generation belongs to the Operate pillar.
 - **RA-5 (partial):** claimed only for Risk-Based Prioritization Criteria, which ranks findings by organizational risk. Partial because scanning belongs to the Vulnerability Scanning activity in Endpoint Security.
 - **RA-7 (partial):** carried by Exception and Risk Acceptance Workflow, which formally accepts the risk of a vulnerability that cannot meet the SLA. Partial because Unpatchable/Legacy Asset Compensating Controls holds the mitigate-in-place slice.
@@ -1159,7 +1159,7 @@
 **Activities:**
 
 - **DI-4.8.1: Patch/Vulnerability Remediation SLA Policy**
-    - **Description:** Define the program's remediation service-level policy, namely the maximum time allowed to remediate a flaw at each severity tier measured from discovery, and document it as the authoritative remediation-timeframe standard in the vulnerability and patch management plan (VPMP).
+    - **Description:** Define the program's remediation service-level policy, namely the maximum time allowed to remediate a flaw in each remediation tier Risk-Based Prioritization Criteria assigns, measured from discovery or the flaw's addition to the CISA Known Exploited Vulnerabilities catalog, whichever comes first, together with the forensic triage that tier requires, and document it as the authoritative remediation-timeframe standard in the vulnerability and patch management plan (VPMP).
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1167,10 +1167,10 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SI-2 (partial) and SI-2(3) (partial) mappings, setting the remediation period as severity-tiered benchmarks. State that a CISA Known Exploited Vulnerabilities due date overrides the internal tier, as IAVM/Security Directive Intake and Compliance Tracking does for IAVA, IAVB, and IAVT directives. Revise the SLAs as risk tolerance and threats change.
+    - **Supplemental Guidance:** This activity carries the outcome's SI-2 (partial) and SI-2(3) (partial) mappings, setting the remediation period as tiered benchmarks. Recompute a deadline when its inputs change, since removing public exposure lengthens it and a new KEV listing shortens it. For a known exploited flaw that gives total control, require a check for prior compromise alongside the fix, and hand any sign of it to Incident-Scoped Log Analysis and Investigation. An IAVM or KEV due date earlier than the internal tier still governs, as IAVM/Security Directive Intake and Compliance Tracking does for IAVA, IAVB, and IAVT directives.
 
 - **DI-4.8.2: Risk-Based Prioritization Criteria**
-    - **Description:** Define the criteria for ranking discovered vulnerabilities for remediation and the concrete inputs each criterion is computed from, namely CVSS base scores adjusted by their temporal and environmental metrics for severity, CISA Known Exploited Vulnerabilities catalog membership and EPSS scores for exploitability, the asset's mission-impact criticality tag for criticality, and its network reachability for exposure, so scan findings are prioritized by an organizational assessment of risk, and document the criteria in the VPMP.
+    - **Description:** Define the decision criteria that place each discovered vulnerability in a remediation tier from four yes-or-no inputs, namely whether the asset is publicly exposed, whether the flaw is in the CISA Known Exploited Vulnerabilities catalog, whether an adversary can automate its exploitation, and whether exploitation gives total rather than partial control, adjusted by the asset's mission-impact criticality tag, and document the criteria and the tier each combination maps to in the VPMP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1178,7 +1178,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's RA-5 (partial) mapping for prioritization, while scanning belongs to the Vulnerability Scanning activity. Define each input explicitly. Use CVSS with temporal and environmental metrics for severity, treat CISA KEV membership as an override, and use EPSS for the rest. Read asset criticality from the Tagging Framework's criticality tag.
+    - **Supplemental Guidance:** This activity carries the outcome's RA-5 (partial) mapping for prioritization, while scanning belongs to the Vulnerability Scanning activity. Model the decision on CISA BOD 26-04, which binds civilian agencies but not national security systems, and take the automation and impact values from CISA Vulnrichment, mirrored in the enclave where isolated. Read exposure and criticality from the Tagging Framework, and let a mission-critical asset move up a tier, since the directive weighs no mission impact. Use CVSS and EPSS only to order findings within a tier.
 
 - **DI-4.8.3: Patch Testing, Staged Rollout, and Rollback**
     - **Description:** Designate the pilot and canary population a patch is released to first, sequence the rollout rings it advances through as it proves stable, specify the backout procedure and the prior known-good image or configuration version each ring can be restored from, and document the rings, promotion criteria, and rollback triggers in the VPMP.

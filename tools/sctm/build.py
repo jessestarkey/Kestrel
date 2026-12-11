@@ -29,8 +29,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dispositions import PROVIDERS, INHERITED, NOT_APPLICABLE, MET_UNCLAIMED, NARROW  # noqa: E402
 
-VERSION, DATE = '0.74', '2028-01-07'
-SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '0.20'}
+VERSION, DATE = '0.75', '2028-01-08'
+SOURCES = {'CCSD': '1.1', 'SADD': '1.0', 'SIP': '0.21'}
 DATA = os.path.join(ROOT, 'tools', 'sctm', 'data')
 OUT = os.path.join(ROOT, 'docs', '05-sctm')
 BASE_URL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/'
@@ -395,7 +395,8 @@ def main():
           '| 0.71 | 2028-01-02 | KESTREL ISSM | Recorded the supplier register |',
           '| 0.72 | 2028-01-03 | KESTREL ISSM | Recorded the approved recovery objectives |',
           '| 0.73 | 2028-01-04 | KESTREL ISSM | Recorded the backup coverage baseline |',
-          f'| 0.74 | {DATE} | KESTREL ISSM | Recorded endpoint coverage and the vulnerability scanners, and moved to SIP 0.20 |', '',
+          '| 0.74 | 2028-01-07 | KESTREL ISSM | Recorded endpoint coverage and the vulnerability scanners, and moved to SIP 0.20 |',
+          f'| 0.75 | {DATE} | KESTREL ISSM | Recorded remediation tiers and the tiering job, and moved to SIP 0.21 |', '',
           '---', '', '## Control Set', '',
           f'The CCSD selects KESTREL\'s controls from the CNSSI 1253 columns for High confidentiality, High integrity, and Moderate availability. '
           f'This notional example does not reproduce those columns. It uses NIST\'s OSCAL [High baseline]({BASE_URL}{HIGH}) and [privacy baseline]({BASE_URL}{PRIVACY}) as a stand-in. '

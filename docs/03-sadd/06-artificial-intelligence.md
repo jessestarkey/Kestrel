@@ -1049,7 +1049,7 @@
     - **Supplemental Guidance:** This activity carries the outcome's RA-5 (partial) mapping. Scan the resolved set, not the declared one, since a few named frameworks resolve to hundreds of transitive packages and vendored native libraries. Air-gapped programs document the advisory mirror's refresh cadence alongside the update policy.
 
 - **AI-4.6.2: Dependency Update/Patch Policy Enforcement**
-    - **Description:** Set by severity the maximum time a known-vulnerable ML framework or library version may remain pinned in a training environment, document it in the VPMP, and enforce that clock against the pins Reproducibility Controls maintains.
+    - **Description:** Set, for each remediation tier Risk-Based Prioritization Criteria assigns, the maximum time a known-vulnerable ML framework or library version may remain pinned in a training environment, document it in the VPMP, and enforce that clock against the pins Reproducibility Controls maintains.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)

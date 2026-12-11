@@ -125,6 +125,19 @@ identities:
       - { spoke: plat-prod, kind: secret, name: dtrack-db-password, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: dtrack-kek, role: Key Vault Secrets User }
     azure_roles: []
+  # The VPMP tiering job, which reads its service desk token from Platform Prod's vault
+  # through the secrets store CSI driver. DI-4.8.2.
+  - name: vpmp-tiering
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: dependency-track
+    service_account: vpmp-tiering
+    owner: Security Team
+    purpose: The tiering job reads the token it sets tiers and due dates with
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: vpmp-tiering-jira-token, role: Key Vault Secrets User }
+    azure_roles: []
   # Confluence, which reads its database credentials and its license from Platform
   # Prod's vault through the secrets store CSI driver. AP-1.4.
   - name: confluence

@@ -1,7 +1,7 @@
 """Check KESTREL's tags against the tagging framework. DI-1.3.1 and DI-1.3.2.
 
 The rules:
-  (1) The framework's tags are exactly the six the inventory schema requires.
+  (1) The framework's tags are exactly the seven the inventory schema requires.
   (2) Every tag value in every landing zone root is one the framework allows, and every
       end-of-support value is a date or service-managed.
   (3) Every landing zone root's criticality is the tier the framework gives its segment,
@@ -9,6 +9,7 @@ The rules:
   (4) Every criticality tier states its meaning and its recovery objectives.
   (5) Every segment under a payload vendor's data rights carries that vendor's tag, and
       no other segment carries one.
+  (6) Every landing zone root's exposure is public exactly when its segment is public.
 
 Run from the repository root: python infra/inventory/check_tagging.py [framework]
 """
@@ -22,7 +23,7 @@ schema = yaml.safe_load(open(os.path.join(HERE, 'assets-schema.yaml'), encoding=
 segments = yaml.safe_load(open(os.path.join(INFRA, 'network', 'segments.yaml'), encoding='utf-8'))['segments']
 errors = []
 
-# (1) The six tags.
+# (1) The seven tags.
 if sorted(fw['tags']) != sorted(schema['required_attributes']):
     errors.append(f"the framework defines {sorted(fw['tags'])}, but the schema requires {sorted(schema['required_attributes'])}")
 
@@ -50,6 +51,10 @@ for path in sorted(roots):
         errors.append(f"{where}: segment {tags.get('segment')!r} has no criticality tier in the framework")
     elif tags.get('criticality') != tier:
         errors.append(f"{where}: {tags.get('segment')} is {tier} in the framework, but tagged {tags.get('criticality')}")
+    # (6) Exposure.
+    want = 'public' if tags.get('segment') in fw.get('public_segments', []) else 'internal'
+    if tags.get('exposure') != want:
+        errors.append(f"{where}: {tags.get('segment')} must carry exposure {want!r}, not {tags.get('exposure')!r}")
     # (5) The payload vendor's tag.
     vendor = fw.get('conditional_tags', {}).get('payload-vendor', {}).get('required_on', {}).get(tags.get('segment'))
     if tags.get('payload-vendor') != vendor:
@@ -65,4 +70,5 @@ if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f"{len(fw['tags'])} required tags, {checked} landing zone roots tagged within the framework, "
-      f"{len(fw['segment_tiers'])} segments each with its criticality tier")
+      f"{len(fw['segment_tiers'])} segments each with its criticality tier, "
+      f"{len(fw.get('public_segments', []))} of them public")

@@ -14,6 +14,7 @@ tags = {
   environment    = "devtest"
   classification = "CUI"
   criticality    = "tier3"
+  exposure       = "internal"
   end-of-support = "service-managed"
   payload-vendor = "Payload Vendor A"
 }

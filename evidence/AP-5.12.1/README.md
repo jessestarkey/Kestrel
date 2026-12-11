@@ -20,6 +20,8 @@ Dependency-Track runs on Platform Prod's prod cluster from Artifactory's mirror,
 
 Each new vulnerability opens a ticket in the service desk's VULN project through a KESTREL template that labels the severity and the clock. A service desk rule sets the due date from the VPMP's table, which VPMP version 1.2 now describes.
 
+**Amended 2028-01-08.** Under CCB-2027-076, the release pipeline tags each project with the VPMP inputs its intake record decides, in place of the faster clock. These are public or internal exposure, its host segment's criticality, and whether AI agents call it. Tickets open untiered with the shortest deadline, and the VPMP tiering job places each one within the hour.
+
 ## Artifacts
 
 | Artifact | Kind |

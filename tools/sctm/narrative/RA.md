@@ -18,7 +18,7 @@ Supply chain risk will be assessed each year for every Tier 1 supplier and the c
 
 ## RA-5
 
-Every host will be scanned for vulnerabilities by ACAS in every location, on a continuously updated feed. Containers are scanned before they are pushed and rescanned in the registry. Dependencies are reviewed at every merge request and matched daily against new disclosures after release. Applications get DAST in stage, and models are re-tested against new attacks each quarter. Findings are fixed on the VPMP's deadlines.
+Every host will be scanned for vulnerabilities by ACAS in every location, on a continuously updated feed. Containers are scanned before they are pushed and rescanned in the registry. Dependencies are reviewed at every merge request and matched daily against new disclosures after release. Applications get DAST in stage, and models are re-tested against new attacks each quarter. Findings are fixed on the VPMP's deadlines. Each finding's tier comes from whether the asset is publicly exposed, whether the flaw is known exploited, whether exploiting it can be automated, and whether it gives total control, with tier1 and Tier 0 assets moved up one tier.
 
 ## RA-5(2)
 

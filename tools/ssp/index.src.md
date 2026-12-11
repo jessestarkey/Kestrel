@@ -103,6 +103,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.74 | 2028-01-03 | KESTREL ISSM | Recorded the approved recovery objectives, their basis, and the backup frequencies that meet them |
 | 0.75 | 2028-01-04 | KESTREL ISSM | Recorded the backup coverage baseline and its open gap |
 | 0.76 | 2028-01-07 | KESTREL ISSM | Recorded endpoint coverage, the vulnerability scanners, and direct sensor onboarding |
+| 0.77 | 2028-01-08 | KESTREL ISSM | Recorded remediation tiers, the exposure tag, and the tiering job |
 
 ---
 

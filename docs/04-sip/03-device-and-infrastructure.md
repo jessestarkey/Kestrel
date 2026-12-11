@@ -595,7 +595,7 @@
 
 **Selected Tool / Product / Service:** Tenable Security Center (ACAS), Microsoft Configuration Manager, Ansible Automation Platform, Jira Service Management Data Center, the aircraft and ground equipment manufacturer's tools
 
-**Environment-Specific Tailoring:** ACAS scans every host from Phase 1, so Tier 0 runs under the VPMP's deadlines from the interim authorization to test. Configuration Manager and Ansible patch servers in every location, one node of each on-premises pair at a time. Container images are rebuilt rather than patched. Fleet patches start in Phase 3, validated by the manufacturer, tried on a spare, and loaded in a maintenance window.
+**Environment-Specific Tailoring:** ACAS scans every host from Phase 1, so Tier 0 runs under the VPMP's deadlines from the interim authorization to test. A finding's tier follows the decision model of CISA BOD 26-04, read from CISA's KEV catalog and CISA Vulnrichment by an hourly tiering job, and the job updates each Jira Service Management ticket. Configuration Manager and Ansible patch servers in every location, one node of each on-premises pair at a time. Container images are rebuilt rather than patched. Fleet patches start in Phase 3, validated by the manufacturer, tried on a spare, and loaded in a maintenance window.
 
 **Accountable Team:** IT Operations, with the Platform Team and Fleet Operations
 

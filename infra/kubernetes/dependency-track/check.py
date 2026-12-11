@@ -5,7 +5,8 @@ The rules:
       path the mirror allows.
   (2) Dependency-Track reaches out only to the three vulnerability sources, the service
       desk, and GitLab. The Cilium policy allows exactly the three sources, and the rule
-      base allows exactly those three under F30.
+      base allows those three under F30, plus only the sources the VPMP tiering job in
+      the same namespace reads, which infra/jira/check_due_dates.py checks.
   (3) Every project is analyzed again at least once a day, and telemetry is off.
   (4) The database is the databases root's server, reached over TLS that verifies its
       certificate, with pg_trgm allowed and PostgreSQL 14 or later. Its key is in the
@@ -40,6 +41,7 @@ errors = []
 
 FEEDS = {'nvd.nist.gov', 'api.github.com', 'storage.googleapis.com'}
 INTERNAL = {'servicedesk.plat-prod.az.kestrel.mil', 'gitlab.kestrel.mil'}
+JOB = {u.split('/')[2] for u in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'vpmp', 'tiers.yaml'), encoding='utf-8'))['sources'].values()}
 api = values.get('apiServer', {})
 env = {e['name']: str(e.get('value', '')) for e in api.get('extraEnv', [])}
 
@@ -65,8 +67,8 @@ fqdns = {f['matchName'] for d in cilium for e in d['spec'].get('egress', []) for
 if fqdns != FEEDS:
     errors.append(f'the namespace may reach by name exactly the three sources, not {sorted(fqdns)}')
 category = rulebase.get('url_categories', {}).get('kestrel-advisory-feeds', {})
-if set(category.get('urls', [])) != FEEDS or category.get('flows') != ['F30']:
-    errors.append('the rule base must allow exactly the three sources under F30')
+if set(category.get('urls', [])) != FEEDS | JOB or category.get('flows') != ['F30']:
+    errors.append("the rule base must allow exactly the three sources and the tiering job's under F30")
 rule = next((r for r in rulebase.get('rules', []) if r.get('url_category') == 'kestrel-advisory-feeds'), None)
 if not rule or rule.get('source') != ['plat-prod-runners'] or rule.get('action') != 'allow':
     errors.append('one rule must allow the three sources from Platform Prod\'s cluster subnet')

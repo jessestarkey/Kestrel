@@ -10,6 +10,7 @@
   "environment": "prod",
   "classification": "CUI",
   "criticality": "tier1",
+  "exposure": "internal",
   "end_of_support": "service-managed"
  },
  {
@@ -23,6 +24,7 @@
   "environment": "prod",
   "classification": "CUI",
   "criticality": "tier2",
+  "exposure": "internal",
   "end_of_support": "service-managed"
  },
  {
@@ -36,6 +38,7 @@
   "environment": "prod",
   "classification": "CUI",
   "criticality": "tier1",
+  "exposure": "internal",
   "end_of_support": "service-managed"
  },
  {
@@ -49,6 +52,7 @@
   "environment": "prod",
   "classification": "",
   "criticality": "",
+  "exposure": "",
   "end_of_support": ""
  }
 ]

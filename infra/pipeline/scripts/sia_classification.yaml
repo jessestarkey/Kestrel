@@ -79,6 +79,7 @@ elements:
     - /infra/splunk/
     - /infra/gitlab/
     - /infra/jira/
+    - /infra/vpmp/
     - go.mod
     - go.sum
     - package.json
@@ -145,13 +146,14 @@ verification:
   /infra/pipeline/: [Check the build runners, Check the SBOM generation, Check the container scanning gate, Check the pipeline integrity guard, Check the Security Impact Analysis intake]
   /infra/gitlab/: [Check the sensitive paths and branch protection]
   /infra/jira/: [Check the application intake request type, Check Dependency-Track and its fielded vulnerability tickets, Check the AI use case inventory and review board, Check the threat model libraries and register]
+  /infra/vpmp/: [Check Dependency-Track and its fielded vulnerability tickets, Check the application intake request type, Check the VPMP against its sources, Lint the container base images, Check the compute baselines]
   /infra/artifactory/: [Check the package sources, Test the Artifactory repositories]
   /infra/xray/: [Check the dependency review criteria, Test the Xray dependency review policies]
   /infra/kubernetes/: [Check the approved-flow baseline, Check image signing and admission, Check the runtime baseline, Test the admission rules with Gatekeeper's own engine, Check Dependency-Track and its fielded vulnerability tickets, Test Dependency-Track's rendered pods against the admission rules, Check Confluence's deployment]
   /infra/images/: [Check the compute baselines, Lint the container base images, Check the endpoint coverage baseline]
   /infra/ansible/: [Test the directory structure, Test the PAW baseline and the Tier 0 silo, Test the domain controllers' audit policy, Check the endpoint coverage baseline]
   /infra/policy/: [Check each policy exemption against the board's decisions, Check every Azure log reaches the security workspace and Splunk]
-  /infra/inventory/: [Check the asset inventory and licenses, Check the tagging framework, Check the business impact analysis tiers, Check the backup coverage baseline]
+  /infra/inventory/: [Check the asset inventory and licenses, Check the tagging framework, Check the business impact analysis tiers, Check the backup coverage baseline, Check Dependency-Track and its fielded vulnerability tickets, Check the VPMP against its sources]
   /infra/backup/: [Check the backup coverage baseline]
   /infra/endpoint/: [Check the endpoint coverage baseline]
   /docs/02-ccsd.md: [Check the CCSD against itself and the SCTM]

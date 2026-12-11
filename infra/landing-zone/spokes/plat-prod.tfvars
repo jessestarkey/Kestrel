@@ -16,6 +16,7 @@ tags = {
   environment    = "prod"
   classification = "CUI"
   criticality    = "tier1"
+  exposure       = "internal"
   end-of-support = "service-managed"
 }
 
@@ -35,6 +36,7 @@ held_secrets = {
   dtrack-kek                 = "The Tink keyset that encrypts Dependency-Track's stored secrets"
   dtrack-github-app-key      = "The program GitHub App's private key, in PKCS#8, for GitHub Security Advisories"
   dtrack-jira-token          = "The service desk account's personal access token, for opening tickets"
+  vpmp-tiering-jira-token    = "The VPMP tiering job account token, which sets tiers and due dates on vulnerability tickets"
   psql-admin-dtrack          = "The database server's administrator password, which the databases root reads"
   psql-admin-confluence      = "Confluence's database server administrator password, which the databases root reads"
   confluence-db-username     = "The database role Confluence signs in as"

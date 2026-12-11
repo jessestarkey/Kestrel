@@ -1,0 +1,55 @@
+# KESTREL's remediation tiers. DI-4.8.1 and DI-4.8.2, under VPMP Sections 1 and 2.
+#
+# Four yes-or-no inputs place each finding in a tier, following the decision model of
+# CISA BOD 26-04. The directive binds civilian agencies, not national security systems,
+# so KESTREL adopts its method, and this mapping and these deadlines are KESTREL's own.
+# check.py confirms both tables here match the VPMP, and tier.py applies them to every
+# open ticket in the service desk's VULN project.
+#
+# NOTIONAL: KESTREL is fictional, so these deadlines are invented.
+
+# Fastest first. A deadline counts calendar days from the clock start.
+tiers:
+  3-day-triage: { days: 3, forensic_triage: true }
+  3-day: { days: 3 }
+  14-day: { days: 14 }
+  60-day: { days: 60 }
+  next-upgrade: { days: 180 }
+
+# Every combination of the four inputs, in the VPMP's order.
+#   exposed: the exposure tag is public
+#   kev: the flaw is in CISA's Known Exploited Vulnerabilities catalog
+#   automatable: CISA Vulnrichment rates it automatable
+#   total: CISA Vulnrichment rates its technical impact total
+decision:
+  - { exposed: true, kev: true, automatable: true, total: true, tier: 3-day-triage }
+  - { exposed: true, kev: true, automatable: false, total: true, tier: 3-day-triage }
+  - { exposed: false, kev: true, automatable: true, total: true, tier: 3-day-triage }
+  - { exposed: false, kev: true, automatable: false, total: true, tier: 3-day-triage }
+  - { exposed: true, kev: true, automatable: true, total: false, tier: 14-day }
+  - { exposed: true, kev: true, automatable: false, total: false, tier: 14-day }
+  - { exposed: false, kev: true, automatable: true, total: false, tier: 14-day }
+  - { exposed: false, kev: true, automatable: false, total: false, tier: 14-day }
+  - { exposed: true, kev: false, automatable: true, total: true, tier: 3-day }
+  - { exposed: true, kev: false, automatable: true, total: false, tier: 14-day }
+  - { exposed: true, kev: false, automatable: false, total: true, tier: 14-day }
+  - { exposed: true, kev: false, automatable: false, total: false, tier: 60-day }
+  - { exposed: false, kev: false, automatable: true, total: true, tier: 14-day }
+  - { exposed: false, kev: false, automatable: true, total: false, tier: 60-day }
+  - { exposed: false, kev: false, automatable: false, total: true, tier: 60-day }
+  - { exposed: false, kev: false, automatable: false, total: false, tier: next-upgrade }
+
+# Labels that move a finding up one tier, at most one tier however many apply, and never
+# into 3-day-triage, which only a known exploited flaw with total control reaches.
+move_up: [criticality-tier1, admin-tier0, agent-callable]
+
+# A flaw CISA's KEV catalog marks for forensic triage takes 3-day-triage whatever the table
+# says. A flaw Vulnrichment has not rated is treated as automatable with total impact
+# until the Security Team rates it, so an unrated finding never waits longest.
+cisa_triage_field: forensicTriage
+unrated: { automatable: true, total: true }
+
+# Where the job reads its inputs. Both hosts are on the F30 advisory feed allow-list.
+sources:
+  kev: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+  vulnrichment: https://raw.githubusercontent.com/cisagov/vulnrichment/develop

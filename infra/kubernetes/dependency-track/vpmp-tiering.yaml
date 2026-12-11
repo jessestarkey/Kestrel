@@ -1,0 +1,136 @@
+# The VPMP tiering job, in Dependency-Track's namespace on Platform Prod's prod cluster.
+# DI-4.8.1 and DI-4.8.2, under VPMP Sections 1 and 2.
+#
+# Each hour the job runs infra/vpmp/tier.py, which places every open ticket in the
+# service desk's VULN project in its remediation tier and sets its deadline. It runs here
+# because the namespace already reaches the advisory feeds and the service desk, under
+# F30 and through the internal gateway. The job has its own service account, identity,
+# and service desk token, so Dependency-Track's own credentials stay with it. The policies
+# below let only the job's pods reach the two CISA sources and the service desk.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vpmp-tiering
+  namespace: dependency-track
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000733"
+---
+# The job's service desk token, read from Platform Prod's vault with the job's workload
+# identity and mounted as a file.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: vpmp-tiering
+  namespace: dependency-track
+spec:
+  provider: azure
+  parameters:
+    clientID: "00000000-0000-0000-0000-000000000733"
+    keyvaultName: kv-kestrel-plat-prod
+    tenantId: "00000000-0000-0000-0000-000000000000"
+    cloudName: AzureUSGovernmentCloud
+    objects: |
+      array:
+        - |
+          objectName: vpmp-tiering-jira-token
+          objectType: secret
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vpmp-tiering
+  namespace: dependency-track
+spec:
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: vpmp-tiering
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: vpmp-tiering
+          automountServiceAccountToken: true
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: tier
+              image: artifactory.kestrel.mil/platform/vpmp-tiering@sha256:3333333333333333333333333333333333333333333333333333333333333333
+              command: [python3.12, /opt/vpmp/tier.py]
+              env:
+                - { name: JIRA_URL, value: https://servicedesk.plat-prod.az.kestrel.mil }
+                - { name: JIRA_TOKEN_FILE, value: /mnt/secrets/vpmp-tiering-jira-token }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: secrets, mountPath: /mnt/secrets, readOnly: true }
+          volumes:
+            - name: secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: vpmp-tiering
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vpmp-tiering-service-desk
+  namespace: dependency-track
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: vpmp-tiering
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aks-istio-ingress
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+# The two CISA sources, by name. Cilium learns their addresses from the pod's own DNS
+# answers, as the advisory-feeds policy does for Dependency-Track.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: vpmp-tiering-sources
+  namespace: dependency-track
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: vpmp-tiering
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: ANY }
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: www.cisa.gov
+        - matchName: raw.githubusercontent.com
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

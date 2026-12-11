@@ -21,5 +21,9 @@ images:
     containerfile: build-base/Containerfile
     published: artifactory.kestrel.mil/platform/build-base
     rebuild: when its base is rebuilt
+  vpmp-tiering:
+    containerfile: vpmp-tiering/Containerfile
+    published: artifactory.kestrel.mil/platform/vpmp-tiering
+    rebuild: when its base is rebuilt, and when infra/vpmp/ changes
 
 non_root_uid: 10001

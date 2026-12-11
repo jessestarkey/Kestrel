@@ -2435,7 +2435,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** Reuse the weighting from Risk Scoring Model Definition rather than a second model. Make the top of the list resolve to a component, owner, and fix, reading criticality from Application Registration and Inventory Logging. Record that CISA KEV and EPSS need a documented in-enclave mirror when isolated, and that reachability is analyst judgment until instrumentation exists.
+    - **Supplemental Guidance:** Reuse the weighting from Risk Scoring Model Definition rather than a second model. Make the top of the list resolve to a component, owner, and fix, reading criticality from Application Registration and Inventory Logging. Show the remediation tier Risk-Based Prioritization Criteria assigns a known CVE, so this view and the infrastructure queue agree. Record that CISA KEV and EPSS need a documented in-enclave mirror when isolated, and that reachability is analyst judgment until instrumentation exists.
 
 - **AP-5.6.3: Dashboard Access and Stakeholder Reporting**
     - **Description:** Give the PMO ISSE, ISSM, development teams, and the AO scoped access to the cut of the view each one needs, and issue a recurring posture report generated from the same data so the program's written status statements and its dashboard cannot disagree.
@@ -2708,7 +2708,7 @@
     - **Supplemental Guidance:** This activity carries the outcome's RA-5 (partial) mapping. Scan the resolved transitive set, not the declared manifest. Feed findings to Unified Vulnerability Dashboard and route them to Dependency Patch Timeframe Policy for a remediation clock.
 
 - **AP-5.12.2: Dependency Patch Timeframe Policy**
-    - **Description:** Set by severity the maximum time a newly-disclosed vulnerable dependency version may remain in a fielded application before it is remediated, and document the resulting timeframes in the VPMP.
+    - **Description:** Set, for each remediation tier Risk-Based Prioritization Criteria assigns, the maximum time a newly-disclosed vulnerable dependency version may remain in a fielded application before it is remediated, and document the resulting timeframes in the VPMP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -2716,7 +2716,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's SI-2 (partial) mapping by setting the remediation period Continuous Dependency Vulnerability Rescanning findings are measured against. It parallels Patch/Vulnerability Remediation SLA Policy with severity-tiered timeframes.
+    - **Supplemental Guidance:** This activity carries the outcome's SI-2 (partial) mapping by setting the remediation period Continuous Dependency Vulnerability Rescanning findings are measured against. It parallels Patch/Vulnerability Remediation SLA Policy, using the same remediation tiers so a fielded dependency and an infrastructure flaw with the same inputs get the same clock.
 
 ## AP-6: Application Security Planning
 

@@ -18,6 +18,8 @@ The [tagging framework](https://github.com/jessestarkey/Kestrel/blob/main/infra/
 
 Criticality follows the recovery tiers the SADD and the Contingency Plan set, each with its recovery objectives. Six landing zone roots had carried a tier that disagreed with those plans. The mission and ML Prod spokes and the DMZ became tier 2, and ML Dev/Test tier 3. The VDI spoke stays tier 1 for its admin pool, which the Contingency Plan's restoration order now names. The SADD's list of Tier 1 services gains the admin pool at its next revision.
 
+**Amended 2028-01-08.** Under CCB-2027-076, a seventh required tag, exposure, records whether unauthenticated or untrusted parties can reach the asset from a public network. The cloud hub and the DMZ are public, and every other segment is internal. The inventory schema, the spoke module, Azure Policy, and the inventory query require it, and the tagging check confirms each root against its segment. The VPMP reads it to place findings in their tiers.
+
 ## Artifacts
 
 | Artifact | Kind |

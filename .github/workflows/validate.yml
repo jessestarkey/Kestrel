@@ -241,6 +241,7 @@ jobs:
           python3 infra/kubernetes/dependency-track/check.py
           python3 infra/kubernetes/dependency-track/test_check.py
           python3 infra/pipeline/scripts/test_vpmp_clock.py
+          python3 infra/vpmp/test_tier.py
       - name: Check Confluence's deployment
         run: |
           python3 infra/kubernetes/confluence/check.py

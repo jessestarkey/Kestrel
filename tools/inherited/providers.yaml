@@ -15,7 +15,7 @@ providers:
     authorization: DoD IL5 provisional authorization from DISA, in US Gov Virginia and US Gov Arizona
     granted: 2024-03-18
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     crm: { version: 2027.2, integrated: 2027-07-14 }
     evidence: The provisional authorization letter and the IL5 audit scope list, from the provider's compliance portal
 
@@ -25,7 +25,7 @@ providers:
     authorization: DoD IL5 provisional authorization from DISA
     granted: 2023-11-02
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     crm: { version: 2027.1, integrated: 2027-07-14 }
     evidence: The provisional authorization letter, from the provider's compliance portal
 
@@ -36,7 +36,7 @@ providers:
     granted: 2025-09-30
     expires: 2028-09-30
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     crm: { version: 2025.3, integrated: 2027-07-10 }
     evidence: DISA's authorization status in eMASS, and the BCAP connection approval
 
@@ -47,7 +47,7 @@ providers:
     granted: 2025-04-15
     expires: 2028-04-15
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     evidence: DoD PKI's authorization status in eMASS
 
   cssp:
@@ -57,7 +57,7 @@ providers:
     granted: 2026-05-01
     expires: 2029-05-01
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     crm: { version: 2026.1, integrated: 2027-07-12 }
     evidence: The CSSP's certification letter, and the signed service agreement
 
@@ -68,7 +68,7 @@ providers:
     granted: 2026-02-20
     expires: 2029-02-20
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     crm: { version: 2026.2, integrated: 2027-07-12 }
     evidence: The solution's accreditation letter and its Baseline List entry
 
@@ -79,7 +79,7 @@ providers:
     granted: 2026-01-10
     expires: 2029-01-10
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     evidence: The facility accreditation for the alternate site, and the PSO's appointment
 
   dod:
@@ -87,7 +87,7 @@ providers:
     kind: policy
     authorization: Relied on by DoD issuance, not by a system authorization
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     evidence: The DoD issuances the SCTM cites for each control
 
   privacy:
@@ -95,7 +95,7 @@ providers:
     kind: policy
     authorization: The component privacy program and its DoD-wide systems of records notices
     status: current
-    last_verified: 2027-10-07
+    last_verified: 2028-01-08
     evidence: The component's privacy program page and the cited SORNs
 
 # Specific things KESTREL's design needs a provider to confirm, beyond its authorization.

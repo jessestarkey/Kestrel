@@ -15,7 +15,7 @@ checks = {
     'a vault whose criticality changed is updated': any(x.endswith('/kv-kestrel-mt1-prod') for x in r['changed']),
     'an unchanged network is left alone': not any(x.endswith('/vnet-mt1-prod') for x in r['new'] + r['changed']),
     'a machine no longer discovered is retired': any(x.endswith('/vm-mt1-legacy') for x in r['retired']),
-    'a storage account missing tags is unmanaged': any(u['id'].endswith('/stmt1scratch') and set(u['missing']) == {'segment', 'classification', 'criticality', 'end-of-support'} for u in r['unmanaged']),
+    'a storage account missing tags is unmanaged': any(u['id'].endswith('/stmt1scratch') and set(u['missing']) == {'segment', 'classification', 'criticality', 'exposure', 'end-of-support'} for u in r['unmanaged']),
     'a subscription outside the management group is unsanctioned': r['unsanctioned'] == ['00000000-0000-0000-0000-0000000000ff'],
 }
 failed = [k for k, ok in checks.items() if not ok]

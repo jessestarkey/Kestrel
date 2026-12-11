@@ -38,6 +38,7 @@
 /infra/splunk/
 /infra/gitlab/
 /infra/jira/
+/infra/vpmp/
 # Dependency manifests
 go.mod
 go.sum
@@ -84,6 +85,7 @@ AGENTS.md
 /infra/splunk/
 /infra/gitlab/
 /infra/jira/
+/infra/vpmp/
 # Dependency manifests
 go.mod
 go.sum

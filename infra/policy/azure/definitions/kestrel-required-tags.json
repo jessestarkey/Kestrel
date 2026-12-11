@@ -2,7 +2,7 @@
   "name": "kestrel-required-tags",
   "properties": {
     "displayName": "KESTREL: required tags",
-    "description": "Require the tags the asset inventory reads: owning team, segment, environment, classification, criticality, and end of support.",
+    "description": "Require the tags the asset inventory reads: owning team, segment, environment, classification, criticality, exposure, and end of support.",
     "policyType": "Custom",
     "mode": "Indexed",
     "metadata": {
@@ -38,6 +38,7 @@
           "environment",
           "classification",
           "criticality",
+          "exposure",
           "end-of-support"
         ]
       }

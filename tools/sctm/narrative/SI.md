@@ -6,7 +6,7 @@ The program manager will issue the system and information integrity policy as pa
 
 ## SI-2
 
-Flaws will be found and fixed on the VPMP's deadlines, which are shorter for the DMZ, Tier 0, and the fleet. ACAS scans every host from Phase 1, and Dependency-Track checks every fielded release's SBOM daily. Patches move through dev, test, and stage before production, and container images are rebuilt rather than patched. Fleet patches must be validated by the manufacturer and tried on a spare.
+Flaws will be found and fixed on the VPMP's deadlines, set by remediation tier from 3 to 180 days, with a check for earlier compromise when a known exploited flaw gives total control. ACAS scans every host from Phase 1, and Dependency-Track checks every fielded release's SBOM daily. Patches move through dev, test, and stage before production, and container images are rebuilt rather than patched. Fleet patches must be validated by the manufacturer and tried on a spare.
 
 ## SI-2(2)
 

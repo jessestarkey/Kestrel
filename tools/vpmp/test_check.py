@@ -9,10 +9,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PLAN = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Vulnerability-and-Patch-Management-Plan.md'), encoding='utf-8').read()
 CASES = {
-    'a gap between score bands': ('| 7.0 to 8.9 | High |', '| 7.0 to 8.5 | High |'),
-    'a severity with no score band': ('| 0.1 to 3.9 | Low |\n', ''),
-    'a Medium deadline shorter than High': ('| Medium | 90 days | 60 days |', '| Medium | 20 days | 10 days |'),
-    'a faster deadline slower than the standard': ('| High | 30 days | 15 days |', '| High | 30 days | 45 days |'),
+    'a combination with no tier': ('| No | No | No | No | `next-upgrade` |\n', ''),
+    'a tier the job does not apply': ('| Yes | No | Yes | Yes | `3-day` |', '| Yes | No | Yes | Yes | `14-day` |'),
+    'a deadline the job does not set': ('| `14-day` | 14 days |', '| `14-day` | 21 days |'),
+    'triage with no hand-off to investigation': ("Incident Response Plan's investigation procedure (`RS-2.2`)", 'Incident Response Plan'),
     'OT validation marked the wrong phase': ('*Traces to DI-4.8.5. From Phase 3.*', '*Traces to DI-4.8.5. From Phase 2.*'),
     'the approval rule restated': ("**Who approves.** The risk charter's acceptance-authority table decides,",
                                    "**Who approves.** The PMO ISSE approves Very Low residual risk anywhere. The risk charter's acceptance-authority table decides,"),

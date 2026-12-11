@@ -79,10 +79,10 @@ url_categories:
     flows: [F30]
     urls: [registry1.dso.mil, registry.gitlab.com, registry-1.docker.io, auth.docker.io, production.cloudflare.docker.com, ghcr.io, pkg-containers.githubusercontent.com, releases-docker.jfrog.io, quay.io, cdn01.quay.io, cdn02.quay.io, cdn03.quay.io, pypi.org, files.pythonhosted.org, registry.npmjs.org, repo.maven.apache.org, proxy.golang.org, index.crates.io, static.crates.io]
   # The vulnerability sources Dependency-Track mirrors, the scanner advisory data F30
-  # names. AP-5.12.1.
+  # names, AP-5.12.1, and the two CISA sources the VPMP tiering job reads, DI-4.8.2.
   kestrel-advisory-feeds:
     flows: [F30]
-    urls: [nvd.nist.gov, api.github.com, storage.googleapis.com]
+    urls: [nvd.nist.gov, api.github.com, storage.googleapis.com, www.cisa.gov, raw.githubusercontent.com]
   kestrel-revocation:
     flows: [F29]
     urls: [crl.disa.mil, ocsp.disa.mil]

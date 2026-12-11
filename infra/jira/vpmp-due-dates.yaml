@@ -1,22 +1,16 @@
-# The service desk's due-date rule for fielded dependency vulnerabilities. AP-5.12.1,
+# The service desk's due-date rule for new vulnerability tickets. AP-5.12.1 and DI-4.8.1,
 # under VPMP Section 1.
 #
-# Dependency-Track opens each ticket in the VULN project with a vpmp-<severity> label, and
-# with vpmp-faster when the release's intake selected the faster clock. On creation, an
-# Automation for Jira rule sets the ticket's due date from the table below, counted from
-# the day the ticket opens, which is the day the disclosure first matched the fielded
-# component. It assigns the ticket to the owning team's queue from the project's
-# component. check_due_dates.py tests the table against the VPMP's own table.
+# Dependency-Track opens each ticket in the VULN project labeled vpmp-untiered. On
+# creation, an Automation for Jira rule gives an untiered ticket the shortest tier's
+# deadline, so a finding never waits longest before it is tiered. Within the hour the
+# tiering job in infra/vpmp/tier.py replaces the label with the finding's tier and sets
+# the tier's deadline, counted from the clock start VPMP Section 1 defines. The rule
+# assigns the ticket to the owning team's queue from the project's component.
+# check_due_dates.py tests this rule against infra/vpmp/tiers.yaml and the VPMP.
 project: VULN
 trigger: Issue created
-condition: labels contain one of vpmp-critical, vpmp-high, vpmp-medium, vpmp-low
-due_days:
-  critical: { standard: 15, faster: 7 }
-  high: { standard: 30, faster: 15 }
-  medium: { standard: 90, faster: 60 }
-  low: { standard: 180, faster: 180 }
-# Severities the VPMP does not rate get the Critical deadline until the Security Team
-# rates them, so an unrated finding never waits longest.
-unrated: critical
-# Each smart value the rule writes, for one severity. The rule repeats it for each row.
-action_example: '{{issue.created.plusDays(15).jiraDate}}'
+condition: labels contain vpmp-untiered
+untiered_due_days: 3
+# The smart value the rule writes.
+action_example: '{{issue.created.plusDays(3).jiraDate}}'

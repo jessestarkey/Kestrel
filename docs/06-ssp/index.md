@@ -13,13 +13,13 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.76 |
-| Date | 2028-01-07 |
+| SSP Version | 0.77 |
+| Date | 2028-01-08 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.20 |
+| Source SIP Version | 0.21 |
 | Board Status Snapshot | 2026-12-11, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
@@ -103,16 +103,17 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.74 | 2028-01-03 | KESTREL ISSM | Recorded the approved recovery objectives, their basis, and the backup frequencies that meet them |
 | 0.75 | 2028-01-04 | KESTREL ISSM | Recorded the backup coverage baseline and its open gap |
 | 0.76 | 2028-01-07 | KESTREL ISSM | Recorded endpoint coverage, the vulnerability scanners, and direct sensor onboarding |
+| 0.77 | 2028-01-08 | KESTREL ISSM | Recorded remediation tiers, the exposure tag, and the tiering job |
 
 ---
 
 ## 1. Purpose and Source
 
-This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.20 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
+This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.21 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 364 in-scope outcomes: 287 planned, 41 partially does, 36 currently does. The board snapshot was taken on 2026-12-11.
+**Status today.** 364 in-scope outcomes: 286 planned, 42 partially does, 36 currently does. The board snapshot was taken on 2026-12-11.
 
 ---
 
@@ -184,7 +185,7 @@ Platform Prod holds the services every team builds and releases through. Platfor
 | Source repository and CI/CD pipeline | Platform Prod | Builds, tests, signs, and releases every team's code and models on in-cloud runners | Cloud | CI/CD Pipeline, Infrastructure-as-Code (IaC), First-Party/Custom Application Code |
 | Artifact and model registry | Platform Prod | Stores signed container images, packages, and trained model versions with their lineage | Cloud | Artifact/Model Registry |
 | Package mirror | Platform Prod | Proxies and caches third-party packages and base images, so builds never pull directly from the internet | Cloud | Artifact/Model Registry, Third-Party Dependency (Embedded Library/Package) |
-| Vulnerability monitor | Platform Prod | Holds the SBOM of every fielded release and matches it daily against public vulnerability sources, opening a ticket for each new match | Cloud | Self-Hosted Third-Party Application (COTS) |
+| Vulnerability monitor | Platform Prod | Holds the SBOM of every fielded release and matches it daily against public vulnerability sources, opening a ticket for each new match, which an hourly job places in its VPMP remediation tier | Cloud | Self-Hosted Third-Party Application (COTS) |
 | Cloud DNS resolvers | Platform Prod | Resolve private endpoint names for every spoke and filter outbound lookups against known malicious domains | Cloud | DNS Infrastructure |
 | Coding agent service | Platform Prod | Runs the self-hosted coding agent for developers. The service clones and pushes code for the developer and makes every model call, while each session's sandbox container reaches only the package mirror's cached packages | Cloud | AI Agent, AI Agent Identity, Container |
 | Service desk platform | Platform Prod | Self-hosted enterprise service desk where IT Operations handles tickets, access requests, and change records | Cloud | Self-Hosted Third-Party Application (COTS) |
@@ -351,7 +352,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F27 | Mission team dev/test spokes | ML Dev/Test | Inference calls from stage to dev/test model endpoints and the dev/test foundation model deployment | Spoke to spoke | Cloud hub inspection, workload identity, mutual TLS |
 | F28 | Government source of prior collection | Mission data lake | Government-furnished prior collection the AO admits for training before the ATO | External media into the boundary | Encrypted government media, malware scan at the data center's media intake station, provenance record, Data Team curation |
 | F29 | The cloud hub and the data center hub | Approved outside services | Revocation lists and status checks, time, DNS threat feed transfers, endpoint telemetry and policy to and from the Microsoft 365 DoD tenant, and pages to on-call staff | Authorization boundary, outbound | Cloud egress through the Boundary Cloud Access Point and data center egress over DISN, each limited to an allow-list and inspected at its hub, pages carrying only an incident ID and severity |
-| F30 | Public package indexes, image sources, and vulnerability sources | Package mirror and Dependency-Track in Platform Prod | Packages, base images, and scanner advisory data | Internet into the boundary, pulled by the mirror and Dependency-Track | Boundary Cloud Access Point, cloud hub egress allow-list, digest and signature checks, malware scanning before caching |
+| F30 | Public package indexes, image sources, and vulnerability sources | Package mirror, Dependency-Track, and the VPMP tiering job in Platform Prod | Packages, base images, scanner advisory data, and the CISA KEV catalog and Vulnrichment ratings | Internet into the boundary, pulled by the mirror, Dependency-Track, and the tiering job | Boundary Cloud Access Point, cloud hub egress allow-list, digest and signature checks, malware scanning before caching |
 | F31 | Cyber defense service provider | Security monitoring platform | Threat indicators and directives | Authorization boundary, inbound | STIX over TAXII, data center hub inspection, Security Team vetting before use |
 | F32 | Security monitoring platform | Foundation model deployment | Alert content for AI-assisted triage, and summaries back | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, private endpoint, workload identity |
 | F33 | Each operating site | IT/OT DMZ | The site's flows to and from the data center, carried as one backhaul | Site to data center | The site's ground segment firewall, an encrypted tunnel over a DISN transport, the IT/OT DMZ |
@@ -586,7 +587,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 24 | 4 | 4 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 23 | 3 | 3 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 22 | 4 | 3 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 21 | 5 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 38 | 7 | 10 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 78 | 2 | 0 | 0 |
@@ -597,7 +598,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 33 | 20 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **364** | **287** | **41** | **36** | **0** |
+| **Total** | **364** | **286** | **42** | **36** | **0** |
 
 ---
 

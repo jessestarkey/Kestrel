@@ -12,12 +12,14 @@ ORIG = open(os.path.join(HERE, 'tagging.yaml'), encoding='utf-8').read()
 FRAMEWORK = {
     'a tag the schema does not require': ('  environment:\n    meaning:', '  region:\n    meaning: The region\n    allowed: [usgovvirginia]\n  environment:\n    meaning:'),
     'a segment with no tier': ('  VDI: tier1\n', ''),
+    'the DMZ left out of the public segments': ('public_segments: [Cloud hub, DMZ]', 'public_segments: [Cloud hub]'),
     'a tier with no objectives': ('    objectives: 7-day recovery time, 24-hour recovery point\n', ''),
 }
 SPOKE = os.path.join(INFRA, 'landing-zone', 'spokes', 'mt1-prod.tfvars')
 TAGS = {
     'a mission spoke tagged tier1': ('"tier2"', '"tier1"'),
     'an owner the framework does not know': ('owner-team     = "Mission Team 1"', 'owner-team     = "Team Blue"'),
+    'an internal spoke tagged public': ('exposure       = "internal"', 'exposure       = "public"'),
     'a mission spoke under the other vendor': ('payload-vendor = "Payload Vendor A"', 'payload-vendor = "Payload Vendor B"'),
 }
 check = os.path.join(HERE, 'check_tagging.py')

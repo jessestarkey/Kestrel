@@ -1,9 +1,11 @@
 """Check the Vulnerability and Patch Management Plan against its sources. DI-7.1.1 and DI-7.1.2.
 
 The rules, from the DI-7 design and the SABER's DI-7.1 guidance:
-  (1) The severity bands cover 0.1 to 10.0 with no gap or overlap.
-  (2) Deadlines lengthen as severity falls, and the faster column is never slower than
-      the standard one.
+  (1) Section 2's decision table sets a tier for each of the sixteen combinations of its
+      four inputs, and matches infra/vpmp/tiers.yaml, which the tiering job applies.
+  (2) Section 1's deadlines match tiers.yaml and lengthen from the first tier to the
+      last, and the first tier's forensic triage hands any sign of compromise to the
+      Incident Response Plan's investigation, RS-2.2.
   (3) Every section marked "from Phase N" traces to an outcome or activity that starts
       in that phase in the Security Implementation Plan.
   (4) Section 5 points to the risk charter's acceptance-authority table rather than
@@ -13,7 +15,8 @@ The rules, from the DI-7 design and the SABER's DI-7.1 guidance:
 
 Run from the repository root: python tools/vpmp/check.py [plan.md]
 """
-import importlib.util, json, os, re, sys
+import importlib.util, itertools, json, os, re, sys
+import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 plan = open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'tools', 'github', 'wiki', 'Vulnerability-and-Patch-Management-Plan.md'),
@@ -21,35 +24,38 @@ plan = open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'tools', 'g
 charter = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Risk-Management-Program-Charter.md'), encoding='utf-8').read()
 dep = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))
 phase = {o['id']: o['start'] for o in dep['outcomes']} | {a: m['phase'] for a, m in dep['activities'].items()}
+tiers = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'vpmp', 'tiers.yaml'), encoding='utf-8'))
 errors = []
-SEV = ['Critical', 'High', 'Medium', 'Low']
 
 
 def section(n):
     return plan.split(f'\n## {n}. ', 1)[1].split('\n## ', 1)[0]
 
 
-# (1) Severity bands.
-bands = {s: (float(lo), float(hi)) for lo, hi, s in re.findall(r'^\| (\d+\.\d) to (\d+\.\d) \| (\w+) \|', section(2), re.M)}
-if sorted(bands) != sorted(SEV):
-    errors.append(f'prioritization: the score bands must set each of {SEV}, not {sorted(bands)}')
-else:
-    edges = sorted(bands.values())
-    if edges[0][0] != 0.1 or edges[-1][1] != 10.0 or any(round(b[0] - a[1], 1) != 0.1 for a, b in zip(edges, edges[1:])):
-        errors.append('prioritization: the score bands must run from 0.1 to 10.0 with no gap or overlap')
+# (1) The decision table.
+yes = {'Yes': True, 'No': False}
+rows = re.findall(r'^\| (Yes|No) \| (Yes|No) \| (Yes|No) \| (Yes|No) \| `([a-z0-9-]+)` \|', section(2), re.M)
+table = {tuple(yes[v] for v in r[:4]): r[4] for r in rows}
+if len(rows) != 16 or set(table) != set(itertools.product([True, False], repeat=4)):
+    errors.append('prioritization: the decision table must set one tier for each of the sixteen combinations')
+want = {(r['exposed'], r['kev'], r['automatable'], r['total']): r['tier'] for r in tiers['decision']}
+for k in sorted(set(table) & set(want)):
+    if table[k] != want[k]:
+        errors.append(f'prioritization: the plan places {k} in {table[k]}, but the tiering job places it in {want[k]}')
+for tier in set(table.values()) - set(tiers['tiers']):
+    errors.append(f'prioritization: {tier} is not a tier Section 1 sets')
 
-# (2) Deadlines.
-deadlines = {s: (int(a), int(b)) for s, a, b in re.findall(r'^\| (\w+) \| (\d+) days \| (\d+) days \|', section(1), re.M)}
-if [s for s in SEV if s in deadlines] != SEV:
-    errors.append('timeframes: the infrastructure table must set a deadline for every severity')
-else:
-    for col, name in ((0, 'standard'), (1, 'faster')):
-        days = [deadlines[s][col] for s in SEV]
-        if days != sorted(days):
-            errors.append(f'timeframes: the {name} deadlines must lengthen as severity falls, not {days}')
-    for s in SEV:
-        if deadlines[s][1] > deadlines[s][0]:
-            errors.append(f'timeframes: the faster {s} deadline is slower than the standard one')
+# (2) Deadlines and forensic triage.
+s1 = section(1)
+deadlines = {n: int(d) for n, d in re.findall(r'^\| `([a-z0-9-]+)` \| (\d+) days \|', s1.split('**Infrastructure.**', 1)[-1].split('**A deadline moves', 1)[0], re.M)}
+want_days = {n: v['days'] for n, v in tiers['tiers'].items()}
+if deadlines != want_days:
+    errors.append(f"timeframes: the plan sets {deadlines}, but the tiering job sets {want_days}")
+if list(deadlines.values()) != sorted(deadlines.values()):
+    errors.append('timeframes: deadlines must lengthen from the first tier to the last')
+triage = [n for n, v in tiers['tiers'].items() if v.get('forensic_triage')]
+if not triage or '**Forensic triage.**' not in s1 or '`RS-2.2`' not in s1 or f'`{triage[0]}` finding' not in s1:
+    errors.append('timeframes: the triage tier must set forensic triage and hand any sign of compromise to RS-2.2')
 
 # (3) Phase markers.
 for block in re.split(r'\n(?=## |\*\*)', plan):
@@ -82,5 +88,5 @@ if 'at most a year' not in s5 or (m and int(m.group(1)) != 366):
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f"VPMP: severity bands from 0.1 to 10.0, deadlines for {len(deadlines)} severities in order, phase markers matching the SIP, "
+print(f"VPMP: {len(rows)} input combinations and {len(deadlines)} tier deadlines matching the tiering job, forensic triage handed to RS-2.2, phase markers matching the SIP, "
       'acceptance authority left to the risk charter, and exception limits the container gate enforces')
