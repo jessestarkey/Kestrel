@@ -13,7 +13,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.72 |
+| SSP Version | 0.73 |
 | Date | 2028-01-02 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
@@ -99,6 +99,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.70 | 2027-12-28 | KESTREL ISSM | Recorded audit record integrity, separated logging administration, and logging failure alerts |
 | 0.71 | 2027-12-30 | KESTREL ISSM | Recorded the signed interconnection agreements and the register that ties them to the firewall rules |
 | 0.72 | 2028-01-02 | KESTREL ISSM | Recorded the supplier register, each supplier's tier and assessment, and the third-party products registered in Assets |
+| 0.73 | 2028-01-02 | KESTREL ISSM | Recorded the API questions at intake and the schemas they collect |
 
 ---
 

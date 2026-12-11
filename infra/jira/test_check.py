@@ -33,6 +33,10 @@ ROUTES = {
                  {'AP-1.3', 'AP-1.4', 'AI-1.1', 'AI-1.7'}, set()),
     'a service with a SaaS part': (req(**{'Vendor-hosted or SaaS components': 'Yes'}), {'AP-1.4', 'GV-3.1'}, set()),
     'an AI answer still unconfirmed': (req(AI_inputs_and_outputs='Prompts from end users [ANSWER REQUIRED]'), {'AI-1.1'}, set()),
+    'an exposed API': (req(Interfaces_exposed='Internal or service-to-service API'), {'AP-3.4', 'AP-5.7', 'DE-2.4'}, {'GV-5.6', 'AI-8.3'}),
+    'search alone is not an API': (req(Interfaces_exposed='Search over an index'), set(), {'AP-3.4', 'AP-5.7', 'DE-2.4'}),
+    'calls to other services': (req(APIs_it_calls='Internal services, Partner or outside services, Third-party model APIs'),
+                                {'AP-5.7', 'GV-5.6', 'AI-8.3'}, {'AP-3.4'}),
 }
 for name, (r, need, never) in ROUTES.items():
     errs, got = I.validate(form, r), set(I.route(form, r))
@@ -50,6 +54,7 @@ BAD = {
     'COTS mixed with a build answer': req(Development_and_delivery=f'{I.COTS}, Custom-developed code'),
     'a question left unanswered': {'fields': FIELDS, 'answers': {k: v for k, v in BASE.items() if k != 'Sensitive data handled'}},
     'a field left empty': {'fields': {**FIELDS, 'product_owner': ''}, 'answers': BASE},
+    'an exposed API with no schema': {'fields': {**FIELDS, 'api_schemas': 'None'}, 'answers': {**BASE, 'Interfaces exposed': 'GraphQL'}},
 }
 for name, r in BAD.items():
     ok = bool(I.validate(form, r))
@@ -104,10 +109,11 @@ ASP = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-P
 BROKEN = {
     'a field the ASP does not list': ('form', '    label: The expected delivery date', '    label: The go-live date'),
     'a question the ASP does not list': ('asp', '- **Called by AI agents.**', '- **Agent callers.**'),
-    'questions out of the ASP order': ('form', '  - item: Users and exposure\n    source: library\n    select: multiple\n    options: [Internal users, Mission partners, Public users, Internet-facing endpoints]\n  - item: Authorization boundary crossings\n',
-                                       '  - item: Authorization boundary crossings\n    source: library\n    select: multiple\n    options: [Internal users, Mission partners, Public users, Internet-facing endpoints]\n  - item: Users and exposure\n'),
+    'questions out of the ASP order': ('form', '  - item: Users and exposure\n    source: library\n    select: multiple\n    options: [Internal users, Mission partners, Public users, Internet-facing endpoints]\n  - item: Interfaces exposed\n',
+                                       '  - item: Interfaces exposed\n    source: library\n    select: multiple\n    options: [Internal users, Mission partners, Public users, Internet-facing endpoints]\n  - item: Users and exposure\n'),
     'an option holding a comma': ('form', 'options: [Administrative interface, Vendor remote support, None]', "options: [Administrative interface, 'Vendor remote support, or both', None]"),
-    'an import with no commit': ('form', 'commit: b55e1e94286bfcb3f32d8f7b69c72b9b052d8703', 'commit: main'),
+    'an import with no commit': ('form', 'commit: 77b9e672de541348f6316743cd77d9be86a86275', 'commit: main'),
+    'an API with no inventory entry': ('form', '    open: [AP-3.4, AP-5.7, DE-2.4]', '    open: [AP-3.4, DE-2.4]'),
     'a library copy that is not in the repository': ('form', 'file: threat-models/models/central-security-repo/libraries/01-metadata-lib.yml', 'file: threat-models/libraries/01-metadata-lib.yml'),
     'a rigor rule that leaves out agents': ('form', "    - { item: Called by AI agents, any_of: ['Yes'] }\n", ''),
     'a rigor rule on an option the form lacks': ('form', '{ item: Reach into the fleet, any_of: [', '{ item: Reach into the fleet, any_of: [Sometimes, '),

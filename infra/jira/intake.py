@@ -4,7 +4,8 @@ The Application Intake request type is defined in intake.yaml. This module holds
 logic, which the Automation for Jira rule and the threat model both follow:
   validate(form, request)  the request answers every field and question, with options
                            the question offers, None alone, and a build answer never
-                           mixed with "Commercial or open-source software only"
+                           mixed with "Commercial or open-source software only", and
+                           an exposed API given its schema
   route(form, request)     the SABER outcomes whose linked items open on approval
   prefill(form, request)   the library answers as 01-metadata.yml questions, each
                            marked unconfirmed until the threat model confirms it
@@ -25,6 +26,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'tools',
 from tiers import tier
 COTS = 'Commercial or open-source software only'
 AI_ITEMS = ('AI use and model sourcing', 'Agent capabilities', 'AI inputs and outputs')
+API_OPTIONS = ('Public or B2B API', 'Internal or service-to-service API', 'GraphQL', 'WebSockets', 'Webhook receiver')
 
 
 def load(path=None):
@@ -54,6 +56,10 @@ def validate(form, request):
             errors.append(f"question {q['item']!r} takes one answer")
         if 'None' in got and len(got) > 1:
             errors.append(f"question {q['item']!r}: None cannot be combined with another answer")
+    exposed = answers(request, 'Interfaces exposed', form['unconfirmed_marker'])
+    schemas = str((request.get('fields') or {}).get('api_schemas') or '').strip()
+    if any(a in API_OPTIONS for a in exposed) and schemas == 'None':
+        errors.append('an API it exposes needs its schema, so the API inventory has something to compare with')
     dd = answers(request, 'Development and delivery', form['unconfirmed_marker'])
     if COTS in dd and len(dd) > 1:
         errors.append(f'Development and delivery: {COTS!r} cannot be combined with a build answer')

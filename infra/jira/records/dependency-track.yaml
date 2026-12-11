@@ -3,6 +3,8 @@
 # opened its routed items: the security impact analysis and inventory entry for every
 # request, and the vendor, STIG, and patching items for open-source software. Answers
 # marked [ANSWER REQUIRED] wait for the threat model to confirm them.
+# The interface and API answers were added on 2028-01-02, when intake began asking them
+# under CCB-2027-072. They wait for the threat model to confirm them.
 record: Dependency-Track
 backfilled: false
 status: Approved
@@ -14,8 +16,11 @@ fields:
   host: Platform Prod
   payload_vendor_terms: None
   delivery_date: Phase 1, under CCB-2027-057
+  api_schemas: The OpenAPI file Dependency-Track serves at /api/openapi.json
 answers:
   Users and exposure: Internal users
+  Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]
+  APIs it calls: Internal services, Partner or outside services [ANSWER REQUIRED]
   Authorization boundary crossings: Exchanges data with systems outside the program
   Cross-domain solution roles: None
   Sensitive data handled: Credentials or keys, Ongoing external data feeds

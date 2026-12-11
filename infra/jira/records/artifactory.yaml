@@ -2,6 +2,8 @@
 # this record was written after the fact from its built configuration, and the PMO
 # ISSE approved it on 2027-11-26. Answers marked [ANSWER REQUIRED] wait for the threat
 # model to confirm them.
+# The interface and API answers were added on 2028-01-02, when intake began asking them
+# under CCB-2027-072. They wait for the threat model to confirm them.
 record: Artifactory
 backfilled: true
 status: Approved
@@ -13,8 +15,11 @@ fields:
   host: Platform Prod
   payload_vendor_terms: None
   delivery_date: Delivered 2027-11-04, under CCB-2027-033
+  api_schemas: JFrog's published OpenAPI 3.0 specifications for the Artifactory REST APIs, matched to the deployed version
 answers:
   Users and exposure: Internal users
+  Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]
+  APIs it calls: Internal services, Partner or outside services [ANSWER REQUIRED]
   Authorization boundary crossings: Exchanges data with systems outside the program
   Cross-domain solution roles: None
   Sensitive data handled: None

@@ -12,8 +12,9 @@ The rules, from the AP-1 design and ASP Section 1:
       as its one required approver.
   (5) Every request opens the security impact analysis and the inventory registration,
       a built application opens its requirements and threat model, and a COTS product
-      opens its vendor assessment and boundary threat model. Every routed item is a
-      SABER outcome or activity in the plan.
+      opens its vendor assessment and boundary threat model. An exposed API opens its
+      testing, its place in the runtime API inventory, and its logging. Every routed
+      item is a SABER outcome or activity in the plan.
   (6) Every filed intake record answers the form completely and validly, and an
       approved record carries its approval date. An AI request also completes the AI
       section, proposes the tier its answers give, names its use case, and was submitted
@@ -113,7 +114,8 @@ for r in form['routing']:
 dd = next((q['options'] for q in form['questions'] if q['item'] == 'Development and delivery'), [])
 NEED = {'any request': ({'answers': {}}, {'GV-5.11', 'AP-4.7'}),
         'a built application': ({'answers': {'Development and delivery': dd[0] if dd else ''}}, {'AP-1.3', 'AP-1.4'}),
-        'a COTS product': ({'answers': {'Development and delivery': I.COTS}}, {'GV-3.1', 'AP-1.4.5'})}
+        'a COTS product': ({'answers': {'Development and delivery': I.COTS}}, {'GV-3.1', 'AP-1.4.5'}),
+        'an exposed API': ({'answers': {'Interfaces exposed': I.API_OPTIONS[1]}}, {'AP-3.4', 'AP-5.7', 'DE-2.4'})}
 for what, (req, need) in NEED.items():
     missing = need - set(I.route(form, req))
     if missing:

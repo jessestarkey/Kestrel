@@ -3,6 +3,8 @@
 # them the AI review, which is with the board, and a draft threat model seeded from these
 # answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
 # wait for the threat model to confirm them.
+# The interface and API answers were added on 2028-01-02, when intake began asking them
+# under CCB-2027-072. They wait for the threat model to confirm them.
 record: Onboard detection
 backfilled: false
 status: Approved
@@ -14,8 +16,11 @@ fields:
   host: The aircraft, with training in ML Dev/Test
   payload_vendor_terms: Payload vendor A and B data rights terms, which keep each vendor's data in its own training sets
   delivery_date: Phase 3, when the fleet arrives
+  api_schemas: None
 answers:
   Users and exposure: Internal users
+  Interfaces exposed: None [ANSWER REQUIRED]
+  APIs it calls: None [ANSWER REQUIRED]
   Authorization boundary crossings: None
   Cross-domain solution roles: None
   Sensitive data handled: None

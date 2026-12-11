@@ -3,6 +3,8 @@
 # them the AI review, which is with the board, and a draft threat model seeded from these
 # answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
 # wait for the threat model to confirm them.
+# The interface and API answers were added on 2028-01-02, when intake began asking them
+# under CCB-2027-072. They wait for the threat model to confirm them.
 record: Coding agent
 backfilled: false
 status: Approved
@@ -14,8 +16,11 @@ fields:
   host: Platform Prod, working through GitLab
   payload_vendor_terms: None
   delivery_date: Phase 3, when the agents arrive
+  api_schemas: None
 answers:
   Users and exposure: Internal users
+  Interfaces exposed: None [ANSWER REQUIRED]
+  APIs it calls: Internal services, Third-party model APIs [ANSWER REQUIRED]
   Authorization boundary crossings: None
   Cross-domain solution roles: None
   Sensitive data handled: None

@@ -2,6 +2,8 @@
 # record was written after the fact from its built configuration, and the PMO ISSE
 # approved it on 2027-11-26. Answers marked [ANSWER REQUIRED] wait for the threat model
 # to confirm them.
+# The interface and API answers were added on 2028-01-02, when intake began asking them
+# under CCB-2027-072. They wait for the threat model to confirm them.
 record: GitLab
 backfilled: true
 status: Approved
@@ -13,8 +15,11 @@ fields:
   host: Platform Prod
   payload_vendor_terms: None
   delivery_date: Delivered in Phase 1, with branch protection under CCB-2027-040
+  api_schemas: doc/api/openapi/openapi_v3.yaml from GitLab's 17.11 source, and the GraphQL schema from the instance's introspection
 answers:
   Users and exposure: Internal users
+  Interfaces exposed: Internal or service-to-service API, GraphQL [ANSWER REQUIRED]
+  APIs it calls: Internal services [ANSWER REQUIRED]
   Authorization boundary crossings: None
   Cross-domain solution roles: None
   Sensitive data handled: Credentials or keys

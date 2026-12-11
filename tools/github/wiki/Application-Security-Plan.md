@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.6 |
-| Date | 2027-12-23 |
+| ASP Version | 1.7 |
+| Date | 2028-01-02 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -36,6 +36,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.4 | 2027-12-08 | PMO ISSE, with the Platform Team | Added SBOM generation, storage, and distribution to Section 3 |
 | 1.5 | 2027-12-23 | PMO ISSE | Brought the threat modeling methodology and its asset libraries into the program repository, and added rigor scoping, the threat model register, and the design gate check to Section 2 |
 | 1.6 | 2027-12-23 | PMO ISSE | Generated one asset for each resource the infrastructure code declares, with a trace to its declaration, in Section 2 |
+| 1.7 | 2028-01-02 | PMO ISSE | Asked at intake which APIs an application exposes and calls, required the schema of each exposed API, and routed APIs to testing, the runtime API inventory, and logging in Section 1 |
 
 ---
 
@@ -61,10 +62,13 @@ Certification to Field's Branch Protection Compliance Report (`AP-4.1`) and the 
 - The spoke or host it will run on
 - The payload vendor terms it falls under
 - The expected delivery date
+- Its API schemas, or None
 
-**The fixed questions.** Every requesting team answers the same questions at intake, choosing from fixed options. Ten are the threat modeling methodology's feature checklist items, asked word for word, so the answers carry into the threat model. The other three cover what that generic checklist cannot ask about KESTREL.
+**The fixed questions.** Every requesting team answers the same questions at intake, choosing from fixed options. Eleven are the threat modeling methodology's feature checklist items, asked word for word, so the answers carry into the threat model. The other four cover what that generic checklist cannot ask about KESTREL.
 
 - **Users and exposure.** Who can reach it: KESTREL staff, mission partners, the public, or the internet through the access point.
+- **Interfaces exposed.** Whether it offers a public or partner API, an internal or service-to-service API, GraphQL, WebSockets, a webhook receiver, search over an index, or WebRTC.
+- **APIs it calls.** Whether it calls other KESTREL services, partner or outside services, or a third-party model's API.
 - **Authorization boundary crossings.** Whether it exchanges data with any system outside KESTREL.
 - **Cross-domain solution roles.** Whether it submits, receives, or brokers transfers through a cross domain solution, on either side.
 - **Sensitive data handled.** Personal information, credentials or keys, ongoing external data feeds, or files released outside the boundary.
@@ -82,7 +86,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 **Review and approval.** The PMO ISSE reviews each request, and sends it back to the team when an answer is missing or implausible. The PMO ISSE then approves or declines it in the workflow's approval step, which has no other way forward. Approval admits the work into the secure development lifecycle and is not an authorization decision.
 
-**What intake starts.** On approval, an Automation for Jira rule opens linked items for the downstream work, each assigned to the product owner. Every request opens its security impact analysis (`GV-5.11`) and registers the application in Jira Service Management Assets, and nothing deploys without that record (`AP-4.7`). Software the team builds also opens its security requirements and its threat model. A COTS product opens its vendor risk assessment, its boundary threat model, its secure baseline, and its patching instead. An answer showing AI use opens AI use case intake as well.
+**What intake starts.** On approval, an Automation for Jira rule opens linked items for the downstream work, each assigned to the product owner. Every request opens its security impact analysis (`GV-5.11`) and registers the application in Jira Service Management Assets, and nothing deploys without that record (`AP-4.7`). Software the team builds also opens its security requirements and its threat model. A COTS product opens its vendor risk assessment, its boundary threat model, its secure baseline, and its patching instead. An answer showing AI use opens AI use case intake as well. An exposed API opens its security testing (`AP-3.4`), its entry in the runtime API inventory (`AP-5.7`), and its logging (`DE-2.4`), and the request must attach each API's OpenAPI or GraphQL schema. The inventory compares what answers in production with those schemas. Calling other KESTREL services adds those east-west calls to the same inventory. Calling a partner or outside service opens its interconnection agreement review (`GV-5.6`), and calling a third-party model's API opens that dependency's governance (`AI-8.3`).
 
 ---
 

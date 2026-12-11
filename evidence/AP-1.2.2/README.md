@@ -18,6 +18,8 @@ The intake form asks thirteen fixed questions, each with fixed options. Ten are 
 
 The answers are self-reported and unverified. The checklist answers carry into the threat model's 01-metadata.yml marked [ANSWER REQUIRED], and the threat model confirms or corrects each one. The other fifteen checklist items, such as OAuth roles and deserialization, wait for the threat model, since a team cannot answer them before design. ASP version 1.3 lists the questions in Section 1.
 
+**Amended 2028-01-02.** Under CCB-2027-072, intake added two questions on the APIs an application exposes and calls, and a field for each exposed API's schema. That makes fifteen questions, eleven from the checklist and four KESTREL's own. The library item gained an internal or service-to-service API option upstream, and the pin moved to its commit. All eleven filed records were backfilled, and ASP version 1.7 lists the questions.
+
 ## Artifacts
 
 | Artifact | Kind |

@@ -30,6 +30,8 @@ fields:
     label: The payload vendor terms it falls under
   - id: delivery_date
     label: The expected delivery date
+  - id: api_schemas
+    label: Its API schemas, or None
 
 # The fixed questions. Items marked library are the methodology's checklist items,
 # copied from KESTREL's own copy of the methodology (AP-1.4.1), which the intake check
@@ -38,12 +40,20 @@ library:
   file: threat-models/models/central-security-repo/libraries/01-metadata-lib.yml
   imported_from:
     repository: https://github.com/jessestarkey/threat-modeling-2
-    commit: b55e1e94286bfcb3f32d8f7b69c72b9b052d8703
+    commit: 77b9e672de541348f6316743cd77d9be86a86275
 questions:
   - item: Users and exposure
     source: library
     select: multiple
     options: [Internal users, Mission partners, Public users, Internet-facing endpoints]
+  - item: Interfaces exposed
+    source: library
+    select: multiple
+    options: [Public or B2B API, Internal or service-to-service API, GraphQL, WebSockets, Webhook receiver, Search over an index, WebRTC, None]
+  - item: APIs it calls
+    source: kestrel
+    select: multiple
+    options: [Internal services, Partner or outside services, Third-party model APIs, None]
   - item: Authorization boundary crossings
     source: library
     select: multiple
@@ -119,6 +129,14 @@ routing:
     open: [GV-3.1]
   - when: { item: [AI use and model sourcing, Agent capabilities, AI inputs and outputs], any_but: None }
     open: [AI-1.1, AI-1.7]
+  - when: { item: Interfaces exposed, any_of: [Public or B2B API, Internal or service-to-service API, GraphQL, WebSockets, Webhook receiver] }
+    open: [AP-3.4, AP-5.7, DE-2.4]
+  - when: { item: APIs it calls, any_of: [Internal services] }
+    open: [AP-5.7]
+  - when: { item: APIs it calls, any_of: [Partner or outside services] }
+    open: [GV-5.6]
+  - when: { item: APIs it calls, any_of: [Third-party model APIs] }
+    open: [AI-8.3]
 
 # Threat model rigor (AP-1.4.3), from ASP Section 2. A request gets the full model when
 # any rule matches, and otherwise models only its data flows and trust boundaries.
