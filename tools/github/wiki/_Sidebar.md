@@ -31,6 +31,7 @@
 - [CCB Decision Log](Configuration-Control-Board-Decision-Log)
 - [Provider Authorization Register](Provider-Authorization-Register)
 - [Interconnection Agreement Register](Interconnection-Agreement-Register)
+- [Supplier Register](Supplier-Register)
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
 - [Appointment Letter Template](Appointment-Letter-Template)
 

@@ -15,8 +15,8 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCRM Version | 0.3 |
-| Date | 2027-11-03 |
+| SCRM Version | 0.4 |
+| Date | 2028-01-02 |
 | Prepared By | Supply chain lead, with the SCRM team |
 | Reviewed By | ISSM and PMO ISSE |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -31,6 +31,7 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | 0.1 | 2026-11-26 | Supply chain lead | Initial draft for Configuration Control Board review |
 | 0.2 | 2026-11-26 | Supply chain lead | Added developer training and personnel screening clauses to the Tier 1 set |
 | 0.3 | 2027-11-03 | Supply chain lead, with the PMO ISSE | Added the post-quantum readiness questions to Section 3, under NSA advisory PP-26-4956 |
+| 0.4 | 2028-01-02 | Supply chain lead, with the PMO ISSE | Placed every contracted supplier in a tier, added carried encrypted traffic to Tier 2, and pointed Section 2 and the appendix to the Supplier Register |
 
 ---
 
@@ -94,11 +95,13 @@ The SCRM team is a standing group that meets each month and whenever a Tier 1 su
 
 | Tier | Criteria | Examples today | Reassessed |
 |---|---|---|---|
-| 1 | Reaches the fleet, mission data, or keys, or builds what reaches them | The aircraft manufacturer, both payload vendors, Microsoft, Entrust, CyberArk, Palo Alto Networks, GitLab, JFrog, Keyfactor, the penetration testing provider, and the performer | Every year |
-| 2 | Holds security configuration, telemetry, or backups, but no mission data | Atlassian, Splunk, Veeam, NetApp, Cisco, Infoblox, Nozomi Networks, Corelight, the circuit carriers | Every three years |
-| 3 | Reaches no KESTREL data | Blancco, the paging service, the time server vendor | Every three years, with a shorter questionnaire |
+| 1 | Reaches the fleet, mission data, or keys, or builds what reaches them | The aircraft manufacturer, both payload vendors, Microsoft, Red Hat, Entrust, Yubico, CyberArk, Palo Alto Networks, Pomerium, GitLab, JFrog, Keyfactor, Contrast Security, Trellix, the penetration testing provider, and the performer | Every year |
+| 2 | Holds security configuration, telemetry, or backups, or carries encrypted traffic, but no mission data in the clear | Atlassian, Splunk, Veeam, NetApp, Cisco, Infoblox, Nozomi Networks, Corelight, Acalvio, AttackIQ, Bastille, the circuit carriers | Every three years |
+| 3 | Reaches no KESTREL data | Blancco, the paging service, the time server vendor, Tenable, GitGuardian | Every three years, with a shorter questionnaire |
 
 A supplier moves up a tier when what it can reach grows. The AI/ML Governance Charter may raise an AI supplier's tier further for AI exposures.
+
+**The register.** Each supplier's reach, tier, assessments, conditions, findings, and next reassessment are kept in the [Supplier Register](Supplier-Register). A check in the Validate infrastructure workflow derives each tier from the supplier's reach and fails if a supplier was awarded before its assessment or a reassessment is overdue.
 
 **Open-source components.** Open source has no supplier to question or contract with. Its admission runs through the ASP's approved component catalog instead. The supply chain lead watches each admitted product for a change of ownership. Promptfoo is the first case to check, since a larger company acquired it.
 
@@ -202,11 +205,11 @@ Each item below is living data kept where the team works with it.
 
 **Critical Component/Vendor Dependency Map** *(GV-3.3.2, from Phase 2)*: Held in Confluence, with each concentration finding and its treatment.
 
-**Vendor Assessment Findings Register and Supply Chain Risk Finding Register** *(GV-3.1.3, GV-3.3.3)*: Held in Jira. A vendor finding the supplier will not close goes to the steering committee.
+**Vendor Assessment Findings Register and Supply Chain Risk Finding Register** *(GV-3.1.3, GV-3.3.3)*: Held in Jira, and each vendor finding is listed in the [Supplier Register](Supplier-Register). A vendor finding the supplier will not close goes to the steering committee.
 
 **Software/Hardware Supply Chain Risk Assessment, completed report** *(GV-3.3.1, from Phase 2)*: Held in Confluence, updated each year.
 
-**Third-Party Application Registry** *(GV-3.1.4)*: Each self-hosted third-party product's record in Jira Service Management Assets, added once its assessment passes. It links to the supplier's tier and contract rather than restating them.
+**Third-Party Application Registry** *(GV-3.1.4)*: Each self-hosted third-party product's record in Jira Service Management Assets, added once its assessment passes and listed in the [Supplier Register](Supplier-Register). It links to the supplier's tier and contract rather than restating them.
 
 ---
 

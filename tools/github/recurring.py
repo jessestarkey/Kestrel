@@ -203,6 +203,19 @@ CYCLES = {
                      'across the boundary, or a counterpart reporting a compromise'),
         'due': [('2028', '2028-11-30', '2028-12-30')],
     },
+    'GV-3.1.2': {
+        'title': 'Supplier register review',
+        'outcome': 'GV-3.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office',
+        'procedure': f'{WIKI}/Supplier-Register',
+        'scope': ('Confirm each supplier\'s reach and tier still match what it can reach, that every Tier 1 supplier was '
+                  'reassessed within the year and every other supplier within three, and that every open finding has a '
+                  'current owner and date. Record the results in suppliers.yaml and regenerate the register page.'),
+        'triggers': ('a supplier acquisition or ownership change, a public compromise of a supplier, a new contract in '
+                     'the Security Implementation Plan, or a supplier gaining reach into the fleet, mission data, or keys'),
+        'due': [('2028', '2028-12-01', '2028-12-31')],
+    },
     'GV-5.12.3': {
         'title': 'Provider authorization status check',
         'outcome': 'GV-5.12',

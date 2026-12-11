@@ -1,0 +1,746 @@
+# KESTREL's supplier register. GV-3.1.1 to GV-3.1.4.
+#
+# Every contract in the Security Implementation Plan's Section 6 is covered here, either
+# by a supplier assessed before award or by a recorded reason it is relied on another
+# way. check.py derives each supplier's tier from what it can reach, holds each tier to
+# its reassessment cadence, tracks every finding to closure, and confirms every
+# self-hosted third-party product is registered in Jira Service Management Assets.
+#
+# NOTIONAL: KESTREL is fictional. The questionnaire dates, SPRS scores, findings, Jira
+# keys, and Assets keys are invented. The two parent companies recorded below are real
+# ownership changes, and their findings show how the register handles one.
+
+# Reach values and the tier each one puts a supplier in. A supplier takes the highest tier
+# any of its reach values gives. "builds" means it builds or maintains something that
+# reaches the fleet, mission data, or keys.
+reach_tiers:
+  fleet: 1
+  mission data: 1
+  keys: 1
+  builds: 1
+  security configuration: 2
+  telemetry: 2
+  backups: 2
+  encrypted traffic: 2
+  none: 3
+
+# Years between assessments, by tier.
+reassessment_years: {1: 1, 2: 3, 3: 3}
+
+suppliers:
+  microsoft:
+    name: Microsoft
+    contracts: [C02]
+    products: Microsoft 365 DoD and Windows enterprise licensing
+    reach: [mission data, builds]
+    tier: 1
+    foci: None reported
+    evidence: [FedRAMP High authorization package, SOC 2 Type II report]
+    checks: {sprs: 110, sprs_checked: 2027-02-08, exclusions_checked: 2027-02-08}
+    assessments: [2027-02-10]
+    decision: proceed
+    awarded: 2027-03-15
+    next_reassessment: 2028-02-10
+    findings: []
+
+  gitlab:
+    name: GitLab
+    contracts: [C04]
+    products: GitLab Ultimate, self-managed
+    reach: [builds]
+    tier: 1
+    foci: None reported
+    evidence: [SOC 2 Type II report, ISO/IEC 27001 certificate]
+    checks: {sprs: 104, sprs_checked: 2027-09-17, exclusions_checked: 2027-09-17}
+    assessments: [2027-09-20]
+    decision: proceed
+    awarded: 2027-10-25
+    next_reassessment: 2028-09-20
+    findings: []
+
+  jfrog:
+    name: JFrog
+    contracts: [C05]
+    products: Artifactory Enterprise+ with Xray, self-hosted
+    reach: [builds]
+    tier: 1
+    foci: Headquartered in the United States with its main engineering in Israel. Recorded as a tiering input and referred to the PSO.
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 98, sprs_checked: 2027-09-21, exclusions_checked: 2027-09-21}
+    assessments: [2027-09-22]
+    decision: conditions
+    conditions:
+      - what: Name the engineering sites that can push signed Artifactory and Xray releases
+        owner: Supply chain lead
+        due: 2027-12-15
+        state: met
+    awarded: 2027-10-25
+    next_reassessment: 2028-09-22
+    findings: []
+
+  cyberark:
+    name: CyberArk
+    parent: Palo Alto Networks, since February 2026
+    contracts: [C07]
+    products: Privileged Access Manager, self-hosted
+    reach: [keys]
+    tier: 1
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 106, sprs_checked: 2027-05-10, exclusions_checked: 2027-05-10}
+    assessments: [2027-05-12]
+    decision: proceed
+    awarded: 2027-06-14
+    next_reassessment: 2028-05-12
+    findings:
+      - id: SCRM-16
+        severity: Moderate
+        summary: CyberArk now shares a parent with Palo Alto Networks, so one company is behind both the firewalls and privileged access. Its roadmap may change the self-hosted product's interfaces.
+        owner: Supply chain lead
+        due: 2028-03-31
+        state: open
+        jira: SCRM-16
+
+  palo-alto:
+    name: Palo Alto Networks
+    contracts: [C08]
+    products: VM-Series, PA-Series, and Panorama
+    reach: [mission data, security configuration]
+    tier: 1
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 108, sprs_checked: 2027-04-19, exclusions_checked: 2027-04-19}
+    assessments: [2027-04-20]
+    decision: proceed
+    awarded: 2027-05-24
+    next_reassessment: 2028-04-20
+    findings: []
+
+  entrust:
+    name: Entrust
+    contracts: [C10]
+    products: nShield 5 HSMs
+    reach: [keys]
+    tier: 1
+    foci: None reported
+    evidence: [FIPS 140-3 Level 3 certificate, ISO/IEC 27001 certificate]
+    checks: {sprs: 102, sprs_checked: 2027-05-28, exclusions_checked: 2027-05-28}
+    assessments: [2027-06-01]
+    decision: proceed
+    awarded: 2027-07-12
+    next_reassessment: 2028-06-01
+    findings: []
+
+  keyfactor:
+    name: Keyfactor
+    contracts: [C11]
+    products: Keyfactor Command, self-hosted
+    reach: [keys]
+    tier: 1
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 97, sprs_checked: 2027-06-02, exclusions_checked: 2027-06-02}
+    assessments: [2027-06-03]
+    decision: proceed
+    awarded: 2027-07-12
+    next_reassessment: 2028-06-03
+    findings: []
+
+  red-hat:
+    name: Red Hat
+    contracts: [C21]
+    products: Red Hat Enterprise Linux and Ansible Automation Platform
+    reach: [mission data, builds]
+    tier: 1
+    foci: None reported
+    evidence: [ISO/IEC 27001 certificate]
+    checks: {sprs: 110, sprs_checked: 2027-03-05, exclusions_checked: 2027-03-05}
+    assessments: [2027-03-08]
+    decision: proceed
+    awarded: 2027-04-12
+    next_reassessment: 2028-03-08
+    findings: []
+
+  pomerium:
+    name: Pomerium
+    contracts: [C22]
+    products: Pomerium Enterprise, self-hosted
+    reach: [mission data]
+    tier: 1
+    foci: None reported
+    evidence: []
+    checks: {sprs: 88, sprs_checked: 2027-08-13, exclusions_checked: 2027-08-13}
+    assessments: [2027-08-16]
+    decision: conditions
+    conditions:
+      - what: Deliver a CycloneDX SBOM with each release, as the contract requires
+        owner: Supply chain lead
+        due: 2027-11-30
+        state: met
+    awarded: 2027-09-20
+    next_reassessment: 2028-08-16
+    findings: []
+
+  contrast:
+    name: Contrast Security
+    contracts: [C19]
+    products: Contrast Assess and Protect, on-premises
+    reach: [mission data]
+    tier: 1
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 101, sprs_checked: 2027-12-03, exclusions_checked: 2027-12-03}
+    assessments: [2027-12-06]
+    decision: conditions
+    conditions:
+      - what: Confirm the on-premises agents send no telemetry to Contrast's cloud
+        owner: Supply chain lead
+        due: 2028-01-31
+        state: open
+    awarded: null
+    next_reassessment: 2028-12-06
+    findings: []
+
+  yubico:
+    name: Yubico
+    contracts: [C24]
+    products: YubiKey 5 FIPS Series
+    reach: [keys]
+    tier: 1
+    foci: Headquartered in Sweden, with its United States operations in California. Recorded as a tiering input and referred to the PSO.
+    evidence: [FIPS 140-3 certificate]
+    checks: {sprs: 95, sprs_checked: 2027-04-30, exclusions_checked: 2027-04-30}
+    assessments: [2027-05-03]
+    decision: proceed
+    awarded: 2027-06-07
+    next_reassessment: 2028-05-03
+    findings: []
+
+  aircraft-manufacturer:
+    name: The aircraft, ground control station, and launch equipment manufacturer
+    contracts: [C26]
+    products: The aircraft, ground control stations, and launch equipment
+    reach: [fleet, builds]
+    tier: 1
+    foci: None reported
+    evidence: [CMMC Level 2 certificate]
+    checks: {sprs: 110, sprs_checked: 2027-01-15, exclusions_checked: 2027-01-15}
+    assessments: [2027-01-18]
+    decision: conditions
+    conditions:
+      - what: Name every subtier supplier of flight control and datalink firmware
+        owner: Supply chain lead
+        due: 2027-06-30
+        state: met
+    awarded: 2027-02-22
+    next_reassessment: 2028-01-18
+    findings:
+      - id: SCRM-4
+        severity: High
+        summary: The manufacturer would not deliver an SBOM for the flight control firmware before the 2028 production block.
+        owner: Supply chain lead
+        due: 2027-09-30
+        state: closed
+        closure: compensating control
+        escalated: 2027-08-19
+        decision: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block.
+        jira: SCRM-4
+
+  payload-vendor-a:
+    name: Payload Vendor A
+    contracts: [C27]
+    products: Payload A sensors and their processing software
+    reach: [fleet, mission data]
+    tier: 1
+    foci: None reported
+    evidence: [CMMC Level 2 certificate]
+    checks: {sprs: 105, sprs_checked: 2027-02-01, exclusions_checked: 2027-02-01}
+    assessments: [2027-02-03]
+    decision: proceed
+    awarded: 2027-03-08
+    next_reassessment: 2028-02-03
+    findings: []
+
+  payload-vendor-b:
+    name: Payload Vendor B
+    contracts: [C27]
+    products: Payload B sensors and their processing software
+    reach: [fleet, mission data]
+    tier: 1
+    foci: None reported
+    evidence: []
+    checks: {sprs: 91, sprs_checked: 2027-02-01, exclusions_checked: 2027-02-01}
+    assessments: [2027-02-04]
+    decision: conditions
+    conditions:
+      - what: Complete the subtier supplier list, which omitted the sensor firmware house
+        owner: Supply chain lead
+        due: 2027-09-30
+        state: met
+    awarded: 2027-03-08
+    next_reassessment: 2028-02-04
+    findings:
+      - id: SCRM-7
+        severity: High
+        summary: The subtier supplier list omitted the company that writes the sensor firmware.
+        owner: Supply chain lead
+        due: 2027-09-30
+        state: closed
+        closure: vendor fix
+        jira: SCRM-7
+
+  pentest:
+    name: The penetration testing provider
+    contracts: [C28]
+    products: Penetration testing, including the AI red team
+    reach: [mission data, keys]
+    tier: 1
+    foci: None reported
+    evidence: [CMMC Level 2 certificate]
+    checks: {sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}
+    assessments: [2027-10-04]
+    decision: proceed
+    awarded: 2027-11-08
+    next_reassessment: 2028-10-04
+    findings: []
+
+  trellix:
+    name: Trellix
+    contracts: [C32]
+    products: Trellix Application Control for the legacy payload processing workstation
+    reach: [mission data]
+    tier: 1
+    foci: Not yet asked
+    evidence: []
+    checks: {}
+    assessments: []
+    decision: pending
+    awarded: null
+    owner: Supply chain lead
+    needed_by: The option's exercise, only if the replacement workstation slips
+    findings: []
+
+  performer:
+    name: The performer
+    contracts: [prime]
+    products: Engineering, integration, and operations under the prime contract
+    reach: [fleet, mission data, keys, builds]
+    tier: 1
+    foci: None reported
+    evidence: [CMMC Level 2 certificate]
+    checks: {sprs: 110, sprs_checked: 2026-10-01, exclusions_checked: 2026-10-01}
+    assessments: [2026-10-05, 2027-10-04]
+    decision: proceed
+    awarded: 2026-10-30
+    next_reassessment: 2028-10-04
+    findings: []
+
+  atlassian:
+    name: Atlassian
+    contracts: [C03]
+    products: Jira Software, Jira Service Management, and Confluence Data Center
+    reach: [security configuration]
+    tier: 2
+    foci: Headquartered in the United States since 2022, with engineering in Australia. Recorded as a tiering input and referred to the PSO.
+    evidence: [SOC 2 Type II report, ISO/IEC 27001 certificate]
+    checks: {sprs: 100, sprs_checked: 2027-07-30, exclusions_checked: 2027-07-30}
+    assessments: [2027-08-02]
+    decision: proceed
+    awarded: 2027-09-06
+    next_reassessment: 2030-08-01
+    findings: []
+
+  splunk:
+    name: Splunk
+    parent: Cisco, since March 2024
+    contracts: [C06]
+    products: Splunk Enterprise, Enterprise Security, and SOAR, self-hosted
+    reach: [telemetry]
+    tier: 2
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 104, sprs_checked: 2027-04-02, exclusions_checked: 2027-04-02}
+    assessments: [2027-04-05]
+    decision: proceed
+    awarded: 2027-05-10
+    next_reassessment: 2030-04-04
+    findings: []
+
+  cisco:
+    name: Cisco
+    contracts: [C09]
+    products: ACI, APIC, and Identity Services Engine
+    reach: [security configuration]
+    tier: 2
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 107, sprs_checked: 2027-04-02, exclusions_checked: 2027-04-02}
+    assessments: [2027-04-07]
+    decision: proceed
+    awarded: 2027-05-10
+    next_reassessment: 2030-04-06
+    findings: []
+
+  infoblox:
+    name: Infoblox
+    contracts: [C12]
+    products: NIOS and Threat Defense
+    reach: [security configuration, telemetry]
+    tier: 2
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 99, sprs_checked: 2027-06-11, exclusions_checked: 2027-06-11}
+    assessments: [2027-06-14]
+    decision: proceed
+    awarded: 2027-07-19
+    next_reassessment: 2030-06-13
+    findings:
+      - id: SCRM-11
+        severity: Moderate
+        summary: The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed.
+        owner: Supply chain lead
+        due: 2028-03-31
+        state: open
+        jira: SCRM-11
+
+  nozomi:
+    name: Nozomi Networks
+    parent: Mitsubishi Electric, since January 2026
+    contracts: [C13]
+    products: Guardian and Central Management Console
+    reach: [telemetry]
+    tier: 2
+    foci: Wholly owned by Mitsubishi Electric of Japan since January 2026. Recorded as a tiering input and referred to the PSO, who decides with DCSA whether mitigation is needed.
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 96, sprs_checked: 2027-07-02, exclusions_checked: 2027-07-02}
+    assessments: [2027-07-06]
+    decision: proceed
+    awarded: 2027-08-16
+    next_reassessment: 2030-07-05
+    findings:
+      - id: SCRM-15
+        severity: Moderate
+        summary: The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites.
+        owner: PSO
+        due: 2028-02-29
+        state: open
+        jira: SCRM-15
+
+  corelight:
+    name: Corelight
+    contracts: [C14]
+    products: Corelight sensors
+    reach: [telemetry]
+    tier: 2
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 100, sprs_checked: 2027-07-06, exclusions_checked: 2027-07-06}
+    assessments: [2027-07-08]
+    decision: proceed
+    awarded: 2027-08-16
+    next_reassessment: 2030-07-07
+    findings: []
+
+  veeam:
+    name: Veeam
+    contracts: [C15]
+    products: Veeam Data Platform
+    reach: [backups]
+    tier: 2
+    foci: None reported
+    evidence: [ISO/IEC 27001 certificate]
+    checks: {sprs: 98, sprs_checked: 2027-10-28, exclusions_checked: 2027-10-28}
+    assessments: [2027-11-01]
+    decision: proceed
+    awarded: null
+    next_reassessment: 2030-10-31
+    findings: []
+
+  netapp:
+    name: NetApp
+    contracts: [C16]
+    products: StorageGRID
+    reach: [backups]
+    tier: 2
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 103, sprs_checked: 2027-10-29, exclusions_checked: 2027-10-29}
+    assessments: [2027-11-03]
+    decision: proceed
+    awarded: null
+    next_reassessment: 2030-11-02
+    findings: []
+
+  acalvio:
+    name: Acalvio
+    contracts: [C17]
+    products: ShadowPlus, on-premises
+    reach: [security configuration]
+    tier: 2
+    foci: Not yet asked
+    evidence: []
+    checks: {}
+    assessments: []
+    decision: pending
+    awarded: null
+    owner: Supply chain lead
+    needed_by: Before award in Phase 2
+    findings: []
+
+  attackiq:
+    name: AttackIQ
+    contracts: [C18]
+    products: AttackIQ Enterprise, on-premises
+    reach: [security configuration]
+    tier: 2
+    foci: Not yet asked
+    evidence: []
+    checks: {}
+    assessments: []
+    decision: pending
+    awarded: null
+    owner: Supply chain lead
+    needed_by: Before award in Phase 2
+    findings: []
+
+  bastille:
+    name: Bastille
+    contracts: [C23]
+    products: Bastille Enterprise RF detection
+    reach: [telemetry]
+    tier: 2
+    foci: None reported
+    evidence: []
+    checks: {sprs: 92, sprs_checked: 2027-09-10, exclusions_checked: 2027-09-10}
+    assessments: [2027-09-13]
+    decision: proceed
+    awarded: 2027-10-18
+    next_reassessment: 2030-09-12
+    findings: []
+
+  circuit-carriers:
+    name: The circuit carriers
+    contracts: [C25]
+    products: Two diverse data center circuits and the alternate site's circuit
+    reach: [encrypted traffic]
+    tier: 2
+    foci: None reported
+    evidence: [ISO/IEC 27001 certificate]
+    checks: {sprs: 100, sprs_checked: 2027-03-19, exclusions_checked: 2027-03-19}
+    assessments: [2027-03-22]
+    decision: proceed
+    awarded: 2027-04-26
+    next_reassessment: 2030-03-21
+    findings: []
+
+  microchip:
+    name: Microchip Technology
+    contracts: [C20]
+    products: SyncServer S650 time servers
+    reach: [none]
+    tier: 3
+    foci: None reported
+    evidence: []
+    checks: {sprs: 94, sprs_checked: 2027-05-14, exclusions_checked: 2027-05-14}
+    assessments: [2027-05-17]
+    decision: proceed
+    awarded: 2027-06-21
+    next_reassessment: 2030-05-16
+    findings: []
+
+  tenable:
+    name: Tenable
+    contracts: [C29]
+    products: Tenable Attack Surface Management
+    reach: [none]
+    tier: 3
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 103, sprs_checked: 2027-08-20, exclusions_checked: 2027-08-20}
+    assessments: [2027-08-23]
+    decision: proceed
+    awarded: 2027-09-27
+    next_reassessment: 2030-08-22
+    findings: []
+
+  gitguardian:
+    name: GitGuardian
+    contracts: [C29]
+    products: GitGuardian public monitoring
+    reach: [none]
+    tier: 3
+    foci: Headquartered in France. Recorded as a tiering input and referred to the PSO.
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 86, sprs_checked: 2027-08-20, exclusions_checked: 2027-08-20}
+    assessments: [2027-08-23]
+    decision: proceed
+    awarded: 2027-09-27
+    next_reassessment: 2030-08-22
+    findings: []
+
+  blancco:
+    name: Blancco
+    contracts: [C30]
+    products: Blancco Drive Eraser
+    reach: [none]
+    tier: 3
+    foci: Headquartered in Finland. Recorded as a tiering input and referred to the PSO.
+    evidence: [ISO/IEC 27001 certificate]
+    checks: {sprs: 90, sprs_checked: 2027-10-08, exclusions_checked: 2027-10-08}
+    assessments: [2027-10-11]
+    decision: proceed
+    awarded: 2027-11-15
+    next_reassessment: 2030-10-10
+    findings: []
+
+  paging:
+    name: The paging service
+    contracts: [C33]
+    products: The paging service
+    reach: [none]
+    tier: 3
+    foci: None reported
+    evidence: [SOC 2 Type II report]
+    checks: {sprs: 95, sprs_checked: 2027-11-24, exclusions_checked: 2027-11-24}
+    assessments: [2027-11-29]
+    decision: proceed
+    awarded: 2027-12-20
+    next_reassessment: 2030-11-28
+    findings: []
+
+# Contracts relied on another way, so no questionnaire is sent.
+exclusions:
+  - contracts: [C01]
+    party: Microsoft Azure Government (IL5)
+    reason: A provider service relied on through its DoD provisional authorization, checked under Inherited Control Validation (GV-5.12).
+  - contracts: [C31]
+    party: The CSSP service agreement amendment
+    reason: A DoD service relied on through its CSSP certification under GV-5.12, and governed by interconnection agreement KESTREL-ISA-2027-01.
+
+# GV-3.1.4: each self-hosted third-party product's record in Jira Service Management
+# Assets. Every approved intake record for a COTS product must have one. Products adopted
+# before Application Intake existed name no intake record. Versions pinned in code are
+# checked against it, and the rest are Notional.
+applications:
+  confluence:
+    assets: KAPP-101
+    supplier: atlassian
+    product: Confluence Data Center
+    version: '10.2.22'
+    environment: Platform Prod, through the internal edge
+    owner: Platform Team lead
+    criticality: Mission support
+    classification: CUI
+    intake: confluence.yaml
+    registered: 2027-12-23
+  jira:
+    assets: KAPP-102
+    supplier: atlassian
+    product: Jira Software and Jira Service Management Data Center
+    version: '10.3'
+    environment: Platform Prod, through the internal edge
+    owner: Platform Team lead
+    criticality: Mission support
+    classification: CUI
+    intake: null
+    registered: 2027-09-20
+  gitlab:
+    assets: KAPP-103
+    supplier: gitlab
+    product: GitLab Ultimate, self-managed
+    version: '17.11'
+    environment: Platform Prod, through the internal edge
+    owner: Platform Team lead
+    criticality: Mission essential
+    classification: CUI
+    intake: gitlab.yaml
+    registered: 2027-11-26
+  artifactory:
+    assets: KAPP-104
+    supplier: jfrog
+    product: Artifactory Enterprise+ with Xray
+    version: '7.117'
+    environment: Platform Prod, through the internal edge
+    owner: Platform Team lead
+    criticality: Mission essential
+    classification: CUI
+    intake: artifactory.yaml
+    registered: 2027-11-26
+  splunk:
+    assets: KAPP-105
+    supplier: splunk
+    product: Splunk Enterprise, Enterprise Security, and SOAR
+    version: '9.4'
+    environment: The data center's security monitoring segment
+    owner: Security Team lead
+    criticality: Mission essential
+    classification: CUI
+    intake: null
+    registered: 2027-05-24
+  cyberark:
+    assets: KAPP-106
+    supplier: cyberark
+    product: Privileged Access Manager
+    version: '14.6'
+    environment: The data center's management segment
+    owner: Identity Team lead
+    criticality: Mission essential
+    classification: CUI
+    intake: null
+    registered: 2027-06-28
+  keyfactor:
+    assets: KAPP-107
+    supplier: keyfactor
+    product: Keyfactor Command
+    version: '25.2'
+    environment: The data center's management segment
+    owner: Data Team lead
+    criticality: Mission essential
+    classification: CUI
+    intake: null
+    registered: 2027-07-26
+  panorama:
+    assets: KAPP-108
+    supplier: palo-alto
+    product: Panorama
+    version: '11.2'
+    environment: The data center's management segment
+    owner: Network Team lead
+    criticality: Mission essential
+    classification: CUI
+    intake: null
+    registered: 2027-06-07
+  pomerium:
+    assets: KAPP-109
+    supplier: pomerium
+    product: Pomerium Enterprise
+    version: '0.30'
+    environment: Platform Prod, at the internal edge
+    owner: Identity Team lead
+    criticality: Mission essential
+    classification: CUI
+    intake: null
+    registered: 2027-10-04
+  aap:
+    assets: KAPP-110
+    supplier: red-hat
+    product: Ansible Automation Platform
+    version: '2.5'
+    environment: The data center's management segment
+    owner: Platform Team lead
+    criticality: Mission support
+    classification: CUI
+    intake: null
+    registered: 2027-04-26
+  dependency-track:
+    assets: KAPP-111
+    supplier: open-source
+    catalog: infra/artifactory/repositories.yaml
+    product: Dependency-Track
+    version: '5.2.2'
+    environment: Platform Prod
+    owner: Security Team lead
+    criticality: Mission support
+    classification: CUI
+    intake: dependency-track.yaml
+    registered: 2027-12-09

@@ -134,7 +134,10 @@ for name, expect, edit in CASES:
     else:
         board, reg = sample()
         edit(board, reg)
-    code, out = run(board, reg, ('ai-mission-planning-agent', ago(30)) if edit == 'submitted' else None)
+    # The sample leaves the mission-planning agent undecided, so its submission is dated within
+    # the turnaround, whatever the clock says, unless the case is testing an overdue one.
+    when = ago(30) if edit == 'submitted' else received() if edit is not None else None
+    code, out = run(board, reg, ('ai-mission-planning-agent', when) if when else None)
     ok = code == 0 if expect is None else (code != 0 and expect in out)
     failed += not ok
     print(('PASS ' if ok else 'FAIL ') + name + ('' if ok else '\n' + out))

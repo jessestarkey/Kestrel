@@ -1,0 +1,105 @@
+> **Notional system.** KESTREL is fictional. This page stands in for the supplier register in KESTREL's self-hosted Confluence and Jira. Its questionnaire dates, SPRS scores, findings, and keys are invented. The parent companies it records are real ownership changes.
+
+# KESTREL Supplier Register
+
+This register records every commercial supplier, the tier its reach puts it in, the assessment that came before its award, and when it is next reassessed. It also tracks every finding to closure and lists each self-hosted third-party product's record in the asset inventory.
+
+**NIST Control Mapping:** PM-30(1) (partial), SR-6 (partial), CM-8 (partial), held through GV-3.1.
+
+*Traces to GV-3.1.1, GV-3.1.2, GV-3.1.3, and GV-3.1.4.*
+
+**How it is kept.** The register is generated from [`suppliers.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/suppliers.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/check.py) in the Validate infrastructure workflow confirms that every contract in the Security Implementation Plan has a supplier or a recorded exclusion. It also confirms that each tier matches what the supplier can reach, that no supplier was awarded before its assessment, and that no reassessment or finding is overdue. The questionnaire and the tiering rules are set in the [Supply Chain Risk Management Plan](Supply-Chain-Risk-Management-Plan), Section 2. The supply chain lead reviews the whole register each year, through a recurring issue on the board.
+
+---
+
+## Suppliers
+
+| Supplier | Contracts | Reach | Tier | Decision | Awarded | Next reassessment |
+|---|---|---|---|---|---|---|
+| The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2028-01-18 |
+| Contrast Security | C19 | Mission data | 1 | Proceed with conditions | Not yet | 2028-12-06 |
+| CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2028-05-12 |
+| Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-01 |
+| GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2028-09-20 |
+| JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2028-09-22 |
+| Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-03 |
+| Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2028-02-10 |
+| Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2028-04-20 |
+| Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2028-02-03 |
+| Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2028-02-04 |
+| The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2028-10-04 |
+| The performer | Prime contract | Fleet, mission data, keys, builds | 1 | Proceed | 2026-10-30 | 2028-10-04 |
+| Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2028-08-16 |
+| Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2028-03-08 |
+| Trellix | C32 | Mission data | 1 | Not yet assessed | Not yet | Before award, Supply chain lead |
+| Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2028-05-03 |
+| Acalvio | C17 | Security configuration | 2 | Not yet assessed | Not yet | Before award, Supply chain lead |
+| Atlassian | C03 | Security configuration | 2 | Proceed | 2027-09-06 | 2030-08-01 |
+| AttackIQ | C18 | Security configuration | 2 | Not yet assessed | Not yet | Before award, Supply chain lead |
+| Bastille | C23 | Telemetry | 2 | Proceed | 2027-10-18 | 2030-09-12 |
+| The circuit carriers | C25 | Encrypted traffic | 2 | Proceed | 2027-04-26 | 2030-03-21 |
+| Cisco | C09 | Security configuration | 2 | Proceed | 2027-05-10 | 2030-04-06 |
+| Corelight | C14 | Telemetry | 2 | Proceed | 2027-08-16 | 2030-07-07 |
+| Infoblox | C12 | Security configuration, telemetry | 2 | Proceed | 2027-07-19 | 2030-06-13 |
+| NetApp | C16 | Backups | 2 | Proceed | Not yet | 2030-11-02 |
+| Nozomi Networks (Mitsubishi Electric, since January 2026) | C13 | Telemetry | 2 | Proceed | 2027-08-16 | 2030-07-05 |
+| Splunk (Cisco, since March 2024) | C06 | Telemetry | 2 | Proceed | 2027-05-10 | 2030-04-04 |
+| Veeam | C15 | Backups | 2 | Proceed | Not yet | 2030-10-31 |
+| Blancco | C30 | None | 3 | Proceed | 2027-11-15 | 2030-10-10 |
+| GitGuardian | C29 | None | 3 | Proceed | 2027-09-27 | 2030-08-22 |
+| Microchip Technology | C20 | None | 3 | Proceed | 2027-06-21 | 2030-05-16 |
+| The paging service | C33 | None | 3 | Proceed | 2027-12-20 | 2030-11-28 |
+| Tenable | C29 | None | 3 | Proceed | 2027-09-27 | 2030-08-22 |
+
+## Ownership and Foreign Influence
+
+The register records what each supplier reports about its ownership as a tiering input. The PSO and DCSA make any FOCI determination.
+
+| Supplier | What it reports |
+|---|---|
+| JFrog | Headquartered in the United States with its main engineering in Israel. Recorded as a tiering input and referred to the PSO. |
+| Yubico | Headquartered in Sweden, with its United States operations in California. Recorded as a tiering input and referred to the PSO. |
+| Atlassian | Headquartered in the United States since 2022, with engineering in Australia. Recorded as a tiering input and referred to the PSO. |
+| Nozomi Networks | Wholly owned by Mitsubishi Electric of Japan since January 2026. Recorded as a tiering input and referred to the PSO, who decides with DCSA whether mitigation is needed. |
+| GitGuardian | Headquartered in France. Recorded as a tiering input and referred to the PSO. |
+| Blancco | Headquartered in Finland. Recorded as a tiering input and referred to the PSO. |
+
+## Conditions and Findings
+
+| Supplier | Item | Owner | Due | State |
+|---|---|---|---|---|
+| JFrog | Condition: Name the engineering sites that can push signed Artifactory and Xray releases | Supply chain lead | 2027-12-15 | Met |
+| CyberArk | SCRM-16 (Moderate): CyberArk now shares a parent with Palo Alto Networks, so one company is behind both the firewalls and privileged access. Its roadmap may change the self-hosted product's interfaces. | Supply chain lead | 2028-03-31 | Open |
+| Pomerium | Condition: Deliver a CycloneDX SBOM with each release, as the contract requires | Supply chain lead | 2027-11-30 | Met |
+| Contrast Security | Condition: Confirm the on-premises agents send no telemetry to Contrast's cloud | Supply chain lead | 2028-01-31 | Open |
+| The aircraft, ground control station, and launch equipment manufacturer | Condition: Name every subtier supplier of flight control and datalink firmware | Supply chain lead | 2027-06-30 | Met |
+| The aircraft, ground control station, and launch equipment manufacturer | SCRM-4 (High): The manufacturer would not deliver an SBOM for the flight control firmware before the 2028 production block. Escalated 2027-08-19: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block. | Supply chain lead | 2027-09-30 | Closed, compensating control |
+| Payload Vendor B | Condition: Complete the subtier supplier list, which omitted the sensor firmware house | Supply chain lead | 2027-09-30 | Met |
+| Payload Vendor B | SCRM-7 (High): The subtier supplier list omitted the company that writes the sensor firmware. | Supply chain lead | 2027-09-30 | Closed, vendor fix |
+| Infoblox | SCRM-11 (Moderate): The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed. | Supply chain lead | 2028-03-31 | Open |
+| Nozomi Networks | SCRM-15 (Moderate): The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites. | PSO | 2028-02-29 | Open |
+
+## Third-Party Application Registry
+
+Each self-hosted third-party product is registered in Jira Service Management Assets once its supplier passes. The record links to the supplier's tier and contract rather than restating them.
+
+| Assets key | Product | Version | Supplier | Where it runs | Owner | Criticality | Intake record |
+|---|---|---|---|---|---|---|---|
+| KAPP-101 | Confluence Data Center | 10.2.22 | Atlassian | Platform Prod, through the internal edge | Platform Team lead | Mission support | confluence.yaml |
+| KAPP-102 | Jira Software and Jira Service Management Data Center | 10.3 | Atlassian | Platform Prod, through the internal edge | Platform Team lead | Mission support | Predates Application Intake |
+| KAPP-103 | GitLab Ultimate, self-managed | 17.11 | GitLab | Platform Prod, through the internal edge | Platform Team lead | Mission essential | gitlab.yaml |
+| KAPP-104 | Artifactory Enterprise+ with Xray | 7.117 | JFrog | Platform Prod, through the internal edge | Platform Team lead | Mission essential | artifactory.yaml |
+| KAPP-105 | Splunk Enterprise, Enterprise Security, and SOAR | 9.4 | Splunk | The data center's security monitoring segment | Security Team lead | Mission essential | Predates Application Intake |
+| KAPP-106 | Privileged Access Manager | 14.6 | CyberArk | The data center's management segment | Identity Team lead | Mission essential | Predates Application Intake |
+| KAPP-107 | Keyfactor Command | 25.2 | Keyfactor | The data center's management segment | Data Team lead | Mission essential | Predates Application Intake |
+| KAPP-108 | Panorama | 11.2 | Palo Alto Networks | The data center's management segment | Network Team lead | Mission essential | Predates Application Intake |
+| KAPP-109 | Pomerium Enterprise | 0.30 | Pomerium | Platform Prod, at the internal edge | Identity Team lead | Mission essential | Predates Application Intake |
+| KAPP-110 | Ansible Automation Platform | 2.5 | Red Hat | The data center's management segment | Platform Team lead | Mission support | Predates Application Intake |
+| KAPP-111 | Dependency-Track | 5.2.2 | Open source, admitted through the Artifactory catalog | Platform Prod | Security Team lead | Mission support | dependency-track.yaml |
+
+## Contracts Relied On Another Way
+
+| Contract | Party | Why |
+|---|---|---|
+| C01 | Microsoft Azure Government (IL5) | A provider service relied on through its DoD provisional authorization, checked under Inherited Control Validation (GV-5.12). |
+| C31 | The CSSP service agreement amendment | A DoD service relied on through its CSSP certification under GV-5.12, and governed by interconnection agreement KESTREL-ISA-2027-01. |
