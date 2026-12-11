@@ -151,5 +151,6 @@ verification:
   /infra/images/: [Check the compute baselines, Lint the container base images]
   /infra/ansible/: [Test the directory structure, Test the PAW baseline and the Tier 0 silo, Test the domain controllers' audit policy]
   /infra/policy/: [Check each policy exemption against the board's decisions, Check every Azure log reaches the security workspace and Splunk]
-  /infra/inventory/: [Check the asset inventory and licenses, Check the tagging framework, Check the business impact analysis tiers]
+  /infra/inventory/: [Check the asset inventory and licenses, Check the tagging framework, Check the business impact analysis tiers, Check the backup coverage baseline]
+  /infra/backup/: [Check the backup coverage baseline]
   /docs/02-ccsd.md: [Check the CCSD against itself and the SCTM]

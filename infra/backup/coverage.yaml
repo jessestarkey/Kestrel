@@ -1,0 +1,319 @@
+# KESTREL's backup coverage baseline. RC-1.1.1.
+#
+# This file decides what KESTREL backs up, how often, by which mechanism, and for how
+# long. The Contingency Plan's Section 1 summarizes it, and the backup policies RC-1.2
+# builds are set against it. Each system's tier comes from infra/inventory/tagging.yaml
+# where its segment is a landing zone segment, and is set here with a reason where its
+# segment is in the data center or the alternate site. A system may sit above its
+# segment's tier, never below it.
+#
+# Frequencies are derived from each tier's recovery point in
+# infra/inventory/business-impact.yaml, not from the backup platform's default menu.
+# check.py confirms every stateful resource the OpenTofu creates and every data center
+# and alternate site segment is covered, rebuilt from code, or held as logs elsewhere.
+#
+# status: in-place means the code in this repository already does it, and the check
+# confirms the setting. planned means RC-1.2 to RC-1.5 build it. gap means no mechanism
+# that can protect it is yet confirmed, so it carries an owner, a disposition, and a date.
+
+# Frequencies, in minutes, that an entry may name.
+frequencies: {continuous: 0, every 5 minutes: 5, every 15 minutes: 15, hourly: 60, daily: 1440, weekly: 10080}
+
+# Every system also backs up its documentation: its runbook in Confluence, its OpenTofu
+# or Ansible in the source repository, and its exported configuration. A rebuilt system
+# is then reconfigured from its records, never from memory.
+documentation: Each system's runbook is a Confluence page, backed up with the documentation platform. Its OpenTofu and Ansible are in the source repository, backed up with it. A system whose configuration lives only on the device exports it daily into the backup.
+
+systems:
+  # Tier 1. Losing these stops identity, signing, release, or flight control.
+  - name: Identity provider and directory
+    segment: dc-tier0
+    tier: tier1
+    why_tier: The directory authenticates every user and workload, and is first in the restoration order.
+    mechanism: Veeam image backup of each domain controller with application-aware processing, plus the standby directory at the alternate site replicating continuously
+    frequency: continuous
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: planned
+  - name: Data center DNS
+    segment: dc-infrastructure
+    tier: tier1
+    why_tier: Directory-integrated DNS has to return with the directory, or nothing else resolves.
+    mechanism: Directory-integrated zones replicate continuously with the directory and its standby at the alternate site. Veeam also keeps a daily export of the appliances' configuration.
+    frequency: continuous
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: planned
+  - name: PKI and HSMs
+    segment: dc-tier0
+    tier: tier1
+    why_tier: The issuing authorities sign every device, workload, and code-signing certificate.
+    mechanism: Veeam backup of the issuing authorities' servers and databases. HSM key material goes only to the standby nShield at the alternate site, wrapped, and never into Veeam.
+    hsm_keys: standby nShield at the alternate site
+    frequency: every 15 minutes
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: planned
+  - name: Privileged access platform
+    segment: dc-tier0
+    tier: tier1
+    why_tier: Every Tier 0 and Tier 1 administration runs through the CyberArk vault.
+    mechanism: CyberArk's own replication to the standby vault at the alternate site, plus Veeam backup of the vault server
+    frequency: continuous
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: planned
+  - name: Firewall rule base
+    segment: dc-oob-management
+    tier: tier1
+    why_tier: The hubs' rule base carries every permitted flow, and the restoration order puts it fourth.
+    mechanism: The rule base is code in infra/network, applied to Panorama by OpenTofu, so every change is a commit the source repository backs up. Panorama's running configuration is also exported daily into Veeam.
+    frequency: continuous
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: planned
+  - name: Spoke Key Vaults
+    segment: Platform Prod
+    resource_types: [azurerm_key_vault, azurerm_key_vault_key]
+    tier: tier1
+    why_tier: Every spoke's customer-managed keys and secrets are in its vault.
+    mechanism: Soft delete for 90 days with purge protection, so no key can be destroyed before the window closes. Keys can be restored only within the same geography, so a regional loss is recovered by rebuilding each vault from code and re-creating its keys.
+    frequency: continuous
+    retention: 90 days of soft delete
+    status: in-place
+    verify: {file: infra/landing-zone/modules/key-vault/main.tf, has: [purge_protection_enabled      = true, soft_delete_retention_days    = 90]}
+  - name: Source repository and CI/CD pipeline
+    segment: Platform Prod
+    tier: tier1
+    why_tier: Every rebuild runs from the repository and its runners, so it backs up everything marked rebuilt from code.
+    mechanism: GitLab's backup of repositories, the database, and the pipeline configuration, written to the immutable blob store, plus the database's point-in-time restore
+    frequency: every 15 minutes
+    full: daily
+    retention: 35 days, 1 year in the immutable copy
+    status: planned
+  - name: Artifact and model registry
+    segment: Platform Prod
+    tier: tier1
+    why_tier: It holds every signed release and model version the fleet and the mission applications run.
+    mechanism: Artifactory's filestore replicated to an immutable blob container, with its database under point-in-time restore
+    frequency: every 15 minutes
+    full: daily
+    retention: Every signed release for the life of the program
+    status: planned
+  - name: Documentation platform
+    segment: Platform Prod
+    resource_types: [azurerm_postgresql_flexible_server, azurerm_postgresql_flexible_server_database, azurerm_postgresql_flexible_server_configuration, azurerm_postgresql_flexible_server_active_directory_administrator]
+    tier: tier1
+    why_tier: It sits in Platform Prod, and holds the runbooks every other restore follows.
+    mechanism: PostgreSQL flexible server's built-in backups, with transaction logs archived within five minutes. Geo-redundant backup storage is available in US Gov Virginia and is added by RC-1.2.
+    frequency: every 5 minutes
+    full: daily
+    retention: 35 days of point-in-time restore
+    status: in-place
+    verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = 35]}
+  - name: Documentation platform shared home
+    segment: Platform Prod
+    resource_types: [azurerm_storage_account, azurerm_storage_share]
+    tier: tier1
+    why_tier: Confluence's attachments and indexes are in its shared home, so the database alone cannot restore it.
+    mechanism: None confirmed. The share is NFS on Premium Files, and Azure Backup supports NFS shares only in private preview. The frequency is what Tier 1 needs, for RC-1.2 to meet.
+    frequency: every 15 minutes
+    retention: 35 days
+    status: gap
+    gap:
+      owner: Platform Team
+      disposition: protect
+      interim: Zone-redundant storage protects against a zone failure, not against deletion or corruption.
+      plan: RC-1.2 picks a mechanism, such as a scheduled job that copies the share read-only into the immutable blob store, and records the choice in the Security Implementation Plan.
+      due: 2028-03-31
+  - name: Service desk platform
+    segment: Platform Prod
+    tier: tier1
+    why_tier: It sits in Platform Prod with the other shared services.
+    mechanism: Jira's database under point-in-time restore, and its shared home copied into the immutable blob store
+    frequency: every 15 minutes
+    full: daily
+    retention: 35 days, 1 year in the immutable copy
+    status: planned
+  - name: Vulnerability monitor
+    segment: Platform Prod
+    tier: tier1
+    why_tier: It sits in Platform Prod with the other shared services.
+    mechanism: Dependency-Track's PostgreSQL server under the same built-in backups as the documentation platform's. Its SBOMs can be re-imported from the registry.
+    frequency: every 5 minutes
+    retention: 35 days of point-in-time restore
+    status: in-place
+    verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = 35]}
+  - name: Evidence store
+    segment: Platform Prod
+    resource_types: [azurerm_storage_container, azurerm_storage_container_immutability_policy]
+    tier: tier1
+    why_tier: It holds records under retention lock that cannot be recreated.
+    mechanism: Blob versioning and a time-based immutability policy, on geo-redundant storage
+    frequency: continuous
+    retention: 1095 days under the immutability policy
+    status: in-place
+    verify: {file: infra/landing-zone/evidence/main.tf, has: [versioning_enabled  = true, account_replication_type          = "GRS"]}
+  - name: Ground segment configuration
+    segment: Fleet operating sites
+    tier: tier1
+    why_tier: Flight control depends on it, and the fleet integrates in Phase 3.
+    mechanism: The manufacturer's configuration export, taken on every configuration change and copied into Veeam at the data center
+    frequency: continuous
+    full: daily
+    retention: Every fielded configuration for the life of the aircraft
+    status: planned
+
+  # Tier 2. Losing these stops analysis, the data lake, partner access, or monitoring.
+  - name: Mission data lake
+    segment: dc-mt1-data-lake, dc-mt2-data-lake, dc-shared-reports
+    tier: tier2
+    why_tier: Collection, analysis, and partner release each fail at a day without it.
+    mechanism: StorageGRID with S3 Object Lock, replicated to the alternate site's backup copies. Aircraft keep each recording until its backup completes.
+    frequency: daily
+    retention: Under each payload vendor's data rights, and at least 1 year
+    status: planned
+  - name: Security monitoring platform
+    segment: dc-security-monitoring
+    tier: tier2
+    why_tier: The restoration order puts Splunk fifth, so the rest of the recovery is watched.
+    mechanism: Veeam backup of the Splunk configuration and knowledge objects. Indexed data is held by indexer replication and DE-3's archive, not this backup.
+    frequency: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: planned
+  - name: Data center application hosts
+    segment: dc-app-hosts
+    tier: tier2
+    why_tier: The Data Team's pipelines and the signals conversion server feed the data lake.
+    mechanism: Veeam image backup of each host
+    frequency: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: planned
+  - name: IT/OT staging servers
+    segment: it-ot-dmz
+    tier: tier2
+    why_tier: Every transfer from the operating sites passes through them.
+    mechanism: Veeam image backup. Staged files are transient and are resent from the aircraft storage modules.
+    frequency: daily
+    retention: 35 days on disk
+    status: planned
+  - name: Mission team applications and databases
+    segment: Mission Team 1 Prod, Mission Team 2 Prod
+    tier: tier2
+    why_tier: Analysis and partner release fail at a day without them.
+    mechanism: Each database under point-in-time restore, and each application rebuilt from code and the registry
+    frequency: daily
+    retention: 35 days
+    status: planned
+  - name: Edge services
+    segment: DMZ
+    resource_types: [azurerm_application_gateway, azurerm_web_application_firewall_policy]
+    tier: tier2
+    why_tier: Analyst and partner access enter through them.
+    mechanism: Rebuilt from code. They hold configuration only, which is in the source repository.
+    frequency: daily
+    retention: Every committed version, in the source repository
+    status: in-place
+  - name: Model serving
+    segment: ML Prod
+    tier: tier2
+    why_tier: Detection and analysis fail at a day without the fielded models.
+    mechanism: Rebuilt from code, with each model version pulled from the registry
+    frequency: daily
+    retention: Every model version, in the registry
+    status: planned
+
+  # Tier 3. Development, test, training scratch, and experimentation.
+  - name: Training and experimentation
+    segment: ML Dev/Test, dc-ml-training-zone
+    tier: tier3
+    why_tier: Retraining becomes intolerable only at seven days.
+    mechanism: Veeam daily incremental with a weekly full for the training zone, and snapshots of experiment workspaces
+    frequency: daily
+    full: weekly
+    retention: 30 days
+    status: planned
+  - name: Dev/test spokes
+    segment: Platform Dev/Test, Mission Team 1 Dev/Test, Mission Team 2 Dev/Test
+    tier: tier3
+    why_tier: Nothing in development or test stops the mission.
+    mechanism: Daily snapshots of any database or share, and everything else rebuilt from code
+    frequency: daily
+    full: weekly
+    retention: 30 days
+    status: planned
+
+  # The backups themselves.
+  - name: Backup repository
+    segment: dc-backup, alt-backup
+    tier: tier1
+    why_tier: Every other restore reads from it.
+    mechanism: Veeam's primary repository at the data center, copied as each backup completes to the alternate site's hardened repository and to object-locked storage, so one copy is out of reach of an attacker holding the data center
+    frequency: continuous
+    full: daily
+    retention: 1 year in the immutable copy
+    status: planned
+
+# Segments whose devices hold configuration only, covered by another entry.
+covered_elsewhere:
+  dc-oob-management: Its devices' configuration is exported daily under Firewall rule base and Data center DNS, and in each device's own Ansible.
+  alt-infrastructure: The standby resolvers and time server replicate from the data center's, and are rebuilt from Ansible.
+  alt-tier0: The standby directory, issuing authority, vault, and HSM client are the replicas the Tier 1 entries name.
+  alt-oob-management: Its devices' configuration is exported daily, as at the data center.
+
+# Resource types that hold configuration only. The source repository is their backup,
+# and OpenTofu rebuilds them.
+rebuilt_from_code:
+  - azurerm_resource_group
+  - azurerm_role_assignment
+  - azurerm_role_definition
+  - azurerm_role_management_policy
+  - azurerm_pim_eligible_role_assignment
+  - azurerm_user_assigned_identity
+  - azurerm_federated_identity_credential
+  - azurerm_virtual_network
+  - azurerm_virtual_network_peering
+  - azurerm_subnet
+  - azurerm_subnet_route_table_association
+  - azurerm_subnet_network_security_group_association
+  - azurerm_route_table
+  - azurerm_network_security_group
+  - azurerm_network_interface
+  - azurerm_network_interface_backend_address_pool_association
+  - azurerm_lb
+  - azurerm_lb_rule
+  - azurerm_lb_probe
+  - azurerm_lb_backend_address_pool
+  - azurerm_private_endpoint
+  - azurerm_private_dns_zone
+  - azurerm_private_dns_zone_virtual_network_link
+  - azurerm_policy_definition
+  - azurerm_policy_set_definition
+  - azurerm_management_group_policy_assignment
+  - azurerm_management_group_policy_remediation
+  - azurerm_resource_policy_exemption
+  - azurerm_disk_encryption_set
+  - azurerm_dedicated_host_group
+  - azurerm_dedicated_host
+  - azurerm_monitor_private_link_scope
+  - azurerm_monitor_private_link_scoped_service
+  - azurerm_eventhub_namespace_customer_managed_key
+  # The firewalls and clusters are stateless. Their configuration is code, and their
+  # workloads' data is in the databases and shares above.
+  - azurerm_linux_virtual_machine
+  - azurerm_kubernetes_cluster
+  - azurerm_kubernetes_cluster_node_pool
+  # VDI images are rebuilt by the image pipeline from code.
+  - azurerm_shared_image_gallery
+  - azurerm_shared_image
+
+# Resource types that hold logs or log transport. Logs are kept under DE-3's retention and
+# archive, not this baseline.
+logs:
+  - azurerm_log_analytics_workspace
+  - azurerm_log_analytics_data_export_rule
+  - azurerm_monitor_diagnostic_setting
+  - azurerm_monitor_aad_diagnostic_setting
+  - azurerm_network_watcher_flow_log
+  - azurerm_eventhub_namespace
+  - azurerm_eventhub

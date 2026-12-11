@@ -57,6 +57,10 @@ jobs:
         run: |
           python3 infra/inventory/check_business_impact.py
           python3 infra/inventory/test_check_business_impact.py
+      - name: Check the backup coverage baseline
+        run: |
+          python3 infra/backup/check.py
+          python3 infra/backup/test_check.py
       - name: Check the continuous monitoring plan against its sources
         run: |
           python3 tools/conmon/check.py

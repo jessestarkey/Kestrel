@@ -6,6 +6,10 @@
 
 Backup coverage will follow three criticality tiers, set from the business impact analysis and recorded as tags in Jira Service Management Assets. Tier 1 holds every service whose loss stops identity, signing, release, or flight control. Tier 1 assets are tagged in Phase 1 against provisional objectives, and the tags are confirmed when the analysis completes in Phase 2.
 
+A coverage baseline records what each tier backs up. It names 24 systems, each with its tier, mechanism, frequency, and retention, and sets each frequency from its tier's recovery point. Configuration-only resources, such as networks, policies, firewall nodes, and cluster nodes, are rebuilt from code, so the source repository is their backup. A check in the Validate infrastructure workflow confirms that every resource the OpenTofu creates and every data center and alternate site segment is accounted for. Five systems are already protected by settings in the code, such as 35 days of point-in-time restore on the PostgreSQL servers and purge protection on the Key Vaults.
+
+However, one system has no confirmed mechanism yet. The documentation platform's shared home is an NFS share, and Azure Backup supports NFS shares only in preview. The Platform Team owns that gap and picks a mechanism by 2028-03-31. Until then, zone-redundant storage protects the share against a zone failure, but not against deletion or corruption.
+
 Azure Backup protects cloud services in immutable vaults copied to US Gov Arizona. In the data center, Veeam protects each service, with copies going to the alternate site and to immutable Blob storage in the second region. Tier 1 services are protected from Phase 1 under provisional objectives, and the rest join in Phase 2. From Phase 2, Azure Policy and the OpenTofu modules bind each cloud resource's Azure Backup policy from its criticality tag, and the pipeline rejects any untagged resource. A resource therefore cannot be created without backup. Veeam's policies on premises follow the same tiers, bound through Ansible.
 
 Some services cannot be backed up directly, so Ansible jobs export them on their tier's schedule and Veeam protects the exports. These include Jira Service Management, the ACI controller, the vault contents, and the network appliances. The foundation model deployments are defined as code, so they need no backup. HSM key backups are handled separately. They go only to the alternate site's nShield HSM, wrapped, and never into Veeam.
@@ -16,7 +20,7 @@ Backups are checked, not assumed. Veeam and Azure Backup job results go to Splun
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RC-1.1: Backup Coverage Strategy | Planned | CP-9 | [RC-1.1](../04-sip/10-recovery.md#rc-11-backup-coverage-strategy) | CP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#1-essential-functions-critical-assets-and-coverage-scope) |
+| RC-1.1: Backup Coverage Strategy | Partially Does | CP-9 | [RC-1.1](../04-sip/10-recovery.md#rc-11-backup-coverage-strategy) | CP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#1-essential-functions-critical-assets-and-coverage-scope) |
 | RC-1.2: Automated Backup for Supported Services | Planned | CP-9, CP-10(2) | [RC-1.2](../04-sip/10-recovery.md#rc-12-automated-backup-for-supported-services) |  |
 | RC-1.3: Backup Unsupported Services | Planned | CP-9 | [RC-1.3](../04-sip/10-recovery.md#rc-13-backup-unsupported-services) |  |
 | RC-1.4: OT/Legacy Configuration and Engineering Backup | Planned | CP-9, CM-2(3) | [RC-1.4](../04-sip/10-recovery.md#rc-14-otlegacy-configuration-and-engineering-backup) |  |

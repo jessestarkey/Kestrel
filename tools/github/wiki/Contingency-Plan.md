@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.3 |
-| Date | 2028-01-03 |
+| CP Version | 0.4 |
+| Date | 2028-01-04 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -33,6 +33,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.1 | 2026-11-26 | Platform Team lead | Initial draft for Configuration Control Board review |
 | 0.2 | 2027-11-02 | Platform Team lead | Added the platform admin VDI pool to the restoration order, at Tier 1, since every Tier 1 administration runs through it |
 | 0.3 | 2028-01-03 | Platform Team lead, with the program manager | Recorded the basis and the program manager's provisional approval of each tier's objectives in Section 3, and moved Tier 3 backups from weekly to daily to meet its recovery point |
+| 0.4 | 2028-01-04 | Platform Team lead | Made the coverage baseline the record of what each tier backs up, and recorded the documentation platform's shared home as a coverage gap |
 
 ---
 
@@ -68,6 +69,10 @@ Every function also rests on identity, the PKI, the hubs and circuits, and the s
 | 3 | Dev/test, training scratch, and experimentation | Daily incremental, with a weekly full backup |
 
 Every tier also backs up its runbooks and its OpenTofu, so a restore never depends on what was lost. HSM key backups go only to the standby HSM at the alternate site, wrapped, and never into Veeam.
+
+**The coverage baseline.** The table above summarizes the [coverage baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage.yaml) (`infra/backup/coverage.yaml`), which is the record. It names each system's tier, mechanism, frequency, and retention, and marks what the code already does, what the backup work still builds, and what has no confirmed mechanism yet. Configuration-only resources are rebuilt from code, so the source repository is their backup. A check in the Validate infrastructure workflow confirms every resource the OpenTofu creates and every site segment is accounted for, and that each frequency meets its tier's recovery point.
+
+One gap is open. The documentation platform's shared home is an NFS share, and Azure Backup supports NFS shares only in preview. The Platform Team owns it, and picks a mechanism by 2028-03-31. Until then, zone-redundant storage protects it against a zone failure but not against deletion or corruption.
 
 ---
 
