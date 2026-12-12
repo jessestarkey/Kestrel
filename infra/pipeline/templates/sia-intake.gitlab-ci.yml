@@ -9,6 +9,12 @@
 # before the ISSM has analyzed it. The classification, with the triggers it signals and
 # the checks that verify it afterward, is kept as the job's sia-intake.json artifact.
 #
+# The change-note job checks the same merge request's description, its change record
+# under CMP Section 2. DI-2.2.1 to DI-2.2.3. It fails until the four impact questions are
+# answered and the test environment and result are recorded, with an exception and its
+# extra verification when the change was tested nowhere. The parsed note is kept as
+# change-note.json.
+#
 # The job clones the templates project at SIA_REF, as the pipeline integrity guard
 # does, and reads the merge request with the same read_api group token,
 # PIPELINE_GUARD_TOKEN. Every project includes this file, and since adding or removing
@@ -34,3 +40,16 @@ sia-intake:
     when: always
     paths:
       - sia-intake.json
+
+change-note:
+  stage: .pre
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - git clone --quiet --depth 1 --branch "$SIA_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/sia
+    - python3.12 /tmp/sia/scripts/change_note.py
+  artifacts:
+    when: always
+    paths:
+      - change-note.json

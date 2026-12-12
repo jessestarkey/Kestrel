@@ -5426,6 +5426,21 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.2.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.2.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.2.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.2.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.2.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.2.5"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-1.5.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for GV-1.5.1"
@@ -5450,7 +5465,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "887b21b0-8a6f-51e4-979c-6dd5009ab8c4",
-              "description": "Implemented through DI-2.2 (Planned), NE-1.1 (Partially Does), AI-8.10 (Planned), GV-1.5 (Currently Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-2.2 (Currently Does), NE-1.1 (Partially Does), AI-8.10 (Planned), GV-1.5 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -5525,13 +5540,20 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.2.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.2.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "dead0be3-5405-5e59-97ac-80710dd41498",
-              "description": "Implemented through DI-2.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-2.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -5627,6 +5649,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.2.2"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.11.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for GV-5.11.1"
@@ -5646,7 +5673,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "8fe31256-1e66-599d-83c0-c786645ba738",
-              "description": "Implemented through DI-2.2 (Planned), AI-8.10 (Planned), GV-5.11 (Currently Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-2.2 (Currently Does), AI-8.10 (Planned), GV-5.11 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -5673,13 +5700,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.2.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.2.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "7ae153ba-0011-5228-a337-dbb8af06b146",
-              "description": "Implemented through DI-2.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-2.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]

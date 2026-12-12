@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.19 |
-| Date | 2028-01-10 |
+| CMP Version | 0.20 |
+| Date | 2028-01-14 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -46,6 +46,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.17 | 2027-12-28 | Platform Team lead, with the Security Team | Added audit record integrity, the separated logging administration, and full-disk behavior to Section 15, decision CCB-2027-069 |
 | 0.18 | 2028-01-09 | Platform Team lead, with the Security Team | Added the landing zone pipeline, the Tier 0 workstation path, the secure defaults table, and detection of changes made outside code to Section 1. Replaced the claim that Azure Policy denies portal creation, which it cannot do, under decision CCB-2027-079 |
 | 0.19 | 2028-01-10 | Platform Team lead, with the Security Team | Split the criticality tag into mission criticality and recovery objective, making eight required tags |
+| 0.20 | 2028-01-14 | Platform Team lead, with the Security Team | Added the change record definition, the merge request change note, post-change validation, and privileged activation citations to Section 2 |
 
 ---
 
@@ -113,11 +114,11 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 
 ## 2. Change Management
 
-*Traces to DI-2.2.1, DI-2.2.2, DI-2.2.5, NE-1.1.3, and GV-5.11.1.*
+*Traces to DI-2.2.1 to DI-2.2.5, NE-1.1.3, and GV-5.11.1.*
 
-**Standard changes.** A merged GitLab merge request is the change record for anything defined as code. Jira Service Management holds the record for everything else, including fleet changes. Each change records the components it touches, its security impact note, and its test result.
+**Standard changes.** A merged GitLab merge request is the change record for anything defined as code. Jira Service Management holds the record for everything else, including fleet changes. Each change records the components it touches, its security impact note, and its test result. The [change record definition](https://github.com/jessestarkey/Kestrel/blob/main/infra/jira/change.yaml) sets those fields for both. A Change request in Jira Service Management is built from it, and every merge request opens with a [template](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/merge_request_templates/Default.md) asking the same questions. A [change note job](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/change_note.py) refuses the merge until each question is answered and the test is recorded.
 
-**Testing.** Cloud changes are tested in the owning team's stage cluster first. Tier 0 and data center changes go first to the alternate site's standby or a lab. A change with neither records an exception and gets extra verification after it lands. A post-change compliance scan closes the record.
+**Testing.** Cloud changes are tested in the owning team's stage cluster first. Tier 0 and data center changes go first to the alternate site's standby or a lab. Azure infrastructure is tested through its reviewed plan and the policy gate on it. A change with none of these records an exception and gets extra verification after it lands. A post-change compliance scan closes the record. For Azure, the apply job [asks Azure Policy for a fresh scan](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/post_change_scan.py) of every resource group the plan touched, and fails if any resource is non-compliant. A data center change reruns its Ansible playbook in check mode, which must report no drift. A Tier 0 administrator runs the same scan after a workstation apply.
 
 **Impact analysis.** The security impact note answers four questions:
 
@@ -141,7 +142,9 @@ The reviewer approves on that assessed risk, not on the change alone. Every chan
 
 **Network changes.** Every firewall, SDN, or DNS rule change is a merge request with a second reviewer. The shared rule base goes to the board. Each ground segment firewall's rule set sits in Fleet Operations' repository, reviewed the same way and loaded in a maintenance window.
 
-**Emergency changes.** An emergency change is one that cannot wait for the weekly board without leaving an incident uncontained or a mission service down. The incident lead or the Platform Team lead declares it. It runs through CyberArk, with the justification recorded on the change record when it is made. The board reviews it within two business days and confirms it, adjusts it, or reverses it.
+**Emergency changes.** An emergency change is one that cannot wait for the weekly board without leaving an incident uncontained or a mission service down. The incident lead or the Platform Team lead declares it. It runs through CyberArk, with the justification recorded on the change record when it is made. The board reviews it within two business days and confirms it, adjusts it, or reverses it. The emergency record names who declared it and the CyberArk or PIM session used. CyberArk does not reliably require a reason when a session connects, so the session's ID on the record is what ties the two together.
+
+**Citing the record.** PIM asks for a ticket number on every activation. A change cites its CHG record, and incident work cites its IR record. A [Splunk detection](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/change-control.yaml) flags an activation citing neither, and the board reviews the change it served. Jira Service Management's records do not reach Splunk, so the detection checks the citation's form, not that the record exists.
 
 ---
 

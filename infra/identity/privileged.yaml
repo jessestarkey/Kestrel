@@ -62,10 +62,12 @@ tiers:
     active_expire_after: P15D
 
 # Every activation asks for a justification and a fresh certificate sign-in, AMP
-# Section 2's step-up.
+# Section 2's step-up, and a ticket number citing the change or incident record it
+# serves, CMP Section 2. DI-2.2.5.
 activation:
   require_justification: true
   require_multifactor_authentication: true
+  require_ticket_info: true
 
 # Role-assignable groups in Entra ID, activated through PIM for Groups. The approver for
 # a Tier 0 group is another Tier 0 administrator, since PIM never lets requesters

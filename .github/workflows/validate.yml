@@ -225,6 +225,10 @@ jobs:
           python3 infra/jira/check.py
           python3 infra/jira/test_check.py
           python3 infra/jira/check_due_dates.py
+      - name: Check the change record and what enforces it
+        run: |
+          python3 infra/jira/check_change.py
+          python3 infra/jira/test_check_change.py
       - name: Check the threat model libraries and register
         run: |
           python3 tools/threat-models/check_libraries.py

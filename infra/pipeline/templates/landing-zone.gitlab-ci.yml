@@ -11,6 +11,9 @@
 #   3. landing-zone-apply waits in the root's protected environment until a Platform Team
 #      lead who did not start the pipeline approves the plan. It then applies that plan
 #      file, so nothing changes between review and apply.
+#   4. The same job then asks Azure Policy for a fresh scan of every resource group the
+#      plan touched, and fails if any resource is non-compliant. Its post-change.json
+#      closes the change record. DI-2.2.4, under CMP Section 2.
 # The jobs run only on main, only on the protected landing-zone runner, so code that has
 # not merged never reaches the runner's identity. A Tier 0 root never appears here: a Tier
 # 0 administrator applies it from a privileged access workstation with the same commands.
@@ -61,3 +64,8 @@ landing-zone-apply:
     name: landing-zone/$ROOT
   script:
     - tofu -chdir="infra/$ROOT" apply -input=false plan.tfplan
+    - tofu -chdir="infra/$ROOT" show -json plan.tfplan > /tmp/plan.json
+    - python3.12 infra/pipeline/scripts/post_change_scan.py /tmp/plan.json
+  artifacts:
+    when: always
+    paths: [post-change.json]

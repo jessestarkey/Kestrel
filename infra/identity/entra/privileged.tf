@@ -2,8 +2,9 @@
 #
 # Built from ../privileged.yaml. Membership of each administrative group is eligible only,
 # for at most 90 days, and is activated through PIM for Groups for the tier's window,
-# with a justification and a fresh certificate sign-in. A Tier 0 activation needs another
-# Tier 0 administrator's approval. Each window ends on its own, with no one acting.
+# with a justification, a fresh certificate sign-in, and a ticket number citing its
+# change or incident record. A Tier 0 activation needs another Tier 0 administrator's
+# approval. Each window ends on its own, with no one acting.
 
 locals {
   priv = yamldecode(file("${path.module}/../privileged.yaml"))
@@ -18,6 +19,7 @@ resource "azuread_group_role_management_policy" "admins" {
     maximum_duration                   = local.priv.tiers[each.value.tier].max_activation
     require_justification              = local.priv.activation.require_justification
     require_multifactor_authentication = local.priv.activation.require_multifactor_authentication
+    require_ticket_info                = local.priv.activation.require_ticket_info
     require_approval                   = local.priv.tiers[each.value.tier].require_approval
 
     dynamic "approval_stage" {

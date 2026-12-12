@@ -54,7 +54,7 @@ Two paths bypass the normal review, and both are reviewed afterward instead. An 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | DI-2.1: Secure Resource Provisioning | Currently Does | CM-6(1) | [DI-2.1](../04-sip/03-device-and-infrastructure.md#di-21-secure-resource-provisioning) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
-| DI-2.2: Asset Lifecycle Change Control | Planned | CM-3, CM-3(2), CM-4, CM-4(1) | [DI-2.2](../04-sip/03-device-and-infrastructure.md#di-22-asset-lifecycle-change-control) | CMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#2-change-management) |
+| DI-2.2: Asset Lifecycle Change Control | Currently Does | CM-3, CM-3(2), CM-4, CM-4(1) | [DI-2.2](../04-sip/03-device-and-infrastructure.md#di-22-asset-lifecycle-change-control) | CMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#2-change-management) |
 | DI-2.3: Resource Decommissioning Governance | Planned | MP-6, MP-6(1), CM-8, SA-22 | [DI-2.3](../04-sip/03-device-and-infrastructure.md#di-23-resource-decommissioning-governance) | CMP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#3-decommissioning-and-end-of-life) |
 | DI-2.4: Controlled Maintenance and Support | Planned | MA-1, MA-2, MA-3, MA-3(1), MA-3(2), MA-3(3), MA-6, MA-2(2), MA-5(1) | [DI-2.4](../04-sip/03-device-and-infrastructure.md#di-24-controlled-maintenance-and-support) | CMP [Section 14](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#14-maintenance) |
 

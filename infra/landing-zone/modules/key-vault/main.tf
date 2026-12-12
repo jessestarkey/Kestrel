@@ -123,7 +123,8 @@ resource "azurerm_pim_eligible_role_assignment" "tier0" {
 }
 
 # Activating the key administrator role is Tier 0: one hour, with another Tier 0
-# administrator's approval, a justification, and a fresh certificate sign-in.
+# administrator's approval, a justification, a fresh certificate sign-in, and a ticket
+# number citing its change or incident record.
 resource "azurerm_role_management_policy" "key_admin" {
   scope              = azurerm_key_vault.this.id
   role_definition_id = azurerm_role_definition.key_admin.role_definition_resource_id
@@ -132,6 +133,7 @@ resource "azurerm_role_management_policy" "key_admin" {
     maximum_duration                   = local.tier0.max_activation
     require_justification              = true
     require_multifactor_authentication = true
+    require_ticket_info                = true
     require_approval                   = true
 
     approval_stage {

@@ -4,7 +4,8 @@ The rules:
   (1) Nothing is standing. Tier 0 activates for at most an hour with approval, Tier 1
       for at most four hours, eligibility lasts at most 90 days, and an active
       assignment at most 15. AMP Section 10 states the same windows.
-  (2) Every activation needs a justification and a fresh certificate sign-in.
+  (2) Every activation needs a justification, a fresh certificate sign-in, and a ticket
+      number citing its change or incident record, CMP Section 2.
   (3) Every Entra group the policy names exists in the Entra root, and a Tier 0 group
       names its approvers. Owner and User Access Administrator are Tier 0.
   (4) Every class of built-in account the plan names has a CyberArk safe, the HSM,
@@ -58,6 +59,8 @@ if 'for up to one hour' not in sec10 or 'for up to four hours' not in sec10:
 # (2) Activation.
 if not (pol['activation']['require_justification'] and pol['activation']['require_multifactor_authentication']):
     errors.append('every activation needs a justification and a fresh certificate sign-in')
+if not pol['activation'].get('require_ticket_info'):
+    errors.append('every activation needs a ticket number citing its change or incident record')
 
 # (3) Groups and roles.
 admin = set(re.findall(r'^\s+"([^"]+)"\s*=', tfvars.split('units =')[0], re.M))

@@ -4,7 +4,8 @@
 # Built from ../../identity/privileged.yaml, so every subscription beneath inherits it.
 # Owner and User Access Administrator are Tier 0: one hour, with another Tier 0
 # administrator's approval. Contributor is Tier 1: four hours. Every activation needs a
-# justification and a fresh certificate sign-in, and every assignment expires.
+# justification, a fresh certificate sign-in, and a ticket number citing its change or
+# incident record, and every assignment expires.
 
 locals {
   priv = yamldecode(file("${path.module}/../../identity/privileged.yaml"))
@@ -19,6 +20,7 @@ resource "azurerm_role_management_policy" "management_group" {
     maximum_duration                   = local.priv.tiers[each.value.tier].max_activation
     require_justification              = local.priv.activation.require_justification
     require_multifactor_authentication = local.priv.activation.require_multifactor_authentication
+    require_ticket_info                = local.priv.activation.require_ticket_info
     require_approval                   = local.priv.tiers[each.value.tier].require_approval
 
     dynamic "approval_stage" {

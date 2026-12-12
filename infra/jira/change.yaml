@@ -1,0 +1,91 @@
+# The change record. DI-2.2.1 to DI-2.2.5, under CMP Section 2.
+#
+# A merged GitLab merge request is the change record for anything defined as code. Its
+# description answers this file's impact questions and test fields, from the merge
+# request template in infra/gitlab/merge_request_templates/Default.md, and
+# infra/pipeline/scripts/change_note.py refuses the merge until they are answered.
+# Everything else, including fleet changes and every emergency change, is a Change
+# request in Jira Service Management, built from this file by the Platform Team's
+# service desk automation. check_change.py tests this file against CMP Section 2, the
+# merge request template, the Security Impact Analysis intake, the privileged access
+# policy, and the change control detections.
+
+service_desk: KESTREL Service Desk
+request_type: Change
+record_id: 'CHG-\d{4}-\d{4}'
+
+# The two kinds of change, and who may declare each. An emergency change is one that
+# cannot wait for the weekly board without leaving an incident uncontained or a mission
+# service down.
+change_types:
+  standard:
+    approver: A second reviewer from the owning team, who is not the requester
+  emergency:
+    declared_by: [Incident lead, Platform Team lead]
+    review_within_business_days: 2
+    reviewed_by: Configuration Control Board
+
+# The security impact note. The four questions, word for word from CMP Section 2, are
+# asked on every change record and every merge request.
+impact_questions:
+  - Which components does the change touch, and what is their criticality?
+  - Does it change a boundary, a trust relationship, or an identity's access?
+  - Which controls does it affect, and does it weaken any of them?
+  - Could it reach an aircraft, a station, or a datalink?
+
+# Where a change is tested before production. DI-2.2.3. A change tested nowhere names its
+# exception and the extra verification it gets after it lands.
+test_environments:
+  - id: stage-cluster
+    for: Cloud changes, in the owning team's stage cluster
+  - id: landing-zone-plan
+    for: Azure infrastructure changes, through the reviewed plan and the policy gate on it
+  - id: alternate-site-standby
+    for: Tier 0 and data center changes, on the alternate site's standby
+  - id: lab
+    for: Tier 0, data center, and fleet changes, in the integration lab
+  - id: none
+    for: A change with no test environment
+    requires: [Test exception, Extra verification]
+
+# The fields of a Change request, in order. A merge request answers the same ones in its
+# description, apart from those marked service_desk_only.
+fields:
+  - { name: Change type, kind: select, options: [standard, emergency], required: true }
+  - { name: Components, kind: asset-objects, required: true }
+  - { name: Impact note, kind: questions, required: true }
+  - { name: Test environment, kind: select, options_from: test_environments, required: true }
+  - { name: Test result, kind: text, required: true }
+  - { name: Test exception, kind: text, required_when: { Test environment: none } }
+  - { name: Extra verification, kind: text, required_when: { Test environment: none } }
+  - { name: SIA record, kind: text, pattern: 'SIA-\d{4}-\d{4}', required_when: { Change type: emergency } }
+  - { name: Declared by, kind: user, required_when: { Change type: emergency }, service_desk_only: true }
+  - { name: Privileged session, kind: text, required_when: { Change type: emergency }, service_desk_only: true }
+  - { name: Post-change result, kind: text, required_at: Closed, service_desk_only: true }
+
+# The workflow. A standard change is approved before it is made. An emergency change is
+# made first and reviewed by the board within two business days, which confirms it,
+# adjusts it, or reverses it. No change closes without its post-change result. DI-2.2.4.
+workflow:
+  standard: [Open, Approved, Implemented, Closed]
+  emergency: [Open, Implemented, Board review, Closed]
+  close_requires: Post-change result
+  review_sla: { status: Board review, business_days: 2 }
+
+# The changes that go to the Configuration Control Board, word for word from CMP
+# Section 2.
+board:
+  - Any change to the shared rule base on the hubs, the alternate site firewall, and the SDN controller
+  - Any change to the identity provider
+  - A new or changed interconnection
+  - A change to a system prompt's roles or limits
+  - A change to any governing plan the AO does not approve
+  - A change a reviewer contests, or one the impact note rates High
+
+# The privileged activations a change uses must cite its record, or an incident's. PIM
+# asks for a ticket number on every activation, and the detection flags one that cites
+# neither. DI-2.2.5.
+privileged_citation:
+  pim_ticket_required: true
+  incident_record_id: 'IR-\d{4}-\d{4}'
+  detection: Privileged activation cites no change or incident record

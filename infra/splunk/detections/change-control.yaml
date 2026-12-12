@@ -1,0 +1,28 @@
+# Privileged activations that cite no change or incident record. DI-2.2.5, under CMP
+# Section 2.
+#
+# PIM asks for a ticket number on every activation, from infra/identity/privileged.yaml,
+# but it does not check what is typed. A change, emergency or not, cites its CHG record,
+# and incident work cites its IR record, so an activation citing neither is either a
+# change made without a record or a mistyped citation. The Configuration Control Board
+# reviews each one at its next meeting, or within two business days if it was an
+# emergency. Jira Service Management's records do not reach Splunk, so the detection
+# checks the citation's form, not that the record exists. The field names are the
+# AuditLogs table's, as the workspace exports it, and are confirmed against the first
+# activations the export delivers.
+detections:
+  - name: Privileged activation cites no change or incident record
+    description: A PIM activation's ticket number is not a CHG or IR record ID. The activating administrator adds the record to the activation's review, and the board reviews the change it served.
+    search: >-
+      index=azure Type=AuditLogs LoggedByService=PIM Result=success OperationName="*(PIM activation)"
+      | eval ticket=mvindex('AdditionalDetails{}.value', mvfind('AdditionalDetails{}.key', "^TicketNumber$"))
+      | where isnull(ticket) OR NOT match(ticket, "^(CHG|IR)-\d{4}-\d{4}$")
+      | stats count values(OperationName) AS operation values(ticket) AS ticket latest(_time) AS last_activation BY InitiatedBy.user.userPrincipalName TargetResources{}.displayName
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [InitiatedBy.user.userPrincipalName]
+    drilldown:
+      name: The administrator's activations over the last week
+      search: index=azure Type=AuditLogs LoggedByService=PIM InitiatedBy.user.userPrincipalName="$InitiatedBy.user.userPrincipalName$" earliest=-7d
