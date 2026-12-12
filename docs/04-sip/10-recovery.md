@@ -318,7 +318,7 @@
 
 | Activity | Phase | Control Type | Cross-Cutting Discipline | Maturity Model | ConMon Activity | Level of Effort | Cost | Time Estimation |
 |---|---|---|---|---|---|---|---|---|
-| RC-3.1.1: RTO/RPO Determination per System/Data Criticality Tier | 1 (pinned) | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| RC-3.1.1: RTO/RPO Determination per Recovery Tier | 1 (pinned) | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RC-3.1.2: RTO/RPO Validation against Actual Recovery Test Results | 2 | Process | None | Level 1 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 **Pinned:** RC-3.1.1: The four-hour services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.

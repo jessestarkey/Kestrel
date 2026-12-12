@@ -1,4 +1,4 @@
-# RK-3.2.1: BIA Methodology Definition and Criticality Tiering
+# RK-3.2.1: BIA Methodology Definition and Impact Ratings
 
 > **Notional system.** KESTREL is fictional. Artifacts marked Real exist in this repository and pass its checks. Those marked Notional are what a live system would hold.
 
@@ -22,10 +22,12 @@ The [provisional analysis](https://github.com/jessestarkey/Kestrel/blob/main/inf
 
 | Artifact | Kind |
 |---|---|
-| [Risk Management Program Charter, Section 6, Business Impact Analysis Methodology and Criticality Tiering](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#6-business-impact-analysis-methodology-and-criticality-tiering), version 0.4 | Real, in this repository |
+| [Risk Management Program Charter, Section 6, Business Impact Analysis Methodology and Impact Ratings](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#6-business-impact-analysis-methodology-and-impact-ratings), version 0.6 | Real, in this repository |
 | [The provisional business impact analysis](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/business-impact.yaml), [its check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/check_business_impact.py), and [its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/test_check_business_impact.py) | Real, in this repository |
 | [Decision CCB-2027-044](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) in the Configuration Control Board decision log | Real, in this repository |
 | The program manager's approval record in Confluence | Notional, would exist in a live system |
+
+**Amended 2028-01-10.** Under CCB-2027-081, the method yields two results for each process. Its recovery objective comes from the first horizon at which an outage becomes intolerable. Its mission criticality is the worse of that outage and what a wrong or compromised output would affect. SABER v2.0 renamed this activity from BIA Methodology Definition and Criticality Tiering to match, and charter Section 6 took the same title.
 
 ## How It Was Verified
 

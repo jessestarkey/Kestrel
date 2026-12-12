@@ -10909,7 +10909,7 @@
    "level": 2
   },
   "RC-3.1.1": {
-   "title": "RTO/RPO Determination per System/Data Criticality Tier",
+   "title": "RTO/RPO Determination per Recovery Tier",
    "phase": 1,
    "level": 1
   },
@@ -11819,7 +11819,7 @@
    "level": 2
   },
   "RK-3.2.1": {
-   "title": "BIA Methodology Definition and Criticality Tiering",
+   "title": "BIA Methodology Definition and Impact Ratings",
    "phase": 1,
    "level": 1
   },

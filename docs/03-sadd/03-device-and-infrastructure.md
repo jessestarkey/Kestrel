@@ -174,7 +174,7 @@
     - **Supplemental Guidance:** This activity gives owners and tags a coherent grouping but does not itself carry the outcome's CM-8(4) obligation. That is why it is Level 2, while the Tagging Framework and Tagging Enforcement are mandatory. Revisit the scheme as environments, business units, and boundaries change.
 
 - **DI-1.3.2: Tagging Framework**
-    - **Description:** Define the tag taxonomy applied to every asset, with required tags for owner, environment, data classification, mission-impact criticality tier, system boundary, public exposure, and the vendor end-of-life and end-of-support dates for the asset's hardware, operating system, or platform version, which establishes the accountable-owner metadata that satisfies the inventory's accountability-information requirement.
+    - **Description:** Define the tag taxonomy applied to every asset, with required tags for owner, environment, data classification, mission criticality, recovery tier, system boundary, public exposure, and the vendor end-of-life and end-of-support dates for the asset's hardware, operating system, or platform version, which establishes the accountable-owner metadata that satisfies the inventory's accountability-information requirement.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
@@ -182,7 +182,7 @@
     - **Level of Effort:** Low
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity defines the owner tag that carries the outcome's CM-8(4) obligation, plus environment, classification, criticality, boundary, exposure, and end-of-life tags. The criticality tier and the exposure tag feed Risk-Based Prioritization Criteria. Define criticality in the program's own mission-impact language, and mark an asset publicly exposed when unauthenticated or untrusted parties can reach it from a public network. The end-of-life and end-of-support dates feed End-of-Life and End-of-Support Refresh Planning, so record them separately where the vendor publishes them separately.
+    - **Supplemental Guidance:** This activity defines the owner tag that carries the outcome's CM-8(4) obligation, plus the other tags the Description lists. Recovery tier answers for availability, mission criticality for availability and integrity, and data classification for confidentiality, so keep them as separate tags. Mission criticality and exposure feed Risk-Based Prioritization Criteria, and the recovery tier feeds the backup policy standard. Mark an asset publicly exposed when unauthenticated or untrusted parties can reach it from a public network, and record end-of-life and end-of-support dates separately where the vendor publishes them separately.
 
 - **DI-1.3.3: Tagging Enforcement**
     - **Description:** Deploy tool-enforced controls that verify required tags are present and current on every asset, blocking or flagging untagged resources so ownership and classification metadata does not decay as assets are provisioned and changed.
@@ -1170,7 +1170,7 @@
     - **Supplemental Guidance:** This activity carries the outcome's SI-2 (partial) and SI-2(3) (partial) mappings, setting the remediation period as tiered benchmarks. Recompute a deadline when its inputs change, since removing public exposure lengthens it and a new KEV listing shortens it. For a known exploited flaw that gives total control, require a check for prior compromise alongside the fix, and hand any sign of it to Incident-Scoped Log Analysis and Investigation. An IAVM or KEV due date earlier than the internal tier still governs, as IAVM/Security Directive Intake and Compliance Tracking does for IAVA, IAVB, and IAVT directives.
 
 - **DI-4.8.2: Risk-Based Prioritization Criteria**
-    - **Description:** Define the decision criteria that place each discovered vulnerability in a remediation tier from four yes-or-no inputs, namely whether the asset is publicly exposed, whether the flaw is in the CISA Known Exploited Vulnerabilities catalog, whether an adversary can automate its exploitation, and whether exploitation gives total rather than partial control, adjusted by the asset's mission-impact criticality tag, and document the criteria and the tier each combination maps to in the VPMP.
+    - **Description:** Define the decision criteria that place each discovered vulnerability in a remediation tier from four yes-or-no inputs, namely whether the asset is publicly exposed, whether the flaw is in the CISA Known Exploited Vulnerabilities catalog, whether an adversary can automate its exploitation, and whether exploitation gives total rather than partial control, adjusted by the asset's mission criticality tag, and document the criteria and the tier each combination maps to in the VPMP.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)

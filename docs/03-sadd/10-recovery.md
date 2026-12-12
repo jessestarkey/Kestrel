@@ -24,7 +24,7 @@
 **Activities:**
 
 - **RC-1.1.1: Backup Scope/Coverage Requirements Definition**
-    - **Description:** Determine which systems, data classes, and items of system and security documentation require backup and at what frequency, tier each against the criticality rating the program already holds, and record the result as the coverage baseline the CP consolidates.
+    - **Description:** Determine which systems, data classes, and items of system and security documentation require backup and at what frequency, assign each the recovery tier the BIA set, and record the result as the coverage baseline the CP consolidates.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -46,7 +46,7 @@
     - **Supplemental Guidance:** Assets are lost in the space between the three workstreams, since a service nobody enrolled is absent from every workstream's status view. That is why this analysis runs at the strategy level. It differs from the reconciliation Backup Compliance and Coverage Monitoring runs, because it asks whether any mechanism able to protect the asset exists at all.
 
 - **RC-1.1.3: Backup Coverage Strategy Periodic Review and Update**
-    - **Description:** Review the coverage baseline on its defined cycle, revise it whenever a system is added or retired, a criticality tier changes, or a recovery point objective is revised, and reissue it to the workstreams and the policy standard built against it.
+    - **Description:** Review the coverage baseline on its defined cycle, revise it whenever a system is added or retired, a recovery tier changes, or a recovery point objective is revised, and reissue it to the workstreams and the policy standard built against it.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -265,7 +265,7 @@
     - **Supplemental Guidance:** Track the age of the last successful run, since a console showing no failures looks the same as one whose collector stopped. Ingest the OT path's last-export record deliberately, or the program monitors only two of three workstreams. Collect duration too, since a job whose runtime doubles will soon miss its window.
 
 - **RC-1.6.2: Alert Configuration**
-    - **Description:** Route each failure and stale-backup condition to the owner recorded for the affected resource, with a severity taken from its criticality tier and a defined interval after which an unacknowledged alert escalates.
+    - **Description:** Route each failure and stale-backup condition to the owner recorded for the affected resource, with a severity taken from its recovery tier and a defined interval after which an unacknowledged alert escalates.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -287,7 +287,7 @@
     - **Supplemental Guidance:** This activity carries the outcome's CP-9(1) (full) mapping. It catches silent corruption, which job monitoring cannot see because the job that wrote a corrupt copy succeeded. It proves a copy is readable and consistent, while Backup Recovery Testing proves restorability under CP-9(2). A monthly cycle covers the older copies the platform does not recheck on write.
 
 - **RC-1.6.4: Backup/DR Posture Dashboard**
-    - **Description:** Present job success rate, age of the last good copy against each tier's recovery point objective, and outstanding coverage gaps in one view keyed to criticality tier, and scope access to the audiences that act on it.
+    - **Description:** Present job success rate, age of the last good copy against each tier's recovery point objective, and outstanding coverage gaps in one view keyed to recovery tier, and scope access to the audiences that act on it.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** Visualize
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
@@ -295,7 +295,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CA-7 (partial) mapping. The view reports rather than determines, drawing its objectives and test results from Recovery Readiness and its gap figures from Backup Compliance and Coverage Monitoring. Key the view to criticality tier, and scope access, since a map of what the program cannot recover helps an adversary. It is Level 2 because the alerting activities already meet the mandatory floor.
+    - **Supplemental Guidance:** This activity carries the outcome's CA-7 (partial) mapping. The view reports rather than determines, drawing its objectives and test results from Recovery Readiness and its gap figures from Backup Compliance and Coverage Monitoring. Key the view to recovery tier, and scope access, since a map of what the program cannot recover helps an adversary. It is Level 2 because the alerting activities already meet the mandatory floor.
 
 ### RC-1.7: Backup Compliance and Coverage Monitoring
 
@@ -445,7 +445,7 @@
 **Activities:**
 
 - **RC-2.3.1: Immutability Configuration**
-    - **Description:** Lock stored copies under a write-once, read-many retention policy for the period each criticality tier requires, using the platform's compliance-mode lock rather than a governance-mode lock the account that set it can also release, confirm that no administrative role can shorten or remove it, and record the retention-lock period per tier in the CP.
+    - **Description:** Lock stored copies under a write-once, read-many retention policy for the period each recovery tier requires, using the platform's compliance-mode lock rather than a governance-mode lock the account that set it can also release, confirm that no administrative role can shorten or remove it, and record the retention-lock period per tier in the CP.
     - **Control Type:** Technical
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -488,8 +488,8 @@
 
 **Activities:**
 
-- **RC-3.1.1: RTO/RPO Determination per System/Data Criticality Tier**
-    - **Description:** Derive a recovery time objective and a recovery point objective for each criticality tier from the mission consequence the Manage pillar's BIA established, and record both per tier in the CP as the reference the backup frequencies, replication windows, and failover designs are built against.
+- **RC-3.1.1: RTO/RPO Determination per Recovery Tier**
+    - **Description:** Derive a recovery time objective and a recovery point objective for each recovery tier from the outage consequence the Manage pillar's BIA established, and record both per tier in the CP as the reference the backup frequencies, replication windows, and failover designs are built against.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -497,7 +497,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CP-2(3) (full) and CP-9 (partial) mappings. Set objectives per tier, since per-system figures are unmaintainable and the tier is the unit backup and failover designs use. Derive figures from consequence rather than current capability. Where the enterprise BIA has not reached a process, state the needed objective and its assumption for the BIA to confirm. Price a zero objective as a continuously replicated standby.
+    - **Supplemental Guidance:** This activity carries the outcome's CP-2(3) (full) and CP-9 (partial) mappings. Set objectives per tier, since per-system figures are unmaintainable and the tier is the unit backup and failover designs use. Derive figures from outage consequence rather than current capability or mission criticality. Where the enterprise BIA has not reached a process, state the needed objective and its assumption for the BIA to confirm. Price a zero objective as a continuously replicated standby.
 
 - **RC-3.1.2: RTO/RPO Validation against Actual Recovery Test Results**
     - **Description:** Compare each tier's published objective against the elapsed time and data loss the restoration tests and disaster recovery exercises actually produced, and close the difference either with a funded engineering change or with a revised objective, recording which was chosen and who approved it.

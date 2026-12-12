@@ -594,7 +594,7 @@
 **Activities:**
 
 - **RS-2.4.1: Business Impact Classifications**
-    - **Description:** Rate every system, service, and data store in the inventory against a tiered criticality scheme that states for each tier the mission consequence it represents and the response commitment it carries, name an owner accountable for each rating, and record the scheme in the IRP.
+    - **Description:** Rate every system, service, and data store in the inventory against a mission criticality scheme that counts what a wrong or compromised output would affect as well as an outage, states for each level the mission consequence it represents and the response commitment it carries, name an owner accountable for each rating, and record the scheme in the IRP.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -602,7 +602,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's RA-9 (partial) mapping. Keep the scheme to three or four tiers and state how few assets belong in the top one. Watch for under-rating of assets that matter indirectly, such as the identity platform, DNS, PKI, and the log pipeline. Review annually against the asset inventory, coordinated with the Recovery focus area's contingency planning owner so both read the same register.
+    - **Supplemental Guidance:** This activity carries the outcome's RA-9 (partial) mapping. Keep the scheme to three or four levels and state how few assets belong in the top one. Watch for under-rating of assets that matter indirectly, such as the identity platform, DNS, PKI, and the log pipeline. Review annually against the asset inventory, coordinated with the Recovery focus area's contingency planning owner so both read the same register.
 
 - **RS-2.4.2: Business Impact Scoring Integration into Incident Prioritization**
     - **Description:** Expose the criticality rating as a field the incident platform reads from the asset inventory automatically, and make it an input the severity calculation consumes rather than a note in the record's body a responder is expected to notice.

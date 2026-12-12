@@ -28,7 +28,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | Charter | SADD outcomes | Status |
 |---|---|---|
 | [Governance Program Charter](Governance-Program-Charter) | GV-1, GV-2 | Version 0.3, Sections 2 and 4 approved, the rest pending their approvers |
-| [Risk Management Program Charter](Risk-Management-Program-Charter) | RK-1 to RK-3 | Version 0.5, Sections 1 and 6 approved, the rest pending their approvers |
+| [Risk Management Program Charter](Risk-Management-Program-Charter) | RK-1 to RK-3 | Version 0.6, Sections 1 and 6 approved, the rest pending their approvers |
 | [AI/ML Governance Charter](AI-ML-Governance-Charter) | GV-4 | Draft 0.7, 2028-01-08, Sections 1 and 4 approved, with Section 7 added for AI used in security work |
 | [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | CO-4.1 | Draft 0.2, for Configuration Control Board review in Phase 2 |
 

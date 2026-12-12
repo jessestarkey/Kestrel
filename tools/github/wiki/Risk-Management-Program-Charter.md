@@ -17,7 +17,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.5 |
+| Charter Version | 0.6 |
 | Date | 2028-01-10 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
@@ -34,6 +34,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.3 | 2027-11-18 | PMO ISSE | Named the plans that use Section 1's units, and recorded Section 1's approval |
 | 0.4 | 2027-11-19 | Program manager | Added signing and releasing to Section 6's processes, as the Contingency Plan already listed it, stated when an outage is intolerable, and recorded Section 6's approval |
 | 0.5 | 2028-01-10 | Program manager | Split Section 6's results into recovery objectives, from outages alone, and mission criticality, the worse of an outage and a wrong or compromised output |
+| 0.6 | 2028-01-10 | PMO ISSE | Renamed Section 6 to match the SABER template's Impact Ratings title, with no change to its approved content |
 
 ---
 
@@ -214,7 +215,7 @@ A tie goes to the older finding. Effort is in the score because a ranking that i
 
 ---
 
-## 6. Business Impact Analysis Methodology and Mission Criticality
+## 6. Business Impact Analysis Methodology and Impact Ratings
 
 *Traces to RK-3.2.1 and RK-3.2.3.*
 
@@ -294,7 +295,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
 | 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Pending |
-| 6. Business Impact Analysis Methodology and Mission Criticality | The program manager | Approved 2027-11-19 |
+| 6. Business Impact Analysis Methodology and Impact Ratings | The program manager | Approved 2027-11-19 |
 
 **Circulated To:** every team lead, the Security Team, the steering committee, the intelligence mission leads, Fleet Operations, and IT Operations.
 
