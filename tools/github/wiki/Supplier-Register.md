@@ -16,7 +16,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 
 | Supplier | Contracts | Reach | Tier | Decision | Awarded | Next reassessment |
 |---|---|---|---|---|---|---|
-| The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2028-01-18 |
+| The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2029-01-15 |
 | Contrast Security | C19 | Mission data | 1 | Proceed with conditions | Not yet | 2028-12-06 |
 | CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2028-05-12 |
 | Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-01 |

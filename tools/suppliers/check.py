@@ -6,7 +6,8 @@ The rules:
   (2) Each supplier's tier is the one its reach gives, and every reach value is known.
   (3) An awarded supplier was assessed, its SPRS score checked, and its exclusion check
       done on or before the award, and its decision let the award proceed. A supplier
-      not yet assessed has an owner and a point it is needed by.
+      not yet assessed has an owner and a point it is needed by. Every reassessment after
+      the award rechecked the SPRS score and the exclusions on or before its date.
   (4) A decision with conditions gives each an owner, a due date, and a state, and no
       open condition is past due.
   (5) The next reassessment falls within the tier's cadence of the last assessment and
@@ -93,6 +94,10 @@ for sid, s in suppliers.items():
         for k in ('sprs_checked', 'exclusions_checked'):
             if not checks.get(k) or day(checks[k]) > award:
                 errors.append(f'{sid}: needs {k.replace("_", " ")} on or before its award')
+        for a in [x for x in done if x > award]:
+            r = next((r for r in s.get('rechecks') or [] if day(r.get('assessment')) == a), None)
+            if not r or 'sprs' not in r or any(not r.get(k) or day(r[k]) > a for k in ('sprs_checked', 'exclusions_checked')):
+                errors.append(f'{sid}: its reassessment of {a} has no SPRS and exclusion recheck on or before it')
         if award > clock:
             errors.append(f'{sid}: has an award date after the clock')
     if done:

@@ -24,7 +24,8 @@ reach_tiers:
   encrypted traffic: 2
   none: 3
 
-# Years between assessments, by tier.
+# Years between assessments, by tier. Each reassessment after award records its own SPRS
+# and exclusion checks under rechecks, while checks keeps the ones made before award.
 reassessment_years: {1: 1, 2: 3, 3: 3}
 
 suppliers:
@@ -224,8 +225,13 @@ suppliers:
     tier: 1
     foci: None reported
     evidence: [CMMC Level 2 certificate]
+    # Reassessed 2028-01-15: the questionnaire answered again with no ownership change and
+    # no new subtier firmware supplier, the CMMC certificate still current, and SCRM-4's
+    # hash check at receipt still in force until the 2028 block's SBOM arrives.
     checks: {sprs: 110, sprs_checked: 2027-01-15, exclusions_checked: 2027-01-15}
-    assessments: [2027-01-18]
+    assessments: [2027-01-18, 2028-01-15]
+    rechecks:
+      - {assessment: 2028-01-15, sprs: 110, sprs_checked: 2028-01-13, exclusions_checked: 2028-01-13}
     decision: conditions
     conditions:
       - what: Name every subtier supplier of flight control and datalink firmware
@@ -233,7 +239,7 @@ suppliers:
         due: 2027-06-30
         state: met
     awarded: 2027-02-22
-    next_reassessment: 2028-01-18
+    next_reassessment: 2029-01-15
     findings:
       - id: SCRM-4
         severity: High
@@ -330,6 +336,8 @@ suppliers:
     evidence: [CMMC Level 2 certificate]
     checks: {sprs: 110, sprs_checked: 2026-10-01, exclusions_checked: 2026-10-01}
     assessments: [2026-10-05, 2027-10-04]
+    rechecks:
+      - {assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}
     decision: proceed
     awarded: 2026-10-30
     next_reassessment: 2028-10-04
