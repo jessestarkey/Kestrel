@@ -31,6 +31,7 @@ CASES = {
     'a system not in the baseline': ('    system: Vulnerability monitor\n', '    system: Vulnerability dashboard\n'),
     # (4)
     'custom code with no record': ('    intake: ai-coding-agent.yaml\n', '    intake: null\n'),
+    'a fielded product with no intake record': ('    intake: panorama.yaml\n', '    intake: null\n'),
     'an approved request still proposed': ('    assets: KAPP-117\n    origin: first-party\n    lifecycle: in development\n',
                                            '    assets: KAPP-117\n    origin: first-party\n    lifecycle: proposed\n'),
     'a built application marked third-party': ('    assets: KAPP-118\n    origin: first-party\n', '    assets: KAPP-118\n    origin: third-party\n'),

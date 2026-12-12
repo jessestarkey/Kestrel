@@ -1,0 +1,32 @@
+# Intake record, backfilled. Panorama was fielded in Phase 1 before intake existed, so this
+# record was written after the fact from its built configuration, and the PMO ISSE
+# approved it on 2028-01-14. Answers marked [ANSWER REQUIRED] wait for the threat model
+# to confirm them.
+record: Panorama
+backfilled: true
+status: Approved
+approved: 2028-01-14
+fields:
+  purpose: Central management of every Palo Alto firewall's rule base, and the collector its logs pass through on the way to Splunk
+  owning_team: Platform Team
+  product_owner: Network Team lead
+  host: The data center's management segment
+  payload_vendor_terms: None
+  delivery_date: Delivered 2027-06-07, before intake existed
+  api_schemas: Palo Alto Networks' published PAN-OS XML and REST API references for the deployed version
+answers:
+  Users and exposure: Internal users
+  Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]
+  APIs it calls: Internal services [ANSWER REQUIRED]
+  Authorization boundary crossings: Exchanges data with systems outside the program
+  Cross-domain solution roles: None
+  Sensitive data handled: Credentials or keys
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: No [ANSWER REQUIRED]
+  AI use and model sourcing: None
+  Agent capabilities: None
+  Called by AI agents: 'No'
+  AI inputs and outputs: None
+  Development and delivery: Commercial or open-source software only
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface, Vendor remote support

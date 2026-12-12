@@ -13,7 +13,7 @@ fields:
   purpose: Summarizes Splunk alerts for the analyst on duty, who decides every response
   owning_team: Security Team
   product_owner: ISSM
-  host: The security services spoke, calling the Azure OpenAI deployment
+  host: The data center's security monitoring segment, calling the Azure OpenAI deployment in ML Prod over F32
   payload_vendor_terms: None
   delivery_date: Phase 2
   api_schemas: openapi.yaml in the alert triage service's repository, for the endpoint Splunk SOAR calls

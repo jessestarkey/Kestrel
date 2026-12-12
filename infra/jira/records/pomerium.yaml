@@ -1,0 +1,32 @@
+# Intake record, backfilled. Pomerium Enterprise was fielded in Phase 1 before intake existed, so this
+# record was written after the fact from its built configuration, and the PMO ISSE
+# approved it on 2028-01-14. Answers marked [ANSWER REQUIRED] wait for the threat model
+# to confirm them.
+record: Pomerium Enterprise
+backfilled: true
+status: Approved
+approved: 2028-01-14
+fields:
+  purpose: The identity-aware proxy performer laptops reach the teams' repositories and CI interfaces through
+  owning_team: Platform Team
+  product_owner: Identity Team lead
+  host: Platform Prod, at the internal edge
+  payload_vendor_terms: None
+  delivery_date: Delivered 2027-10-04, before intake existed
+  api_schemas: Pomerium's published Enterprise API reference for the deployed version
+answers:
+  Users and exposure: Internal users
+  Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]
+  APIs it calls: Internal services [ANSWER REQUIRED]
+  Authorization boundary crossings: None
+  Cross-domain solution roles: None
+  Sensitive data handled: Credentials brokered for other services
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: 'No'
+  AI use and model sourcing: None
+  Agent capabilities: None
+  Called by AI agents: 'No'
+  AI inputs and outputs: None
+  Development and delivery: Commercial or open-source software only
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface

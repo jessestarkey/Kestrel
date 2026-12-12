@@ -42,7 +42,7 @@ applications:
     owner: Security
     product_owner: ISSM
     system: Security monitoring platform
-    host: The security services spoke, calling the Azure OpenAI deployment. No spoke has that name, so the threat model places it [ANSWER REQUIRED]
+    host: The data center's security monitoring segment, calling the Azure OpenAI deployment in ML Prod over F32
     mission_criticality: administrative
     classification: CUI
     intake: ai-alert-triage.yaml
@@ -134,7 +134,7 @@ applications:
     opened: 2027-12-16
 
   # Third-party. Registered once the supplier passed assessment (GV-3.1.4). Products
-  # adopted before Application Intake existed name no intake record.
+  # adopted before Application Intake existed name their backfilled intake record.
   confluence:
     assets: KAPP-101
     origin: third-party
@@ -163,7 +163,7 @@ applications:
     host: Platform Prod, through the internal edge
     mission_criticality: mission-essential
     classification: CUI
-    intake: null
+    intake: jira.yaml
     opened: 2027-09-20
   gitlab:
     assets: KAPP-103
@@ -208,7 +208,7 @@ applications:
     host: The data center's security monitoring segment
     mission_criticality: mission-support
     classification: CUI
-    intake: null
+    intake: splunk.yaml
     opened: 2027-05-24
   cyberark:
     assets: KAPP-106
@@ -223,7 +223,7 @@ applications:
     host: The data center's management segment
     mission_criticality: mission-critical
     classification: CUI
-    intake: null
+    intake: cyberark.yaml
     opened: 2027-06-28
   keyfactor:
     assets: KAPP-107
@@ -238,7 +238,7 @@ applications:
     host: The data center's management segment
     mission_criticality: mission-critical
     classification: CUI
-    intake: null
+    intake: keyfactor.yaml
     opened: 2027-07-26
   panorama:
     assets: KAPP-108
@@ -253,7 +253,7 @@ applications:
     host: The data center's management segment
     mission_criticality: mission-critical
     classification: CUI
-    intake: null
+    intake: panorama.yaml
     opened: 2027-06-07
   pomerium:
     assets: KAPP-109
@@ -268,7 +268,7 @@ applications:
     host: Platform Prod, at the internal edge
     mission_criticality: mission-essential
     classification: CUI
-    intake: null
+    intake: pomerium.yaml
     opened: 2027-10-04
   aap:
     assets: KAPP-110
@@ -283,7 +283,7 @@ applications:
     host: The data center's management segment
     mission_criticality: mission-support
     classification: CUI
-    intake: null
+    intake: aap.yaml
     opened: 2027-04-26
   dependency-track:
     assets: KAPP-111

@@ -1,0 +1,32 @@
+# Intake record, backfilled. Splunk Enterprise, Enterprise Security, and SOAR was fielded in Phase 1 before intake existed, so this
+# record was written after the fact from its built configuration, and the PMO ISSE
+# approved it on 2028-01-14. Answers marked [ANSWER REQUIRED] wait for the threat model
+# to confirm them.
+record: Splunk Enterprise, Enterprise Security, and SOAR
+backfilled: true
+status: Approved
+approved: 2028-01-14
+fields:
+  purpose: The security monitoring platform, with every log source's collection, correlation, detections, and the alert triage it sends to the foundation model
+  owning_team: Security Team
+  product_owner: Security Team lead
+  host: The data center's security monitoring segment
+  payload_vendor_terms: None
+  delivery_date: Delivered 2027-05-24, before intake existed
+  api_schemas: Splunk's published REST API reference for the deployed version
+answers:
+  Users and exposure: Internal users
+  Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]
+  APIs it calls: Internal services, Partner or outside services [ANSWER REQUIRED]
+  Authorization boundary crossings: Exchanges data with systems outside the program
+  Cross-domain solution roles: None
+  Sensitive data handled: Credentials or keys, Ongoing external data feeds
+  KESTREL data and contractual scope: CUI
+  Reach into the fleet: No [ANSWER REQUIRED]
+  AI use and model sourcing: None
+  Agent capabilities: None
+  Called by AI agents: No [ANSWER REQUIRED]
+  AI inputs and outputs: None
+  Development and delivery: Commercial or open-source software only
+  Vendor-hosted or SaaS components: 'No'
+  Administrative and support access: Administrative interface

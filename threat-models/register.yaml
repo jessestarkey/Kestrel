@@ -114,3 +114,52 @@ models:
     rigor: data-flow
     status: pending
     due: 2028-07-31
+
+  - id: TM-012
+    application: Jira Software and Jira Service Management
+    intake: jira.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-04-30
+
+  - id: TM-013
+    application: Splunk Enterprise, Enterprise Security, and SOAR
+    intake: splunk.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-04-30
+
+  - id: TM-014
+    application: Privileged Access Manager
+    intake: cyberark.yaml
+    rigor: full
+    status: pending
+    due: 2028-04-30
+
+  - id: TM-015
+    application: Keyfactor Command
+    intake: keyfactor.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-04-30
+
+  - id: TM-016
+    application: Panorama
+    intake: panorama.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-04-30
+
+  - id: TM-017
+    application: Pomerium Enterprise
+    intake: pomerium.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-04-30
+
+  - id: TM-018
+    application: Ansible Automation Platform
+    intake: aap.yaml
+    rigor: data-flow
+    status: pending
+    due: 2028-04-30

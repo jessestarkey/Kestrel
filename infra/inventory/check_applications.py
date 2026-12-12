@@ -9,7 +9,8 @@ The rules:
       baseline, or a stated basis. The segment or system exists, and supplies the
       record's recovery objective.
   (4) Every approved intake record for custom-developed code has a first-party record,
-      and every record's intake exists. An approved request's record is past proposed,
+      every application record names an intake record, and that record exists. A
+      product adopted before intake existed names its backfilled record. An approved request's record is past proposed,
       and a request still waiting is proposed.
   (5) A fielded first-party application records what its release wrote: version,
       environment, endpoints, repository, commit, image digest, and fielded date. A
@@ -92,7 +93,9 @@ for kind, rid, r in records:
 # (4)
 named = {}
 for rid, r in apps.items():
-    if r.get('intake'):
+    if not r.get('intake'):
+        errors.append(f"{rid}: names no intake record. A product adopted before intake existed needs a backfilled one")
+    else:
         named[r['intake']] = rid
         if not os.path.exists(os.path.join(ROOT, 'infra', 'jira', 'records', r['intake'])):
             errors.append(f"{rid}: names intake record {r['intake']}, which does not exist")
