@@ -1,0 +1,173 @@
+# KESTREL's entitlement catalog and access request workflow. ID-1.7.1 and ID-1.7.2, under
+# AMP Sections 4 and 5 and the AMP Appendix.
+#
+# Each bundle is one Active Directory group for one user role in one team, built on the
+# non-privileged role model in AMP Section 5. Privileged access is never in a bundle:
+# roles.yaml holds it, activated just in time. A person gains a bundle only through an
+# Access Request in Jira Service Management, approved by the bundle's approver and then
+# provisioned by IT Operations, so no one approves and provisions the same access.
+# Approving an AI agent's actions is itself an entitlement, held only by the bundle that
+# names it. The VDI host pools are cloud-only, so each pool's access is an Entra ID
+# Governance access package instead, built in the Entra root from cloud_only below.
+# check_entitlements.py tests this file against the system description, the AMP, the AI
+# use case inventory, and the Entra root.
+
+provisioner: IT Operations
+
+# The Access Request type. Every request records each of these fields, and its workflow
+# moves only forward. A provisioner who is also the approver of record is refused.
+request:
+  service_desk: KESTREL Service Desk
+  request_type: Access Request
+  fields: [Requester, Bundle, Justification, Training complete, Rules of behavior acknowledged, Approver, Provisioned by]
+  workflow: [Open, Approved, Provisioned, Closed]
+  approver_is_not_provisioner: true
+  prerequisites: [Training complete, Rules of behavior acknowledged]
+  # A change of role or team opens a removal of the old bundle with the request for the
+  # new one, and a departure removes every bundle under AMP Section 4.
+  on_role_change: remove the old bundle in the same request
+  on_departure: remove every bundle within 24 hours
+
+# The bundles. raw_collection names the one mission team whose raw collection and
+# detections a bundle reaches, or none. Every bundle reaches the shared mission reports
+# unless it says otherwise. per_team bundles are one group for each team listed.
+bundles:
+  - id: imagery-analyst
+    role: Imagery analysts
+    team: Mission Team 1
+    group: KESTREL-MT1-Imagery-Analysts
+    grants: Mission Team 1's analyst portal, its EO/IR collection and detections, the LLM analyst assistant, and the shared mission reports
+    raw_collection: Mission Team 1
+    approver: Mission Team 1's product owner
+
+  - id: signals-analyst
+    role: Signals analysts
+    team: Mission Team 2
+    group: KESTREL-MT2-Signals-Analysts
+    grants: Mission Team 2's signals workbench, its RF collection and detections, the LLM analyst assistant, and the shared mission reports
+    raw_collection: Mission Team 2
+    approver: Mission Team 2's product owner
+
+  - id: uas-operator
+    role: UAS operators
+    team: Fleet Operations
+    group: KESTREL-FLT-UAS-Operators
+    grants: The ground control stations, the portal's operator functions, and the shared mission reports
+    raw_collection: none
+    approver: Fleet Operations' operations lead
+    agent_approvals:
+      - { use_case: AIUC-005, approves: The mission-planning agent's draft flight and collection plans, before any reaches a station }
+
+  - id: partner-user
+    role: Coalition partners
+    team: External Partners
+    group: KESTREL-PTR-{nation}-Users
+    per_nation: true
+    grants: The partner API's released products for that nation only
+    raw_collection: none
+    shared_reports: false
+    approver: Foreign disclosure officer, under that nation's memorandum of agreement
+
+  - id: developer
+    role: Software developers
+    per_team: [Platform Team, Data Team, ML Team, Mission Team 1, Mission Team 2, Fleet Operations, Security Team]
+    group: KESTREL-{team}-Developers
+    grants: The team's own repositories and CI interfaces through the identity-aware proxy, the coding agent from the developer VDI pool, and the shared mission reports
+    raw_collection: none
+    approver: The team's lead
+    agent_approvals:
+      - { use_case: AIUC-007, approves: The coding agent's merge requests in the team's own repositories, as their second reviewer }
+
+  - id: data-scientist
+    role: Data scientists and ML engineers
+    team: ML Team
+    group: KESTREL-ML-Data-Scientists
+    grants: The ML Team's experimentation workspaces and training cluster from the ML VDI pool, the curated training zone, and the shared mission reports
+    raw_collection: none
+    approver: ML Team lead
+
+  - id: platform-operator
+    role: Platform administrators
+    team: Platform Team
+    group: KESTREL-PLT-Operators
+    grants: The platform VDI pool, the Platform Team's repositories, and read access to the platform's monitoring. Administration comes only from roles.yaml's privileged groups.
+    raw_collection: none
+    approver: Platform Team lead
+
+  - id: security-analyst
+    role: Security Team
+    team: Security Team
+    group: KESTREL-SEC-Analysts
+    grants: Read and audit access across KESTREL and full use of the security monitoring platform. The responder, logging, and detection content roles come only from roles.yaml.
+    raw_collection: none
+    approver: ISSM
+
+  - id: it-operations
+    role: IT Operations staff
+    team: IT Operations
+    group: KESTREL-ITO-Staff
+    grants: The service desk and scheduled operations through the pipeline. Account administration comes only from roles.yaml.
+    raw_collection: none
+    # IT Operations provisions every other bundle, so its own staff are approved outside it.
+    approver: ISSM
+
+  - id: data-engineer
+    role: Data engineers and stewards
+    team: Data Team
+    group: KESTREL-DAT-Engineers
+    grants: The Data Team's ingest pipelines, conversion hosts, catalog, and the curation path into the ML training zone
+    raw_collection: none
+    approver: Data Team lead
+
+  - id: program-office
+    role: Program Office staff
+    team: Program Office
+    group: KESTREL-PMO-Staff
+    grants: Pipeline approvals and Certification to Field evidence for the PMO ISSE, backlogs for product owners, and release approvals for the foreign disclosure officer, each held by the position that needs it
+    raw_collection: none
+    approver: Program manager
+
+  - id: cssp-analyst
+    role: CSSP analysts
+    team: External Support
+    group: KESTREL-EXT-CSSP-Analysts
+    grants: The CSSP VDI pool, read access to the security monitoring platform and the cloud's native threat protection, and the pre-approved containment playbooks
+    raw_collection: none
+    shared_reports: false
+    approver: ISSM, under the CSSP service agreement
+
+  - id: penetration-tester
+    role: Penetration testers
+    team: External Support
+    group: KESTREL-EXT-PenTest-{engagement}
+    per_engagement: true
+    grants: The systems an engagement's rules of engagement name, until the engagement ends
+    raw_collection: none
+    shared_reports: false
+    expires: at the engagement's end
+    approver: ISSM, under the signed rules of engagement
+
+  - id: ot-maintainer
+    role: OT maintainers and vendor support
+    team: Fleet Operations
+    group: KESTREL-FLT-OT-Maintainers
+    grants: The ground control stations and launch equipment during scheduled maintenance windows, with vendor sessions through the vendor VDI pool, brokered and recorded
+    raw_collection: none
+    shared_reports: false
+    approver: Fleet Operations' operations lead
+
+# Cloud-only access: each VDI host pool's Entra group, granted through an access package.
+# A request comes only from members of the bundles named, the pool's owning team lead
+# approves it, the assignment lasts 180 days, and its members are reviewed each quarter,
+# losing access if no review decision is made.
+cloud_only:
+  catalog: KESTREL VDI Host Pools
+  duration_days: 180
+  review: quarterly
+  on_no_decision: removeAccess
+  packages:
+    - { pool: platform, requestors: [platform-operator], approver: Platform Team lead }
+    - { pool: developer, requestors: [developer], approver: Platform Team lead }
+    - { pool: ml, requestors: [data-scientist], approver: ML Team lead }
+    - { pool: cssp, requestors: [cssp-analyst], approver: ISSM }
+    - { pool: vendor, requestors: [ot-maintainer], approver: Fleet Operations' operations lead }

@@ -69,3 +69,16 @@ variable "splunk_inputs_certificate" {
   type        = string
   default     = null
 }
+
+variable "vdi_access" {
+  description = "Each VDI host pool's access package: the bundle groups that may request it and the group that approves and reviews it, synchronized from Active Directory. ID-1.7."
+  type = map(object({
+    requestor_group_ids = list(string)
+    approver_group_id   = string
+  }))
+
+  validation {
+    condition     = alltrue([for p in values(var.vdi_access) : !contains(p.requestor_group_ids, p.approver_group_id)])
+    error_message = "A pool's approvers are never among the groups that request it."
+  }
+}

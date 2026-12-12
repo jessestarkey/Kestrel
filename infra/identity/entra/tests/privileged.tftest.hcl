@@ -14,6 +14,15 @@ mock_provider "azuread" {
   mock_resource "azuread_administrative_unit" {
     defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
   }
+  mock_resource "azuread_access_package_catalog" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666" }
+  }
+  mock_resource "azuread_access_package" {
+    defaults = { id = "77777777-7777-7777-7777-777777777777" }
+  }
+  mock_resource "azuread_access_package_resource_catalog_association" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666/AadGroup/11111111-1111-1111-1111-111111111111" }
+  }
   mock_resource "azuread_authentication_strength_policy" {
     defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
   }

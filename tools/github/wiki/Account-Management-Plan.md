@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.7 |
-| Date | 2027-12-28 |
+| AMP Version | 1.8 |
+| Date | 2028-01-16 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -40,6 +40,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.5 | 2027-11-01 | KESTREL ISSM | Added administrative origin and credential isolation to Section 10, approved by the Configuration Control Board, decision CCB-2027-030 |
 | 1.6 | 2027-12-18 | KESTREL ISSM | Added the privileged role catalog to Section 5 and the Appendix, and split the HSM and PKI safes from the cloud's Tier 0 group, approved by the Configuration Control Board, decision CCB-2027-062 |
 | 1.7 | 2027-12-28 | KESTREL ISSM | Excluded the logging servers from every other data center administration group in the Appendix catalog, approved by the Configuration Control Board, decision CCB-2027-069 |
+| 1.8 | 2028-01-16 | KESTREL ISSM | Recorded the entitlement catalog and the Access Request workflow, with Entra access packages for the VDI host pools |
 
 ---
 
@@ -149,7 +150,7 @@ OT and legacy devices that can hold a certificate get a constrained lifecycle. C
 
 *Traces to ID-2.4.2 to ID-2.4.4 and ID-4.1.1 to ID-4.1.3, for the policy these activities embed. The role lists they produce are in the Appendix.*
 
-KESTREL uses group-based access control. Permissions are granted to Active Directory groups, which own membership and synchronize to Entra ID, and a person or workload gains access only through group membership, never through a one-off grant. IT Operations changes membership through the Jira Service Management request that records each approval, and Entra ID Governance access packages are used only for cloud-only resources. Every role is built to the least privilege its function needs, whether the platform ships it or KESTREL defines it.
+KESTREL uses group-based access control. Permissions are granted to Active Directory groups, which own membership and synchronize to Entra ID, and a person or workload gains access only through group membership, never through a one-off grant. IT Operations changes membership through the Jira Service Management Access Request, which records each approval. The bundle's approver decides, and IT Operations provisions, so no one approves and provisions the same access. Entra ID Governance access packages are used only for cloud-only resources, today the VDI host pools, and last 180 days with a quarterly review. Each bundle, its approver, and the request workflow are held in [`entitlements.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/entitlements.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_entitlements.py) confirms it matches the system description's roles and the Entra root. Approving an AI agent's actions is itself an entitlement: UAS operators approve the mission-planning agent's drafts, and each team's developers approve the coding agent's merge requests. Every role is built to the least privilege its function needs, whether the platform ships it or KESTREL defines it.
 
 Team membership is part of every role, so a role never spans two mission teams' payload vendor data.
 
@@ -307,7 +308,7 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 | Mission data, releases, and Tier 1 | AAL3 hardware certificate |
 | Shared reports and training content | AAL3 hardware certificate, or AAL2 for partners on released products only |
 
-**Entitlement Catalog** *(ID-1.7.1)*: One Active Directory group per role in each team, with Entra access packages only for cloud-only resources, exported quarterly for the access reviews.
+**Entitlement Catalog** *(ID-1.7.1)*: One Active Directory group per role in each team, with Entra access packages only for cloud-only resources, exported quarterly for the access reviews. It is held in [`entitlements.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/entitlements.yaml).
 
 **Non-Privileged Role Catalog / GBAC Baseline** *(ID-2.4.2 to ID-2.4.4)*: One group per role per team, such as imagery analyst for Mission Team 1 or signals analyst for Mission Team 2, exported from the identity provider.
 

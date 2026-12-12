@@ -38,3 +38,14 @@ tier_account_groups = {
   tier0_accounts = "00000000-0000-0000-0000-00000000a020"
   tier1_accounts = "00000000-0000-0000-0000-00000000a021"
 }
+
+# Each VDI host pool's access package, matching cloud_only in entitlements.yaml. Group IDs
+# are notional placeholders for the bundle and approver groups synchronized from Active
+# Directory. ID-1.7.
+vdi_access = {
+  platform  = { requestor_group_ids = ["00000000-0000-0000-0000-00000000a031"], approver_group_id = "00000000-0000-0000-0000-00000000a041" }
+  developer = { requestor_group_ids = ["00000000-0000-0000-0000-00000000a032"], approver_group_id = "00000000-0000-0000-0000-00000000a041" }
+  ml        = { requestor_group_ids = ["00000000-0000-0000-0000-00000000a033"], approver_group_id = "00000000-0000-0000-0000-00000000a042" }
+  cssp      = { requestor_group_ids = ["00000000-0000-0000-0000-00000000a034"], approver_group_id = "00000000-0000-0000-0000-00000000a043" }
+  vendor    = { requestor_group_ids = ["00000000-0000-0000-0000-00000000a035"], approver_group_id = "00000000-0000-0000-0000-00000000a044" }
+}

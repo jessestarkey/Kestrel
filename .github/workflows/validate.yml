@@ -151,6 +151,10 @@ jobs:
         run: |
           python3 infra/identity/check_workloads.py
           python3 infra/identity/test_check_workloads.py
+      - name: Check the entitlement catalog and access requests
+        run: |
+          python3 infra/identity/check_entitlements.py
+          python3 infra/identity/test_check_entitlements.py
       - name: Check each policy exemption against the board's decisions
         run: |
           python3 infra/policy/check_exemptions.py
