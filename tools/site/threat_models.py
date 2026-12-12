@@ -27,6 +27,8 @@ BANNER = ('<div style="background:#7a2e14;color:#fff8ec;font:600 14px system-ui,
           '<a style="color:#fff8ec" href="../">All threat models</a></div>')
 
 reg = yaml.safe_load(open(os.path.join(ROOT, 'threat-models', 'register.yaml'), encoding='utf-8'))
+inv = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'inventory', 'applications.yaml'), encoding='utf-8'))
+by_intake = {r['intake']: r for r in inv['applications'].values() if r.get('intake')}
 os.makedirs(OUT, exist_ok=True)
 rows, published = [], 0
 for e in reg['models']:
@@ -58,7 +60,10 @@ for e in reg['models']:
             state += f', {len(g["open"])} High findings open'
     else:
         state = f'Model due {e.get("due")}'
-    rows.append(f'<tr><td>{html.escape(e["id"])}</td><td>{html.escape(e["application"])}</td>'
+    rec = by_intake.get(e.get('intake'), {})
+    owner = (f'<a href="../inventory/">{html.escape(rec["assets"])}</a><br>{html.escape(rec["owner"])}, {html.escape(rec["mission_criticality"])}'
+             if rec else 'Not in the inventory')
+    rows.append(f'<tr><td>{html.escape(e["id"])}</td><td>{html.escape(e["application"])}</td><td>{owner}</td>'
                 f'<td>{html.escape(e["rigor"])}</td><td>{state}</td><td>{links}</td></tr>')
 
 page = f"""<!DOCTYPE html>
@@ -92,7 +97,7 @@ th, td {{ text-align: left; padding: 8px; border-bottom: 1px solid #d9d2c3; vert
 <main>
 <p class="note">Notional system. KESTREL is fictional, so its threat models are published as a demonstration. A real program keeps them behind its own access controls.</p>
 <table>
-<thead><tr><th>Model</th><th>Application</th><th>Rigor</th><th>Status</th><th>Published</th></tr></thead>
+<thead><tr><th>Model</th><th>Application</th><th>Inventory record</th><th>Rigor</th><th>Status</th><th>Published</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody>

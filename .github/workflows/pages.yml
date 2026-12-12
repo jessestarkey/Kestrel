@@ -17,6 +17,7 @@ on:
       - tools/sip/graph.html
       - tools/sip/graph.py
       - tools/site/**
+      - tools/ai/catalog.yaml
       - tools/github/wiki/**
       - infra/**
       - evidence/**/*.html

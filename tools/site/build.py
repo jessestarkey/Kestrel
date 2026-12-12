@@ -8,7 +8,8 @@ in the wiki, and the tools. It reads each document's title and version from the
 document itself, and lists every wiki page source in tools/github/wiki, so a new plan
 appears without editing this script. The dependency graph is built by
 tools/sip/graph.py into dependencies/, and the landing zone console by
-tools/site/landing_zone.py into landing-zone/.
+tools/site/landing_zone.py into landing-zone/, and the inventory by
+tools/site/inventory.py into inventory/.
 
 Run from the repository root: python tools/site/build.py _site [--threat-model-reports DIR]
 """
@@ -115,6 +116,7 @@ for name in pages:
 
 tools = [card('dependencies/', 'Outcome Dependency Graph', '', 'Every outcome as a node, with arrows to the outcomes that wait on it.'),
          card('landing-zone/', 'Landing Zone Console', '', 'The policies, the hub and spokes, the firewall rules with the data flows they carry, and the guardrail tests, read from the code itself.'),
+         card('inventory/', 'Application and Model Inventory', '', 'Every application and model KESTREL builds or adopts, with its owner, mission criticality, AI use cases, and threat model.'),
          card('checklists/', 'STIG Checklists', '', 'Every DISA STIG checklist filed as evidence, with the status, finding, and controls of each rule.'),
          card(BOARD_URL, 'Project Board', '', 'The work items, standing in for Jira, with each one\'s phase, team, and status.'),
          card(WIKI_URL, 'Program Wiki', '', 'The program space, standing in for Confluence, where the governing documents live.'),
@@ -385,4 +387,5 @@ subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sip', 'graph.py'), 
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'landing_zone.py'), os.path.join(OUT, 'landing-zone', 'index.html')], check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'checklists.py'), os.path.join(OUT, 'checklists', 'index.html')], check=True)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'threat_models.py'), os.path.join(OUT, 'threat-models')] + ([TM_REPORTS] if TM_REPORTS else []), check=True)
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site', 'inventory.py'), os.path.join(OUT, 'inventory', 'index.html')], check=True)
 print(f'{OUT}: homepage with {len(core)} core documents and {len(pages)} wiki pages')
