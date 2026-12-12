@@ -2,21 +2,23 @@
 
 The rules:
   (1) Every process carries a score from 1 to 5 for each consequence at each horizon.
-  (2) Every process's tier is the one its scores give, under the threshold.
+  (2) Every process's recovery objective is the one its scores give, under the threshold.
+      Its mission criticality is the worse of its outage rating and its output rating,
+      and it states why its output rates as it does.
   (3) The register, the charter's Section 6, and the Contingency Plan's Section 1 list the
-      same processes, and the plan gives each the register's tier.
-  (4) Each tier's recovery objectives agree in the register, the charter, the Contingency
-      Plan, and the tagging framework.
+      same processes, and the plan gives each the register's recovery objective.
+  (4) Each recovery objective's figures agree in the register, the charter, the
+      Contingency Plan, and the tagging framework.
   (5) Every CCSD row a process cites exists.
-  (6) Every segment a process needs has a criticality tier, and each segment's tier in the
-      tagging framework is that of the most critical process that needs it, or Tier 3 if
-      none does.
-  (7) Each tier's recovery time is no later than the horizon at which its processes
+  (6) Every segment a process needs has a mission criticality and a recovery objective.
+      Each segment carries the most critical rating and the fastest objective of the
+      processes that need it, or administrative and 7d if none does.
+  (7) Each objective's recovery time is no later than the horizon at which its processes
       become intolerable, or the process names a manual fallback the Contingency Plan's
       Section 5 lists. Each objective states its basis, and the program manager approved
       them, provisional until the full analysis confirms them. RC-3.1.1.
-  (8) Each tier's backups in the Contingency Plan's Section 1 run at least as often as its
-      recovery point. RC-3.1.1.
+  (8) Each objective's backups in the Contingency Plan's Section 1 run at least as often as
+      its recovery point. RC-3.1.1.
 
 Run from the repository root: python infra/inventory/check_business_impact.py [register]
 """
@@ -34,7 +36,10 @@ cp = open(os.environ.get('BIA_CP') or os.path.join(WIKI, 'Contingency-Plan.md'),
 ccsd = open(os.path.join(ROOT, 'docs', '02-ccsd.md'), encoding='utf-8').read()
 errors = []
 procs = {p['name']: p for p in reg['processes']}
-RANK = {'tier1': 1, 'tier2': 2, 'tier3': 3}
+# Ratings most critical first, and objectives fastest first.
+RATINGS = fw['tags']['mission-criticality']['allowed']
+OBJECTIVES = [str(o) for o in fw['tags']['recovery-objective']['allowed']]
+OBJ = '|'.join(OBJECTIVES)
 UNIT = {'minute': 1, 'hour': 60, 'day': 1440}
 
 
@@ -48,7 +53,12 @@ def section(text, heading):
     return m.group(0) if m else ''
 
 
-# (1) and (2) The scores and the tier they give.
+def worse(a, b):
+    return RATINGS[min(RATINGS.index(a), RATINGS.index(b))]
+
+
+# (1) and (2) The scores, and the objective and rating they give.
+first_of = {}
 for name, p in procs.items():
     first = 'never'
     for i, h in enumerate(reg['horizons']):
@@ -65,69 +75,82 @@ for name, p in procs.items():
             continue
         break
     else:
-        tier = reg['tier_for_horizon'][first]
-        if p['tier'] != tier:
-            errors.append(f"{name}: its scores first become intolerable at {first}, which gives {tier}, not {p['tier']}")
+        first_of[name] = first
+        obj = reg['recovery_for_horizon'][first]
+        if p.get('recovery_objective') != obj:
+            errors.append(f"{name}: its scores first become intolerable at {first}, which gives {obj}, not {p.get('recovery_objective')}")
+        outage = reg['outage_criticality'][first]
+        if outage == 'mission-critical' and p.get('fallback'):
+            outage = 'mission-essential'
+        output = reg['output_criticality'].get(p.get('output_effect'))
+        if output is None:
+            errors.append(f"{name}: output effect {p.get('output_effect')!r} is not one the register rates")
+        elif not str(p.get('why_output') or '').strip():
+            errors.append(f'{name}: states no reason for its output effect')
+        else:
+            want = worse(outage, output)
+            if p.get('mission_criticality') != want:
+                errors.append(f"{name}: its outage rates {outage} and its output {output}, which gives {want}, not {p.get('mission_criticality')}")
 
 # (3) The same processes in all three documents.
 sec6 = section(charter, '6. Business Impact Analysis')
 listed = re.search(r'\*\*Processes\.\*\*.*?\n\n(.*?)\n\n', sec6, re.S)
 charter_names = set(re.findall(r'^- (.+)$', listed.group(1), re.M)) if listed else set()
-cp_rows = dict(re.findall(r'^\| ([A-Z][^|]+?) \| [^|]+ \| [^|]+ \| ([123]) \|$', section(cp, '1. Essential Functions'), re.M))
+cp_rows = dict(re.findall(rf'^\| ([A-Z][^|]+?) \| [^|]+ \| [^|]+ \| `({OBJ})` \|$', section(cp, '1. Essential Functions'), re.M))
 for doc, names in (('the charter', charter_names), ('the Contingency Plan', set(cp_rows))):
     for n in sorted(set(procs) - names):
         errors.append(f'{n}: in the register but not in {doc}')
     for n in sorted(names - set(procs)):
         errors.append(f'{n}: in {doc} but not in the register')
 for n, t in cp_rows.items():
-    if n in procs and f'tier{t}' != procs[n]['tier']:
-        errors.append(f"{n}: the Contingency Plan puts it in Tier {t}, the register in {procs[n]['tier']}")
+    if n in procs and t != procs[n].get('recovery_objective'):
+        errors.append(f"{n}: the Contingency Plan gives it {t}, the register {procs[n].get('recovery_objective')}")
 
 # (4) The objectives.
 cp_obj = {t: minutes(a) + minutes(b) for t, a, b in
-          re.findall(r'^\| ([123]) \| (\d+ \w+) \| (\d+ \w+) \|$', section(cp, '3. Recovery Objectives'), re.M)}
-ch_obj = {t: minutes(o) * (2 if 'both' in o else 1) for t, o in re.findall(r'^\| Tier ([123]) \| [^|]+ \| ([^|]+) \|$', sec6, re.M)}
-for tier, o in reg['objectives'].items():
+          re.findall(rf'^\| `({OBJ})` \| (\d+ \w+) \| (\d+ \w+) \|$', section(cp, '3. Recovery Objectives'), re.M)}
+ch_obj = {t: minutes(o) * (2 if 'both' in o else 1) for t, o in re.findall(rf'^\| `({OBJ})` \| [^|]+ \| ([^|]+) \|$', sec6, re.M)}
+for t in OBJECTIVES:
+    if t not in reg['objectives']:
+        errors.append(f'{t}: the register gives it no figures')
+for t, o in reg['objectives'].items():
     want = [o['rto'], o['rpo']]
-    n = tier[-1]
-    for doc, got in (('the charter', ch_obj.get(n)), ('the Contingency Plan', cp_obj.get(n)),
-                     ('the tagging framework', minutes(fw['criticality_tiers'].get(tier, {}).get('objectives', '')))):
+    for doc, got in (('the charter', ch_obj.get(t)), ('the Contingency Plan', cp_obj.get(t)),
+                     ('the tagging framework', minutes(fw['recovery_objectives'].get(t, {}).get('objectives', '')))):
         if got != want:
-            errors.append(f'{tier}: {doc} gives objectives {got} minutes, the register {want}')
+            errors.append(f'{t}: {doc} gives {got} minutes, the register {want}')
 
 # (7) Each objective follows from the analysis. RC-3.1.1.
 HORIZON = {'1h': 60, '4h': 240, '24h': 1440, '7d': 10080}
 fallbacks = set(re.findall(r'^\| ([A-Z][^|]+?) \| [^|]+ \| [^|]+ \| [^|]+ \|$', section(cp, '5. Restoration Testing'), re.M)) - {'Process'}
 for name, p in procs.items():
-    first = next((h for i, h in enumerate(reg['horizons'])
-                  if max(p['scores'][c][i] for c in reg['consequences'] if len(p['scores'].get(c, [])) > i) >= reg['threshold']), None)
-    rto = reg['objectives'].get(p['tier'], {}).get('rto')
-    if first and rto and rto > HORIZON[first]:
+    first = first_of.get(name)
+    rto = reg['objectives'].get(p.get('recovery_objective'), {}).get('rto')
+    if first in HORIZON and rto and rto > HORIZON[first]:
         if not p.get('fallback'):
-            errors.append(f"{name}: is intolerable at {first}, sooner than its tier's {rto}-minute recovery time, and names no manual fallback")
+            errors.append(f"{name}: is intolerable at {first}, sooner than its {rto}-minute recovery time, and names no manual fallback")
         elif p['fallback'] not in fallbacks:
             errors.append(f"{name}: names fallback {p['fallback']!r}, which the Contingency Plan's Section 5 does not list")
-for tier in reg['objectives']:
-    basis = (reg.get('objective_basis') or {}).get(tier) or {}
+for t in reg['objectives']:
+    basis = (reg.get('objective_basis') or {}).get(t) or {}
     for k in ('rto', 'rpo'):
         if not str(basis.get(k) or '').strip():
-            errors.append(f'{tier}: its {k} has no basis in the analysis')
+            errors.append(f'{t}: its {k} has no basis in the analysis')
 ap = reg.get('objective_approval') or {}
 if 'program manager' not in str(ap.get('by', '')) or not ap.get('date'):
     errors.append('objectives: the program manager must approve them, with a date')
 elif ap.get('status') not in ('provisional', 'confirmed') or (ap['status'] == 'provisional' and ap.get('confirmed_by') != 'RK-3.2.2'):
     errors.append('objectives: provisional objectives must name the full analysis (RK-3.2.2) that confirms them')
 
-# (8) Each tier's backups run at least as often as its recovery point. RC-3.1.1.
+# (8) Each objective's backups run at least as often as its recovery point. RC-3.1.1.
 EVERY = {'continuous': 0, 'every 15 minutes': 15, 'hourly': 60, 'daily': 1440, 'weekly': 10080}
-for t, how in re.findall(r'^\| ([123]) \| [^|]+ \| ([^|]+) \|$', section(cp, '1. Essential Functions'), re.M):
-    tier = f'tier{t}'
+for t, how in re.findall(rf'^\| `({OBJ})` \| [^|]+ \| ([^|]+) \|$', section(cp, '1. Essential Functions'), re.M):
     got = next((m for word, m in EVERY.items() if how.strip().lower().startswith(word)), None)
-    rpo = reg['objectives'].get(tier, {}).get('rpo')
+    rpo = reg['objectives'].get(t, {}).get('rpo')
     if got is None:
-        errors.append(f'{tier}: the Contingency Plan backs it up "{how.strip()}", which names no frequency')
+        errors.append(f'{t}: the Contingency Plan backs it up "{how.strip()}", which names no frequency')
     elif rpo is not None and got > rpo:
-        errors.append(f'{tier}: backed up "{how.strip()}", which cannot meet its {rpo}-minute recovery point')
+        errors.append(f'{t}: backed up "{how.strip()}", which cannot meet its {rpo}-minute recovery point')
 
 # (5) The CCSD rows.
 rows = {int(r) for r in re.findall(r'^\| (\d+) \| ', section(ccsd, '2. Information Type Inventory'), re.M)}
@@ -136,23 +159,28 @@ for name, p in procs.items():
         if r not in rows:
             errors.append(f'{name}: CCSD row {r} does not exist')
 
-# (6) Each segment's tier.
-need = {}
+# (6) Each segment's rating and objective.
+rating, obj = {}, {}
 for name, p in procs.items():
+    if p.get('mission_criticality') not in RATINGS or p.get('recovery_objective') not in OBJECTIVES:
+        continue
     for s in p['segments'] + reg['shared_segments']:
-        need[s] = min(need.get(s, 3), RANK[p['tier']])
-for s, t in fw['segment_tiers'].items():
-    want = need.pop(s, 3)
-    if RANK[t] != want:
-        errors.append(f'{s}: tagged {t}, but the most critical process that needs it is tier{want}')
-for s in sorted(need):
-    errors.append(f'{s}: a process needs it, but it has no criticality tier')
+        rating[s] = min(rating.get(s, len(RATINGS) - 1), RATINGS.index(p['mission_criticality']))
+        obj[s] = min(obj.get(s, len(OBJECTIVES) - 1), OBJECTIVES.index(p['recovery_objective']))
+for attr, tagged, need, scale in (('mission criticality', fw['segment_criticality'], rating, RATINGS),
+                                  ('recovery objective', fw['segment_recovery'], obj, OBJECTIVES)):
+    for s, t in tagged.items():
+        want = scale[need.get(s, len(scale) - 1)]
+        if str(t) != want:
+            errors.append(f'{s}: tagged {t}, but the processes that need it give a {attr} of {want}')
+    for s in sorted(set(need) - set(tagged)):
+        errors.append(f'{s}: a process needs it, but it has no {attr}')
 
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-tiers = [p['tier'] for p in procs.values()]
-print(f"{len(procs)} mission processes tiered from their scores ({tiers.count('tier1')} Tier 1, "
-      f"{tiers.count('tier2')} Tier 2, {tiers.count('tier3')} Tier 3), matching the charter and the "
-      f"Contingency Plan, {len(fw['segment_tiers'])} segment tiers following from them, and each tier's objectives "
-      f"following from the analysis and met by its backup frequency")
+rated = [p['mission_criticality'] for p in procs.values()]
+counts = ', '.join(f'{rated.count(v)} {v}' for v in RATINGS if rated.count(v))
+print(f"{len(procs)} mission processes rated from their scores and outputs ({counts}), matching the charter and "
+      f"the Contingency Plan, {len(fw['segment_criticality'])} segments rated and given objectives from them, and each "
+      f"objective following from the analysis and met by its backup frequency")

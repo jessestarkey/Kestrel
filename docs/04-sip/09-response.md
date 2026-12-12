@@ -301,7 +301,7 @@
 
 **Selected Tool / Product / Service:** Jira Service Management Assets, Splunk Enterprise Security, Jira Service Management Data Center
 
-**Environment-Specific Tailoring:** Each asset's criticality comes from its Assets tags and the business impact analysis. The command link, the stations, the identity provider, the HSMs and PKI, and the signing and registry path rank highest. Criticality feeds incident severity in Splunk Enterprise Security.
+**Environment-Specific Tailoring:** Each asset's mission criticality comes from its Assets tags and the business impact analysis. The command link, the stations, the identity provider, the HSMs and PKI, and the signing and registry path rank highest. Mission criticality feeds incident severity in Splunk Enterprise Security.
 
 **Accountable Team:** Security Team
 
@@ -330,7 +330,7 @@
 
 **Selected Tool / Product / Service:** Splunk Enterprise Security, Jira Service Management Data Center, the paging service
 
-**Environment-Specific Tailoring:** Severity is computed from criticality, data sensitivity, scope, and any effect on an aircraft. The AI taxonomy covers poisoning, prompt injection, model theft, agent misuse, and a tampered edge model. Each severity has its own paging route, and a Splunk dashboard tracks time to triage, contain, and recover.
+**Environment-Specific Tailoring:** Severity is computed from mission criticality, data sensitivity, scope, and any effect on an aircraft. The AI taxonomy covers poisoning, prompt injection, model theft, agent misuse, and a tampered edge model. Each severity has its own paging route, and a Splunk dashboard tracks time to triage, contain, and recover.
 
 **Accountable Team:** Security Team
 

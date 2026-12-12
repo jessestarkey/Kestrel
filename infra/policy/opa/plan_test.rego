@@ -11,7 +11,9 @@ plan(type, values) := {"resource_changes": [{
 
 good_tags := {
 	"owner-team": "Platform", "segment": "Platform Prod", "environment": "prod",
-	"classification": "CUI", "criticality": "tier1", "end-of-support": "service-managed",
+	"classification": "CUI", "mission-criticality": "mission-critical", "recovery-objective": "4h",
+	"exposure": "internal",
+	"end-of-support": "service-managed",
 }
 
 test_public_ip_denied if {

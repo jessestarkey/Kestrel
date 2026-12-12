@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 0.1 |
-| Date | 2026-11-24 |
+| IRP Version | 0.2 |
+| Date | 2028-01-10 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -30,6 +30,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-24 | KESTREL ISSM | Initial draft, marking the sections that form the interim IRP for Phase 1 |
+| 0.2 | 2028-01-10 | KESTREL ISSM | Replaced the criticality tiers with the four mission criticality ratings, which count a wrong output as well as an outage, in the asset table, the severity table, and the anomaly rule |
 
 ---
 
@@ -66,23 +67,24 @@ This IRP covers every component inside KESTREL's authorization boundary. That in
 
 *Traces to RS-2.4.1, RS-2.5.1, RS-2.5.2, and DE-1.7.3.*
 
-**Asset criticality.** Each asset carries a criticality tag in Jira Service Management Assets, set from the business impact analysis. The asset's owning team is accountable for the rating.
+**Asset mission criticality.** Each asset carries a mission-criticality tag in Jira Service Management Assets, set from the business impact analysis. The rating is the worse of what the asset's loss and a wrong or compromised output would do. The asset's owning team is accountable for the rating.
 
-| Criticality | What it covers today | Mission consequence | Response commitment |
+| Mission criticality | What it covers today | Mission consequence | Response commitment |
 |---|---|---|---|
-| Tier 1 | The command link, the ground control stations, the identity provider, the HSMs and PKI, the privileged access platform, the hubs' rule base, and the pipeline's signing and registry path | Loss stops identity, signing, release, or flight control | Contain within 1 hour of declaration |
-| Tier 2 | The data lake, the mission teams' applications and databases, the service desk, and the security monitoring platform | Loss degrades collection, analysis, or release | Contain within 4 hours |
-| Tier 3 | Dev/test, training scratch, and experimentation | Loss delays engineering work only | Contain within 1 business day |
+| Mission-critical | The command link, the ground control stations, the identity provider, the HSMs and PKI, the privileged access platform, the hubs' rule base, the pipeline's signing and registry path, and the onboard detection and mission-planning AI | Its loss halts signing or release, or a wrong output can affect a flight | Contain within 1 hour of declaration |
+| Mission-essential | The ground segment's configuration, the documentation and service desk platforms, the data lake, the mission teams' applications, and the AI that produces mission products | Its loss stops a mission function until restored, or a wrong output corrupts a mission product or partner release | Contain within 4 hours |
+| Mission-support | The security monitoring platform, the automation platform, and the coding agent | Its loss degrades work that has a workaround, or a wrong output affects only the program's own work | Contain within 1 business day |
+| Administrative | Dev/test, training scratch, experimentation, and the alert triage assistant | Neither its loss nor a wrong output affects a mission function | Contain within 1 business day |
 
-Until the business impact analysis is approved, the tiers above are provisional, matching the backup tiers in the Contingency Plan.
+Until the business impact analysis is approved, these ratings are provisional. The threat models and the VPMP use the same ratings. The Contingency Plan uses recovery objectives instead, which come from outages alone.
 
-**Severity.** Splunk Enterprise Security computes severity from four inputs. They are the asset's criticality, the sensitivity of the data at risk, the incident's scope, and whether it can affect an aircraft. The highest input sets the floor.
+**Severity.** Splunk Enterprise Security computes severity from four inputs. They are the asset's mission criticality, the sensitivity of the data at risk, the incident's scope, and whether it can affect an aircraft. The highest input sets the floor.
 
 | Severity | Any of these | Acknowledge within | Paging route |
 |---|---|---|---|
-| 1 | Can affect an airborne aircraft or flight control. Confirmed compromise of a Tier 1 asset. Confirmed loss of partner data or personal information. | 15 minutes | On-call analyst, ISSO, ISSM, and the affected team's lead, at any hour |
-| 2 | Confirmed compromise of a Tier 2 asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. | 30 minutes | On-call analyst, ISSM, and the affected team's lead, at any hour |
-| 3 | Confirmed compromise confined to Tier 3. A malicious event blocked before it took effect. | 4 hours | On-call analyst, in business hours |
+| 1 | Can affect an airborne aircraft or flight control. Confirmed compromise of a mission-critical asset. Confirmed loss of partner data or personal information. | 15 minutes | On-call analyst, ISSO, ISSM, and the affected team's lead, at any hour |
+| 2 | Confirmed compromise of a mission-essential asset. Confirmed exposure of CUI inside the boundary. An AI agent acting outside its approved scope. | 30 minutes | On-call analyst, ISSM, and the affected team's lead, at any hour |
+| 3 | Confirmed compromise confined to mission-support or administrative assets. A malicious event blocked before it took effect. | 4 hours | On-call analyst, in business hours |
 | 4 | A policy violation with no compromise | Next business day | Security Team queue |
 
 A detection the analyst cannot yet confirm is scored one level lower until it is confirmed. Any responder may raise a severity. Only the incident lead may lower one, and the reason is recorded on the incident record.
@@ -101,12 +103,12 @@ A detection the analyst cannot yet confirm is scored one level lower until it is
 | Tampered or misbehaving edge model | An onboard model fails its hash check or behaves outside its certified envelope | 1 |
 | Foundation model compromise | The provider reports a compromise of the deployment KESTREL uses | 2 |
 
-**Declaring an incident.** A correlated Splunk Enterprise Security alert above the declaration threshold opens a record in Jira Service Management. The record carries the asset's owner, team, criticality, and recent changes from Assets. The on-call analyst confirms and declares the incident, or closes the record with a reason.
+**Declaring an incident.** A correlated Splunk Enterprise Security alert above the declaration threshold opens a record in Jira Service Management. The record carries the asset's owner, team, mission criticality, and recent changes from Assets. The on-call analyst confirms and declares the incident, or closes the record with a reason.
 
 **Network and OT anomalies.** The CSSP triages a network or OT anomaly first. Platform Team network engineers adjudicate IT anomalies, and Fleet Operations' OT maintainers adjudicate ground segment ones. The adjudicator saves the Corelight or Nozomi capture to the incident record before the sensor buffer rolls. An anomaly becomes an incident when any of these holds:
 
 - The adjudicator confirms it as malicious.
-- It stays unexplained four hours after triage on a Tier 1 asset, or one business day on any other.
+- It stays unexplained four hours after triage on a mission-critical asset, or one business day on any other.
 - It touches a command and control path to an aircraft.
 
 ---

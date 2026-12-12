@@ -6,7 +6,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 
 **NIST Control Mapping:** CP-1 (partial) and CP-2 (full), held through RC-4.1.
 
-> **Phasing.** This plan is approved in Phase 2. Tier 1 backups, immutability, and provisional Tier 1 objectives already run from Phase 1, under the provisional objectives in Section 3. The business impact analysis confirms them in Phase 2. Fleet restores and fleet drills start in Phase 3, when the fleet integrates.
+> **Phasing.** This plan is approved in Phase 2. Backups at the 4-hour objective, immutability, and their provisional objectives already run from Phase 1, under the provisional objectives in Section 3. The business impact analysis confirms them in Phase 2. Fleet restores and fleet drills start in Phase 3, when the fleet integrates.
 >
 > **A printed copy.** This plan is printed and kept at the data center, the alternate site, and each operating site. It must be readable when the identity provider is down.
 
@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.4 |
-| Date | 2028-01-04 |
+| CP Version | 0.5 |
+| Date | 2028-01-10 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -34,6 +34,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.2 | 2027-11-02 | Platform Team lead | Added the platform admin VDI pool to the restoration order, at Tier 1, since every Tier 1 administration runs through it |
 | 0.3 | 2028-01-03 | Platform Team lead, with the program manager | Recorded the basis and the program manager's provisional approval of each tier's objectives in Section 3, and moved Tier 3 backups from weekly to daily to meet its recovery point |
 | 0.4 | 2028-01-04 | Platform Team lead | Made the coverage baseline the record of what each tier backs up, and recorded the documentation platform's shared home as a coverage gap |
+| 0.5 | 2028-01-10 | Platform Team lead, with the program manager | Renamed the three recovery tiers as the `4h`, `24h`, and `7d` recovery objectives, kept separate from mission criticality under CCB-2027-081, and moved Section 4's 7-day backups from weekly to daily to match Section 1 |
 
 ---
 
@@ -49,28 +50,28 @@ This CP covers every system and mission process inside KESTREL's boundary, in ev
 
 **Essential functions.** The program manager owns the business impact analysis, which the mission leads and Fleet Operations' operations lead fill in. The results below are provisional until it completes in Phase 2.
 
-| Function | Longest it can be lost | Depends on | Tier |
+| Function | Longest it can be lost | Depends on | Recovery objective |
 |---|---|---|---|
-| Flying and controlling the aircraft | Never. The fleet flies without the cloud or the data center, as Section 5 sets out. | The stations, the datalinks, and the ground segment's own sign-in | 1 |
-| Signing and releasing software and models | 4 hours | Identity, the PKI and HSMs, the pipeline, and the registry | 1 |
-| Collecting and ingesting data | 24 hours, since aircraft keep their recordings | The data lake, the circuits, and the ingest pipelines | 2 |
-| Detecting and analyzing | 24 hours | The data lake, the mission applications, and the models | 2 |
-| Releasing to partners | 24 hours | The partner API, the rights protection tenant, and the data lake | 2 |
-| Retraining models | 7 days | The training cluster and the snapshots | 3 |
+| Flying and controlling the aircraft | Never. The fleet flies without the cloud or the data center, as Section 5 sets out. | The stations, the datalinks, and the ground segment's own sign-in | `4h` |
+| Signing and releasing software and models | 4 hours | Identity, the PKI and HSMs, the pipeline, and the registry | `4h` |
+| Collecting and ingesting data | 24 hours, since aircraft keep their recordings | The data lake, the circuits, and the ingest pipelines | `24h` |
+| Detecting and analyzing | 24 hours | The data lake, the mission applications, and the models | `24h` |
+| Releasing to partners | 24 hours | The partner API, the rights protection tenant, and the data lake | `24h` |
+| Retraining models | 7 days | The training cluster and the snapshots | `7d` |
 
-Every function also rests on identity, the PKI, the hubs and circuits, and the security monitoring platform. Each asset's tier is a criticality tag in Jira Service Management Assets.
+Every function also rests on identity, the PKI, the hubs and circuits, and the security monitoring platform. Each asset's recovery objective is a tag in Jira Service Management Assets, separate from its mission criticality. A system takes the fastest objective of the processes that depend on it, so the runbooks the signing chain is restored from take the 4-hour objective.
 
-**What each tier backs up.**
+**What each objective backs up.**
 
-| Tier | What it covers | How often |
+| Recovery objective | What it covers | How often |
 |---|---|---|
-| 1 | The identity provider, the PKI, CyberArk, the hubs' rule base, the ground segment's configuration, each spoke's Key Vault, the source repository, the pipeline configuration, and the artifact and model registry | Continuous replication or log shipping, plus a daily full backup |
-| 2 | The data lake, the mission teams' applications and databases, the service desk, and Splunk | Daily |
-| 3 | Dev/test, training scratch, and experimentation | Daily incremental, with a weekly full backup |
+| `4h` | The identity provider, the PKI, CyberArk, the hubs' rule base, the ground segment's configuration, each spoke's Key Vault, the source repository, the pipeline configuration, the artifact and model registry, the documentation platform and its runbooks, the service desk, the vulnerability monitor, the evidence store, and the backup repository | Continuous replication or log shipping where the system supports it, otherwise every 15 minutes or more often, plus a daily full backup |
+| `24h` | The data lake, the mission teams' applications and databases, and Splunk | Daily |
+| `7d` | Dev/test, training scratch, and experimentation | Daily incremental, with a weekly full backup |
 
-Every tier also backs up its runbooks and its OpenTofu, so a restore never depends on what was lost. HSM key backups go only to the standby HSM at the alternate site, wrapped, and never into Veeam.
+Every objective also backs up its runbooks and its OpenTofu, so a restore never depends on what was lost. HSM key backups go only to the standby HSM at the alternate site, wrapped, and never into Veeam.
 
-**The coverage baseline.** The table above summarizes the [coverage baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage.yaml) (`infra/backup/coverage.yaml`), which is the record. It names each system's tier, mechanism, frequency, and retention, and marks what the code already does, what the backup work still builds, and what has no confirmed mechanism yet. Configuration-only resources are rebuilt from code, so the source repository is their backup. A check in the Validate infrastructure workflow confirms every resource the OpenTofu creates and every site segment is accounted for, and that each frequency meets its tier's recovery point.
+**The coverage baseline.** The table above summarizes the [coverage baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage.yaml) (`infra/backup/coverage.yaml`), which is the record. It names each system's recovery objective, mechanism, frequency, and retention, and marks what the code already does, what the backup work still builds, and what has no confirmed mechanism yet. Configuration-only resources are rebuilt from code, so the source repository is their backup. A check in the Validate infrastructure workflow confirms every resource the OpenTofu creates and every site segment is accounted for, and that each frequency meets its objective's recovery point.
 
 One gap is open. The documentation platform's shared home is an NFS share, and Azure Backup supports NFS shares only in preview. The Platform Team owns it, and picks a mechanism by 2028-03-31. Until then, zone-redundant storage protects it against a zone failure but not against deletion or corruption.
 
@@ -100,17 +101,17 @@ One gap is open. The documentation platform's shared home is an NFS share, and A
 
 **Objectives.** The program manager approved these on 2028-01-03 from the provisional business impact analysis. They stay provisional until the full analysis confirms them in Phase 2.
 
-| Tier | Recovery time objective | Recovery point objective |
+| Recovery objective | Recovery time objective | Recovery point objective |
 |---|---|---|
-| 1 | 4 hours | 15 minutes |
-| 2 | 24 hours | 24 hours |
-| 3 | 7 days | 24 hours |
+| `4h` | 4 hours | 15 minutes |
+| `24h` | 24 hours | 24 hours |
+| `7d` | 7 days | 24 hours |
 
-**Where they come from.** Each tier's recovery time is the point at which its processes become intolerable in the analysis. Signing and releasing fails at four hours, collection, analysis, and partner release at a day, and retraining at a week. Flying the aircraft becomes intolerable within the first hour, sooner than Tier 1's recovery time, so it keeps running through the manual fallback in Section 5 rather than through a restore.
+**Where they come from.** Each objective's recovery time is the point at which its processes become intolerable in the analysis. Signing and releasing fails at four hours, collection, analysis, and partner release at a day, and retraining at a week. Flying the aircraft becomes intolerable within the first hour, sooner than any restore, so it keeps running through the manual fallback in Section 5 while its systems are restored within four hours. The objectives cover outages only. A wrong or compromised output is handled by signing, review, and the IRP, not by restoring faster, so mission criticality sets none of them.
 
-The recovery points follow from how much work each tier can lose. A Tier 1 change is a key, a certificate, an account, a rule, or a signed release, and more than fifteen minutes of them would have to be reissued or re-signed by hand. Tier 2 work runs in daily cycles, and Tier 3's experiments can be rerun from a day-old snapshot. Section 1's backup frequencies are set to meet these points, and a check in the Validate infrastructure workflow fails if a tier's backups run less often than its recovery point.
+The recovery points follow from how much work each objective's systems can lose. A change at the 4-hour objective is a key, a certificate, an account, a rule, or a signed release, and more than fifteen minutes of them would have to be reissued or re-signed by hand. Work at the 24-hour objective runs in daily cycles, and experiments at the 7-day objective can be rerun from a day-old snapshot. Section 1's backup frequencies are set to meet these points, and a check in the Validate infrastructure workflow fails if an objective's backups run less often than its recovery point.
 
-Raw collection has an extra safeguard. Aircraft storage modules keep each recording until the backup that holds it completes. A tier that misses its objective in a test is raised to the AO.
+Raw collection has an extra safeguard. Aircraft storage modules keep each recording until the backup that holds it completes. A system that misses its objective in a test is raised to the AO.
 
 **Restoration order.** The mission owners agreed this order in advance, so nobody argues it during an event.
 
@@ -123,7 +124,7 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 7. The ground segment's configuration, if it was lost
 8. The data lake, then each mission team's zone in its own spoke
 9. The mission applications, the partner API, and the service desk
-10. Tier 3, last
+10. Systems at the 7-day objective, last
 
 **The known state.** Each system is restored to its last backup from before the disruption. After an incident, the IRP's lead names a backup from before the compromise. A restored system returns to service only when it passes these checks:
 
@@ -138,17 +139,17 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 *Traces to RC-1.5.2, RC-2.3.1, and RC-2.3.2.*
 
-**Policy by tier.** One policy per tier sets schedule, retention, and immutability. The pipeline binds it to each resource from its criticality tag, and an untagged resource cannot be deployed. Azure Backup applies it in the cloud, and Veeam applies it on premises.
+**Policy by objective.** One policy per recovery objective sets schedule, retention, and immutability. The pipeline binds it to each resource from its recovery-objective tag, and an untagged resource cannot be deployed. Azure Backup applies it in the cloud, and Veeam applies it on premises.
 
-| Tier | Schedule | Kept for |
+| Recovery objective | Schedule | Kept for |
 |---|---|---|
-| 1 | Continuous replication or log shipping, plus a daily full backup | 35 daily copies and 12 monthly copies |
-| 2 | Daily | 35 daily copies and 12 monthly copies |
-| 3 | Weekly | 4 weekly copies |
+| `4h` | Continuous replication or log shipping where the system supports it, otherwise every 15 minutes or more often, plus a daily full backup | 35 daily copies and 12 monthly copies |
+| `24h` | Daily | 35 daily copies and 12 monthly copies |
+| `7d` | Daily incremental, with a weekly full backup | 7 daily copies and 4 weekly copies |
 
 **Immutability.** Every copy is locked until its retention ends. StorageGRID's S3 Object Lock and immutable Blob storage hold each one in compliance mode. No account can shorten or remove the lock, however privileged. A spill caught in a locked copy is sanitized by destroying that backup set's key, under the KMP.
 
-**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site, and the other to immutable storage in US Gov Arizona. No single site or region holds every copy. Replication runs often enough to meet each tier's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
+**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site, and the other to immutable storage in US Gov Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
 
 ---
 
@@ -156,9 +157,9 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 *Traces to RC-3.2.1, RC-3.5.1, and RC-3.5.3.*
 
-**Restore testing.** Each quarter, the Platform Team restores a sample from every tier, using only the written procedure. The sample rotates so every Tier 1 system is restored at least once a year.
+**Restore testing.** Each quarter, the Platform Team restores a sample from every objective, using only the written procedure. The sample rotates so every system at the 4-hour objective is restored at least once a year.
 
-- **Pass.** The restore finishes within its tier's recovery time, holds data within its recovery point, and passes Section 3's checks.
+- **Pass.** The restore finishes within its objective's recovery time, holds data within its recovery point, and passes Section 3's checks.
 - **Yearly.** A full restore of the identity provider and of one mission team's prod spoke.
 - **The registry.** Every model, signed release, and baseline is verified against its signature after the restore.
 - **The fleet, from Phase 3.** Fleet Operations restores fleet captures to the spares or the simulator.
@@ -196,22 +197,22 @@ Every contingency role trains within 30 days of assignment, after a system chang
 **The alternate site.** A parent organization facility in a different region, over 250 miles from the data center, so no regional event reaches both. The facility agreement names:
 
 - The program manager and the chief engineer as the only people who may activate it
-- Tier 1 services running there within their 4-hour recovery time
+- Services at the 4-hour objective running there within it
 - Work seats for the Platform Team and the Tier 0 administrators within 24 hours
 - KESTREL's priority access in an area-wide emergency
 
 **What is staged there.**
 
-- Warm standbys for Tier 1, including domain controllers, an issuing certificate authority, and CyberArk
+- Warm standbys for the 4-hour services, including domain controllers, an issuing certificate authority, and CyberArk
 - A second nShield HSM, with the escrowed keys
 - A copy of every backup
 - Two privileged access workstations
 
-**When it could still be unreachable.** Three events could still cut KESTREL off from the site. A DISN outage could cover the region, the parent organization's own emergency could take the facility first, or a travel restriction could keep staff away. In each case, Tier 2 restores into recovery spokes in US Gov Arizona, managed from the cloud.
+**When it could still be unreachable.** Three events could still cut KESTREL off from the site. A DISN outage could cover the region, the parent organization's own emergency could take the facility first, or a travel restriction could keep staff away. In each case, the 24-hour services restore into recovery spokes in US Gov Arizona, managed from the cloud.
 
 **Telecommunications.** The data center's two circuits come from different carriers. Each runs on its own path, through its own building entry, to a different meet-me point. No single carrier, path, or meet-me point can isolate it. Every carrier agreement carries priority restoration and the carrier's own contingency plan. Production traffic fails from one circuit to the other each quarter. The alternate site has its own circuit to the cloud hub over DISN, which the yearly failover exercise proves.
 
-**Not returning to the data center.** If the data center is destroyed, or cannot return within 30 days, KESTREL does not wait for it. Tier 2 services stay in the recovery spokes in US Gov Arizona, each mission team's zone in its own spoke. The alternate site becomes the on-premises primary. Activating the alternate site is an AO review trigger, and so is this decision.
+**Not returning to the data center.** If the data center is destroyed, or cannot return within 30 days, KESTREL does not wait for it. The 24-hour services stay in the recovery spokes in US Gov Arizona, each mission team's zone in its own spoke. The alternate site becomes the on-premises primary. Activating the alternate site is an AO review trigger, and so is this decision.
 
 ---
 

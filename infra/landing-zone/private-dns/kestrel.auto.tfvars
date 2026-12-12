@@ -32,11 +32,12 @@ private_endpoint_zones = [
 spokes = ["dmz", "vdi", "plat-devtest", "plat-prod", "ml-devtest", "ml-prod", "mt1-devtest", "mt1-prod", "mt2-devtest", "mt2-prod"]
 
 tags = {
-  owner-team     = "Platform"
-  segment        = "Platform Prod"
-  environment    = "prod"
-  classification = "CUI"
-  criticality    = "tier1"
-  exposure       = "internal"
-  end-of-support = "service-managed"
+  owner-team          = "Platform"
+  segment             = "Platform Prod"
+  environment         = "prod"
+  classification      = "CUI"
+  mission-criticality = "mission-critical"
+  recovery-objective  = "4h"
+  exposure            = "internal"
+  end-of-support      = "service-managed"
 }

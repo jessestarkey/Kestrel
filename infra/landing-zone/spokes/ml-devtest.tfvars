@@ -10,13 +10,14 @@ subnets = {
 }
 
 tags = {
-  owner-team     = "ML"
-  segment        = "ML Dev/Test"
-  environment    = "devtest"
-  classification = "CUI"
-  criticality    = "tier3"
-  exposure       = "internal"
-  end-of-support = "service-managed"
+  owner-team          = "ML"
+  segment             = "ML Dev/Test"
+  environment         = "devtest"
+  classification      = "CUI"
+  mission-criticality = "administrative"
+  recovery-objective  = "7d"
+  exposure            = "internal"
+  end-of-support      = "service-managed"
 }
 
 # Dedicated hosts, since IL5 requires them for every virtual machine in the US Gov

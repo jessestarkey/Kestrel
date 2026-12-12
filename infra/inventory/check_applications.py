@@ -3,11 +3,11 @@
 The rules:
   (1) Every record has a unique Assets key, a known origin and lifecycle state, a name,
       a product owner, and the date it was opened, no later than today.
-  (2) Owner, criticality, and classification take values infra/inventory/tagging.yaml
+  (2) Owner, mission criticality, and classification take values infra/inventory/tagging.yaml
       allows, so the inventory and the tags use one taxonomy.
-  (3) Each record names what its criticality rests on: a cloud segment, a system in the
-      backup coverage baseline, or a stated basis. Criticality is never a lower tier than
-      the segment or system it names.
+  (3) Each record names where it runs: a cloud segment, a system in the backup coverage
+      baseline, or a stated basis. The segment or system exists, and supplies the
+      record's recovery objective.
   (4) Every approved intake record for custom-developed code has a first-party record,
       and every record's intake exists. An approved request's record is past proposed,
       and a request still waiting is proposed.
@@ -16,9 +16,12 @@ The rules:
       retired record keeps its retirement date and reason.
   (6) A first-party AI application names the use case its intake record submitted. Every
       model the use case register names is a model record or a vendor model awaiting
-      GV-4.6.3, and each model record's use cases name it.
+      GV-4.6.3, and each model record's use cases name it. An AI application carries the
+      mission criticality the AI/ML Security Plan gives its use case, and a model the
+      highest of its use cases'.
   (7) The release template completes the record before signing, on the release runner,
       whose identity alone reads the inventory token.
+  (8) Every application threat model rates its application as the inventory record does.
 
 Run from the repository root: python infra/inventory/check_applications.py [path-to-register]
 """
@@ -36,14 +39,19 @@ def load(p):
 reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'applications.yaml'), encoding='utf-8'))
 schema = load('infra/inventory/assets-schema.yaml')
 tags = load('infra/inventory/tagging.yaml')
-backup = {s['name']: s['tier'] for s in load('infra/backup/coverage.yaml')['systems']}
+backup = {s['name']: s['recovery_objective'] for s in load('infra/backup/coverage.yaml')['systems']}
 use_cases = load('tools/ai/use-cases.yaml')
 workloads = load('infra/identity/workloads.yaml')
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 errors = []
 
 allowed = {k: v['allowed'] for k, v in tags['tags'].items() if 'allowed' in v}
-segment_tiers = tags['segment_tiers']
+segments = tags['segment_recovery']
+RANK = {k: i for i, k in enumerate(tags['tags']['mission-criticality']['allowed'])}
+aisp = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'AI-ML-Security-Plan.md'), encoding='utf-8').read()
+plan = {}
+for m in re.finditer(r'^\| ([^|]+?) \| (Mission Critical|Mission Essential|Mission Support|Administrative) \| [^|]+ \| AL \d \|$', aisp, re.M):
+    plan[m.group(1)] = m.group(2).lower().replace(' ', '-')
 apps, models = reg.get('applications') or {}, reg.get('models') or {}
 records = [('application', k, r) for k, r in apps.items()] + [('model', k, r) for k, r in models.items()]
 
@@ -66,7 +74,7 @@ for kind, rid, r in records:
             errors.append(f'{rid}: missing its {f}')
     if r.get('opened') and dt.date.fromisoformat(str(r['opened'])) > clock:
         errors.append(f'{rid}: opened after today')
-    for field, tag in (('owner', 'owner-team'), ('criticality', 'criticality'), ('classification', 'classification')):
+    for field, tag in (('owner', 'owner-team'), ('mission_criticality', 'mission-criticality'), ('classification', 'classification')):
         if r.get(field) not in allowed[tag]:
             errors.append(f"{rid}: {field} {r.get(field)} is not one of the {tag} values tagging.yaml allows")
 
@@ -74,15 +82,12 @@ for kind, rid, r in records:
 for kind, rid, r in records:
     bases = [b for b in ('segment', 'system', 'basis') if r.get(b)]
     if len(bases) != 1:
-        errors.append(f'{rid}: name exactly one of segment, system, or basis for its criticality')
+        errors.append(f'{rid}: name exactly one of segment, system, or basis for where it runs')
         continue
-    floor = segment_tiers.get(r['segment']) if bases[0] == 'segment' else backup.get(r['system']) if bases[0] == 'system' else None
-    if bases[0] == 'segment' and floor is None:
-        errors.append(f"{rid}: segment {r['segment']} has no tier in tagging.yaml")
-    if bases[0] == 'system' and floor is None:
+    if bases[0] == 'segment' and r['segment'] not in segments:
+        errors.append(f"{rid}: segment {r['segment']} has no recovery objective in tagging.yaml")
+    if bases[0] == 'system' and r['system'] not in backup:
         errors.append(f"{rid}: system {r['system']} is not in the backup coverage baseline")
-    if floor and r.get('criticality') in allowed['criticality'] and r['criticality'] > floor:
-        errors.append(f"{rid}: criticality {r['criticality']} is lower than {floor}, the tier of what it runs in")
 
 # (4)
 named = {}
@@ -134,6 +139,19 @@ for m in use_cases['models']:
         errors.append(f'model {m}: in the use case register, with no model record and not awaiting GV-4.6.3')
     if m in models and m in vendor:
         errors.append(f'model {m}: both a model record and a vendor model awaiting GV-4.6.3')
+def planned(uc):
+    u = next((x for x in use_cases['use_cases'] if x['id'] == uc), None)
+    return next((v for k, v in plan.items() if u and u['name'].startswith(k)), None)
+for rid, r in apps.items():
+    if r.get('ai_use_case'):
+        want = planned(r['ai_use_case'])
+        if want != r.get('mission_criticality'):
+            errors.append(f"{rid}: the AI/ML Security Plan rates {r['ai_use_case']} {want}, its record {r.get('mission_criticality')}")
+for mid, r in models.items():
+    want = [planned(uc) for uc in r.get('use_cases') or []]
+    want = min((w for w in want if w), key=RANK.get, default=None)
+    if want != r.get('mission_criticality'):
+        errors.append(f"{mid}: its use cases make it {want}, its record {r.get('mission_criticality')}")
 for mid, r in models.items():
     if mid not in use_cases['models']:
         errors.append(f'{mid}: a model record for a model the use case register does not name')
@@ -152,9 +170,22 @@ readers = [w['name'] for w in workloads['identities'] if any(g.get('name') == 'j
 if readers != ['runner-release']:
     errors.append(f'only the release runner may read the inventory token, not {readers}')
 
+# (8)
+models_dir = os.path.join(ROOT, 'threat-models', 'models', 'modular-apps-repo')
+rated = 0
+for meta in sorted(glob.glob(os.path.join(models_dir, '*', '01-metadata.yml'))):
+    app = os.path.basename(os.path.dirname(meta))
+    got = (yaml.safe_load(open(meta, encoding='utf-8')) or {}).get('mission_criticality')
+    if app not in apps:
+        errors.append(f'{app}: has a threat model but no application record')
+    elif got != apps[app].get('mission_criticality'):
+        errors.append(f"{app}: its threat model rates it {got}, its record {apps[app].get('mission_criticality')}")
+    rated += 1
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 first = sum(r.get('origin') == 'first-party' for r in apps.values())
 print(f'{len(apps)} applications ({first} first-party, {len(apps) - first} third-party) and {len(models)} models in the Assets '
-      f'inventory, {len(vendor)} vendor models awaiting GV-4.6.3, and every release completes its record before signing')
+      f'inventory, {len(vendor)} vendor models awaiting GV-4.6.3, {rated} threat models rated as their records are, '
+      f'and every release completes its record before signing')

@@ -146,7 +146,7 @@
 
 ### DI-1.3: Resource Tagging and Ownership Strategy
 
-**Design Intent:** Every asset carries required tags for its owning team, spoke or data center segment, environment, data classification, mission criticality, public exposure, and end-of-support date. The cloud hub and the DMZ are public, since users reach them from the internet before they sign in, and every other segment is internal. Assets tied to a payload vendor's data rights also carry that vendor's tag, which lets the vendor split be checked from the inventory. The pipeline's policy-as-code checks reject untagged cloud resources at deployment, and Fleet Operations tags fleet equipment when it is received.
+**Design Intent:** Every asset carries required tags for its owning team, spoke or data center segment, environment, data classification, mission criticality, recovery objective, public exposure, and end-of-support date. The cloud hub and the DMZ are public, since users reach them from the internet before they sign in, and every other segment is internal. Assets tied to a payload vendor's data rights also carry that vendor's tag, which lets the vendor split be checked from the inventory. The pipeline's policy-as-code checks reject untagged cloud resources at deployment, and Fleet Operations tags fleet equipment when it is received.
 
 **NIST Control Mapping:**
 
@@ -197,7 +197,7 @@
 
 ### DI-1.4: Security Team Visibility
 
-**Design Intent:** The Security Team gets read access to the asset inventory, discovery results, and tags, and no right to change them. Inventory and tag data flow into the security monitoring platform, so every alert there carries its asset's owner, team, and criticality. The CSSP's analysts see that context only through the platform's enrichment, in their host pool. The same data feeds vulnerability prioritization and incident response.
+**Design Intent:** The Security Team gets read access to the asset inventory, discovery results, and tags, and no right to change them. Inventory and tag data flow into the security monitoring platform, so every alert there carries its asset's owner, team, and mission criticality. The CSSP's analysts see that context only through the platform's enrichment, in their host pool. The same data feeds vulnerability prioritization and incident response.
 
 **NIST Control Mapping:**
 
@@ -1135,7 +1135,7 @@
 
 ### DI-4.8: Vulnerability and Patch Management
 
-**Design Intent:** The VPMP sets KESTREL's remediation deadlines by tier. Four inputs place each finding, following CISA BOD 26-04: public exposure, a KEV listing, automatable exploitation, and total control. A tier1 asset, a Tier 0 asset, or an application AI agents call moves up one tier, and a known exploited flaw with total control is also checked for earlier compromise. Patches move from dev to test to stage before production. Tier 0 and on-premises patches go to the alternate site's standby first. Container images are rebuilt rather than patched. Redundant pairs are patched one node at a time. HSM and datalink crypto module firmware moves only to FIPS 140-3 validated versions. Fleet patches must be validated by the manufacturer, tried on a spare, and loaded in a maintenance window. An asset that cannot be patched follows Unpatchable/Legacy Asset Compensating Controls (`DI-4.9`).
+**Design Intent:** The VPMP sets KESTREL's remediation deadlines by tier. Four inputs place each finding, following CISA BOD 26-04: public exposure, a KEV listing, automatable exploitation, and total control. A mission-critical or mission-essential asset, a Tier 0 asset, or an application AI agents call moves up one tier, and a known exploited flaw with total control is also checked for earlier compromise. Patches move from dev to test to stage before production. Tier 0 and on-premises patches go to the alternate site's standby first. Container images are rebuilt rather than patched. Redundant pairs are patched one node at a time. HSM and datalink crypto module firmware moves only to FIPS 140-3 validated versions. Fleet patches must be validated by the manufacturer, tried on a spare, and loaded in a maintenance window. An asset that cannot be patched follows Unpatchable/Legacy Asset Compensating Controls (`DI-4.9`).
 
 **NIST Control Mapping:**
 

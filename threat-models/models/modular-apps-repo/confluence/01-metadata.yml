@@ -11,10 +11,10 @@ author:
 management_summary_comment: >
   Confluence is where every KESTREL team keeps its plans, runbooks, designs, and procedures. It holds content up to CUI,
   restricted by space to the teams that own it. A loss of integrity would mislead the people who follow its procedures,
-  and a loss of availability would leave teams working from copies. This model covers Confluence Data Center as KESTREL
+  and a loss of availability would stall recovery, since every restore of the signing chain follows its runbooks. This model covers Confluence Data Center as KESTREL
   deploys it in Platform Prod, and the platform pieces it depends on.
 
-mission_criticality: mission-support
+mission_criticality: mission-essential
 
 threat_landscape:
   description: >

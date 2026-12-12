@@ -16,9 +16,13 @@
 #
 # Intake opens a first-party record (ASP Section 1). The release pipeline completes it,
 # through infra/pipeline/scripts/register_release.py, and refuses to release an
-# application with no record. Owner, criticality, and classification take their values
-# from infra/inventory/tagging.yaml (owner is the owner-team tag), and criticality is never lower than the tier of the
-# segment or backup baseline system the record names.
+# application with no record. Owner, mission criticality, and classification take their
+# values from infra/inventory/tagging.yaml (owner is the owner-team tag). Mission
+# criticality is the worse of what the record's loss and a wrong output would do, so it
+# can sit above or below the segment or system it runs in. An AI record takes the rating
+# the AI/ML Security Plan gives its use case, and a threat model's rating matches its
+# record. Recovery objectives belong to the segment or backup baseline system the record
+# names, never to the record.
 #
 # Third-party records follow the supplier register in tools/suppliers/suppliers.yaml,
 # which holds the supplier's tier and contract. Vendor-hosted models are registered under
@@ -39,7 +43,7 @@ applications:
     product_owner: ISSM
     system: Security monitoring platform
     host: The security services spoke, calling the Azure OpenAI deployment. No spoke has that name, so the threat model places it [ANSWER REQUIRED]
-    criticality: tier2
+    mission_criticality: administrative
     classification: CUI
     intake: ai-alert-triage.yaml
     ai_use_case: AIUC-006
@@ -53,7 +57,7 @@ applications:
     product_owner: Mission Team 1's mission lead
     segment: ML Prod
     host: ML Prod, calling the Azure OpenAI deployment
-    criticality: tier2
+    mission_criticality: mission-essential
     classification: CUI
     intake: ai-analyst-assistant.yaml
     ai_use_case: AIUC-004
@@ -67,7 +71,7 @@ applications:
     product_owner: ML Team lead
     segment: ML Prod
     host: ML Prod
-    criticality: tier2
+    mission_criticality: mission-essential
     classification: CUI
     intake: ai-cloud-detection.yaml
     ai_use_case: AIUC-002
@@ -81,7 +85,7 @@ applications:
     product_owner: Engineering lead
     segment: Platform Prod
     host: Platform Prod, working through GitLab
-    criticality: tier1
+    mission_criticality: mission-support
     classification: CUI
     intake: ai-coding-agent.yaml
     ai_use_case: AIUC-007
@@ -95,7 +99,7 @@ applications:
     product_owner: Data Team lead
     system: Mission data lake
     host: The data lake sanitizing pipeline
-    criticality: tier2
+    mission_criticality: mission-essential
     classification: CUI
     intake: ai-imagery-sanitizing.yaml
     ai_use_case: AIUC-003
@@ -109,7 +113,7 @@ applications:
     product_owner: Mission Team 2's mission lead
     segment: ML Prod
     host: ML Prod, with drafts to the operator approval queue
-    criticality: tier2
+    mission_criticality: mission-critical
     classification: CUI
     intake: ai-mission-planning-agent.yaml
     ai_use_case: AIUC-005
@@ -123,7 +127,7 @@ applications:
     product_owner: ML Team lead
     system: Ground segment configuration
     host: The aircraft, with training in ML Dev/Test
-    criticality: tier1
+    mission_criticality: mission-critical
     classification: CUI
     intake: ai-onboard-detection.yaml
     ai_use_case: AIUC-001
@@ -142,7 +146,7 @@ applications:
     product_owner: Platform Team lead
     system: Documentation platform
     host: Platform Prod, through the internal edge
-    criticality: tier1
+    mission_criticality: mission-essential
     classification: CUI
     intake: confluence.yaml
     opened: 2027-12-23
@@ -157,7 +161,7 @@ applications:
     product_owner: Platform Team lead
     system: Service desk platform
     host: Platform Prod, through the internal edge
-    criticality: tier1
+    mission_criticality: mission-essential
     classification: CUI
     intake: null
     opened: 2027-09-20
@@ -172,7 +176,7 @@ applications:
     product_owner: Platform Team lead
     system: Source repository and CI/CD pipeline
     host: Platform Prod, through the internal edge
-    criticality: tier1
+    mission_criticality: mission-critical
     classification: CUI
     intake: gitlab.yaml
     opened: 2027-11-26
@@ -187,7 +191,7 @@ applications:
     product_owner: Platform Team lead
     system: Artifact and model registry
     host: Platform Prod, through the internal edge
-    criticality: tier1
+    mission_criticality: mission-critical
     classification: CUI
     intake: artifactory.yaml
     opened: 2027-11-26
@@ -202,7 +206,7 @@ applications:
     product_owner: Security Team lead
     system: Security monitoring platform
     host: The data center's security monitoring segment
-    criticality: tier2
+    mission_criticality: mission-support
     classification: CUI
     intake: null
     opened: 2027-05-24
@@ -217,7 +221,7 @@ applications:
     product_owner: Identity Team lead
     system: Privileged access platform
     host: The data center's management segment
-    criticality: tier1
+    mission_criticality: mission-critical
     classification: CUI
     intake: null
     opened: 2027-06-28
@@ -232,7 +236,7 @@ applications:
     product_owner: Data Team lead
     system: PKI and HSMs
     host: The data center's management segment
-    criticality: tier1
+    mission_criticality: mission-critical
     classification: CUI
     intake: null
     opened: 2027-07-26
@@ -247,7 +251,7 @@ applications:
     product_owner: Network Team lead
     system: Firewall rule base
     host: The data center's management segment
-    criticality: tier1
+    mission_criticality: mission-critical
     classification: CUI
     intake: null
     opened: 2027-06-07
@@ -262,7 +266,7 @@ applications:
     product_owner: Identity Team lead
     segment: Platform Prod
     host: Platform Prod, at the internal edge
-    criticality: tier1
+    mission_criticality: mission-essential
     classification: CUI
     intake: null
     opened: 2027-10-04
@@ -277,7 +281,7 @@ applications:
     product_owner: Platform Team lead
     basis: It applies the data center's configuration, which Ansible in the source repository rebuilds, so its loss delays changes but stops no mission process
     host: The data center's management segment
-    criticality: tier2
+    mission_criticality: mission-support
     classification: CUI
     intake: null
     opened: 2027-04-26
@@ -293,7 +297,7 @@ applications:
     product_owner: Security Team lead
     system: Vulnerability monitor
     host: Platform Prod
-    criticality: tier1
+    mission_criticality: mission-essential
     classification: CUI
     intake: dependency-track.yaml
     opened: 2027-12-09
@@ -311,7 +315,7 @@ models:
     owner: ML
     product_owner: ML Team lead
     system: Ground segment configuration
-    criticality: tier1
+    mission_criticality: mission-critical
     classification: CUI
     use_cases: [AIUC-001]
     opened: 2027-12-16
@@ -323,7 +327,7 @@ models:
     owner: ML
     product_owner: ML Team lead
     segment: ML Prod
-    criticality: tier2
+    mission_criticality: mission-essential
     classification: CUI
     use_cases: [AIUC-002]
     opened: 2027-12-16
@@ -335,7 +339,7 @@ models:
     owner: Data
     product_owner: Data Team lead
     system: Mission data lake
-    criticality: tier2
+    mission_criticality: mission-essential
     classification: CUI
     use_cases: [AIUC-003]
     opened: 2027-12-16

@@ -10,13 +10,14 @@ subnets = {
 }
 
 tags = {
-  owner-team     = "Platform"
-  segment        = "Platform Dev/Test"
-  environment    = "devtest"
-  classification = "CUI"
-  criticality    = "tier3"
-  exposure       = "internal"
-  end-of-support = "service-managed"
+  owner-team          = "Platform"
+  segment             = "Platform Dev/Test"
+  environment         = "devtest"
+  classification      = "CUI"
+  mission-criticality = "administrative"
+  recovery-objective  = "7d"
+  exposure            = "internal"
+  end-of-support      = "service-managed"
 }
 
 # The pipeline's dev/test signing key, used by the team runners. Generated in the vault's HSMs, P-384 under CNSA, rotated yearly (KMP, Section 3).

@@ -10,13 +10,14 @@ subnets = {
 }
 
 tags = {
-  owner-team     = "Platform"
-  segment        = "VDI"
-  environment    = "prod"
-  classification = "CUI"
-  criticality    = "tier1"
-  exposure       = "internal"
-  end-of-support = "service-managed"
+  owner-team          = "Platform"
+  segment             = "VDI"
+  environment         = "prod"
+  classification      = "CUI"
+  mission-criticality = "mission-critical"
+  recovery-objective  = "4h"
+  exposure            = "internal"
+  end-of-support      = "service-managed"
 }
 
 # Dedicated hosts for the session hosts and the image build VM, since IL5 requires them

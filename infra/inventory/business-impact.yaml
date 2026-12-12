@@ -2,42 +2,56 @@
 #
 # The method is the Risk Management Program Charter's Section 6. Each mission process is
 # scored at four outage horizons against four consequences, on Section 1's impact scale.
-# A process lands in the tier of the first horizon at which any consequence reaches the
-# threshold. The scores are provisional until the full analysis in Phase 2 confirms them
+# A process takes the recovery objective of the first horizon at which any consequence
+# reaches the threshold, and the worse of that horizon's rating and its output's rating as
+# its mission criticality. The scores are provisional until the full analysis in Phase 2 confirms them
 # with the intelligence mission leads and Fleet Operations' operations lead (RK-3.2.2).
 #
-# check_business_impact.py confirms each tier follows from its scores, the charter and the
-# Contingency Plan list the same processes and objectives, and each landing zone segment's
-# criticality tag in tagging.yaml is the tier of the most critical process that needs it.
+# check_business_impact.py confirms each rating and objective follows from its scores, the
+# charter and the Contingency Plan list the same processes and objectives, and each landing
+# zone segment's tags in tagging.yaml carry the most critical rating and the fastest
+# objective of the processes that need it.
 
 threshold: 4
 horizons: [1h, 4h, 24h, 7d]
 consequences: [flight-safety, mission-effect, partner-trust, data-exposure]
 
-# The first horizon a process cannot tolerate sets its tier. A process still tolerable
-# at 7 days is Tier 3 as well.
-tier_for_horizon: {1h: tier1, 4h: tier1, 24h: tier2, 7d: tier3, never: tier3}
+# The first horizon a process cannot tolerate sets its recovery objective. A process still
+# tolerable at 7 days takes the 7-day objective as well.
+recovery_for_horizon: {1h: 4h, 4h: 4h, 24h: 24h, 7d: 7d, never: 7d}
+
+# Mission criticality is the worse of two ratings. The outage rating comes from the same
+# horizon. A process intolerable within four hours that names a manual fallback rates
+# mission-essential rather than mission-critical, since the fallback carries it while its
+# systems are restored. The output rating comes from the most serious thing a wrong or
+# compromised output from the process can affect, and no fallback lowers it.
+outage_criticality: {1h: mission-critical, 4h: mission-critical, 24h: mission-support, 7d: administrative, never: administrative}
+output_criticality:
+  flight: mission-critical
+  mission-product: mission-essential
+  program-work: mission-support
+  internal: administrative
 
 # Recovery objectives, in minutes, as the charter and the Contingency Plan state them.
-# RC-3.1.1. Each tier's recovery time is no later than the horizon at which its processes
-# become intolerable, and a process intolerable sooner names the manual fallback that
-# keeps it running. Each tier's backups, in the Contingency Plan's Section 1, run at least
-# as often as its recovery point.
+# RC-3.1.1. Each objective's recovery time is no later than the horizon at which its
+# processes become intolerable, and a process intolerable sooner names the manual
+# fallback that keeps it running. Each objective's backups, in the Contingency Plan's
+# Section 1, run at least as often as its recovery point.
 objectives:
-  tier1: {rto: 240, rpo: 15}
-  tier2: {rto: 1440, rpo: 1440}
-  tier3: {rto: 10080, rpo: 1440}
+  4h: {rto: 240, rpo: 15}
+  24h: {rto: 1440, rpo: 1440}
+  7d: {rto: 10080, rpo: 1440}
 
-# Why each objective is what it is. Each follows from the consequences scored below, not
-# from what the backup tooling can do today.
+# Why each objective is what it is. Each follows from the outage scores below, not from
+# what the backup tooling can do today.
 objective_basis:
-  tier1:
+  4h:
     rto: Signing and releasing becomes intolerable at four hours, when an emergency patch, a key revocation, or a model rollback can no longer ship.
-    rpo: A Tier 1 change is a key, a certificate, an account, a rule, or a signed release. Losing more than fifteen minutes of them means reissuing credentials and re-signing work by hand.
-  tier2:
+    rpo: A change at this objective is a key, a certificate, an account, a rule, or a signed release. Losing more than fifteen minutes of them means reissuing credentials and re-signing work by hand.
+  24h:
     rto: Collection, analysis, and partner release each become intolerable at twenty-four hours, when the day's products and releases are missed.
     rpo: Aircraft keep each recording until its backup completes, and analysts and partners work in daily cycles, so a day's loss can be reingested or redone.
-  tier3:
+  7d:
     rto: Retraining becomes intolerable only at seven days, when the fielded models start to drift from the mission.
     rpo: A day of experiment and training scratch can be rerun from the last snapshot, but a week of it costs a training cycle.
 
@@ -50,8 +64,8 @@ objective_approval:
   confirmed_by: RK-3.2.2
 
 # Segments every process rests on: the hub and its circuits, the keys that recover the
-# rest, and the admin pool every Tier 1 administration runs through. They take the tier
-# of the most critical process.
+# rest, and the admin pool every administration of the signing chain runs through. They
+# take the rating and the objective of the most critical process.
 shared_segments: [Cloud hub, Recovery keys, VDI]
 
 processes:
@@ -65,7 +79,10 @@ processes:
       partner-trust: [2, 3, 3, 4]
       data-exposure: [1, 1, 1, 1]
     why: An aircraft without its command link is a flight safety event from the first minute.
-    tier: tier1
+    recovery_objective: 4h
+    output_effect: flight
+    why_output: A wrong command, track, or detection reaches a decision in flight, and the fallback does not catch it.
+    mission_criticality: mission-critical
     fallback: Flying the aircraft
 
   - name: Signing and releasing software and models
@@ -78,7 +95,10 @@ processes:
       partner-trust: [1, 1, 2, 3]
       data-exposure: [1, 1, 1, 1]
     why: By four hours an emergency patch, a key revocation, or a model rollback cannot ship.
-    tier: tier1
+    recovery_objective: 4h
+    output_effect: flight
+    why_output: A tampered release or model would run on the fleet.
+    mission_criticality: mission-critical
 
   - name: Collecting and ingesting data
     ccsd_rows: [1]
@@ -90,7 +110,10 @@ processes:
       partner-trust: [1, 1, 2, 3]
       data-exposure: [1, 1, 1, 1]
     why: Aircraft keep each recording until it is backed up, so collection is lost only once their storage fills, within a day.
-    tier: tier2
+    recovery_objective: 24h
+    output_effect: mission-product
+    why_output: Corrupted collection flows into every product built from it.
+    mission_criticality: mission-essential
 
   - name: Detecting and analyzing
     ccsd_rows: [2, 3, 5]
@@ -102,7 +125,10 @@ processes:
       partner-trust: [1, 1, 2, 3]
       data-exposure: [1, 1, 1, 1]
     why: A day without analysis misses the products the mission plans around.
-    tier: tier2
+    recovery_objective: 24h
+    output_effect: mission-product
+    why_output: A wrong detection or assessment becomes a mission product.
+    mission_criticality: mission-essential
 
   - name: Releasing to partners
     ccsd_rows: [4]
@@ -114,7 +140,10 @@ processes:
       partner-trust: [1, 2, 4, 4]
       data-exposure: [1, 1, 1, 1]
     why: Partners expect each day's releases, so a missed day costs their trust.
-    tier: tier2
+    recovery_objective: 24h
+    output_effect: mission-product
+    why_output: A wrong or overshared release reaches a partner nation.
+    mission_criticality: mission-essential
 
   - name: Retraining models
     ccsd_rows: [7, 8]
@@ -126,4 +155,7 @@ processes:
       partner-trust: [1, 1, 1, 2]
       data-exposure: [1, 1, 1, 1]
     why: The fielded models keep working, so only a week without retraining lets them drift from the mission.
-    tier: tier3
+    recovery_objective: 7d
+    output_effect: program-work
+    why_output: A poisoned model is caught at certification before it reaches the fleet.
+    mission_criticality: mission-support

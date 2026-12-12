@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.0 |
-| Date | 2027-12-17 |
+| AISP Version | 1.1 |
+| Date | 2028-01-10 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -32,6 +32,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 0.2 | 2026-11-25 | ML Team lead | Recorded the coding agent's persistent memory, and added memory poisoning to testing, threat modeling, and disposal |
 | 0.3 | 2027-12-16 | ML Team lead | Matched Section 1 to the intake request type, added the consequence question, and set the review hold and the handoff, with a draft threat model for every use case at intake |
 | 1.0 | 2027-12-17 | ML Team lead | Approved by the Configuration Control Board after ISSM and review board review. Named the government AI test lead, and set distribution and modification rights |
+| 1.1 | 2028-01-10 | ML Team lead | Stated that the use case ratings are the tagging framework's mission criticality ratings, carried on each inventory record |
 
 ---
 
@@ -160,6 +161,8 @@ Foundation models come only from the Azure OpenAI catalog inside the IL5 authori
 | Mission Support | Supports the program's own work, such as code or operations |
 | Mission Essential | Produces mission products or partner releases |
 | Mission Critical | Can affect a flight, an aircraft, or an operator's decision in flight |
+
+These are the four ratings the tagging framework defines for every asset. A use case's rating comes from what its output can affect, and its inventory record carries the same value.
 
 | Mission Criticality | Advisory | Human Approval | Human Supervision | Autonomous |
 |---|---|---|---|---|

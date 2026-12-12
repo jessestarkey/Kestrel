@@ -292,69 +292,69 @@ mitigations:
     entry: edge-tls-analysts
     product: Azure Application Gateway WAF v2
     algorithm: TLS_AES_128_GCM_SHA256, which the gateway always offers under TLS 1.3, and key exchange groups the provider chooses
-    criticality: tier2
+    mission_criticality: mission-support
     path: The weak-crypto detection flags any session that negotiates AES-128. Provider item appgw-tls13-suites asks Microsoft for configurable TLS 1.3 suites and groups.
     review_by: 2028-02-01
   - id: M2
     entry: edge-tls-partner
     product: Azure Application Gateway WAF v2
     algorithm: TLS 1.2, with a curve the provider chooses
-    criticality: tier2
+    mission_criticality: mission-support
     path: Move each partner to TLS 1.3 as it confirms support, under its memorandum of agreement, and record each move here.
     review_by: 2028-02-01
   - id: M3
     entry: cac-credentials
     product: DoD Common Access Card
     algorithm: RSA-2048, below CNSA 1.0's 3072-bit minimum, which the advisory allows for legacy support
-    criticality: tier1
+    mission_criticality: mission-critical
     path: Inherited from DoD PKI. Provider item dod-pki-cnsa2 tracks DoD PKI's move to CNSA 2.0 credentials.
     review_by: 2028-02-01
   - id: M4
     entry: mesh-ca
     product: Istio on AKS
     algorithm: Istio's default key exchange groups, not yet recorded
-    criticality: tier1
+    mission_criticality: mission-critical
     path: Record the mesh's TLS settings, and limit key exchange to P-384 if the defaults include other curves.
     review_by: 2028-02-01
   - id: M5
     entry: fleet-signing
     product: Entrust nShield 5 HSMs
     algorithm: The fleet signing key's algorithm, not yet recorded
-    criticality: tier1
+    mission_criticality: mission-critical
     path: Record the key's algorithm at its next rotation, and plan its move to LMS or ML-DSA-87 with the aircraft manufacturer before 2030.
     review_by: 2028-02-01
   - id: M6
     entry: rhel-ssh
     product: OpenSSH on RHEL 9
     algorithm: Key exchange curves other than P-384 that the FIPS crypto policy allows
-    criticality: tier1
+    mission_criticality: mission-critical
     path: Add a crypto policy module that limits SSH and TLS to P-384 and AES-256 on top of the STIG's FIPS policy, tested against the STIG first.
     review_by: 2028-02-01
   - id: M7
     entry: datalinks
     product: The datalinks' crypto modules
     algorithm: Not yet recorded
-    criticality: tier1
+    mission_criticality: mission-critical
     path: Fleet Operations records each module's algorithms from its manufacturer, and asks the advisory's vendor readiness questions.
     review_by: 2028-02-01
   - id: M8
     entry: dnssec
     product: Infoblox NIOS, and DoD's parent zone
     algorithm: Not yet recorded
-    criticality: tier2
+    mission_criticality: mission-support
     path: Record the zone signing algorithms with DoD's parent zone operator, and follow DNSSEC's post-quantum standards as they are published.
     review_by: 2028-02-01
   - id: M9
     entry: ipsec-circuits
     product: Palo Alto VM-Series and PA-Series
     algorithm: The IKE peer authentication method, not yet recorded
-    criticality: tier1
+    mission_criticality: mission-critical
     path: Record it in hybrid-connectivity.yaml, using program PKI certificates on ECDSA P-384 rather than a pre-shared key.
     review_by: 2028-02-01
   - id: M10
     entry: advisory-feeds
     product: GitHub Apps
     algorithm: RSA-2048, the only key GitHub issues for an App, below CNSA 1.0's 3072-bit minimum
-    criticality: tier2
+    mission_criticality: mission-support
     path: The key only signs requests for public advisory data and protects no KESTREL data. It stays in Platform Prod's vault, rotates yearly, and moves to a stronger key when GitHub offers one.
     review_by: 2028-02-01

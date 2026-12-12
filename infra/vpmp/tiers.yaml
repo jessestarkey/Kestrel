@@ -41,7 +41,7 @@ decision:
 
 # Labels that move a finding up one tier, at most one tier however many apply, and never
 # into 3-day-triage, which only a known exploited flaw with total control reaches.
-move_up: [criticality-tier1, admin-tier0, agent-callable]
+move_up: [mission-critical, mission-essential, admin-tier0, agent-callable]
 
 # A flaw CISA's KEV catalog marks for forensic triage takes 3-day-triage whatever the table
 # says. A flaw Vulnrichment has not rated is treated as automatable with total impact

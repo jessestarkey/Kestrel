@@ -18,11 +18,12 @@ shares = {
 }
 
 tags = {
-  owner-team     = "Platform"
-  segment        = "Platform Prod"
-  environment    = "prod"
-  classification = "CUI"
-  criticality    = "tier1"
-  exposure       = "internal"
-  end-of-support = "service-managed"
+  owner-team          = "Platform"
+  segment             = "Platform Prod"
+  environment         = "prod"
+  classification      = "CUI"
+  mission-criticality = "mission-critical"
+  recovery-objective  = "4h"
+  exposure            = "internal"
+  end-of-support      = "service-managed"
 }

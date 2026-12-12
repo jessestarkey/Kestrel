@@ -97,7 +97,7 @@ for name, body in re.findall(r'^test_(\w+) if \{\n(.*?)^\}', rego, re.M | re.S):
     m = re.search(r'count\(deny\) (>|==) (\d+) with input as plan\("([a-z_]+)", (.+)\)\s*$', body.strip(), re.S)
     if m:
         op, n, rtype, vals = m.groups()
-        vals = re.sub(r'\bgood_tags\b', '"<all six required tags>"', vals)
+        vals = re.sub(r'\bgood_tags\b', '"<all eight required tags>"', vals)
         try:
             vals = json.loads(vals)
         except json.JSONDecodeError:

@@ -2190,7 +2190,7 @@
 
 ### AI-6.7: Model Registration and Inventory Logging
 
-**Design Intent:** Every certified model version is registered in the model registry and the asset inventory. Each record lists its owner, publisher, criticality, the classification of its corpus and inputs, its certification record, the use cases it is certified for, where it serves, and which aircraft carry it.
+**Design Intent:** Every certified model version is registered in the model registry and the asset inventory. Each record lists its owner, publisher, mission criticality, the classification of its corpus and inputs, its certification record, the use cases it is certified for, where it serves, and which aircraft carry it.
 
 **NIST Control Mapping:**
 

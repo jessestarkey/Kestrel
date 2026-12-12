@@ -11,16 +11,19 @@ INFRA = os.path.dirname(HERE)
 ORIG = open(os.path.join(HERE, 'tagging.yaml'), encoding='utf-8').read()
 FRAMEWORK = {
     'a tag the schema does not require': ('  environment:\n    meaning:', '  region:\n    meaning: The region\n    allowed: [usgovvirginia]\n  environment:\n    meaning:'),
-    'a segment with no tier': ('  VDI: tier1\n', ''),
+    'a segment with no rating': ('  VDI: mission-critical\n', ''),
     'the DMZ left out of the public segments': ('public_segments: [Cloud hub, DMZ]', 'public_segments: [Cloud hub]'),
-    'a tier with no objectives': ('    objectives: 7-day recovery time, 24-hour recovery point\n', ''),
+    'an objective with no recovery figures': ('    objectives: 7-day recovery time, 24-hour recovery point\n', ''),
+    'a segment with no recovery objective': ('  VDI: 4h\n', ''),
+    'a segment on an objective the framework does not define': ('  DMZ: 24h\n', '  DMZ: 12h\n'),
 }
 SPOKE = os.path.join(INFRA, 'landing-zone', 'spokes', 'mt1-prod.tfvars')
 TAGS = {
-    'a mission spoke tagged tier1': ('"tier2"', '"tier1"'),
-    'an owner the framework does not know': ('owner-team     = "Mission Team 1"', 'owner-team     = "Team Blue"'),
-    'an internal spoke tagged public': ('exposure       = "internal"', 'exposure       = "public"'),
-    'a mission spoke under the other vendor': ('payload-vendor = "Payload Vendor A"', 'payload-vendor = "Payload Vendor B"'),
+    'a mission spoke tagged mission-critical': ('"mission-essential"', '"mission-critical"'),
+    'a mission spoke on a faster objective than its segment': ('"24h"', '"4h"'),
+    'an owner the framework does not know': ('owner-team          = "Mission Team 1"', 'owner-team          = "Team Blue"'),
+    'an internal spoke tagged public': ('exposure            = "internal"', 'exposure            = "public"'),
+    'a mission spoke under the other vendor': ('payload-vendor      = "Payload Vendor A"', 'payload-vendor      = "Payload Vendor B"'),
 }
 check = os.path.join(HERE, 'check_tagging.py')
 failed = []

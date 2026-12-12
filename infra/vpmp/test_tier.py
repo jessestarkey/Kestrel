@@ -20,7 +20,7 @@ CASES = [
     ('an exposed, automatable, total flaw outside KEV takes 3 days', decide(T, True, False, True, True), '3-day'),
     ('a known exploited partial flaw takes 14 days', decide(T, True, True, True, False), '14-day'),
     ('an internal flaw meeting nothing waits for the next upgrade', decide(T, False, False, False, False), 'next-upgrade'),
-    ('a tier1 asset moves up one tier', decide(T, False, False, False, False, move_up=True), '60-day'),
+    ('a mission-critical asset moves up one tier', decide(T, False, False, False, False, move_up=True), '60-day'),
     ('moving up never reaches triage', decide(T, True, False, True, True, move_up=True), '3-day'),
     ('moving up leaves triage alone', decide(T, True, True, True, True, move_up=True), '3-day-triage'),
     ('the Vulnrichment path buckets by thousand', vulnrichment_path('CVE-2024-3400'), '2024/3xxx/CVE-2024-3400.json'),

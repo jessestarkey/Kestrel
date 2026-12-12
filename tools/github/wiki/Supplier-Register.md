@@ -83,19 +83,19 @@ The register records what each supplier reports about its ownership as a tiering
 
 Each self-hosted third-party product is registered in the Jira Service Management Assets inventory once its supplier passes, beside the first-party applications. The records live in infra/inventory/applications.yaml and link to each supplier tier and contract here rather than restating them.
 
-| Assets key | Product | Version | Supplier | Where it runs | Owner | Criticality | Intake record |
+| Assets key | Product | Version | Supplier | Where it runs | Owner | Mission criticality | Intake record |
 |---|---|---|---|---|---|---|---|
-| KAPP-101 | Confluence Data Center | 10.2.22 | Atlassian | Platform Prod, through the internal edge | Platform Team lead | Tier 1 | confluence.yaml |
-| KAPP-102 | Jira Software and Jira Service Management Data Center | 10.3 | Atlassian | Platform Prod, through the internal edge | Platform Team lead | Tier 1 | Predates Application Intake |
-| KAPP-103 | GitLab Ultimate, self-managed | 17.11 | GitLab | Platform Prod, through the internal edge | Platform Team lead | Tier 1 | gitlab.yaml |
-| KAPP-104 | Artifactory Enterprise+ with Xray | 7.117 | JFrog | Platform Prod, through the internal edge | Platform Team lead | Tier 1 | artifactory.yaml |
-| KAPP-105 | Splunk Enterprise, Enterprise Security, and SOAR | 9.4 | Splunk | The data center's security monitoring segment | Security Team lead | Tier 2 | Predates Application Intake |
-| KAPP-106 | Privileged Access Manager | 14.6 | CyberArk | The data center's management segment | Identity Team lead | Tier 1 | Predates Application Intake |
-| KAPP-107 | Keyfactor Command | 25.2 | Keyfactor | The data center's management segment | Data Team lead | Tier 1 | Predates Application Intake |
-| KAPP-108 | Panorama | 11.2 | Palo Alto Networks | The data center's management segment | Network Team lead | Tier 1 | Predates Application Intake |
-| KAPP-109 | Pomerium Enterprise | 0.30 | Pomerium | Platform Prod, at the internal edge | Identity Team lead | Tier 1 | Predates Application Intake |
-| KAPP-110 | Ansible Automation Platform | 2.5 | Red Hat | The data center's management segment | Platform Team lead | Tier 2 | Predates Application Intake |
-| KAPP-111 | Dependency-Track | 5.2.2 | Open source, admitted through the Artifactory catalog | Platform Prod | Security Team lead | Tier 1 | dependency-track.yaml |
+| KAPP-101 | Confluence Data Center | 10.2.22 | Atlassian | Platform Prod, through the internal edge | Platform Team lead | Mission essential | confluence.yaml |
+| KAPP-102 | Jira Software and Jira Service Management Data Center | 10.3 | Atlassian | Platform Prod, through the internal edge | Platform Team lead | Mission essential | Predates Application Intake |
+| KAPP-103 | GitLab Ultimate, self-managed | 17.11 | GitLab | Platform Prod, through the internal edge | Platform Team lead | Mission critical | gitlab.yaml |
+| KAPP-104 | Artifactory Enterprise+ with Xray | 7.117 | JFrog | Platform Prod, through the internal edge | Platform Team lead | Mission critical | artifactory.yaml |
+| KAPP-105 | Splunk Enterprise, Enterprise Security, and SOAR | 9.4 | Splunk | The data center's security monitoring segment | Security Team lead | Mission support | Predates Application Intake |
+| KAPP-106 | Privileged Access Manager | 14.6 | CyberArk | The data center's management segment | Identity Team lead | Mission critical | Predates Application Intake |
+| KAPP-107 | Keyfactor Command | 25.2 | Keyfactor | The data center's management segment | Data Team lead | Mission critical | Predates Application Intake |
+| KAPP-108 | Panorama | 11.2 | Palo Alto Networks | The data center's management segment | Network Team lead | Mission critical | Predates Application Intake |
+| KAPP-109 | Pomerium Enterprise | 0.30 | Pomerium | Platform Prod, at the internal edge | Identity Team lead | Mission essential | Predates Application Intake |
+| KAPP-110 | Ansible Automation Platform | 2.5 | Red Hat | The data center's management segment | Platform Team lead | Mission support | Predates Application Intake |
+| KAPP-111 | Dependency-Track | 5.2.2 | Open source, admitted through the Artifactory catalog | Platform Prod | Security Team lead | Mission essential | dependency-track.yaml |
 
 ## Contracts Relied On Another Way
 

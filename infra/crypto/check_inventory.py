@@ -6,7 +6,7 @@ The rules:
   (2) No entry claimed as CNSA 1.0 or 2.0 uses an algorithm those suites do not approve,
       such as RSA below 3072 bits, DSA, EdDSA, or a curve other than P-384 or P-521.
   (3) Every entry that is residual, below CNSA 1.0, or unverified has a mitigation, and
-      every mitigation names its entry, product, algorithm, criticality tier, path, and
+      every mitigation names its entry, product, algorithm, mission criticality, path, and
       review date.
   (4) Every software and firmware signing entry carries the 2030 CNSA 2.0 deadline, and
       every entry whose use is signing packages or firmware is marked as one.
@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INFRA = os.path.dirname(HERE)
 inv = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'inventory.yaml'), encoding='utf-8'))
 tagging = yaml.safe_load(open(os.path.join(INFRA, 'inventory', 'tagging.yaml'), encoding='utf-8'))
+RATINGS = tagging['tags']['mission-criticality']['allowed']
 errors = []
 
 STATUSES = {'cnsa2', 'cnsa1', 'residual', 'below-cnsa1', 'provider', 'unverified'}
@@ -64,8 +65,8 @@ for eid, e in entries.items():
 for mid, m in mitigations.items():
     if m.get('entry') not in entries:
         errors.append(f"{mid}: names entry {m.get('entry')!r}, which is not in the inventory")
-    if not all(m.get(f) for f in ('product', 'algorithm', 'path', 'review_by')) or m.get('criticality') not in ('tier1', 'tier2', 'tier3'):
-        errors.append(f'{mid}: needs its product, algorithm, criticality tier, path, and review date')
+    if not all(m.get(f) for f in ('product', 'algorithm', 'path', 'review_by')) or m.get('mission_criticality') not in RATINGS:
+        errors.append(f'{mid}: needs its product, algorithm, mission criticality, path, and review date')
     elif not isinstance(m['review_by'], dt.date):
         errors.append(f'{mid}: review_by must be a date')
 

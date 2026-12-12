@@ -9,7 +9,7 @@ moves it to fielded:
 
   version, environment, endpoints, repository, commit, image digest, and fielded date
 
-Owner, criticality, and classification are never written here. They come from intake
+Owner, mission criticality, and classification are never written here. They come from intake
 and from infra/inventory/tagging.yaml, and AP-4.7.2's check keeps them current.
 
 Usage, from the release pipeline:

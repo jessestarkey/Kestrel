@@ -5,10 +5,10 @@ The rules:
       code, or held as logs, and each type is listed once.
   (2) Every data center and alternate site segment is covered by a system or by
       another entry, and every segment a system names exists.
-  (3) A system in a landing zone segment sits at that segment's tier or above it, and
-      every data center system states why its tier is what it is.
+  (3) Every system carries a recovery objective and states why, and its objective is
+      never slower than its landing zone segment's.
   (4) Every system's frequency is one the baseline defines, and runs at least as
-      often as its tier's recovery point in the business impact analysis.
+      often as its objective's recovery point in the business impact analysis.
   (5) HSM key material never goes into Veeam, and the PKI entry names where it goes.
   (6) Every status is in-place, planned, or gap. A gap has an owner, a disposition of
       protect, accept, or retire, and a due date not yet passed. An in-place entry the
@@ -30,7 +30,8 @@ segments = yaml.safe_load(open(os.path.join(INFRA, 'network', 'segments.yaml'), 
 # The test points BACKUP_CP at an edited copy of the Contingency Plan.
 cp = open(os.environ.get('BACKUP_CP') or os.path.join(ROOT, 'tools', 'github', 'wiki', 'Contingency-Plan.md'), encoding='utf-8').read()
 today = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
-RANK = {'tier1': 1, 'tier2': 2, 'tier3': 3}
+# The objectives in the tagging framework's order, fastest first.
+ORDER = {k: i for i, k in enumerate(fw['tags']['recovery-objective']['allowed'])}
 FLEET = 'Fleet operating sites'
 errors = []
 systems = base.get('systems') or []
@@ -54,7 +55,7 @@ for t in sorted(set(listed) - created):
 
 # (2) Segments.
 site = {s['id'] for s in segments}
-zones = set(fw['segment_tiers'])
+zones = set(fw['segment_recovery'])
 named = set()
 for s in systems:
     for seg in [x.strip() for x in str(s.get('segment', '')).split(',')]:
@@ -67,27 +68,28 @@ for seg in sorted(site - covered):
 for seg in sorted(set(base.get('covered_elsewhere') or {}) - site):
     errors.append(f'{seg}: covered_elsewhere names a segment that does not exist')
 
-# (3) Tiers.
+# (3) Recovery objectives.
 for s in systems:
-    if s.get('tier') not in RANK:
-        errors.append(f"{s['name']}: tier {s.get('tier')!r} is not tier1, tier2, or tier3")
+    objective = s.get('recovery_objective')
+    if objective not in ORDER:
+        errors.append(f"{s['name']}: recovery objective {objective!r} is not one the tagging framework allows")
         continue
-    if not str(s.get('why_tier') or '').strip():
-        errors.append(f"{s['name']}: states no reason for its tier")
+    if not str(s.get('why_objective') or '').strip():
+        errors.append(f"{s['name']}: states no reason for its recovery objective")
     for seg in [x.strip() for x in str(s.get('segment', '')).split(',')]:
-        floor = fw['segment_tiers'].get(seg)
-        if floor and RANK[s['tier']] > RANK[floor]:
-            errors.append(f"{s['name']}: is {s['tier']}, below its segment {seg}, which is {floor}")
+        floor = fw['segment_recovery'].get(seg)
+        if floor and ORDER[objective] > ORDER[floor]:
+            errors.append(f"{s['name']}: has objective {objective}, slower than its segment {seg}, which has {floor}")
 
 # (4) Frequencies.
 freq = base.get('frequencies') or {}
 for s in systems:
     got = freq.get(s.get('frequency'))
-    rpo = bia['objectives'].get(s.get('tier'), {}).get('rpo')
+    rpo = bia['objectives'].get(s.get('recovery_objective'), {}).get('rpo')
     if got is None:
         errors.append(f"{s['name']}: frequency {s.get('frequency')!r} is not one the baseline defines")
     elif rpo is not None and got > rpo:
-        errors.append(f"{s['name']}: backed up {s['frequency']}, which cannot meet its tier's {rpo}-minute recovery point")
+        errors.append(f"{s['name']}: backed up {s['frequency']}, which cannot meet its objective's {rpo}-minute recovery point")
     if s.get('full') is not None and s['full'] not in freq:
         errors.append(f"{s['name']}: full backup {s['full']!r} is not a frequency the baseline defines")
 
@@ -134,4 +136,4 @@ if errors:
 count = {k: sum(1 for s in systems if s['status'] == k) for k in ('in-place', 'planned', 'gap')}
 print(f"{len(systems)} systems in the coverage baseline ({count['in-place']} in place, {count['planned']} planned, "
       f"{count['gap']} gap), {len(created)} resource types and {len(site)} site segments accounted for, "
-      f"each frequency meeting its tier's recovery point")
+      f"each frequency meeting its objective's recovery point")

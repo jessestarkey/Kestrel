@@ -4,7 +4,7 @@
 # module validates and Azure Policy requires, so an asset's record and its tags agree.
 # check.py confirms the three lists match.
 
-required_attributes: [owner-team, segment, environment, classification, criticality, exposure, end-of-support]
+required_attributes: [owner-team, segment, environment, classification, mission-criticality, recovery-objective, exposure, end-of-support]
 
 object_types:
   Cloud subscription:
@@ -32,6 +32,6 @@ object_types:
 # Application and Model records, first-party and third-party alike, share these fields
 # beyond the required attributes above. AP-4.7, AI-6.7, GV-3.1.4, and GV-4.6.3 write them.
 # infra/inventory/check_applications.py checks them.
-record_attributes: [origin, lifecycle, owner, product_owner, criticality, classification]
+record_attributes: [origin, lifecycle, owner, product_owner, mission_criticality, classification]
 origins: [first-party, third-party]
 lifecycle: [proposed, in development, fielded, retired]

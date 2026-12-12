@@ -14,11 +14,11 @@ The plan will be coordinated with the related plans and parties. These are the I
 
 ## CP-2(2)
 
-Capacity will be planned for a contingency. The alternate site holds warm standbys sized for Tier 1. Recovery spokes in US Gov Arizona are sized to take Tier 2 if the data center is lost.
+Capacity will be planned for a contingency. The alternate site holds warm standbys sized for the four-hour objective. Recovery spokes in US Gov Arizona are sized to take the one-day objective's services if the data center is lost.
 
 ## CP-2(3)
 
-Essential functions will be resumed within each tier's recovery time objective: 4 hours for Tier 1, 24 hours for Tier 2, and 7 days for Tier 3. The program manager approves those objectives from the business impact analysis.
+Essential functions will be resumed within each system's recovery time objective of 4 hours, 24 hours, or 7 days. The program manager approves those objectives from the business impact analysis, which sets them from outages alone.
 
 ## CP-2(5)
 
@@ -38,7 +38,7 @@ Training will include simulated events. Fleet drills on degraded operations star
 
 ## CP-4
 
-The plan will be tested. Each quarter the Platform Team restores a sample from every tier and measures the result against its objectives, and production traffic fails between the data center's two circuits. A failover exercise runs each year, and a tier that misses its objective is raised to the AO.
+The plan will be tested. Each quarter the Platform Team restores a sample from every recovery objective and measures the result against it, and production traffic fails between the data center's two circuits. A failover exercise runs each year, and a system that misses its objective is raised to the AO.
 
 ## CP-4(1)
 
@@ -58,15 +58,15 @@ The alternate site will be a parent organization facility in a different region 
 
 ## CP-6(2)
 
-Backups will be replicated to the alternate storage sites often enough to meet each tier's recovery point objective.
+Backups will be replicated to the alternate storage sites often enough to meet each system's recovery point objective.
 
 ## CP-6(3)
 
-Events that could leave the alternate site unreachable will be planned for: a regional DISN outage, the parent organization's own emergency, or a travel restriction. In each case, Tier 2 restores into recovery spokes in US Gov Arizona, managed from the cloud.
+Events that could leave the alternate site unreachable will be planned for: a regional DISN outage, the parent organization's own emergency, or a travel restriction. In each case, the one-day objective's services restore into recovery spokes in US Gov Arizona, managed from the cloud.
 
 ## CP-7
 
-The alternate site will serve as the alternate processing site, holding warm standbys for Tier 1, including domain controllers, an issuing certificate authority, and CyberArk. Tier 1 services run there within their 4-hour recovery time, and Tier 2 services restore into the recovery spokes in US Gov Arizona.
+The alternate site will serve as the alternate processing site, holding warm standbys for the four-hour objective, including domain controllers, an issuing certificate authority, and CyberArk. Those services run there within their 4-hour recovery time, and the one-day objective's services restore into the recovery spokes in US Gov Arizona.
 
 ## CP-7(1)
 
@@ -106,7 +106,7 @@ Every carrier agreement will require the carrier to keep a contingency plan of i
 
 ## CP-9
 
-Backups will follow three tiers set from the business impact analysis. Tier 1 is replicated continuously with a daily full backup, Tier 2 is backed up daily, and Tier 3 daily as an incremental with a weekly full, so each tier meets its recovery point. Azure Backup protects cloud services, and Veeam protects the data center. Services that cannot be backed up directly are exported on schedule, and fleet equipment is captured with the manufacturers' tools in maintenance windows. Every resource is bound to its tier's policy when it is created. A coverage baseline names each system's mechanism and frequency, and one system, the documentation platform's shared home, has no confirmed mechanism yet.
+Backups will follow three recovery objectives set from the business impact analysis. The four-hour objective is replicated continuously with a daily full backup, the one-day objective is backed up daily, and the seven-day objective daily as an incremental with a weekly full. Each objective's schedule meets its recovery point. Azure Backup protects cloud services, and Veeam protects the data center. Services that cannot be backed up directly are exported on schedule, and fleet equipment is captured with the manufacturers' tools in maintenance windows. Every resource is bound to its objective's policy when it is created. A coverage baseline names each system's mechanism and frequency, and one system, the documentation platform's shared home, has no confirmed mechanism yet.
 
 ## CP-9(1)
 
@@ -114,7 +114,7 @@ Backup jobs will be checked for reliability and integrity. Job results reach Spl
 
 ## CP-9(2)
 
-A sample from every tier will be restored each quarter, rotating so every Tier 1 system is restored at least once a year. The registry restore re-verifies every signature.
+A sample from every recovery objective will be restored each quarter, rotating so every four-hour system is restored at least once a year. The registry restore re-verifies every signature.
 
 ## CP-9(3)
 
@@ -122,7 +122,7 @@ Backups of critical information, such as the identity provider and the PKI, will
 
 ## CP-9(5)
 
-Backup copies will be transferred to the alternate site and to the second IL5 region often enough to meet each tier's recovery point.
+Backup copies will be transferred to the alternate site and to the second IL5 region often enough to meet each system's recovery point.
 
 ## CP-9(8)
 
@@ -134,7 +134,7 @@ Systems will be restored to a known state: their last backup from before the dis
 
 ## CP-10(2)
 
-Point-in-time restore will recover database transactions to within each tier's recovery point.
+Point-in-time restore will recover database transactions to within each system's recovery point.
 
 ## CP-10(4)
 

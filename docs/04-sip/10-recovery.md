@@ -8,7 +8,7 @@
 
 **Selected Tool / Product / Service:** Jira Service Management Assets, Confluence Data Center
 
-**Environment-Specific Tailoring:** Each asset's tier is a criticality tag in Jira Service Management Assets, set from the business impact analysis. Tier 1 assets are tagged in Phase 1 against provisional objectives. The tags are confirmed when the analysis completes in Phase 2. HSM key backups go only to the alternate site's nShield, wrapped, and never to Veeam.
+**Environment-Specific Tailoring:** Each asset carries a recovery-objective tag and a mission-criticality tag in Jira Service Management Assets, both set from the business impact analysis. Assets on the four-hour objective are tagged in Phase 1 against provisional figures. The tags are confirmed when the analysis completes in Phase 2. HSM key backups go only to the alternate site's nShield, wrapped, and never to Veeam.
 
 **Accountable Team:** Platform Team
 
@@ -32,13 +32,13 @@
 | RC-1.1.2: Coverage Gap Analysis across Supported, Unsupported, and OT/Legacy Backup Workstreams | 2 | Process | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RC-1.1.3: Backup Coverage Strategy Periodic Review and Update | 2 | Documentation | None | Level 1 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** RC-1.1.1: Tier 1 services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
+**Pinned:** RC-1.1.1: The four-hour services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
 
 ### RC-1.2: Automated Backup for Supported Services
 
 **Selected Tool / Product / Service:** Veeam Data Platform, Azure Backup, NetApp StorageGRID with S3 Object Lock, Azure Blob Storage with immutability policies
 
-**Environment-Specific Tailoring:** Azure Backup protects cloud services in immutable vaults copied to US Gov Arizona. Veeam protects the data center, with copies to the alternate site and to immutable Blob storage in the second region. Tier 1 services are protected from Phase 1 under provisional objectives, and the rest join in Phase 2. The pipeline and Ansible bind each resource to its tier's policy.
+**Environment-Specific Tailoring:** Azure Backup protects cloud services in immutable vaults copied to US Gov Arizona. Veeam protects the data center, with copies to the alternate site and to immutable Blob storage in the second region. Services on the four-hour objective are protected from Phase 1 under provisional figures, and the rest join in Phase 2. The pipeline and Ansible bind each resource to its objective's policy.
 
 **Accountable Team:** Platform Team
 
@@ -61,7 +61,7 @@
 | RC-1.2.1: Automated Backup Job Deployment and Scheduling | 1 (pinned) | Technical | Automate | Level 1 | Continuous | Moderate | One-Time: Moderate; Recurring: Moderate | Short-term (1–3 months) |
 | RC-1.2.2: Backup Schedule/Retention/Scope Parameter Configuration | 1 (pinned) | Technical | None | Level 1 | Periodic (Annual) | Low | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
-**Pinned:** RC-1.2.1 and RC-1.2.2: Tier 1 services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
+**Pinned:** RC-1.2.1 and RC-1.2.2: The four-hour services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
 
 ### RC-1.3: Backup Unsupported Services
 
@@ -122,7 +122,7 @@
 
 **Selected Tool / Product / Service:** Azure Policy, Veeam Data Platform, OpenTofu
 
-**Environment-Specific Tailoring:** Azure Policy and the OpenTofu modules bind each resource's Azure Backup policy from its criticality tag. The pipeline rejects an untagged resource. Veeam policies on premises follow the same tiers.
+**Environment-Specific Tailoring:** Azure Policy and the OpenTofu modules bind each resource's Azure Backup policy from its recovery-objective tag. The pipeline rejects an untagged resource. Veeam policies on premises follow the same objectives.
 
 **Accountable Team:** Platform Team
 
@@ -174,7 +174,7 @@
 | RC-1.6.3: Backup Integrity/Restorability Verification | 2 | Technical | Automate | Level 1 | Periodic (Monthly) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 | RC-1.6.4: Backup/DR Posture Dashboard | 2 | Technical | Visualize | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** RC-1.6.1: Tier 1 backups start in Phase 1, so their job health is watched from then. RC-1.6.2: Tier 1 backups start in Phase 1, so a failed job must alert from then.
+**Pinned:** RC-1.6.1: Four-hour backups start in Phase 1, so their job health is watched from then. RC-1.6.2: Four-hour backups start in Phase 1, so a failed job must alert from then.
 
 ### RC-1.7: Backup Compliance and Coverage Monitoring
 
@@ -232,7 +232,7 @@
 | RC-2.1.1: Access Control Configuration | 1 (pinned) | Technical | None | Level 1 | Periodic (Quarterly) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RC-2.1.2: Destructive Backup Operation Protection | 2 | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** RC-2.1.1: Tier 1 services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
+**Pinned:** RC-2.1.1: The four-hour services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
 
 ### RC-2.2: Backup Data Encryption
 
@@ -261,7 +261,7 @@
 | RC-2.2.1: Encryption Configuration | 1 (pinned) | Technical | None | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RC-2.2.2: Backup Encryption Key Lifecycle Management | 1 (pinned) | Technical | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 
-**Pinned:** RC-2.2.1 and RC-2.2.2: Tier 1 services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
+**Pinned:** RC-2.2.1 and RC-2.2.2: The four-hour services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
 
 ### RC-2.3: Backup Immutability and Redundancy
 
@@ -290,7 +290,7 @@
 | RC-2.3.1: Immutability Configuration | 1 (pinned) | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Moderate | Short-term (1–3 months) |
 | RC-2.3.2: Geographic Redundancy | 2 | Technical | None | Level 2 | Continuous | Moderate | One-Time: Moderate; Recurring: High | Medium-term (3–6 months) |
 
-**Pinned:** RC-2.3.1: Tier 1 services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
+**Pinned:** RC-2.3.1: The four-hour services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
 
 ## RC-3: Recovery Readiness
 
@@ -298,7 +298,7 @@
 
 **Selected Tool / Product / Service:** Confluence Data Center
 
-**Environment-Specific Tailoring:** The program manager approves each tier's objectives from the business impact analysis. Provisional Tier 1 objectives hold from Phase 1 until that analysis confirms them in Phase 2. Aircraft storage modules keep each recording until its backup completes. A tier that misses its objective in a test is raised to the AO.
+**Environment-Specific Tailoring:** The program manager approves each recovery objective's figures from the business impact analysis. Provisional objectives hold from Phase 1 until that analysis confirms them in Phase 2. Aircraft storage modules keep each recording until its backup completes. A system that misses its objective in a test is raised to the AO.
 
 **Accountable Team:** Program Office (program manager)
 
@@ -321,7 +321,7 @@
 | RC-3.1.1: RTO/RPO Determination per System/Data Criticality Tier | 1 (pinned) | Documentation | None | Level 1 | Periodic (Annual) | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | RC-3.1.2: RTO/RPO Validation against Actual Recovery Test Results | 2 | Process | None | Level 1 | Periodic (Annual) | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
-**Pinned:** RC-3.1.1: Tier 1 services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
+**Pinned:** RC-3.1.1: The four-hour services are built in Phase 1, so their backups start then. Provisional objectives hold until the Phase 2 business impact analysis confirms them.
 
 ### RC-3.2: Backup Recovery Testing
 
@@ -382,7 +382,7 @@
 
 **Selected Tool / Product / Service:** ExpressRoute circuits from two carriers and the alternate site's circuit, Entrust nShield 5 HSMs, Veeam Data Platform
 
-**Environment-Specific Tailoring:** The data center's two circuits come from different carriers to different meet-me points, and traffic fails between them each quarter. The alternate site's own circuit is proven in the yearly failover exercise. The alternate site holds the warm standbys, the second nShield, and the backup copies. Tier 2 services restore into recovery spokes in US Gov Arizona.
+**Environment-Specific Tailoring:** The data center's two circuits come from different carriers to different meet-me points, and traffic fails between them each quarter. The alternate site's own circuit is proven in the yearly failover exercise. The alternate site holds the warm standbys, the second nShield, and the backup copies. Services on the one-day objective restore into recovery spokes in US Gov Arizona.
 
 **Accountable Team:** Platform Team
 

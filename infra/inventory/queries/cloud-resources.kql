@@ -1,4 +1,4 @@
-// Every resource in KESTREL's subscriptions, with the six required tags. DI-1.1.2.
+// Every resource in KESTREL's subscriptions, with the eight required tags. DI-1.1.2.
 // The inventory sync runs it hourly with az graph query and reconciles the result
 // against Jira Service Management Assets.
 resources
@@ -11,4 +11,5 @@ resources
 | project id, name, type, location, subscription,
     owner_team = tostring(tags['owner-team']), segment = tostring(tags['segment']),
     environment = tostring(tags['environment']), classification = tostring(tags['classification']),
-    criticality = tostring(tags['criticality']), exposure = tostring(tags['exposure']), end_of_support = tostring(tags['end-of-support'])
+    mission_criticality = tostring(tags['mission-criticality']), recovery_objective = tostring(tags['recovery-objective']),
+    exposure = tostring(tags['exposure']), end_of_support = tostring(tags['end-of-support'])

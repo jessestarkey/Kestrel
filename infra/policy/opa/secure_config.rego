@@ -4,7 +4,7 @@ package main
 
 import rego.v1
 
-required_tags := {"owner-team", "segment", "environment", "classification", "criticality", "end-of-support"}
+required_tags := {"owner-team", "segment", "environment", "classification", "mission-criticality", "recovery-objective", "exposure", "end-of-support"}
 
 deny contains msg if {
 	some r in changed

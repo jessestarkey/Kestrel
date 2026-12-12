@@ -6,7 +6,7 @@
 
 ### RC-1.1: Backup Coverage Strategy
 
-**Design Intent:** Backup coverage follows three criticality tiers. Tier 1 holds every service whose loss stops identity, signing, release, or flight control. Today those are the identity provider, the PKI, the privileged access platform, the hubs' rule base, the ground segment's configuration, and the spoke secrets vaults. The source repository, pipeline configuration, and artifact and model registry are Tier 1 too. HSM key backups go only to the standby HSM at the alternate site, wrapped, and never enter the backup platform. That keeps CCSD row 17 at Moderate confidentiality. Tier 2 holds the data lake, the mission teams' applications and databases, the service desk, and the security monitoring platform. Tier 3 holds dev/test, training scratch, and experimentation. Gaps are recorded with an owner and a disposition, and coverage is re-reviewed on every significant change and each year.
+**Design Intent:** Backup coverage follows each system's recovery objective, the most urgent one among the processes its outage would stop. The four-hour objective covers systems whose loss stops identity, signing, or release. Today those are the identity provider, the PKI, the privileged access platform, the hubs' rule base, the spoke secrets vaults, the source repository, the pipeline configuration, and the artifact and model registry. The ground segment's configuration, which flying's fallback rests on, and the runbooks and service desk that recovery runs through share that objective. HSM key backups go only to the standby HSM at the alternate site, wrapped, and never enter the backup platform. That keeps CCSD row 17 at Moderate confidentiality. The data lake, the mission teams' applications and databases, and the security monitoring platform are on the one-day objective. Dev/test, training scratch, and experimentation are on the seven-day objective. A system's mission criticality never changes its backups, since restoring sooner does not undo a wrong output. Gaps are recorded with an owner and a disposition, and coverage is re-reviewed on every significant change and each year.
 
 **NIST Control Mapping:**
 
@@ -141,7 +141,7 @@
 
 ### RC-1.4: OT/Legacy Configuration and Engineering Backup
 
-**Design Intent:** Fleet Operations captures each ground control station's configuration, the launch and recovery equipment's logic, and each aircraft's firmware and model versions during maintenance windows, using the manufacturers' offline tools. Captures exclude the datalink crypto modules' key material, which is restored only by a key loader fill under HSM and Hardware Root-of-Trust Management (`DA-3.4`). Each capture is kept with its prior versions, date, and change record in the backup and archive. Station configuration changes only in windows, which holds Tier 1's recovery point. Restores happen in a maintenance window with Fleet Operations present. Outside a window, only the operations lead may authorize an emergency restore, never to a station with an aircraft airborne under its control.
+**Design Intent:** Fleet Operations captures each ground control station's configuration, the launch and recovery equipment's logic, and each aircraft's firmware and model versions during maintenance windows, using the manufacturers' offline tools. Captures exclude the datalink crypto modules' key material, which is restored only by a key loader fill under HSM and Hardware Root-of-Trust Management (`DA-3.4`). Each capture is kept with its prior versions, date, and change record in the backup and archive. Station configuration changes only in windows, which holds the ground segment's recovery point. Restores happen in a maintenance window with Fleet Operations present. Outside a window, only the operations lead may authorize an emergency restore, never to a station with an aircraft airborne under its control.
 
 **NIST Control Mapping:**
 
@@ -194,7 +194,7 @@
 
 ### RC-1.5: Backup Policy Enforcement
 
-**Design Intent:** One backup policy per tier sets schedule, retention, and immutability, and the pipeline binds it to each resource from its criticality tag. A resource without a tier tag cannot be deployed, so no resource is created without backup.
+**Design Intent:** One backup policy per recovery objective sets schedule, retention, and immutability, and the pipeline binds it to each resource from its recovery-objective tag. A resource without that tag cannot be deployed, so no resource is created without backup.
 
 **NIST Control Mapping:**
 
@@ -470,7 +470,7 @@
 
 ### RC-3.1: Recovery Objective Definition (RTO/RPO)
 
-**Design Intent:** Tier 1 has a recovery time of 4 hours and a recovery point of 15 minutes. Tier 2 has 24 hours for both. Tier 3 has a recovery time of 7 days and a recovery point of 24 hours. Raw collection has an extra safety net, since aircraft storage modules keep each recording until the backup holding it completes. The objectives come from the business impact analysis (`RK-3.2`), and the program manager approves them. Provisional Tier 1 objectives cover the Phase 1 services until that analysis confirms them. Every recovery test is checked against them, and any tier that misses is raised to the AO.
+**Design Intent:** Systems on the `4h` objective have a recovery time of 4 hours and a recovery point of 15 minutes. Systems on the `24h` objective have 24 hours for both. Systems on the `7d` objective have a recovery time of 7 days and a recovery point of 24 hours. Each system's objective follows from how long an outage of the processes it serves can last, never from its mission criticality. Raw collection has an extra safety net, since aircraft storage modules keep each recording until the backup holding it completes. The objectives come from the business impact analysis (`RK-3.2`), and the program manager approves them. Provisional objectives cover the Phase 1 services until that analysis confirms them. Every recovery test is checked against them, and any system that misses is raised to the AO.
 
 **NIST Control Mapping:**
 
@@ -554,7 +554,7 @@
 
 ### RC-3.3: Disaster Recovery Capabilities
 
-**Design Intent:** A region rebuild starts by restoring the repository and pipeline runners in the cloud provider's second IL5 region from backup. It then runs the landing zone modules to rebuild the cloud spokes, and the circuits are re-homed to a hub there. The data center's Tier 1 services fail over to warm standbys at the alternate site, namely identity, the PKI, DNS, and the privileged access platform. Its other Tier 1 services are restored in the second IL5 region within Tier 1's recovery time. Recovery runs from the alternate site's privileged access workstations, on break-glass accounts if needed. A full failover exercise runs each year and a contingency plan tabletop each half year, and their findings update the CP.
+**Design Intent:** A region rebuild starts by restoring the repository and pipeline runners in the cloud provider's second IL5 region from backup. It then runs the landing zone modules to rebuild the cloud spokes, and the circuits are re-homed to a hub there. The data center's identity, PKI, DNS, and privileged access platform fail over to warm standbys at the alternate site. Its other services on the four-hour objective are restored in the second IL5 region within that time. Recovery runs from the alternate site's privileged access workstations, on break-glass accounts if needed. A full failover exercise runs each year and a contingency plan tabletop each half year, and their findings update the CP.
 
 **NIST Control Mapping:**
 
@@ -609,7 +609,7 @@
 
 ### RC-3.4: Alternate Site and Telecommunications Readiness
 
-**Design Intent:** The alternate site is a parent organization facility, far enough from the data center that no regional event reaches both. It hosts KESTREL's warm standbys, a second HSM, and a copy of the backups. If the data center is lost, its Tier 2 services are restored into recovery spokes in the second IL5 region, data lake first, with each mission team's zone in its own spoke. The data center's two circuits come from different carriers on diverse paths to different meet-me points, so no single carrier, path, or meet-me point isolates it. Every carrier agreement carries priority restoration and the carrier's contingency plan. Production traffic fails from one data center circuit to the other each quarter. The alternate site has its own circuit to the cloud hub, also over DISN, and the yearly failover exercise proves it. The facility agreement names who may activate the site, how quickly it accepts the workload, and KESTREL's priority access in an area-wide emergency.
+**Design Intent:** The alternate site is a parent organization facility, far enough from the data center that no regional event reaches both. It hosts KESTREL's warm standbys, a second HSM, and a copy of the backups. If the data center is lost, its services on the one-day objective are restored into recovery spokes in the second IL5 region, data lake first, with each mission team's zone in its own spoke. The data center's two circuits come from different carriers on diverse paths to different meet-me points, so no single carrier, path, or meet-me point isolates it. Every carrier agreement carries priority restoration and the carrier's contingency plan. Production traffic fails from one data center circuit to the other each quarter. The alternate site has its own circuit to the cloud hub, also over DISN, and the yearly failover exercise proves it. The facility agreement names who may activate the site, how quickly it accepts the workload, and KESTREL's priority access in an area-wide emergency.
 
 **NIST Control Mapping:**
 
@@ -635,7 +635,7 @@
 
 **Affected Components:** Compute, Storage/Database, Application/API, Directory/Platform Core Infrastructure, Network Infrastructure, Managed Device (Laptop/Desktop), Industrial Controller/SCADA
 
-**External Dependencies:** The parent organization, which hosts KESTREL's alternate site under a facility agreement. The circuit carriers. DISA, which carries the circuits over DISN through the access point's meet-me points. The IL5 cloud provider, whose second region holds the Tier 2 recovery spokes under its provisional authorization.
+**External Dependencies:** The parent organization, which hosts KESTREL's alternate site under a facility agreement. The circuit carriers. DISA, which carries the circuits over DISN through the access point's meet-me points. The IL5 cloud provider, whose second region holds the recovery spokes for the one-day objective under its provisional authorization.
 
 **Security Impact:** Moderate
 

@@ -9,7 +9,8 @@
   "segment": "Mission Team 1 Prod",
   "environment": "prod",
   "classification": "CUI",
-  "criticality": "tier1",
+  "mission-criticality": "mission-essential",
+  "recovery-objective": "24h",
   "exposure": "internal",
   "end-of-support": "service-managed",
   "status": "in service"
@@ -24,7 +25,8 @@
   "segment": "Mission Team 1 Prod",
   "environment": "prod",
   "classification": "CUI",
-  "criticality": "tier1",
+  "mission-criticality": "mission-critical",
+  "recovery-objective": "24h",
   "exposure": "internal",
   "end-of-support": "service-managed",
   "status": "in service"
@@ -39,7 +41,8 @@
   "segment": "Mission Team 1 Prod",
   "environment": "prod",
   "classification": "CUI",
-  "criticality": "tier1",
+  "mission-criticality": "mission-essential",
+  "recovery-objective": "24h",
   "exposure": "internal",
   "end-of-support": "service-managed",
   "status": "in service"

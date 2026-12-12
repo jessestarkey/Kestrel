@@ -107,6 +107,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.78 | 2028-01-08 | KESTREL ISSM | Recorded the terms for AI used in KESTREL's own security work, from SABER v2.0 |
 | 0.79 | 2028-01-09 | KESTREL ISSM | Recorded how cloud resources are applied from code, and how changes made outside code are found |
 | 0.80 | 2028-01-10 | KESTREL ISSM | Recorded one inventory for applications and models, opened at intake and completed at release |
+| 0.81 | 2028-01-10 | KESTREL ISSM | Recorded mission criticality and recovery objectives as separate tags, and stated backups and recovery by objective |
 
 ---
 

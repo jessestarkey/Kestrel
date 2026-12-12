@@ -106,7 +106,7 @@ Unauthorized components will be detected automatically. A subscription created o
 
 ## CM-8(4)
 
-Every asset will carry tags naming its owning team, segment, environment, data classification, mission criticality, and end-of-support date. The pipeline rejects an untagged cloud resource, and Fleet Operations tags fleet equipment when it is received.
+Every asset will carry tags naming its owning team, segment, environment, data classification, mission criticality, recovery objective, and end-of-support date. The pipeline rejects an untagged cloud resource, and Fleet Operations tags fleet equipment when it is received.
 
 ## CM-9
 

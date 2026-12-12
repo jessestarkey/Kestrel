@@ -46,4 +46,4 @@ The Privacy Impact Assessment, on DD Form 2930, will be approved in Phase 1, bef
 
 ## RA-9
 
-A criticality analysis will identify the components the mission depends on most. Each asset's criticality comes from the business impact analysis and its inventory tags. The command link, the stations, the identity provider, the HSMs and PKI, and the signing and registry path rank highest. Each model's robustness requirements reflect how much the mission relies on its output.
+A criticality analysis will identify the components the mission depends on most. Each asset's mission criticality comes from the business impact analysis and its inventory tags, and counts what a wrong output would affect as well as an outage. The command link, the stations, the identity provider, the HSMs and PKI, and the signing and registry path rank highest. Each model's robustness requirements reflect how much the mission relies on its output.

@@ -1,12 +1,13 @@
 """Check KESTREL's tags against the tagging framework. DI-1.3.1 and DI-1.3.2.
 
 The rules:
-  (1) The framework's tags are exactly the seven the inventory schema requires.
+  (1) The framework's tags are exactly the eight the inventory schema requires.
   (2) Every tag value in every landing zone root is one the framework allows, and every
       end-of-support value is a date or service-managed.
-  (3) Every landing zone root's criticality is the tier the framework gives its segment,
-      and every segment has a tier.
-  (4) Every criticality tier states its meaning and its recovery objectives.
+  (3) Every landing zone root's mission criticality and recovery objective are the ones the
+      framework gives its segment, and every segment has both.
+  (4) Every mission criticality rating states its meaning, every recovery objective states
+      its meaning and its objectives, and every segment value is one the framework defines.
   (5) Every segment under a payload vendor's data rights carries that vendor's tag, and
       no other segment carries one.
   (6) Every landing zone root's exposure is public exactly when its segment is public.
@@ -23,7 +24,7 @@ schema = yaml.safe_load(open(os.path.join(HERE, 'assets-schema.yaml'), encoding=
 segments = yaml.safe_load(open(os.path.join(INFRA, 'network', 'segments.yaml'), encoding='utf-8'))['segments']
 errors = []
 
-# (1) The seven tags.
+# (1) The eight tags.
 if sorted(fw['tags']) != sorted(schema['required_attributes']):
     errors.append(f"the framework defines {sorted(fw['tags'])}, but the schema requires {sorted(schema['required_attributes'])}")
 
@@ -46,11 +47,16 @@ for path in sorted(roots):
                 errors.append(f'{where}: end-of-support {v!r} is neither a date nor service-managed')
         elif k in allowed and v not in allowed[k]:
             errors.append(f'{where}: {k} {v!r} is not a value the framework allows')
-    tier = fw['segment_tiers'].get(tags.get('segment'))
-    if tier is None:
-        errors.append(f"{where}: segment {tags.get('segment')!r} has no criticality tier in the framework")
-    elif tags.get('criticality') != tier:
-        errors.append(f"{where}: {tags.get('segment')} is {tier} in the framework, but tagged {tags.get('criticality')}")
+    rating = fw['segment_criticality'].get(tags.get('segment'))
+    if rating is None:
+        errors.append(f"{where}: segment {tags.get('segment')!r} has no mission criticality in the framework")
+    elif tags.get('mission-criticality') != rating:
+        errors.append(f"{where}: {tags.get('segment')} is {rating} in the framework, but tagged {tags.get('mission-criticality')}")
+    objective = fw['segment_recovery'].get(tags.get('segment'))
+    if objective is None:
+        errors.append(f"{where}: segment {tags.get('segment')!r} has no recovery objective in the framework")
+    elif tags.get('recovery-objective') != objective:
+        errors.append(f"{where}: {tags.get('segment')} has recovery objective {objective} in the framework, but is tagged {tags.get('recovery-objective')}")
     # (6) Exposure.
     want = 'public' if tags.get('segment') in fw.get('public_segments', []) else 'internal'
     if tags.get('exposure') != want:
@@ -60,15 +66,26 @@ for path in sorted(roots):
     if tags.get('payload-vendor') != vendor:
         errors.append(f"{where}: {tags.get('segment')} must carry payload-vendor {vendor!r}, not {tags.get('payload-vendor')!r}")
 
-# (4) The tiers.
-for name in fw['tags']['criticality']['allowed']:
-    t = fw['criticality_tiers'].get(name, {})
+# (4) The ratings and the objectives.
+for name in fw['tags']['mission-criticality']['allowed']:
+    if not fw['mission_criticality_levels'].get(name, {}).get('means'):
+        errors.append(f'{name}: must state its meaning')
+for name in fw['tags']['recovery-objective']['allowed']:
+    t = fw['recovery_objectives'].get(name, {})
     if not t.get('means') or not t.get('objectives'):
-        errors.append(f'{name}: must state its meaning and its recovery objectives')
+        errors.append(f'{name}: must state its meaning and its objectives')
+for v in fw['segment_criticality'].values():
+    if v not in fw['mission_criticality_levels']:
+        errors.append(f'{v}: a segment carries it, but it is not a mission criticality rating')
+for v in fw['segment_recovery'].values():
+    if v not in fw['recovery_objectives']:
+        errors.append(f'{v}: a segment carries it, but it is not a recovery objective')
+if set(fw['segment_criticality']) != set(fw['segment_recovery']):
+    errors.append('every segment must have both a mission criticality and a recovery objective')
 
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f"{len(fw['tags'])} required tags, {checked} landing zone roots tagged within the framework, "
-      f"{len(fw['segment_tiers'])} segments each with its criticality tier, "
+      f"{len(fw['segment_criticality'])} segments each with its mission criticality and recovery objective, "
       f"{len(fw.get('public_segments', []))} of them public")

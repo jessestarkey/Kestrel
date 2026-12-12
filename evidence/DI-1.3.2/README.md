@@ -20,6 +20,8 @@ Criticality follows the recovery tiers the SADD and the Contingency Plan set, ea
 
 **Amended 2028-01-08.** Under CCB-2027-076, a seventh required tag, exposure, records whether unauthenticated or untrusted parties can reach the asset from a public network. The cloud hub and the DMZ are public, and every other segment is internal. The inventory schema, the spoke module, Azure Policy, and the inventory query require it, and the tagging check confirms each root against its segment. The VPMP reads it to place findings in their tiers.
 
+**Amended 2028-01-10.** Under CCB-2027-081, the criticality tag became two tags, making eight required tags. Mission criticality takes the four threat model ratings and is the worse of what an outage and a wrong output would do. The recovery objective, `4h`, `24h`, or `7d`, comes from outages alone and sets backups. The tagging check now confirms both against each root's segment, and its test rejects eleven broken cases.
+
 ## Artifacts
 
 | Artifact | Kind |

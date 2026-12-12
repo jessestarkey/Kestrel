@@ -34,13 +34,14 @@ spokes = {
 }
 
 tags = {
-  owner-team     = "Platform"
-  segment        = "Cloud hub"
-  environment    = "prod"
-  classification = "CUI"
-  criticality    = "tier1"
-  exposure       = "public"
-  end-of-support = "service-managed"
+  owner-team          = "Platform"
+  segment             = "Cloud hub"
+  environment         = "prod"
+  classification      = "CUI"
+  mission-criticality = "mission-critical"
+  recovery-objective  = "4h"
+  exposure            = "public"
+  end-of-support      = "service-managed"
 }
 
 # The hub's vault and recovery vault, which hold the firewall disk key. DA-2.4.1.

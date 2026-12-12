@@ -4,7 +4,7 @@ The rules:
   (1) An untiered ticket takes the shortest tier's deadline, so no finding waits longest
       before the tiering job places it.
   (2) Dependency-Track's Jira template marks every ticket untiered and carries the labels
-      the job reads: exposure, tier1 criticality, and agent calls. The release pipeline's
+      the job reads: exposure, mission criticality, and agent calls. The release pipeline's
       tag script emits the same names, and every move-up label the job applies is one
       the template or the scanner sets.
   (3) The job's tier labels are exactly the tiers in infra/vpmp/tiers.yaml.
@@ -40,10 +40,10 @@ if f'plusDays({rule.get("untiered_due_days")})' not in str(rule.get('action_exam
 # (2) Labels.
 if '"vpmp-untiered"' not in template:
     errors.append('the Jira template must mark every ticket untiered')
-for label in ('exposure-internal', 'exposure-public', 'criticality-tier1', 'agent-callable'):
+for label in ('exposure-internal', 'exposure-public', 'mission-critical', 'mission-essential', 'agent-callable'):
     if f'"{label}"' not in template:
         errors.append(f'the Jira template must carry {label} from the project')
-    if f"'{label}'" not in clock and not (label.startswith('criticality-') and "f'criticality-{" in clock):
+    if f"'{label}'" not in clock and not (label.startswith('mission-') and 'tags.append(rating)' in clock):
         errors.append(f'the release pipeline must tag {label} the way the template reads it')
 for label in tiers['move_up']:
     if f'"{label}"' not in template and label != 'admin-tier0':

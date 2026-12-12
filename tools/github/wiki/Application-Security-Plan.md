@@ -15,7 +15,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.8 |
+| ASP Version | 1.9 |
 | Date | 2028-01-10 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -38,6 +38,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.6 | 2027-12-23 | PMO ISSE | Generated one asset for each resource the infrastructure code declares, with a trace to its declaration, in Section 2 |
 | 1.7 | 2028-01-02 | PMO ISSE | Asked at intake which APIs an application exposes and calls, required the schema of each exposed API, and routed APIs to testing, the runtime API inventory, and logging in Section 1 |
 | 1.8 | 2028-01-10 | PMO ISSE | Opened each application record at intake, completed it at release, and set its values from the tagging framework, in Sections 1 and 5 |
+| 1.9 | 2028-01-10 | PMO ISSE | Stated in Section 5 that an application's mission criticality can differ from where it runs, and that AI records take the AI/ML Security Plan's rating |
 
 ---
 
@@ -235,7 +236,7 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 **Registration at release.** Before the release key signs anything, the release pipeline completes the application's Assets record. It refuses an application with no record, one still proposed, or one retired. It then records the release's version, environment, endpoints, repository, commit, and image digest, and marks the application fielded.
 
-**The record's values.** Owner, criticality, and classification use the tagging framework's values, and a release never changes them. Criticality is never a lower tier than the segment or backed-up system the application runs in. A retired record is kept with its date and reason. First-party and third-party records share these fields, so the inventory answers who owns what and where it runs in one place.
+**The record's values.** Owner, mission criticality, and classification use the tagging framework's values, and a release never changes them. Mission criticality is the worse of what the application's loss and a wrong output would do, so it can differ from the segment it runs in. An AI application takes the rating the AI/ML Security Plan gives its use case, and an application's threat model carries the same rating as its record. Recovery objectives belong to the segment or backed-up system the application runs in. A retired record is kept with its date and reason. First-party and third-party records share these fields, so the inventory answers who owns what and where it runs in one place.
 
 **Conditions that block outright.** A release cannot proceed while any of these hold.
 

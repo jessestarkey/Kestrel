@@ -8,7 +8,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 
 **NIST Control Mapping:** None for the charter as a whole. It bundles the Risk focus area's methods for the people who apply them, and each section carries its own mapping.
 
-> **When each section takes effect.** Sections 1, 2, and 6 take effect in Phase 1, since the first findings, acceptances, and backup tiers need them. Sections 3, 4, and 5 take effect in Phase 2. That is when the Security Team names its threat intelligence analyst and the ranking model is built.
+> **When each section takes effect.** Sections 1, 2, and 6 take effect in Phase 1, since the first findings, acceptances, and backup objectives need them. Sections 3, 4, and 5 take effect in Phase 2. That is when the Security Team names its threat intelligence analyst and the ranking model is built.
 
 ---
 
@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.4 |
-| Date | 2027-11-19 |
+| Charter Version | 0.5 |
+| Date | 2028-01-10 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -33,6 +33,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.2 | 2026-11-25 | PMO ISSE | Kept threat model findings on the Threagile method's own severity, and re-scored under this charter's method when carried into the risk register |
 | 0.3 | 2027-11-18 | PMO ISSE | Named the plans that use Section 1's units, and recorded Section 1's approval |
 | 0.4 | 2027-11-19 | Program manager | Added signing and releasing to Section 6's processes, as the Contingency Plan already listed it, stated when an outage is intolerable, and recorded Section 6's approval |
+| 0.5 | 2028-01-10 | Program manager | Split Section 6's results into recovery objectives, from outages alone, and mission criticality, the worse of an outage and a wrong or compromised output |
 
 ---
 
@@ -213,7 +214,7 @@ A tie goes to the older finding. Effort is in the score because a ranking that i
 
 ---
 
-## 6. Business Impact Analysis Methodology and Criticality Tiering
+## 6. Business Impact Analysis Methodology and Mission Criticality
 
 *Traces to RK-3.2.1 and RK-3.2.3.*
 
@@ -241,17 +242,24 @@ Each process is mapped to its CCSD rows. It is traced to what it depends on, suc
 
 Mission consequence drives the score, not cost alone.
 
-**Tiers.** An outage becomes intolerable at the first horizon where any consequence scores 4 or more on Section 1's impact scale. A process lands in the tier of its shortest intolerable outage. These are the same tiers the Contingency Plan's backups and the IRP's criticality use, so KESTREL has one scale, not three.
+**Recovery objectives and mission criticality.** An outage becomes intolerable at the first horizon where any consequence scores 4 or more on Section 1's impact scale. That horizon sets the process's recovery objective. Its mission criticality is the worse of two ratings. The outage rating comes from the same horizon, and a process intolerable within four hours rates mission-essential if a manual fallback carries it meanwhile. The output rating comes from the most serious thing a wrong or compromised output can affect: a flight, a mission product, or only the program's own work. A system takes the most critical rating and the fastest objective of the processes that depend on it. The threat models, the IRP's severity, the AI assurance levels, and vulnerability deadlines read the rating. Only the backups read the objective, since restoring faster does nothing for a wrong output.
 
-| Tier | Intolerable outage | Recovery objectives |
+| Recovery objective | Intolerable outage | Recovery objectives |
 |---|---|---|
-| Tier 1 | Within 4 hours | 4-hour recovery time, 15-minute recovery point |
-| Tier 2 | Within 24 hours | 24 hours for both |
-| Tier 3 | Tolerable for a week | 7-day recovery time, 24-hour recovery point |
+| `4h` | Within 4 hours | 4-hour recovery time, 15-minute recovery point |
+| `24h` | Within 24 hours | 24 hours for both |
+| `7d` | Tolerable for a week | 7-day recovery time, 24-hour recovery point |
 
-The method exists in Phase 1, so Tier 1 backups start on provisional objectives. The [provisional scores](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/business-impact.yaml) put two processes in Tier 1, three in Tier 2, and retraining in Tier 3. A check confirms each tier follows from its scores and matches the Contingency Plan. It also confirms each landing zone segment is tagged at the tier of the most critical process that needs it. The full analysis in Phase 2 confirms the scores with the mission leads and Fleet Operations' operations lead.
+| Mission criticality | Outage | Wrong or compromised output |
+|---|---|---|
+| Mission-critical | Intolerable within 4 hours, with no fallback | Can affect a flight or a decision in flight |
+| Mission-essential | Intolerable within 4 hours, carried by a fallback | Can corrupt a mission product or partner release |
+| Mission-support | Intolerable within 24 hours | Affects only the program's own work |
+| Administrative | Tolerable for a week | Affects no mission function |
 
-**Review.** The analysis is rerun each year, and for a process that takes on or retires a function. A significant change triggers a rerun too, such as a new partner nation or payload. Results are recorded as tags in Jira Service Management Assets, which set the recovery tiers and incident severity.
+The method exists in Phase 1, so backups at the 4-hour objective start on provisional objectives. The [provisional scores](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/business-impact.yaml) give flying the aircraft and signing and releasing the 4-hour objective, collection, analysis, and partner release 24 hours, and retraining 7 days. Flying and signing rate mission-critical, the three daily processes mission-essential, and retraining mission-support. A check confirms each objective and rating follows from the scores and matches the Contingency Plan. It also confirms each landing zone segment carries the most critical rating and the fastest objective of the processes that need it. The full analysis in Phase 2 confirms the scores with the mission leads and Fleet Operations' operations lead.
+
+**Review.** The analysis is rerun each year, and for a process that takes on or retires a function. A significant change triggers a rerun too, such as a new partner nation or payload. Results are recorded as tags in Jira Service Management Assets, which set the recovery objectives and incident severity.
 
 ---
 
@@ -286,7 +294,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
 | 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Pending |
-| 6. Business Impact Analysis Methodology and Criticality Tiering | The program manager | Approved 2027-11-19 |
+| 6. Business Impact Analysis Methodology and Mission Criticality | The program manager | Approved 2027-11-19 |
 
 **Circulated To:** every team lead, the Security Team, the steering committee, the intelligence mission leads, Fleet Operations, and IT Operations.
 

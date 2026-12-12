@@ -11,13 +11,14 @@ subnets = {
 }
 
 tags = {
-  owner-team     = "Platform"
-  segment        = "Platform Prod"
-  environment    = "prod"
-  classification = "CUI"
-  criticality    = "tier1"
-  exposure       = "internal"
-  end-of-support = "service-managed"
+  owner-team          = "Platform"
+  segment             = "Platform Prod"
+  environment         = "prod"
+  classification      = "CUI"
+  mission-criticality = "mission-critical"
+  recovery-objective  = "4h"
+  exposure            = "internal"
+  end-of-support      = "service-managed"
 }
 
 # The pipeline's release signing key, used by the protected release runner. Generated in the vault's HSMs, P-384 under CNSA, rotated yearly (KMP, Section 3).

@@ -99,7 +99,7 @@
 
 **Selected Tool / Product / Service:** Jira Service Management Assets, Splunk Enterprise Security
 
-**Environment-Specific Tailoring:** The Security Team reads the inventory in Jira Service Management Assets without the right to change it. A lookup in Splunk Enterprise Security adds each asset's owner, team, and criticality to every alert, which is how the CSSP's analysts see that context.
+**Environment-Specific Tailoring:** The Security Team reads the inventory in Jira Service Management Assets without the right to change it. A lookup in Splunk Enterprise Security adds each asset's owner, team, and mission criticality to every alert, which is how the CSSP's analysts see that context.
 
 **Accountable Team:** Platform Team, with the Security Team
 

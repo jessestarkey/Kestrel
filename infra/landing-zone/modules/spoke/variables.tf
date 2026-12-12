@@ -94,8 +94,8 @@ variable "tags" {
   type        = map(string)
 
   validation {
-    condition = alltrue([for t in ["owner-team", "segment", "environment", "classification", "criticality", "exposure", "end-of-support"] :
+    condition = alltrue([for t in ["owner-team", "segment", "environment", "classification", "mission-criticality", "recovery-objective", "exposure", "end-of-support"] :
     contains(keys(var.tags), t)])
-    error_message = "Tags must include owner-team, segment, environment, classification, criticality, exposure, and end-of-support."
+    error_message = "Tags must include owner-team, segment, environment, classification, mission-criticality, recovery-objective, exposure, and end-of-support."
   }
 }

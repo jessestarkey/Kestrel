@@ -391,7 +391,7 @@
 
 **Selected Tool / Product / Service:** Confluence Data Center, Jira Service Management Assets
 
-**Environment-Specific Tailoring:** The criticality tiering method exists in Phase 1, so Tier 1 backups start on provisional objectives. The full analysis in Phase 2 confirms them with the mission leads and Fleet Operations' operations lead. Results are recorded as Assets tags that set the recovery tiers and incident severity.
+**Environment-Specific Tailoring:** The analysis method exists in Phase 1, so four-hour backups start on provisional figures. The full analysis in Phase 2 confirms them with the mission leads and Fleet Operations' operations lead. Results are recorded as Assets tags. The recovery objective sets backups, and mission criticality sets incident severity and remediation order.
 
 **Accountable Team:** Program Office (program manager)
 
@@ -415,4 +415,4 @@
 | RK-3.2.2: BIA Execution per System/Mission-Critical Process | 2 | Process | None | Level 1 | Periodic (Annual) | High | One-Time: Moderate; Recurring: Moderate | Medium-term (3–6 months) |
 | RK-3.2.3: BIA Periodic Review and Update | 2 | Process | None | Level 1 | Periodic (Event-Driven) | Low | One-Time: Low; Recurring: Low | Immediate (less than one sprint) |
 
-**Pinned:** RK-3.2.1: Phase 1 backs up Tier 1 services, so the criticality tiers must exist first.
+**Pinned:** RK-3.2.1: Phase 1 backs up the four-hour services, so the recovery objectives must exist first.

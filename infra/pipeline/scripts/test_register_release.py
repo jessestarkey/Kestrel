@@ -37,9 +37,9 @@ for name, (rec, rel) in REFUSED.items():
 out = decide(apps['cloud-detection'], RELEASE, TODAY)
 if out['lifecycle'] != 'fielded' or out['fielded'] != '2028-01-11' or out['image'] != DIGEST:
     failed.append('a valid release')
-for k in ('owner', 'criticality', 'classification'):
+for k in ('owner', 'mission_criticality', 'classification'):
     if k in out:
         failed.append(f'a release that writes {k}')
 if failed:
     sys.exit(f'{len(failed)} cases went wrong: {failed}')
-print(f'{len(REFUSED)} bad releases refused, and a valid release is fielded without touching owner, criticality, or classification')
+print(f'{len(REFUSED)} bad releases refused, and a valid release is fielded without touching owner, mission criticality, or classification')

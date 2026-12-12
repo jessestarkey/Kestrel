@@ -12,13 +12,14 @@ subnets = {
 }
 
 tags = {
-  owner-team     = "Platform"
-  segment        = "DMZ"
-  environment    = "prod"
-  classification = "CUI"
-  criticality    = "tier2"
-  exposure       = "public"
-  end-of-support = "service-managed"
+  owner-team          = "Platform"
+  segment             = "DMZ"
+  environment         = "prod"
+  classification      = "CUI"
+  mission-criticality = "mission-essential"
+  recovery-objective  = "24h"
+  exposure            = "public"
+  end-of-support      = "service-managed"
 }
 
 # Secrets the DMZ vault holds, imported by the Tier 0 administrators rather than generated.

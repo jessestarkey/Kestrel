@@ -1,13 +1,14 @@
 # KESTREL's resource organization and tagging framework. DI-1.3.1 and DI-1.3.2.
 #
-# Every asset is grouped as organization below sets out, and carries the seven required
-# tags, the same seven the inventory schema, the spoke module, and Azure Policy require.
+# Every asset is grouped as organization below sets out, and carries the eight required
+# tags, the same eight the inventory schema, the spoke module, and Azure Policy require.
 # check_tagging.py confirms every tag value in the landing zone is one this file allows,
-# and each spoke's criticality and exposure match its segment here.
+# and each spoke's mission criticality, recovery objective, and exposure match its segment.
 #
-# A criticality tier is not an administrative tier. Criticality says how much a loss
-# hurts the mission, and sets backup and recovery objectives and alert severity.
-# Administrative tiers, in infra/identity/privileged.yaml, say who may administer what.
+# Mission criticality is not an administrative tier. It says how much the asset's loss or
+# a wrong output from it hurts the mission. The recovery objective, a separate tag, says
+# how fast it must come back. Administrative tiers, in infra/identity/privileged.yaml, say
+# who may administer what.
 
 # How assets are grouped, so ownership and policy apply to groups rather than one asset
 # at a time. DI-1.3.1.
@@ -39,10 +40,15 @@ tags:
     meaning: The highest classification of data the asset holds. Key material at High
       confidentiality never sits on a tagged cloud asset, as CCSD row 13 records.
     allowed: [CUI]
-  criticality:
-    meaning: The asset's mission-impact tier, from the SADD's recovery design and the
-      Contingency Plan's objectives
-    allowed: [tier1, tier2, tier3]
+  mission-criticality:
+    meaning: How much the asset's loss or a wrong output from it hurts the mission, from
+      the business impact analysis. An asset takes the value of the most critical process
+      that depends on it.
+    allowed: [mission-critical, mission-essential, mission-support, administrative]
+  recovery-objective:
+    meaning: How fast the asset must be restored, from the business impact analysis's
+      outage scores. It sets the asset's backup policy.
+    allowed: [4h, 24h, 7d]
   exposure:
     meaning: Whether unauthenticated or untrusted parties can reach the asset from a public
       network, the input the VPMP's remediation tiers read. KESTREL has no public addresses,
@@ -68,34 +74,64 @@ conditional_tags:
       Mission Team 2 Dev/Test: Payload Vendor B
       Mission Team 2 Prod: Payload Vendor B
 
-# The criticality tiers in mission-impact language, as the SADD and the Contingency Plan
-# set them, with the recovery objectives each carries.
-criticality_tiers:
-  tier1:
-    means: Its loss stops identity, signing, release, or flight control, or the administration of them
+# The four values. A rating is the worse of two answers: what the mission loses when the
+# asset is gone, and what a wrong or compromised output from it can affect. Threat models,
+# incident severity, AI assurance levels, and vulnerability deadlines all read it. It
+# does not set backups, since restoring faster does nothing for a wrong output.
+mission_criticality_levels:
+  mission-critical:
+    means: Its loss or a wrong output causes immediate mission failure with no workaround, such as halting signing and releasing or misleading a decision in flight
+  mission-essential:
+    means: Its loss stops a mission function until it is restored, or a wrong output corrupts a mission product or partner release
+  mission-support:
+    means: Its loss degrades the mission, which carries on through workarounds, or a wrong output affects only the program's own work
+  administrative:
+    means: Neither its loss nor a wrong output affects a mission function
+
+# How long an asset can be down and how much work it can lose, from the business impact
+# analysis's outage scores alone. Backup policy, the Contingency Plan, and restore testing
+# read it. An asset's objective is never slower than the outage its processes tolerate.
+recovery_objectives:
+  4h:
+    means: A process it serves becomes intolerable within four hours
     objectives: 4-hour recovery time, 15-minute recovery point
-  tier2:
-    means: Its loss stops mission analysis, the data lake, partner access, the service desk, or monitoring
+  24h:
+    means: A process it serves becomes intolerable within a day
     objectives: 24-hour recovery time, 24-hour recovery point
-  tier3:
-    means: Development, test, training scratch, and experimentation
+  7d:
+    means: No process it serves becomes intolerable for a week
     objectives: 7-day recovery time, 24-hour recovery point
 
-# Each landing zone root's segment and its tier. The VDI spoke is Tier 1 because it hosts
-# the platform admin pool every Tier 1 administration runs through.
-segment_tiers:
-  Cloud hub: tier1
-  Platform Prod: tier1
-  Recovery keys: tier1
-  VDI: tier1
-  DMZ: tier2
-  ML Prod: tier2
-  Mission Team 1 Prod: tier2
-  Mission Team 2 Prod: tier2
-  Platform Dev/Test: tier3
-  ML Dev/Test: tier3
-  Mission Team 1 Dev/Test: tier3
-  Mission Team 2 Dev/Test: tier3
+# Each landing zone root's segment, its mission criticality, and its recovery objective.
+# The VDI spoke takes the signing chain's values because it hosts the platform admin pool
+# every administration of that chain runs through.
+segment_criticality:
+  Cloud hub: mission-critical
+  Platform Prod: mission-critical
+  Recovery keys: mission-critical
+  VDI: mission-critical
+  DMZ: mission-essential
+  ML Prod: mission-essential
+  Mission Team 1 Prod: mission-essential
+  Mission Team 2 Prod: mission-essential
+  Platform Dev/Test: administrative
+  ML Dev/Test: administrative
+  Mission Team 1 Dev/Test: administrative
+  Mission Team 2 Dev/Test: administrative
+
+segment_recovery:
+  Cloud hub: 4h
+  Platform Prod: 4h
+  Recovery keys: 4h
+  VDI: 4h
+  DMZ: 24h
+  ML Prod: 24h
+  Mission Team 1 Prod: 24h
+  Mission Team 2 Prod: 24h
+  Platform Dev/Test: 7d
+  ML Dev/Test: 7d
+  Mission Team 1 Dev/Test: 7d
+  Mission Team 2 Dev/Test: 7d
 
 # The segments untrusted parties can reach from a public network, as the exposure tag
 # defines it. Every other segment is internal. An application is public when intake

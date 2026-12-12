@@ -4,7 +4,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vpmp_clock import clock
 
 
-TIERS = {'Platform Prod': 'tier1', 'ML Prod': 'tier2', 'ML Dev/Test': 'tier3'}
+SEGMENTS = {'Platform Prod': 'mission-critical', 'ML Prod': 'mission-support', 'ML Dev/Test': 'administrative'}
+INVENTORY = {'example': {'intake': 'example.yaml', 'mission_criticality': 'mission-essential'}}
 
 
 def record(exposure, agents='No', status='Approved', host='Somewhere else'):
@@ -18,7 +19,9 @@ CASES = [
     ('internet-facing, still to be confirmed', record('Internet-facing endpoints [ANSWER REQUIRED]'), 'exposure-public'),
     ('public users', record('Public users'), 'exposure-public'),
     ('called by AI agents', record('Internal users', agents="Yes"), 'exposure-internal,agent-callable'),
-    ('hosted in a tier1 segment', record('Internal users', host='Platform Prod, working through GitLab'), 'exposure-internal,criticality-tier1'),
+    ('hosted in a mission-critical segment', record('Internal users', host='Platform Prod, working through GitLab'), 'exposure-internal,mission-critical'),
+    ('hosted in a mission-support segment', record('Internal users', host='ML Prod'), 'exposure-internal,mission-support'),
+    ('rated by its inventory record', (record('Internal users', host='Platform Prod, working through GitLab'), 'example.yaml'), 'exposure-internal,mission-essential'),
     ('a host naming no segment first', record('Internal users', host='The aircraft, with training in ML Dev/Test'), 'exposure-internal'),
 ]
 REFUSED = [
@@ -27,12 +30,13 @@ REFUSED = [
 ]
 failed = 0
 for name, r, want in CASES:
-    got = clock(r, TIERS)
+    r, source = r if isinstance(r, tuple) else (r, None)
+    got = clock(r, SEGMENTS, INVENTORY, source)
     failed += got != want
     print(f"{'ok' if got == want else 'WRONG'}: {name} -> {got}")
 for name, r in REFUSED:
     try:
-        clock(r, TIERS)
+        clock(r, SEGMENTS, INVENTORY)
         failed += 1
         print(f'ACCEPTED: {name}')
     except ValueError:

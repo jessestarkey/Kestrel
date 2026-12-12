@@ -9,14 +9,15 @@ subnets = {
 }
 
 tags = {
-  owner-team     = "Mission Team 2"
-  segment        = "Mission Team 2 Dev/Test"
-  environment    = "devtest"
-  classification = "CUI"
-  criticality    = "tier3"
-  exposure       = "internal"
-  end-of-support = "service-managed"
-  payload-vendor = "Payload Vendor B"
+  owner-team          = "Mission Team 2"
+  segment             = "Mission Team 2 Dev/Test"
+  environment         = "devtest"
+  classification      = "CUI"
+  mission-criticality = "administrative"
+  recovery-objective  = "7d"
+  exposure            = "internal"
+  end-of-support      = "service-managed"
+  payload-vendor      = "Payload Vendor B"
 }
 
 # Dedicated hosts, since IL5 requires them for every virtual machine in the US Gov
