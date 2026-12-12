@@ -804,3 +804,24 @@ risk_tracking:
     ticket: PLAT-1215
     date: 2027-12-23
     checked_by: Jordan Ellery
+
+  undocumented-containment-disposition@*:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-06-30. Record for each asset whether Splunk SOAR may
+      isolate it unattended, only with approval, or never, in IRP Section 5 and on its
+      Assets record. Raised when Confluence became mission-essential under CCB-2027-081.
+    ticket: PLAT-1219
+    date: 2028-01-10
+    checked_by: Jordan Ellery
+
+  untested-incident-response-plan:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-09-30. Run the first IRP tabletop with a Confluence
+      compromise scenario, and update the plan with what it finds. The IRP is still a draft,
+      so no exercise has run. Raised when Confluence became mission-essential under
+      CCB-2027-081.
+    ticket: PLAT-1220
+    date: 2028-01-10
+    checked_by: Jordan Ellery

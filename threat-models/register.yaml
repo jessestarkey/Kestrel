@@ -22,7 +22,7 @@ models:
     model: models/modular-apps-repo/confluence
     gate:
       reviewer: Jordan Ellery
-      date: 2027-12-23
+      date: 2028-01-10
       snapshot: gate/TM-001-confluence.json
       decision: returned
       note: >
@@ -34,10 +34,16 @@ models:
         session cookie to the device, and no client authentication on the NFS shared home.
         Building waits for both. Reviewed a fourth time on engine commit bf6b644, which stops
         charging forwarding hops with the findings of the assets behind them. The findings fell
-        to 149, and the same two stay open.
+        to 149, and the same two stay open. Reviewed a fifth time on 2028-01-10, after
+        CCB-2027-081 rated Confluence mission-essential. That turned on the incident response
+        readiness checks, raising the findings to 168. The untested IRP and the containment
+        dispositions of six assets are Elevated and tracked to the Security Team. The DMZ
+        gateway's containment disposition is High and stays open until IRP Section 5 records
+        it, so three findings now hold the build.
       open:
         - missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
         - missing-token-binding@entra-id
+        - undocumented-containment-disposition@agw-dmz-edge
 
   - id: TM-002
     application: GitLab

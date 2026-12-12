@@ -13,7 +13,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.81 |
+| SSP Version | 0.82 |
 | Date | 2028-01-10 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
@@ -108,6 +108,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.79 | 2028-01-09 | KESTREL ISSM | Recorded how cloud resources are applied from code, and how changes made outside code are found |
 | 0.80 | 2028-01-10 | KESTREL ISSM | Recorded one inventory for applications and models, opened at intake and completed at release |
 | 0.81 | 2028-01-10 | KESTREL ISSM | Recorded mission criticality and recovery objectives as separate tags, and stated backups and recovery by objective |
+| 0.82 | 2028-01-10 | KESTREL ISSM | Recorded the third open finding on Confluence's threat model gate, raised by its mission-essential rating |
 
 ---
 
