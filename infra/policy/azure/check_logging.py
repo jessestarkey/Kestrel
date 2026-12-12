@@ -34,6 +34,8 @@ COVER = {
     'vuln-database': ([], ('databases', 'main.tf')),
     'confluence-database': ([], ('databases', 'main.tf')),
     'confluence-shared-home': ([], ('file-shares', 'main.tf')),
+    'security-workspace': (['kestrel-log-workspace'], None),
+    'evidence-repository': (['kestrel-log-storage-blob'], None),
 }
 for s in services:
     key = next((k for k in COVER if s['id'] == k or (k.endswith('-') and s['id'].startswith(k))), None)

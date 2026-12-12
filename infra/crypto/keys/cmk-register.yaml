@@ -163,6 +163,12 @@ keys:
     data_class: every team's page attachments, up to CUI
     owner: Platform Team
   - spoke: plat-prod
+    name: evidence
+    protects: The program evidence repository's container and every version it keeps
+    consumers: [evidence-repository]
+    data_class: program evidence, up to CUI
+    owner: Platform Team
+  - spoke: plat-prod
     name: flow-logs
     protects: Every VNet flow log, in Platform Prod's flow log storage account
     data_class: network telemetry
@@ -186,3 +192,4 @@ exempt:
   app-gateway: Holds only its configuration and the edge certificate, which stays in the DMZ vault
   api-management: Holds only its configuration and API definitions, which are code under change control
   spoke-vaults: Is the key store itself, protected by Key Vault's HSMs
+  security-workspace: The private link scope holds only its configuration. The workspace behind it uses Microsoft-managed keys, an open item in KMP Section 2

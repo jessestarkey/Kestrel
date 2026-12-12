@@ -450,6 +450,7 @@ resources:
       communication_links: {}
   log-analytics:
     title: Security Log Analytics Workspace
+    service: security-workspace
     asset:
       description: Log Analytics workspace {name} in Platform Prod, receiving diagnostic and audit logs from every
         cloud resource and the tenant. Local authentication, internet ingestion, and internet queries are off.
@@ -560,6 +561,7 @@ resources:
       communication_links: {}
   evidence-storage:
     title: Program Evidence Repository
+    service: evidence-repository
     asset:
       description: Storage account {name} in Platform Prod, where every compliance record the teams produce lands
         in one container under a locked time-based retention policy. It is reached only through {pe}.

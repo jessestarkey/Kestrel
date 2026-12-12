@@ -19,7 +19,7 @@ services:
       - { to: mt2-prod, flows: [F7], ports: [443] }
       - { to: plat-prod, flows: [F14, F38, F40, F44], ports: [443] }
     owner: Platform Team
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: api-management
     service: API Management
@@ -30,7 +30,7 @@ services:
     connections:
       - { to: mt2-prod, flows: [F7], ports: [443] }
     owner: Platform Team
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: aks-plat-prod
     service: AKS, the shared services and pipeline runners
@@ -45,7 +45,7 @@ services:
       - { to: mt2-devtest, flows: [F24], ports: [443] }
       - { to: datacenter, flows: [F35, F10], ports: [443, 22] }
     owner: Platform Team
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: aks-ml-prod
     service: AKS, model serving with KServe
@@ -56,7 +56,7 @@ services:
     connections:
       - { to: datacenter, flows: [F10], ports: [443] }
     owner: ML Team
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: aks-mt1-prod
     service: AKS, the analyst portal and the LLM analyst assistant
@@ -68,7 +68,7 @@ services:
       - { to: ml-prod, flows: [F9, F16], ports: [443] }
       - { to: datacenter, flows: [F8, F10], ports: [443] }
     owner: Mission Team 1
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: aks-mt2-prod
     service: AKS, the signals workbench, the partner API, and the mission-planning agent
@@ -80,7 +80,7 @@ services:
       - { to: ml-prod, flows: [F9, F16], ports: [443] }
       - { to: datacenter, flows: [F8, F10], ports: [443] }
     owner: Mission Team 2
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: aml-training
     service: Azure Machine Learning compute clusters
@@ -91,7 +91,7 @@ services:
     connections:
       - { to: plat-prod, flows: [F25], ports: [443] }
     owner: ML Team
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: aci-agent-tools
     service: Container Instances, the mission-planning agent's tools
@@ -102,7 +102,7 @@ services:
     interface: HTTPS from the agent only, inside its own spoke
     connections: []
     owner: Mission Team 2
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: foundation-model
     service: Azure OpenAI
@@ -112,7 +112,7 @@ services:
     interface: HTTPS on 443 at a private endpoint, with workload identity and no local keys
     connections: []
     owner: ML Team
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: report-index
     service: Azure AI Search
@@ -122,7 +122,7 @@ services:
     interface: HTTPS on 443 at a private endpoint, reached only from its own spoke
     connections: []
     owner: Mission Team 1
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: portal-database
     service: Azure SQL Database
@@ -132,7 +132,7 @@ services:
     interface: TDS on 1433 at a private endpoint, reached only from its own spoke
     connections: []
     owner: Mission Team 1
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: spoke-vaults
     service: Key Vault Premium, one per spoke
@@ -142,7 +142,7 @@ services:
     interface: HTTPS on 443 at a private endpoint, reached only from its own spoke
     connections: []
     owner: Platform Team (Tier 0 administrators)
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: security-export
     service: Event Hubs, the security workspace's export
@@ -152,7 +152,7 @@ services:
     interface: AMQP over TLS on 5671 at a private endpoint, read only by the data center's Splunk forwarders with Entra ID, and no shared keys
     connections: []
     owner: Platform Team
-    reviewed: 2027-10-16
+    reviewed: 2028-01-14
 
   - id: vuln-database
     service: Azure Database for PostgreSQL flexible server, Dependency-Track's database
@@ -162,7 +162,7 @@ services:
     interface: PostgreSQL over TLS 1.2 or later on 5432 at a private endpoint, reached only from Platform Prod's AKS cluster
     connections: []
     owner: Platform Team
-    reviewed: 2027-12-08
+    reviewed: 2028-01-14
 
   - id: confluence-database
     service: Azure Database for PostgreSQL flexible server, Confluence's database
@@ -172,7 +172,7 @@ services:
     interface: PostgreSQL over TLS 1.2 or later on 5432 at a private endpoint, reached only from Platform Prod's AKS cluster
     connections: []
     owner: Platform Team
-    reviewed: 2027-12-23
+    reviewed: 2028-01-14
 
   - id: confluence-shared-home
     service: Azure Files Premium NFS share, Confluence's shared home
@@ -182,7 +182,27 @@ services:
     interface: NFS 4.1 with encryption in transit on 2049 at a private endpoint, reached only from Platform Prod's AKS cluster
     connections: []
     owner: Platform Team
-    reviewed: 2027-12-23
+    reviewed: 2028-01-14
+
+  - id: security-workspace
+    service: Azure Monitor Private Link Scope, the security workspace's ingestion and queries
+    spoke: plat-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: HTTPS on 443 at a private endpoint, with ingestion and queries both private only, queried from the data center's Splunk forwarder on F47
+    connections: []
+    owner: Platform Team
+    reviewed: 2028-01-14
+
+  - id: evidence-repository
+    service: Storage account with locked retention, the program evidence repository
+    spoke: plat-prod
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: HTTPS on 443 at a blob private endpoint, with Entra ID only and no shared keys, reached only from Platform Prod
+    connections: []
+    owner: Platform Team
+    reviewed: 2028-01-14
 
 # Connections ended at a review, with the reason. None have been ended yet.
 terminated: []

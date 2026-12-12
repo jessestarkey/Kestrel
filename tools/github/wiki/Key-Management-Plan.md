@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.11 |
-| Date | 2027-12-06 |
+| KMP Version | 0.12 |
+| Date | 2028-01-14 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -38,6 +38,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.9 | 2027-11-08 | KESTREL Tier 0 administrators, with the Platform Team | Added image signing, its trust at admission, and signing key compromise to Section 3 |
 | 0.10 | 2027-12-03 | KESTREL Tier 0 administrators, with the Platform Team | Added automated renewal and binding, and the daily check of presented certificates, to Section 4 |
 | 0.11 | 2027-12-06 | KESTREL Tier 0 administrators, with the Platform Team | Added mesh mutual TLS, plain HTTP denial, the plaintext detection, the TLS baseline check, and a review trigger to Section 1 |
+| 0.12 | 2028-01-14 | KESTREL Tier 0 administrators, with the Platform Team | Added the evidence repository's key, and recorded the security workspace's Microsoft-managed keys as an open item, in Section 2 |
 
 ---
 
@@ -144,6 +145,8 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 - Policy cannot tell whether a key is the right one. A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/encryption-at-rest.kql) reports each resource's key, and a [comparison](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/encryption_compliance.py) with the key register finds any resource under another spoke's key or another purpose's key. A wrong key is a finding just as missing encryption is.
 - On premises, each KVM host keeps its guests' disks on one LUKS2 volume, AES-XTS with a 512-bit key, bound through Clevis to the host's TPM 2.0. The [`kvm_storage_encryption`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/kvm_storage_encryption) role checks it. Guests therefore do not encrypt their own partitions, under the deviation from RHEL-09-231190 that decision CCB-2027-018 approved.
 - StorageGRID and Veeam encrypt under keys from the HSMs when they are built.
+
+**Open item: the security workspace.** The Log Analytics workspace holds every cloud security log, encrypted under Microsoft-managed keys. A customer-managed key needs a dedicated cluster, which bills a commitment tier of at least 100 GB a day, held for 31 days before it can drop. The 2028-Q1 internal connection review found the gap. The Configuration Control Board decides between a dedicated cluster under a `security-workspace` key and a recorded exemption with its reasoning. Until then, the key register exempts only the private link scope in front of the workspace, which holds no data.
 
 
 **Vault tiers.**

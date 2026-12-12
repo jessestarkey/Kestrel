@@ -2156,6 +2156,7 @@ technical_assets:
     data_formats_accepted: []
     communication_links: {}
 
+  # service: security-workspace
   # iac: infra/landing-zone/logging azurerm_log_analytics_workspace.security
   Security Log Analytics Workspace:
     id: law-kestrel-security
@@ -2345,6 +2346,7 @@ technical_assets:
     data_formats_accepted: []
     communication_links: {}
 
+  # service: evidence-repository
   # iac: infra/landing-zone/evidence azurerm_storage_account.evidence
   Program Evidence Repository:
     id: stkestrelevidenceva

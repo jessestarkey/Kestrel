@@ -1349,6 +1349,7 @@ technical_assets:
         data_assets_received: []
 
   # Source library: 10-cloud-resources.yml
+  # service: security-workspace
   # iac: infra/landing-zone/logging azurerm_log_analytics_workspace.security
   Security Log Analytics Workspace:
     id: law-kestrel-security
