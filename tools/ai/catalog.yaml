@@ -1,0 +1,184 @@
+# KESTREL's approved AI component catalog. AI-1.4.1, under AISP Section 2.
+#
+# This file stands in for the catalog's Confluence page, which the model registry, each
+# AI-BOM, and the intake record link to. build.py writes the AI Component Catalog wiki
+# page from it, and check_catalog.py holds it to AISP Section 2, the board's register,
+# the use case inventory, and the model records. The ML Team lead curates it, and the
+# AI/ML Governance Review Board approves each addition. Making Artifactory's mirror and
+# model registry accept only what it lists is AI-1.5's and AP-2.7's work, not this file's.
+#
+# NOTIONAL: KESTREL is fictional, so the vetting evidence below is invented. Product and
+# license facts come from each publisher's documentation.
+
+owner: ML Team lead
+
+# The vetting criteria for each kind of component, word for word from AISP Section 2.
+categories:
+  model:
+    name: Model publisher or checkpoint
+    criteria: Provenance, vulnerability history, ModelScan result, and MITRE ATLAS results from KESTREL's own tests
+  dataset:
+    name: Dataset
+    criteria: Provenance, classification, payload vendor terms, and whether KESTREL trusts its labels
+  library:
+    name: Library or framework
+    criteria: Known vulnerabilities, hash verification, and maintenance activity, as the ASP sets for every component
+  guardrail:
+    name: Guardrail model or model registry
+    criteria: The model publisher criteria, plus the vendor terms in this section where it is hosted
+
+# Each entry names its category, publisher, source, and status, the evidence it gave
+# against its category's criteria, the board decision that approved it, and the models
+# in use-cases.yaml that rely on it. A suspended entry records when and why, and no model
+# may rely on it. An entry is never deleted: a removed one stays with status removed.
+entries:
+  - id: azure-openai-chat
+    category: model
+    name: Azure OpenAI chat completion model
+    publisher: Microsoft, through the Azure OpenAI catalog in Azure Government
+    source: The Azure OpenAI deployment in ML Prod, inside the provider's IL5 authorization
+    version: Pinned on each deployment, and re-tested under AISP Section 3 before it changes
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [foundation]
+    evidence:
+      Provenance: Hosted by the provider in KESTREL's own tenant. No weights leave the provider.
+      Vulnerability history: Tracked through the provider's security advisories and the FedRAMP High package KESTREL inherits.
+      ModelScan result: Not applicable, since no weights are downloaded.
+      MITRE ATLAS results: The use cases' Section 3 tests, run before each is certified.
+
+  - id: azure-openai-embedding
+    category: model
+    name: Azure OpenAI embedding model
+    publisher: Microsoft, through the Azure OpenAI catalog in Azure Government
+    source: The Azure OpenAI embedding deployment in ML Prod, inside the provider's IL5 authorization
+    version: Pinned on each deployment, and re-tested under AISP Section 3 before it changes
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [embedding]
+    evidence:
+      Provenance: Hosted by the provider in KESTREL's own tenant. No weights leave the provider.
+      Vulnerability history: Tracked through the provider's security advisories and the FedRAMP High package KESTREL inherits.
+      ModelScan result: Not applicable, since no weights are downloaded.
+      MITRE ATLAS results: The analyst assistant's retrieval tests under AISP Section 3, run before it is certified.
+
+  - id: torchvision-detection-checkpoint
+    category: model
+    name: torchvision Faster R-CNN ResNet-50 FPN v2 pretrained weights
+    publisher: The PyTorch project, published with torchvision
+    source: Downloaded once from download.pytorch.org through intake, checked against its published digest, and stored in the model registry. No build fetches weights from the internet
+    version: The COCO weights that torchvision 0.20 publishes, by SHA-256 digest
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection, person-detection]
+    evidence:
+      Provenance: Published by the PyTorch project with a recorded digest, which the registry entry carries.
+      Vulnerability history: No advisories against the weights. They ship as a pickle, so they are scanned and converted to safetensors on import, and only the safetensors copy is used.
+      ModelScan result: Clean on the pickle before conversion, kept with the registry entry.
+      MITRE ATLAS results: None yet, since the detection models are still in development. Their Section 3 tests run before each is certified.
+    note: The code is BSD-3-Clause. The weights are trained on COCO, whose images keep their owners' terms, so program counsel cleared their use as a starting checkpoint for derived models only.
+
+  - id: kestrel-collection
+    category: dataset
+    name: KESTREL's own EO/IR and RF collection
+    publisher: KESTREL, from its own aircraft and ground stations
+    source: The mission data lake in the data center
+    version: Each training snapshot, by its lineage record
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection, person-detection]
+    evidence:
+      Provenance: Collected by KESTREL's fleet, with each file's lineage from sensor to lake.
+      Classification: CUI, handled under the data lake's labels.
+      Payload vendor terms: Not applicable to KESTREL's own collection.
+      Label trust: Labels come from KESTREL's analysts and are sampled for review before each training snapshot.
+
+  - id: payload-vendor-reference
+    category: dataset
+    name: Payload vendor reference signatures
+    publisher: The EO/IR and RF payload vendors, under their contracts
+    source: Vendor intake into the mission data lake
+    version: Each vendor delivery, by its manifest
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection]
+    evidence:
+      Provenance: Delivered under contract with a signed manifest for each delivery.
+      Classification: CUI, with the vendors' proprietary markings kept.
+      Payload vendor terms: The contracts allow training detection models for KESTREL's use, including models fielded on aircraft, and bar any release to partners.
+      Label trust: Trusted as delivered, since each signature is the vendor's own measurement of its payload.
+
+  - id: pytorch
+    category: library
+    name: PyTorch
+    publisher: The PyTorch Foundation
+    source: Artifactory's PyPI remote, as the torch distribution
+    version: As each lock file pins, by hash
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection, person-detection]
+    evidence:
+      Known vulnerabilities: Checked by Xray on every merge request and every build.
+      Hash verification: Every lock file pins the distribution's hash, and pip refuses a mismatch.
+      Maintenance activity: Released and maintained by the PyTorch Foundation on a regular cadence.
+
+  - id: torchvision
+    category: library
+    name: torchvision
+    publisher: The PyTorch Foundation
+    source: Artifactory's PyPI remote
+    version: As each lock file pins, by hash
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection, person-detection]
+    evidence:
+      Known vulnerabilities: Checked by Xray on every merge request and every build.
+      Hash verification: Every lock file pins the distribution's hash, and pip refuses a mismatch.
+      Maintenance activity: Released with each PyTorch release.
+
+  - id: safetensors
+    category: library
+    name: safetensors
+    publisher: Hugging Face
+    source: Artifactory's PyPI remote
+    version: As each lock file pins, by hash
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection, person-detection]
+    evidence:
+      Known vulnerabilities: Checked by Xray on every merge request and every build.
+      Hash verification: Every lock file pins the distribution's hash, and pip refuses a mismatch.
+      Maintenance activity: Actively maintained, and the format holds tensors only, with no executable code.
+
+  - id: onnxruntime
+    category: library
+    name: ONNX Runtime
+    publisher: Microsoft
+    source: Artifactory's PyPI remote
+    version: As each lock file pins, by hash
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection]
+    evidence:
+      Known vulnerabilities: Checked by Xray on every merge request and every build.
+      Hash verification: Every lock file pins the distribution's hash, and pip refuses a mismatch.
+      Maintenance activity: Released by Microsoft on a regular cadence.
+
+  - id: artifactory-model-registry
+    category: guardrail
+    name: Artifactory's model registry
+    publisher: JFrog, as part of the Artifactory instance KESTREL runs
+    source: Artifactory in Platform Prod
+    version: The Artifactory release the Platform Team runs
+    status: approved
+    approved_by: AIRB-2028-001
+    used_by: [onboard-detection, cloud-detection, person-detection]
+    evidence:
+      Provenance: Runs inside KESTREL's boundary on the Platform Team's Artifactory instance.
+      Vulnerability history: Tracked under the VPMP with the rest of Artifactory.
+      ModelScan result: Not applicable to the registry itself. It holds each model with its scan result.
+      MITRE ATLAS results: Not applicable to the registry itself.
+      Vendor terms: Self-hosted under KESTREL's JFrog subscription, so no data leaves the boundary.
+
+# Guardrail models: none is approved yet. The first agent use case to need one brings its
+# candidate through the request path in AISP Section 2.

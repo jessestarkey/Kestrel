@@ -125,6 +125,20 @@ decisions:
       - { text: The ISSO and Fleet Operations sign the AI-to-fleet boundary diagram before fielding, owner: ISSO, due: 2029-03-31 }
     threat_model: { due: 2028-07-31 }
 
+# The board's decisions on the approved AI component catalog, AISP Section 2. AI-1.4.1.
+# Each names the catalog entries it approved or suspended. The use case's sponsor has no
+# seat here, so quorum is the other three groups. A catalog decision follows the full
+# board path, within its 10 business days of the ML Team lead's request.
+catalog_decisions:
+  # The first catalog, holding the components the seven use cases already rely on.
+  - id: AIRB-2028-001
+    received: 2028-01-14
+    date: 2028-01-15
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: approved
+    entries: [azure-openai-chat, azure-openai-embedding, torchvision-detection-checkpoint, kestrel-collection,
+              payload-vendor-reference, pytorch, torchvision, safetensors, onnxruntime, artifactory-model-registry]
+
 # Each escalation names the decision, the date, what was escalated, and what the steering
 # committee decided.
 escalations: []

@@ -22,6 +22,9 @@ The rules, from the GV-4.4 design and the AI/ML Governance Charter's Section 4:
       due date, which counts as a condition under rules 7 and 8.
   (10) No use case submitted to the board from its intake record waits undecided beyond
       its tier's turnaround. AI-1.1.3.
+  (11) Every catalog decision met quorum without a sponsor, came within the full board's
+      turnaround, on or before the demo clock, and names the entries it decided. Its ID
+      is not one a use case decision uses. AI-1.4.1.
 
 Run from the repository root: python tools/ai/check_board.py [board.yaml [use-cases.yaml]]
 The test points AI_CHECK_RECORDS at sample intake records.
@@ -163,6 +166,23 @@ for u in reg['use_cases']:
     limit = (turn.get(u['tier']) or {}).get('days', 0)
     if sub and business_days(day(sub), clock) > limit:
         errors.append(f'(10) {u["id"]} was submitted to the board {sub} and is still undecided after {limit} business days')
+
+# (11) Catalog decisions.
+for d in board.get('catalog_decisions') or []:
+    did = d.get('id', '?')
+    if did in decisions:
+        errors.append(f'(11) {did} is both a use case decision and a catalog decision')
+    present = set(d.get('present') or [])
+    for group in quorum:
+        if group != ['sponsor'] and not present & set(group):
+            errors.append(f'(11) {did} lacked quorum: none of {", ".join(group)} was present')
+    received, decided_on = day(d['received']), day(d['date'])
+    if decided_on > clock or received > decided_on:
+        errors.append(f'(11) {did} is dated {decided_on}, before its request arrived or after the demo clock')
+    elif business_days(received, decided_on) > (turn.get('High') or {}).get('days', 0):
+        errors.append(f'(11) {did} took {business_days(received, decided_on)} business days, beyond the board turnaround')
+    if d.get('outcome') not in ('approved', 'suspended', 'removed', 'rejected') or not d.get('entries'):
+        errors.append(f'(11) {did} names no entries, or has an unknown outcome')
 
 if errors:
     sys.exit('AI/ML Governance Review Board check failed:\n  ' + '\n  '.join(errors))

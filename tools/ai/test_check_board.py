@@ -123,6 +123,15 @@ CASES = [
     ('a submission undecided past its turnaround fails', 'still undecided', 'submitted'),
     ('an escalation naming an unknown decision fails', 'names no decision',
      lambda b, r: b['escalations'].append({'decision': 'AIRB-2027-099', 'date': ago(1), 'what': 'A dispute'})),
+    ('a catalog decision without counsel or privacy fails', 'lacked quorum',
+     lambda b, r: b['catalog_decisions'][0].update(present=['chair', 'pmo-isse', 'ml-lead'])),
+    ('a catalog decision beyond the board turnaround fails', 'beyond the board turnaround',
+     lambda b, r: b['catalog_decisions'][0].update(received=ago(30), date=CLOCK.isoformat())),
+    ('a catalog decision after the clock fails', 'after the demo clock',
+     lambda b, r: b['catalog_decisions'][0].update(date=ago(-2))),
+    ('a catalog decision naming no entries fails', 'names no entries', lambda b, r: b['catalog_decisions'][0].update(entries=[])),
+    ('a catalog decision reusing a use case decision ID fails', 'both a use case decision',
+     lambda b, r: b['catalog_decisions'][0].update(id='AIRB-2027-001')),
 ]
 
 failed = 0

@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.1 |
-| Date | 2028-01-10 |
+| AISP Version | 1.2 |
+| Date | 2028-01-15 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -33,6 +33,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 0.3 | 2027-12-16 | ML Team lead | Matched Section 1 to the intake request type, added the consequence question, and set the review hold and the handoff, with a draft threat model for every use case at intake |
 | 1.0 | 2027-12-17 | ML Team lead | Approved by the Configuration Control Board after ISSM and review board review. Named the government AI test lead, and set distribution and modification rights |
 | 1.1 | 2028-01-10 | ML Team lead | Stated that the use case ratings are the tagging framework's mission criticality ratings, carried on each inventory record |
+| 1.2 | 2028-01-15 | ML Team lead | Published the approved AI component catalog and linked it from Section 2, after the review board approved its first entries |
 
 ---
 
@@ -120,7 +121,7 @@ Foundation models come only from the Azure OpenAI catalog inside the IL5 authori
 | Library or framework | Known vulnerabilities, hash verification, and maintenance activity, as the ASP sets for every component |
 | Guardrail model or model registry | The model publisher criteria, plus the vendor terms in this section where it is hosted |
 
-**The catalog.** The approved AI component catalog is a Confluence page, mirrored in Artifactory's model registry. The registry, each AI-BOM, and the intake record all link to it. Artifactory's mirror and registry accept only what it lists. The ML Team lead curates it, and the review board approves each addition.
+**The catalog.** The [approved AI component catalog](AI-Component-Catalog) is a Confluence page, mirrored in Artifactory's model registry. The registry, each AI-BOM, and the intake record all link to it. Artifactory's mirror and registry accept only what it lists. The ML Team lead curates it, and the review board approves each addition. Each entry records its evidence against its category's criteria above and the board decision that approved it. The board approved the first catalog on 2028-01-15, in decision AIRB-2028-001, holding the components the seven use cases already rely on. No guardrail model is approved yet.
 
 **Adding a component.** A team asks through Jira Service Management. The request names the component, its version and source, the use case that needs it, and its evidence against the criteria above. The ML Team lead reviews it, then the board decides within its 10 business days. An approved component is added to the catalog and the registry's allow-list together.
 

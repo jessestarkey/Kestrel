@@ -118,7 +118,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 284 planned, 42 partially does, 39 currently does. The board snapshot was taken on 2026-12-12.
+**Status today.** 365 in-scope outcomes: 283 planned, 43 partially does, 39 currently does. The board snapshot was taken on 2026-12-12.
 
 ---
 
@@ -595,7 +595,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 20 | 4 | 5 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 21 | 5 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 37 | 7 | 11 | 0 |
-| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 78 | 2 | 0 | 0 |
+| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 77 | 3 | 0 | 0 |
 | [DA: Data](07-data.md) | 27 | 17 | 4 | 6 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
@@ -603,7 +603,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 34 | 21 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **284** | **42** | **39** | **0** |
+| **Total** | **365** | **283** | **43** | **39** | **0** |
 
 ---
 

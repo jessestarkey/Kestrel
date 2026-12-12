@@ -90,6 +90,8 @@ jobs:
           python3 tools/ai/check_board.py
           python3 tools/ai/test_check_board.py
           python3 tools/ai/build.py --check
+          python3 tools/ai/check_catalog.py
+          python3 tools/ai/test_check_catalog.py
       - name: Check the POA&M against its procedure
         run: |
           python3 tools/poam/check.py
