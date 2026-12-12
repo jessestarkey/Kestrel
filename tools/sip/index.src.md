@@ -44,6 +44,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.20 | 2028-01-07 | KESTREL PMO ISSE | Onboarded Defender for Endpoint straight to the DoD tenant and held Azure Arc and Defender for Cloud, since Microsoft does not confirm their DoD tenant integration in Azure Government |
 | 0.21 | 2028-01-08 | KESTREL PMO ISSE | Placed vulnerability findings in remediation tiers by the decision model of CISA BOD 26-04, read from CISA's KEV catalog and CISA Vulnrichment by an hourly tiering job |
 | 0.22 | 2028-01-08 | KESTREL PMO ISSE | Took up SABER v2.0's AI Assistance in Security Functions outcome and its seven AI-assisted security activities, which wait for Phase 4 at Maturity Level 3 |
+| 0.23 | 2028-01-09 | KESTREL PMO ISSE | Replaced DI-2.1's claim that Azure Policy denies console creation, which it cannot do, with the landing zone pipeline, the Tier 0 workstation path, and detection of changes made outside code |
 
 ---
 

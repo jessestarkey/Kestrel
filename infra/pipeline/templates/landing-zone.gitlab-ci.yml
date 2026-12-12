@@ -1,0 +1,63 @@
+# The landing zone pipeline, which plans and applies every pipeline root in
+# infra/landing-zone/deploy.yaml. DI-2.1.1 and DI-2.1.2, under CMP Section 1.
+#
+# The infrastructure project includes this file once. A change reaches Azure in three
+# steps, each recorded:
+#   1. Its merge request is approved under the protected branch rules, with a code owner
+#      from the owning team as the second reviewer.
+#   2. On the protected main branch, landing-zone-plan plans each root the change touches
+#      and runs the Conftest policy gate on the plan. The plan stays encrypted, and the job
+#      log shows it with sensitive values redacted.
+#   3. landing-zone-apply waits in the root's protected environment until a Platform Team
+#      lead who did not start the pipeline approves the plan. It then applies that plan
+#      file, so nothing changes between review and apply.
+# The jobs run only on main, only on the protected landing-zone runner, so code that has
+# not merged never reaches the runner's identity. A Tier 0 root never appears here: a Tier
+# 0 administrator applies it from a privileged access workstation with the same commands.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.1.0
+#       file: [azure-workload-identity.gitlab-ci.yml, landing-zone.gitlab-ci.yml]
+
+.landing-zone:
+  extends: .azure-workload-identity
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [landing-zone]
+  parallel:
+    matrix:
+      - ROOT: [landing-zone/databases, landing-zone/edge, landing-zone/file-shares, landing-zone/logging, landing-zone/private-dns, landing-zone/recovery-keys, landing-zone/vdi-images]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
+      changes:
+        paths: ["infra/$ROOT/**/*", "infra/landing-zone/modules/**/*", "infra/policy/**/*"]
+  before_script:
+    - !reference [.azure-workload-identity, before_script]
+    - export TF_VAR_state_passphrase="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod "tofu-state-${ROOT##*/}")"
+    - >-
+      tofu -chdir="infra/$ROOT" init -input=false
+      -backend-config=resource_group_name=rg-plat-prod-state
+      -backend-config=storage_account_name=stkestreltofustate
+      -backend-config="container_name=${ROOT##*/}"
+      -backend-config=key=terraform.tfstate
+      -backend-config=use_azuread_auth=true
+
+landing-zone-plan:
+  extends: .landing-zone
+  stage: build
+  script:
+    - tofu -chdir="infra/$ROOT" plan -input=false -out=plan.tfplan
+    - tofu -chdir="infra/$ROOT" show -json plan.tfplan > /tmp/plan.json
+    - conftest test /tmp/plan.json --policy infra/policy/opa --namespace main
+    - tofu -chdir="infra/$ROOT" show -no-color plan.tfplan
+  artifacts:
+    paths: ["infra/$ROOT/plan.tfplan"]
+    expire_in: 7 days
+
+landing-zone-apply:
+  extends: .landing-zone
+  stage: deploy
+  environment:
+    name: landing-zone/$ROOT
+  script:
+    - tofu -chdir="infra/$ROOT" apply -input=false plan.tfplan

@@ -11,8 +11,8 @@ The rules, from the AP-2 design and the CMP:
   (5) Each namespace's network policy admits no inbound traffic, so concurrent jobs
       cannot reach each other, and allows egress only to the resolvers and KESTREL's
       ranges.
-  (6) Exactly one runner is protected for release, scoped to the release project, and no
-      other runner carries the release tag.
+  (6) Exactly two runners are protected, each scoped to one project: the release runner
+      and the landing zone runner. No other runner carries either one's tag.
   (7) Every runner has a job limit, and its namespace enforces the restricted pod
       security standard.
 
@@ -35,12 +35,13 @@ if not d.get('run_as_user') or d['run_as_user'] == 0:
 ids = [r['id'] for r in spec['runners']]
 if len(ids) != len(set(ids)):
     errors.append('two runners share an id, and so a namespace')
-protected = [r for r in spec['runners'] if r.get('protected')]
-if len(protected) != 1 or protected[0]['id'] != 'release' or not protected[0]['scope'].startswith('project'):
-    errors.append('exactly one runner, the release runner, is protected and scoped to the release project')
+protected = {r['id']: r for r in spec['runners'] if r.get('protected')}
+if set(protected) != {'release', 'landing-zone'} or not all(r['scope'].startswith('project') for r in protected.values()):
+    errors.append('exactly two runners, release and landing-zone, are protected, each scoped to one project')
 for r in spec['runners']:
-    if 'release' in r['tags'] and not r.get('protected'):
-        errors.append(f"{r['id']}: only the protected release runner may carry the release tag")
+    for t in ('release', 'landing-zone'):
+        if t in r['tags'] and r['id'] != t:
+            errors.append(f"{r['id']}: only the protected {t} runner may carry the {t} tag")
     if not isinstance(r.get('limit'), int) or r['limit'] < 1:
         errors.append(f"{r['id']}: needs a job limit")
 
@@ -70,4 +71,4 @@ for r in spec['runners']:
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f'{len(ids)} runners, each in its own namespace, with unprivileged, non-root, isolated job pods and one protected release runner')
+print(f'{len(ids)} runners, each in its own namespace, with unprivileged, non-root, isolated job pods and two protected runners, for release and the landing zone')

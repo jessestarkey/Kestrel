@@ -128,7 +128,7 @@
 
 **Selected Tool / Product / Service:** OpenTofu, the Platform Team's landing zone modules derived from Mission Landing Zone, Azure Policy, GitLab Ultimate, Ansible Automation Platform
 
-**Environment-Specific Tailoring:** Cloud resources come from the landing zone modules through OpenTofu in GitLab, and Azure Policy denies console creation outside break-glass. Data center and alternate site servers come from Ansible Automation Platform playbooks, with the alternate site's equipment placed under the facility agreement.
+**Environment-Specific Tailoring:** Cloud resources come from the landing zone modules through OpenTofu. The protected landing zone pipeline applies each root after a second approval of its plan, and roots that grant privileged access or set policy are applied from the privileged access workstations. A Splunk detection flags any change a person makes outside code. Data center and alternate site servers come from Ansible Automation Platform playbooks, with the alternate site's equipment placed under the facility agreement.
 
 **Accountable Team:** Platform Team
 

@@ -1,5 +1,6 @@
-# Defines and assigns KESTREL's baseline at its management group. Run once, before any
-# spoke, by the Platform Team's release identity.
+# Defines and assigns KESTREL's baseline at its management group. Applied before any
+# spoke, by a Tier 0 administrator from a privileged access workstation, as
+# ../deploy.yaml records.
 
 provider "azurerm" {
   features {}

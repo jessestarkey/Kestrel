@@ -24,7 +24,7 @@ include:
 evidence-filing:
   extends: .azure-workload-identity
   stage: deploy
-  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   tags: [platform]
   variables:
     GIT_DEPTH: "0"

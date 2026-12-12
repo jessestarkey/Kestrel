@@ -188,6 +188,10 @@ jobs:
           python3 infra/pipeline/render.py --check
           python3 infra/pipeline/check.py
           python3 infra/pipeline/test_check.py
+      - name: Check how each Azure root is applied
+        run: |
+          python3 infra/landing-zone/check_deploy.py
+          python3 infra/landing-zone/test_check_deploy.py
       - name: Check the package sources
         run: |
           python3 infra/artifactory/check.py

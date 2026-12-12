@@ -36,3 +36,15 @@ variable "tier0_approver_group_object_id" {
   type        = string
   default     = "00000000-0000-0000-0000-00000000a010"
 }
+
+variable "landing_zone_runner_principal_id" {
+  description = "The runner-landing-zone workload identity's principal ID, from Platform Prod's spoke output workload_principal_ids."
+  type        = string
+  default     = "00000000-0000-0000-0000-000000000221"
+}
+
+variable "platform_prod_subscription_id" {
+  description = "Platform Prod's subscription, which holds the pipeline roots' state account."
+  type        = string
+  default     = "00000000-0000-0000-0000-000000000004"
+}

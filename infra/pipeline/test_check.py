@@ -9,11 +9,13 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'runners.yaml'), encoding='utf-8').read()
 CASES = {
-    'an image from outside Artifactory': ('  image: artifactory.kestrel.mil/platform/build-base:2027.12.1', '  image: docker.io/library/ubuntu:22.04'),
+    'an image from outside Artifactory': ('  image: artifactory.kestrel.mil/platform/build-base:2028.01.1', '  image: docker.io/library/ubuntu:22.04'),
     'any image allowed': ('  allowed_images: [artifactory.kestrel.mil/*]', '  allowed_images: ["*"]'),
     'jobs running as root': ('  run_as_user: 10001', '  run_as_user: 0'),
     'a second protected runner': ('    tags: [mt2]\n    protected: false', '    tags: [mt2]\n    protected: true'),
     'a team runner with the release tag': ('    tags: [ml]\n', '    tags: [ml, release]\n'),
+    'a team runner with the landing zone tag': ('    tags: [mt1]\n', '    tags: [mt1, landing-zone]\n'),
+    'an unprotected landing zone runner': ('    tags: [landing-zone]\n    protected: true\n', '    tags: [landing-zone]\n    protected: false\n'),
     'a runner with no job limit': ('    tags: [data]\n    protected: false\n    limit: 6', '    tags: [data]\n    protected: false\n    limit: 0'),
     'two runners sharing a namespace': ('  - id: mt2\n', '  - id: mt1\n'),
 }

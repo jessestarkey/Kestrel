@@ -1,0 +1,52 @@
+# How each Azure OpenTofu root is applied. DI-2.1.1 and DI-2.1.2, under CMP Section 1.
+#
+# Every Azure resource is created from code in this repository, through one of two paths:
+#   - pipeline: the landing zone pipeline (infra/pipeline/templates/landing-zone.gitlab-ci.yml)
+#     plans the root on the protected main branch after its merge request is approved, runs
+#     the Conftest policy gate on the plan, and applies it only after a second person
+#     approves the plan in the root's protected environment. The runner-landing-zone
+#     identity does the work, on the protected landing-zone runner.
+#   - paw: a Tier 0 administrator applies the root from a privileged access workstation,
+#     with the same commands and the same policy gate, after the same reviewed merge. A
+#     root takes this path when it grants privileged access or sets policy, since the tier
+#     model keeps those changes at Tier 0 and the runner runs on a Tier 1 cluster.
+# check_deploy.py tests this file against the roots, the management root, the runner
+# register, the workload identities, and the template.
+
+# State lives in Platform Prod, one container per root, encrypted client-side by OpenTofu.
+# The state accounts are made in the bootstrap build, under the AP-2.13.3 exception. Each
+# pipeline root's passphrase is a secret in Platform Prod's vault, which only the runner
+# reads. Each Tier 0 root's passphrase is held in CyberArk's Tier 0 safe.
+backend:
+  pipeline: { resource_group: rg-plat-prod-state, storage_account: stkestreltofustate }
+  tier0: { resource_group: rg-plat-prod-state-tier0, storage_account: stkestreltier0state }
+
+# The roles the runner may grant, and the only ones. The management root gives the runner
+# Role Based Access Control Administrator at the KESTREL management group with a condition
+# limiting it to these, so it can wire a resource's data-plane access but can never grant
+# itself or anyone else a broader role. Each is a role some pipeline root assigns.
+delegate_roles:
+  Key Vault Crypto Service Encryption User: e147488a-f6f5-4113-8e2d-b22465e65bf6
+  Azure Event Hubs Data Receiver: a638d3c7-ab3a-418d-83e6-5f17a39d4fde
+  Log Analytics Reader: 73c42c96-874c-492b-b04d-ab87d138a893
+
+# The protected environment every pipeline apply waits in. The approver reviews the plan
+# the job attached, and cannot be the person whose merge started the pipeline.
+approval:
+  approvers: KESTREL Platform Team leads
+  required: 1
+  prevent_self_approval: true
+
+roots:
+  - { path: landing-zone/databases, applied_by: pipeline }
+  - { path: landing-zone/edge, applied_by: pipeline }
+  - { path: landing-zone/file-shares, applied_by: pipeline }
+  - { path: landing-zone/logging, applied_by: pipeline }
+  - { path: landing-zone/private-dns, applied_by: pipeline }
+  - { path: landing-zone/recovery-keys, applied_by: pipeline }
+  - { path: landing-zone/vdi-images, applied_by: pipeline }
+  - { path: landing-zone/management, applied_by: paw, reason: The management group, its policy, and tenant-wide privileged role eligibility }
+  - { path: landing-zone/hub, applied_by: paw, reason: The hub's privileged role eligibility and the Tier 0 key administrator role on its vaults }
+  - { path: landing-zone/spoke, applied_by: paw, reason: Each spoke's privileged role eligibility, its workload identities' roles, and the Tier 0 key administrator role on its vaults }
+  - { path: landing-zone/evidence, applied_by: paw, reason: The evidence repository's custom append role, which no identity may widen }
+  - { path: identity/entra, applied_by: paw, reason: Entra ID itself, including Conditional Access and directory roles }

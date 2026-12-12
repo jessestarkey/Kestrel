@@ -1,0 +1,26 @@
+# Cloud changes made outside the landing zone pipeline. DI-2.1.1, under CMP Section 1.
+#
+# Every Azure resource is meant to come from reviewed code, applied by a pipeline
+# identity or by a Tier 0 administrator from a privileged access workstation. Azure
+# Policy cannot tell a portal change from a pipeline change, so this detection reads the
+# activity log instead. A person's caller is their user principal name, while pipeline
+# and managed identities appear as IDs, so any successful write or delete with a person
+# as the caller is a change to review. PIM activations are left out, since the access
+# reviews cover them. The field names are the AzureActivity table's, as the workspace
+# exports it, and are confirmed against the first events the export delivers.
+detections:
+  - name: Cloud resource changed by a person
+    description: A person, not a pipeline identity, created, changed, or deleted an Azure resource. The owning team adds the change to code or reverses it within five business days. A Tier 0 workstation apply is closed by linking its merge request, and a break-glass change goes to an incident review.
+    search: >-
+      index=azure Type=AzureActivity CategoryValue=Administrative ActivityStatusValue=Success Caller="*@*"
+      (OperationNameValue="*/WRITE" OR OperationNameValue="*/DELETE")
+      NOT OperationNameValue IN ("MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTSCHEDULEREQUESTS/WRITE", "MICROSOFT.AUTHORIZATION/ROLEELIGIBILITYSCHEDULEREQUESTS/WRITE")
+      | stats count values(OperationNameValue) AS operation latest(_time) AS last_change BY Caller _ResourceId SubscriptionId
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller, _ResourceId]
+    drilldown:
+      name: The person's cloud changes over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" CategoryValue=Administrative earliest=-24h

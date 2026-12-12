@@ -19,7 +19,7 @@ variables:
 
 pipeline-integrity:
   stage: .pipeline-policy-pre
-  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   script:
     - git clone --quiet --depth 1 --branch "$GUARD_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/guard
     - python3.12 /tmp/guard/scripts/pipeline_guard.py

@@ -24,7 +24,7 @@ variables:
 
 sia-intake:
   stage: .pre
-  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:

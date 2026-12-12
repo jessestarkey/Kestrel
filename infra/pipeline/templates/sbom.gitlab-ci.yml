@@ -25,7 +25,7 @@
 #   release:   { extends: .verify-sbom, needs: [build], then the provenance check and release signing }
 
 .generate-sbom:
-  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   variables:
     AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
     COSIGN_YES: "true"
@@ -42,7 +42,7 @@
     expire_in: 90 days
 
 .verify-sbom:
-  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   script:
     - IMAGE=$(cat image-ref.txt)
     - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$IMAGE" | head -n 1 | jq -r '.payload' | base64 -d > sbom-statement.json
@@ -62,7 +62,7 @@
 #
 #   record-release: { extends: .record-fielded-release, needs: [release], variables: { INTAKE_RECORD: gitlab } }
 .record-fielded-release:
-  image: artifactory.kestrel.mil/platform/build-base:2027.12.1
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   variables:
     DTRACK_URL: https://dtrack.plat-prod.az.kestrel.mil
   id_tokens:

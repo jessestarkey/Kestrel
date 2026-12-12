@@ -19,6 +19,9 @@ The rules:
       AP-2.22.
   (10) Only the evidence filing job's runner holds an evidence grant, and only append, so
       no identity can delete an artifact from the program evidence repository. CO-1.3.1.
+  (11) Only the landing zone runner holds roles at the management group, and only
+      Contributor and Role Based Access Control Administrator, which the management root
+      limits to the delegate roles. DI-2.1.1.
 
 Run from the repository root: python infra/identity/check_workloads.py [register]
 """
@@ -114,7 +117,10 @@ for w in reg['identities']:
     grants, roles, evidence = w.get('vault_grants', []), w.get('azure_roles', []), w.get('evidence_grants', [])
     if evidence and (evidence != ['append'] or w['name'] != 'runner-platform'):
         errors.append(f"{w['name']}: only the evidence filing job's runner may hold an evidence grant, and only append, not {evidence}")
-    if (grants or roles or evidence) and w['name'] not in principals:
+    mg = w.get('management_group_roles', [])
+    if mg and (w['name'] != 'runner-landing-zone' or set(mg) - {'Contributor', 'Role Based Access Control Administrator'}):
+        errors.append(f"{w['name']}: only the landing zone runner may hold management group roles, and only Contributor and the limited delegate role, not {mg}")
+    if (grants or roles or evidence or mg) and w['name'] not in principals:
         errors.append(f"{w['name']}: has grants but no principal ID in spokes/common.tfvars")
     for g in grants:
         path = os.path.join(INFRA, 'landing-zone', 'spokes', f"{g['spoke']}.tfvars")

@@ -110,6 +110,29 @@ identities:
       - { spoke: ml-prod, role: Contributor }
       - { spoke: mt1-prod, role: Contributor }
       - { spoke: mt2-prod, role: Contributor }
+  # The landing zone pipeline's jobs, DI-2.1.1. The management root gives this identity
+  # Contributor at the KESTREL management group, and Role Based Access Control
+  # Administrator there limited to infra/landing-zone/deploy.yaml's delegate roles, so it
+  # can build the pipeline roots but cannot widen anyone's access. It reads each pipeline
+  # root's state passphrase and nothing else.
+  - name: runner-landing-zone
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: gitlab-runner-landing-zone
+    service_account: job-landing-zone
+    owner: Platform Team
+    purpose: The protected landing zone runner's jobs, which plan and apply the pipeline roots after review
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: tofu-state-databases, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: tofu-state-edge, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: tofu-state-file-shares, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: tofu-state-logging, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: tofu-state-private-dns, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: tofu-state-recovery-keys, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: tofu-state-vdi-images, role: Key Vault Secrets User }
+    azure_roles: []
+    management_group_roles: [Contributor, Role Based Access Control Administrator]
   # Dependency-Track, which reads its database credentials and its keyset from Platform
   # Prod's vault through the secrets store CSI driver. AP-5.12.1.
   - name: dependency-track

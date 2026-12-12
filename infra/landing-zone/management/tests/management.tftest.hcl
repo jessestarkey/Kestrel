@@ -78,3 +78,17 @@ run "only_tier0_is_eligible_to_administer_the_tenant" {
     error_message = "Standing assignments at the management group are read roles only."
   }
 }
+
+run "the_landing_zone_runner_can_grant_only_the_delegate_roles" {
+  command = plan
+
+  assert {
+    condition     = azurerm_role_assignment.landing_zone_delegate.condition_version == "2.0" && strcontains(azurerm_role_assignment.landing_zone_delegate.condition, "e147488a-f6f5-4113-8e2d-b22465e65bf6") && !strcontains(azurerm_role_assignment.landing_zone_delegate.condition, "8e3af657-a8ff-443c-a75c-2fe8c4bcb635")
+    error_message = "The runner's delegate role is limited to the deploy register's roles, and never Owner."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.landing_zone_contributor.scope == var.management_group_id && azurerm_role_assignment.landing_zone_state.role_definition_name == "Storage Blob Data Contributor"
+    error_message = "The runner holds Contributor at the management group and data access to the pipeline state account only."
+  }
+}

@@ -15,12 +15,12 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.17 |
-| Date | 2027-12-28 |
+| CMP Version | 0.18 |
+| Date | 2028-01-09 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
-| Source SADD Version | 0.5 |
-| Source SIP Version | 0.3 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.23 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -44,6 +44,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.15 | 2027-12-19 | Platform Team lead, with the Security Team | Added the approved-flow baseline and micro-segmentation to Section 8, decision CCB-2027-063 |
 | 0.16 | 2027-12-27 | Platform Team lead, with the Security Team | Added infrastructure and identity logging and identity log retention to Section 13, and the audit and accountability procedures as Section 15, decision CCB-2027-068 |
 | 0.17 | 2027-12-28 | Platform Team lead, with the Security Team | Added audit record integrity, the separated logging administration, and full-disk behavior to Section 15, decision CCB-2027-069 |
+| 0.18 | 2028-01-09 | Platform Team lead, with the Security Team | Added the landing zone pipeline, the Tier 0 workstation path, the secure defaults table, and detection of changes made outside code to Section 1. Replaced the claim that Azure Policy denies portal creation, which it cannot do, under decision CCB-2027-079 |
 
 ---
 
@@ -59,26 +60,45 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 
 *Traces to DI-1.1.1 to DI-1.1.3, DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
 
-**Cloud.** Every cloud resource is created by OpenTofu through GitLab, from the Platform Team's landing zone modules. The modules apply secure settings at creation. Azure Policy and the pipeline's Conftest checks block any resource that departs from them or lacks its required tags. Azure Policy denies creation in the portal outside break-glass.
+**Cloud.** Every cloud resource is created by OpenTofu from code in GitLab, using the Platform Team's landing zone modules. The modules apply secure settings at creation. The pipeline's Conftest gate and Azure Policy block any resource that departs from them or lacks its required tags. The [deploy register](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/deploy.yaml) names how each OpenTofu root is applied, by one of two paths:
+
+- **The landing zone pipeline.** After a root's merge request is approved, the [pipeline](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/landing-zone.gitlab-ci.yml) plans it on the protected main branch and runs the Conftest gate on the plan. A Platform Team lead who did not start the pipeline then approves the plan in the root's protected environment, and the pipeline applies that plan file. The jobs run only on the protected landing-zone runner, whose identity holds Contributor at the management group. It may grant only three data-plane roles, so it cannot widen anyone's access.
+- **A privileged access workstation.** A root that grants privileged access or sets policy is applied by a Tier 0 administrator, with the same commands and the same gate, after the same reviewed merge. Today that covers the management group, the hub, the spokes, the evidence repository, and Entra ID.
+
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/check_deploy.py) fails if a root is unlisted, if a pipeline root grants privileged access, or if the runner could grant a role outside its list.
+
+**Changes made outside code.** Azure Policy cannot tell a portal change from a pipeline change, so it cannot deny portal creation. Instead, people hold write roles only through PIM, with a justification for each activation. A [Splunk detection](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/cloud-change.yaml) flags every create, change, or delete a person makes. The owning team adds the change to code or reverses it within five business days. A Tier 0 workstation apply is closed by linking its merge request, and a break-glass change goes to an incident review.
+
+**Secure defaults.** Each default is set by the landing zone modules and enforced twice, by the pipeline gate and by Azure Policy.
+
+| Default | Pipeline gate | Azure Policy |
+|---|---|---|
+| No public IP address in any spoke, and public network access disabled | `secure_config.rego` | `kestrel-deny-public-ip` and each service's public network rule |
+| Key Vault purge protection on, and key authentication off where a service offers it | `secure_config.rego` | `kestrel-keyvault-purge-protection` and `kestrel-ai-local-auth-disabled` |
+| The seven required tags | `secure_config.rego` | `kestrel-required-tags` |
+| Encryption at the host, and customer-managed keys for disks, storage, and databases | `encryption.rego` | The encryption at rest initiative |
+| TLS 1.2 or later, HTTPS-only storage, and key strengths at the KMP's floor | `crypto.rego` | The cryptographic baseline initiative |
+| Resources only in the two US Gov IL5 regions | None | `kestrel-allowed-locations` |
+| Every resource's logs sent to the security workspace | None | The resource logging initiative |
 
 **On premises.** Every on-premises server is built from the same STIG-hardened Packer images and Ansible Automation Platform playbooks. That includes the alternate site and the IT/OT DMZ. Nobody builds a server by hand.
 
 **Fleet.** Fleet Operations builds each station and launch system to its manufacturer's baseline under Section 4, from Phase 3.
 
-**Approval.** Every provisioning change is a GitLab merge request. A second reviewer from the owning team approves it, checking it against the module's secure defaults and the required tags. The merged request is the provisioning record. Policy checks must pass before the merge button is available.
+**Approval.** Every provisioning change is a GitLab merge request. A second reviewer from the owning team approves it, checking it against the module's secure defaults and the required tags. The [protected branch settings](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/protected-branches.yaml) require a code owner, reset approvals on each push, and bar authors and committers from approving. Policy checks must pass before the merge button is available. A pipeline root then needs a second approval of its plan before it applies. The merged request and the approved deployment together are the provisioning record.
 
 **Organization and tags.** The [tagging framework](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/tagging.yaml) sets how assets are grouped and what each required tag means.
 
 - Every asset sits in KESTREL's one boundary, recorded by its placement under the KESTREL management group rather than by a tag. Each cloud spoke is one segment in one environment, in its own subscription, with resource groups named by function. Data center and alternate site segments follow the segment plan, and fleet equipment is grouped by operating site.
-- The six tags are the owning team, segment, environment, classification, criticality, and end of support. The framework lists each tag's allowed values, and end of support is the date the vendor stops security updates.
+- The seven tags are the owning team, segment, environment, classification, criticality, exposure, and end of support. The framework lists each tag's allowed values, and end of support is the date the vendor stops security updates.
 - Criticality is the mission-impact tier from the SADD's recovery design and the Contingency Plan. Tier 1's loss stops identity, signing, release, flight control, or their administration. Tier 2's stops mission analysis, the data lake, partner access, the service desk, or monitoring. Tier 3 is development, test, and experimentation.
 
 A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/check_tagging.py) confirms every landing zone root's tags are within the framework, and each spoke's criticality matches its tier. Fleet equipment cannot carry tags, so its tags are attributes on its inventory record.
 
-**Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the six required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
+**Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the seven required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
 
 - Azure Resource Graph, hourly, for every resource in KESTREL's subscriptions.
-- Defender for Endpoint's device inventory, for every server and workstation, through Azure Arc on premises.
+- Defender for Endpoint's device inventory, for every server and workstation, onboarded directly on premises under CCB-2027-075.
 - The Cisco APIC, for the data center's network devices.
 
 The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/reconcile.py) compares each discovery run with the inventory. It adds new assets, updates changed ones, and marks as retired any asset discovery no longer finds. An asset missing a required tag opens a ticket to its owning team.

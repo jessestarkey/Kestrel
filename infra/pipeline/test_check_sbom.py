@@ -11,14 +11,14 @@ FILES = ['infra/images/containers/build-base/Containerfile', 'infra/artifactory/
 T = 'infra/pipeline/templates/sbom.gitlab-ci.yml'
 CASES = {
     'Syft by tag alone': ('infra/images/containers/build-base/Containerfile', 'syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a', 'syft:v1.57.2'),
-    'a mirror that does not serve Syft': ('infra/artifactory/repositories.yaml', 'sigstore/, anchore/, dependencytrack/]', 'sigstore/, dependencytrack/]'),
+    'a mirror that does not serve Syft': ('infra/artifactory/repositories.yaml', 'sigstore/, anchore/, dependencytrack/, opentofu/]', 'sigstore/, dependencytrack/, opentofu/]'),
     'an SBOM of the source tree': (T, 'syft scan "registry:$IMAGE"', 'syft scan "dir:."'),
     "Syft's moving default format": (T, '-o cyclonedx-json@1.6=sbom.cdx.json', '-o cyclonedx-json=sbom.cdx.json'),
     'an image by tag': (T, "artifactory.kestrel.mil/*@sha256:*)", "artifactory.kestrel.mil/*)"),
     'an SBOM uploaded to the public log': (T, '--predicate sbom.cdx.json --tlog-upload=false', '--predicate sbom.cdx.json'),
     'an SBOM left unsigned': (T, '    - cosign attest --key', '    - echo skipped --key'),
     'a release gate that skips the SBOM': (T, '--insecure-ignore-tlog --type cyclonedx "$IMAGE" | head', '--insecure-ignore-tlog --type slsaprovenance1 "$IMAGE" | head'),
-    'a job outside the build image': (T, 'image: artifactory.kestrel.mil/platform/build-base:2027.12.1\n  variables', 'image: artifactory.kestrel.mil/ghcr/anchore/syft:v1.57.2\n  variables'),
+    'a job outside the build image': (T, 'image: artifactory.kestrel.mil/platform/build-base:2028.01.1\n  variables', 'image: artifactory.kestrel.mil/ghcr/anchore/syft:v1.57.2\n  variables'),
     'a release allowed without an SBOM': ('tools/github/wiki/Application-Security-Plan.md', '- A missing signature, provenance attestation, or SBOM', '- A missing signature or provenance attestation'),
     'a cleanup policy': ('infra/artifactory/main.tf', 'resource "artifactory_local_go_repository" "kestrel" {',
                          'resource "artifactory_package_cleanup_policy" "old" {\n}\n\nresource "artifactory_local_go_repository" "kestrel" {'),

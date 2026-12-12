@@ -227,6 +227,14 @@ open_items:
     interim: The hub firewall is not deployed, and its first deployment waits for this answer.
     fallback: Run the VM-Series on a size Palo Alto Networks supports, on a dedicated host type that fits it, under a CCB decision.
 
+  - id: abac-delegation
+    provider: azure
+    need: Role assignment conditions on Role Based Access Control Administrator in Azure Government, which limit the landing zone pipeline to its three delegate roles
+    blocks: DI-2.1
+    status: open
+    needed_by: 2028-03-01
+    owner: Platform Team (Tier 0 administrators)
+
   - id: content-filtering
     provider: azure
     need: Microsoft's approval of modified content filtering for the ISR use cases

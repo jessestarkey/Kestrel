@@ -13,13 +13,13 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.78 |
-| Date | 2028-01-08 |
+| SSP Version | 0.79 |
+| Date | 2028-01-09 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.22 |
+| Source SIP Version | 0.23 |
 | Board Status Snapshot | 2026-12-11, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
@@ -105,16 +105,17 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.76 | 2028-01-07 | KESTREL ISSM | Recorded endpoint coverage, the vulnerability scanners, and direct sensor onboarding |
 | 0.77 | 2028-01-08 | KESTREL ISSM | Recorded remediation tiers, the exposure tag, and the tiering job |
 | 0.78 | 2028-01-08 | KESTREL ISSM | Recorded the terms for AI used in KESTREL's own security work, from SABER v2.0 |
+| 0.79 | 2028-01-09 | KESTREL ISSM | Recorded how cloud resources are applied from code, and how changes made outside code are found |
 
 ---
 
 ## 1. Purpose and Source
 
-This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.22 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
+This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.23 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 287 planned, 42 partially does, 36 currently does. The board snapshot was taken on 2026-12-11.
+**Status today.** 365 in-scope outcomes: 286 planned, 42 partially does, 37 currently does. The board snapshot was taken on 2026-12-11.
 
 ---
 
@@ -588,7 +589,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 24 | 4 | 4 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 22 | 4 | 3 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 21 | 4 | 4 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 21 | 5 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 38 | 7 | 10 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 78 | 2 | 0 | 0 |
@@ -599,7 +600,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 34 | 21 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **287** | **42** | **36** | **0** |
+| **Total** | **365** | **286** | **42** | **37** | **0** |
 
 ---
 

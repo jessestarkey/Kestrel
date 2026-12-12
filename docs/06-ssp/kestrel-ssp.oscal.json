@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2028-01-08T00:00:00Z",
-      "version": "0.78",
+      "last-modified": "2028-01-09T00:00:00Z",
+      "version": "0.79",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -20,7 +20,7 @@
         {
           "name": "source-sip",
           "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-          "value": "0.22"
+          "value": "0.23"
         },
         {
           "name": "board-snapshot",
@@ -5849,11 +5849,23 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.1.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "bab168b9-bf67-563b-88db-bd2b7bf90b8a",
-              "description": "Implemented through DI-2.1 (Planned), DI-4.1 (Planned), DI-4.4 (Planned), DI-4.5 (Planned), DI-4.6 (Planned), NE-1.1 (Partially Does), AP-2.15 (Planned), AP-2.16 (Planned), AP-3.3 (Planned), AP-4.4 (Partially Does), AI-4.8 (Planned), AI-4.18 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-2.1 (Currently Does), DI-4.1 (Planned), DI-4.4 (Planned), DI-4.5 (Planned), DI-4.6 (Planned), NE-1.1 (Partially Does), AP-2.15 (Planned), AP-2.16 (Planned), AP-3.3 (Planned), AP-4.4 (Partially Does), AI-4.8 (Planned), AI-4.18 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
