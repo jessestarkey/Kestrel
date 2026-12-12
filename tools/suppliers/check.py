@@ -31,10 +31,11 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'sip'))
 from catalog import CONTRACTS  # noqa: E402
 
 reg = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'suppliers.yaml'), encoding='utf-8'))
+inv = yaml.safe_load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'infra', 'inventory', 'applications.yaml'), encoding='utf-8'))
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 errors = []
 FIELDS = ['name', 'contracts', 'products', 'reach', 'tier', 'foci', 'decision']
-APP_FIELDS = ['assets', 'supplier', 'product', 'version', 'environment', 'owner', 'criticality', 'classification', 'registered']
+APP_FIELDS = ['supplier', 'version']
 CLOSURES = {'vendor fix', 'compensating control', 'accepted risk', 'vendor not used'}
 # Versions the code pins: registration -> (file, pattern).
 PINNED = {
@@ -139,7 +140,7 @@ for sid, s in suppliers.items():
             errors.append(f'{sid} {fid}: unknown state {f.get("state")}')
 
 # (7) Product registration.
-apps = reg['applications']
+apps = {k: a for k, a in inv['applications'].items() if a.get('origin') == 'third-party'}
 named = {a.get('intake') for a in apps.values() if a.get('intake')}
 for path in sorted(glob.glob(os.path.join(ROOT, 'infra', 'jira', 'records', '*.yaml'))):
     r = yaml.safe_load(open(path, encoding='utf-8'))
@@ -149,20 +150,20 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'infra', 'jira', 'records', '*.y
 for aid, a in apps.items():
     for k in APP_FIELDS:
         if not a.get(k):
-            errors.append(f'{aid}: registration missing {k}')
+            errors.append(f'{aid}: a third-party record missing its {k}')
     if a.get('intake') and not os.path.exists(os.path.join(ROOT, 'infra', 'jira', 'records', a['intake'])):
         errors.append(f'{aid}: names intake record {a["intake"]}, which does not exist')
     if a.get('supplier') == 'open-source':
         cat = a.get('catalog')
-        if not cat or not os.path.exists(os.path.join(ROOT, cat)) or a.get('product', '') not in open(os.path.join(ROOT, cat), encoding='utf-8').read():
-            errors.append(f'{aid}: open source needs a catalog entry that admits {a.get("product")}')
+        if not cat or not os.path.exists(os.path.join(ROOT, cat)) or a.get('name', '') not in open(os.path.join(ROOT, cat), encoding='utf-8').read():
+            errors.append(f'{aid}: open source needs a catalog entry that admits {a.get("name")}')
     elif a.get('supplier') not in suppliers:
         errors.append(f'{aid}: names supplier {a.get("supplier")}, which is not in the register')
     else:
         s = suppliers[a['supplier']]
         if not s.get('awarded') or s.get('decision') not in ('proceed', 'conditions'):
             errors.append(f'{aid}: its supplier has not passed assessment and been awarded')
-        elif a.get('registered') and day(a['registered']) < day(s['assessments'][0]):
+        elif a.get('opened') and day(a['opened']) < day(s['assessments'][0]):
             errors.append(f'{aid}: was registered before its supplier was assessed')
     if aid in PINNED:
         path, pat = PINNED[aid]
@@ -177,4 +178,4 @@ awarded = sum(bool(s.get('awarded')) for s in suppliers.values())
 tier1 = sum(s['tier'] == 1 for s in suppliers.values())
 open_f = sum(f['state'] == 'open' for s in suppliers.values() for f in s['findings'])
 print(f'{len(CONTRACTS)} contracts held by {len(suppliers)} suppliers ({tier1} in Tier 1, {awarded} awarded) and '
-      f'{len(reg["exclusions"])} exclusions, {open_f} open findings, {len(apps)} products registered in Assets')
+      f'{len(reg["exclusions"])} exclusions, {open_f} open findings, {len(apps)} third-party products in the Assets inventory')

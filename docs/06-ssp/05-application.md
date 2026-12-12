@@ -184,7 +184,9 @@ The baseline itself now exists, approved as version 1.0, with each of its 17 set
 
 With those checks done, the pipeline scores the release. A release within the ASP's thresholds proceeds on the pipeline's evidence. A release outside them goes to the PMO ISSE, who approves it, sends it back, or routes it to the risk acceptance process. Releases are CCSD row 10, signed releases and baselines, so any residual risk above Very Low goes to the AO.
 
-A deployment to any release target will also fail unless its application is registered in Jira Service Management Assets. Each record names the owning team, product owner, data handled, and version. Registration happens at intake, and the pipeline updates the version with each release.
+Every application has a record in Jira Service Management Assets, the same inventory that holds hosts, cloud resources, and third-party products. Intake opens a record for software the program builds, and the record stays in development until a release. The release runner then reads the record before the release key signs anything. It refuses an application with no record, one intake has not approved, or one that was retired.
+
+A release that passes moves its record to fielded, with its version, environment, endpoints, repository, commit, and image digest. Owner, criticality, and classification come from intake and the tagging framework, and a release never writes them. Criticality is never a lower tier than the segment or backed-up system the application runs in. Seven applications the program builds are in development, and eleven third-party products are fielded. The three detection models the program trains each have a record opened from their use case.
 
 Release itself is cautious. Every production spoke keeps the previous certified release ready to roll back to. A new release reaches a small share of traffic first and widens only if security and health signals stay clean. Feature flags are GitLab configuration, so changing one is a reviewed change like any other.
 
@@ -196,7 +198,7 @@ Release itself is cautious. Every production spoke keeps the previous certified 
 | AP-4.4: Runtime Security Baseline | Partially Does | CM-2, CM-6(1) | [AP-4.4](../04-sip/05-application.md#ap-44-runtime-security-baseline) | ASP [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#appendix-reference-catalogs-and-configuration-baselines) |
 | AP-4.5: Deployment Risk Threshold Evaluation | Planned | RA-3, RA-7 | [AP-4.5](../04-sip/05-application.md#ap-45-deployment-risk-threshold-evaluation) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
 | AP-4.6: Application Rollback, Progressive Delivery, and Feature Flag Governance | Planned | CP-10(4), CM-5, CM-5(1) | [AP-4.6](../04-sip/05-application.md#ap-46-application-rollback-progressive-delivery-and-feature-flag-governance) |  |
-| AP-4.7: Application Registration and Inventory Logging | Planned | CM-8, CM-8(1) | [AP-4.7](../04-sip/05-application.md#ap-47-application-registration-and-inventory-logging) |  |
+| AP-4.7: Application Registration and Inventory Logging | Currently Does | CM-8, CM-8(1) | [AP-4.7](../04-sip/05-application.md#ap-47-application-registration-and-inventory-logging) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
 
 ## AP-5: Operations and Continuous Monitoring
 

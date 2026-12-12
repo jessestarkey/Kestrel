@@ -53,6 +53,11 @@ jobs:
         run: |
           python3 infra/inventory/check_tagging.py
           python3 infra/inventory/test_check_tagging.py
+      - name: Check the application and model inventory
+        run: |
+          python3 infra/inventory/check_applications.py
+          python3 infra/inventory/test_check_applications.py
+          python3 infra/pipeline/scripts/test_register_release.py
       - name: Check the business impact analysis tiers
         run: |
           python3 infra/inventory/check_business_impact.py

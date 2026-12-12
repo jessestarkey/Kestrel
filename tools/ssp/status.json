@@ -1,5 +1,5 @@
 {
- "taken": "2026-12-11",
+ "taken": "2026-12-12",
  "status": {
   "AI": "Ready",
   "AI-1": "Ready",
@@ -445,9 +445,9 @@
   "AP-4.6.1": "Backlog",
   "AP-4.6.2": "Backlog",
   "AP-4.6.3": "Backlog",
-  "AP-4.7": "Ready",
-  "AP-4.7.1": "Ready",
-  "AP-4.7.2": "Ready",
+  "AP-4.7": "Done",
+  "AP-4.7.1": "Done",
+  "AP-4.7.2": "Done",
   "AP-5": "Ready",
   "AP-5.1": "Backlog",
   "AP-5.1.1": "Backlog",

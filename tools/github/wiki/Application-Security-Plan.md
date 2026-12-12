@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.7 |
-| Date | 2028-01-02 |
+| ASP Version | 1.8 |
+| Date | 2028-01-10 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -37,6 +37,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.5 | 2027-12-23 | PMO ISSE | Brought the threat modeling methodology and its asset libraries into the program repository, and added rigor scoping, the threat model register, and the design gate check to Section 2 |
 | 1.6 | 2027-12-23 | PMO ISSE | Generated one asset for each resource the infrastructure code declares, with a trace to its declaration, in Section 2 |
 | 1.7 | 2028-01-02 | PMO ISSE | Asked at intake which APIs an application exposes and calls, required the schema of each exposed API, and routed APIs to testing, the runtime API inventory, and logging in Section 1 |
+| 1.8 | 2028-01-10 | PMO ISSE | Opened each application record at intake, completed it at release, and set its values from the tagging framework, in Sections 1 and 5 |
 
 ---
 
@@ -86,7 +87,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 **Review and approval.** The PMO ISSE reviews each request, and sends it back to the team when an answer is missing or implausible. The PMO ISSE then approves or declines it in the workflow's approval step, which has no other way forward. Approval admits the work into the secure development lifecycle and is not an authorization decision.
 
-**What intake starts.** On approval, an Automation for Jira rule opens linked items for the downstream work, each assigned to the product owner. Every request opens its security impact analysis (`GV-5.11`) and registers the application in Jira Service Management Assets, and nothing deploys without that record (`AP-4.7`). Software the team builds also opens its security requirements and its threat model. A COTS product opens its vendor risk assessment, its boundary threat model, its secure baseline, and its patching instead. An answer showing AI use opens AI use case intake as well. An exposed API opens its security testing (`AP-3.4`), its entry in the runtime API inventory (`AP-5.7`), and its logging (`DE-2.4`), and the request must attach each API's OpenAPI or GraphQL schema. The inventory compares what answers in production with those schemas. Calling other KESTREL services adds those east-west calls to the same inventory. Calling a partner or outside service opens its interconnection agreement review (`GV-5.6`), and calling a third-party model's API opens that dependency's governance (`AI-8.3`).
+**What intake starts.** On approval, an Automation for Jira rule opens linked items for the downstream work, each assigned to the product owner. Every request opens its security impact analysis (`GV-5.11`) and the application's record in Jira Service Management Assets (`AP-4.7`). The record starts in development, and nothing deploys without it. Software the team builds also opens its security requirements and its threat model. A COTS product opens its vendor risk assessment, its boundary threat model, its secure baseline, and its patching instead. An answer showing AI use opens AI use case intake as well. An exposed API opens its security testing (`AP-3.4`), its entry in the runtime API inventory (`AP-5.7`), and its logging (`DE-2.4`), and the request must attach each API's OpenAPI or GraphQL schema. The inventory compares what answers in production with those schemas. Calling other KESTREL services adds those east-west calls to the same inventory. Calling a partner or outside service opens its interconnection agreement review (`GV-5.6`), and calling a third-party model's API opens that dependency's governance (`AI-8.3`).
 
 ---
 
@@ -230,7 +231,11 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 ## 5. Release Risk and Registry Hygiene
 
-*Traces to AP-4.5.1 and AP-5.4.1.*
+*Traces to AP-4.5.1, AP-4.7.1, AP-4.7.2, and AP-5.4.1.*
+
+**Registration at release.** Before the release key signs anything, the release pipeline completes the application's Assets record. It refuses an application with no record, one still proposed, or one retired. It then records the release's version, environment, endpoints, repository, commit, and image digest, and marks the application fielded.
+
+**The record's values.** Owner, criticality, and classification use the tagging framework's values, and a release never changes them. Criticality is never a lower tier than the segment or backed-up system the application runs in. A retired record is kept with its date and reason. First-party and third-party records share these fields, so the inventory answers who owns what and where it runs in one place.
 
 **Conditions that block outright.** A release cannot proceed while any of these hold.
 

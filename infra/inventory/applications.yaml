@@ -1,0 +1,348 @@
+# KESTREL's application and model records in Jira Service Management Assets. AP-4.7.1,
+# AP-4.7.2, GV-3.1.4, and the records AI-6.7 completes.
+#
+# This file stands in for the export of the Application and Model object types in
+# Assets, the one authoritative inventory DI-1.1.1 defines. First-party and third-party
+# records sit side by side and share the same fields, so a question like "what runs in
+# ML Prod and who owns it" has one answer.
+#
+# Lifecycle:
+#   proposed        intake has the request, and no decision yet
+#   in development  intake approved it, and nothing is fielded
+#   fielded         a release pipeline registered a fielded version (first-party), or the
+#                   supplier passed and the product was adopted (third-party)
+#   retired         decommissioned. A record is never deleted, and keeps its retirement
+#                   date and reason.
+#
+# Intake opens a first-party record (ASP Section 1). The release pipeline completes it,
+# through infra/pipeline/scripts/register_release.py, and refuses to release an
+# application with no record. Owner, criticality, and classification take their values
+# from infra/inventory/tagging.yaml (owner is the owner-team tag), and criticality is never lower than the tier of the
+# segment or backup baseline system the record names.
+#
+# Third-party records follow the supplier register in tools/suppliers/suppliers.yaml,
+# which holds the supplier's tier and contract. Vendor-hosted models are registered under
+# GV-4.6.3 when the board tiers them. Versions pinned in code are checked against them,
+# and the rest are Notional.
+#
+# NOTIONAL: KESTREL is fictional, so these records, keys, and dates are invented.
+
+applications:
+  # First-party. Each was approved at intake and is still being built, so none has a
+  # fielded version yet.
+  alert-triage:
+    assets: KAPP-112
+    origin: first-party
+    lifecycle: in development
+    name: AI-assisted alert triage
+    owner: Security
+    product_owner: ISSM
+    system: Security monitoring platform
+    host: The security services spoke, calling the Azure OpenAI deployment. No spoke has that name, so the threat model places it [ANSWER REQUIRED]
+    criticality: tier2
+    classification: CUI
+    intake: ai-alert-triage.yaml
+    ai_use_case: AIUC-006
+    opened: 2027-12-16
+  analyst-assistant:
+    assets: KAPP-113
+    origin: first-party
+    lifecycle: in development
+    name: LLM analyst assistant with report search
+    owner: Mission Team 1
+    product_owner: Mission Team 1's mission lead
+    segment: ML Prod
+    host: ML Prod, calling the Azure OpenAI deployment
+    criticality: tier2
+    classification: CUI
+    intake: ai-analyst-assistant.yaml
+    ai_use_case: AIUC-004
+    opened: 2027-12-16
+  cloud-detection:
+    assets: KAPP-114
+    origin: first-party
+    lifecycle: in development
+    name: Cloud detection
+    owner: ML
+    product_owner: ML Team lead
+    segment: ML Prod
+    host: ML Prod
+    criticality: tier2
+    classification: CUI
+    intake: ai-cloud-detection.yaml
+    ai_use_case: AIUC-002
+    opened: 2027-12-16
+  coding-agent:
+    assets: KAPP-115
+    origin: first-party
+    lifecycle: in development
+    name: Coding agent
+    owner: Platform
+    product_owner: Engineering lead
+    segment: Platform Prod
+    host: Platform Prod, working through GitLab
+    criticality: tier1
+    classification: CUI
+    intake: ai-coding-agent.yaml
+    ai_use_case: AIUC-007
+    opened: 2027-12-16
+  imagery-sanitizing:
+    assets: KAPP-116
+    origin: first-party
+    lifecycle: in development
+    name: Imagery sanitizing
+    owner: Data
+    product_owner: Data Team lead
+    system: Mission data lake
+    host: The data lake sanitizing pipeline
+    criticality: tier2
+    classification: CUI
+    intake: ai-imagery-sanitizing.yaml
+    ai_use_case: AIUC-003
+    opened: 2027-12-16
+  mission-planning-agent:
+    assets: KAPP-117
+    origin: first-party
+    lifecycle: in development
+    name: Mission-planning agent
+    owner: Mission Team 2
+    product_owner: Mission Team 2's mission lead
+    segment: ML Prod
+    host: ML Prod, with drafts to the operator approval queue
+    criticality: tier2
+    classification: CUI
+    intake: ai-mission-planning-agent.yaml
+    ai_use_case: AIUC-005
+    opened: 2027-12-16
+  onboard-detection:
+    assets: KAPP-118
+    origin: first-party
+    lifecycle: in development
+    name: Onboard detection
+    owner: ML
+    product_owner: ML Team lead
+    system: Ground segment configuration
+    host: The aircraft, with training in ML Dev/Test
+    criticality: tier1
+    classification: CUI
+    intake: ai-onboard-detection.yaml
+    ai_use_case: AIUC-001
+    opened: 2027-12-16
+
+  # Third-party. Registered once the supplier passed assessment (GV-3.1.4). Products
+  # adopted before Application Intake existed name no intake record.
+  confluence:
+    assets: KAPP-101
+    origin: third-party
+    lifecycle: fielded
+    name: Confluence Data Center
+    supplier: atlassian
+    version: '10.2.22'
+    owner: Platform
+    product_owner: Platform Team lead
+    system: Documentation platform
+    host: Platform Prod, through the internal edge
+    criticality: tier1
+    classification: CUI
+    intake: confluence.yaml
+    opened: 2027-12-23
+  jira:
+    assets: KAPP-102
+    origin: third-party
+    lifecycle: fielded
+    name: Jira Software and Jira Service Management Data Center
+    supplier: atlassian
+    version: '10.3'
+    owner: Platform
+    product_owner: Platform Team lead
+    system: Service desk platform
+    host: Platform Prod, through the internal edge
+    criticality: tier1
+    classification: CUI
+    intake: null
+    opened: 2027-09-20
+  gitlab:
+    assets: KAPP-103
+    origin: third-party
+    lifecycle: fielded
+    name: GitLab Ultimate, self-managed
+    supplier: gitlab
+    version: '17.11'
+    owner: Platform
+    product_owner: Platform Team lead
+    system: Source repository and CI/CD pipeline
+    host: Platform Prod, through the internal edge
+    criticality: tier1
+    classification: CUI
+    intake: gitlab.yaml
+    opened: 2027-11-26
+  artifactory:
+    assets: KAPP-104
+    origin: third-party
+    lifecycle: fielded
+    name: Artifactory Enterprise+ with Xray
+    supplier: jfrog
+    version: '7.117'
+    owner: Platform
+    product_owner: Platform Team lead
+    system: Artifact and model registry
+    host: Platform Prod, through the internal edge
+    criticality: tier1
+    classification: CUI
+    intake: artifactory.yaml
+    opened: 2027-11-26
+  splunk:
+    assets: KAPP-105
+    origin: third-party
+    lifecycle: fielded
+    name: Splunk Enterprise, Enterprise Security, and SOAR
+    supplier: splunk
+    version: '9.4'
+    owner: Security
+    product_owner: Security Team lead
+    system: Security monitoring platform
+    host: The data center's security monitoring segment
+    criticality: tier2
+    classification: CUI
+    intake: null
+    opened: 2027-05-24
+  cyberark:
+    assets: KAPP-106
+    origin: third-party
+    lifecycle: fielded
+    name: Privileged Access Manager
+    supplier: cyberark
+    version: '14.6'
+    owner: Identity
+    product_owner: Identity Team lead
+    system: Privileged access platform
+    host: The data center's management segment
+    criticality: tier1
+    classification: CUI
+    intake: null
+    opened: 2027-06-28
+  keyfactor:
+    assets: KAPP-107
+    origin: third-party
+    lifecycle: fielded
+    name: Keyfactor Command
+    supplier: keyfactor
+    version: '25.2'
+    owner: Data
+    product_owner: Data Team lead
+    system: PKI and HSMs
+    host: The data center's management segment
+    criticality: tier1
+    classification: CUI
+    intake: null
+    opened: 2027-07-26
+  panorama:
+    assets: KAPP-108
+    origin: third-party
+    lifecycle: fielded
+    name: Panorama
+    supplier: palo-alto
+    version: '11.2'
+    owner: Network
+    product_owner: Network Team lead
+    system: Firewall rule base
+    host: The data center's management segment
+    criticality: tier1
+    classification: CUI
+    intake: null
+    opened: 2027-06-07
+  pomerium:
+    assets: KAPP-109
+    origin: third-party
+    lifecycle: fielded
+    name: Pomerium Enterprise
+    supplier: pomerium
+    version: '0.30'
+    owner: Identity
+    product_owner: Identity Team lead
+    segment: Platform Prod
+    host: Platform Prod, at the internal edge
+    criticality: tier1
+    classification: CUI
+    intake: null
+    opened: 2027-10-04
+  aap:
+    assets: KAPP-110
+    origin: third-party
+    lifecycle: fielded
+    name: Ansible Automation Platform
+    supplier: red-hat
+    version: '2.5'
+    owner: Platform
+    product_owner: Platform Team lead
+    basis: It applies the data center's configuration, which Ansible in the source repository rebuilds, so its loss delays changes but stops no mission process
+    host: The data center's management segment
+    criticality: tier2
+    classification: CUI
+    intake: null
+    opened: 2027-04-26
+  dependency-track:
+    assets: KAPP-111
+    origin: third-party
+    lifecycle: fielded
+    name: Dependency-Track
+    supplier: open-source
+    catalog: infra/artifactory/repositories.yaml
+    version: '5.2.2'
+    owner: Security
+    product_owner: Security Team lead
+    system: Vulnerability monitor
+    host: Platform Prod
+    criticality: tier1
+    classification: CUI
+    intake: dependency-track.yaml
+    opened: 2027-12-09
+
+# Program-built models, opened when a use case first needed them (AI-6.7). Certification
+# completes each record with its registry identifier, digest, lineage, and serving
+# configuration. The model itself is stored in Artifactory's model registry, and the
+# record links to it rather than standing in for it.
+models:
+  onboard-detection:
+    assets: KMOD-001
+    origin: first-party
+    lifecycle: in development
+    name: Onboard EO/IR and RF detection models
+    owner: ML
+    product_owner: ML Team lead
+    system: Ground segment configuration
+    criticality: tier1
+    classification: CUI
+    use_cases: [AIUC-001]
+    opened: 2027-12-16
+  cloud-detection:
+    assets: KMOD-002
+    origin: first-party
+    lifecycle: in development
+    name: Cloud EO/IR and RF detection models
+    owner: ML
+    product_owner: ML Team lead
+    segment: ML Prod
+    criticality: tier2
+    classification: CUI
+    use_cases: [AIUC-002]
+    opened: 2027-12-16
+  person-detection:
+    assets: KMOD-003
+    origin: first-party
+    lifecycle: in development
+    name: Person-detection model
+    owner: Data
+    product_owner: Data Team lead
+    system: Mission data lake
+    criticality: tier2
+    classification: CUI
+    use_cases: [AIUC-003]
+    opened: 2027-12-16
+
+# Models the use case register names that the program does not build. Each is registered
+# under GV-4.6.3 once Vendor AI/ML Risk Tiering records its tier, and stays listed here
+# until then.
+vendor_models:
+  foundation: The Azure OpenAI deployment, pending GV-4.6.3
+  embedding: The Azure OpenAI embedding deployment, pending GV-4.6.3

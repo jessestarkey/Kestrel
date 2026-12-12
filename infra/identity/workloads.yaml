@@ -103,7 +103,9 @@ identities:
     service_account: job-release
     owner: Platform Team
     purpose: The protected release runner's jobs, unlocked only by Certification to Field's approval
-    vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }]
+    vault_grants:
+      - { spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }
+      - { spoke: plat-prod, kind: secret, name: jira-assets-release, role: Key Vault Secrets User }
     azure_roles:
       - { spoke: dmz, role: Contributor }
       - { spoke: plat-prod, role: Contributor }

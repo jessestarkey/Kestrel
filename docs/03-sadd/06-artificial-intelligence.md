@@ -2217,7 +2217,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's CM-8(1) (partial) mapping. Link training run and dataset versions from Dataset Lineage and Version Control and Experiment Tracking and Reproducibility, so an incident can find every model built on a contaminated corpus. Record the certified serving configuration beside the digest, since a different prompt or tool set is a different system. Add a use case to the record only when its own acceptance testing passes.
+    - **Supplemental Guidance:** This activity carries the outcome's CM-8(1) (partial) mapping, and the record links to the model registry entry that stores the artifact rather than standing in for it. Link training run and dataset versions from Dataset Lineage and Version Control and Experiment Tracking and Reproducibility, so an incident can find every model built on a contaminated corpus. Record the certified serving configuration beside the digest, since a different prompt or tool set is a different system. Add a use case to the record only when its own acceptance testing passes.
 
 - **AI-6.7.2: Model Inventory Record Enrichment**
     - **Description:** Attach to each model record its accountable owner, the mission criticality of the decisions it informs, the classification of both its training corpus and its inference inputs, and the vendor or publisher of the architecture or pretrained checkpoint it derives from, resolving each value to the taxonomy that already defines it rather than restating it.

@@ -1,0 +1,38 @@
+# Completes an application's Assets record as part of its release. AP-4.7.1.
+#
+# The release pipeline runs this job before the release key signs anything, and the
+# signing job needs it, so an application with no record, a record intake has not
+# approved, or a retired record is never released. The job moves the record to fielded
+# and writes the release's version, environment, endpoints, repository, commit, and image
+# digest, through infra/pipeline/scripts/register_release.py.
+#
+# It runs on the protected release runner. Its workload identity alone may read the
+# jira-assets-release secret in Platform Prod's Key Vault, a Jira personal access token
+# for the inventory's service account, under vault_grants in infra/identity/workloads.yaml.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: inventory-registration.gitlab-ci.yml
+#   register: { extends: .register-release, variables: { ASSETS_KEY: KAPP-114 } }
+#   release:  { extends: .verify-provenance, needs: [build, register], then the release signing job }
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
+
+.register-release:
+  extends: .azure-workload-identity
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  variables:
+    JIRA_URL: https://servicedesk.plat-prod.az.kestrel.mil
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - test -n "$ASSETS_KEY" || { echo "name the application's Assets key in ASSETS_KEY"; exit 1; }
+    - export JIRA_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod jira-assets-release)"
+    - export RELEASE_VERSION="$CI_COMMIT_TAG" IMAGE="$(cat image-ref.txt)"
+    - python3.12 infra/pipeline/scripts/register_release.py "$ASSETS_KEY"

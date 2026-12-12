@@ -27,7 +27,7 @@ organization:
 tags:
   owner-team:
     meaning: The team accountable for the asset, the CM-8(4) owner
-    allowed: [Platform, ML, Data, Mission Team 1, Mission Team 2, Security, IT Operations, Fleet Operations, Program Office]
+    allowed: [Platform, ML, Data, Mission Team 1, Mission Team 2, Security, Identity, Network, IT Operations, Fleet Operations, Program Office]
   segment:
     meaning: The spoke or site segment the asset sits in
     allowed: [Cloud hub, DMZ, VDI, Platform Dev/Test, Platform Prod, ML Dev/Test, ML Prod, Mission Team 1 Dev/Test, Mission Team 1 Prod, Mission Team 2 Dev/Test, Mission Team 2 Prod, Recovery keys]

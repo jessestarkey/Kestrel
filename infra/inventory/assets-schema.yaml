@@ -14,7 +14,7 @@ object_types:
     source: Azure Resource Graph, resources
     key: resource ID
   Server or workstation:
-    source: Defender for Endpoint device inventory, through Azure Arc for on-premises hosts
+    source: Defender for Endpoint device inventory, which on-premises hosts join directly under CCB-2027-075
     key: device ID
   Network device:
     source: Cisco APIC fabric inventory
@@ -22,3 +22,16 @@ object_types:
   Software product:
     source: The license register and each build's SBOM
     key: product key in the Security Implementation Plan's catalog
+  Application:
+    source: Application Intake opens the record, and the release pipeline completes it. infra/inventory/applications.yaml is its export.
+    key: KAPP number
+  Model:
+    source: AI use case intake opens the record, and certification completes it. Artifactory's model registry stores the model itself.
+    key: KMOD number
+
+# Application and Model records, first-party and third-party alike, share these fields
+# beyond the required attributes above. AP-4.7, AI-6.7, GV-3.1.4, and GV-4.6.3 write them.
+# infra/inventory/check_applications.py checks them.
+record_attributes: [origin, lifecycle, owner, product_owner, criticality, classification]
+origins: [first-party, third-party]
+lifecycle: [proposed, in development, fielded, retired]

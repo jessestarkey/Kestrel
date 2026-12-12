@@ -17,8 +17,8 @@ CASES = {
     'a role broader than a pipeline needs': ('azure_roles: [{ spoke: ml-devtest, role: Contributor }]', 'azure_roles: [{ spoke: ml-devtest, role: Owner }]'),
     'an evidence grant that could delete': ('evidence_grants: [append]', 'evidence_grants: [append, delete]'),
     'an evidence grant on a team runner': ('    azure_roles: [{ spoke: mt1-devtest, role: Contributor }]\n', '    azure_roles: [{ spoke: mt1-devtest, role: Contributor }]\n    evidence_grants: [append]\n'),
-    'a vault administrator grant': ('vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }]', 'vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Administrator }]'),
-    'a grant on a key the vault does not hold': ('vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing,', 'vault_grants: [{ spoke: plat-prod, kind: key, name: release-signing-old,'),
+    'a vault administrator grant': ('{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }', '{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Administrator }'),
+    'a grant on a key the vault does not hold': ('{ spoke: plat-prod, kind: key, name: release-signing,', '{ spoke: plat-prod, kind: key, name: release-signing-old,'),
     'a second Entra host': ('entra_hosts: [login.microsoftonline.us]', 'entra_hosts: [login.microsoftonline.us, graph.microsoft.us]'),
 }
 failed = []

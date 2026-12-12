@@ -50,14 +50,17 @@ for sid, s in sup.items():
         if f.get('decision'):
             item += f" Escalated {f['escalated']}: {f['decision']}" if f.get('escalated') else f" {f['decision']}"
         L.append(f"| {s['name']} | {item} | {f['owner']} | {f['due']} | {state} |")
-L += ['', '## Third-Party Application Registry', '',
-      'Each self-hosted third-party product is registered in Jira Service Management Assets once its supplier passes. The record links to the supplier\'s tier and contract rather than restating them.', '',
+L += ['', '## Third-Party Applications', '',
+      'Each self-hosted third-party product is registered in the Jira Service Management Assets inventory once its supplier passes, beside the first-party applications. The records live in infra/inventory/applications.yaml and link to each supplier tier and contract here rather than restating them.', '',
       '| Assets key | Product | Version | Supplier | Where it runs | Owner | Criticality | Intake record |',
       '|---|---|---|---|---|---|---|---|']
-for aid, a in reg['applications'].items():
+inv = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'inventory', 'applications.yaml'), encoding='utf-8'))
+for aid, a in inv['applications'].items():
+    if a.get('origin') != 'third-party':
+        continue
     who = 'Open source, admitted through the Artifactory catalog' if a['supplier'] == 'open-source' else sup[a['supplier']]['name']
-    L.append(f"| {a['assets']} | {a['product']} | {a['version']} | {who} | {a['environment']} | {a['owner']} | "
-             f"{a['criticality']} | {a['intake'] or 'Predates Application Intake'} |")
+    L.append(f"| {a['assets']} | {a['name']} | {a['version']} | {who} | {a['host']} | {a['product_owner']} | "
+             f"{a['criticality'].replace('tier', 'Tier ')} | {a['intake'] or 'Predates Application Intake'} |")
 L += ['', '## Contracts Relied On Another Way', '', '| Contract | Party | Why |', '|---|---|---|']
 for x in reg['exclusions']:
     L.append(f"| {', '.join(x['contracts'])} | {x['party']} | {x['reason']} |")

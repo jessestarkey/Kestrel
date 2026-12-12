@@ -37,6 +37,7 @@ held_secrets = {
   dtrack-github-app-key      = "The program GitHub App's private key, in PKCS#8, for GitHub Security Advisories"
   dtrack-jira-token          = "The service desk account's personal access token, for opening tickets"
   vpmp-tiering-jira-token    = "The VPMP tiering job account token, which sets tiers and due dates on vulnerability tickets"
+  jira-assets-release        = "The inventory account token the release runner uses to mark an application fielded in Assets"
   tofu-state-databases       = "The databases root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   tofu-state-edge            = "The edge root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   tofu-state-file-shares     = "The file-shares root's OpenTofu state passphrase, which only the landing zone pipeline reads"

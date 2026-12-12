@@ -1,12 +1,15 @@
 """Prove check.py rejects a register that breaks one of its rules.
 
-Each case edits a copy of suppliers.yaml and runs the check on the copy.
+Each case edits a copy of suppliers.yaml, or of the shared application inventory for the
+product registration cases, and runs the check on the copies.
 Run from the repository root: python tools/suppliers/test_check.py
 """
 import os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
 ORIG = open(os.path.join(HERE, 'suppliers.yaml'), encoding='utf-8').read()
+APPS = open(os.path.join(ROOT, 'infra', 'inventory', 'applications.yaml'), encoding='utf-8').read()
 CASES = {
     'a contract no one holds': ('    contracts: [C30]\n', '    contracts: []\n'),
     'a contract the plan lacks': ('    contracts: [C33]\n', '    contracts: [C33, C99]\n'),
@@ -22,6 +25,8 @@ CASES = {
     'a past-due finding not escalated': ('        due: 2028-03-31\n        state: open\n        jira: SCRM-11\n', '        due: 2027-12-01\n        state: open\n        jira: SCRM-11\n'),
     'an escalation with no decision': ("        decision: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block.\n", ''),
     'a finding with no Jira key': ('        jira: SCRM-15\n', ''),
+}
+APP_CASES = {
     'a COTS intake record not registered': ('    intake: artifactory.yaml\n', '    intake: null\n'),
     'a product whose supplier is not awarded': ('    supplier: pomerium\n', '    supplier: contrast\n'),
     'open source with no catalog entry': ('    catalog: infra/artifactory/repositories.yaml\n', ''),
@@ -31,13 +36,16 @@ CASES = {
 failed = []
 with tempfile.TemporaryDirectory() as tmp:
     path = os.path.join(tmp, 'suppliers.yaml')
-    for name, (old, new) in CASES.items():
-        assert ORIG.count(old) == 1, f'{name}: the case no longer matches suppliers.yaml'
-        open(path, 'w', encoding='utf-8').write(ORIG.replace(old, new))
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), path], capture_output=True, text=True)
+    apps = os.path.join(tmp, 'applications.yaml')
+    for name, (old, new) in list(CASES.items()) + list(APP_CASES.items()):
+        src = APPS if name in APP_CASES else ORIG
+        assert src.count(old) == 1, f'{name}: the case no longer matches its file'
+        open(path, 'w', encoding='utf-8').write(ORIG if name in APP_CASES else ORIG.replace(old, new))
+        open(apps, 'w', encoding='utf-8').write(APPS.replace(old, new) if name in APP_CASES else APPS)
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), path, apps], capture_output=True, text=True)
         if r.returncode == 0:
             failed.append(name)
         print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
 if failed:
     sys.exit(f'{len(failed)} broken registers passed the check')
-print(f'{len(CASES)} broken registers rejected')
+print(f'{len(CASES) + len(APP_CASES)} broken registers rejected')
