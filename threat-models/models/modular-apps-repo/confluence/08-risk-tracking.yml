@@ -828,6 +828,16 @@ risk_tracking:
 
   # The shared home's backup job and the immutable backup store, added with RC-1.2 on 2028-01-30.
 
+  server-side-request-forgery@confluence-backup-plat-prod@pe-stkestrelbackupaz@confluence-backup-plat-prod>backup-copy:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. The backup
+      store's URL is fixed in the CronJob's command, so no file in the shared home or other
+      input chooses where the job sends its requests.
+    ticket: PLAT-1221
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
   untrusted-container-image@confluence-backup-plat-prod:
     status: mitigated
     justification: >

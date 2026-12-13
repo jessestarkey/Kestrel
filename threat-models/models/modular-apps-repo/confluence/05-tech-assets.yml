@@ -1414,7 +1414,7 @@ technical_assets:
         vpn: false
         ip_filtered: true
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
         - documentation-attachments
         data_assets_received: []
@@ -1423,7 +1423,7 @@ technical_assets:
   # iac: infra/landing-zone/backup azurerm_private_endpoint.backup
   Immutable Backup Store Private Endpoint:
     id: pe-stkestrelbackupaz
-    description: Private endpoint pe-stkestrelbackupaz in the Recovery Keys Private Endpoints Subnet, the only network
+    description: Private endpoint pe-stkestrelbackupaz in the Recovery Private Endpoints Subnet, the only network
       path to stkestrelbackupaz. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
       no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
@@ -1468,7 +1468,7 @@ technical_assets:
         vpn: false
         ip_filtered: true
         readonly: false
-        usage: devops
+        usage: business
         data_assets_sent:
         - documentation-attachments
         data_assets_received: []

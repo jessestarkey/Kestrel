@@ -354,7 +354,7 @@
 
 **Selected Tool / Product / Service:** OpenTofu, Veeam Data Platform, Active Directory Domain Services, Active Directory Certificate Services, CyberArk Privileged Access Manager, ExpressRoute circuits from two carriers and the alternate site's circuit, Infoblox NIOS
 
-**Environment-Specific Tailoring:** OpenTofu rebuilds the cloud spokes in US Gov Arizona after the repository and runners are restored there. The alternate site's standby directory, issuing authority, DNS, and CyberArk vault take over if the data center is lost. A failover exercise runs each year.
+**Environment-Specific Tailoring:** OpenTofu rebuilds the cloud spokes in US Gov Arizona after the repository and runners are restored there. The alternate site's standby directory, issuing authority, DNS, and CyberArk vault take over if the data center is lost. A failover exercise runs each year. Three prerequisites are not yet built. GitLab's and Artifactory's backups must reach the Arizona store, the circuits need a path to an Arizona hub, and the OpenTofu state needs a copy there.
 
 **Accountable Team:** Platform Team
 

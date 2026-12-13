@@ -74,8 +74,8 @@ A['pe-stkestrelconfhomeva'] = ([ATT], [], {'File Share': link('stkestrelconfhome
 A['stkestrelconfhomeva'] = ([ATT], [ATT], {'Storage Logs': logs()})
 A['confluence-backup-plat-prod'] = ([ATT, WT], [], {
     'Shared Home Read': link('pe-stkestrelconfhomeva', 'Reads the shared home over NFS from a read-only mount of the same volume Confluence uses.', 'nfs', 'none', 'none', [], [ATT], readonly=True),
-    'Backup Copy': link('pe-stkestrelbackupaz', 'Syncs changed files every 15 minutes into the immutable backup store in US Gov Arizona over F49, with its own workload identity, which may write new versions but not delete one.', 'https', 'token', 'technical-user', [ATT], [], usage='devops')})
-A['pe-stkestrelbackupaz'] = ([ATT], [], {'Backup Store': link('stkestrelbackupaz', 'Carries blob writes over Microsoft' + chr(39) + 's backbone.', 'https', 'token', 'technical-user', [ATT], [], usage='devops')})
+    'Backup Copy': link('pe-stkestrelbackupaz', 'Syncs changed files every 15 minutes into the immutable backup store in US Gov Arizona over F49, with its own workload identity, which may write new versions but not delete one.', 'https', 'token', 'technical-user', [ATT], [])})
+A['pe-stkestrelbackupaz'] = ([ATT], [], {'Backup Store': link('stkestrelbackupaz', 'Carries blob writes over Microsoft' + chr(39) + 's backbone.', 'https', 'token', 'technical-user', [ATT], [])})
 A['stkestrelbackupaz'] = ([ATT], [ATT], {'Storage Logs': logs()})
 A['law-kestrel-security'] = ([LOGS], [LOGS], {})
 A['security-monitoring-platform'] = ([LOGS], [LOGS], {})

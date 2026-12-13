@@ -32,7 +32,7 @@ PLATFORM_NAMESPACES = {
 NAMES = {'dmz': 'DMZ', 'vdi': 'VDI', 'plat-prod': 'Platform Prod', 'plat-devtest': 'Platform Dev/Test',
          'ml-prod': 'ML Prod', 'ml-devtest': 'ML Dev/Test', 'mt1-prod': 'Mission Team 1 Prod',
          'mt1-devtest': 'Mission Team 1 Dev/Test', 'mt2-prod': 'Mission Team 2 Prod',
-         'mt2-devtest': 'Mission Team 2 Dev/Test', 'recovery-keys': 'Recovery Keys', 'hub': 'Hub'}
+         'mt2-devtest': 'Mission Team 2 Dev/Test', 'recovery-keys': 'Recovery', 'hub': 'Hub'}
 
 
 def tfvars(path):

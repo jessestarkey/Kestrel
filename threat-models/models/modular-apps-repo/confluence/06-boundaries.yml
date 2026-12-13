@@ -64,10 +64,10 @@ trust_boundaries:
     - vnet-recovery-keys
 
   # Source library: 02-cloud-networks.yml
-  Recovery Keys VNet:
+  Recovery VNet:
     id: vnet-recovery-keys
-    description: The Recovery Keys spoke network. It peers only with the hub, and its routes send all traffic leaving
-      it through the hub firewalls.
+    description: The Recovery spoke network. It peers only with the hub, and its routes send all traffic leaving it
+      through the hub firewalls.
     type: network-cloud-security-group
     tags:
     - zone:restricted
@@ -77,10 +77,10 @@ trust_boundaries:
     - snet-recovery-keys-private-endpoints
 
   # Source library: 02-cloud-networks.yml
-  Recovery Keys Private Endpoints Subnet:
+  Recovery Private Endpoints Subnet:
     id: snet-recovery-keys-private-endpoints
-    description: The private-endpoints subnet of the Recovery Keys network, 10.20.176.0/25, where its NSG admits only
-      the flows the approved-flow baseline and the rule base allow.
+    description: The private-endpoints subnet of the Recovery network, 10.20.176.0/25, where its NSG admits only the
+      flows the approved-flow baseline and the rule base allow.
     type: network-cloud-security-group
     tags:
     - zone:restricted

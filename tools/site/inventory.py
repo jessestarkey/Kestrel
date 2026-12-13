@@ -57,10 +57,13 @@ def row(key, rec, kind):
         links.append(f'<a href="{CATALOG_URL}">Catalog</a>: ' + ', '.join(e(x) for x in entries))
     tmtext, tmstate = threat_model(rec)
     host = rec.get('host') or rec.get('system', '')
+    addons = rec.get('add_ons') or []
+    addon_html = (f'<details><summary class="note">{len(addons)} add-on{"s" if len(addons) != 1 else ""}</summary><ul class="note">'
+                  + ''.join(f'<li>{e(a["product"])}, version {e(str(a["version"]))}</li>' for a in addons) + '</ul></details>') if addons else ''
     attrs = {'kind': kind, 'origin': rec['origin'], 'lifecycle': rec['lifecycle'], 'owner': rec['owner'],
              'criticality': rec['mission_criticality'], 'classification': rec['classification'], 'tm': tmstate}
     data = ' '.join(f'data-{k}="{e(str(v))}"' for k, v in attrs.items())
-    return (f'<tr {data}><td class="key">{e(rec["assets"])}</td><td><strong>{e(rec["name"])}</strong><br><span class="note">{e(host)}</span></td>'
+    return (f'<tr {data}><td class="key">{e(rec["assets"])}</td><td><strong>{e(rec["name"])}</strong><br><span class="note">{e(host)}</span>{addon_html}</td>'
             f'<td>{kind.title()}<br><span class="note">{e(rec["origin"])}</span></td><td>{e(rec["lifecycle"])}</td>'
             f'<td>{e(rec["owner"])}<br><span class="note">{e(rec.get("product_owner", ""))}</span></td>'
             f'<td>{e(rec["mission_criticality"])}</td><td>{e(rec["classification"])}</td>'
@@ -104,6 +107,8 @@ table {{ border-collapse: collapse; width: 100%; }}
 th, td {{ text-align: left; padding: 8px; border-bottom: 1px solid #d9d2c3; vertical-align: top; }}
 .note {{ color: #5a6170; font-size: 13px; }}
 .key {{ white-space: nowrap; }}
+details ul {{ margin: 4px 0 0 0; padding-left: 18px; }}
+summary {{ cursor: pointer; }}
 .filters {{ display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }}
 select {{ font: inherit; padding: 2px 4px; }}
 @media (prefers-color-scheme: dark) {{

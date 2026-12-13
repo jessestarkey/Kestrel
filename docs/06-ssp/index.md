@@ -13,14 +13,14 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.85 |
+| SSP Version | 0.86 |
 | Date | 2028-01-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
 | Source SIP Version | 0.24 |
-| Board Status Snapshot | 2026-12-12, from the project board |
+| Board Status Snapshot | 2026-12-13, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
 ### Version History
@@ -112,6 +112,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.83 | 2028-01-29 | KESTREL ISSM | Recorded the 2028 roles review. The responsibility matrix gains the AI/ML Governance Review Board and the supply chain lead, with rows for emergency changes, break-glass use, AI approvals, and supplier assessments |
 | 0.84 | 2028-01-30 | KESTREL ISSM | Recorded RC-1.2 as built. Backup policies and jobs are code, the Veeam jobs copy to the alternate site and to an immutable store in US Gov Arizona, and the documentation platform's shared home is backed up |
 | 0.85 | 2028-01-30 | KESTREL ISSM | Took up SABER v2.0's inventory changes: the extension allowlist under DI-5.1, add-ons through intake, one non-person entity inventory, and each cryptographic use linked to its module |
+| 0.86 | 2028-01-30 | KESTREL ISSM | Showed the recovery network in US Gov Arizona in the topology, as recovery data only inside Platform Prod's subscription |
 
 ---
 
@@ -121,7 +122,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 277 planned, 45 partially does, 43 currently does. The board snapshot was taken on 2026-12-12.
+**Status today.** 365 in-scope outcomes: 277 planned, 45 partially does, 43 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -135,7 +136,7 @@ KESTREL is one system inside one authorization boundary, authorized under DoD RM
 
 | Boundary | Classification | Hosting |
 | :--- | :--- | :--- |
-| The IL5 cloud's hub and ten spokes, the on-premises mission data center and its alternate site, and the UAS fleet | Controlled unclassified information and unclassified national security information, at IL5 | Commercial cloud at IL5, a program-owned data center, program-owned equipment at an alternate site in a parent organization facility, and fielded aircraft with their ground equipment |
+| The IL5 cloud's hub, ten spokes, and recovery network, the on-premises mission data center and its alternate site, and the UAS fleet | Controlled unclassified information and unclassified national security information, at IL5 | Commercial cloud at IL5, a program-owned data center, program-owned equipment at an alternate site in a parent organization facility, and fielded aircraft with their ground equipment |
 
 KESTREL itself operates at IL5. It also exchanges data with a SECRET enclave at IL6 through a two-way enterprise cross domain solution. That enclave is a separate system with its own boundary and authorization package, and this example covers only KESTREL's side of the connection.
 
@@ -160,7 +161,7 @@ The SCTM records inheritance control by control, and Inherited Control Validatio
 
 | Component | What it does | Deployment Type | Affected Components |
 | :--- | :--- | :--- | :--- |
-| Cloud network hub | Next-generation firewall at the center of the IL5 network, inspecting all traffic between the ten spokes | Cloud | Network Firewall, Intrusion Detection/Prevention System (IDPS), Segmentation Policy |
+| Cloud network hub | Next-generation firewall at the center of the IL5 network, inspecting all traffic between the ten spokes and the recovery network | Cloud | Network Firewall, Intrusion Detection/Prevention System (IDPS), Segmentation Policy |
 | Spoke secrets vaults | One vault per spoke, holding only that spoke's pipeline and workload secrets | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Recovery key vaults | One vault per spoke in the second IL5 region, holding the same imported keys as the spoke's own vault, reached only from the recovery key network there | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Dev, test, and stage clusters | Three clusters in every dev/test spoke, with stage carrying production's configuration | Cloud | Container, Container Orchestration Control Plane |

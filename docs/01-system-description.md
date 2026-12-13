@@ -18,7 +18,7 @@ KESTREL is one system inside one authorization boundary, authorized under DoD RM
 
 | Boundary | Classification | Hosting |
 | :--- | :--- | :--- |
-| The IL5 cloud's hub and ten spokes, the on-premises mission data center and its alternate site, and the UAS fleet | Controlled unclassified information and unclassified national security information, at IL5 | Commercial cloud at IL5, a program-owned data center, program-owned equipment at an alternate site in a parent organization facility, and fielded aircraft with their ground equipment |
+| The IL5 cloud's hub, ten spokes, and recovery network, the on-premises mission data center and its alternate site, and the UAS fleet | Controlled unclassified information and unclassified national security information, at IL5 | Commercial cloud at IL5, a program-owned data center, program-owned equipment at an alternate site in a parent organization facility, and fielded aircraft with their ground equipment |
 
 KESTREL itself operates at IL5. It also exchanges data with a SECRET enclave at IL6 through a two-way enterprise cross domain solution. That enclave is a separate system with its own boundary and authorization package, and this example covers only KESTREL's side of the connection.
 
@@ -77,12 +77,14 @@ flowchart LR
             ML["ML dev/test and prod<br/>training, model serving,<br/>foundation model"]
             MT1["Mission Team 1 dev/test and prod<br/>EO/IR, Payload Vendor A"]
             MT2["Mission Team 2 dev/test and prod<br/>signals, Payload Vendor B"]
+            REC["Recovery network, US Gov Arizona<br/>recovery key vaults, immutable backups,<br/>recovery data only"]
             DMZ --- CHUB
             VDI --- CHUB
             PLAT --- CHUB
             ML --- CHUB
             MT1 --- CHUB
             MT2 --- CHUB
+            REC ---|"global peering, second region"| CHUB
         end
         subgraph ONPREM["On-premises mission data center, SDN fabric"]
             direction TB
@@ -126,6 +128,8 @@ KESTREL's network is hub and spoke, with one hub in the IL5 cloud and one in the
 | Mission Team 2 Dev/Test | Mission Team 2 | Dev, test, and stage clusters for Team 2's applications |
 | Mission Team 2 Prod | Mission Team 2 | The signals workbench, the partner API, and the mission-planning agent |
 
+The recovery network sits in the second IL5 region, US Gov Arizona. It is built like a spoke inside Platform Prod's subscription and peered globally with the hub. It holds recovery data only, namely each spoke's recovery key vault and the immutable backup store, reached only through private endpoints. After a regional loss, the cloud spokes are rebuilt in Arizona from infrastructure as code and these copies.
+
 Each hub is a next-generation firewall that inspects all traffic between spokes, both east-west and north-south. It also inspects traffic arriving from the other side of the circuit and traffic leaving the boundary from its side. The cloud hub is therefore sized for east-west load, such as the mission teams' calls to ML Prod's model endpoints. Its rules deny traffic from any dev/test spoke to any prod spoke. The only exceptions are F25's shared services in Platform Prod, namely the registry and package mirror, the DNS resolvers, and the test agent server. The shared pipeline's release path through Certification to Field is therefore the only way a change reaches production. They also deny traffic between the two mission teams' spokes, which keeps each payload vendor's data within its own team.
 
 Every flow between the cloud and the data center crosses exactly one inspection point in each direction, and each side keeps enforcing its policy if the circuit fails. Both hubs and the alternate site's firewall run one rule base, defined once as policy as code and deployed to each. Each side also runs its own DNS resolvers, which forward names for the other side across the circuit, so a circuit failure leaves local resolution working. Each spoke has its own secrets vault. Provider-managed services disable public access and accept traffic only from private endpoints in their own spoke, which their resource firewalls enforce. The ground segment conduit stays a separate boundary, so the data center hub sits on the IT side of it rather than replacing it. Between the two sits an IT/OT DMZ, where recordings and model packages are staged so no session spans IT and OT.
@@ -136,7 +140,7 @@ Every flow between the cloud and the data center crosses exactly one inspection 
 
 | Component | What it does | Deployment Type | Affected Components |
 | :--- | :--- | :--- | :--- |
-| Cloud network hub | Next-generation firewall at the center of the IL5 network, inspecting all traffic between the ten spokes | Cloud | Network Firewall, Intrusion Detection/Prevention System (IDPS), Segmentation Policy |
+| Cloud network hub | Next-generation firewall at the center of the IL5 network, inspecting all traffic between the ten spokes and the recovery network | Cloud | Network Firewall, Intrusion Detection/Prevention System (IDPS), Segmentation Policy |
 | Spoke secrets vaults | One vault per spoke, holding only that spoke's pipeline and workload secrets | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Recovery key vaults | One vault per spoke in the second IL5 region, holding the same imported keys as the spoke's own vault, reached only from the recovery key network there | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Dev, test, and stage clusters | Three clusters in every dev/test spoke, with stage carrying production's configuration | Cloud | Container, Container Orchestration Control Plane |

@@ -43,7 +43,10 @@ models:
         RC-1.2 added the shared home's backup job and the immutable backup store, raising the
         findings to 187. Six of the eight that needed a disposition are mitigated by the job's
         hardening and the store's logging. Its run logging and failure alerts are Elevated and
-        tracked to the Platform Team, and the same three findings hold the build.
+        tracked to the Platform Team, and the same three findings hold the build. Reviewed
+        again the same day after the backup links were marked as Confluence's own data rather
+        than operations traffic, raising the findings to 189. The one Elevated finding among
+        them, request forgery on the backup copy, is mitigated by the store's fixed URL.
       open:
         - missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
         - missing-token-binding@entra-id

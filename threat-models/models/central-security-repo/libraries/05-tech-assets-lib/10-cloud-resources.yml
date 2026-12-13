@@ -295,9 +295,9 @@ technical_assets:
   # iac: infra/landing-zone/hub module.recovery_vault.azurerm_private_endpoint.vault
   Hub Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-hub
-    description: Private endpoint pe-kv-kdr-hub in the Recovery Keys Private Endpoints Subnet, the only network path
-      to kv-kdr-hub. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
-      its own, and the spoke's VNet flow logs record the flows it carries.
+    description: Private endpoint pe-kv-kdr-hub in the Recovery Private Endpoints Subnet, the only network path to
+      kv-kdr-hub. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of its
+      own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -454,9 +454,9 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/dmz.tfvars)
   DMZ Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-dmz
-    description: Private endpoint pe-kv-kdr-dmz in the Recovery Keys Private Endpoints Subnet, the only network path
-      to kv-kdr-dmz. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
-      its own, and the spoke's VNet flow logs record the flows it carries.
+    description: Private endpoint pe-kv-kdr-dmz in the Recovery Private Endpoints Subnet, the only network path to
+      kv-kdr-dmz. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of its
+      own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -613,7 +613,7 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/ml-devtest.tfvars)
   ML Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-ml-devtest
-    description: Private endpoint pe-kv-kdr-ml-devtest in the Recovery Keys Private Endpoints Subnet, the only network
+    description: Private endpoint pe-kv-kdr-ml-devtest in the Recovery Private Endpoints Subnet, the only network
       path to kv-kdr-ml-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
       no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
@@ -772,9 +772,9 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/ml-prod.tfvars)
   ML Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-ml-prod
-    description: Private endpoint pe-kv-kdr-ml-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-ml-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no
-      logs of its own, and the spoke's VNet flow logs record the flows it carries.
+    description: Private endpoint pe-kv-kdr-ml-prod in the Recovery Private Endpoints Subnet, the only network path
+      to kv-kdr-ml-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs
+      of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -931,7 +931,7 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/mt1-devtest.tfvars)
   Mission Team 1 Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt1-devtest
-    description: Private endpoint pe-kv-kdr-mt1-devtest in the Recovery Keys Private Endpoints Subnet, the only network
+    description: Private endpoint pe-kv-kdr-mt1-devtest in the Recovery Private Endpoints Subnet, the only network
       path to kv-kdr-mt1-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
       no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
@@ -1090,9 +1090,9 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/mt1-prod.tfvars)
   Mission Team 1 Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt1-prod
-    description: Private endpoint pe-kv-kdr-mt1-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-mt1-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no
-      logs of its own, and the spoke's VNet flow logs record the flows it carries.
+    description: Private endpoint pe-kv-kdr-mt1-prod in the Recovery Private Endpoints Subnet, the only network path
+      to kv-kdr-mt1-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs
+      of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1249,7 +1249,7 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/mt2-devtest.tfvars)
   Mission Team 2 Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt2-devtest
-    description: Private endpoint pe-kv-kdr-mt2-devtest in the Recovery Keys Private Endpoints Subnet, the only network
+    description: Private endpoint pe-kv-kdr-mt2-devtest in the Recovery Private Endpoints Subnet, the only network
       path to kv-kdr-mt2-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
       no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
@@ -1408,9 +1408,9 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/mt2-prod.tfvars)
   Mission Team 2 Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-mt2-prod
-    description: Private endpoint pe-kv-kdr-mt2-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-mt2-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no
-      logs of its own, and the spoke's VNet flow logs record the flows it carries.
+    description: Private endpoint pe-kv-kdr-mt2-prod in the Recovery Private Endpoints Subnet, the only network path
+      to kv-kdr-mt2-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs
+      of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1567,7 +1567,7 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/plat-devtest.tfvars)
   Platform Dev/Test Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-plat-devtest
-    description: Private endpoint pe-kv-kdr-plat-devtest in the Recovery Keys Private Endpoints Subnet, the only network
+    description: Private endpoint pe-kv-kdr-plat-devtest in the Recovery Private Endpoints Subnet, the only network
       path to kv-kdr-plat-devtest. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
       no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
@@ -1726,9 +1726,9 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/plat-prod.tfvars)
   Platform Prod Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-plat-prod
-    description: Private endpoint pe-kv-kdr-plat-prod in the Recovery Keys Private Endpoints Subnet, the only network
-      path to kv-kdr-plat-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
-      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
+    description: Private endpoint pe-kv-kdr-plat-prod in the Recovery Private Endpoints Subnet, the only network path
+      to kv-kdr-plat-prod. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs
+      of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -1885,9 +1885,9 @@ technical_assets:
   # iac: infra/landing-zone/spoke module.recovery_vault.azurerm_private_endpoint.vault (infra/landing-zone/spokes/vdi.tfvars)
   VDI Recovery Key Vault Private Endpoint:
     id: pe-kv-kdr-vdi
-    description: Private endpoint pe-kv-kdr-vdi in the Recovery Keys Private Endpoints Subnet, the only network path
-      to kv-kdr-vdi. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of
-      its own, and the spoke's VNet flow logs record the flows it carries.
+    description: Private endpoint pe-kv-kdr-vdi in the Recovery Private Endpoints Subnet, the only network path to
+      kv-kdr-vdi. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes no logs of its
+      own, and the spoke's VNet flow logs record the flows it carries.
     type: process
     usage: business
     used_as_client_by_human: false
@@ -2465,7 +2465,7 @@ technical_assets:
   # iac: infra/landing-zone/backup azurerm_private_endpoint.backup
   Immutable Backup Store Private Endpoint:
     id: pe-stkestrelbackupaz
-    description: Private endpoint pe-stkestrelbackupaz in the Recovery Keys Private Endpoints Subnet, the only network
+    description: Private endpoint pe-stkestrelbackupaz in the Recovery Private Endpoints Subnet, the only network
       path to stkestrelbackupaz. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
       no logs of its own, and the spoke's VNet flow logs record the flows it carries.
     type: process

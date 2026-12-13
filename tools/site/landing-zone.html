@@ -230,7 +230,7 @@ function hubCard() {
       <dt>Firewalls</dt><dd>Two VM-Series firewalls, version ${esc(h.version)}, in availability zones 1 and 2, each on a dedicated host in its zone, at size <code>${esc(h.size)}</code></dd>
       <dt>Load balancer</dt><dd>Internal, HA ports, every protocol and port to the pair, at <code>${esc(h.firewall)}</code>, every spoke's next hop</dd>
       <dt>Interfaces</dt><dd>Management, untrust, and trust on each firewall. Only untrust and trust forward traffic.</dd>
-      <dt>Peering</dt><dd>The hub side of all ${D.spokes.length} spokes and the recovery key network in US Gov Arizona, forwarding traffic, never offering the gateway</dd>
+      <dt>Peering</dt><dd>The hub side of all ${D.spokes.length} spokes and the recovery network in US Gov Arizona, forwarding traffic, never offering the gateway</dd>
       <dt>Circuit routes</dt><dd>Traffic arriving over the circuits goes to the firewalls before any spoke</dd>
       <dt>Public addresses</dt><dd>None. Outbound traffic leaves over the circuits to the Boundary Cloud Access Point.</dd>
       <dt>Sign-in</dt><dd>No passwords, encryption at the host, and a break-glass key supplied by the pipeline</dd>

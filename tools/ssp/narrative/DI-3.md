@@ -2,7 +2,7 @@ KESTREL's configuration baselines come from DISA STIGs and SRGs, with the Cloud 
 
 The landing zone is defined in OpenTofu, built from Mission Landing Zone. It defines KESTREL's Azure Policy at its management group and assigns two initiatives there, so every spoke subscription inherits them. The IL5 secure configuration initiative restricts regions and requires the asset inventory's tags. It also denies public IP addresses, public data endpoints, key authentication on AI services, and vaults without purge protection. Conftest checks each OpenTofu plan against the same rules before it applies.
 
-Each of the ten spokes is built the same way in its own subscription. It peers only with the hub, routes through the hub firewall, and is closed to inbound traffic by default.
+Each of the ten spokes is built the same way in its own subscription. It peers only with the hub, routes through the hub firewall, and is closed to inbound traffic by default. The recovery network in US Gov Arizona is built the same way inside Platform Prod's subscription.
 
 On premises, an Ansible role applies the RHEL 9 STIG through OpenSCAP, and each approved deviation is listed in its tailoring file. Every asset's STIG reviews will be held in STIG Manager, which takes the role's results against the DISA STIG. Checks a scanner cannot decide are left there for an ISSO.
 

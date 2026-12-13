@@ -49,6 +49,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.25 | 2028-01-21 | KESTREL PMO ISSE | Recorded CCSD tailoring action 6 as approved in ID-4.6's selection, and limited direct Azure Monitor alerting to the cloud break-glass accounts, since on-premises hosts reach Azure Monitor only through Azure Arc |
 | 0.26 | 2028-01-25 | KESTREL PMO ISSE | Added Microsoft Intune to DI-4.1's selection, co-managing the compliance workload so Entra ID receives each workstation's and session host's compliance state (CCB-2027-082) |
 | 0.27 | 2028-01-30 | KESTREL PMO ISSE | Took up SABER v2.0's Browser and Development Tool Extension Control under DI-5.1, scheduled with its other activities, CCB-2027-084 |
+| 0.28 | 2028-01-30 | KESTREL PMO ISSE | Recorded in RC-3.3 the three rebuild prerequisites not yet built in US Gov Arizona: GitLab and Artifactory backups, a circuit path to an Arizona hub, and a copy of the OpenTofu state |
 
 ---
 
