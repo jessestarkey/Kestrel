@@ -1,7 +1,7 @@
 {
  "model": "TM-001",
- "engine_commit": "bf6b64432012d692d6daab28298ef94e31cb1fa6",
- "run": "2028-01-31",
+ "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
+ "run": "2028-02-01",
  "risks": [
   {
    "id": "background-job-security@confluence-backup-plat-prod",

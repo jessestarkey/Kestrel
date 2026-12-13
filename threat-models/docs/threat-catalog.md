@@ -1,6 +1,6 @@
-# Threat Catalogue
+# Threat Catalog
 
-This catalogue lists every threat category that this framework can identify, across the three
+This catalog lists every threat category that this framework can identify, across the three
 layers of the risk engine:
 
 | Layer | Count | Description |
@@ -13,7 +13,7 @@ layers of the risk engine:
 The platform's seven model-authoring checks are left out. They flag mistakes in how a model was
 built (an incomplete model, an asset or link that is defined but never used, or content that does
 not match what a model element claims to be), not security threats, so they have no meaningful
-likelihood or impact to catalogue.
+likelihood or impact to catalog.
 
 ## How to read each table
 
@@ -34,7 +34,7 @@ in MITRE ATT&CK, CAPEC, and OWASP where a genuine mapping exists. Likewise, the 
 Technology / Attribute / Behavior term is collected in the
 [Glossary](#appendix-technology--attribute--behavior-glossary).
 
-Every statement in this catalogue traces to the engine's configuration. Where no external evidence
+Every statement in this catalog traces to the engine's configuration. Where no external evidence
 grounds a rating, or no genuine ATT&CK, CAPEC, or OWASP mapping applies, the appendix says so
 plainly and names the rating as judgment rather than inventing a source.
 
@@ -44,13 +44,11 @@ A starting rating is not the final score reported for a finding. Every finding i
 for the component it lands on: its attractiveness to an attacker, whether it can be reached from
 the internet, and its own confidentiality, integrity, or availability rating, whichever the threat
 endangers. The companion Risk Methodology document (risk-methodology.md) defines each adjustment,
-so this catalogue gives only the starting ratings.
+so this catalog gives only the starting ratings.
 
 ---
 
-
 ## Identity
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -81,10 +79,7 @@ so this catalogue gives only the starting ratings.
 | Break-Glass Emergency Access Circular Dependency or Untested Procedure | Organization-specific category | Emergency access depends on the identity system it bypasses, or is untested, and may fail when needed. | Self-Managed Privileged Access | Unlikely | Medium |
 | Over-Privileged Workload Identity and Cloud Control-Plane Pivot | Organization-specific category | Over-privileged or exposed workload identity lets a compromised workload control cloud resources. | Workload Cloud Service Identity | Likely | High |
 
-
-
 ## Device and Infrastructure
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -108,9 +103,7 @@ so this catalogue gives only the starting ratings.
 | Self-Managed Below-OS Firmware Persistence Gap | Organization-specific category | OS-only patching leaves firmware exposed. Firmware implants survive reinstall and evade OS checks. | Self-Managed Physical Server | Unlikely | Medium |
 | Self-Managed Boot Integrity Bypass | Organization-specific category | No secure boot, so startup tampering and boot-level malware persist undetected. | Self-Managed Physical Server | Unlikely | Medium |
 
-
 ## Network and Environment
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -143,10 +136,7 @@ so this catalogue gives only the starting ratings.
 | CDS: Transfer Interface Covert Channel Exposure | Organization-specific category | Timing, storage or feedback patterns can leak data across the CDS, undetectable by content inspection. | CDS Submitter, CDS Receiver | Unlikely | Low |
 | Deprecated TLS Versions and Weak Cipher Suites | Organization-specific category | Outdated TLS or weak ciphers (POODLE, SWEET32) allow decryption or downgrade by network attackers. | TLS Termination (Deprecated Versions/Ciphers) | Unlikely | Low |
 
-
-
 ## Application
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -189,10 +179,7 @@ so this catalogue gives only the starting ratings.
 | Unsafe Consumption of APIs | Organization-specific category | Unchecked third-party API responses feed malicious or faulty data into processing. | Third-Party API | Possible | Medium |
 | Dangling DNS Record and Subdomain Takeover | Organization-specific category | DNS records pointing to deleted cloud resources let attackers host content under trusted names. | Public endpoint (internet: true, called from outside), DNS Record | Possible | Low |
 
-
-
 ## Artificial Intelligence
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -231,10 +218,7 @@ so this catalogue gives only the starting ratings.
 | Labeler and Human-in-the-Loop Overexposure | Organization-specific category | Labelers and reviewers outside normal access see raw sensitive data, prompts or outputs. | Human Labeling, Human-in-the-Loop Review | Unlikely | Low |
 | Endpoint and Browser AI Overreach | Organization-specific category | Endpoint and browser AI assistants read local files, pages or screens and send them to a model service. | AI Endpoint Assistant | Unlikely | Low |
 
-
-
 ## Data
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -258,10 +242,7 @@ so this catalogue gives only the starting ratings.
 | Missing Data Rights Management on Released Files | Organization-specific category | Released files carry no persistent controls, so access cannot be restricted or revoked. | Released Files (No Rights Management) | Likely | Low |
 | FIPS Non-Compliant Cryptography | Organization-specific category | Encryption without a confirmed FIPS-validated module blocks IL5 authorization regardless of strength. | TLS Termination (Unconfirmed FIPS Validation) | Unlikely | Low |
 
-
-
 ## Detection
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -272,10 +253,7 @@ so this catalogue gives only the starting ratings.
 | API Abuse and Enumeration Logging Gap | Organization-specific category | Public API does not log enumeration or repeated authorization failures, so slow probing stays invisible. | Public API (No Abuse-Pattern Logging) | Possible | Low |
 | Network Intrusion Detection and Traffic Anomaly Blind Spot | Organization-specific category | No network IDS on this internet-reachable component, so scanning and C2 traffic go unalerted. | Public endpoint or internet-reachable asset without Network IDS | Possible | Low |
 
-
-
 ## Response
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -285,10 +263,7 @@ so this catalogue gives only the starting ratings.
 | DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap | Organization-specific category | No documented procedure or owner for the 72-hour DoD reporting deadline. | DFARS 72-Hour Incident Reporting Procedure (Missing) | Unlikely | Medium |
 | Forensic Evidence Chain-of-Custody Gap | Organization-specific category | No evidence-handling procedure, weakening evidence for legal, contractual or after-action use. | Forensic Evidence Handling Procedure (Missing) | Unlikely | Low |
 
-
-
 ## Recovery
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -300,15 +275,11 @@ so this catalogue gives only the starting ratings.
 | Untested Restoration Procedure | Organization-specific category | Restore never performed from the written procedure alone, so gaps surface in a real incident. | Restore Testing (Unconfirmed) | Possible | Medium |
 | Unsupported or SaaS Service Backup Gap | Organization-specific category | SaaS data not exported to org-controlled storage is unrecoverable if the vendor account is lost. | SaaS Data Export (Unconfirmed) | Unlikely | High |
 
-
-
 ## Governance
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
 | EOL Component in ATO Boundary | Organization-specific category | End-of-life software in the ATO boundary accumulates unpatchable vulnerabilities. | Policy Exception: EOL Software | Likely | Medium |
-
 
 ---
 
@@ -325,7 +296,8 @@ facts, such as a plain-HTTP link. A *control verification* fires because an inte
 the model cannot show whether the control is in place, so its Likelihood is capped at Likely, and it
 usually sits one level below the weakness it would enable. Where an entry mentions a severity once
 the condition is confirmed, it refers to the rule's risk assessment, which gives that guidance for a
-reviewer.
+reviewer. The full text of each rule, including its ASVS and AISVS requirements and its references,
+is in the Rule Reference (rule-reference.md).
 
 MITRE ATLAS technique IDs, case-study IDs, and case-study counts are as of the ATLAS v5.x data.
 However, ATLAS v6 (2026.10) restructured some techniques (for example, AML.T0056, AML.T0057,
@@ -3476,7 +3448,7 @@ which source produced it.
 | Administrative Interface | A UI or API surface on an asset used specifically for privileged administrative configuration, distinct from its ordinary user-facing surface. | Organization-specific category |
 | AI Agent Memory | Tag `ai:agent-memory`: the persistent memory or session state an AI agent maintains across turns or sessions. | Organization-specific category |
 | AI Agent Orchestrator | Native attribute `ai-agent-orchestrator`: the component that sequences an AI agent's calls to tools, memory, and sub-models. | Extension rule, Organization-specific category |
-| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). `ai:skills-vetted` confirms they load only from an approved, pinned, scanned catalogue. | Organization-specific category |
+| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). `ai:skills-vetted` confirms they load only from an approved, pinned, scanned catalog. | Organization-specific category |
 | AI Code Execution | Tag `ai:code-execution`: the agent or tool server runs code the model writes, code a tool returns, or commands built from model output. | Organization-specific category |
 | AI Endpoint Assistant | Tag `ai:endpoint-assistant`: an AI assistant on user endpoints or in the browser with access to local files, pages or the screen. | Organization-specific category |
 | AI Gateway | Native attribute `ai-gateway`: a proxy fronting multiple AI/model provider backends behind one interface, typically holding all their credentials. | Extension rule |

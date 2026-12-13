@@ -11,7 +11,7 @@
 engine:
   image: threagile-kestrel
   repository: https://github.com/jessestarkey/threagile
-  commit: bf6b64432012d692d6daab28298ef94e31cb1fa6
+  commit: 580d152266159e6adb13f0eaaa7eb82e8f107118
 
 models:
   - id: TM-001
@@ -22,7 +22,7 @@ models:
     model: models/modular-apps-repo/confluence
     gate:
       reviewer: Jordan Ellery
-      date: 2028-01-31
+      date: 2028-02-01
       snapshot: gate/TM-001-confluence.json
       decision: returned
       note: >
@@ -50,7 +50,8 @@ models:
         Reviewed again on 2028-01-31 after RC-1.6 had the backup job post each run's summary
         to Splunk, raising the findings to 192. The job's run logging and failure alerts are
         now mitigated, as is request forgery on the new summary link, and the same three
-        findings hold the build.
+        findings hold the build. Run again on 2028-02-01 on engine commit 580d152, which adds
+        an AISVS field to the AI rules. The 192 findings are unchanged.
       open:
         - missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
         - missing-token-binding@entra-id

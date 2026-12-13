@@ -21,7 +21,7 @@ permissions:
 
 env:
   THREAGILE_REPO: https://github.com/jessestarkey/threagile.git
-  THREAGILE_COMMIT: bf6b64432012d692d6daab28298ef94e31cb1fa6
+  THREAGILE_COMMIT: 580d152266159e6adb13f0eaaa7eb82e8f107118
 
 jobs:
   discover:
@@ -37,8 +37,16 @@ jobs:
       - run: pip install pyyaml==6.0.3 jinja2==3.1.6 openpyxl==3.1.5
       - name: Validate every model
         run: python3 threat-models/models/central-security-repo/core-policies/validate_model.py
+      # The Rule Reference test reads the fork's rules, so it runs against the pinned commit.
+      - name: Check out the pinned Threagile fork
+        run: |
+          git init -q "$RUNNER_TEMP/threagile"
+          git -C "$RUNNER_TEMP/threagile" fetch -q --depth 1 "$THREAGILE_REPO" "$THREAGILE_COMMIT"
+          git -C "$RUNNER_TEMP/threagile" checkout -q FETCH_HEAD
       - name: Test the risk engine
         working-directory: threat-models/models/central-security-repo/core-policies
+        env:
+          THREAGILE_FORK: ${{ runner.temp }}/threagile
         run: python3 -m unittest discover -s tests
       - id: list
         run: |

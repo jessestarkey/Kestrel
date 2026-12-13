@@ -31,8 +31,8 @@ import re
 GATE_DATE = re.search(r'^      date: (\S+)\n      snapshot:', open(os.path.join(ROOT, REG), encoding='utf-8').read(), re.M).group(1)
 TRACK = os.path.join(APP, '08-risk-tracking.yml')
 CASES = {
-    'an engine on a branch': (REG, 'commit: bf6b64432012d692d6daab28298ef94e31cb1fa6', 'commit: master', 'pinned to a full commit'),
-    'a workflow building another commit': ('.github/workflows/threat-models.yml', 'THREAGILE_COMMIT: bf6b64432012d692d6daab28298ef94e31cb1fa6',
+    'an engine on a branch': (REG, 'commit: 580d152266159e6adb13f0eaaa7eb82e8f107118', 'commit: master', 'pinned to a full commit'),
+    'a workflow building another commit': ('.github/workflows/threat-models.yml', 'THREAGILE_COMMIT: 580d152266159e6adb13f0eaaa7eb82e8f107118',
                                            'THREAGILE_COMMIT: 0000000000000000000000000000000000000000', 'does not build the pinned commit'),
     'an intake record with no entry': (REG, '  - id: TM-004\n    application: Dependency-Track\n    intake: dependency-track.yaml\n    rigor: data-flow\n    status: pending\n    due: 2028-03-31\n\n', '', 'dependency-track.yaml: needs exactly one register entry'),
     'a rigor lighter than the answers require': (REG, '    intake: gitlab.yaml\n    rigor: full', '    intake: gitlab.yaml\n    rigor: data-flow', 'its intake answers require full'),
@@ -40,7 +40,7 @@ CASES = {
     'an overdue pending model': (REG, '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    due: 2028-03-31', '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    due: 2027-12-01', 'was due 2027-12-01'),
     'a gate reviewed by someone else': (REG, 'reviewer: Jordan Ellery', 'reviewer: Platform Team lead', 'reviewed by the PMO ISSE'),
     'a gate reviewed before the intake approval': (REG, f'      date: {GATE_DATE}\n      snapshot:', '      date: 2027-12-01\n      snapshot:', 'between the intake approval and the clock'),
-    'a snapshot from another engine': ('threat-models/gate/TM-001-confluence.json', '"engine_commit": "bf6b64432012d692d6daab28298ef94e31cb1fa6"', '"engine_commit": "abc"', 'not this model run on the pinned engine'),
+    'a snapshot from another engine': ('threat-models/gate/TM-001-confluence.json', '"engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118"', '"engine_commit": "abc"', 'not this model run on the pinned engine'),
     'a gate cleared with findings open': (REG, 'decision: returned', 'decision: cleared', 'the gate is cleared, but 3'),
     'a Critical left unchecked': (TRACK, '  dynamic-code-rce@confluence-plat-prod:\n    status: mitigated', '  dynamic-code-rce@confluence-plat-prod:\n    status: unchecked', 'the open findings are not the ones the gate review lists'),
     'a mitigation citing a row the model lacks': (TRACK, 'Mitigated in the design by the Session Management row.', 'Mitigated in the design by the Session Policy row.', 'cites a design row the model does not have'),
