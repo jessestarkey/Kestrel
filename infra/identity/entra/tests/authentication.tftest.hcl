@@ -28,6 +28,8 @@ mock_provider "azuread" {
   }
 }
 
+mock_provider "msgraph" {}
+
 variables {
   tenant_id        = "00000000-0000-0000-0000-000000000000"
   state_passphrase = "test-only-passphrase"
@@ -78,4 +80,38 @@ run "a_policy_cannot_be_turned_off" {
     policy_state = "disabled"
   }
   expect_failures = [var.policy_state]
+}
+
+run "risky_users_and_sign_ins_are_stopped" {
+  command = plan
+
+  assert {
+    condition     = tolist(azuread_conditional_access_policy.block_user_risk.conditions[0].user_risk_levels) == tolist(["high"]) && contains(azuread_conditional_access_policy.block_user_risk.grant_controls[0].built_in_controls, "block")
+    error_message = "A high-risk user is blocked."
+  }
+  assert {
+    condition     = tolist(azuread_conditional_access_policy.block_sign_in_risk.conditions[0].sign_in_risk_levels) == tolist(["high"]) && contains(azuread_conditional_access_policy.block_sign_in_risk.grant_controls[0].built_in_controls, "block")
+    error_message = "A high-risk sign-in is blocked, as AMP Section 7 requires."
+  }
+  assert {
+    condition     = contains(azuread_conditional_access_policy.reauthenticate_sign_in_risk.conditions[0].sign_in_risk_levels, "medium") && azuread_conditional_access_policy.reauthenticate_sign_in_risk.session_controls[0].sign_in_frequency_interval == "everyTime"
+    error_message = "A medium-risk sign-in signs in again every time."
+  }
+  assert {
+    condition     = length(azuread_conditional_access_policy.block_device_code) == 1 && contains(azuread_conditional_access_policy.block_device_code[0].conditions[0].authentication_flow_transfer_methods, "deviceCodeFlow")
+    error_message = "Device code sign-in is blocked."
+  }
+}
+
+run "phone_and_mailbox_methods_are_disabled" {
+  command = plan
+
+  assert {
+    condition     = toset(keys(msgraph_update_resource.disabled_method)) == toset(["Sms", "Voice", "Email", "MicrosoftAuthenticator"])
+    error_message = "SMS, voice, email, and Authenticator are disabled."
+  }
+  assert {
+    condition     = msgraph_update_resource.authorization_policy.body.defaultUserRolePermissions.allowedToCreateApps == false
+    error_message = "Only administrators register applications."
+  }
 }

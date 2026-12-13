@@ -28,6 +28,8 @@ mock_provider "azuread" {
   }
 }
 
+mock_provider "msgraph" {}
+
 variables {
   tenant_id        = "00000000-0000-0000-0000-000000000000"
   state_passphrase = "test-only-passphrase"

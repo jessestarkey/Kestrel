@@ -268,9 +268,9 @@ sources:
 
   - id: platform-alerts
     outcome: DE-1.1
-    what: Defender for Cloud and Defender for Identity alerts
+    what: Defender for Cloud, Defender for Identity, and Entra ID Protection alerts
     collected_at: cloud
-    transport: The Microsoft security add-on, pulling Defender's alerts
+    transport: The Microsoft security add-on, pulling the Graph security alerts API
     index: alerts
     parser: { kind: vendor-addon, product: Microsoft Defender }
     data_models: [Alerts]

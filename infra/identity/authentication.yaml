@@ -107,3 +107,16 @@ banner_surfaces:
   - surface: Infoblox Grid administration
     how: The Grid's login banner
     enforced_by: nios_banner role
+
+# Risk-based sign-in, from Entra ID Protection. ID-1.4.1, under AMP Section 7. A user or
+# sign-in Entra ID Protection rates high risk is blocked until the Security Team
+# investigates and dismisses or remediates the risk. A medium-risk sign-in must sign in
+# again with its certificate every time, so a stolen session or token is not enough.
+# Every user signs in with a certificate, so there is no password to change as
+# remediation. Device code sign-in, which hands a session to another device, is blocked
+# outright. Break-glass accounts stay excluded, as with every policy.
+risk:
+  block_user_risk: [high]
+  block_sign_in_risk: [high]
+  reauthenticate_sign_in_risk: [medium]
+  block_device_code: true

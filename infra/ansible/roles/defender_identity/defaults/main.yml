@@ -1,0 +1,29 @@
+---
+# What Defender for Identity needs from every domain controller beyond the audit policy.
+# ID-1.4.1.
+#
+# The sensor itself is the v3.x sensor, activated in the Microsoft 365 DoD tenant on each
+# domain controller Defender for Endpoint already watches (DI-5.4), so it needs no install
+# and no firewall rule of its own. Microsoft onboards new workspaces' Windows Server 2019
+# and later domain controllers only with v3.x. dc_audit_policy sets the subcategories the
+# sensor reads, and this role sets the rest of Microsoft's list.
+
+# NTLM auditing, so event 8004 records every NTLM sign-in. The values are the registry
+# forms of the three Restrict NTLM policies: Audit all, Enable all, and Enable auditing
+# for all accounts.
+defender_identity_ntlm_audit:
+  - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
+    name: RestrictSendingNTLMTraffic
+    data: 1
+  - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
+    name: AuditReceivingNTLMTraffic
+    data: 2
+  - path: HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters
+    name: AuditNTLMInDomain
+    data: 7
+
+# Success auditing of every change to the domain's user, group, computer, and managed
+# service account objects, set once per domain by Microsoft's DefenderForIdentity module,
+# mirrored in Artifactory's PowerShell Gallery remote.
+defender_identity_domain_configurations: [DomainObjectAuditing]
+defender_identity_module_repository: KESTREL-PSGallery

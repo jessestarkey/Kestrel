@@ -1,0 +1,52 @@
+# Threats to the identity platform itself. ID-1.4.1, under AMP Section 7.
+#
+# Defender for Identity watches every domain controller, and Entra ID Protection watches
+# every cloud sign-in. Both raise alerts in the Microsoft 365 DoD tenant, which the
+# platform-alerts source pulls from the Graph security alerts API into the alerts index.
+# The third detection watches the tenant's audit log for privileged role assignments,
+# since an assignment made outside PIM is how an intruder in the identity platform keeps
+# its access. Field names are the Graph alert's and the AuditLogs table's, and are
+# confirmed against the first records each delivers.
+detections:
+  - name: Defender for Identity alert on a domain controller
+    description: Defender for Identity raised a medium or high severity alert, such as reconnaissance, credential theft, or lateral movement against the directory. A Tier 0 administrator and the Security Team investigate together, since the directory is Tier 0.
+    search: >-
+      index=alerts serviceSource=microsoftDefenderForIdentity severity IN ("medium", "high")
+      | stats latest(_time) AS last_seen values(title) AS title values(severity) AS severity values(alertWebUrl) AS link BY id
+    severity: high
+    security_domain: identity
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [id]
+    drilldown:
+      name: Every Defender for Identity alert in the last day
+      search: index=alerts serviceSource=microsoftDefenderForIdentity earliest=-24h
+
+  - name: Entra ID Protection rated a user high risk
+    description: Entra ID Protection rated a user high risk, so the user is blocked from signing in. The Security Team investigates, then dismisses the risk or has the user's certificate revoked and reissued.
+    search: >-
+      index=alerts serviceSource=azureAdIdentityProtection severity="high"
+      | stats latest(_time) AS last_seen values(title) AS title values(alertWebUrl) AS link BY id
+    severity: high
+    security_domain: identity
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [id]
+    drilldown:
+      name: Every Entra ID Protection alert in the last week
+      search: index=alerts serviceSource=azureAdIdentityProtection earliest=-7d
+
+  - name: Privileged role assignment changed
+    description: A directory role or a PIM group gained an eligible or active member. Assignments come only through privileged.yaml and the Entra root's pipeline, so the Security Team confirms each one against a merged change.
+    search: >-
+      index=azure Type=AuditLogs Result=success
+      (OperationName="Add member to role" OR OperationName="Add eligible member to role*" OR OperationName="Add member to role in PIM*")
+      | stats count latest(_time) AS last_change values(OperationName) AS operation BY InitiatedBy.user.userPrincipalName TargetResources{}.displayName
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: ["TargetResources{}.displayName"]
+    drilldown:
+      name: Role assignment changes in the last week
+      search: index=azure Type=AuditLogs Result=success OperationName="Add*member to role*" earliest=-7d

@@ -101,3 +101,99 @@ output "sign_in_policies" {
   description = "Each Conditional Access policy's name, for the sign-in log searches."
   value       = concat([azuread_conditional_access_policy.default.display_name], [for p in azuread_conditional_access_policy.population : p.display_name], [azuread_conditional_access_policy.block_legacy.display_name])
 }
+
+# Entra ID Protection's risk levels as sign-in conditions. ID-1.4.1, under AMP Section 7.
+resource "azuread_conditional_access_policy" "block_user_risk" {
+  display_name = "KESTREL block high-risk users"
+  state        = var.policy_state
+
+  conditions {
+    client_app_types = ["all"]
+    user_risk_levels = local.auth.risk.block_user_risk
+    applications {
+      included_applications = ["All"]
+    }
+    users {
+      included_users  = ["All"]
+      excluded_groups = [local.break_glass_id]
+    }
+  }
+
+  grant_controls {
+    operator          = "OR"
+    built_in_controls = ["block"]
+  }
+}
+
+resource "azuread_conditional_access_policy" "block_sign_in_risk" {
+  display_name = "KESTREL block high-risk sign-ins"
+  state        = var.policy_state
+
+  conditions {
+    client_app_types    = ["all"]
+    sign_in_risk_levels = local.auth.risk.block_sign_in_risk
+    applications {
+      included_applications = ["All"]
+    }
+    users {
+      included_users  = ["All"]
+      excluded_groups = [local.break_glass_id]
+    }
+  }
+
+  grant_controls {
+    operator          = "OR"
+    built_in_controls = ["block"]
+  }
+}
+
+resource "azuread_conditional_access_policy" "reauthenticate_sign_in_risk" {
+  display_name = "KESTREL reauthenticate risky sign-ins every time"
+  state        = var.policy_state
+
+  conditions {
+    client_app_types    = ["all"]
+    sign_in_risk_levels = local.auth.risk.reauthenticate_sign_in_risk
+    applications {
+      included_applications = ["All"]
+    }
+    users {
+      included_users  = ["All"]
+      excluded_groups = [local.break_glass_id]
+    }
+  }
+
+  # Every user's certificate sign-in is multifactor, so it satisfies this control.
+  grant_controls {
+    operator          = "OR"
+    built_in_controls = ["mfa"]
+  }
+
+  session_controls {
+    sign_in_frequency_interval            = "everyTime"
+    sign_in_frequency_authentication_type = "primaryAndSecondaryAuthentication"
+  }
+}
+
+resource "azuread_conditional_access_policy" "block_device_code" {
+  count        = local.auth.risk.block_device_code ? 1 : 0
+  display_name = "KESTREL block device code sign-in"
+  state        = var.policy_state
+
+  conditions {
+    client_app_types                     = ["all"]
+    authentication_flow_transfer_methods = ["deviceCodeFlow"]
+    applications {
+      included_applications = ["All"]
+    }
+    users {
+      included_users  = ["All"]
+      excluded_groups = [local.break_glass_id]
+    }
+  }
+
+  grant_controls {
+    operator          = "OR"
+    built_in_controls = ["block"]
+  }
+}

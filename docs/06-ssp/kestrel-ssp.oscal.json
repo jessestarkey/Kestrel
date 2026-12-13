@@ -5860,13 +5860,18 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.5/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-3.2.5"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-1.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-1.4.2"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "7ddc9cbc-0f66-5e2a-92d8-1c71937d88aa",
-              "description": "Implemented through ID-1.4 (Planned), ID-1.5 (Planned), DI-3.2 (Currently Does), DI-4.7 (Planned), NE-1.2 (Planned), AP-2.16 (Planned), AP-3.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-1.4 (Currently Does), ID-1.5 (Planned), DI-3.2 (Currently Does), DI-4.7 (Planned), NE-1.2 (Planned), AP-2.16 (Planned), AP-3.3 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -14981,13 +14986,18 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.4.7/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-5.4.7"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-1.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-1.4.1"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b1997dab-356a-59b9-9d73-d3158f47374f",
-              "description": "Implemented through ID-1.4 (Planned), ID-1.6 (Planned), DI-5.4 (Partially Does), DA-1.4 (Planned), DE-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-1.4 (Currently Does), ID-1.6 (Planned), DI-5.4 (Partially Does), DA-1.4 (Planned), DE-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

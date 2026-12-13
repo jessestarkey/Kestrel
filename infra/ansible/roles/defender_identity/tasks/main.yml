@@ -1,0 +1,39 @@
+---
+- name: Audit NTLM sign-ins on each domain controller
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop: "{{ defender_identity_ntlm_audit }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install the DefenderForIdentity module from the mirror
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Repository)
+      if (Get-Module -ListAvailable -Name DefenderForIdentity) {
+        $Ansible.Changed = $false
+      } else {
+        Install-Module -Name DefenderForIdentity -Repository $Repository -Scope AllUsers -Force
+      }
+    parameters:
+      Repository: "{{ defender_identity_module_repository }}"
+  run_once: true
+
+- name: Audit changes to the domain's identity objects
+  ansible.windows.win_powershell:
+    script: |
+      param([string[]]$Configurations)
+      foreach ($c in $Configurations) {
+        if (-not (Test-MDIConfiguration -Mode Domain -Configuration $c)) {
+          Set-MDIConfiguration -Mode Domain -Configuration $c
+          $Ansible.Changed = $true
+        } else {
+          $Ansible.Changed = $false
+        }
+      }
+    parameters:
+      Configurations: "{{ defender_identity_domain_configurations }}"
+  run_once: true

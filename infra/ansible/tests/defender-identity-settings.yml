@@ -1,0 +1,37 @@
+---
+# Checks the domain controllers' settings against Defender for Identity's list without
+# reaching a host. ID-1.4.1.
+# Run from infra/ansible: ansible-playbook tests/defender-identity-settings.yml
+- name: Check the Defender for Identity settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/dc_audit_policy/defaults/main.yml
+    - ../roles/defender_identity/defaults/main.yml
+  vars:
+    # Microsoft's required subcategories, from Configure audit policies for Windows
+    # event logs. Each must record at least success.
+    required: [Credential Validation, Computer Account Management, Distribution Group Management,
+               Security Group Management, User Account Management, Directory Service Changes,
+               Security System Extension, Directory Service Access]
+    ntlm:
+      RestrictSendingNTLMTraffic: 1
+      AuditReceivingNTLMTraffic: 2
+      AuditNTLMInDomain: 7
+  tasks:
+    - name: Every subcategory the sensor reads is audited
+      ansible.builtin.assert:
+        that: "'success' in dc_audit_policy_subcategories[item] | default('')"
+        fail_msg: "{{ item }} must record success for Defender for Identity"
+      loop: "{{ required }}"
+
+    - name: Every NTLM sign-in is audited
+      ansible.builtin.assert:
+        that: (defender_identity_ntlm_audit | selectattr('name', 'equalto', item.key) | map(attribute='data') | list) == [item.value]
+        fail_msg: "{{ item.key }} must be {{ item.value }}"
+      loop: "{{ ntlm | dict2items }}"
+
+    - name: The domain's identity objects are audited
+      ansible.builtin.assert:
+        that: "'DomainObjectAuditing' in defender_identity_domain_configurations"

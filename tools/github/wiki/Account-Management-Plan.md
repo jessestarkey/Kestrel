@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.8 |
-| Date | 2028-01-16 |
+| AMP Version | 1.9 |
+| Date | 2028-01-17 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -41,6 +41,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.6 | 2027-12-18 | KESTREL ISSM | Added the privileged role catalog to Section 5 and the Appendix, and split the HSM and PKI safes from the cloud's Tier 0 group, approved by the Configuration Control Board, decision CCB-2027-062 |
 | 1.7 | 2027-12-28 | KESTREL ISSM | Excluded the logging servers from every other data center administration group in the Appendix catalog, approved by the Configuration Control Board, decision CCB-2027-069 |
 | 1.8 | 2028-01-16 | KESTREL ISSM | Recorded the entitlement catalog and the Access Request workflow, with Entra access packages for the VDI host pools |
+| 1.9 | 2028-01-17 | KESTREL ISSM | Added identity threat detection and risk-based sign-in to Section 7, and the SCuBA tenant hardening baseline to Section 2 |
 
 ---
 
@@ -87,7 +88,7 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 ## 2. Authentication Policy
 
-*Traces to ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.3.*
+*Traces to ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.3.*
 
 **Primary authenticators.** Every person authenticates with a hardware certificate, namely the CAC for DoD staff, performers, the CSSP, and penetration testers, and a partner PKI or ECA certificate for partners and vendors. Cloud sign-in uses Microsoft Entra certificate-based authentication, and data center sign-in uses Active Directory smart card logon. No user role has a password path. FIPS 140-3 validated hardware keys, namely YubiKey 5 FIPS Series keys, are used only for the cloud break-glass accounts under Section 11.
 
@@ -109,6 +110,9 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN reset workstation, as above. Cloud sign-in has no password to guess, so the PIN lock on each person's card is the limit there, partners' cards included. Every sign-in screen masks the PIN, and every failure message says only that sign-in failed, never which factor was wrong.
 
 **The policy as code.** This section's authenticators, assurance levels, and limits are held in [`authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/authentication.yaml). The Entra root builds a hardware certificate strength for each population from it, restricted to the certificate policy OIDs its PKI asserts. Each strength is required by a Conditional Access policy, together with acceptance of the DoD notice and consent banner, and legacy authentication is blocked. The break-glass accounts are excluded from every policy. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_authentication.py) confirms the file still matches this section, including the table above.
+
+
+**Tenant hardening.** The Entra ID tenant is held to CISA's SCuBA secure configuration baseline for Microsoft Entra ID. [`tenant-baseline.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/tenant-baseline.yaml) records how KESTREL meets each of its policies, why a policy does not apply, or which outcome will meet it. The Entra root builds the settings: phone and mailbox sign-in methods are disabled, only administrators register applications, and guests see only their own directory objects. ScubaGear reads the live tenant each quarter, and any difference from the file is a finding.
 
 ---
 
@@ -181,7 +185,7 @@ Entra ID Governance runs every campaign except the vaulted privileged accounts, 
 
 ## 7. Session and Risk-Based Access
 
-*Traces to ID-2.5.2, ID-2.6.1, ID-2.6.5, ID-2.6.7, ID-2.6.8, and ID-3.3.8.*
+*Traces to ID-1.4.1, ID-2.5.2, ID-2.6.1, ID-2.6.5, ID-2.6.7, ID-2.6.8, and ID-3.3.8.*
 
 **Access decisions.** Entra Conditional Access and the Pomerium identity-aware proxy make these decisions, reading Entra ID Protection's risk and the performer's device compliance signal. Station sign-ins are checked locally, so the badge rule raises an alert in Splunk rather than a denial.
 
@@ -190,8 +194,13 @@ Entra ID Governance runs every campaign except the vaulted privileged accounts, 
 | A performer laptop that is not reporting as compliant | Deny |
 | A partner session from outside that nation's expected networks | Step up, and deny if it persists |
 | High sign-in risk from identity threat detection | Deny, and alert the Security Team |
+| A user rated high risk by identity threat detection | Deny until the Security Team dismisses or remediates the risk |
+| Medium sign-in risk | A fresh certificate sign-in, every time |
+| Device code sign-in, which hands a session to another device | Deny |
 | An operator signed in at a station without a badge-in at that site | Alert the Security Team, which investigates at once |
 | Medium sign-in risk on a privileged activation | Step up |
+
+**Identity threat detection.** Entra ID Protection rates every cloud sign-in and user, and its risk policies are built from [`authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/authentication.yaml). Defender for Identity watches every domain controller at both sites, through the v3.x sensor activated on the Defender for Endpoint agent each one already runs. Both raise alerts in the Microsoft 365 DoD tenant, which Splunk pulls from the Graph security alerts API. A Defender for Identity alert or a high-risk user goes to the Security Team's on-call queue, and a Tier 0 administrator joins any investigation of the directory.
 
 **Session risk.** Each session's risk score rises with impossible travel, a changed device or network, token reuse from another device, and access to another team's data. A score above the high threshold ends the session and revokes its tokens.
 

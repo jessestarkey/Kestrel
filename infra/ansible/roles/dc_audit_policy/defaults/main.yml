@@ -22,6 +22,8 @@ dc_audit_policy_subcategories:
   User Account Management: success, failure
   Computer Account Management: success
   Security Group Management: success
+  # Defender for Identity reads distribution group changes too, ID-1.4.1.
+  Distribution Group Management: success
   Other Account Management Events: success
   Directory Service Access: success, failure
   Directory Service Changes: success, failure

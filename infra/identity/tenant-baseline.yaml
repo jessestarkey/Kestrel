@@ -1,0 +1,76 @@
+# KESTREL's Entra ID tenant against CISA's SCuBA secure configuration baseline for
+# Microsoft Entra ID. ID-1.4.2, under AMP Section 2.
+#
+# The SADD names the cloud provider's security baseline for the IL5 identity service.
+# CISA's SCuBA baseline is the published one for a government Entra ID tenant, and its
+# ScubaGear tool reads a DoD tenant, though CISA has not formally tested its DoD
+# endpoints. Each policy appears here once, with how KESTREL meets it:
+#   met             the file and setting that meet it
+#   not_applicable  why the policy has nothing to act on in KESTREL
+#   gap             the outcome that will meet it, and when
+# The Entra root builds the settings it can, from authentication.yaml and from this
+# file's disabled_methods. check_identity_threat.py holds this file to those settings,
+# and the quarterly ScubaGear run confirms the live tenant matches.
+
+source:
+  baseline: CISA M365 Secure Configuration Baseline for Microsoft Entra ID
+  url: https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md
+  read: 2028-01-16
+  scan: ScubaGear, quarterly, with M365Environment dod
+
+# Authentication methods the tenant disables, by their Graph configuration names.
+disabled_methods: [Sms, Voice, Email, MicrosoftAuthenticator]
+
+policies:
+  # 1. Legacy authentication
+  - { id: MS.AAD.1.1v1, level: SHALL, status: met, by: infra/identity/entra/authentication.tf, setting: block_legacy }
+
+  # 2. Risk-based policies
+  - { id: MS.AAD.2.1v1, level: SHALL, status: met, by: infra/identity/entra/authentication.tf, setting: block_user_risk }
+  - { id: MS.AAD.2.2v1, level: SHOULD, status: met, by: infra/splunk/detections/identity-threat.yaml, setting: Entra ID Protection rated a user high risk }
+  - { id: MS.AAD.2.3v2, level: SHALL, status: met, by: infra/identity/entra/authentication.tf, setting: reauthenticate_sign_in_risk, note: A high-risk sign-in is blocked outright by block_sign_in_risk, which is stricter than the policy asks. }
+  - { id: MS.AAD.2.4v1, level: SHALL, status: not_applicable, reason: No user signs in with a password. Every population signs in with a hardware certificate. }
+
+  # 3. Strong authentication and a secure registration process
+  - { id: MS.AAD.3.1v1, level: SHALL, status: met, by: infra/identity/authentication.yaml, setting: strengths }
+  - { id: MS.AAD.3.2v2, level: SHALL, status: met, by: infra/identity/authentication.yaml, setting: strengths }
+  - { id: MS.AAD.3.3v2, level: SHALL, status: not_applicable, reason: Microsoft Authenticator is disabled, so it has no sign-in context to show. }
+  - { id: MS.AAD.3.4v1, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: authentication_methods_policy }
+  - { id: MS.AAD.3.5v2, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: disabled_method }
+  - { id: MS.AAD.3.6v1, level: SHALL, status: met, by: infra/identity/authentication.yaml, setting: strengths }
+  - { id: MS.AAD.3.7v1, level: SHOULD, status: gap, outcome: DI-4.1, note: Device Compliance builds the compliant-device condition for every sign-in. Privileged sign-in already requires a compliant device. }
+  - { id: MS.AAD.3.8v1, level: SHOULD, status: not_applicable, reason: No user registers a method. Certificates are issued to the CAC or token, not registered in the tenant. }
+  - { id: MS.AAD.3.9v1, level: SHOULD, status: met, by: infra/identity/entra/authentication.tf, setting: block_device_code }
+
+  # 4. Centralized log collection
+  - { id: MS.AAD.4.1v1, level: SHALL, status: met, by: infra/landing-zone/logging/main.tf, setting: azurerm_monitor_aad_diagnostic_setting }
+
+  # 5. Application registration and consent
+  - { id: MS.AAD.5.1v1, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: allowedToCreateApps }
+  - { id: MS.AAD.5.2v1, level: SHALL, status: gap, outcome: ID-1.6, note: Third-Party Application and SaaS Access Governance owns the consent gate. }
+  - { id: MS.AAD.5.3v1, level: SHALL, status: gap, outcome: ID-1.6, note: Third-Party Application and SaaS Access Governance owns the admin consent workflow. }
+  - { id: MS.AAD.5.5v1, level: SHOULD, status: gap, outcome: ID-1.6, note: The application credential policy belongs with the consent gate. }
+  - { id: MS.AAD.5.6v1, level: SHOULD, status: gap, outcome: ID-1.6, note: The application credential policy belongs with the consent gate. }
+  - { id: MS.AAD.5.7v1, level: SHOULD, status: gap, outcome: ID-1.6, note: The application credential policy belongs with the consent gate. }
+
+  # 6. Passwords
+  - { id: MS.AAD.6.1v1, level: SHALL, status: not_applicable, reason: No account signs in to the tenant with a password. Even the two cloud break-glass accounts use a FIDO2 key and a certificate, under AMP Section 11. }
+
+  # 7. Highly privileged user access
+  - { id: MS.AAD.7.1v1, level: SHALL, status: met, by: infra/identity/roles.yaml, setting: Held permanently only by the two break-glass accounts }
+  - { id: MS.AAD.7.2v1, level: SHALL, status: met, by: infra/identity/roles.yaml, setting: platform_roles }
+  - { id: MS.AAD.7.3v1, level: SHALL, status: gap, outcome: ID-4.2, note: Tier 0 and Tier 1 administrator accounts are synchronized from Active Directory today. Administrative Tiering decides whether the cloud roles move to cloud-only accounts. }
+  - { id: MS.AAD.7.4v1, level: SHALL, status: met, by: infra/identity/entra/privileged.tf, setting: azuread_group_role_management_policy }
+  - { id: MS.AAD.7.5v1, level: SHALL, status: met, by: infra/identity/privileged.yaml, setting: entra_groups }
+  - { id: MS.AAD.7.6v1, level: SHALL, status: not_applicable, reason: No one activates Global Administrator. Only the two break-glass accounts hold it, permanently, under AMP Section 11. }
+  - { id: MS.AAD.7.7v1, level: SHALL, status: met, by: infra/splunk/detections/identity-threat.yaml, setting: Privileged role assignment changed }
+  - { id: MS.AAD.7.8v1, level: SHALL, status: gap, outcome: ID-4.6, note: Only the break-glass accounts hold Global Administrator, and Emergency Access builds the alert on every break-glass sign-in that AMP Section 11 requires. }
+  - { id: MS.AAD.7.9v1, level: SHOULD, status: met, by: infra/splunk/detections/change-control.yaml, setting: Privileged activation cites no change or incident record }
+
+  # 8. Guest user access
+  - { id: MS.AAD.8.1v1, level: SHOULD, status: met, by: infra/identity/entra/tenant.tf, setting: guestUserRoleId }
+  - { id: MS.AAD.8.2v1, level: SHOULD, status: met, by: infra/identity/entra/tenant.tf, setting: allowInvitesFrom }
+  - { id: MS.AAD.8.3v1, level: SHOULD, status: gap, outcome: ID-1.2, note: External PKI Trust and Sponsorship names each partner nation's domain under its memorandum of agreement. }
+
+  # 9. AI security
+  - { id: MS.AAD.9.1v1, level: SHALL, status: not_applicable, reason: CISA states the policy does not apply to GCC High or DoD tenants. }

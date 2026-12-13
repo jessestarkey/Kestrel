@@ -1,0 +1,9 @@
+---
+# Sets what Defender for Identity needs on every domain controller, at both sites.
+# ID-1.4.1. The audit policy comes first, since the sensor reads its events.
+- name: Prepare the domain controllers for Defender for Identity
+  hosts: domain_controllers
+  gather_facts: false
+  roles:
+    - dc_audit_policy
+    - defender_identity

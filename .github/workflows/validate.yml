@@ -155,6 +155,10 @@ jobs:
         run: |
           python3 infra/identity/check_entitlements.py
           python3 infra/identity/test_check_entitlements.py
+      - name: Check identity threat detection and the tenant baseline
+        run: |
+          python3 infra/identity/check_identity_threat.py
+          python3 infra/identity/test_check_identity_threat.py
       - name: Check each policy exemption against the board's decisions
         run: |
           python3 infra/policy/check_exemptions.py
@@ -415,6 +419,9 @@ jobs:
         working-directory: infra/ansible
       - name: Test the DNS query logging settings
         run: ansible-playbook tests/dns-logging-settings.yml
+        working-directory: infra/ansible
+      - name: Check the Defender for Identity settings
+        run: ansible-playbook tests/defender-identity-settings.yml
         working-directory: infra/ansible
       - name: Test the Infoblox banner
         run: ansible-playbook tests/nios-banner-settings.yml
