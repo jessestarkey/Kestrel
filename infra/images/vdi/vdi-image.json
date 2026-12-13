@@ -1,6 +1,6 @@
 {
   "_comment": "The VDI golden image's inputs. DI-3.2.1. The marketplace image is confirmed in the Azure Government Marketplace under GV-5.12 before the first build. URLs point at Artifactory's mirror, and the checksums are notional placeholders.",
-  "marketplace_image": "MicrosoftWindowsDesktop:windows-11:win11-24h2-avd:latest",
+  "marketplace_image": "MicrosoftWindowsDesktop:windows-11:win11-25h2-avd:latest",
   "vm_size": "Standard_D8s_v5",
   "gallery": {
     "resource_group": "rg-vdi-images",

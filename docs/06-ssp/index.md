@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.82 |
-| Date | 2028-01-10 |
+| SSP Version | 0.83 |
+| Date | 2028-01-29 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -109,6 +109,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.80 | 2028-01-10 | KESTREL ISSM | Recorded one inventory for applications and models, opened at intake and completed at release |
 | 0.81 | 2028-01-10 | KESTREL ISSM | Recorded mission criticality and recovery objectives as separate tags, and stated backups and recovery by objective |
 | 0.82 | 2028-01-10 | KESTREL ISSM | Recorded the third open finding on Confluence's threat model gate, raised by its mission-essential rating |
+| 0.83 | 2028-01-29 | KESTREL ISSM | Recorded the 2028 roles review. The responsibility matrix gains the AI/ML Governance Review Board and the supply chain lead, with rows for emergency changes, break-glass use, AI approvals, and supplier assessments |
 
 ---
 
@@ -464,27 +465,31 @@ This notional example names roles rather than people. A real SSP names each hold
 
 The matrix binds each governance activity to positions rather than people, so it survives a change of role holder. **R** performs the work, **A** approves it, **C** is consulted before it is done, and **I** is told once it is. Each row has one approver, and no row has the same party both performing and approving a security decision. The Governance Program Charter defines each role and what it may decide.
 
-| Activity | AO | Program manager | PMO ISSE | ISSM | ISSOs | SCA | PSO | CCB | Team leads | Security Team | CSSP |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Categorization and control selection (CCSD) | A | I | R | C |  | C |  |  |  |  |  |
-| Security architecture (SADD) | A | I | R | C |  |  |  |  | C | I |  |
-| Security Implementation Plan | I | A | R | C |  |  |  |  | C |  |  |
-| System Security Plan and SCTM | A | I | C | R | C | I |  |  |  |  |  |
-| Governing plans and charters | I |  | C | C |  |  |  | A | R |  |  |
-| Changes to the rule base, identity provider, or an interconnection |  |  | C | C |  |  |  | A | R | I |  |
-| Security impact analysis of a change | I |  | C | A | R |  |  |  |  |  |  |
-| Release approval (Certification to Field) |  |  | A | I |  |  |  |  | R | C |  |
-| Risk acceptance within the PMO ISSE's delegation | I |  | A | R |  |  |  |  |  |  |  |
-| Risk acceptance above the delegation | A | C | C | R |  |  |  |  |  |  |  |
-| Policy exceptions within the delegation | I |  | A | C |  |  |  |  | R |  |  |
-| Control assessment | A |  | I | C |  | R |  |  |  |  |  |
-| POA&M items and their closure | I |  |  | A | R |  |  |  | C |  |  |
-| Continuous monitoring reporting | I |  |  | A | R |  |  |  |  |  |  |
-| Incident declaration and response | I | I |  | A |  |  |  |  | C | R | C |
-| Containment that cannot wait |  |  |  | A |  |  |  |  |  | I | R |
-| Incident reporting up the DoD chain | I |  |  | A |  |  |  |  |  |  | R |
-| Spill handling and release of held copies | C |  |  | R |  |  | A |  |  | I |  |
-| Role definitions and this matrix | I | A | C | R | I | I | I | I | I | I | I |
+| Activity | AO | Program manager | PMO ISSE | ISSM | ISSOs | SCA | PSO | CCB | Team leads | Security Team | CSSP | AI/ML board | Supply chain lead |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Categorization and control selection (CCSD) | A | I | R | C |  | C |  |  |  |  |  |  |  |
+| Security architecture (SADD) | A | I | R | C |  |  |  |  | C | I |  |  |  |
+| Security Implementation Plan | I | A | R | C |  |  |  |  | C |  |  |  |  |
+| System Security Plan and SCTM | A | I | C | R | C | I |  |  |  |  |  |  |  |
+| Governing plans and charters | I |  | C | C |  |  |  | A | R |  |  |  |  |
+| Changes to the rule base, identity provider, or an interconnection |  |  | C | C |  |  |  | A | R | I |  |  |  |
+| Security impact analysis of a change | I |  | C | A | R |  |  |  |  |  |  |  |  |
+| Release approval (Certification to Field) |  |  | A | I |  |  |  |  | R | C |  |  |  |
+| Risk acceptance within the PMO ISSE's delegation | I |  | A | R |  |  |  |  |  |  |  |  |  |
+| Risk acceptance above the delegation | A | C | C | R |  |  |  |  |  |  |  |  |  |
+| Policy exceptions within the delegation | I |  | A | C |  |  |  |  | R |  |  |  |  |
+| Control assessment | A |  | I | C |  | R |  |  |  |  |  |  |  |
+| POA&M items and their closure | I |  |  | A | R |  |  |  | C |  |  |  |  |
+| Continuous monitoring reporting | I |  |  | A | R |  |  |  |  |  |  |  |  |
+| Incident declaration and response | I | I |  | A |  |  |  |  | C | R | C |  |  |
+| Containment that cannot wait |  |  |  | A |  |  |  |  |  | I | R |  |  |
+| Incident reporting up the DoD chain | I |  |  | A |  |  |  |  |  |  | R |  |  |
+| Spill handling and release of held copies | C |  |  | R |  |  | A |  |  | I |  |  |  |
+| Emergency changes |  |  |  | I |  |  |  | A | R | R |  |  |  |
+| Break-glass account use |  | I |  | A |  |  |  |  | R | I | I |  |  |
+| AI use cases and the AI Component Catalog |  |  | C | I |  |  |  |  | R |  |  | A |  |
+| Supplier assessment and reassessment |  | I | A | C |  |  |  |  | I |  |  |  | R |
+| Role definitions and this matrix | I | A | C | R | I | I | I | I | I | I | I | I | I |
 
 The Security Team and the CSSP read and audit. They hold no administrative roles, apart from the exceptions Privileged Access Control (`ID-4.1`) lists, such as the detection content role that deploys rules through the pipeline. The ISSM reviews this matrix each year, and on any change of role holder, organization, contract, or boundary.
 

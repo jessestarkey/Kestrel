@@ -147,13 +147,11 @@ open_items:
     provider: azure
     need: Dedicated host quota for the DSv5-Type1 hosts in every KESTREL subscription, in both US Gov regions
     blocks: DI-3.2
-    status: open
     needed_by: 2027-12-15
     owner: Platform Team
-    chased: 2027-12-16
-    follow_up: 2028-02-15
-    interim: No KESTREL subscription has been applied yet, so nothing runs without dedicated hosts. The Platform Team raised the quota request with Azure Government support.
-    fallback: Run cloud virtual machines and node pools on isolated virtual machine sizes, which Microsoft accepts for IL5 in place of dedicated hosts, under a CCB decision.
+    status: confirmed
+    resolved: 2028-01-29
+    result: Azure Government support raised the DSv5-Type1 host quota in every KESTREL subscription, in both US Gov regions
 
   - id: acns-security
     provider: azure
@@ -162,9 +160,9 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
-    chased: 2027-12-16
-    follow_up: 2028-02-15
-    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed.
+    chased: 2028-01-29
+    follow_up: 2028-04-28
+    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed. Microsoft had not confirmed the features by the second chase on 2028-01-29.
     fallback: Enforce FQDN egress only at the hub firewall, and take the lost pod-level layer through Risk Acceptance Process (RK-1.4).
 
   - id: appgw-tls13-suites
@@ -198,34 +196,30 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team, with the ISSM
-    chased: 2027-12-16
-    follow_up: 2028-02-15
-    interim: No virtual desktop host pool is deployed, and the first one waits for this answer.
+    chased: 2028-01-29
+    follow_up: 2028-04-28
+    interim: No virtual desktop host pool is deployed, and the first one waits for this answer. Microsoft's IL5 guidance names dedicated hosts or isolated sizes for every virtual machine, but no Azure Virtual Desktop page confirms dedicated hosts, so the Platform Team chased again on 2028-01-29.
     fallback: Run the session hosts on isolated virtual machine sizes, which Microsoft accepts for IL5 in place of dedicated hosts, under a CCB decision.
 
   - id: avd-image
     provider: azure
     need: The Windows 11 Enterprise multi-session image's current offer and SKU in the Azure Government Marketplace, which vdi-image.json names
     blocks: DI-3.2
-    status: open
     needed_by: 2027-12-15
     owner: Platform Team
-    chased: 2027-12-16
-    follow_up: 2028-02-15
-    interim: The virtual desktop golden image is not built yet, and its build waits for this answer.
-    fallback: Build the golden image from Microsoft installation media as a custom image in the compute gallery, under a CCB decision.
+    status: confirmed
+    resolved: 2028-01-29
+    result: The Windows 11 Enterprise multi-session images are listed in the Azure Government Marketplace. KESTREL takes version 25H2, win11-25h2-avd, because 24H2's Enterprise servicing ended 2027-10-12
 
   - id: vmseries-size
     provider: azure
     need: VM-Series support for Standard_D16s_v5, the size the hub's dedicated hosts run
     blocks: NE-2.4
-    status: open
     needed_by: 2027-12-15
     owner: Platform Team
-    chased: 2027-12-16
-    follow_up: 2028-02-15
-    interim: The hub firewall is not deployed, and its first deployment waits for this answer.
-    fallback: Run the VM-Series on a size Palo Alto Networks supports, on a dedicated host type that fits it, under a CCB decision.
+    status: confirmed
+    resolved: 2028-01-29
+    result: Palo Alto lists Standard_D16s_v5 for the VM-700 model. The VM must run the Standard security type, as the hub's firewall resource already does, because Trusted Launch is not supported
 
   - id: abac-delegation
     provider: azure

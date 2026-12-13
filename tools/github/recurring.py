@@ -29,7 +29,7 @@ CYCLES = {
                   'Look for activities that fell between positions, and correct any assignment that no longer matches '
                   'how the program operates. A gap that reassignment cannot close goes to the risk register.'),
         'triggers': 'any change of role holder, organization, contract, or boundary',
-        'due': [('2028', '2028-01-15', '2028-02-15')],
+        'due': [('2028', '2028-01-15', '2028-02-15'), ('2029', '2029-01-15', '2029-02-15')],
     },
     'AP-2.22.2': {
         'title': 'Build infrastructure access review',
