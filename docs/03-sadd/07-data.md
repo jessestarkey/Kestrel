@@ -862,7 +862,7 @@
 **Activities:**
 
 - **DA-3.1.1: FIPS 140-Validated Module Selection and Inventory**
-    - **Description:** Identify every cryptographic module the program relies on, select those carrying a current FIPS 140-3 validation at the level the program's categorization requires, and maintain an inventory recording each module's certificate number, validated version, and the systems depending on it.
+    - **Description:** Identify every cryptographic module the program relies on, select those carrying a current FIPS 140-3 validation at the level the program's categorization requires, and maintain an inventory recording each module's certificate number, validated version, and the systems depending on it, with the algorithms, key lengths, and protocol versions each system uses through it.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -870,7 +870,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries part of the outcome's SC-13 (full) mapping. Record each module's operating state, such as FIPS mode and patched version, alongside its certificate number. Add an event-driven review trigger when a module's validation status changes.
+    - **Supplemental Guidance:** This activity carries part of the outcome's SC-13 (full) mapping. Record each module's operating state, such as FIPS mode and patched version, alongside its certificate number. Add an event-driven review trigger when a module's validation status changes. Keep the inventory machine-readable, such as a CycloneDX cryptographic bill of materials, so Non-Compliant Cryptographic Usage Detection and Remediation and Cryptographic Inventory for PQC Migration read the same entries.
 
 - **DA-3.1.2: Approved Cryptographic Algorithm/Protocol Baseline Enforcement**
     - **Description:** Publish the approved algorithms, key lengths, modes, and protocol versions permitted for each of the program's cryptographic uses in data at rest, data in transit, and key management, record the baseline and its exception path in the KMP, and configure the platform, service, and application settings that hold each use to it.
@@ -932,7 +932,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Moderate; Recurring: Low
     - **Time Estimation:** Medium-term (3–6 months)
-    - **Supplemental Guidance:** Keep this inventory separate from FIPS 140-Validated Module Selection and Inventory, since it records where quantum-vulnerable algorithms are used. Record each entry's confidentiality lifetime to prioritize harvest-now-decrypt-later targets, and include vendor-embedded cryptography, because those vendor engagements must open earliest. A mitigation names the product, algorithm, criticality, migration path, and POA&M item, and isolates the system where it cannot move soon, as NSA advisory PP-26-4956 directs.
+    - **Supplemental Guidance:** Build this inventory from the entries FIPS 140-Validated Module Selection and Inventory already holds, adding the fields only the migration needs. Record each entry's confidentiality lifetime to prioritize harvest-now-decrypt-later targets, and include vendor-embedded cryptography, because those vendor engagements must open earliest. A mitigation names the product, algorithm, criticality, migration path, and POA&M item, and isolates the system where it cannot move soon, as NSA advisory PP-26-4956 directs.
 
 - **DA-3.2.2: CNSA 2.0 Algorithm Transition Planning**
     - **Description:** Sequence the program's move to CNSA 2.0 approved algorithms against the inventory's priorities and the timelines the transition guidance sets, identify the platform and vendor dependencies that gate each step, and record the resulting plan and milestones in the KMP.

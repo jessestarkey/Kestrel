@@ -44,6 +44,9 @@ CASES = {
     'the wrong use case': ('    ai_use_case: AIUC-007\n', '    ai_use_case: AIUC-004\n'),
     'a model left out': ('  embedding: The Azure OpenAI embedding deployment, pending GV-4.6.3\n', ''),
     'a model listing a use case that does not use it': ('    use_cases: [AIUC-003]\n', '    use_cases: [AIUC-002]\n'),
+    # (9)
+    'a Splunk add-on its record does not list': ('      - { product: Corelight, version: recorded at installation }\n', ''),
+    'an add-on with no version': ('      - { product: Infoblox, version: recorded at installation }\n', '      - { product: Infoblox }\n'),
 }
 
 failed = []

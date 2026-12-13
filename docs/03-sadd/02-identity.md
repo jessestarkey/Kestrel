@@ -1221,7 +1221,7 @@
 **Activities:**
 
 - **ID-3.2.1: Service Account Creation**
-    - **Description:** Provision service accounts only through a governed request-and-approval process rather than ad hoc, giving each a named owner, a defined purpose, and a lifecycle bound to that purpose, and document the provisioning process in the AMP.
+    - **Description:** Provision service accounts only through a governed request-and-approval process rather than ad hoc, giving each a named owner, a defined purpose, and a lifecycle bound to that purpose, record each in the program's non-person entity inventory, and document the provisioning process in the AMP.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)
@@ -1284,7 +1284,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Moderate
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's AC-2(3) (partial) mapping. Termination signals, dormancy scans, and manager attestation all miss non-person accounts, since no separation is recorded and automated callers never go idle. Ownership comes from Service Account Creation, Agent Identity Registration, and Resource Tagging and Ownership Strategy, so one review covers all three non-person populations. Unlike Service Account Least Privilege, it asks whether an account should exist at all.
+    - **Supplemental Guidance:** This activity carries the outcome's AC-2(3) (partial) mapping. Termination signals, dormancy scans, and manager attestation all miss non-person accounts, since no separation is recorded and automated callers never go idle. Ownership comes from Service Account Creation, Agent Identity Registration, and Resource Tagging and Ownership Strategy, and all three populations sit in one non-person entity inventory. An account the inventory does not hold fails both tests, since unlike Service Account Least Privilege, this review asks whether an account should exist at all.
 
 ### ID-3.3: AI Agent Identities
 

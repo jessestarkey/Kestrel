@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.1 |
-| Date | 2028-01-29 |
+| AMP Version | 2.2 |
+| Date | 2028-01-30 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -44,6 +44,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.9 | 2028-01-17 | KESTREL ISSM | Added identity threat detection and risk-based sign-in to Section 7, and the SCuBA tenant hardening baseline to Section 2 |
 | 2.0 | 2028-01-21 | KESTREL ISSM | Built the break-glass accounts from a register in Section 11 and recorded tailoring action 6 as approved. Replaced the alternate site's direct Azure Monitor alerting, which needs Azure Arc, with Splunk and a call to the Security Team |
 | 2.1 | 2028-01-29 | KESTREL ISSM | Built the certificate trust store and certificate sign-in method from a register in Section 2, and added sponsored vendor accounts and their monthly review to Section 1 |
+| 2.2 | 2028-01-30 | KESTREL ISSM | Named the non-person entity inventory in Section 4, for SABER v2.0's change to ID-3.2.1 |
 
 ---
 
@@ -151,6 +152,8 @@ OT and legacy devices that can hold a certificate get a constrained lifecycle. C
 **Service accounts.** A service account is created only where Entra Workload ID cannot be used, through a Jira Service Management request naming its owner, purpose, scope, and expiry. It is a group Managed Service Account wherever the service supports one. The Platform Team lead and an ISSO both approve it.
 
 **AI agents.** Every AI agent is registered as its own Entra workload identity, running under AKS workload identity, after the AI/ML Governance Review Board approves its use case. Registration records the owning team, the use case, every tool and data scope the agent may use, the human role that approves its actions, and a review date no more than one year out. Registration also reviews whether the scope combines untrusted input, sensitive data, and the ability to send data out or change state. Any such combination needs the AO's acceptance. An agent acts with the requesting user's authority, narrowed at each hop, and never holds a credential in its model context. Each tool approval expires at the review date. The mission-planning agent and the coding agent are the first two.
+
+**Non-person entity inventory.** Workload identities, AI agents, and service accounts share one inventory, [`workloads.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/workloads.yaml), with each entry's owning team and purpose. Agents and service accounts join it as their own kinds when ID-3.3 and ID-3.2 build them. Recertification under ID-3.2.6 reviews every entry, and disables any non-person account the inventory does not hold.
 
 **Baseline access.** A new identity receives only the right to sign in and to reach the training and rules of behavior pages. Everything else comes from a role in Section 5, after training and the rules of behavior acknowledgment are complete.
 

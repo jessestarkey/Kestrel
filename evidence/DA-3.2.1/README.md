@@ -1,5 +1,7 @@
 # DA-3.2.1: Cryptographic Inventory for PQC Migration
 
+**Amended 2028-01-30.** Under CCB-2027-084, SABER v2.0 builds this inventory from the module inventory's entries rather than keeping the two apart. Each entry now names the module it runs on, by its id in `fips-modules.yaml`.
+
 > **Notional system.** KESTREL is fictional. Artifacts marked Real exist in this repository and pass its checks. Those marked Notional are what a live system would hold.
 
 | Field | Value |

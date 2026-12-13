@@ -10,13 +10,13 @@ This space holds KESTREL's working documents, namely the governing plans and the
 
 | Plan | SADD outcome | Status |
 |---|---|---|
-| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.1, 2028-01-29 |
-| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.21, 2028-01-25, in Configuration Control Board review |
+| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.2, 2028-01-30 |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Draft 0.22, 2028-01-30, in Configuration Control Board review |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Approved 1.0, 2027-11-29, amended 1.4, 2028-01-10 |
-| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.9, 2028-01-10 |
+| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.10, 2028-01-30 |
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17, amended 1.2, 2028-01-15 |
 | [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Draft 0.1, in Configuration Control Board review |
-| [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.12, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
+| [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.13, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
 | [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Draft 0.2, 2028-01-10, with the interim IRP due in Phase 1 |
 | [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.5, for Configuration Control Board review in Phase 2 |
 | [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.4, for Configuration Control Board review in Phase 2 |

@@ -17,6 +17,7 @@ fields:
   payload_vendor_terms: None
   delivery_date: Phase 3, when the agents arrive
   api_schemas: None
+  extends: None
 answers:
   Users and exposure: Internal users
   Interfaces exposed: None [ANSWER REQUIRED]

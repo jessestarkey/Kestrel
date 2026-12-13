@@ -14,6 +14,7 @@ fields:
   payload_vendor_terms: None
   delivery_date: Delivered 2027-06-07, before intake existed
   api_schemas: Palo Alto Networks' published PAN-OS XML and REST API references for the deployed version
+  extends: None
 answers:
   Users and exposure: Internal users
   Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]

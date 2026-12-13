@@ -14,9 +14,11 @@ CASES = {
                                                '    status: unverified\n    pqc_path: { route: update, depends_on: the datalink crypto modules\' manufacturer }\n'),
     'a signing key not marked as code signing': ("supporting LMS or ML-DSA-87 }\n    code_signing: true\n", "supporting LMS or ML-DSA-87 }\n"),
     'a root that does not match the PKI profiles': ('    signature: RSA-4096\n', '    signature: RSA-3072\n'),
-    'a signing curve that does not match the vault': ('    product: Azure Key Vault Premium, key devtest-signing in Platform Dev/Test\n    owner: Platform\n    key_establishment: none\n    signature: ECDSA P-384\n',
-                                                     '    product: Azure Key Vault Premium, key devtest-signing in Platform Dev/Test\n    owner: Platform\n    key_establishment: none\n    signature: ECDSA P-256\n'),
+    'a signing curve that does not match the vault': ('    product: Azure Key Vault Premium, key devtest-signing in Platform Dev/Test\n    module: keyvault-premium\n    owner: Platform\n    key_establishment: none\n    signature: ECDSA P-384\n',
+                                                     '    product: Azure Key Vault Premium, key devtest-signing in Platform Dev/Test\n    module: keyvault-premium\n    owner: Platform\n    key_establishment: none\n    signature: ECDSA P-256\n'),
     'a mitigation with no review date': ('    review_by: 2028-02-01\n  - id: M2\n', '  - id: M2\n'),
+    'an entry naming a module that is not in the module inventory': ('    module: rhel9-openssl\n', '    module: rhel8-openssl\n'),
+    'an entry naming no module': ('    module: rhel9-openssl\n', ''),
     'an owner the tagging framework does not know': ('    owner: Fleet Operations\n    key_establishment: none\n    signature: not yet recorded\n', '    owner: Fleet Ops\n    key_establishment: none\n    signature: not yet recorded\n'),
 }
 failed = []

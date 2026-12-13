@@ -13,6 +13,8 @@ The rules:
   (5) The inventory matches what the repository builds: the PKI authorities' keys, the
       vault signing keys' curve, the circuits' DH group, Splunk's TLS curve, and the
       edge's TLS versions.
+  (6) Every entry names the module it runs on: an id in fips-modules.yaml, provider, or
+      unidentified. The check lists the unidentified ones, and the modules no entry names.
 
 Run from the repository root: python infra/crypto/check_inventory.py [inventory]
 """
@@ -32,9 +34,10 @@ ROUTES = {'configure', 'update', 'replace', 'provider'}
 FLAGS = set(inv['flags_meaning'])
 OWNERS = set(tagging['tags']['owner-team']['allowed'])
 NOT_APPROVED = re.compile(r'RSA-(1024|2048)\b|\bDSA\b|EdDSA|Ed25519|X25519|P-256|secp256r1|prime256v1|P-224|group (1|2|5|14|22|23|24)\b')
-FIELDS = ('use', 'protocol', 'product', 'owner', 'key_establishment', 'signature', 'certificate', 'flags', 'status', 'pqc_path')
+FIELDS = ('use', 'protocol', 'product', 'module', 'owner', 'key_establishment', 'signature', 'certificate', 'flags', 'status', 'pqc_path')
 
 entries = {e['id']: e for e in inv['entries']}
+modules = {m['id'] for m in yaml.safe_load(open(os.path.join(HERE, 'fips-modules.yaml'), encoding='utf-8'))['modules']}
 mitigations = {m['id']: m for m in inv['mitigations']}
 
 # (1) to (4) Each entry.
@@ -97,9 +100,22 @@ edge = open(os.path.join(INFRA, 'landing-zone', 'edge', 'kestrel.auto.tfvars'), 
 if 'tls = "1.2"' in edge and 'edge-tls-partner' not in entries:
     errors.append('the edge holds an application at TLS 1.2, which the inventory must record')
 
+# (6) Each entry's module, and each module's entries.
+named = set()
+for eid, e in entries.items():
+    mods = e.get('module')
+    mods = mods if isinstance(mods, list) else [mods]
+    for m in mods:
+        if m not in modules | {'provider', 'unidentified'}:
+            errors.append(f'{eid}: module {m!r} is not in fips-modules.yaml')
+        named.add(m)
+unidentified = sorted(eid for eid, e in entries.items() if 'unidentified' in (e['module'] if isinstance(e['module'], list) else [e['module']]))
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 counts = {s: sum(1 for e in entries.values() if e['status'] == s) for s in sorted(STATUSES)}
 print(f"{len(entries)} cryptographic uses inventoried, {dict((k, v) for k, v in counts.items() if v)}, "
       f"{len(mitigations)} mitigations, each matching what the repository builds")
+print(f"{len(unidentified)} run on a module not yet identified, for DA-3.1.3: {', '.join(unidentified)}")
+print(f"modules in fips-modules.yaml that no entry names yet: {', '.join(sorted(modules - named))}")

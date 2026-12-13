@@ -1,7 +1,9 @@
 # KESTREL's cryptographic module inventory. DA-3.1.1, under the KMP's TLS and
 # algorithm baselines. Every module KESTREL relies on is listed with the FIPS 140-3
 # level the KMP requires, the systems that depend on it, and the operating state
-# that keeps it inside its validation.
+# that keeps it inside its validation. The algorithms, key lengths, and protocol versions
+# each system uses through a module are in inventory.yaml, whose entries name their module
+# by its id here, so the two files read as one cryptographic inventory.
 #
 # The CMVP certificate number and validated version are recorded from the CMVP
 # listing when each module is procured, and rechecked when its status changes.

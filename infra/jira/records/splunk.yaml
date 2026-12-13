@@ -1,7 +1,8 @@
 # Intake record, backfilled. Splunk Enterprise, Enterprise Security, and SOAR was fielded in Phase 1 before intake existed, so this
 # record was written after the fact from its built configuration, and the PMO ISSE
 # approved it on 2028-01-14. Answers marked [ANSWER REQUIRED] wait for the threat model
-# to confirm them.
+# to confirm them. Its vendor add-ons were approved with it, and are listed under its
+# Assets record.
 record: Splunk Enterprise, Enterprise Security, and SOAR
 backfilled: true
 status: Approved
@@ -14,6 +15,7 @@ fields:
   payload_vendor_terms: None
   delivery_date: Delivered 2027-05-24, before intake existed
   api_schemas: Splunk's published REST API reference for the deployed version
+  extends: None
 answers:
   Users and exposure: Internal users
   Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]

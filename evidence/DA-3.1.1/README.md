@@ -1,5 +1,7 @@
 # DA-3.1.1: FIPS 140-Validated Module Selection and Inventory
 
+**Amended 2028-01-30.** Under CCB-2027-084, SABER v2.0 has the module inventory also record the algorithms each system uses through each module. Each cryptographic inventory entry now names its module, and a check requires it. Six uses run on a module the repository does not yet record, and DA-3.1.3's estate scan identifies them in Phase 2.
+
 > **Notional system.** KESTREL is fictional. Artifacts marked Real exist in this repository and pass its checks. Those marked Notional are what a live system would hold.
 
 | Field | Value |

@@ -17,6 +17,7 @@ fields:
   payload_vendor_terms: None
   delivery_date: Phase 2
   api_schemas: openapi.yaml in the alert triage service's repository, for the endpoint Splunk SOAR calls
+  extends: None
 answers:
   Users and exposure: Internal users
   Interfaces exposed: Internal or service-to-service API [ANSWER REQUIRED]

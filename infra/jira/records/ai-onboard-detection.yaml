@@ -17,6 +17,7 @@ fields:
   payload_vendor_terms: Payload vendor A and B data rights terms, which keep each vendor's data in its own training sets
   delivery_date: Phase 3, when the fleet arrives
   api_schemas: None
+  extends: None
 answers:
   Users and exposure: Internal users
   Interfaces exposed: None [ANSWER REQUIRED]

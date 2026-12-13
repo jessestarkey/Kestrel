@@ -17,6 +17,7 @@ fields:
   payload_vendor_terms: None
   delivery_date: Phase 2
   api_schemas: openapi.yaml in the analyst assistant's repository, for the question endpoint the mission teams call
+  extends: None
 answers:
   Users and exposure: Internal users
   Interfaces exposed: Internal or service-to-service API, Search over an index [ANSWER REQUIRED]

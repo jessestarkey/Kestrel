@@ -17,6 +17,7 @@ fields:
   payload_vendor_terms: None
   delivery_date: Phase 1, under CCB-2027-064
   api_schemas: Atlassian's published OpenAPI 3.0 file for the Confluence Data Center REST API, checked against 10.2.22
+  extends: None
 answers:
   Users and exposure: Internal users, Internet-facing endpoints
   Interfaces exposed: Internal or service-to-service API, Search over an index

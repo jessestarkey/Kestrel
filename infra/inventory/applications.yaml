@@ -24,6 +24,10 @@
 # record. Recovery objectives belong to the segment or backup baseline system the record
 # names, never to the record.
 #
+# An add-on installed into a product, such as a Splunk add-on or a Confluence app, is
+# listed under its host's record as add_ons, since it runs with the host's access and is
+# retired with it.
+#
 # Third-party records follow the supplier register in tools/suppliers/suppliers.yaml,
 # which holds the supplier's tier and contract. Vendor-hosted models are registered under
 # GV-4.6.3 when the board tiers them. Versions pinned in code are checked against them,
@@ -210,6 +214,22 @@ applications:
     classification: CUI
     intake: splunk.yaml
     opened: 2027-05-24
+    # The vendor add-ons that parse each log source, one per product infra/splunk/sources.yaml
+    # names. Each was approved with Splunk's backfilled intake record, and a new one comes
+    # through intake naming Splunk as the product it is an add-on to (ASP Section 1).
+    add_ons:
+      - { product: Cisco ACI, version: recorded at installation }
+      - { product: Corelight, version: recorded at installation }
+      - { product: CyberArk, version: recorded at installation }
+      - { product: DMTF Redfish, version: recorded at installation }
+      - { product: Infoblox, version: recorded at installation }
+      - { product: Microsoft Azure and Entra ID, version: recorded at installation }
+      - { product: Microsoft Defender, version: recorded at installation }
+      - { product: Microsoft Windows, version: recorded at installation }
+      - { product: NetApp StorageGRID, version: recorded at installation }
+      - { product: Nozomi Networks, version: recorded at installation }
+      - { product: Palo Alto Networks, version: recorded at installation }
+      - { product: Unix and Linux, version: recorded at installation }
   cyberark:
     assets: KAPP-106
     origin: third-party

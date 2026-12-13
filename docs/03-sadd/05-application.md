@@ -87,7 +87,7 @@
 **Activities:**
 
 - **AP-1.2.1: Intake Request Submission and Initial Project Registration**
-    - **Description:** Establish a single submission path for proposing a new application, a major addition to an existing one, or the deployment of a self-hosted third-party or COTS product, open the application's record in the program's authoritative inventory in a proposed state, holding its purpose, whether the program builds it or acquires and deploys it as a vendor product, the named application owner and program sponsor accountable for its security, and the expected delivery timeline, and document the intake form's required fields in the ASP.
+    - **Description:** Establish a single submission path for proposing a new application, a major addition to an existing one, or the deployment of a self-hosted third-party or COTS product, including an add-on installed into a product the program already runs, open the application's record in the program's authoritative inventory in a proposed state, holding its purpose, whether the program builds it or acquires and deploys it as a vendor product, the named application owner and program sponsor accountable for its security, and the expected delivery timeline, and document the intake form's required fields in the ASP.
     - **Control Type:** Process
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 1 (Mandatory, required for ATO)

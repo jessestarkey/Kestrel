@@ -48,6 +48,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.24 | 2028-01-10 | KESTREL PMO ISSE | Separated recovery objectives, which set backups and recovery, from mission criticality, which sets severity and remediation order, in the Recovery and Risk selections |
 | 0.25 | 2028-01-21 | KESTREL PMO ISSE | Recorded CCSD tailoring action 6 as approved in ID-4.6's selection, and limited direct Azure Monitor alerting to the cloud break-glass accounts, since on-premises hosts reach Azure Monitor only through Azure Arc |
 | 0.26 | 2028-01-25 | KESTREL PMO ISSE | Added Microsoft Intune to DI-4.1's selection, co-managing the compliance workload so Entra ID receives each workstation's and session host's compliance state (CCB-2027-082) |
+| 0.27 | 2028-01-30 | KESTREL PMO ISSE | Took up SABER v2.0's Browser and Development Tool Extension Control under DI-5.1, scheduled with its other activities, CCB-2027-084 |
 
 ---
 
@@ -74,7 +75,7 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 | Phase | Target Timeframe | Dependencies Satisfied / Rationale | Funding Status | Major Outcomes in This Phase |
 |---|---|---|---|---|
 | Phase 1, Foundation | 2027-01-01 to 2028-06-30 | Builds what everything else assumes, namely the landing zone and hubs, identity and privileged access, keys and PKI, the pipeline, logging into the security monitoring platform, backups on the four-hour recovery objective, an interim IRP, and the governance bodies and core plans. | Funded (FY27 base RDT&E and O&M, and FY28 base for the extension) | 464 activities. 166 records start here: ID (24), DI (18), NE (17), AP (31), AI (3), DA (22), DE (10), RS (2), RC (7), GV (24), RK (5), CO (3) |
-| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backups and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 499 activities. 136 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (9), RK (4), CO (4) |
+| Phase 2, Protect and Operate | 2028-07-01 to 2028-12-31 | Needs Phase 1 identity, keys, pipeline, and logging. Hardens and watches the estate, and adds application security gates, data protection, the remaining backups and recovery, detection content, and incident response. Stands up the data curation path and the training pipeline. | Funded (FY28 and FY29 base RDT&E and O&M) | 500 activities. 136 records start here: ID (6), DI (9), NE (9), AP (22), AI (37), DA (5), DE (5), RS (18), RC (8), GV (9), RK (4), CO (4) |
 | Phase 3, Mission, AI, and Fleet | 2029-01-01 to 2029-06-30 | Needs Phase 2 gates and detection. Runs AI Cyber T&E and Certification to Field for the first models. Builds serving guardrails, retraining, and the fleet and ground segment controls. Ends with the SCA assessment and the ATO decision. | Pending approval (FY29 RDT&E and O&M increment) | 193 activities. 59 records start here: ID (2), DI (2), NE (2), AP (1), AI (40), DE (2), RC (1), GV (1), RK (5), CO (3) |
 | Phase 4, Maturity | 2029-07-01 to 2029-12-31 | Needs a fielded system to tune against. Adds the Level 3 maturity outcomes, such as deception, breach and attack simulation, and RASP. | Unfunded (FY29 and FY30 request) | 36 activities. 4 records start here: AP (1), DE (3) |
 
@@ -93,7 +94,7 @@ Every record's status is Not Started, since the plan precedes Phase 1.
 | Pillar | Focus Area | Records | Activities |
 |---|---|---|---|
 | Protect | [ID: Identity](02-identity.md) | 32 | 141 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 112 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 |
 | Protect | [AP: Application](05-application.md) | 55 | 152 |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 |
@@ -104,7 +105,7 @@ Every record's status is Not Started, since the plan precedes Phase 1.
 | Manage | [GV: Governance](11-governance.md) | 34 | 123 |
 | Manage | [RK: Risk](12-risk.md) | 14 | 45 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 |
-| | **Total** | **365** | **1203** |
+| | **Total** | **365** | **1204** |
 
 ---
 

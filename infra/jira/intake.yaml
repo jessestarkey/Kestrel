@@ -32,6 +32,8 @@ fields:
     label: The expected delivery date
   - id: api_schemas
     label: Its API schemas, or None
+  - id: extends
+    label: The product it is an add-on to, or None
 
 # The fixed questions. Items marked library are the methodology's checklist items,
 # copied from KESTREL's own copy of the methodology (AP-1.4.1), which the intake check

@@ -1,5 +1,7 @@
 # AP-1.2.1: Intake Request Submission and Initial Project Registration
 
+**Amended 2028-01-30.** Under CCB-2027-084, intake also takes an add-on installed into a product KESTREL already runs, such as a Splunk add-on or a Confluence app. The request gains an eighth field naming the product the add-on extends, and every filed record answers it. Splunk's twelve vendor add-ons, fielded with it, are listed under its Assets record.
+
 > **Notional system.** KESTREL is fictional. Artifacts marked Real exist in this repository and pass its checks. Those marked Notional are what a live system would hold.
 
 | Field | Value |

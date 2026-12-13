@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.9 |
-| Date | 2028-01-10 |
+| ASP Version | 1.10 |
+| Date | 2028-01-30 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -39,6 +39,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.7 | 2028-01-02 | PMO ISSE | Asked at intake which APIs an application exposes and calls, required the schema of each exposed API, and routed APIs to testing, the runtime API inventory, and logging in Section 1 |
 | 1.8 | 2028-01-10 | PMO ISSE | Opened each application record at intake, completed it at release, and set its values from the tagging framework, in Sections 1 and 5 |
 | 1.9 | 2028-01-10 | PMO ISSE | Stated in Section 5 that an application's mission criticality can differ from where it runs, and that AI records take the AI/ML Security Plan's rating |
+| 1.10 | 2028-01-30 | PMO ISSE | Took add-ons into intake in Section 1, with a field naming the product each extends, for SABER v2.0's change to AP-1.2.1 |
 
 ---
 
@@ -54,7 +55,7 @@ Certification to Field's Branch Protection Compliance Report (`AP-4.1`) and the 
 
 *Traces to AP-1.2.1, AP-1.2.2, AP-1.2.3, and AP-1.2.4.*
 
-**One way in.** Every new application, service, agent, or COTS product enters through one intake request, the Application Intake request type in Jira Service Management. So does a major addition to an existing one, such as a new external interface or a new data source. The request comes before design starts or a purchase is made. The PMO ISSE approves it before any work begins. The request type is defined in [`infra/jira/intake.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/jira/intake.yaml), which a check holds to this section.
+**One way in.** Every new application, service, agent, or COTS product enters through one intake request, the Application Intake request type in Jira Service Management. So does a major addition to an existing one, such as a new external interface or a new data source. An add-on installed into a product KESTREL already runs, such as a Splunk add-on or a Confluence app, enters the same way. The request comes before design starts or a purchase is made. The PMO ISSE approves it before any work begins. The request type is defined in [`infra/jira/intake.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/jira/intake.yaml), which a check holds to this section.
 
 **What the request records.**
 
@@ -65,6 +66,7 @@ Certification to Field's Branch Protection Compliance Report (`AP-4.1`) and the 
 - The payload vendor terms it falls under
 - The expected delivery date
 - Its API schemas, or None
+- The product it is an add-on to, or None
 
 **The fixed questions.** Every requesting team answers the same questions at intake, choosing from fixed options. Eleven are the threat modeling methodology's feature checklist items, asked word for word, so the answers carry into the threat model. The other four cover what that generic checklist cannot ask about KESTREL.
 

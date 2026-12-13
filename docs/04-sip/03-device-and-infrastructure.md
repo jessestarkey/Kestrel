@@ -684,6 +684,7 @@
 | DI-5.1.2: Device Control | 2 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 | DI-5.1.3: Application Control | 2 | Technical | None | Level 1 | Continuous | Extensive | One-Time: Moderate; Recurring: Moderate | Long-term (6+ months) |
 | DI-5.1.4: Collaborative Computing Device Control | 2 | Technical | None | Level 1 | Continuous | Low | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
+| DI-5.1.5: Browser and Development Tool Extension Control | 2 | Technical | None | Level 1 | Continuous | Moderate | One-Time: Low; Recurring: Low | Short-term (1–3 months) |
 
 ### DI-5.2: Malicious Code Protection
 

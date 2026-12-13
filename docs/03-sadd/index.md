@@ -205,7 +205,7 @@ Each focus area file follows the SABER template's outcome block. Every in-scope 
 | Pillar | Focus Area | Outcomes In / Out | Activities | Status |
 |---|---|---|---|---|
 | Protect | [ID: Identity](02-identity.md) | 32 / 0 | 141 | Written |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 / 0 | 112 | Written |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 / 0 | 113 | Written |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 / 2 | 125 | Written |
 | Protect | [AP: Application](05-application.md) | 55 / 0 | 152 | Written |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 / 1 | 187 | Written |

@@ -23,6 +23,9 @@ The rules:
   (7) The release template completes the record before signing, on the release runner,
       whose identity alone reads the inventory token.
   (8) Every application threat model rates its application as the inventory record does.
+  (9) Every add-on names its product and version. Every vendor add-on infra/splunk/sources.yaml
+      parses with is listed under Splunk's record, and every intake request for an add-on
+      names a product with an application record.
 
 Run from the repository root: python infra/inventory/check_applications.py [path-to-register]
 """
@@ -184,6 +187,26 @@ for meta in sorted(glob.glob(os.path.join(models_dir, '*', '01-metadata.yml'))):
     elif got != apps[app].get('mission_criticality'):
         errors.append(f"{app}: its threat model rates it {got}, its record {apps[app].get('mission_criticality')}")
     rated += 1
+
+# (9)
+for rid, r in apps.items():
+    for a in r.get('add_ons') or []:
+        if not (a.get('product') and a.get('version')):
+            errors.append(f'{rid}: an add-on needs its product and version')
+sources = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'sources.yaml'), encoding='utf-8'))
+parsed = set()
+for s in (sources.get('sources') or []):
+    p = s.get('parser') or {}
+    if p.get('kind') == 'vendor-addon':
+        parsed |= {x.strip().removeprefix('and ').strip() for x in p['product'].split(', ')}
+listed = {a.get('product') for a in (apps.get('splunk', {}).get('add_ons') or [])}
+for p in sorted(parsed - listed):
+    errors.append(f'splunk: parses with the {p} add-on, which its record does not list')
+names = {r.get('name') for r in apps.values()}
+for name, rec in intakes.items():
+    host = str((rec.get('fields') or {}).get('extends') or 'None')
+    if host != 'None' and host not in names:
+        errors.append(f'{name}: an add-on to {host}, which has no application record')
 
 if errors:
     print('\n'.join(errors))

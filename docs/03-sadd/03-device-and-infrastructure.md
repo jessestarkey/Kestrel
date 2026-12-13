@@ -1311,7 +1311,7 @@
 - **CM-7(5) (partial):** Application Control's deny-by-default allowlist is this enhancement's method, partial for the same agentable-fleet scope. With CM-7(2), it fulfills what Secure Compute Baselines defers here.
 - **MP-7 (partial):** Device Control's restriction on removable media, cited at the base and partial for the EPP-enforced slice rather than all media handling.
 - **SC-41 (partial):** Device Control's logical restriction of USB, Bluetooth, and other I/O ports. Partial because it does not cover physical port removal.
-- **CM-11 (full):** carried by Application Control, whose allowlist blocks unapproved installs. The Governance focus area's Rules of Behavior and Acceptable Use Policy states the user policy.
+- **CM-11 (full):** carried by Application Control, whose allowlist blocks unapproved installs, and by Browser and Development Tool Extension Control for the extensions those allowlists cannot see. The Governance focus area's Rules of Behavior and Acceptable Use Policy states the user policy.
 - **SC-18 (partial):** carried by Application Control and Attack Surface Reduction, which define allowed scripts and block macro and obfuscated-script vectors. Partial because the Application focus area covers mobile code the program's own applications serve.
 - **SC-15 (full):** carried by Collaborative Computing Device Control, which blocks remote activation of cameras and microphones and shows when they are in use.
 - **Declined:** the CM-7 base and CM-7(1) stay with the baseline outcomes and Unapproved Service Usage Monitoring and Alerting.
@@ -1369,6 +1369,17 @@
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
     - **Supplemental Guidance:** This activity carries the outcome's SC-15 (full) mapping. In classified spaces, procure endpoints without cameras and microphones or disable them in firmware, since an indicator light is not enough. The PSO decides what may enter a secure space.
+
+- **DI-5.1.5: Browser and Development Tool Extension Control**
+    - **Description:** Allow managed endpoints to install only approved browser and development tool extensions, blocking all others through managed policy, and document the allowlist and its approval process in the CMP.
+    - **Control Type:** Technical
+    - **Cross-Cutting Discipline:** None
+    - **Maturity Model:** Level 1 (Mandatory, required for ATO)
+    - **ConMon Activity:** Continuous
+    - **Level of Effort:** Moderate
+    - **Cost:** One-Time: Low; Recurring: Low
+    - **Time Estimation:** Short-term (1–3 months)
+    - **Supplemental Guidance:** This activity contributes to the outcome's CM-7(5) (partial) and CM-11 (full) mappings for code that runs inside a browser or development environment, which the executable allowlist does not see. The DISA browser STIGs already require an extension allowlist. Record each approved extension in the authoritative inventory against the browsers or development environments it runs in, and review it again when its publisher or requested permissions change.
 
 ### DI-5.2: Malicious Code Protection
 

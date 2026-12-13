@@ -7138,6 +7138,11 @@
    "phase": 2,
    "level": 1
   },
+  "DI-5.1.5": {
+   "title": "Browser and Development Tool Extension Control",
+   "phase": 2,
+   "level": 1
+  },
   "DI-5.2.1": {
    "title": "Behavioral Anti-Malware",
    "phase": 1,
