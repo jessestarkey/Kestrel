@@ -1,0 +1,57 @@
+---
+# Creates one sponsored vendor engineer's account for one support case. ID-1.2.4 and
+# ID-1.2.5, under AMP Section 3 and infra/identity/external-trust.yaml.
+#
+# Ansible Automation Platform runs it when the sponsor approves the vendor's request in
+# Jira, passing the request's values. The account goes in the Support OU, names its
+# sponsor as manager, expires with the case, joins only the vendor sign-in group, and is
+# bound to the one ECA certificate the vendor presented. Entra Connect synchronizes the
+# binding to certificateUserIds, which is confirmed in the first vendor's pilot. IT
+# Operations then assigns the vendor access package in Entra ID.
+# Run from infra/ansible: ansible-playbook create-vendor-account.yml -e @request.yml
+- name: Create a sponsored vendor account
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    register_file: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/external-trust.yaml') | from_yaml }}"
+    vendors: "{{ register_file.external_users.vendors }}"
+    # From the Jira request: vendor_sam, vendor_name, sponsor_sam, case, expires, and the
+    # certificate's subject key identifier, ski.
+  tasks:
+    - name: Refuse a request that breaks the AMP's terms
+      ansible.builtin.assert:
+        that:
+          - vendor_sam is match('^kv-[a-z0-9-]+$')
+          - (expires | to_datetime('%Y-%m-%d') - now()).days < vendors.max_days
+          - ski is match('^[0-9a-fA-F]{40}$')
+          - case | length > 0
+        fail_msg: A vendor account needs a kv- name, one case, an expiry within the case limit, and one certificate
+
+    - name: Create the account, bound to its certificate and sponsor, and expiring with its case
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ vendor_sam }}"
+          Name: "{{ vendor_name }}"
+          Sponsor: "{{ sponsor_sam }}"
+          Case: "{{ case }}"
+          Expires: "{{ expires }}"
+          Ski: "{{ ski }}"
+          Ou: "{{ vendors.ou }}"
+          Group: "{{ vendors.ad_group }}"
+        script: |
+          param($Sam, $Name, $Sponsor, $Case, $Expires, $Ski, $Ou, $Group)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          $sponsorDn = (Get-ADUser -Identity $Sponsor).DistinguishedName
+          if (-not (Get-ADUser -Filter "SamAccountName -eq '$Sam'")) {
+            $user = @{
+              Name = $Name; SamAccountName = $Sam; Path = "$Ou,OU=KESTREL,$domain"
+              Manager = $sponsorDn; AccountExpirationDate = [datetime]$Expires
+              Description = "Vendor support, case $Case. Sponsored under AMP Section 3."
+              SmartcardLogonRequired = $true; Enabled = $true
+              OtherAttributes = @{ altSecurityIdentities = "X509:<SKI>$Ski" }
+            }
+            New-ADUser @user
+            Add-ADGroupMember -Identity $Group -Members $Sam
+            $Ansible.Changed = $true
+          }

@@ -163,6 +163,10 @@ jobs:
         run: |
           python3 infra/identity/check_break_glass.py
           python3 infra/identity/test_check_break_glass.py
+      - name: Check the certificate trust store and external users
+        run: |
+          python3 infra/identity/check_external_trust.py
+          python3 infra/identity/test_check_external_trust.py
       - name: Check device compliance against CMP Section 5
         run: |
           python3 infra/endpoint/check_device_compliance.py

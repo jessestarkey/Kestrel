@@ -1,0 +1,100 @@
+# Tests for the certificate trust store and the vendor access package, against mock
+# providers so they need no tenant. Run from infra/identity/entra: tofu test
+
+mock_provider "azuread" {
+  mock_resource "azuread_user" {
+    defaults = { object_id = "88888888-8888-8888-8888-888888888888" }
+  }
+  mock_resource "azuread_application_registration" {
+    defaults = { client_id = "44444444-4444-4444-4444-444444444444", id = "/applications/55555555-5555-5555-5555-555555555555" }
+  }
+  mock_resource "azuread_group" {
+    defaults = { object_id = "11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_directory_role" {
+    defaults = { object_id = "22222222-2222-2222-2222-222222222222" }
+  }
+  mock_resource "azuread_administrative_unit" {
+    defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
+  }
+  mock_resource "azuread_access_package_catalog" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666" }
+  }
+  mock_resource "azuread_access_package" {
+    defaults = { id = "77777777-7777-7777-7777-777777777777" }
+  }
+  mock_resource "azuread_access_package_resource_catalog_association" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666/AadGroup/11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_authentication_strength_policy" {
+    defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
+  }
+}
+
+mock_provider "msgraph" {}
+
+variables {
+  tenant_id        = "00000000-0000-0000-0000-000000000000"
+  state_passphrase = "test-only-passphrase"
+  trust_anchor_certificates = {
+    dod-root-ca-3         = "TU9DSw=="
+    dod-root-ca-6         = "TU9DSw=="
+    dod-id-ca-72          = "TU9DSw=="
+    dod-id-ca-73          = "TU9DSw=="
+    eca-root-ca-4         = "TU9DSw=="
+    identrust-eca-s23     = "TU9DSw=="
+    widepoint-orc-eca-8   = "TU9DSw=="
+    kestrel-breakglass-ca = "TU9DSw=="
+  }
+}
+
+run "eca_authorities_sign_in_only_vendors" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for s in msgraph_update_resource.x509_method.body.certificateAuthorityScopes :
+      s.includeTargets[0].id == var.sign_in_groups["vendor_users"]
+      if startswith(s.subjectKeyIdentifier, "NOTIONAL-ECA") || strcontains(s.subjectKeyIdentifier, "IDENTRUST") || strcontains(s.subjectKeyIdentifier, "ORC-ECA")
+    ])
+    error_message = "Every ECA authority must be scoped to the vendor sign-in group."
+  }
+
+  assert {
+    condition     = length(msgraph_resource.trust_anchor) == 8
+    error_message = "Every Phase 1 anchor must be in the trust store."
+  }
+}
+
+run "revocation_is_required_except_for_break_glass" {
+  command = plan
+
+  assert {
+    condition     = msgraph_update_resource.x509_method.body.crlValidationConfiguration.state == "enabled"
+    error_message = "Certificate sign-in must require a CRL."
+  }
+
+  assert {
+    condition     = msgraph_update_resource.x509_method.body.crlValidationConfiguration.exemptedCertificateAuthoritiesSubjectKeyIdentifiers == ["NOTIONAL-KESTREL-BG"]
+    error_message = "Only the offline break-glass CA may be exempt from the CRL check."
+  }
+
+  assert {
+    condition     = msgraph_update_resource.x509_method.body.authenticationModeConfiguration.x509CertificateAuthenticationDefaultMode == "x509CertificateMultiFactor"
+    error_message = "Certificate sign-in must be multifactor."
+  }
+}
+
+run "vendors_are_assigned_for_a_case_and_reviewed_monthly" {
+  command = plan
+
+  assert {
+    condition     = azuread_access_package_assignment_policy.vendor_support.requestor_settings[0].scope_type == "NoSubjects" && azuread_access_package_assignment_policy.vendor_support.duration_in_days == 30
+    error_message = "Vendors cannot request access, and an assignment lasts at most 30 days."
+  }
+
+  assert {
+    condition     = azuread_access_package_assignment_policy.vendor_support.assignment_review_settings[0].review_frequency == "monthly" && azuread_access_package_assignment_policy.vendor_support.assignment_review_settings[0].review_type == "Manager"
+    error_message = "The sponsor, as manager, must review vendor access every month."
+  }
+}

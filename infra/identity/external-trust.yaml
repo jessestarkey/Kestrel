@@ -1,0 +1,79 @@
+# KESTREL's certificate trust store and external users as data. ID-1.2.1, ID-1.2.2,
+# ID-1.2.4, ID-1.2.5, and ID-1.2.6, under AMP Sections 1, 2, and 3 and the AMP Appendix.
+#
+# Entra ID accepts a certificate sign-in only from a certificate authority in its PKI
+# trust store. The Entra root builds the store and the certificate sign-in method from
+# this file, so every authority KESTREL trusts, and who may use it, is listed here once.
+# check_external_trust.py holds this file to the authentication policy, the break-glass
+# register, the program PKI, and the AMP.
+#
+# NOTIONAL: the subject key identifiers and hashes below are placeholders. The pipeline
+# takes each certificate from its source, refuses one whose SHA-256 differs, and passes
+# the bytes to the Entra root. DISA's PKI bundles and each ECA provider's repository are
+# the sources.
+
+trust_store: KESTREL Certificate Trust Store
+
+# Entra ID checks revocation against each authority's CRL only. It does not use OCSP.
+# CCB-2027-083 accepted CRL checking for ID-1.2.2's "OCSP or CRL".
+revocation:
+  method: crl
+  require_crl: true
+  # The break-glass CA is offline and its CRL is published from the data center, which a
+  # recovery may have lost. Exempting it keeps the cloud break-glass account usable. Its
+  # certificate is revoked by removing the authority from this store instead.
+  exempt: [kestrel-breakglass-ca]
+
+# How a certificate finds its account, highest priority first. CACs bind on the principal
+# name, and ECA certificates on their subject key identifier. Each vendor certificate
+# therefore maps to one account only. Both write certificateUserIds, which Entra Connect
+# synchronizes from each account's altSecurityIdentities.
+bindings:
+  - { priority: 1, field: PrincipalName, property: certificateUserIds }
+  - { priority: 2, field: SubjectKeyIdentifier, property: certificateUserIds }
+
+# Each authority's scope is the sign-in group allowed to use it. all means every user the
+# authentication policy admits.
+anchors:
+  dod-root-ca-3: { pki: DoD PKI, role: root, subject: DoD Root CA 3, ski: NOTIONAL-DOD-ROOT-3, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODROOTCA3.crl, expires: 2029-12-30, scope: all, phase: 1 }
+  dod-root-ca-6: { pki: DoD PKI, role: root, subject: DoD Root CA 6, ski: NOTIONAL-DOD-ROOT-6, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODROOTCA6.crl, expires: 2047-01-24, scope: all, phase: 1 }
+  dod-id-ca-72: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-72, ski: NOTIONAL-DOD-ID-72, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_72.crl, expires: 2029-08-19, scope: all, phase: 1 }
+  dod-id-ca-73: { pki: DoD PKI, role: intermediate, subject: DOD ID CA-73, ski: NOTIONAL-DOD-ID-73, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/DODIDCA_73.crl, expires: 2029-08-19, scope: all, phase: 1 }
+  eca-root-ca-4: { pki: ECA, role: root, subject: ECA Root CA 4, ski: NOTIONAL-ECA-ROOT-4, sha256: NOTIONAL, crl: http://crl.disa.mil/crl/ECAROOTCA4.crl, expires: 2029-12-30, scope: vendor_users, phase: 1 }
+  identrust-eca-s23: { pki: ECA, role: intermediate, subject: IdenTrust ECA Component S23, ski: NOTIONAL-IDENTRUST-S23, sha256: NOTIONAL, crl: http://crl.identrust.com/ECAS23.crl, expires: 2028-11-14, scope: vendor_users, phase: 1 }
+  widepoint-orc-eca-8: { pki: ECA, role: intermediate, subject: WidePoint ORC ECA 8, ski: NOTIONAL-ORC-ECA-8, sha256: NOTIONAL, crl: http://crl.orc.com/CRLs/ORCECA8.crl, expires: 2029-03-02, scope: vendor_users, phase: 1 }
+  kestrel-breakglass-ca: { pki: KESTREL PKI, role: intermediate, subject: KESTREL-BREAKGLASS-CA, ski: NOTIONAL-KESTREL-BG, sha256: NOTIONAL, crl: http://pki.kestrel.mil/crl/kestrel-breakglass-ca.crl, expires: 2031-10-01, scope: break_glass, phase: 1 }
+
+# Partner nations' PKIs join in Phase 3, when each memorandum of agreement is signed.
+# Adding one is a CCSD revision trigger.
+partners: { phase: 3, scope: partner_users, anchors: [] }
+
+# External people. Each is sponsored, bound to one certificate, limited to its
+# entitlements, and reviewed monthly by its sponsor.
+external_users:
+  vendors:
+    who: Vendor support engineers
+    phase: 1
+    credential: eca-hardware
+    ou: "OU=Support,OU=External"
+    sign_in_group: vendor_users
+    ad_group: KESTREL-EXT-Vendor-Users
+    sponsor: Fleet Operations' operations lead
+    # The sponsor is the account's manager, and the account expires with its support case.
+    sponsor_attribute: manager
+    expires_with: the support case, at most 30 days
+    max_days: 30
+    binding: SubjectKeyIdentifier
+    # The only things a vendor account may hold.
+    entitlements: [vendor VDI pool, the case's CyberArk vendor session]
+    package: External Vendor Support
+    review: { frequency: monthly, reviewer: sponsor, on_no_decision: removeAccess }
+  partners:
+    who: Coalition partner users
+    phase: 3
+    credential: partner-hardware
+    ou: "OU=Partners,OU=External"
+    sign_in_group: partner_users
+    sponsor: The KESTREL sponsor named in the nation's memorandum of agreement
+    entitlements: [Mission Team 2's partner API, products released to their own nation]
+    review: { frequency: monthly, reviewer: sponsor, on_no_decision: removeAccess }

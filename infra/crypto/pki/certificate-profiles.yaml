@@ -52,12 +52,17 @@ authorities:
     held_in: Key Vault Premium in Platform Prod, as istiod's plug-in CA
     certificate_years: 2
 
-# Authorities KESTREL relies on but does not run. The identity provider holds their
-# anchors, and each is trusted only for the purposes listed.
+# Authorities KESTREL relies on but does not run, each trusted only for the purposes
+# listed. infra/identity/external-trust.yaml holds the ones Entra ID trusts for sign-in,
+# with their issuing authorities and scopes. CAC issuing authorities chain only to the
+# RSA roots, so the ECC roots are trusted for edge server TLS alone.
 external_anchors:
   - id: dod-pki
-    anchors: [DoD Root CA 3, DoD Root CA 4, DoD Root CA 5, DoD Root CA 6]
+    anchors: [DoD Root CA 3, DoD Root CA 6]
     trusted_for: [user authentication, edge server TLS]
+  - id: dod-pki-ecc
+    anchors: [DoD Root CA 4, DoD Root CA 5]
+    trusted_for: [edge server TLS]
   - id: eca
     anchors: [ECA Root CA 4]
     trusted_for: [vendor and partner authentication]

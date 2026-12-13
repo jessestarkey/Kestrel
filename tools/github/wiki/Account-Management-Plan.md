@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.0 |
-| Date | 2028-01-21 |
+| AMP Version | 2.1 |
+| Date | 2028-01-29 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -43,6 +43,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.8 | 2028-01-16 | KESTREL ISSM | Recorded the entitlement catalog and the Access Request workflow, with Entra access packages for the VDI host pools |
 | 1.9 | 2028-01-17 | KESTREL ISSM | Added identity threat detection and risk-based sign-in to Section 7, and the SCuBA tenant hardening baseline to Section 2 |
 | 2.0 | 2028-01-21 | KESTREL ISSM | Built the break-glass accounts from a register in Section 11 and recorded tailoring action 6 as approved. Replaced the alternate site's direct Azure Monitor alerting, which needs Azure Arc, with Splunk and a call to the Security Team |
+| 2.1 | 2028-01-29 | KESTREL ISSM | Built the certificate trust store and certificate sign-in method from a register in Section 2, and added sponsored vendor accounts and their monthly review to Section 1 |
 
 ---
 
@@ -54,7 +55,7 @@ This AMP governs every identity inside KESTREL's authorization boundary, namely 
 
 ## 1. Identity Proofing and Population Management
 
-*Traces to ID-1.1.1 and ID-1.1.6.*
+*Traces to ID-1.1.1, ID-1.1.6, ID-1.2.4, ID-1.2.5, and ID-1.2.6.*
 
 | Population | Identity Assurance Level | How proofing is met | Why this level |
 |---|---|---|---|
@@ -71,6 +72,8 @@ An identity is re-proofed when any of the following occurs:
 - The person returns after more than 12 months without a KESTREL account.
 - A partner nation's agreement is renewed, which re-proofs every user from that nation.
 - The person's name or citizenship record changes.
+
+**External users.** Every partner and vendor account has a named KESTREL sponsor, and [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) records each population's terms. A vendor engineer's account is created only when Fleet Operations' operations lead approves the vendor's request for one support case. The account names the sponsor as its manager, expires with the case after at most 30 days, and is bound to the one ECA certificate the vendor presented. It may hold only the vendor VDI pool and that case's CyberArk session. Each month the sponsor re-attests every vendor account, and access no one re-attests is removed. Partner users follow the same terms from Phase 3, under each nation's memorandum of agreement.
 
 *Traces to ID-1.3.1 and ID-1.3.2.*
 
@@ -89,9 +92,11 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 ## 2. Authentication Policy
 
-*Traces to ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.3.*
+*Traces to ID-1.2.1, ID-1.2.2, ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.3.*
 
 **Primary authenticators.** Every person authenticates with a hardware certificate, namely the CAC for DoD staff, performers, the CSSP, and penetration testers, and a partner PKI or ECA certificate for partners and vendors. Cloud sign-in uses Microsoft Entra certificate-based authentication, and data center sign-in uses Active Directory smart card logon. No user role has a password path. FIPS 140-3 validated hardware keys, namely YubiKey 5 FIPS Series keys, are used only for the cloud break-glass accounts under Section 11.
+
+**Trusted certificate authorities.** Entra ID accepts a certificate only from an authority in its trust store, which [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) lists with each authority's CRL and the group allowed to use it. DoD PKI authorities serve every user, ECA authorities serve only vendors, and the break-glass CA serves only the break-glass accounts. Entra ID checks each certificate against its authority's CRL and refuses an authority without one. The offline break-glass CA is the one exemption, because a recovery may have lost the server that publishes its CRL. A CAC finds its account by the principal name in the certificate, and an ECA certificate by its subject key identifier. Each vendor certificate therefore signs in one account only.
 
 **Step-up.** A fresh certificate authentication is required for four actions. They are activating any Tier 0 or Tier 1 role, approving a release to a partner nation, approving an AI agent's action that affects a flight, and approving a change in the Configuration Control Board's queue.
 
@@ -310,7 +315,7 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 
 **Status Taxonomy and Marking Convention** *(ID-1.1.4)*: Directory attributes mark each identity as government, performer, partner with its nation code, CSSP, penetration tester, or vendor. Display names carry the matching prefix.
 
-**Approved External Certificate Authorities** *(ID-1.2.1)*: The DoD-approved ECA providers and the partner PKIs named in each partner nation's memorandum of agreement, held in the identity provider's trust store.
+**Approved External Certificate Authorities** *(ID-1.2.1)*: ECA Root CA 4, with the IdenTrust ECA Component S23 and WidePoint ORC ECA 8 issuing authorities, scoped to vendor engineers. Partner PKIs join from Phase 3, as each nation's memorandum of agreement names them. [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) holds the list, and Entra ID's trust store is built from it.
 
 **Assurance-Level-to-Resource-Sensitivity Mapping** *(ID-2.1.2)*:
 
