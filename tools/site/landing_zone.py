@@ -79,6 +79,12 @@ def tfvars(path):
 common = tfvars(os.path.join(INFRA, 'landing-zone', 'spokes', 'common.tfvars'))
 order = ['dmz', 'vdi', 'plat-devtest', 'plat-prod', 'ml-devtest', 'ml-prod', 'mt1-devtest', 'mt1-prod', 'mt2-devtest', 'mt2-prod']
 spokes = [tfvars(os.path.join(INFRA, 'landing-zone', 'spokes', f'{n}.tfvars')) for n in order]
+# The recovery network in US Gov Arizona, built like a spoke inside Platform Prod's
+# subscription, with its own root. It holds recovery data only.
+recovery = tfvars(os.path.join(INFRA, 'landing-zone', 'recovery-keys', 'kestrel.auto.tfvars'))
+rk = open(os.path.join(INFRA, 'landing-zone', 'recovery-keys', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+recovery.update(name='recovery-keys', subnets={'private-endpoints': re.search(r'^private_endpoint_prefix\s*=\s*"([^"]+)"', rk, re.M).group(1)},
+                vaults=[f"kv-kdr-{n}" for n in order], backup_store='stkestrelbackupaz')
 
 # Each registered workload identity's vault grants, which the spoke roots build from the
 # workload register rather than the spoke files. DA-3.10.
@@ -146,7 +152,7 @@ edge_t = open(os.path.join(INFRA, 'landing-zone', 'edge', 'kestrel.auto.tfvars')
 edge = [dict(name=n, **dict(re.findall(r'([a-z_]+)\s*=\s*"?([^",}]+?)"?\s*(?:,|$)', body)))
         for n, body in re.findall(r'^\s*([a-z0-9-]+)\s*=\s*\{\s*(host.*?)\s*\}\s*$', re.search(r'^apps\s*=\s*\{(.*?)^\}', edge_t, re.M | re.S).group(1), re.M)]
 
-data = {'definitions': defs, 'initiatives': inits, 'assignments': assigns, 'common': common, 'spokes': spokes, 'tests': tests,
+data = {'definitions': defs, 'initiatives': inits, 'assignments': assigns, 'common': common, 'spokes': spokes, 'recovery': recovery, 'tests': tests,
         'hub': hub, 'rulebase': rulebase, 'flows': {f: flows[f] for r in rulebase['rules'] for f in r['flows'] if f in flows},
         'network': network, 'dns': dns, 'services': services, 'edge': edge,
         'runners': yaml.safe_load(open(os.path.join(INFRA, 'pipeline', 'runners.yaml'), encoding='utf-8')),

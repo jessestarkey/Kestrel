@@ -361,6 +361,30 @@ function renderRules() {
 }
 renderRules();
 
+// The recovery network's card: what it holds, and what is rebuilt there after a regional loss.
+function recoveryCard() {
+  const r = D.recovery;
+  return `<div class="card"><h2>Recovery network, US Gov Arizona</h2>
+    <dl>
+      <dt>Purpose</dt><dd>Recovery data only. After a regional loss, the cloud spokes are rebuilt here from infrastructure as code and these copies.</dd>
+      <dt>Subscription</dt><dd><span class="mono">${esc(r.subscription_id)}</span><div class="muted">Platform Prod's subscription, with its own OpenTofu root</div></dd>
+      <dt>Address space</dt><dd class="mono">${esc(r.address_space)}</dd>
+      <dt>Peering</dt><dd>Global peering to the cloud hub only, forwarded traffic allowed, no gateway transit</dd>
+      <dt>Route</dt><dd><code>0.0.0.0/0</code> to the hub firewall <code>${esc(r.hub_firewall_ip)}</code></dd>
+      <dt>Inbound</dt><dd>Denied unless a mapped flow allows it: the key import job (F42) and the backup copies (F20 and F49)</dd>
+      <dt>Recovery vaults</dt><dd>${r.vaults.map(v => `<code>${esc(v)}</code>`).join('<br>')}<div class="muted">Each holds the same imported keys as its spoke's own vault</div></dd>
+      <dt>Backup store</dt><dd><code>${esc(r.backup_store)}</code>, immutable blob storage under a customer-managed key held in Arizona</dd>
+      <dt>Not yet built here</dt><dd>GitLab's and Artifactory's backups, a circuit path to an Arizona hub, and a copy of the OpenTofu state, all under RC-3.3</dd>
+    </dl>
+    ${spokeServices(r)}
+    <h2 style="margin-top:16px">Subnets</h2>
+    <div class="tablewrap"><table><thead><tr><th>Subnet</th><th>Prefix</th></tr></thead><tbody>
+    ${Object.entries(r.subnets).map(([k, v]) => `<tr><td>snet-${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <h2 style="margin-top:16px">Tags</h2>
+    <div class="node">${Object.entries(r.tags).map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> ${esc(v)}</span>`).join(' ')}</div></div>`;
+}
+
 // Topology: the hub at the center, each spoke peered only to it.
 let selected = 'mt1-prod';
 function renderTopology() {
@@ -389,24 +413,32 @@ function renderTopology() {
       <text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" font-size="12.5" font-weight="${sel ? 600 : 500}">${esc(s.tags.segment)}</text>
       <text x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}" font-size="11" style="fill:var(--ink-3)" font-family="var(--mono)">${esc(s.address_space)}</text></g>`;
   }).join('');
+  // The recovery network in the second region, peered globally with the hub.
+  const rv = D.recovery, rvSel = selected === 'recovery-keys', rx = W - 120, ry = H - 52;
+  const recNode = `<line x1="${cx}" y1="${cy}" x2="${rx}" y2="${ry}" stroke="var(--edge)" stroke-width="2" stroke-dasharray="7 5"/>
+    <g class="spoke-node" tabindex="0" role="button" aria-label="Recovery network, US Gov Arizona" data-name="recovery-keys">
+    <rect x="${rx - 98}" y="${ry - 30}" width="196" height="60" rx="8" fill="${rvSel ? 'var(--accent-soft)' : 'var(--panel)'}" stroke="var(--spoke)" stroke-width="${rvSel ? 3 : 2}"/>
+    <text x="${rx}" y="${ry - 10}" text-anchor="middle" font-size="12" font-weight="${rvSel ? 600 : 500}">Recovery network</text>
+    <text x="${rx}" y="${ry + 5}" text-anchor="middle" font-size="10.5" style="fill:var(--ink-2)">US Gov Arizona, recovery data only</text>
+    <text x="${rx}" y="${ry + 20}" text-anchor="middle" font-size="10.5" style="fill:var(--ink-3)" font-family="var(--mono)">${esc(rv.address_space)}</text></g>`;
   const hubSel = selected === 'hub', siteSel = D.network.sites[selected];
-  const s = (hubSel || siteSel) ? D.spokes[0] : D.spokes.find(x => x.name === selected);
+  const s = (hubSel || siteSel || rvSel) ? D.spokes[0] : D.spokes.find(x => x.name === selected);
   $('#topology').innerHTML = `<h1>Network topology</h1>
-    <p class="sub">Hub and spoke. Every spoke peers only with the cloud hub, and each subnet routes all traffic to the hub firewall, which inspects east-west and north-south alike. The data center and the alternate site reach the hub over dedicated circuits. Select the hub, a spoke, or a site to see what the code builds.</p>
+    <p class="sub">Hub and spoke. Every spoke, and the recovery network in the second region, peers only with the cloud hub, and each subnet routes all traffic to the hub firewall, which inspects east-west and north-south alike. The data center and the alternate site reach the hub over dedicated circuits. Select the hub, a spoke, or a site to see what the code builds.</p>
     <div class="topo">
-      <div class="card"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The cloud hub at the center, peered with ten spokes, with the data center and alternate site joined by circuits">
-        ${lines}${siteNodes}
+      <div class="card"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The cloud hub at the center, peered with ten spokes and the recovery network in US Gov Arizona, with the data center and alternate site joined by circuits">
+        ${lines}${recNode}${siteNodes}
         <g class="spoke-node" tabindex="0" role="button" aria-label="Cloud hub" data-name="hub">
         <circle cx="${cx}" cy="${cy}" r="34" fill="var(--hub)" stroke="var(--ink)" stroke-width="${hubSel ? 3 : 0}"/>
         <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" font-weight="600" style="fill:#fff">Hub</text>
         <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" style="fill:#fff" font-family="var(--mono)">FW ${esc(D.hub.firewall)}</text></g>
         ${nodes}</svg>
-        <div class="legend"><span><i></i>peering to the hub only</span><span><i style="border-top-color:var(--hub)"></i>circuit, carried in a CNSA tunnel</span><span>Solid ring: production. Dashed ring: dev/test.</span></div></div>
-      ${hubSel ? hubCard() : siteSel ? siteCard(selected) : `<div class="card"><h2>${esc(s.tags.segment)}</h2>
+        <div class="legend"><span><i></i>peering to the hub only</span><span><i style="border-top-color:var(--hub)"></i>circuit, carried in a CNSA tunnel</span><span><i style="border-top-style:dashed"></i>global peering to the second region</span><span>Solid ring: production. Dashed ring: dev/test.</span></div></div>
+      ${hubSel ? hubCard() : siteSel ? siteCard(selected) : rvSel ? recoveryCard() : `<div class="card"><h2>${esc(s.tags.segment)}</h2>
         <dl>
           <dt>Subscription</dt><dd class="mono">${esc(s.subscription_id)}</dd>
           <dt>Address space</dt><dd class="mono">${esc(s.address_space)}</dd>
-          <dt>Owner</dt><dd>${esc(s.tags['owner-team'])}, ${esc(s.tags.environment)}, ${esc(s.tags.criticality)}</dd>
+          <dt>Owner</dt><dd>${esc(s.tags['owner-team'])}, ${esc(s.tags.environment)}, ${esc(s.tags['mission-criticality'])}</dd>
           <dt>DNS</dt><dd><span class="mono">${esc((D.common.dns || []).join(', '))}</span>, the Platform Prod resolvers</dd>
           <dt>Private zone</dt><dd><code>${esc(s.name)}.${esc(D.dns.suffix)}</code>, internal only, never delegated publicly</dd>
           <dt>Route</dt><dd><code>0.0.0.0/0</code> to the hub firewall <code>${esc(D.hub.firewall)}</code>, learned routes off</dd>
