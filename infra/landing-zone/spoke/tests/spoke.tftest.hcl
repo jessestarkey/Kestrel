@@ -103,7 +103,13 @@ run "the_nsg_admits_the_cluster_and_load_balancer_before_denying_the_rest" {
     error_message = "A spoke with a cluster allows node-to-node traffic within its AKS subnet."
   }
   assert {
-    condition     = alltrue([for r in module.spoke.nsg_rules : r.access == "Deny" ? r.priority == 4096 : r.priority < 4096])
-    error_message = "Only the last rule denies, and every allow sits above it."
+    condition     = alltrue([for r in module.spoke.nsg_rules : r.access == "Deny" ? (r.priority == 4096 || startswith(r.name, "vault-")) : r.priority < 4096])
+    error_message = "Only the last rule and each vault's rule deny, and every allow sits above the last."
+  }
+  assert {
+    condition = alltrue([
+      for v in module.spoke.nsg_rules : alltrue([for r in module.spoke.nsg_rules : r.priority > v.priority if !startswith(r.name, "vault-")]) if startswith(v.name, "vault-")
+    ])
+    error_message = "Every vault's rules come before any other rule that could admit its address (DA-3.11.1)."
   }
 }

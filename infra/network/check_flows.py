@@ -15,6 +15,11 @@ The rules:
   (6) Every data center contract joins endpoint groups the segment plan has, and every
       data center segment another reaches has a contract for it.
   (7) CMP Section 8 points to this baseline.
+  (8) Every vault is built by the key-vault module at the fixed endpoint address the rule
+      base records, in an endpoint subnet. Each spoke's NSG admits a vault's address only
+      from the subnets of its own spoke that reach its endpoints and from the rule base
+      rules that name the vault, which are the key import host's and the PAWs' only, and
+      denies every other source before any other rule can admit it. DA-3.11.1.
 
 Run from the repository root: python infra/network/check_flows.py [flows] [nsg-rules]
 """
@@ -91,10 +96,79 @@ for s, rules in nsg.items():
         elif n.startswith('fw-'):
             if not any((n[3:].startswith(rn + '-') and (rn, s) in allow_into) for rn, _ in allow_into):
                 errors.append(f'{s}: NSG rule {n} traces to no rule base allow rule into this spoke')
+        elif n.startswith('vault-'):
+            pass
         else:
             errors.append(f'{s}: NSG rule {n} traces to nothing')
-        if r['sources'] == ['*'] and r['cites'] != 'platform' and not n.startswith('fw-inbound-to-the-edge'):
+        if r['sources'] == ['*'] and r['cites'] != 'platform' and r.get('access', 'Allow') == 'Allow' \
+                and not n.startswith('fw-inbound-to-the-edge'):
             errors.append(f'{s}: NSG rule {n} admits any source')
+
+
+# (8) Vaults sit at their fixed endpoint addresses and admit only their own users.
+VAULT_ADMIN_RULES = {'f42-key-import', 'f50-paw-vault-administration'}
+vaults = {n: a for n, a in rb['addresses'].items() if n.startswith('kv-')}
+seen = {}
+for n, a in sorted(vaults.items()):
+    vnet = ipaddress.ip_network(a)
+    if vnet.num_addresses != 1:
+        errors.append(f'{n}: a vault endpoint is one address, not {a}')
+        continue
+    if a in seen:
+        errors.append(f'{n}: shares its address with {seen[a]}')
+    seen[a] = n
+    homes = [s for s, sub in subnets.items() if 'private-endpoints' in sub
+             and vnet.subnet_of(ipaddress.ip_network(sub['private-endpoints']))]
+    if not homes:
+        errors.append(f'{n}: {a} is in no spoke\'s endpoint subnet')
+        continue
+    home = homes[0]
+    pe = ipaddress.ip_network(subnets[home]['private-endpoints'])
+    if int(vnet.network_address) - int(pe.network_address) < pe.num_addresses // 2:
+        errors.append(f'{n}: {a} sits in the lower half of {pe}, where Azure allocates dynamic endpoints')
+    rules = nsg.get(home, [])
+    admit = next((r for r in rules if r['name'] == f'vault-{n}-admit-tcp'), None)
+    deny = next((r for r in rules if r['name'] == f'vault-{n}-deny-any'), None)
+    if not admit or not deny:
+        errors.append(f'{home}: the NSG lacks an admit and a deny rule for {n}')
+        continue
+    if deny.get('access') != 'Deny' or deny['sources'] != ['*'] or deny['destinations'] != [a]:
+        errors.append(f'{home}: vault-{n}-deny-any does not deny every source to {a}')
+    if admit['priority'] >= deny['priority']:
+        errors.append(f'{home}: {n} is denied before it is admitted')
+    for r in rules:
+        if r['name'].startswith(f'vault-{n}-'):
+            continue
+        covers = any(d == '*' or (d[0].isdigit() and vnet.subnet_of(ipaddress.ip_network(d))) for d in r['destinations'])
+        if covers and r['priority'] < deny['priority']:
+            errors.append(f'{home}: {r["name"]} can admit {n} before its deny rule')
+    want = set()
+    if n == f'kv-kestrel-{home}':
+        for f in spokes.get(home, {}).get('internal', []):
+            if f['to'] == 'private-endpoints' and 'ssl' in f['ports']:
+                want |= {subnets[home][x] for x in f['from']}
+    for r in rb['rules']:
+        if r['action'] == 'allow' and n in r['destination']:
+            if r['name'] not in VAULT_ADMIN_RULES:
+                errors.append(f'{n}: rule base rule {r["name"]} reaches a vault, which only {sorted(VAULT_ADMIN_RULES)} may')
+            want |= {rb['addresses'][x] for x in r['source'] if x in rb['addresses']}
+    extra = sorted(set(admit['sources']) - want)
+    if extra:
+        errors.append(f'{home}: vault-{n}-admit-tcp admits {extra}, which neither its own spoke\'s endpoint flows nor a vault rule name')
+for s in subnets:
+    if s != 'recovery-keys' and f'kv-kestrel-{s}' not in vaults:
+        errors.append(f'{s}: the rule base records no endpoint address for its vault')
+lz = os.path.join(ROOT, 'infra', 'landing-zone')
+for f in glob.glob(os.path.join(lz, '**', '*.tf'), recursive=True):
+    if '.terraform' in f:
+        continue
+    t = open(f, encoding='utf-8').read()
+    rel = os.path.relpath(f, ROOT).replace(os.sep, '/')
+    if 'resource "azurerm_key_vault" ' in t and not rel.endswith('modules/key-vault/main.tf'):
+        errors.append(f'{rel}: builds a Key Vault outside the key-vault module')
+    for m in re.finditer(r'module "(\w+)" \{(.*?)\n\}', t, re.S):
+        if '../modules/key-vault' in m.group(2) and 'private_ip_address' not in m.group(2):
+            errors.append(f'{rel}: module {m.group(1)} does not fix its vault endpoint\'s address')
 
 
 def address(name, spoke):

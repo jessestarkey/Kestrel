@@ -1,0 +1,28 @@
+---
+# Confirms each Key Vault is reachable only through its private endpoint. DA-3.11.1 and
+# DA-3.11.2.
+#
+# Ansible Automation Platform runs this daily on the key import host in the Tier 0
+# segment, signed in with the key job's Tier 0 workload identity, which can read every
+# vault's settings. For each vault the rule base records, it checks that KESTREL's
+# resolvers answer the vault's name with its endpoint's fixed address, and that the vault
+# keeps public network access off, denies by default with no exemptions, and holds one
+# approved private endpoint. Each result goes to a file the host's universal forwarder
+# sends to Splunk, where a failed or missing result raises a finding.
+- name: Verify every vault's network posture
+  hosts: key_import
+  gather_facts: false
+  vars:
+    keys_dir: "{{ playbook_dir }}/../crypto/keys"
+    result_file: /var/log/kestrel/vault-network.json
+  tasks:
+    - name: Make the result directory
+      ansible.builtin.file:
+        path: "{{ result_file | dirname }}"
+        state: directory
+        mode: "0750"
+
+    - name: Check each vault and record the results
+      ansible.builtin.command:
+        argv: [python3, "{{ keys_dir }}/vault_network.py", "{{ result_file }}"]
+      changed_when: false

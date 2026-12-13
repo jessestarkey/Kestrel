@@ -10,6 +10,16 @@ variable "vault_name" {
   default     = null
 }
 
+variable "private_ip_address" {
+  description = "The vault's private endpoint address, which infra/network/rulebase.yaml records so each spoke's NSG can admit only the vault's own users. DA-3.11.1."
+  type        = string
+
+  validation {
+    condition     = can(cidrhost("${var.private_ip_address}/32", 0))
+    error_message = "The vault's endpoint address must be a single IPv4 address."
+  }
+}
+
 variable "location" {
   type = string
 }

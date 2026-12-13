@@ -139,7 +139,7 @@ services:
     spoke: each
     subnet: private-endpoints
     mode: private-endpoint
-    interface: HTTPS on 443 at a private endpoint, reached only from its own spoke
+    interface: HTTPS on 443 at a private endpoint with a fixed address, reached only from its own spoke's workloads, the key import host over F42, and the PAWs over F50
     connections: []
     owner: Platform Team (Tier 0 administrators)
     reviewed: 2028-01-14

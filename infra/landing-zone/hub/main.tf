@@ -97,6 +97,7 @@ module "hosts" {
 module "key_vault" {
   source                      = "../modules/key-vault"
   spoke_name                  = "hub"
+  private_ip_address          = trimsuffix(local.vault_addresses["kv-kestrel-hub"], "/32")
   location                    = var.location
   tenant_id                   = var.tenant_id
   private_endpoint_subnet_id  = var.vault_private_endpoint_subnet_id
@@ -110,6 +111,7 @@ module "recovery_vault" {
   source                      = "../modules/key-vault"
   spoke_name                  = "hub-dr"
   vault_name                  = "kv-kdr-hub"
+  private_ip_address          = trimsuffix(local.vault_addresses["kv-kdr-hub"], "/32")
   location                    = "usgovarizona"
   tenant_id                   = var.tenant_id
   private_endpoint_subnet_id  = var.recovery_private_endpoint_subnet_id
@@ -142,7 +144,9 @@ resource "azurerm_role_assignment" "firewall_disk_key" {
 }
 
 locals {
-  firewalls = { fw1 = "1", fw2 = "2" }
+  # Each vault's fixed endpoint address, from the rule base. DA-3.11.1.
+  vault_addresses = yamldecode(file("${path.module}/../../network/rulebase.yaml")).addresses
+  firewalls       = { fw1 = "1", fw2 = "2" }
   nic_roles = {
     management = { subnet = "management", forwarding = false }
     untrust    = { subnet = "untrust", forwarding = true }

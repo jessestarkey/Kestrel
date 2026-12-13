@@ -232,7 +232,7 @@ def pe(out, target_title, target_name, pe_name, subnet_spoke, trace, target_asse
 def cloud_resources():
     out = {}
     hub = open(os.path.join(LZ, 'hub', 'main.tf'), encoding='utf-8').read()
-    fws = dict(re.findall('([a-z0-9]+) = "([0-9])"', re.search('firewalls = [{]([^}]*)[}]', hub).group(1)))
+    fws = dict(re.findall('([a-z0-9]+) = "([0-9])"', re.search('firewalls *= *[{]([^}]*)[}]', hub).group(1)))
     for fw, zone in fws.items():
         name = f'vm-hub-{fw}'
         t, a, c = asset('firewall', {'name': name, 'zone': zone, 'KEY': fw.upper()}, name,
@@ -335,7 +335,7 @@ def cluster_apps():
 
 def dedicated_hosts():
     out = {}
-    hub = {f'zone{z}': f'zone{z}' for z in re.findall('"([0-9])"', re.search('firewalls = [{]([^}]*)[}]', open(os.path.join(LZ, 'hub', 'main.tf'), encoding='utf-8').read()).group(1))}
+    hub = {f'zone{z}': f'zone{z}' for z in re.findall('"([0-9])"', re.search('firewalls *= *[{]([^}]*)[}]', open(os.path.join(LZ, 'hub', 'main.tf'), encoding='utf-8').read()).group(1))}
     purpose = {'nodes': 'AKS nodes', 'desktops': 'virtual desktops'}
     for spoke, hs in [('hub', hub)] + [(sp, hosts(sp)) for sp in SPOKES if sp not in ('hub', 'recovery-keys')]:
         for h, group in hs.items():

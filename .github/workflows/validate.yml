@@ -197,6 +197,7 @@ jobs:
           python3 infra/crypto/keys/test_check.py
           python3 infra/crypto/keys/test_due.py
           python3 infra/crypto/keys/test_encryption_compliance.py
+          python3 infra/crypto/keys/test_vault_network.py
       - name: Check the certificate profiles
         run: |
           python3 infra/crypto/pki/check.py

@@ -16,6 +16,7 @@ mock_provider "azurerm" {
 # Platform Prod's values, from spokes/plat-prod.tfvars and spokes/common.tfvars.
 variables {
   spoke_name                  = "plat-prod"
+  private_ip_address          = "10.20.75.250"
   location                    = "usgovvirginia"
   tenant_id                   = "00000000-0000-0000-0000-000000000000"
   private_endpoint_subnet_id  = "/subscriptions/00000000-0000-0000-0000-000000000006/resourceGroups/rg-plat-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-plat-prod/subnets/snet-private-endpoints"
@@ -53,6 +54,10 @@ run "vault_is_premium_private_and_protected" {
   assert {
     condition     = azurerm_private_endpoint.vault.private_service_connection[0].subresource_names == tolist(["vault"])
     error_message = "The private endpoint must connect to the vault."
+  }
+  assert {
+    condition     = azurerm_private_endpoint.vault.ip_configuration[0].private_ip_address == "10.20.75.250" && azurerm_private_endpoint.vault.ip_configuration[0].subresource_name == "vault"
+    error_message = "The vault's endpoint must take the fixed address the rule base records, so the NSG can name it (DA-3.11.1)."
   }
   assert {
     condition     = azurerm_monitor_diagnostic_setting.vault.log_analytics_workspace_id == var.log_analytics_workspace_id
@@ -174,4 +179,14 @@ run "humans_hold_no_standing_vault_access" {
     condition     = azurerm_role_management_policy.key_admin.activation_rules[0].maximum_duration == "PT1H" && azurerm_role_management_policy.key_admin.activation_rules[0].require_approval
     error_message = "Activating key administration is Tier 0: one hour, with approval."
   }
+}
+
+run "an_endpoint_address_that_is_not_one_address_is_refused" {
+  command = plan
+
+  variables {
+    private_ip_address = "10.20.75.0/24"
+  }
+
+  expect_failures = [var.private_ip_address]
 }

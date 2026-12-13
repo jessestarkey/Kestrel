@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.13 |
-| Date | 2028-01-30 |
+| KMP Version | 0.14 |
+| Date | 2028-02-01 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.5 |
@@ -40,6 +40,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.11 | 2027-12-06 | KESTREL Tier 0 administrators, with the Platform Team | Added mesh mutual TLS, plain HTTP denial, the plaintext detection, the TLS baseline check, and a review trigger to Section 1 |
 | 0.12 | 2028-01-14 | KESTREL Tier 0 administrators, with the Platform Team | Added the evidence repository's key, and recorded the security workspace's Microsoft-managed keys as an open item, in Section 2 |
 | 0.13 | 2028-01-30 | KESTREL Tier 0 administrators, with the Platform Team | Linked each cryptographic inventory entry to its module in Section 1, for SABER v2.0's change to DA-3.1.1 and DA-3.2.1 |
+| 0.14 | 2028-02-01 | KESTREL Tier 0 administrators, with the Platform Team | Fixed each vault's endpoint address and limited it to the vault's own users in Section 2, added the daily network verification, and corrected Section 5's administrative path to the PAWs, for DA-3.11 |
 
 ---
 
@@ -124,7 +125,7 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, and DA-3.3.2.*
+*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, and DA-3.11.2.*
 
 **Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups.
 
@@ -162,7 +163,8 @@ Key Vault Premium's throughput covers KESTREL's peak, which is training runs unw
 
 **Vault infrastructure.** Every spoke's vault is built by the same OpenTofu module, so no spoke has a key store of its own design. Each vault has the following properties:
 
-- It is reached only through a private endpoint in its own spoke, with public network access off and its firewall denying everything else.
+- It is reached only through its private endpoint, with public network access off and its firewall denying everything else, trusted Azure services included.
+- Its endpoint takes a fixed address the [rule base](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml) records. The NSG of the subnet holding it admits that address only from the spoke's own workloads, the key import host over F42, and the PAWs over F50, ahead of any rule that could admit more.
 - It authorizes through Entra ID roles rather than access policies, so the identity platform decides who may use it.
 - It sends every operation to the security logging workspace, which forwards to Splunk.
 - It has purge protection and 90-day soft delete on.
@@ -170,6 +172,8 @@ Key Vault Premium's throughput covers KESTREL's peak, which is training runs unw
 - Workloads are granted one key or one secret each, by name, and only key user roles.
 
 The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/modules/key-vault). Its tests, run in the Validate infrastructure workflow, check each of these properties and reject a weak or software key, an administrative role for a workload, and a grant to a whole vault.
+
+**Network verification.** A [daily job](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/verify-vault-network.yml) on the key import host checks every vault from inside KESTREL. Each vault's name must resolve through KESTREL's resolvers to its endpoint's fixed address. Its settings must still keep public access off, deny by default with no exemptions, and hold one approved private endpoint. Splunk raises a high finding for a failed result and a medium one when no result arrives for 26 hours. A [flow check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_flows.py) in the Validate infrastructure workflow keeps the NSG rules and the rule base to the same limits.
 
 ---
 
@@ -280,7 +284,7 @@ An aircraft declared lost has its device certificates revoked at once. Every dat
 
 **Workloads.** Each spoke's Key Vault grants each workload identity only the secrets and keys it needs, named one by one. No workload holds access to a whole vault.
 
-**People.** No person holds standing vault access. A Tier 0 administrator activates access just in time inside an admin VDI session, under Just in Time Access (`ID-4.3`).
+**People.** No person holds standing vault access. A Tier 0 administrator activates access just in time from a privileged access workstation, under Just in Time Access (`ID-4.3`). The PAWs at both sites reach each vault's endpoint over F50 and nothing else in the spokes. Break-glass administration of a vault takes the same path, so no vault ever needs a public one.
 
 **Guarding the guards.** Keys are created non-exportable. Every vault has soft delete and purge protection on, so no one person can purge a vault or key. Changing a key service's access policy needs a second Tier 0 approver and alerts the Security Team. A key operation by any identity outside its role also alerts the Security Team, through Defender for Key Vault and Splunk.
 

@@ -68,18 +68,39 @@ def within(prefix, space):
     return prefix != '*' and ipaddress.ip_network(prefix).subnet_of(ipaddress.ip_network(space))
 
 
+def vault_endpoints(spoke):
+    """The vaults whose private endpoints sit in this spoke's endpoint subnet, by name."""
+    pe = SUBNETS.get(spoke, {}).get('private-endpoints')
+    return sorted((n, a) for n, a in RB['addresses'].items() if n.startswith('kv-') and pe and within(a, pe))
+
+
 def nsg_rules():
     out = {}
     space = {n: RB['addresses'][n] for n in SUBNETS if n in RB['addresses']}
     for spoke in sorted(SUBNETS):
         cfg = FLOWS['spokes'].get(spoke, {})
-        rules, prio = [], {'platform': 100, 'internal': 200, 'firewall': 300}
+        rules, prio = [], {'vault': 100, 'platform': 150, 'internal': 200, 'firewall': 300}
 
         def add(kind, name, src, dst, ports, cites):
             for proto, rng in port_groups(ports).items():
                 rules.append({'name': f"{name}-{proto.lower().replace('*', 'any')}", 'priority': prio[kind],
                               'protocol': proto, 'sources': src, 'destinations': dst, 'ports': rng, 'cites': cites})
                 prio[kind] += 1
+
+        for name, ip in vault_endpoints(spoke):
+            src = set()
+            if name == f'kv-kestrel-{spoke}':
+                for f in cfg.get('internal', []):
+                    if f['to'] == 'private-endpoints' and 'ssl' in f['ports']:
+                        src |= {SUBNETS[spoke][s] for s in f['from']}
+            for r in RB['rules']:
+                if r['action'] == 'allow' and name in r['destination']:
+                    src |= {p for s in r['source'] for p in resolve(s, spoke)}
+            add('vault', f'vault-{name}-admit', sorted(src), [ip], ['ssl'], 'DA-3.11.1')
+            rules.append({'name': f'vault-{name}-deny-any', 'priority': prio['vault'], 'protocol': '*',
+                          'sources': ['*'], 'destinations': [ip], 'ports': ['*'], 'cites': 'DA-3.11.1',
+                          'access': 'Deny'})
+            prio['vault'] += 1
 
         for r in FLOWS['platform_rules']['all_subnets']:
             add('platform', r['name'], resolve(r['source'], spoke), ['*'], r['ports'], 'platform')

@@ -1,0 +1,42 @@
+# Key Vault network posture detections. DA-3.11.1 and DA-3.11.2.
+#
+# The daily vault network job on the key import host writes one result per vault to the
+# azure index: whether KESTREL's resolvers answer the vault's name with its endpoint's
+# fixed address, and whether the vault still keeps public access off, denies by default,
+# and holds one approved private endpoint. A failed result means a vault may be reachable
+# another way, and a missing one means nothing is checking.
+detections:
+  - name: Vault network posture drifted
+    description: A Key Vault's name no longer resolves to its private endpoint, or its settings no longer keep it reachable only through that endpoint.
+    search: >-
+      index=azure sourcetype="kestrel:vault:network" status="failed"
+      | stats latest(_time) AS checked_at latest(resolved) AS resolved latest(expected) AS expected
+      values(problems{}) AS problems BY vault
+      | table vault expected resolved problems checked_at
+    severity: high
+    security_domain: network
+    schedule: "15 6 * * *"
+    earliest: -24h
+    suppress_fields: [vault]
+    drilldown:
+      name: The vault's results over the last week
+      search: index=azure sourcetype="kestrel:vault:network" vault="$vault$" earliest=-7d
+
+  - name: Vault network check stale
+    description: No vault network result has arrived in more than 26 hours, so nothing is confirming that the vaults are reachable only through their private endpoints.
+    search: >-
+      | makeresults
+      | append [ search index=azure sourcetype="kestrel:vault:network" earliest=-7d
+      | stats max(_time) AS last_result ]
+      | stats max(last_result) AS last_result
+      | eval age_hours=round((now() - coalesce(last_result, 0)) / 3600, 1)
+      | where age_hours > 26
+      | table last_result age_hours
+    severity: medium
+    security_domain: audit
+    schedule: "45 * * * *"
+    earliest: -7d
+    suppress_fields: [last_result]
+    drilldown:
+      name: The last week's results
+      search: index=azure sourcetype="kestrel:vault:network" earliest=-7d

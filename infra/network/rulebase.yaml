@@ -46,7 +46,37 @@ addresses:
   vdi-image-build: 10.20.41.0/27
   vdi-host-pools: 10.20.32.0/21
   recovery-keys: 10.20.176.0/24
+  # Each Key Vault's private endpoint, at a fixed address near the top of the endpoint
+  # subnet it sits in, so the dynamically allocated endpoints below it never take it. Each
+  # spoke's own vault sits in that spoke. The hub's vault sits in Platform Prod, and every
+  # recovery vault sits in the recovery network. The spoke and hub roots read these to fix
+  # each endpoint's address, and build_flows.py limits each address to the sources the
+  # vault admits. DA-3.11.1.
+  kv-kestrel-dmz: 10.20.19.250/32
+  kv-kestrel-vdi: 10.20.40.250/32
+  kv-kestrel-plat-devtest: 10.20.58.250/32
+  kv-kestrel-plat-prod: 10.20.75.250/32
+  kv-kestrel-ml-devtest: 10.20.92.250/32
+  kv-kestrel-ml-prod: 10.20.104.250/32
+  kv-kestrel-mt1-devtest: 10.20.120.250/32
+  kv-kestrel-mt1-prod: 10.20.138.250/32
+  kv-kestrel-mt2-devtest: 10.20.152.250/32
+  kv-kestrel-mt2-prod: 10.20.169.250/32
+  kv-kestrel-hub: 10.20.75.249/32
+  kv-kdr-hub: 10.20.176.116/32
+  kv-kdr-dmz: 10.20.176.117/32
+  kv-kdr-vdi: 10.20.176.118/32
+  kv-kdr-plat-devtest: 10.20.176.119/32
+  kv-kdr-plat-prod: 10.20.176.120/32
+  kv-kdr-ml-devtest: 10.20.176.121/32
+  kv-kdr-ml-prod: 10.20.176.122/32
+  kv-kdr-mt1-devtest: 10.20.176.123/32
+  kv-kdr-mt1-prod: 10.20.176.124/32
+  kv-kdr-mt2-devtest: 10.20.176.125/32
+  kv-kdr-mt2-prod: 10.20.176.126/32
   dc-key-import: 10.10.8.20/32
+  # The privileged access workstations, inside each site's Tier 0 segment. F50.
+  dc-paws: 10.10.9.0/27
   dc-backup: 10.10.60.0/24
   ml-prod-foundation-model: 10.20.104.0/24
   datacenter: 10.10.0.0/16
@@ -62,6 +92,7 @@ addresses:
   dc-tier0-scanner: 10.10.8.30/32
   dc-vulnerability-scanning: 10.10.31.0/24
   alt-tier0: 10.30.8.0/22
+  alt-paws: 10.30.9.0/27
   alternate-site: 10.30.0.0/16
   it-ot-dmz: 10.10.200.0/24
   dmz-edge: 10.20.16.0/24
@@ -134,12 +165,27 @@ rules:
     applications: [ssl, dns]
     action: allow
 
+  # The key import host reaches each vault's endpoint and nothing else in the spokes, to
+  # import and read customer-managed keys (KMP, Section 3). DA-3.11.1.
   - name: f42-key-import
     flows: [F42]
     from: [datacenter]
     to: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
     source: [dc-key-import]
-    destination: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
+    destination: [kv-kestrel-dmz, kv-kestrel-vdi, kv-kestrel-plat-devtest, kv-kestrel-plat-prod, kv-kestrel-ml-devtest, kv-kestrel-ml-prod, kv-kestrel-mt1-devtest, kv-kestrel-mt1-prod, kv-kestrel-mt2-devtest, kv-kestrel-mt2-prod, kv-kestrel-hub, kv-kdr-hub, kv-kdr-dmz, kv-kdr-vdi, kv-kdr-plat-devtest, kv-kdr-plat-prod, kv-kdr-ml-devtest, kv-kdr-ml-prod, kv-kdr-mt1-devtest, kv-kdr-mt1-prod, kv-kdr-mt2-devtest, kv-kdr-mt2-prod]
+    applications: [ssl]
+    action: allow
+
+  # A Tier 0 administrator's privileged access workstation, at either site, reaches each
+  # vault's endpoint and nothing else in the spokes: to apply the Tier 0 roots that write
+  # a vault's generated keys, and for break-glass administration of a vault (KMP, Section
+  # 5). DA-3.11.1 and DA-3.11.2.
+  - name: f50-paw-vault-administration
+    flows: [F50]
+    from: [datacenter, alternate-site]
+    to: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
+    source: [dc-paws, alt-paws]
+    destination: [kv-kestrel-dmz, kv-kestrel-vdi, kv-kestrel-plat-devtest, kv-kestrel-plat-prod, kv-kestrel-ml-devtest, kv-kestrel-ml-prod, kv-kestrel-mt1-devtest, kv-kestrel-mt1-prod, kv-kestrel-mt2-devtest, kv-kestrel-mt2-prod, kv-kestrel-hub, kv-kdr-hub, kv-kdr-dmz, kv-kdr-vdi, kv-kdr-plat-devtest, kv-kdr-plat-prod, kv-kdr-ml-devtest, kv-kdr-ml-prod, kv-kdr-mt1-devtest, kv-kdr-mt1-prod, kv-kdr-mt2-devtest, kv-kdr-mt2-prod]
     applications: [ssl]
     action: allow
 

@@ -47,7 +47,7 @@ CASES = {
     'a trace to a backup job that is gone': ('infra/backup/jobs.yaml', '  - id: confluence-shared-home\n', '  - id: confluence-home\n', 'generated libraries'),
     'one resource modeled twice': (f'{TECH}/02-cloud-network-and-edge.yml', '  VDI Brokers:', '  # iac: infra/landing-zone/hub azurerm_lb.firewalls\n  VDI Brokers:', 'so one resource is modeled twice'),
     'an asset type edited without rebuilding': ('tools/threat-models/asset-types.yaml', 'VM-Series firewall {name}', 'VM-Series appliance {name}', 'generated libraries'),
-    'a third firewall without its asset': ('infra/landing-zone/hub/main.tf', 'firewalls = { fw1 = "1", fw2 = "2" }', 'firewalls = { fw1 = "1", fw2 = "2", fw3 = "3" }', 'generated libraries'),
+    'a third firewall without its asset': ('infra/landing-zone/hub/main.tf', 'firewalls       = { fw1 = "1", fw2 = "2" }', 'firewalls       = { fw1 = "1", fw2 = "2", fw3 = "3" }', 'generated libraries'),
 }
 
 failed = []

@@ -72,7 +72,7 @@ variable "flow_log" {
 }
 
 variable "inbound_rules" {
-  description = "The spoke's inbound allow rules, from infra/network/nsg-rules.yaml."
+  description = "The spoke's inbound rules, from infra/network/nsg-rules.yaml. Each allows unless it says Deny, as a vault's rule for every other source does."
   type = list(object({
     name         = string
     priority     = number
@@ -81,11 +81,17 @@ variable "inbound_rules" {
     destinations = list(string)
     ports        = list(string)
     cites        = string
+    access       = optional(string, "Allow")
   }))
 
   validation {
     condition     = alltrue([for r in var.inbound_rules : r.priority < 4096])
     error_message = "Every allow rule must sit above the deny-all rule at priority 4096."
+  }
+
+  validation {
+    condition     = alltrue([for r in var.inbound_rules : contains(["Allow", "Deny"], r.access)])
+    error_message = "A rule's access is Allow or Deny."
   }
 }
 

@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2028-01-31T00:00:00Z",
-      "version": "0.87",
+      "last-modified": "2028-02-01T00:00:00Z",
+      "version": "0.88",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -14187,6 +14187,16 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.11.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.11.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.11.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.11.2"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.4.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-1.4.2"
@@ -14196,7 +14206,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0d4c0ff7-eef1-5d73-a720-bb14099c91ae",
-              "description": "Implemented through NE-1.4 (Currently Does), NE-1.6 (Planned), DA-3.11 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-1.4 (Currently Does), NE-1.6 (Planned), DA-3.11 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

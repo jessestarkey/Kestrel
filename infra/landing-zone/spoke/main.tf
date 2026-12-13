@@ -27,6 +27,7 @@ module "spoke" {
 module "key_vault" {
   source                      = "../modules/key-vault"
   spoke_name                  = var.name
+  private_ip_address          = trimsuffix(local.vault_addresses["kv-kestrel-${var.name}"], "/32")
   location                    = var.location
   tenant_id                   = var.tenant_id
   private_endpoint_subnet_id  = module.spoke.subnet_ids["private-endpoints"]
@@ -46,6 +47,7 @@ module "recovery_vault" {
   source                      = "../modules/key-vault"
   spoke_name                  = "${var.name}-dr"
   vault_name                  = "kv-kdr-${var.name}"
+  private_ip_address          = trimsuffix(local.vault_addresses["kv-kdr-${var.name}"], "/32")
   location                    = "usgovarizona"
   tenant_id                   = var.tenant_id
   private_endpoint_subnet_id  = var.recovery_private_endpoint_subnet_id
@@ -68,8 +70,10 @@ module "hosts" {
 # Each cluster runs on the spoke's regional host group, named nodes.
 # This spoke's AKS workload identities, from the register. ID-3.1.1.
 locals {
-  register  = yamldecode(file("${path.module}/../../identity/workloads.yaml")).identities
-  workloads = [for w in local.register : w if w.spoke == var.name && w.mechanism == "aks-workload-identity"]
+  register = yamldecode(file("${path.module}/../../identity/workloads.yaml")).identities
+  # Each vault's fixed endpoint address, from the rule base. DA-3.11.1.
+  vault_addresses = yamldecode(file("${path.module}/../../network/rulebase.yaml")).addresses
+  workloads       = [for w in local.register : w if w.spoke == var.name && w.mechanism == "aks-workload-identity"]
 
   # Each registered identity's grants on this spoke's vault, and its roles on this
   # spoke's subscription, wherever the identity itself lives. DA-3.10 and AP-2.22.

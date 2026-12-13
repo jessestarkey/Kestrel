@@ -23,6 +23,9 @@ CASES = {
     'a contract naming an unknown segment': ('flows', '      provider: dc-oob-management\n      consumers: [dc-tier0]', '      provider: dc-oob-management\n      consumers: [dc-tier0, dc-lab]'),
     'an NSG rule tracing to nothing': ('nsg', '- name: fw-f42-key-import-tcp\n  priority: 300', '- name: allow-anything-tcp\n  priority: 300'),
     'an NSG rule citing a firewall rule that does not admit the spoke': ('nsg', '- name: fw-f7-edge-to-mission-prod-tcp', '- name: fw-f9-f16-mission-to-models-tcp'),
+    'a vault with no deny rule': ('nsg', '- name: vault-kv-kestrel-mt1-prod-deny-any', '- name: vault-kv-kestrel-mt1-prod-dropped'),
+    'a vault denied after a wider rule could admit it': ('nsg', '- name: vault-kv-kestrel-plat-prod-deny-any\n  priority: 103', '- name: vault-kv-kestrel-plat-prod-deny-any\n  priority: 399'),
+    'a vault admitting a source outside its spoke': ('nsg', '- name: vault-kv-kestrel-mt1-prod-admit-tcp\n  priority: 100\n  protocol: Tcp\n  sources:\n', '- name: vault-kv-kestrel-mt1-prod-admit-tcp\n  priority: 100\n  protocol: Tcp\n  sources:\n  - 10.20.16.0/24\n'),
 }
 failed = []
 for name, (which, old, new) in CASES.items():

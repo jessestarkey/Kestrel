@@ -62,6 +62,16 @@ resource "azurerm_private_endpoint" "vault" {
     is_manual_connection           = false
   }
 
+  # A fixed address, so the NSG can name the vault apart from the subnet's other
+  # endpoints. Key Vault's one member is named default: confirm it when the first vault
+  # takes its address. DA-3.11.1.
+  ip_configuration {
+    name               = "vault"
+    private_ip_address = var.private_ip_address
+    subresource_name   = "vault"
+    member_name        = "default"
+  }
+
   private_dns_zone_group {
     name                 = "vault"
     private_dns_zone_ids = [var.vault_private_dns_zone_id]

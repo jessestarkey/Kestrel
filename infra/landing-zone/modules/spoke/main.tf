@@ -63,7 +63,9 @@ resource "azurerm_subnet_route_table_association" "this" {
 
 # Inbound is denied unless a rule above the last one allows it. The rules come from
 # infra/network/flows.yaml through build_flows.py: the platform's own needs, the flows
-# between this spoke's subnets, and the rule base's allow rules into it. NE-1.5.2.
+# between this spoke's subnets, and the rule base's allow rules into it. Each vault in
+# the spoke's endpoint subnet comes first, admitted from its own users and denied to every
+# other source, so no wider rule below can reach it. NE-1.5.2 and DA-3.11.1.
 resource "azurerm_network_security_group" "this" {
   name                = "nsg-${var.name}"
   location            = var.location
@@ -76,7 +78,7 @@ resource "azurerm_network_security_group" "this" {
       name                         = security_rule.value.name
       priority                     = security_rule.value.priority
       direction                    = "Inbound"
-      access                       = "Allow"
+      access                       = security_rule.value.access
       protocol                     = security_rule.value.protocol
       source_port_range            = "*"
       source_address_prefix        = length(security_rule.value.sources) == 1 ? security_rule.value.sources[0] : null

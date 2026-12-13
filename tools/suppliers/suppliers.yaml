@@ -194,10 +194,13 @@ suppliers:
     assessments: [2027-12-06]
     decision: conditions
     conditions:
+      # Met 2028-01-31: Contrast's on-premises guide points every agent at the TeamServer
+      # inside KESTREL, and the rule base allows no destination outside KESTREL that is
+      # Contrast's, so an agent could not reach its cloud even if set to.
       - what: Confirm the on-premises agents send no telemetry to Contrast's cloud
         owner: Supply chain lead
         due: 2028-01-31
-        state: open
+        state: met
     awarded: null
     next_reassessment: 2028-12-06
     findings: []
