@@ -10,8 +10,12 @@
 # unit by the enrollment process (ID-1.1). The groups below are cloud-only because
 # Entra ID allows only cloud groups to hold directory roles.
 
+# KESTREL's identities live in a Microsoft 365 DoD tenant, which is the L5 cloud.
+# The landing zone's azurerm "usgovernment" stays as it is, because the IL5 Azure
+# regions are part of Azure Government. Only the tenant's Entra and Graph endpoints
+# differ, so this provider and the msgraph provider in tenant.tf name usgovernmentl5.
 provider "azuread" {
-  environment = "usgovernment"
+  environment = "usgovernmentl5"
   tenant_id   = var.tenant_id
 }
 

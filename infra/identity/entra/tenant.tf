@@ -6,7 +6,7 @@
 
 provider "msgraph" {
   # Must name the same cloud as the azuread provider in main.tf.
-  environment = "usgovernment"
+  environment = "usgovernmentl5"
   tenant_id   = var.tenant_id
 }
 
