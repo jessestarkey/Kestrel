@@ -34,12 +34,12 @@ variable "state_passphrase" {
 }
 
 variable "sign_in_groups" {
-  description = "Object IDs of the groups the sign-in policies name, synchronized from Active Directory: vendor_users, partner_users, and break_glass."
+  description = "Object IDs of the groups the sign-in policies name, synchronized from Active Directory: vendor_users and partner_users. The break-glass group is cloud-only and built in break-glass.tf."
   type        = map(string)
 
   validation {
-    condition     = alltrue([for g in ["vendor_users", "partner_users", "break_glass"] : contains(keys(var.sign_in_groups), g)])
-    error_message = "The vendor, partner, and break-glass groups must all be named."
+    condition     = alltrue([for g in ["vendor_users", "partner_users"] : contains(keys(var.sign_in_groups), g)])
+    error_message = "The vendor and partner groups must both be named."
   }
 }
 

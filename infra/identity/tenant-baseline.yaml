@@ -64,7 +64,7 @@ policies:
   - { id: MS.AAD.7.5v1, level: SHALL, status: met, by: infra/identity/privileged.yaml, setting: entra_groups }
   - { id: MS.AAD.7.6v1, level: SHALL, status: not_applicable, reason: No one activates Global Administrator. Only the two break-glass accounts hold it, permanently, under AMP Section 11. }
   - { id: MS.AAD.7.7v1, level: SHALL, status: met, by: infra/splunk/detections/identity-threat.yaml, setting: Privileged role assignment changed }
-  - { id: MS.AAD.7.8v1, level: SHALL, status: gap, outcome: ID-4.6, note: Only the break-glass accounts hold Global Administrator, and Emergency Access builds the alert on every break-glass sign-in that AMP Section 11 requires. }
+  - { id: MS.AAD.7.8v1, level: SHALL, status: met, by: infra/splunk/detections/break-glass.yaml, setting: Cloud break-glass sign-in, note: Global Administrator is never activated. Only the two break-glass accounts hold it permanently, so every sign-in by either alerts through Splunk and Azure Monitor. }
   - { id: MS.AAD.7.9v1, level: SHOULD, status: met, by: infra/splunk/detections/change-control.yaml, setting: Privileged activation cites no change or incident record }
 
   # 8. Guest user access

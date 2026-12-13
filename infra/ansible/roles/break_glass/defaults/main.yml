@@ -1,0 +1,30 @@
+---
+# KESTREL's directory break-glass accounts and their session limit. ID-4.6.1 and
+# ID-4.6.3, under AMP Section 11. These mirror infra/identity/break-glass.yaml, and
+# check_break_glass.py keeps the two in step.
+#
+# Ansible creates each account with a random password it never keeps. The custodians
+# then set the sealed, split password at the console, as the Break-Glass Account
+# Retrieval runbook directs, so no password passes through the pipeline.
+
+break_glass_domain_dn: DC=kestrel,DC=mil
+
+# The directory account, a Domain Admin limited to the named consoles.
+break_glass_directory_account:
+  sam: kbg-directory
+  path: OU=Accounts,OU=Tier 0,OU=KESTREL,DC=kestrel,DC=mil
+  groups: [Domain Admins]
+  consoles: [KPAW-DC-01, KPAW-DC-02, KPAW-ALT-01, DC-ADDS-01, DC-ADDS-02, ALT-ADDS-01]
+
+# The local administrator on each privileged access workstation. Windows LAPS manages
+# only the built-in Administrator, so this account stays outside it.
+break_glass_paw_account:
+  name: kbg-paw
+  group: Administrators
+
+# A scheduled task logs off any break-glass session older than this. A domain
+# controller's local Administrator is its restore mode account, so it is limited too.
+break_glass_session_hours: 4
+break_glass_session_accounts: [kbg-directory, kbg-paw, Administrator]
+break_glass_session_check_minutes: 15
+break_glass_script_dir: C:\Program Files\KESTREL\BreakGlass

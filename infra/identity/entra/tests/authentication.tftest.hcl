@@ -2,6 +2,9 @@
 # Run from infra/identity/entra: tofu test
 
 mock_provider "azuread" {
+  mock_resource "azuread_user" {
+    defaults = { object_id = "88888888-8888-8888-8888-888888888888" }
+  }
   mock_resource "azuread_application_registration" {
     defaults = { client_id = "44444444-4444-4444-4444-444444444444", id = "/applications/55555555-5555-5555-5555-555555555555" }
   }
@@ -35,6 +38,13 @@ variables {
   state_passphrase = "test-only-passphrase"
 }
 
+# The cloud-only break-glass group gets its own ID, so an exclusion of it cannot be
+# satisfied by some other group's mocked ID.
+override_resource {
+  target = azuread_group.break_glass
+  values = { object_id = "99999999-9999-9999-9999-999999999999" }
+}
+
 run "every_strength_is_a_hardware_certificate" {
   command = plan
 
@@ -56,7 +66,7 @@ run "every_policy_requires_the_banner_and_spares_break_glass" {
     error_message = "Every sign-in policy requires the strength and the banner's acceptance together."
   }
   assert {
-    condition     = alltrue([for p in concat([azuread_conditional_access_policy.default, azuread_conditional_access_policy.block_legacy], values(azuread_conditional_access_policy.population)) : contains(p.conditions[0].users[0].excluded_groups, var.sign_in_groups["break_glass"])])
+    condition     = alltrue([for p in concat([azuread_conditional_access_policy.default, azuread_conditional_access_policy.block_legacy], values(azuread_conditional_access_policy.population)) : contains(p.conditions[0].users[0].excluded_groups, azuread_group.break_glass.object_id)])
     error_message = "Every policy excludes the break-glass accounts."
   }
   assert {

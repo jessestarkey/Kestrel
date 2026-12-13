@@ -72,3 +72,13 @@ variable "splunk_inputs_principal_id" {
   description = "The object ID of the Splunk cloud log inputs service principal, from the Entra root's output."
   type        = string
 }
+
+variable "break_glass_alert_recipients" {
+  description = "Who the direct cloud break-glass alert emails, by name: the Security Team on-call and the CSSP. AMP Section 11."
+  type        = map(string)
+
+  validation {
+    condition     = alltrue([for r in ["security-team-on-call", "cssp"] : contains(keys(var.break_glass_alert_recipients), r)])
+    error_message = "The break-glass alert must reach both the Security Team on-call and the CSSP."
+  }
+}

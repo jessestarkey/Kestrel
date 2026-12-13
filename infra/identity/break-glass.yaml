@@ -1,0 +1,87 @@
+# KESTREL's break-glass accounts, as data. ID-4.6.1 to ID-4.6.5, under AMP Section 11
+# and the Break-Glass Account Retrieval runbook.
+#
+# Each set lists its accounts, where they are sealed, and who holds the two halves of
+# every credential. No one person holds both halves of a set, and each custodian has a
+# named alternate. The Entra root builds the cloud accounts from this file, Ansible
+# builds the directory account and the session limits, and check_break_glass.py tests
+# the file against the Entra root, the Splunk detections, and the AMP.
+#
+# NOTIONAL: KESTREL is fictional, so the account names are invented.
+
+# CCSD tailoring action 6, approved by the AO on 2027-10-16 in CCSD version 1.1. It lets
+# the directory and ground segment sets use console-only passwords instead of a second
+# factor. It is reviewed each year.
+tailoring_action: 6
+tailoring_approved: 2027-10-16
+
+# How long an activated directory or station session may last before the console logs
+# it off. Cloud sessions end when the custodians revoke them at the close of recovery.
+session_hours: 4
+
+# Every set is exercised once a quarter, and every credential is rotated after any real
+# or test use.
+test_cadence: quarterly
+
+# The cloud accounts sign in on the tenant's initial onmicrosoft.us domain, as Microsoft
+# advises for emergency accounts, so they never depend on a custom domain's setup.
+#
+# Cloud-only group the Conditional Access policies exclude. The Entra root builds it,
+# so its membership never depends on synchronization from Active Directory.
+cloud_group: KESTREL Break-Glass
+
+sets:
+  - id: cloud
+    name: Cloud tenant
+    phase: 1
+    sealed_at: [The data center, The alternate site]
+    custodians: { first: Owen Pritchard, second: Priya Raman }
+    alternates: { first: Lena Marsh, second: Tomás Herrera }
+    accounts:
+      - id: bg-cloud-fido2
+        upn: bg-fido2@kestrel.onmicrosoft.us
+        authenticator: fido2
+        note: A YubiKey 5 FIPS Series security key, its PIN split between the custodians
+        detection: Cloud break-glass sign-in
+      - id: bg-cloud-cert
+        upn: bg-cert@kestrel.onmicrosoft.us
+        authenticator: certificate
+        issuer: kestrel-breakglass-ca
+        note: A certificate on a second YubiKey's smart card applet, from the break-glass issuing authority, its PIN split between the custodians
+        detection: Cloud break-glass sign-in
+
+  - id: directory
+    name: Directory
+    phase: 1
+    sealed_at: [The data center, The alternate site]
+    custodians: { first: Owen Pritchard, second: Tomás Herrera }
+    alternates: { first: Lena Marsh, second: Priya Raman }
+    accounts:
+      - id: bg-directory
+        sam: kbg-directory
+        authenticator: console-password
+        consoles: [KPAW-DC-01, KPAW-DC-02, KPAW-ALT-01, DC-ADDS-01, DC-ADDS-02, ALT-ADDS-01]
+        detection: Directory break-glass logon
+      - id: bg-dsrm
+        authenticator: console-password
+        consoles: [DC-ADDS-01, DC-ADDS-02, ALT-ADDS-01]
+        note: Each domain controller's own Directory Services Restore Mode password
+        detection: Directory Services Restore Mode logon
+      - id: bg-paw-local
+        sam: kbg-paw
+        authenticator: console-password
+        consoles: [KPAW-DC-01, KPAW-DC-02, KPAW-ALT-01]
+        note: A local administrator on each privileged access workstation, kept outside Windows LAPS
+        detection: Privileged access workstation local administrator logon
+
+  # The stations join the boundary when the fleet integrates in Phase 3, so their
+  # accounts are built then, each with its own local password sealed at its operating
+  # site. A station's session ends after four hours or once no aircraft under it is
+  # airborne, whichever is later.
+  - id: ground-segment
+    name: Ground segment
+    phase: 3
+    sealed_at: [Each station's operating site]
+    custodians: { first: The site's Fleet Operations lead, second: A senior operator on shift }
+    alternates: { first: The site's deputy Fleet Operations lead, second: A second senior operator from the site's pool }
+    accounts: []

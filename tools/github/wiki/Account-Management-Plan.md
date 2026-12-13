@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 1.9 |
-| Date | 2028-01-17 |
+| AMP Version | 2.0 |
+| Date | 2028-01-21 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -42,6 +42,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 1.7 | 2027-12-28 | KESTREL ISSM | Excluded the logging servers from every other data center administration group in the Appendix catalog, approved by the Configuration Control Board, decision CCB-2027-069 |
 | 1.8 | 2028-01-16 | KESTREL ISSM | Recorded the entitlement catalog and the Access Request workflow, with Entra access packages for the VDI host pools |
 | 1.9 | 2028-01-17 | KESTREL ISSM | Added identity threat detection and risk-based sign-in to Section 7, and the SCuBA tenant hardening baseline to Section 2 |
+| 2.0 | 2028-01-21 | KESTREL ISSM | Built the break-glass accounts from a register in Section 11 and recorded tailoring action 6 as approved. Replaced the alternate site's direct Azure Monitor alerting, which needs Azure Arc, with Splunk and a call to the Security Team |
 
 ---
 
@@ -279,7 +280,7 @@ CyberArk's Master Policy, which turns on dual control, exclusive one-time access
 
 ## 11. Emergency Access
 
-*Traces to ID-4.6.5.*
+*Traces to ID-4.6.1, ID-4.6.2, ID-4.6.3, ID-4.6.4, and ID-4.6.5.*
 
 KESTREL keeps three sets of break-glass accounts:
 
@@ -289,7 +290,9 @@ KESTREL keeps three sets of break-glass accounts:
 | Directory | Console-only passwords for a domain account, each domain controller's Directory Services Restore Mode, and a local administrator on each privileged access workstation kept outside Windows LAPS | The data center and the alternate site | A Platform Team Tier 0 administrator and an ISSO |
 | Ground segment | A console-only local password for each station | Each station's operating site | The site's Fleet Operations lead and a named pool of senior operators, one of whom is on shift whenever aircraft fly |
 
-Each custodian has a named alternate, recorded in the privileged access platform. The cloud accounts are excluded from Conditional Access, so a policy error cannot lock them out. If Active Directory or the PKI has failed, cloud recovery also opens the directory set, since a privileged access workstation is then reached through its local administrator. If Entra ID itself is down, the cloud set cannot help, and data center administration falls to the directory set, since Tier 1 normally runs through the cloud desktop pool and CyberArk's single sign-on. Every use alerts the Security Team and the CSSP through Splunk. The cloud accounts, and the alternate site's domain controllers and privileged access workstations, also alert directly through Azure Monitor, so losing the data center does not silence them. A scheduled task on each console logs directory break-glass sessions off after four hours, and station sessions after four hours or once no aircraft under that station is airborne, whichever is later. Cloud sessions end when the custodians revoke the account's sessions and refresh tokens and reset its credentials at the close of recovery. The directory and ground segment break-glass accounts use long random passwords rather than a second factor, because their recovery cannot depend on the PKI or the identity provider they may be recovering. This is an exception to IA-2(1), as the SABER's emergency account guidance (ID-4.6.2) applies it. Its compensating controls are physical presence at a console, logon restricted to named consoles, and a password split between two custodians. Any use also alerts the Security Team and the CSSP immediately, and the password is rotated after every use. The exception is CCSD tailoring action 6, proposed in CCSD version 1.1 for the AO's approval, and it is reviewed each year. Each set is exercised once a quarter by a planned use of the [Break-Glass Account Retrieval](Break-Glass-Account-Retrieval) runbook. Every credential is rotated after every real or test use, and each test's result is recorded.
+Each custodian has a named alternate, recorded in the privileged access platform. The cloud accounts are excluded from Conditional Access, so a policy error cannot lock them out. If Active Directory or the PKI has failed, cloud recovery also opens the directory set, since a privileged access workstation is then reached through its local administrator. If Entra ID itself is down, the cloud set cannot help, and data center administration falls to the directory set, since Tier 1 normally runs through the cloud desktop pool and CyberArk's single sign-on. Every use alerts the Security Team and the CSSP through Splunk. The cloud accounts also alert directly through Azure Monitor, so losing the data center does not silence them. The alternate site's consoles cannot alert Azure Monitor directly, since on-premises hosts reach it only through Azure Arc, which KESTREL does not use. Their forwarders queue each logon until Splunk returns, so the custodians who open an alternate site seal also call the Security Team on-call and the CSSP before signing in. A scheduled task on each console logs directory break-glass sessions off after four hours, and station sessions after four hours or once no aircraft under that station is airborne, whichever is later. Cloud sessions end when the custodians revoke the account's sessions and refresh tokens and reset its credentials at the close of recovery. The directory and ground segment break-glass accounts use long random passwords rather than a second factor, because their recovery cannot depend on the PKI or the identity provider they may be recovering. This is an exception to IA-2(1), as the SABER's emergency account guidance (ID-4.6.2) applies it. Its compensating controls are physical presence at a console, logon restricted to named consoles, and a password split between two custodians. Any use also alerts the Security Team and the CSSP immediately, and the password is rotated after every use. The exception is CCSD tailoring action 6, which the AO approved on 2027-10-16 in CCSD version 1.1, and it is reviewed each year. Each set is exercised once a quarter by a planned use of the [Break-Glass Account Retrieval](Break-Glass-Account-Retrieval) runbook. Every credential is rotated after every real or test use, and each test's result is recorded.
+
+**The accounts as code.** The accounts, their custodians and alternates, the consoles each may use, and the detection for each are held in [`break-glass.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/break-glass.yaml). The Entra root builds the two cloud accounts and their cloud-only group, which every Conditional Access policy excludes, and enables FIDO2 for the one FIDO2 account alone. Ansible builds the directory account and the workstation administrator with passwords it never keeps, and the custodians set the sealed passwords at the console. The cloud custodians are Owen Pritchard and Priya Raman, with Lena Marsh and Tomás Herrera as alternates. The directory custodians are Owen Pritchard and Tomás Herrera, with Lena Marsh and Priya Raman as alternates.
 
 ---
 

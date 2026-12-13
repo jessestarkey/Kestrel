@@ -1,0 +1,9 @@
+---
+# Builds the directory break-glass accounts and their session limit on the domain
+# controllers and privileged access workstations, at both sites. ID-4.6.1 and ID-4.6.3.
+# Run from infra/ansible: ansible-playbook configure-break-glass.yml
+- name: Build the directory break-glass accounts and session limit
+  hosts: domain_controllers:privileged_access_workstations
+  gather_facts: false
+  roles:
+    - break_glass

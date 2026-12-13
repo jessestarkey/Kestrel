@@ -40,7 +40,7 @@ systems = base.get('systems') or []
 created = set()
 for f in glob.glob(os.path.join(INFRA, '**', '*.tf'), recursive=True):
     if '.terraform' not in f:
-        created |= set(re.findall(r'^resource "(azurerm_[a-z_]+)"', open(f, encoding='utf-8').read(), re.M))
+        created |= set(re.findall(r'^resource "(azurerm_[a-z0-9_]+)"', open(f, encoding='utf-8').read(), re.M))
 listed = {}
 for where, types in [(s['name'], s.get('resource_types') or []) for s in systems] + \
                     [('rebuilt from code', base.get('rebuilt_from_code') or []), ('logs', base.get('logs') or [])]:

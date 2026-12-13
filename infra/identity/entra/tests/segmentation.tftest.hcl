@@ -2,6 +2,9 @@
 # no tenant: tofu test, from infra/identity/entra.
 
 mock_provider "azuread" {
+  mock_resource "azuread_user" {
+    defaults = { object_id = "88888888-8888-8888-8888-888888888888" }
+  }
   mock_resource "azuread_application_registration" {
     defaults = { client_id = "44444444-4444-4444-4444-444444444444", id = "/applications/55555555-5555-5555-5555-555555555555" }
   }

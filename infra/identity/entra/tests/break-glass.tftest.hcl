@@ -1,0 +1,69 @@
+# Tests for the cloud break-glass accounts, against mock providers so they need no tenant.
+# Run from infra/identity/entra: tofu test
+
+mock_provider "azuread" {
+  mock_resource "azuread_user" {
+    defaults = { object_id = "88888888-8888-8888-8888-888888888888" }
+  }
+  mock_resource "azuread_application_registration" {
+    defaults = { client_id = "44444444-4444-4444-4444-444444444444", id = "/applications/55555555-5555-5555-5555-555555555555" }
+  }
+  mock_resource "azuread_group" {
+    defaults = { object_id = "11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_directory_role" {
+    defaults = { object_id = "22222222-2222-2222-2222-222222222222" }
+  }
+  mock_resource "azuread_administrative_unit" {
+    defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
+  }
+  mock_resource "azuread_access_package_catalog" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666" }
+  }
+  mock_resource "azuread_access_package" {
+    defaults = { id = "77777777-7777-7777-7777-777777777777" }
+  }
+  mock_resource "azuread_access_package_resource_catalog_association" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666/AadGroup/11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_authentication_strength_policy" {
+    defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
+  }
+}
+
+mock_provider "msgraph" {}
+
+variables {
+  tenant_id        = "00000000-0000-0000-0000-000000000000"
+  state_passphrase = "test-only-passphrase"
+}
+
+run "two_cloud_accounts_hold_global_administrator" {
+  command = plan
+
+  assert {
+    condition     = length(azuread_user.break_glass) == 2 && length(azuread_directory_role_assignment.break_glass) == 2
+    error_message = "There must be exactly two cloud break-glass accounts, each holding Global Administrator."
+  }
+  assert {
+    condition     = alltrue([for a in azuread_directory_role_assignment.break_glass : a.role_id == "62e90394-69f5-4237-9190-012177145e10"])
+    error_message = "Each break-glass account must hold Global Administrator."
+  }
+  assert {
+    condition     = alltrue([for u in azuread_user.break_glass : endswith(u.user_principal_name, ".onmicrosoft.us") && u.account_enabled])
+    error_message = "Each break-glass account must be enabled and sign in on the tenant's onmicrosoft.us domain."
+  }
+}
+
+run "fido2_is_enabled_only_for_the_fido2_account" {
+  command = plan
+
+  assert {
+    condition     = msgraph_update_resource.fido2_method.body.state == "enabled" && msgraph_update_resource.fido2_method.body.isAttestationEnforced && !msgraph_update_resource.fido2_method.body.isSelfServiceRegistrationAllowed
+    error_message = "FIDO2 must be enabled with attestation enforced and no self-service registration."
+  }
+  assert {
+    condition     = length(msgraph_update_resource.fido2_method.body.includeTargets) == 1 && length(local.fido2_accounts) == 1
+    error_message = "FIDO2 must target one group holding only the FIDO2 break-glass account."
+  }
+}

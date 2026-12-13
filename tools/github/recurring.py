@@ -242,6 +242,19 @@ CYCLES = {
         'triggers': 'a new managed service, a retired application, or a change to a documented data flow',
         'due': [('2027-Q4', '2027-09-28', '2027-10-20'), ('2028-Q1', '2027-12-28', '2028-01-20')],
     },
+    'ID-4.6.5': {
+        'title': 'Break-glass account test',
+        'outcome': 'ID-4.6',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Platform Team',
+        'procedure': f'{WIKI}/Break-Glass-Account-Retrieval#testing',
+        'scope': ('With both custodians, exercise the cloud and directory break-glass sets by a planned use of the '
+                  'Break-Glass Account Retrieval runbook. Confirm each Splunk finding and the direct Azure Monitor '
+                  'alert arrive, confirm a directory session is logged off at four hours, then rotate and reseal every '
+                  'credential used and record the result.'),
+        'triggers': 'a change to a break-glass account, its custodians, its consoles, or the identity platform it recovers',
+        'due': [('2028-Q1', '2028-01-21', '2028-03-31')],
+    },
     'RK-1.8.2': {
         'title': 'POA&M milestone review',
         'outcome': 'RK-1.8',

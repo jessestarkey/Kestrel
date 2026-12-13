@@ -10,6 +10,10 @@ terraform {
       source  = "microsoft/msgraph"
       version = "~> 0.6"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 
   # State lives in Platform Prod's storage. The pipeline supplies the account and key

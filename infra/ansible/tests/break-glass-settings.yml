@@ -1,0 +1,28 @@
+---
+# Checks the break-glass role's settings against AMP Section 11 without reaching a host.
+# ID-4.6.1 and ID-4.6.3.
+# Run from infra/ansible: ansible-playbook tests/break-glass-settings.yml
+- name: Check the break-glass settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/break_glass/defaults/main.yml
+  tasks:
+    - name: Sessions end after four hours
+      ansible.builtin.assert:
+        that: break_glass_session_hours == 4
+        fail_msg: AMP Section 11 ends directory break-glass sessions after four hours
+
+    - name: Every break-glass account's sessions are limited
+      ansible.builtin.assert:
+        that:
+          - break_glass_directory_account.sam in break_glass_session_accounts
+          - break_glass_paw_account.name in break_glass_session_accounts
+          - "'Administrator' in break_glass_session_accounts"
+
+    - name: The directory account is limited to named consoles in Tier 0
+      ansible.builtin.assert:
+        that:
+          - break_glass_directory_account.consoles | length > 0
+          - "'OU=Tier 0' in break_glass_directory_account.path"

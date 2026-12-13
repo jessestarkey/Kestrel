@@ -256,3 +256,70 @@ resource "azurerm_role_assignment" "splunk_workspace_reader" {
   role_definition_name = "Log Analytics Reader"
   principal_id         = var.splunk_inputs_principal_id
 }
+
+# A direct alert on every cloud break-glass sign-in, so losing the data center, and Splunk
+# with it, does not silence one. ID-4.6.4, under AMP Section 11. The accounts come from
+# infra/identity/break-glass.yaml, and the same sign-ins raise a Splunk finding as well.
+locals {
+  break_glass = yamldecode(file("${path.module}/../../identity/break-glass.yaml"))
+  break_glass_upns = flatten([
+    for s in local.break_glass.sets : [for a in s.accounts : a.upn if try(a.upn, null) != null]
+  ])
+}
+
+resource "azurerm_monitor_action_group" "break_glass" {
+  name                = "ag-kestrel-break-glass"
+  resource_group_name = azurerm_resource_group.logging.name
+  short_name          = "breakglass"
+  tags                = var.tags
+
+  dynamic "email_receiver" {
+    for_each = var.break_glass_alert_recipients
+    content {
+      name                    = email_receiver.key
+      email_address           = email_receiver.value
+      use_common_alert_schema = true
+    }
+  }
+}
+
+resource "azurerm_monitor_scheduled_query_rules_alert_v2" "break_glass" {
+  name                 = "sqr-kestrel-break-glass-sign-in"
+  resource_group_name  = azurerm_resource_group.logging.name
+  location             = var.location
+  display_name         = "Cloud break-glass sign-in"
+  description          = "A cloud break-glass account signed in or tried to. AMP Section 11."
+  scopes               = [azurerm_log_analytics_workspace.security.id]
+  severity             = 0
+  evaluation_frequency = "PT5M"
+  window_duration      = "PT5M"
+  enabled              = true
+  tags                 = var.tags
+
+  criteria {
+    query                   = <<-QUERY
+      SigninLogs
+      | where UserPrincipalName in~ (${join(", ", [for u in local.break_glass_upns : "\"${u}\""])})
+      | summarize Attempts = count() by UserPrincipalName
+    QUERY
+    time_aggregation_method = "Total"
+    metric_measure_column   = "Attempts"
+    operator                = "GreaterThan"
+    threshold               = 0
+
+    dimension {
+      name     = "UserPrincipalName"
+      operator = "Include"
+      values   = ["*"]
+    }
+
+    failing_periods {
+      minimum_failing_periods_to_trigger_alert = 1
+      number_of_evaluation_periods             = 1
+    }
+  }
+
+  action {
+    action_groups = [azurerm_monitor_action_group.break_glass.id]
+  }
+}

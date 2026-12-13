@@ -20,6 +20,9 @@ mock_provider "azurerm" {
   mock_resource "azurerm_monitor_private_link_scope" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Insights/privateLinkScopes/ampls-kestrel" }
   }
+  mock_resource "azurerm_monitor_action_group" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Insights/actionGroups/ag-kestrel-break-glass" }
+  }
   mock_resource "azurerm_storage_account" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.Storage/storageAccounts/stkestrelflowlogsva" }
   }
@@ -107,4 +110,31 @@ run "a_missing_monitor_zone_is_refused" {
     monitor_private_dns_zone_ids = ["/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.monitor.azure.us"]
   }
   expect_failures = [var.monitor_private_dns_zone_ids]
+}
+
+run "every_cloud_break_glass_sign_in_alerts_directly" {
+  command = plan
+
+  assert {
+    condition     = length(local.break_glass_upns) == 2 && alltrue([for u in local.break_glass_upns : strcontains(azurerm_monitor_scheduled_query_rules_alert_v2.break_glass.criteria[0].query, u)])
+    error_message = "The direct alert must watch both cloud break-glass accounts."
+  }
+  assert {
+    condition     = azurerm_monitor_scheduled_query_rules_alert_v2.break_glass.severity == 0 && azurerm_monitor_scheduled_query_rules_alert_v2.break_glass.criteria[0].threshold == 0 && azurerm_monitor_scheduled_query_rules_alert_v2.break_glass.evaluation_frequency == "PT5M"
+    error_message = "Any break-glass sign-in must raise a critical alert within five minutes."
+  }
+  assert {
+    condition     = length(azurerm_monitor_action_group.break_glass.email_receiver) == 2
+    error_message = "The alert must reach the Security Team on-call and the CSSP."
+  }
+}
+
+run "an_alert_missing_the_cssp_is_refused" {
+  command = plan
+
+  variables {
+    break_glass_alert_recipients = { security-team-on-call = "kestrel-soc-oncall@parent.mil" }
+  }
+
+  expect_failures = [var.break_glass_alert_recipients]
 }

@@ -1,0 +1,73 @@
+---
+- name: Create the directory break-glass account, limited to the named consoles
+  microsoft.ad.user:
+    name: "{{ break_glass_directory_account.sam }}"
+    sam_account_name: "{{ break_glass_directory_account.sam }}"
+    path: "{{ break_glass_directory_account.path }}"
+    description: Directory break-glass account. AMP Section 11. Every logon alerts the Security Team and the CSSP.
+    password: "{{ lookup('ansible.builtin.password', '/dev/null', length=64) }}"
+    update_password: on_create
+    password_never_expires: true
+    enabled: true
+    groups:
+      add: "{{ break_glass_directory_account.groups }}"
+    attributes:
+      set:
+        userWorkstations: "{{ break_glass_directory_account.consoles | join(',') }}"
+    state: present
+  no_log: true
+  run_once: true
+  when: inventory_hostname in groups['domain_controllers']
+
+- name: Create the workstation break-glass administrator
+  ansible.windows.win_user:
+    name: "{{ break_glass_paw_account.name }}"
+    description: Workstation break-glass administrator, outside Windows LAPS. AMP Section 11.
+    password: "{{ lookup('ansible.builtin.password', '/dev/null', length=64) }}"
+    update_password: on_create
+    password_never_expires: true
+    groups: ["{{ break_glass_paw_account.group }}"]
+    groups_action: add
+    state: present
+  no_log: true
+  when: inventory_hostname in groups['privileged_access_workstations']
+
+- name: Create the script directory
+  ansible.windows.win_file:
+    path: "{{ break_glass_script_dir }}"
+    state: directory
+
+- name: Copy the session limit script
+  ansible.windows.win_copy:
+    src: Stop-BreakGlassSession.ps1
+    dest: "{{ break_glass_script_dir }}\\Stop-BreakGlassSession.ps1"
+
+- name: Register the event source the script writes to
+  ansible.windows.win_powershell:
+    script: |
+      if ([System.Diagnostics.EventLog]::SourceExists('KESTREL Break-Glass')) {
+        $Ansible.Changed = $false
+      } else {
+        New-EventLog -LogName Application -Source 'KESTREL Break-Glass'
+      }
+
+- name: Log off break-glass sessions past the limit
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Script, [int]$Hours, [string[]]$Accounts, [int]$Minutes)
+      $name = 'KESTREL Break-Glass Session Limit'
+      $arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$Script`" -Hours $Hours -Accounts $($Accounts -join ',')"
+      $existing = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+      if ($existing -and $existing.Actions[0].Arguments -eq $arguments) {
+        $Ansible.Changed = $false
+        return
+      }
+      $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arguments
+      $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes $Minutes)
+      $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+      Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
+    parameters:
+      Script: "{{ break_glass_script_dir }}\\Stop-BreakGlassSession.ps1"
+      Hours: "{{ break_glass_session_hours }}"
+      Accounts: "{{ break_glass_session_accounts }}"
+      Minutes: "{{ break_glass_session_check_minutes }}"

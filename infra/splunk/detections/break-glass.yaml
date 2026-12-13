@@ -1,0 +1,65 @@
+# Any use of a break-glass account. ID-4.6.4, under AMP Section 11 and
+# infra/identity/break-glass.yaml.
+#
+# Every break-glass account exists only for recovery, so any sign-in or logon is a
+# critical finding, and the on-call analyst confirms it against the custodians' record of
+# the seal being opened. The CSSP sees each finding through forwarded telemetry. The cloud
+# accounts also alert directly through Azure Monitor, built in the logging root, so losing
+# the data center does not silence them. Field names are the SigninLogs table's and the
+# Windows Security log's, and are confirmed against the first records each delivers.
+detections:
+  - name: Cloud break-glass sign-in
+    description: One of the two cloud break-glass accounts signed in, or tried to. The on-call analyst confirms the custodians opened the seal for a declared recovery, and the account's sessions are revoked and its credential reset when recovery closes.
+    search: >-
+      index=azure Type=SigninLogs (UserPrincipalName="bg-fido2@kestrel.onmicrosoft.us" OR UserPrincipalName="bg-cert@kestrel.onmicrosoft.us")
+      | stats count latest(_time) AS last_seen values(ResultType) AS result values(IPAddress) AS ip BY UserPrincipalName
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's sign-ins and audit records over the next four hours
+      search: index=azure (Type=SigninLogs UserPrincipalName="$UserPrincipalName$") OR (Type=AuditLogs InitiatedBy.user.userPrincipalName="$UserPrincipalName$") earliest=-4h
+
+  - name: Directory break-glass logon
+    description: The directory break-glass account logged on, or tried to, at a domain controller or privileged access workstation. The on-call analyst confirms the custodians opened the seal, and the password is rotated and resealed when recovery closes.
+    search: >-
+      (index=wineventlog OR index=os) (EventCode=4624 OR EventCode=4625) TargetUserName="kbg-directory"
+      | stats count latest(_time) AS last_seen values(EventCode) AS event values(LogonType) AS logon_type BY host TargetUserName
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host, TargetUserName]
+    drilldown:
+      name: The account's activity over the next four hours
+      search: (index=wineventlog OR index=os) TargetUserName="kbg-directory" OR SubjectUserName="kbg-directory" earliest=-4h
+
+  - name: Directory Services Restore Mode logon
+    description: A domain controller's local Administrator, which only exists as its Directory Services Restore Mode account, logged on. A logon made while the controller is booted into restore mode reaches Splunk only after it restarts normally, so the custodians also phone the Security Team when they open the seal.
+    search: >-
+      index=wineventlog EventCode=4624 TargetUserName="Administrator" NOT TargetDomainName="KESTREL"
+      | stats count latest(_time) AS last_seen values(LogonType) AS logon_type BY host TargetDomainName
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host]
+    drilldown:
+      name: The controller's security log over the next four hours
+      search: index=wineventlog host="$host$" earliest=-4h
+
+  - name: Privileged access workstation local administrator logon
+    description: The break-glass local administrator on a privileged access workstation logged on, or tried to. It is used only when Active Directory cannot sign a Tier 0 administrator in. The on-call analyst confirms the custodians opened the seal.
+    search: >-
+      index=os (EventCode=4624 OR EventCode=4625) TargetUserName="kbg-paw" host="kpaw-*"
+      | stats count latest(_time) AS last_seen values(EventCode) AS event BY host TargetUserName
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host]
+    drilldown:
+      name: The workstation's security log over the next four hours
+      search: index=os host="$host$" earliest=-4h

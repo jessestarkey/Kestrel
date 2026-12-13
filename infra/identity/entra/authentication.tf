@@ -12,7 +12,7 @@ locals {
   # all-users policy.
   grouped        = { for p in local.auth.populations : p.id => p if try(p.group, null) != null }
   default        = one([for p in local.auth.populations : p if try(p.group, null) == null])
-  break_glass_id = var.sign_in_groups[local.auth.break_glass_group]
+  break_glass_id = azuread_group.break_glass.object_id
 }
 
 resource "azuread_authentication_strength_policy" "this" {

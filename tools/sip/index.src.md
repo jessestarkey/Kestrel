@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.24 |
-| Date | 2028-01-07 |
+| SIP Version | 0.25 |
+| Date | 2028-01-21 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -46,6 +46,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.22 | 2028-01-08 | KESTREL PMO ISSE | Took up SABER v2.0's AI Assistance in Security Functions outcome and its seven AI-assisted security activities, which wait for Phase 4 at Maturity Level 3 |
 | 0.23 | 2028-01-09 | KESTREL PMO ISSE | Replaced DI-2.1's claim that Azure Policy denies console creation, which it cannot do, with the landing zone pipeline, the Tier 0 workstation path, and detection of changes made outside code |
 | 0.24 | 2028-01-10 | KESTREL PMO ISSE | Separated recovery objectives, which set backups and recovery, from mission criticality, which sets severity and remediation order, in the Recovery and Risk selections |
+| 0.25 | 2028-01-21 | KESTREL PMO ISSE | Recorded CCSD tailoring action 6 as approved in ID-4.6's selection, and limited direct Azure Monitor alerting to the cloud break-glass accounts, since on-premises hosts reach Azure Monitor only through Azure Arc |
 
 ---
 

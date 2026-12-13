@@ -51,3 +51,10 @@ tags = {
 
 # NOTIONAL: the Entra root's splunk_inputs_principal_id output.
 splunk_inputs_principal_id = "5b1c3d2e-7a64-4f0e-9c1d-2e8f6a4b3c71"
+
+# Who the direct cloud break-glass alert emails. KESTREL runs no mail service, so these are
+# the parent organization's enterprise mail addresses. Notional.
+break_glass_alert_recipients = {
+  security-team-on-call = "kestrel-soc-oncall@parent.mil"
+  cssp                  = "kestrel-cssp-watch@cssp.mil"
+}

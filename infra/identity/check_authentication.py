@@ -6,7 +6,7 @@ The rules:
       never one the DoD certificate policy deprecates.
   (2) Exactly one population signs in without its own group, every population names
       a defined strength, and every group the policies name has an ID in the Entra
-      root's values, the break-glass group included.
+      root's values.
   (3) Every resource tier needs AAL3, and partners never fall below AAL2.
   (4) No logon allows more than three invalid attempts, and the AMP's invalid attempts
       table states the same limits as this file.
@@ -51,8 +51,6 @@ for p in pol['populations']:
         errors.append(f"{p['id']}: names strength {p['strength']}, which is not defined")
     if p.get('group') and p['group'] not in groups:
         errors.append(f"{p['id']}: group {p['group']} has no ID in the Entra root's values")
-if pol['break_glass_group'] not in groups:
-    errors.append("the break-glass group has no ID in the Entra root's values")
 
 # (3) Assurance.
 for a in pol['assurance']:

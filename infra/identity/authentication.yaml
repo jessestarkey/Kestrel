@@ -33,7 +33,8 @@ strengths:
 
 # Who signs in with which strength. A population with a group is excluded from the
 # all-users policy and gets its own. Break-glass accounts are excluded from every
-# policy, as AMP Section 11 requires, so a policy error cannot lock them out.
+# policy, as AMP Section 11 requires, so a policy error cannot lock them out. Their
+# cloud-only group is built from break-glass.yaml.
 populations:
   - id: dod
     who: DoD staff, performers, the CSSP, and penetration testers
@@ -46,7 +47,6 @@ populations:
     who: Coalition partner users
     strength: partner-hardware
     group: partner_users
-break_glass_group: break_glass
 
 # AMP appendix, Assurance-Level-to-Resource-Sensitivity Mapping.
 assurance:

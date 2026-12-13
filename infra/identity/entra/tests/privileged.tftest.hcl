@@ -2,6 +2,9 @@
 # Run from infra/identity/entra: tofu test
 
 mock_provider "azuread" {
+  mock_resource "azuread_user" {
+    defaults = { object_id = "88888888-8888-8888-8888-888888888888" }
+  }
   mock_resource "azuread_application_registration" {
     defaults = { client_id = "44444444-4444-4444-4444-444444444444", id = "/applications/55555555-5555-5555-5555-555555555555" }
   }
@@ -33,6 +36,13 @@ mock_provider "msgraph" {}
 variables {
   tenant_id        = "00000000-0000-0000-0000-000000000000"
   state_passphrase = "test-only-passphrase"
+}
+
+# The cloud-only break-glass group gets its own ID, so an exclusion of it cannot be
+# satisfied by some other group's mocked ID.
+override_resource {
+  target = azuread_group.break_glass
+  values = { object_id = "99999999-9999-9999-9999-999999999999" }
 }
 
 run "no_group_membership_is_standing" {
@@ -73,7 +83,7 @@ run "each_tier_administers_only_from_its_own_devices" {
     error_message = "Tier 1 accounts are blocked everywhere but the platform VDI pool."
   }
   assert {
-    condition     = alltrue([for p in azuread_conditional_access_policy.admin_origin : tolist(p.grant_controls[0].built_in_controls) == tolist(["block"]) && contains(p.conditions[0].users[0].excluded_groups, var.sign_in_groups["break_glass"])])
+    condition     = alltrue([for p in azuread_conditional_access_policy.admin_origin : tolist(p.grant_controls[0].built_in_controls) == tolist(["block"]) && contains(p.conditions[0].users[0].excluded_groups, azuread_group.break_glass.object_id)])
     error_message = "Each policy blocks, and spares the break-glass accounts."
   }
 }
