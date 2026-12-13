@@ -1,0 +1,76 @@
+# Tests for the Intune device compliance policies, against mock providers so they need no
+# tenant. Run from infra/identity/entra: tofu test
+
+mock_provider "azuread" {
+  mock_resource "azuread_user" {
+    defaults = { object_id = "88888888-8888-8888-8888-888888888888" }
+  }
+  mock_resource "azuread_application_registration" {
+    defaults = { client_id = "44444444-4444-4444-4444-444444444444", id = "/applications/55555555-5555-5555-5555-555555555555" }
+  }
+  mock_resource "azuread_group" {
+    defaults = { object_id = "11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_directory_role" {
+    defaults = { object_id = "22222222-2222-2222-2222-222222222222" }
+  }
+  mock_resource "azuread_administrative_unit" {
+    defaults = { object_id = "33333333-3333-3333-3333-333333333333" }
+  }
+  mock_resource "azuread_access_package_catalog" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666" }
+  }
+  mock_resource "azuread_access_package" {
+    defaults = { id = "77777777-7777-7777-7777-777777777777" }
+  }
+  mock_resource "azuread_access_package_resource_catalog_association" {
+    defaults = { id = "66666666-6666-6666-6666-666666666666/AadGroup/11111111-1111-1111-1111-111111111111" }
+  }
+  mock_resource "azuread_authentication_strength_policy" {
+    defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
+  }
+}
+
+mock_provider "msgraph" {}
+
+variables {
+  tenant_id        = "00000000-0000-0000-0000-000000000000"
+  state_passphrase = "test-only-passphrase"
+}
+
+run "each_device_class_blocks_at_once" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for k, p in msgraph_resource.compliance_policy :
+      p.body.scheduledActionsForRule[0].scheduledActionConfigurations[0].actionType == "block" &&
+      p.body.scheduledActionsForRule[0].scheduledActionConfigurations[0].gracePeriodHours == 0
+    ])
+    error_message = "Every compliance policy must block a failing device at once."
+  }
+
+  assert {
+    condition     = length(msgraph_resource.compliance_policy) == 2 && length(azuread_group.compliance_devices) == 2
+    error_message = "The workstations and the session hosts each need a device group and a compliance policy."
+  }
+}
+
+run "workstations_require_configuration_manager_baseline" {
+  command = plan
+
+  assert {
+    condition     = msgraph_resource.compliance_policy["paw"].body.configurationManagerComplianceRequired == true
+    error_message = "The workstations' policy must require Configuration Manager's baseline result."
+  }
+
+  assert {
+    condition     = msgraph_resource.compliance_policy["paw"].api_version == "beta"
+    error_message = "Compliance policies use Graph beta for the Configuration Manager and Defender settings."
+  }
+
+  assert {
+    condition     = strcontains(azuread_group.compliance_devices["paw"].dynamic_membership[0].rule, "KPAW-")
+    error_message = "The workstation device group must match the KPAW- devices the privileged filter allows."
+  }
+}

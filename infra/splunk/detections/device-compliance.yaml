@@ -1,0 +1,38 @@
+# Privileged access workstations failing their compliance policy. DI-4.1.4 and DI-4.1.5,
+# under CMP Section 5 and infra/endpoint/device-compliance.yaml.
+#
+# The enforcement job writes an Application log event on the domain controller each time
+# it moves a workstation out of the Tier 0 silo or back. Field names are the Windows
+# Application log's, with the workstation parsed from the message, and are confirmed
+# against the first events.
+detections:
+  - name: Privileged access workstation lost Tier 0 sign-in
+    description: A privileged access workstation failed its Configuration Manager compliance baseline, and the enforcement job moved it out of the Tier 0 silo. The Platform Team checks which configuration item failed and whether remediation is running.
+    search: >-
+      (index=wineventlog OR index=os) source="WinEventLog:Application" SourceName="KESTREL Device Compliance" EventCode=4101
+      | rex field=Message "Workstation=(?<workstation>\S+)"
+      | stats count latest(_time) AS last_seen BY workstation
+    severity: high
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [workstation]
+    drilldown:
+      name: The workstation's compliance events over the last day
+      search: (index=wineventlog OR index=os) SourceName="KESTREL Device Compliance" "Workstation=$workstation$" earliest=-24h
+
+  - name: Privileged access workstation non-compliant for a day
+    description: A privileged access workstation has stayed outside the Tier 0 silo for 24 hours since it failed its compliance baseline. IT Operations reimages it, under CMP Section 5.
+    search: >-
+      (index=wineventlog OR index=os) source="WinEventLog:Application" SourceName="KESTREL Device Compliance" (EventCode=4101 OR EventCode=4102) earliest=-7d
+      | rex field=Message "Workstation=(?<workstation>\S+)"
+      | stats latest(EventCode) AS state latest(_time) AS since BY workstation
+      | where state=4101 AND since < relative_time(now(), "-24h")
+    severity: high
+    security_domain: endpoint
+    schedule: "0 * * * *"
+    earliest: -7d
+    suppress_fields: [workstation]
+    drilldown:
+      name: The workstation's compliance events over the last week
+      search: (index=wineventlog OR index=os) SourceName="KESTREL Device Compliance" "Workstation=$workstation$" earliest=-7d

@@ -128,7 +128,7 @@ Even so, two kinds of drift are caught later than the rest. Nothing changes flee
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-4.1: Device Compliance | Planned | AC-19, AC-19(5), AC-20, AC-20(3), AC-20(1), AC-20(2), CM-2(7), CM-6(1), CM-6(2) | [DI-4.1](../04-sip/03-device-and-infrastructure.md#di-41-device-compliance) | CMP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#5-device-compliance) |
+| DI-4.1: Device Compliance | Currently Does | AC-19, AC-19(5), AC-20, AC-20(3), AC-20(1), AC-20(2), CM-2(7), CM-6(1), CM-6(2) | [DI-4.1](../04-sip/03-device-and-infrastructure.md#di-41-device-compliance) | CMP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#5-device-compliance) |
 | DI-4.2: Policy Service Restrictions | Planned | CM-7 | [DI-4.2](../04-sip/03-device-and-infrastructure.md#di-42-policy-service-restrictions) | CMP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#6-service-restriction-and-least-functionality) |
 | DI-4.3: Unapproved Service Usage Monitoring and Alerting | Planned | CM-7(1) | [DI-4.3](../04-sip/03-device-and-infrastructure.md#di-43-unapproved-service-usage-monitoring-and-alerting) | CMP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#6-service-restriction-and-least-functionality) |
 | DI-4.4: Compute Configuration Monitoring | Planned | CM-6(1) | [DI-4.4](../04-sip/03-device-and-infrastructure.md#di-44-compute-configuration-monitoring) |  |

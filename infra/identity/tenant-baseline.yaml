@@ -6,6 +6,8 @@
 # ScubaGear tool reads a DoD tenant, though CISA has not formally tested its DoD
 # endpoints. Each policy appears here once, with how KESTREL meets it:
 #   met             the file and setting that meet it
+#   deviation       the file and setting that meet part of it, why the rest cannot be met,
+#                   and the board decision that accepted it
 #   not_applicable  why the policy has nothing to act on in KESTREL
 #   gap             the outcome that will meet it, and when
 # The Entra root builds the settings it can, from authentication.yaml and from this
@@ -38,7 +40,7 @@ policies:
   - { id: MS.AAD.3.4v1, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: authentication_methods_policy }
   - { id: MS.AAD.3.5v2, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: disabled_method }
   - { id: MS.AAD.3.6v1, level: SHALL, status: met, by: infra/identity/authentication.yaml, setting: strengths }
-  - { id: MS.AAD.3.7v1, level: SHOULD, status: gap, outcome: DI-4.1, note: Device Compliance builds the compliant-device condition for every sign-in. Privileged sign-in already requires a compliant device. }
+  - { id: MS.AAD.3.7v1, level: SHOULD, status: deviation, by: infra/identity/entra/device-compliance.tf, setting: compliance_policy, ccb: CCB-2027-082, reason: "Every KESTREL-owned device is compliance-checked, and administrators sign in only from compliant devices. Performer, parent organization, and vendor users sign in from devices KESTREL does not manage, so they reach it through the posture-checked proxy and the vendor host pool under CMP Section 5." }
   - { id: MS.AAD.3.8v1, level: SHOULD, status: not_applicable, reason: No user registers a method. Certificates are issued to the CAC or token, not registered in the tenant. }
   - { id: MS.AAD.3.9v1, level: SHOULD, status: met, by: infra/identity/entra/authentication.tf, setting: block_device_code }
 

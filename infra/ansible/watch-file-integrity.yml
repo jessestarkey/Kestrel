@@ -6,6 +6,7 @@
     - domain_controllers
     - hsm_clients
     - privileged_access_workstations
+    - configmgr_site_servers
     - cyberark_pvwa
     - cyberark_vaults
   become: "{{ ansible_connection | default('ssh') != 'psrp' }}"

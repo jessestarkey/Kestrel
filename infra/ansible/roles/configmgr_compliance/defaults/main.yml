@@ -1,0 +1,12 @@
+---
+# The privileged access workstations' compliance baseline in Configuration Manager.
+# DI-4.1.3 and DI-4.1.4, under CMP Section 5.
+#
+# infra/endpoint/device-compliance.yaml holds every check, so the CMP, this role, and the
+# Intune policies read one list. Each check becomes a script configuration item, and the
+# baseline deploys to the workstations' collection with remediation on.
+configmgr_compliance_register: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../endpoint/device-compliance.yaml') | from_yaml }}"
+
+# The site code and the console module's path on the site server.
+configmgr_compliance_site_code: KES
+configmgr_compliance_module: C:\Program Files (x86)\Microsoft Configuration Manager\AdminConsole\bin\ConfigurationManager.psd1

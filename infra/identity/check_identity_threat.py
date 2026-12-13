@@ -61,8 +61,16 @@ for p in base['policies']:
             errors.append(f"{p['id']}: waits on {o}, which is done, so the policy should now be met")
         if not p.get('note'):
             errors.append(f"{p['id']}: is a gap with no note on how {o} meets it")
+    elif st == 'deviation':
+        path = os.path.join(ROOT, p.get('by', ''))
+        if not p.get('by') or not os.path.isfile(path) or str(p.get('setting', '')) not in open(path, encoding='utf-8').read():
+            errors.append(f"{p['id']}: a deviation must name the file and setting that meet the rest of it")
+        if not p.get('reason') or not str(p.get('ccb', '')).startswith('CCB-'):
+            errors.append(f"{p['id']}: a deviation must give its reason and the board decision that accepted it")
+        elif p['ccb'] not in open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Configuration-Control-Board-Decision-Log.md'), encoding='utf-8').read():
+            errors.append(f"{p['id']}: names {p['ccb']}, which the decision log does not have")
     else:
-        errors.append(f"{p['id']}: status {st!r} is not met, not_applicable, or gap")
+        errors.append(f"{p['id']}: status {st!r} is not met, deviation, not_applicable, or gap")
 
 # (3)
 methods = set(base.get('disabled_methods', []))
@@ -114,6 +122,7 @@ if 'Defender for Identity' not in s7 or 'infra/identity/authentication.yaml' not
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-count = {s: sum(1 for p in base['policies'] if p['status'] == s) for s in ('met', 'not_applicable', 'gap')}
-print(f"SCuBA Entra ID baseline: {count['met']} met, {count['not_applicable']} not applicable, {count['gap']} waiting on their outcomes; "
+count = {s: sum(1 for p in base['policies'] if p['status'] == s) for s in ('met', 'deviation', 'not_applicable', 'gap')}
+print(f"SCuBA Entra ID baseline: {count['met']} met, {count['deviation']} accepted deviations, {count['not_applicable']} not applicable, "
+      f"{count['gap']} waiting on their outcomes; "
       f"risk policies and identity threat detections in place")

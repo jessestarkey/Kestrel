@@ -15,12 +15,12 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.20 |
-| Date | 2028-01-14 |
+| CMP Version | 0.21 |
+| Date | 2028-01-25 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.23 |
+| Source SIP Version | 0.26 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -47,6 +47,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.18 | 2028-01-09 | Platform Team lead, with the Security Team | Added the landing zone pipeline, the Tier 0 workstation path, the secure defaults table, and detection of changes made outside code to Section 1. Replaced the claim that Azure Policy denies portal creation, which it cannot do, under decision CCB-2027-079 |
 | 0.19 | 2028-01-10 | Platform Team lead, with the Security Team | Split the criticality tag into mission criticality and recovery objective, making eight required tags |
 | 0.20 | 2028-01-14 | Platform Team lead, with the Security Team | Added the change record definition, the merge request change note, post-change validation, and privileged activation citations to Section 2 |
+| 0.21 | 2028-01-25 | Platform Team lead, with the Security Team | Added the device compliance register, co-management of the compliance workload with Intune, and the quarantine OU that holds a failing workstation outside the Tier 0 silo |
 
 ---
 
@@ -221,7 +222,7 @@ Two fleet behaviors fail safe rather than secure, because failing closed would p
 
 ## 5. Device Compliance
 
-*Traces to DI-4.1.1, DI-4.1.3, and DI-4.1.5.*
+*Traces to DI-4.1.1, DI-4.1.2, DI-4.1.3, DI-4.1.4, and DI-4.1.5.*
 
 **Devices KESTREL does not own.** No device KESTREL does not own joins its network, and no AO exception allows one. Performer laptops reach KESTREL only through Pomerium and Azure Virtual Desktop, after a posture check. Parent organization devices use Pomerium alone (F38), and vendor devices use only the vendor host pool (F37). The interconnection agreement and the performer's CMMC Level 2 attestation record those terms. A performer laptop passes the posture check only when it meets all of these:
 
@@ -238,7 +239,14 @@ Two fleet behaviors fail safe rather than secure, because failing closed would p
 - App Control for Business enforced
 - No local administrator besides the Tier 0 break-glass account
 
-A workstation that fails any check loses Tier 0 sign-in at once. Configuration Manager tries to remediate it automatically. If that fails within 24 hours, IT Operations reimages it. KESTREL has no mobile devices, and its workstations never travel.
+[`infra/endpoint/device-compliance.yaml`](../blob/main/infra/endpoint/device-compliance.yaml) holds each check as code. Configuration Manager evaluates them as one baseline every four hours, and repairs Defender and the local Administrators group itself. Co-management moves only the compliance workload to Intune. Intune's policy requires the baseline's result, so Entra ID sees each workstation's state. The VDI session hosts get their own Intune policy, limited to the checks Intune can evaluate on multi-session hosts.
+
+**Losing Tier 0 sign-in.** A workstation that fails any check loses Tier 0 sign-in at once, in two places:
+
+- Entra ID blocks it, because the privileged Conditional Access filter requires a compliant device.
+- An Ansible Automation Platform job, run every 15 minutes, moves it to the Quarantined Workstations OU, outside the Tier 0 silo, so it cannot get a Tier 0 Kerberos ticket. The job counts a workstation it cannot reach as failing.
+
+The job moves the workstation back once it passes, and both moves alert the Platform Team in Splunk. A workstation still failing after 24 hours raises a second alert, and IT Operations reimages it. KESTREL has no mobile devices, and its workstations never travel.
 
 ---
 

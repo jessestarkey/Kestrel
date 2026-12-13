@@ -398,9 +398,9 @@
 
 ### DI-4.1: Device Compliance
 
-**Selected Tool / Product / Service:** Microsoft Configuration Manager, Microsoft Defender for Endpoint, Pomerium Enterprise, Azure Virtual Desktop
+**Selected Tool / Product / Service:** Microsoft Configuration Manager, Microsoft Intune, Microsoft Defender for Endpoint, Pomerium Enterprise, Azure Virtual Desktop
 
-**Environment-Specific Tailoring:** Configuration Manager in the Tier 0 enclave enrolls each privileged access workstation, scans it against its compliance policy, and remediates it, and a non-compliant workstation loses Tier 0 sign-in. Devices KESTREL does not own reach it only through Pomerium and Azure Virtual Desktop after a posture check, under the interconnection agreement and the CMP. KESTREL has no mobile devices, and its workstations never travel.
+**Environment-Specific Tailoring:** Configuration Manager in the Tier 0 enclave enrolls each privileged access workstation, scans it against its compliance policy, and remediates it, and a non-compliant workstation loses Tier 0 sign-in. Co-management moves the compliance workload to Intune, which reports each workstation and VDI session host to Entra ID for Conditional Access (CCB-2027-082). Devices KESTREL does not own reach it only through Pomerium and Azure Virtual Desktop after a posture check, under the interconnection agreement and the CMP. KESTREL has no mobile devices, and its workstations never travel.
 
 **Accountable Team:** Platform Team (Tier 0 administrators)
 

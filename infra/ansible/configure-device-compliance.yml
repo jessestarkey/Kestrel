@@ -1,0 +1,9 @@
+---
+# Builds the privileged access workstations' compliance baseline in Configuration Manager.
+# DI-4.1.3 and DI-4.1.4. The Entra root builds the matching Intune policies.
+# Run from infra/ansible: ansible-playbook configure-device-compliance.yml
+- name: Build the workstation compliance baseline
+  hosts: configmgr_site_servers
+  gather_facts: false
+  roles:
+    - configmgr_compliance

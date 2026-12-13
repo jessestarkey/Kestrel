@@ -1,0 +1,64 @@
+---
+# Cmdlet parameters follow the ConfigurationManager module's documentation and are
+# confirmed on the site server in the pilot.
+- name: Build one configuration item per compliance check
+  ansible.windows.win_powershell:
+    parameters:
+      Module: "{{ configmgr_compliance_module }}"
+      Site: "{{ configmgr_compliance_site_code }}"
+      Check: "{{ item }}"
+    script: |
+      param($Module, $Site, $Check)
+      Import-Module $Module
+      Set-Location "$($Site):"
+      $Ansible.Changed = $false
+      $name = "KESTREL PAW $($Check.id)"
+      if (-not (Get-CMConfigurationItem -Name $name -Fast)) {
+        $ci = New-CMConfigurationItem -Name $name -Description $Check.cmp -CreationType WindowsOS
+        $setting = @{
+          InputObject = $ci; SettingName = $Check.id; DataType = 'String'
+          DiscoveryScriptLanguage = 'PowerShell'; DiscoveryScriptText = $Check.discovery
+          ValueRule = $true; ExpressionOperator = 'IsEquals'; ExpectedValue = 'Compliant'
+          NoncomplianceSeverity = 'Critical'; RuleName = "$($Check.id) is compliant"
+        }
+        if ($Check.remediation) {
+          $setting.RemediationScriptLanguage = 'PowerShell'
+          $setting.RemediationScriptText = $Check.remediation
+          $setting.Remediate = $true
+        }
+        Add-CMComplianceSettingScript @setting | Out-Null
+        $Ansible.Changed = $true
+      }
+  loop: "{{ configmgr_compliance_register.checks }}"
+  loop_control:
+    label: "{{ item.id }}"
+
+- name: Build the baseline and deploy it to the workstations with remediation
+  ansible.windows.win_powershell:
+    parameters:
+      Module: "{{ configmgr_compliance_module }}"
+      Site: "{{ configmgr_compliance_site_code }}"
+      Baseline: "{{ configmgr_compliance_register.baseline }}"
+      Checks: "{{ configmgr_compliance_register.checks | map(attribute='id') | list }}"
+    script: |
+      param($Module, $Site, $Baseline, [string[]]$Checks)
+      Import-Module $Module
+      Set-Location "$($Site):"
+      $Ansible.Changed = $false
+      # The baseline takes every check when it is built. A check added later is added to
+      # the baseline by its own change record.
+      if (-not (Get-CMBaseline -Name $Baseline.name -Fast)) {
+        $b = New-CMBaseline -Name $Baseline.name -Description 'CMP Section 5 compliance policy'
+        $ids = foreach ($id in $Checks) { (Get-CMConfigurationItem -Name "KESTREL PAW $id" -Fast).CI_ID }
+        Set-CMBaseline -InputObject $b -AddOSConfigurationItem $ids
+        $Ansible.Changed = $true
+      }
+      if (-not (Get-CMBaselineDeployment -Name $Baseline.name -Fast)) {
+        $schedule = New-CMSchedule -RecurInterval Hours -RecurCount $Baseline.evaluate_every_hours
+        $deploy = @{
+          Name = $Baseline.name; CollectionName = $Baseline.collection; Schedule = $schedule
+          EnableEnforcement = $true; OverrideServiceWindow = $true; GenerateAlert = $true; MonitoredByScom = $false
+        }
+        New-CMBaselineDeployment @deploy | Out-Null
+        $Ansible.Changed = $true
+      }

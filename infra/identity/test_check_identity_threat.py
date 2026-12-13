@@ -20,6 +20,8 @@ BASE_CASES = {
     'a met policy citing a missing setting': ('setting: block_legacy', 'setting: block_basic_auth'),
     'a policy marked not applicable with no reason': (', reason: CISA states the policy does not apply to GCC High or DoD tenants.', ''),
     'a gap naming an unknown outcome': ('outcome: ID-1.2,', 'outcome: ID-9.9,'),
+    'a deviation with no board decision': ('ccb: CCB-2027-082, ', ''),
+    'a deviation citing a missing setting': ('by: infra/identity/entra/device-compliance.tf, setting: compliance_policy', 'by: infra/identity/entra/device-compliance.tf, setting: compliant_only'),
     'a gap waiting on a done outcome': ('outcome: ID-1.2,', 'outcome: ID-1.3,'),
     'a gap with no note': (', note: External PKI Trust and Sponsorship names each partner nation\'s domain under its memorandum of agreement.', ''),
     'an unknown status': ('id: MS.AAD.1.1v1, level: SHALL, status: met,', 'id: MS.AAD.1.1v1, level: SHALL, status: planned,'),

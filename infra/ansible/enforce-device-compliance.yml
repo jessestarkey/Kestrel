@@ -1,0 +1,77 @@
+---
+# Holds a privileged access workstation that fails its compliance baseline outside the
+# Tier 0 silo, and returns it once it passes. DI-4.1.5, under CMP Section 5 and
+# infra/endpoint/device-compliance.yaml. Ansible Automation Platform runs it every 15
+# minutes.
+#
+# Entra ID already blocks a failing workstation through the Intune policy and the
+# privileged filter. This cuts its Kerberos sign-in too. A workstation is moved to the
+# quarantine OU, outside the silo's computer OUs, so the ad_tiering role does not put it
+# back. A workstation the job cannot reach counts as failing. The class and property
+# names Configuration Manager's client reports are confirmed on the first workstation.
+# Run from infra/ansible: ansible-playbook enforce-device-compliance.yml
+- name: Read each workstation's baseline result
+  hosts: privileged_access_workstations
+  gather_facts: false
+  ignore_unreachable: true
+  vars:
+    register_file: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../endpoint/device-compliance.yaml') | from_yaml }}"
+  tasks:
+    - name: Read the baseline's last compliance result from the Configuration Manager client
+      ansible.windows.win_powershell:
+        parameters:
+          Baseline: "{{ register_file.baseline.name }}"
+        script: |
+          param($Baseline)
+          $Ansible.Changed = $false
+          $b = Get-CimInstance -Namespace root\ccm\dcm -ClassName SMS_DesiredConfiguration | Where-Object DisplayName -eq $Baseline
+          $Ansible.Result = [bool]($b -and $b.LastComplianceStatus -eq 1)
+      register: baseline_result
+
+    - name: Record the result
+      ansible.builtin.set_fact:
+        device_compliant: "{{ baseline_result.result | default(false) | bool }}"
+
+- name: Hold failing workstations outside the Tier 0 silo
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    register_file: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../endpoint/device-compliance.yaml') | from_yaml }}"
+  tasks:
+    - name: Move each workstation to the quarantine OU or back, and record each move
+      ansible.windows.win_powershell:
+        parameters:
+          Enforcement: "{{ register_file.enforcement }}"
+          Workstation: "{{ item.split('.')[0] | upper }}"
+          Compliant: "{{ hostvars[item].device_compliant | default(false) | bool }}"
+        script: |
+          param($Enforcement, $Workstation, [bool]$Compliant)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          $workstationOu = "$($Enforcement.workstation_ou),OU=KESTREL,$domain"
+          $hold = "$($Enforcement.quarantine_ou),OU=KESTREL,$domain"
+          $computer = Get-ADComputer -Identity $Workstation -Properties 'msDS-AssignedAuthNPolicySilo'
+          $held = $computer.DistinguishedName -like "*,$hold"
+          if (-not [System.Diagnostics.EventLog]::SourceExists($Enforcement.event_source)) {
+            New-EventLog -LogName Application -Source $Enforcement.event_source
+          }
+          if (-not $Compliant -and -not $held) {
+            Revoke-ADAuthenticationPolicySiloAccess -Identity $Enforcement.silo -Account $computer -Confirm:$false
+            Set-ADComputer -Identity $computer -Clear 'msDS-AssignedAuthNPolicySilo'
+            Move-ADObject -Identity $computer.DistinguishedName -TargetPath $hold
+            $log = @{ LogName = 'Application'; Source = $Enforcement.event_source }
+            $msg = "Workstation=$Workstation failed its compliance baseline and lost Tier 0 sign-in."
+            Write-EventLog @log -EventId $Enforcement.events.removed -EntryType Warning -Message $msg
+            $Ansible.Changed = $true
+          } elseif ($Compliant -and $held) {
+            Move-ADObject -Identity $computer.DistinguishedName -TargetPath $workstationOu
+            $computer = Get-ADComputer -Identity $Workstation
+            Grant-ADAuthenticationPolicySiloAccess -Identity $Enforcement.silo -Account $computer
+            $siloArgs = @{ AuthenticationPolicySilo = $Enforcement.silo; AuthenticationPolicy = "$($Enforcement.silo)-Policy" }
+            Set-ADAccountAuthenticationPolicySilo -Identity $computer @siloArgs
+            $log = @{ LogName = 'Application'; Source = $Enforcement.event_source }
+            $msg = "Workstation=$Workstation passed its compliance baseline and regained Tier 0 sign-in."
+            Write-EventLog @log -EventId $Enforcement.events.restored -EntryType Information -Message $msg
+            $Ansible.Changed = $true
+          }
+      loop: "{{ groups['privileged_access_workstations'] }}"

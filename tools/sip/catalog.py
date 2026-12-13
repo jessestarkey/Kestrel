@@ -100,6 +100,7 @@ PRODUCTS = {
     'adcs': ('Active Directory Certificate Services', 'C02'),
     'gmsa': ('group Managed Service Accounts', 'C02'),
     'mecm': ('Microsoft Configuration Manager', 'C02'),
+    'intune': ('Microsoft Intune', 'C02'),
     'laps': ('Windows LAPS', 'C02'),
     'wfw': ('Windows Defender Firewall', 'C02'),
     'mdca': ('Microsoft Defender for Cloud Apps', 'C02'),

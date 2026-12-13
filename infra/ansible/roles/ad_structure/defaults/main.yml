@@ -32,6 +32,7 @@ ad_structure_other:
   - { name: Groups, parent: Tier 0, description: "Tier 0 role groups" }
   - { name: Service Accounts, parent: Tier 0, description: "Group Managed Service Accounts for directory services" }
   - { name: Privileged Access Workstations, parent: Tier 0, description: "The physical privileged access workstations" }
+  - { name: Quarantined Workstations, parent: Tier 0, description: "Workstations failing CMP Section 5, held outside the Tier 0 silo" }
   - { name: Servers, parent: Tier 0, description: "Issuing authorities, directory sync servers, and other Tier 0 servers" }
   - { name: Teams, description: "One OU per performer team and the program office" }
   - { name: External, description: "Identities from outside KESTREL's teams" }

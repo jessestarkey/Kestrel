@@ -10,6 +10,7 @@
     - domain_controllers
     - hsm_clients
     - privileged_access_workstations
+    - configmgr_site_servers
     - cyberark_pvwa
     - cyberark_vaults
     - splunk_search_heads

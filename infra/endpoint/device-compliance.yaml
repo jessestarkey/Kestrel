@@ -1,0 +1,129 @@
+# KESTREL's device compliance policy as data. DI-4.1.2 to DI-4.1.5, under CMP Section 5
+# and CCB-2027-082.
+#
+# Configuration Manager in the Tier 0 enclave manages the privileged access workstations,
+# and co-management moves only the compliance workload to Intune, so Entra ID receives each
+# device's compliance state. The privileged Conditional Access filters in
+# infra/identity/privileged.yaml require device.isCompliant, which only Intune sets.
+#
+# Each check below is one CMP Section 5 requirement. The configmgr_compliance role turns
+# each into a configuration item in one baseline, the Entra root turns each class's intune
+# settings into an Intune compliance policy, and enforce-device-compliance.yml moves a
+# failing workstation out of the Tier 0 silo. check_device_compliance.py holds all of them
+# to this file.
+
+co_management:
+  site_server: dc-cm-01.kestrel.mil
+  # The workloads co-management moves to Intune. Every other workload stays with
+  # Configuration Manager. The console holds the setting, so the quarterly configuration
+  # review confirms it against this list.
+  intune_workloads: [compliance_policies]
+  confirm: Microsoft documents co-management with a DoD tenant only in its non-English service description, so the pilot on the first workstation confirms enrollment and compliance reporting before the rest move.
+
+baseline:
+  name: KESTREL Privileged Access Workstation Compliance
+  collection: KESTREL Privileged Access Workstations
+  evaluate_every_hours: 4
+
+enforcement:
+  silo: KESTREL-Tier0
+  workstation_ou: "OU=Privileged Access Workstations,OU=Tier 0"
+  quarantine_ou: "OU=Quarantined Workstations,OU=Tier 0"
+  run_every_minutes: 15
+  # A workstation still failing after this long is reimaged by IT Operations.
+  reimage_after_hours: 24
+  event_source: KESTREL Device Compliance
+  events: { removed: 4101, restored: 4102 }
+
+# One entry per CMP Section 5 check. discovery returns Compliant or what failed. A check
+# with remediation repairs itself, and the rest wait for the reimage.
+checks:
+  - id: disk-encryption
+    cmp: BitLocker on, with Secure Boot and a healthy TPM
+    intune: [bitLockerEnabled, secureBootEnabled, tpmRequired]
+    discovery: |
+      $bl = (Get-BitLockerVolume -MountPoint $env:SystemDrive).ProtectionStatus -eq 'On'
+      $sb = Confirm-SecureBootUEFI
+      $tpm = (Get-Tpm).TpmReady
+      if ($bl -and $sb -and $tpm) { 'Compliant' } else { "BitLocker=$bl SecureBoot=$sb TPM=$tpm" }
+
+  - id: credential-guard
+    cmp: Virtualization-based security and Credential Guard on
+    intune: [codeIntegrityEnabled]
+    discovery: |
+      $dg = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard
+      if ($dg.VirtualizationBasedSecurityStatus -eq 2 -and $dg.SecurityServicesRunning -contains 1) { 'Compliant' } else { 'Credential Guard not running' }
+
+  - id: patch-level
+    cmp: The operating system patched within the VPMP's deadline
+    intune: [osMinimumVersion]
+    # The longest deadline the VPMP sets a Tier 0 asset, which moves every finding up a tier.
+    max_age_days: 14
+    discovery: |
+      $last = (Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 1).InstalledOn
+      if ($last -and $last -gt (Get-Date).AddDays(-14)) { 'Compliant' } else { "Last update $last" }
+
+  - id: defender
+    cmp: Defender for Endpoint running in blocking mode, with tamper protection on
+    intune: [defenderEnabled, rtpEnabled, antivirusRequired, antiSpywareRequired]
+    discovery: |
+      $mp = Get-MpComputerStatus
+      if ($mp.AMRunningMode -eq 'Normal' -and $mp.RealTimeProtectionEnabled -and $mp.IsTamperProtected) { 'Compliant' } else { "Mode=$($mp.AMRunningMode) RTP=$($mp.RealTimeProtectionEnabled) Tamper=$($mp.IsTamperProtected)" }
+    remediation: |
+      Set-MpPreference -DisableRealtimeMonitoring $false
+
+  - id: app-control
+    cmp: App Control for Business enforced
+    intune: [codeIntegrityEnabled]
+    discovery: |
+      $dg = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard
+      if ($dg.CodeIntegrityPolicyEnforcementStatus -eq 2) { 'Compliant' } else { 'App Control not enforced' }
+
+  - id: local-administrators
+    cmp: No local administrator besides the Tier 0 break-glass account
+    intune: []
+    allowed: [kbg-paw, KESTREL\Domain Admins]
+    discovery: |
+      $allowed = @('kbg-paw', 'KESTREL\Domain Admins')
+      $extra = Get-LocalGroupMember -Group Administrators | Where-Object { ($_.Name -split '\\')[-1] -notin $allowed -and $_.Name -notin $allowed }
+      if (-not $extra) { 'Compliant' } else { "Extra: $($extra.Name -join ', ')" }
+    remediation: |
+      $allowed = @('kbg-paw', 'KESTREL\Domain Admins')
+      Get-LocalGroupMember -Group Administrators | Where-Object { ($_.Name -split '\\')[-1] -notin $allowed -and $_.Name -notin $allowed } | ForEach-Object { Remove-LocalGroupMember -Group Administrators -Member $_.Name }
+
+# The device classes Intune evaluates, each with its Entra device group and compliance
+# policy. Any failing setting blocks the device at once, through the privileged filters.
+device_classes:
+  paw:
+    description: The Windows 11 privileged access workstations, hybrid joined and co-managed
+    group: KESTREL Privileged Access Workstation Devices
+    membership_rule: (device.displayName -startsWith "KPAW-") and (device.deviceTrustType -eq "ServerAD")
+    filter: paw
+    intune:
+      configurationManagerComplianceRequired: true
+      bitLockerEnabled: true
+      secureBootEnabled: true
+      tpmRequired: true
+      codeIntegrityEnabled: true
+      osMinimumVersion: "10.0.22631"
+      defenderEnabled: true
+      rtpEnabled: true
+      antivirusRequired: true
+      antiSpywareRequired: true
+      activeFirewallRequired: true
+    enrollment: { status: in-place, how: co-management from Configuration Manager }
+
+  session_hosts:
+    description: The Azure Virtual Desktop multi-session hosts, Entra joined
+    group: KESTREL VDI Session Host Devices
+    membership_rule: (device.displayName -startsWith "avd-") and (device.deviceTrustType -eq "AzureAD")
+    filter: admin-vdi
+    # Only the checks Intune evaluates on multi-session hosts.
+    intune:
+      osMinimumVersion: "10.0.22631"
+      defenderEnabled: true
+      rtpEnabled: true
+      antivirusRequired: true
+      antiSpywareRequired: true
+      activeFirewallRequired: true
+    enrollment: { status: planned, how: Intune enrollment at Entra join, through the AADLoginForWindows extension's mdmId setting, note: No code builds the host pools yet. The host pool code sets enrollment when it is written. }

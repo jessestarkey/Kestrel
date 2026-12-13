@@ -1,0 +1,33 @@
+---
+# Checks the device compliance register against CMP Section 5 without reaching a host.
+# DI-4.1.4 and DI-4.1.5.
+# Run from infra/ansible: ansible-playbook tests/device-compliance-settings.yml
+- name: Check the device compliance settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    register_file: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../endpoint/device-compliance.yaml') | from_yaml }}"
+    tiering: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../identity/privileged.yaml') | from_yaml }}"
+  vars_files:
+    - ../roles/ad_structure/defaults/main.yml
+  tasks:
+    - name: The baseline is evaluated every four hours, and a failing workstation is reimaged after a day
+      ansible.builtin.assert:
+        that:
+          - register_file.baseline.evaluate_every_hours == 4
+          - register_file.enforcement.reimage_after_hours == 24
+        fail_msg: CMP Section 5 evaluates every four hours and reimages after 24 hours
+
+    - name: The quarantine OU exists in Tier 0 and sits outside the silo
+      ansible.builtin.assert:
+        that:
+          - "'OU=Tier 0' in register_file.enforcement.quarantine_ou"
+          - register_file.enforcement.quarantine_ou not in (tiering.silos | first).computers_ous
+          - register_file.enforcement.workstation_ou in (tiering.silos | first).computers_ous
+          - "'Quarantined Workstations' in (ad_structure_other | map(attribute='name') | list)"
+        fail_msg: A failing workstation must move to a Tier 0 OU the silo does not cover
+
+    - name: The enforcement job removes and restores the same silo
+      ansible.builtin.assert:
+        that: register_file.enforcement.silo == (tiering.silos | first).name

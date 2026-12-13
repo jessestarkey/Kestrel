@@ -40,7 +40,7 @@ playbooks:
 
 classes:
   - name: Tier 0 Windows servers and workstations
-    groups: [domain_controllers, privileged_access_workstations, cyberark_pvwa, cyberark_vaults]
+    groups: [domain_controllers, privileged_access_workstations, configmgr_site_servers, cyberark_pvwa, cyberark_vaults]
     tier: tier0
     sensor: { method: onboarding script at provisioning, mode: audit }
     integrity: audited writes to the watched paths
