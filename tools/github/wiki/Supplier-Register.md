@@ -25,8 +25,8 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-03 |
 | Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2028-02-10 |
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2028-04-20 |
-| Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2028-02-03 |
-| Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2028-02-04 |
+| Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2029-01-25 |
+| Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2029-01-25 |
 | The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2028-10-04 |
 | The performer | Prime contract | Fleet, mission data, keys, builds | 1 | Proceed | 2026-10-30 | 2028-10-04 |
 | Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2028-08-16 |

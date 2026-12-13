@@ -260,11 +260,18 @@ suppliers:
     tier: 1
     foci: None reported
     evidence: [CMMC Level 2 certificate]
+    # Reassessed 2028-01-25: the questionnaire answered again with no ownership change and
+    # no new subtier supplier, the CMMC certificate still current, and the SPRS score up
+    # after the vendor closed two open items. Its processing hosts stay on passive
+    # Defender sensors, and its data stays in its own training sets under its data rights
+    # terms.
     checks: {sprs: 105, sprs_checked: 2027-02-01, exclusions_checked: 2027-02-01}
-    assessments: [2027-02-03]
+    assessments: [2027-02-03, 2028-01-25]
+    rechecks:
+      - {assessment: 2028-01-25, sprs: 110, sprs_checked: 2028-01-23, exclusions_checked: 2028-01-23}
     decision: proceed
     awarded: 2027-03-08
-    next_reassessment: 2028-02-03
+    next_reassessment: 2029-01-25
     findings: []
 
   payload-vendor-b:
@@ -274,9 +281,16 @@ suppliers:
     reach: [fleet, mission data]
     tier: 1
     foci: None reported
-    evidence: []
+    evidence: [CMMC Level 2 certificate]
+    # Reassessed 2028-01-25: the questionnaire answered again with no ownership change, and
+    # the subtier list still names the sensor firmware house SCRM-7 found missing. The
+    # vendor's CMMC Level 2 certificate, issued 2027-12-08, is now on file, and the SPRS
+    # score rose after its assessment. Its processing hosts stay on passive Defender
+    # sensors, and its data stays in its own training sets under its data rights terms.
     checks: {sprs: 91, sprs_checked: 2027-02-01, exclusions_checked: 2027-02-01}
-    assessments: [2027-02-04]
+    assessments: [2027-02-04, 2028-01-25]
+    rechecks:
+      - {assessment: 2028-01-25, sprs: 104, sprs_checked: 2028-01-23, exclusions_checked: 2028-01-23}
     decision: conditions
     conditions:
       - what: Complete the subtier supplier list, which omitted the sensor firmware house
@@ -284,7 +298,7 @@ suppliers:
         due: 2027-09-30
         state: met
     awarded: 2027-03-08
-    next_reassessment: 2028-02-04
+    next_reassessment: 2029-01-25
     findings:
       - id: SCRM-7
         severity: High
