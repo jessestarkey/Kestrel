@@ -1,0 +1,103 @@
+---
+# Builds Veeam's repositories and jobs from infra/backup/jobs.yaml. RC-1.2.1.
+# Each task creates what is missing and leaves an existing object alone, so a change to an
+# existing job is made by the CCB-approved change in jobs.yaml and a second run with
+# veeam_jobs_replace set. Confirm the cmdlet parameters against Veeam's PowerShell
+# reference for the installed release before the first run.
+- name: Read the jobs, policies, and inventory
+  ansible.builtin.set_fact:
+    veeam_jobs: "{{ lookup('ansible.builtin.file', veeam_jobs_file) | from_yaml }}"
+    veeam_policies: "{{ (lookup('ansible.builtin.file', veeam_jobs_policies_file) | from_yaml).policies }}"
+  delegate_to: localhost
+
+- name: Add each hardened repository, with immutability for the longest retention
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$Server, [int]$Days)
+      if (Get-VBRBackupRepository -Name $Name -ErrorAction SilentlyContinue) {
+        $Ansible.Changed = $false
+      } else {
+        $host_ = Get-VBRServer -Name $Server
+        $lock = @{ EnableBackupImmutability = $true; ImmutabilityPeriod = $Days }
+        Add-VBRBackupRepository -Name $Name -Server $host_ -Folder /var/veeam/backups -Type LinuxLocal @lock
+      }
+    parameters:
+      Name: "{{ item.key }}"
+      Server: "{{ item.value.host }}"
+      Days: "{{ veeam_policies['4h'].immutable_days }}"
+  loop: "{{ veeam_jobs.veeam.repositories | dict2items | selectattr('value.host', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Add the immutable backup store in US Gov Arizona, signed in with Entra ID
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$Account, [string]$Container, [int]$Days)
+      if (Get-VBRObjectStorageRepository -Name $Name -ErrorAction SilentlyContinue) {
+        $Ansible.Changed = $false
+      } else {
+        $cred = Get-VBRAzureBlobAccount -Name $Account
+        $conn = Connect-VBRAzureBlobService -Account $cred -RegionType Government -ServiceType Repository
+        $folder = New-VBRAzureBlobFolder -Connection $conn -Container $Container -Name kestrel
+        Add-VBRAzureBlobRepository -Name $Name -AzureBlobFolder $folder -Connection $folder.Connection -EnableBackupImmutability -ImmutabilityPeriod $Days
+      }
+    parameters:
+      Name: azure-arizona
+      Account: "{{ veeam_jobs.veeam.repositories['azure-arizona'].storage_account }}"
+      Container: "{{ veeam_jobs.veeam.repositories['azure-arizona'].container }}"
+      Days: "{{ veeam_policies['4h'].immutable_days }}"
+
+- name: Add each agent and file job, on its policy's schedule
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$Group, [string]$Kind, [string]$Repository, [int]$Minutes, [string[]]$Paths, [string[]]$Exclude)
+      if (Get-VBRComputerBackupJob -Name $Name -ErrorAction SilentlyContinue) {
+        $Ansible.Changed = $false
+        return
+      }
+      $repo = Get-VBRBackupRepository -Name $Repository
+      $members = Get-VBRProtectionGroup -Name $Group
+      $every = New-VBRPeriodicallyOptions -PeriodicallyKind Minutes -FullPeriod $Minutes
+      $sched = New-VBRServerScheduleOptions -Type Periodically -PeriodicallyOptions $every
+      if ($Kind -eq 'file') {
+        $files = New-VBRFileBackupOptions -BackupSelectedFiles -IncludeMask $Paths
+        $kindArgs = @{ BackupType = 'SelectedFiles'; SelectedFilesOptions = $files }
+      } else {
+        $vol = New-VBRSelectedVolumeBackupOptions -ExcludeMask $Exclude
+        $kindArgs = @{ BackupType = 'EntireComputer'; SelectedVolumeOptions = $vol; ApplicationProcessingEnabled = $true }
+      }
+      $common = @{ Name = $Name; OSPlatform = 'Windows'; Type = 'Server'; Mode = 'ManagedByBackupServer'; BackupObject = $members }
+      Add-VBRComputerBackupJob @common @kindArgs -BackupRepository $repo -ScheduleOptions $sched -EnableSchedule
+    parameters:
+      Name: "{{ item.id }}"
+      Group: "{{ item.group }}"
+      Kind: "{{ item.kind | default('agent-windows') }}"
+      Repository: "{{ item.repository }}"
+      Minutes: "{{ item.schedule_minutes }}"
+      Paths: "{{ item.paths | default([]) }}"
+      Exclude: "{{ item.exclude | default([]) }}"
+  loop: "{{ veeam_jobs.jobs | selectattr('platform', 'equalto', 'veeam') | selectattr('repository', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.id }}"
+
+- name: Copy each restore point to the alternate site and to Arizona as it completes
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string[]]$Sources, [string[]]$Targets)
+      if (Get-VBRBackupCopyJob -Name $Name -ErrorAction SilentlyContinue) {
+        $Ansible.Changed = $false
+        return
+      }
+      $jobs = $Sources | ForEach-Object { Get-VBRComputerBackupJob -Name $_ }
+      foreach ($t in $Targets) {
+        $repo = Get-VBRBackupRepository -Name $t -ErrorAction SilentlyContinue
+        if (-not $repo) { $repo = Get-VBRObjectStorageRepository -Name $t }
+        Add-VBRBackupCopyJob -Name "$Name-$t" -Mode Immediate -SourceJob $jobs -TargetRepository $repo
+      }
+    parameters:
+      Name: "{{ item.id }}"
+      Sources: "{{ item.sources }}"
+      Targets: "{{ item.targets }}"
+  loop: "{{ veeam_jobs.jobs | selectattr('kind', 'defined') | selectattr('kind', 'equalto', 'backup-copy') | list }}"
+  loop_control:
+    label: "{{ item.id }}"

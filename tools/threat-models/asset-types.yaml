@@ -596,6 +596,44 @@ resources:
       data_assets_stored: []
       data_formats_accepted: []
       communication_links: {}
+  backup-storage:
+    title: Immutable Backup Store
+    service: backup-store
+    asset:
+      description: Storage account {name} in US Gov Arizona, holding the data center's backup copies and the
+        documentation platform's shared home under version-level immutability, so no locked version can be changed
+        or deleted. It is reached only through {pe}.
+      type: datastore
+      usage: business
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: service
+      technology: block-storage
+      tags:
+      - icon:azure-storage
+      - mgmt:csp-managed
+      internet: false
+      machine: serverless
+      encryption: transparent
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: critical
+      availability: critical
+      justification_cia_rating: 'Confidentiality (Confidential): Holds copies of Tier 0 systems and documentation, up to CUI.
+
+
+        Integrity (Critical): An altered copy would restore an attacker''s changes.
+
+
+        Availability (Critical): Recovery of the 4-hour systems after a site loss reads from it.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
   image-gallery:
     title: VDI Image Gallery
     asset:
@@ -625,6 +663,44 @@ resources:
 
 
         Availability (Operational): New desktops wait during an outage, existing ones keep running.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: false
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
+# Backup jobs that run inside an application's namespace, from infra/backup/jobs.yaml.
+jobs:
+  confluence-shared-home:
+    title: Confluence Backup Job
+    asset:
+      description: A Kubernetes CronJob in the confluence namespace that runs azcopy sync every 15 minutes, copying
+        Confluence's shared home, mounted read-only, into the immutable backup store in US Gov Arizona with its own
+        workload identity, which may write new versions but never delete one.
+      type: process
+      usage: devops
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: component
+      technology: batch-processing
+      tags:
+      - feature:background-jobs
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: confidential
+      integrity: important
+      availability: important
+      justification_cia_rating: 'Confidentiality (Confidential): Reads every attachment in the shared home.
+
+
+        Integrity (Important): A skipped run leaves the copy older than the recovery point, though no locked version can change.
+
+
+        Availability (Important): Recovery points stop while it is down.'
       multi_tenant: false
       redundant: false
       custom_developed_parts: false

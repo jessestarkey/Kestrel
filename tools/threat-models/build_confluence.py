@@ -72,13 +72,19 @@ A['pe-psql-kestrel-confluence'] = ([PAGES, SEC], [], {'Database Server': link('p
 A['psql-kestrel-confluence'] = ([PAGES], [PAGES], {'Database Logs': logs()})
 A['pe-stkestrelconfhomeva'] = ([ATT], [], {'File Share': link('stkestrelconfhomeva', 'Carries NFS sessions over Microsoft' + chr(39) + 's backbone.', 'nfs', 'none', 'none', [ATT], [ATT])})
 A['stkestrelconfhomeva'] = ([ATT], [ATT], {'Storage Logs': logs()})
+A['confluence-backup-plat-prod'] = ([ATT, WT], [], {
+    'Shared Home Read': link('pe-stkestrelconfhomeva', 'Reads the shared home over NFS from a read-only mount of the same volume Confluence uses.', 'nfs', 'none', 'none', [], [ATT], readonly=True),
+    'Backup Copy': link('pe-stkestrelbackupaz', 'Syncs changed files every 15 minutes into the immutable backup store in US Gov Arizona over F49, with its own workload identity, which may write new versions but not delete one.', 'https', 'token', 'technical-user', [ATT], [], usage='devops')})
+A['pe-stkestrelbackupaz'] = ([ATT], [], {'Backup Store': link('stkestrelbackupaz', 'Carries blob writes over Microsoft' + chr(39) + 's backbone.', 'https', 'token', 'technical-user', [ATT], [], usage='devops')})
+A['stkestrelbackupaz'] = ([ATT], [ATT], {'Storage Logs': logs()})
 A['law-kestrel-security'] = ([LOGS], [LOGS], {})
 A['security-monitoring-platform'] = ([LOGS], [LOGS], {})
 B = {  # boundary id -> (assets inside, nested)
     'azure-government': ([], ['kestrel-cloud', 'azure-paas-services', 'azure-tenant-services']),
     'site-data-center': ([], ['seg-dc-security-monitoring']), 'seg-dc-security-monitoring': (['security-monitoring-platform'], []),
-    'kestrel-cloud': ([], ['vnet-dmz', 'vnet-hub', 'vnet-plat-prod']),
-    'azure-paas-services': (['aks-plat-prod', 'kv-kestrel-plat-prod', 'psql-kestrel-confluence', 'stkestrelconfhomeva', 'law-kestrel-security'], []),
+    'kestrel-cloud': ([], ['vnet-dmz', 'vnet-hub', 'vnet-plat-prod', 'vnet-recovery-keys']),
+    'vnet-recovery-keys': ([], ['snet-recovery-keys-private-endpoints']), 'snet-recovery-keys-private-endpoints': (['pe-stkestrelbackupaz'], []),
+    'azure-paas-services': (['aks-plat-prod', 'kv-kestrel-plat-prod', 'psql-kestrel-confluence', 'stkestrelconfhomeva', 'stkestrelbackupaz', 'law-kestrel-security'], []),
     'azure-tenant-services': (['entra-id'], []),
     'vnet-dmz': ([], ['snet-dmz-edge']), 'snet-dmz-edge': (['agw-dmz-edge'], []),
     'vnet-hub': ([], ['snet-hub-trust']), 'snet-hub-trust': (['lb-hub-firewalls', 'vm-hub-fw1', 'vm-hub-fw2'], []),
@@ -87,10 +93,10 @@ B = {  # boundary id -> (assets inside, nested)
     'snet-plat-prod-aks': ([], ['aks-plat-prod-prod']),
     'aks-plat-prod-prod': ([], ['ns-plat-prod-aks-istio-ingress', 'ns-plat-prod-kube-system', 'ns-plat-prod-confluence', 'ns-plat-prod-service-desk', 'ns-plat-prod-gitlab-runners']),
     'ns-plat-prod-aks-istio-ingress': (['istio-ingress-plat-prod'], []), 'ns-plat-prod-kube-system': (['secrets-csi-plat-prod'], []),
-    'ns-plat-prod-confluence': (['confluence-plat-prod'], []), 'ns-plat-prod-service-desk': (['service-desk-plat-prod'], []),
+    'ns-plat-prod-confluence': (['confluence-plat-prod', 'confluence-backup-plat-prod'], []), 'ns-plat-prod-service-desk': (['service-desk-plat-prod'], []),
     'ns-plat-prod-gitlab-runners': (['gitlab-runners-plat-prod'], []),
 }
-R = {'pool-plat-prod-apps': ['istio-ingress-plat-prod', 'secrets-csi-plat-prod', 'confluence-plat-prod', 'service-desk-plat-prod'],
+R = {'pool-plat-prod-apps': ['istio-ingress-plat-prod', 'secrets-csi-plat-prod', 'confluence-plat-prod', 'confluence-backup-plat-prod', 'service-desk-plat-prod'],
      'pool-plat-prod-runners': ['gitlab-runners-plat-prod'],
      'host-hub-zone1': ['vm-hub-fw1'], 'host-hub-zone2': ['vm-hub-fw2']}
 HEAD = lambda kind: ('# ' + '=' * 78 + chr(10) + '# ' + kind + chr(10) + '# Confluence' + chr(10) +

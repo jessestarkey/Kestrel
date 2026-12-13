@@ -21,7 +21,7 @@ Backups are checked, not assumed. Veeam and Azure Backup job results go to Splun
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | RC-1.1: Backup Coverage Strategy | Partially Does | CP-9 | [RC-1.1](../04-sip/10-recovery.md#rc-11-backup-coverage-strategy) | CP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#1-essential-functions-critical-assets-and-coverage-scope) |
-| RC-1.2: Automated Backup for Supported Services | Planned | CP-9, CP-10(2) | [RC-1.2](../04-sip/10-recovery.md#rc-12-automated-backup-for-supported-services) |  |
+| RC-1.2: Automated Backup for Supported Services | Currently Does | CP-9, CP-10(2) | [RC-1.2](../04-sip/10-recovery.md#rc-12-automated-backup-for-supported-services) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-1.3: Backup Unsupported Services | Planned | CP-9 | [RC-1.3](../04-sip/10-recovery.md#rc-13-backup-unsupported-services) |  |
 | RC-1.4: OT/Legacy Configuration and Engineering Backup | Planned | CP-9, CM-2(3) | [RC-1.4](../04-sip/10-recovery.md#rc-14-otlegacy-configuration-and-engineering-backup) |  |
 | RC-1.5: Backup Policy Enforcement | Planned | CP-9 | [RC-1.5](../04-sip/10-recovery.md#rc-15-backup-policy-enforcement) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |

@@ -1,0 +1,37 @@
+# KESTREL's backup policies, one per recovery objective. RC-1.2.2.
+#
+# The Contingency Plan's Section 4 states these in prose and in a table, and check.py
+# holds the two to each other. Every backup job in jobs.yaml names one of these policies,
+# and inherits its schedule floor, its retention, and its immutable copy. A system's
+# objective comes from coverage.yaml, never from the job.
+#
+# schedule_minutes is the longest a job on this policy may go between restore points.
+# A 4h system also takes a daily full. Retention counts copies kept on disk at the data
+# center or in the cloud store. immutable_days is how long the copy off site stays
+# locked: at the alternate site's hardened repository, and in the second IL5 region.
+
+policies:
+  4h:
+    schedule: Continuous replication or log shipping where the system supports it, otherwise every 15 minutes or more often, plus a daily full backup
+    schedule_minutes: 15
+    full: daily
+    retention: { daily: 35, monthly: 12 }
+    immutable_days: 365
+  24h:
+    schedule: Daily
+    schedule_minutes: 1440
+    full: daily
+    retention: { daily: 35, monthly: 12 }
+    immutable_days: 365
+  7d:
+    schedule: Daily incremental, with a weekly full backup
+    schedule_minutes: 1440
+    full: weekly
+    retention: { daily: 7, weekly: 4 }
+    immutable_days: 28
+
+# Every copy leaves the data center on two paths: F19 to the alternate site's hardened
+# repository, and F20 to the immutable store in US Gov Arizona.
+copies:
+  alternate_site: { repository: alt-hardened, flow: F19 }
+  second_region: { repository: azure-arizona, flow: F20 }

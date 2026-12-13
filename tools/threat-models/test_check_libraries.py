@@ -8,7 +8,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 LIB = 'threat-models/models/central-security-repo/libraries'
-COPY = [LIB, 'infra/landing-zone', 'infra/network', 'infra/kubernetes', 'docs/01-system-description.md', 'tools/threat-models']
+COPY = [LIB, 'infra/landing-zone', 'infra/network', 'infra/kubernetes', 'infra/backup', 'docs/01-system-description.md', 'tools/threat-models']
 SKIP = shutil.ignore_patterns('.terraform', '*.tfstate*', '__pycache__')
 
 
@@ -44,6 +44,7 @@ CASES = {
     'a title shared by two kinds': (f'{LIB}/04-data-assets-lib/07-business-content.yml', '  Tickets and Change Records:', '  GitLab:', 'both a technical asset and a data asset'),
     'a trace to a firewall the hub does not build': (f'{TECH}/02-cloud-network-and-edge.yml', '  VDI Brokers:', '  # iac: infra/landing-zone/hub azurerm_linux_virtual_machine.firewall["fw3"]\n  VDI Brokers:', 'which the code does not declare'),
     'a cluster add-on that is not turned on': (f'{TECH}/02-cloud-network-and-edge.yml', '  VDI Brokers:', '  # iac: infra/landing-zone/spoke module.aks["prod"].azurerm_kubernetes_cluster.this web_app_routing (infra/landing-zone/spokes/plat-prod.tfvars)\n  VDI Brokers:', 'which the code does not declare'),
+    'a trace to a backup job that is gone': ('infra/backup/jobs.yaml', '  - id: confluence-shared-home\n', '  - id: confluence-home\n', 'generated libraries'),
     'one resource modeled twice': (f'{TECH}/02-cloud-network-and-edge.yml', '  VDI Brokers:', '  # iac: infra/landing-zone/hub azurerm_lb.firewalls\n  VDI Brokers:', 'so one resource is modeled twice'),
     'an asset type edited without rebuilding': ('tools/threat-models/asset-types.yaml', 'VM-Series firewall {name}', 'VM-Series appliance {name}', 'generated libraries'),
     'a third firewall without its asset': ('infra/landing-zone/hub/main.tf', 'firewalls = { fw1 = "1", fw2 = "2" }', 'firewalls = { fw1 = "1", fw2 = "2", fw3 = "3" }', 'generated libraries'),

@@ -25,7 +25,15 @@ SPOKES = os.path.join(ROOT, 'infra', 'landing-zone', 'spokes')
 errors = []
 
 
+# The recovery key network in US Gov Arizona is built by its own root, with one private
+# endpoint subnet, rather than from a spoke file.
+RECOVERY = os.path.join(ROOT, 'infra', 'landing-zone', 'recovery-keys', 'kestrel.auto.tfvars')
+
+
 def spoke_file(name):
+    if name == 'recovery-keys':
+        t = open(RECOVERY, encoding='utf-8').read()
+        return {'private-endpoints': re.search(r'^private_endpoint_prefix\s*=\s*"([0-9./]+)"', t, re.M).group(1)}, {}
     t = open(os.path.join(SPOKES, f'{name}.tfvars'), encoding='utf-8').read()
     subnets = dict(re.findall(r'^\s*([a-z0-9-]+)\s*=\s*"([0-9./]+)"', re.search(r'^subnets\s*=\s*\{(.*?)^\}', t, re.M | re.S).group(1), re.M))
     m = re.search(r'^delegations\s*=\s*\{(.*?)^\}', t, re.M | re.S)
@@ -42,7 +50,7 @@ def allowed(src, dst, cited):
     return None
 
 
-spokes = [f[:-7] for f in os.listdir(SPOKES) if f.endswith('.tfvars') and f != 'common.tfvars']
+spokes = [f[:-7] for f in os.listdir(SPOKES) if f.endswith('.tfvars') and f != 'common.tfvars'] + ['recovery-keys']
 for s in reg['services']:
     sid = s['id']
     targets = spokes if s['spoke'] == 'each' else [s['spoke']]

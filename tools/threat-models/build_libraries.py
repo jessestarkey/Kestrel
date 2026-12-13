@@ -285,6 +285,10 @@ def cloud_resources():
     t, a, c = asset('evidence-storage', {'name': ev, 'pe': f'pe-{ev}'}, ev, [('iac', 'infra/landing-zone/evidence azurerm_storage_account.evidence')])
     out[t] = (a, c)
     pe(out, t, ev, f'pe-{ev}', 'plat-prod', ('iac', 'infra/landing-zone/evidence azurerm_private_endpoint.evidence'), a)
+    bk = tf_name('backup', 'azurerm_storage_account', 'backup')
+    t, a, c = asset('backup-storage', {'name': bk, 'pe': f'pe-{bk}'}, bk, [('iac', 'infra/landing-zone/backup azurerm_storage_account.backup')])
+    out[t] = (a, c)
+    pe(out, t, bk, f'pe-{bk}', 'recovery-keys', ('iac', 'infra/landing-zone/backup azurerm_private_endpoint.backup'), a)
     gal = tf_name('vdi-images', 'azurerm_shared_image_gallery', 'vdi')
     t, a, c = asset('image-gallery', {'name': gal}, gal.replace('_', '-'), [('iac', 'infra/landing-zone/vdi-images azurerm_shared_image_gallery.vdi')])
     out[t] = (a, c)
@@ -319,6 +323,13 @@ def cluster_apps():
             if os.path.exists(os.path.join(ROOT, deploy)):
                 comments.append(('iac', deploy))
             out[f'{NAMES[spoke]} {t["title"]}'] = (a, comments)
+    # Backup jobs that run in an application's namespace, from infra/backup/jobs.yaml.
+    for job in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'backup', 'jobs.yaml'), encoding='utf-8'))['jobs']:
+        if job['platform'] != 'kubernetes':
+            continue
+        t = TYPES['jobs'][job['id']]
+        a = dict({'id': f'{t["title"].lower().replace(" ", "-").replace("-job", "")}-plat-prod'}, **t['asset'])
+        out[f'Platform Prod {t["title"]}'] = (a, [('iac', f'infra/backup/jobs.yaml jobs.{job["id"]}'), ('iac', job['manifest'])])
     return out
 
 

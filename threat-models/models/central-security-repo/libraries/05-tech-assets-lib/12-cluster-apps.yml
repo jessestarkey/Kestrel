@@ -825,3 +825,42 @@ technical_assets:
     data_assets_stored: []
     data_formats_accepted: []
     communication_links: {}
+
+  # iac: infra/backup/jobs.yaml jobs.confluence-shared-home
+  # iac: infra/kubernetes/confluence/backup.yaml
+  Platform Prod Confluence Backup Job:
+    id: confluence-backup-plat-prod
+    description: A Kubernetes CronJob in the confluence namespace that runs azcopy sync every 15 minutes, copying
+      Confluence's shared home, mounted read-only, into the immutable backup store in US Gov Arizona with its own
+      workload identity, which may write new versions but never delete one.
+    type: process
+    usage: devops
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: component
+    technology: batch-processing
+    tags:
+    - feature:background-jobs
+    internet: false
+    machine: container
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: 'Confidentiality (Confidential): Reads every attachment in the shared home.
+
+
+      Integrity (Important): A skipped run leaves the copy older than the recovery point, though no locked version
+      can change.
+
+
+      Availability (Important): Recovery points stop while it is down.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

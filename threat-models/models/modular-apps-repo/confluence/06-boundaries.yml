@@ -61,6 +61,34 @@ trust_boundaries:
     - vnet-dmz
     - vnet-hub
     - vnet-plat-prod
+    - vnet-recovery-keys
+
+  # Source library: 02-cloud-networks.yml
+  Recovery Keys VNet:
+    id: vnet-recovery-keys
+    description: The Recovery Keys spoke network. It peers only with the hub, and its routes send all traffic leaving
+      it through the hub firewalls.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-vnet
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - snet-recovery-keys-private-endpoints
+
+  # Source library: 02-cloud-networks.yml
+  Recovery Keys Private Endpoints Subnet:
+    id: snet-recovery-keys-private-endpoints
+    description: The private-endpoints subnet of the Recovery Keys network, 10.20.176.0/25, where its NSG admits only
+      the flows the approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside:
+    - pe-stkestrelbackupaz
+    trust_boundaries_nested: []
 
   # Source library: 01-perimeters.yml
   Azure PaaS Services:
@@ -76,6 +104,7 @@ trust_boundaries:
     - kv-kestrel-plat-prod
     - psql-kestrel-confluence
     - stkestrelconfhomeva
+    - stkestrelbackupaz
     - law-kestrel-security
     trust_boundaries_nested: []
 
@@ -240,6 +269,7 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside:
     - confluence-plat-prod
+    - confluence-backup-plat-prod
     trust_boundaries_nested: []
 
   # Source library: 03-clusters-and-namespaces.yml

@@ -152,6 +152,9 @@ def resolves(trace):
     if path.endswith('flows.yaml'):
         _, spoke, _, app = address.split('.')
         return any(a['name'] == app for a in FLOWS['spokes'].get(spoke, {}).get('apps', []))
+    if path.endswith('backup/jobs.yaml'):
+        jobs = yaml.safe_load(open(full, encoding='utf-8'))['jobs']
+        return any(j['id'] == address.split('.', 1)[1] for j in jobs)
     if not address:
         return os.path.isfile(full)
     if not os.path.isdir(full):

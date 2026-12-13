@@ -49,4 +49,5 @@ roots:
   - { path: landing-zone/hub, applied_by: paw, reason: The hub's privileged role eligibility and the Tier 0 key administrator role on its vaults }
   - { path: landing-zone/spoke, applied_by: paw, reason: Each spoke's privileged role eligibility, its workload identities' roles, and the Tier 0 key administrator role on its vaults }
   - { path: landing-zone/evidence, applied_by: paw, reason: The evidence repository's custom append role, which no identity may widen }
+  - { path: landing-zone/backup, applied_by: paw, reason: The immutable backup store's custom writer role and its locked retention, which no identity may widen or shorten }
   - { path: identity/entra, applied_by: paw, reason: Entra ID itself, including Conditional Access and directory roles }

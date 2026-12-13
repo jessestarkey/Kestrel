@@ -1,7 +1,7 @@
 """Prove check.py rejects a broken backup coverage baseline.
 
-Each case edits a copy of coverage.yaml, or of the Contingency Plan, and expects the
-check to fail for its own reason.
+Each case edits a copy of coverage.yaml, policies.yaml, jobs.yaml, or the Contingency
+Plan, and expects the check to fail for its own reason.
 Run from the repository root: python infra/backup/test_check.py
 """
 import os, subprocess, sys, tempfile
@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CP = os.path.join(ROOT, 'tools', 'github', 'wiki', 'Contingency-Plan.md')
 ORIG = {'baseline': open(os.path.join(HERE, 'coverage.yaml'), encoding='utf-8').read(),
+        'policies': open(os.path.join(HERE, 'policies.yaml'), encoding='utf-8').read(),
+        'jobs': open(os.path.join(HERE, 'jobs.yaml'), encoding='utf-8').read(),
         'cp': open(CP, encoding='utf-8').read()}
 # Each case is (file, text to replace, its replacement, a phrase the failure must contain).
 CASES = {
@@ -28,12 +30,27 @@ CASES = {
     'HSM keys with no standby HSM': ('baseline', '    hsm_keys: standby nShield at the alternate site\n', '', 'no standby nShield'),
     'HSM key material sent to Veeam': ('baseline', 'HSM key material goes only to the standby nShield at the alternate site, wrapped, and never into Veeam.',
                                        'HSM key material is backed up by Veeam with the rest.', 'sends HSM key material'),
-    'a status that is not allowed': ('baseline', '    status: planned\n  - name: Data center DNS', '    status: done\n  - name: Data center DNS', 'is not in-place'),
-    'a gap with no owner': ('baseline', '      owner: Platform Team\n', '', 'needs an owner'),
-    'a gap left open past its date': ('baseline', '      due: 2028-03-31\n', '      due: 2027-12-01\n', 'still open'),
+    'a status that is not allowed': ('baseline', '    status: planned\n  - name: Artifact', '    status: done\n  - name: Artifact', 'is not in-place'),
+    'a gap with no owner': ('baseline', '    status: planned\n  - name: Artifact', '    status: gap\n    gap: { disposition: protect, due: 2028-12-31 }\n  - name: Artifact', 'needs an owner'),
+    'a gap left open past its date': ('baseline', '    status: planned\n  - name: Artifact',
+                                      '    status: gap\n    gap: { owner: Platform Team, disposition: protect, due: 2027-12-01 }\n  - name: Artifact', 'still open'),
     'an in-place claim the code does not hold': ('baseline', 'has: [backup_retention_days         = 35]}\n  - name: Documentation platform shared home',
                                                  'has: [backup_retention_days         = 90]}\n  - name: Documentation platform shared home', 'does not hold'),
     'a verified setting on a planned entry': ('baseline', '    retention: 90 days of soft delete\n    status: in-place\n', '    retention: 90 days of soft delete\n    status: planned\n', 'not in-place'),
+    'a policy set missing an objective': ('policies', '  7d:\n', '  7days:\n', 'but the objectives are'),
+    'a policy schedule the plan does not state': ('policies', '    schedule: Daily\n', '    schedule: Nightly\n', 'schedule differs'),
+    'a retention the plan does not state': ('policies', '    retention: { daily: 7, weekly: 4 }', '    retention: { daily: 7, weekly: 8 }', 'does not state'),
+    'an immutable period shorter than retention': ('policies', '    immutable_days: 28', '    immutable_days: 7', 'shorter than its retention'),
+    'a job for a system the baseline lacks': ('jobs', '    system: Data center DNS', '    system: Data centre DNS', 'not a system in the baseline'),
+    'a job slower than its policy': ('jobs', '    schedule_minutes: 15\n    full: daily\n    repository: dc-hardened\n    note: The standby directory',
+                                     '    schedule_minutes: 60\n    full: daily\n    repository: dc-hardened\n    note: The standby directory', 'slower than'),
+    'a job with the wrong full backup': ('jobs', '    schedule_minutes: 15\n    full: daily\n    repository: dc-hardened\n    note: The standby directory',
+                                         '    schedule_minutes: 15\n    full: weekly\n    repository: dc-hardened\n    note: The standby directory', 'full backup'),
+    'a job on a group the inventory lacks': ('jobs', '    group: cyberark_vaults', '    group: cyberark_vault', 'does not exist'),
+    'a copy to an undefined repository': ('jobs', '    targets: [alt-hardened, azure-arizona]', '    targets: [alt-hardened, azure-texas]', 'does not define'),
+    'a copy of a job that does not exist': ('jobs', 'sources: [dc-directory,', 'sources: [dc-directories,', 'copies job'),
+    'HSM key files left in the backup': ('jobs', '    exclude: [C:\\ProgramData\\nCipher\\Key Management Data\\local]\n', '', 'without excluding'),
+    'a manifest whose schedule differs': ('jobs', '    schedule_minutes: 15\n    full: daily\n    store:', '    schedule_minutes: 5\n    full: daily\n    store:', 'its manifest runs every 15'),
     'a Contingency Plan that does not point to the baseline': ('cp', 'blob/main/infra/backup/coverage.yaml)', 'blob/main/infra/backup/)', 'does not point'),
 }
 check = os.path.join(HERE, 'check.py')
@@ -41,10 +58,11 @@ failed = []
 for name, (which, old, new, expect) in CASES.items():
     assert ORIG[which].count(old) == 1, f'{name}: the case no longer matches its file'
     with tempfile.TemporaryDirectory(dir=HERE) as tmp:
-        base, cp = os.path.join(tmp, 'coverage.yaml'), os.path.join(tmp, 'Contingency-Plan.md')
-        for path, key in ((base, 'baseline'), (cp, 'cp')):
+        paths = {k: os.path.join(tmp, f) for k, f in (('baseline', 'coverage.yaml'), ('policies', 'policies.yaml'), ('jobs', 'jobs.yaml'), ('cp', 'Contingency-Plan.md'))}
+        for key, path in paths.items():
             open(path, 'w', encoding='utf-8').write(ORIG[key].replace(old, new) if key == which else ORIG[key])
-        r = subprocess.run([sys.executable, check, base], capture_output=True, text=True, env=dict(os.environ, BACKUP_CP=cp))
+        env = dict(os.environ, BACKUP_CP=paths['cp'], BACKUP_POLICIES=paths['policies'], BACKUP_JOBS=paths['jobs'])
+        r = subprocess.run([sys.executable, check, paths['baseline']], capture_output=True, text=True, env=env)
     ok = r.returncode != 0 and expect in r.stdout
     failed += [] if ok else [name]
     print(f"{'rejected' if ok else 'ACCEPTED'}: {name}" + ('' if ok else '\n' + r.stdout + r.stderr))

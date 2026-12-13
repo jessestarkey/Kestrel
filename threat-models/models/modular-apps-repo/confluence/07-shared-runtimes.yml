@@ -21,6 +21,7 @@ shared_runtimes:
     - istio-ingress-plat-prod
     - secrets-csi-plat-prod
     - confluence-plat-prod
+    - confluence-backup-plat-prod
     - service-desk-plat-prod
 
   # Source library: 01-aks-node-pools.yml

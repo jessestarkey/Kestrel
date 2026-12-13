@@ -110,6 +110,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.81 | 2028-01-10 | KESTREL ISSM | Recorded mission criticality and recovery objectives as separate tags, and stated backups and recovery by objective |
 | 0.82 | 2028-01-10 | KESTREL ISSM | Recorded the third open finding on Confluence's threat model gate, raised by its mission-essential rating |
 | 0.83 | 2028-01-29 | KESTREL ISSM | Recorded the 2028 roles review. The responsibility matrix gains the AI/ML Governance Review Board and the supply chain lead, with rows for emergency changes, break-glass use, AI approvals, and supplier assessments |
+| 0.84 | 2028-01-30 | KESTREL ISSM | Recorded RC-1.2 as built. Backup policies and jobs are code, the Veeam jobs copy to the alternate site and to an immutable store in US Gov Arizona, and the documentation platform's shared home is backed up |
 
 ---
 

@@ -825,3 +825,79 @@ risk_tracking:
     ticket: PLAT-1220
     date: 2028-01-10
     checked_by: Jordan Ellery
+
+  # The shared home's backup job and the immutable backup store, added with RC-1.2 on 2028-01-30.
+
+  untrusted-container-image@confluence-backup-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. The azcopy image comes only from
+      Artifactory, pinned by digest, and Ratify verifies its signature at admission.
+    ticket: PLAT-1221
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
+  unencrypted-communication@confluence-backup-plat-prod>shared-home-read@confluence-backup-plat-prod@pe-stkestrelconfhomeva:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Transport Encryption row. The job mounts the same volume
+      Confluence does, read-only, with encryption in transit wrapping NFS in TLS.
+    ticket: PLAT-1221
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
+  mutable-container-filesystem@confluence-backup-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. The root file system is
+      read-only, and only a 1 GiB scratch volume for azcopy's plan files is writable.
+    ticket: PLAT-1221
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
+  dangerous-container-capabilities@confluence-backup-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. The job drops every Linux
+      capability, runs as a non-root user, and cannot escalate privileges.
+    ticket: PLAT-1221
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
+  background-job-security@confluence-backup-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the job runs under its own workload identity, which may write new blob
+      versions into one container and delete none. Runs cannot overlap, and each stops after 14 minutes.
+    ticket: PLAT-1221
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@stkestrelbackupaz:
+    status: mitigated
+    justification: >
+      Mitigated: the kestrel-log-storage-blob policy deploys the account's blob logs to the
+      security workspace, as it does for the evidence repository.
+    ticket: PLAT-1221
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@confluence-backup-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. azcopy writes its per-file log to scratch
+      space that ends with the pod. Send each run's summary and failures to Splunk under
+      Backup Health and Operations Monitoring (RC-1.6).
+    ticket: PLAT-1222
+    date: 2028-01-30
+    checked_by: Jordan Ellery
+
+  mishandling-exceptional-conditions@confluence-backup-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-03-31. A failed run is recorded only in the job's
+      history. Alert on a failed run, or on a recovery point older than 15 minutes, under
+      Backup Health and Operations Monitoring (RC-1.6).
+    ticket: PLAT-1222
+    date: 2028-01-30
+    checked_by: Jordan Ellery

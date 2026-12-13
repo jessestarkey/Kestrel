@@ -9,6 +9,7 @@
     - configmgr_site_servers
     - cyberark_pvwa
     - cyberark_vaults
+    - veeam_backup_servers
   become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
   roles:
     - file_integrity

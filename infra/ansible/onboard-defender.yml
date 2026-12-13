@@ -13,6 +13,7 @@
     - configmgr_site_servers
     - cyberark_pvwa
     - cyberark_vaults
+    - veeam_backup_servers
     - splunk_search_heads
     - splunk_cluster_manager
     - splunk_indexers

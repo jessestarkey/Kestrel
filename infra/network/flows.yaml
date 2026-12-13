@@ -124,6 +124,7 @@ spokes:
           - { to: private-endpoints, ports: [ssl] }
           - { to: private-endpoints, ports: [postgres] }
           - { to: private-endpoints, ports: [nfs] }
+          - { to: recovery-keys, ports: [ssl] }
 
   plat-devtest:
     team: Platform

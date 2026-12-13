@@ -35,6 +35,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.3 | 2028-01-03 | Platform Team lead, with the program manager | Recorded the basis and the program manager's provisional approval of each tier's objectives in Section 3, and moved Tier 3 backups from weekly to daily to meet its recovery point |
 | 0.4 | 2028-01-04 | Platform Team lead | Made the coverage baseline the record of what each tier backs up, and recorded the documentation platform's shared home as a coverage gap |
 | 0.5 | 2028-01-10 | Platform Team lead, with the program manager | Renamed the three recovery tiers as the `4h`, `24h`, and `7d` recovery objectives, kept separate from mission criticality under CCB-2027-081, and moved Section 4's 7-day backups from weekly to daily to match Section 1 |
+| 0.6 | 2028-01-30 | Platform Team lead | Recorded the backup policies and jobs as code, and the immutable backup store in US Gov Arizona that closes the shared home's coverage gap |
 
 ---
 
@@ -137,7 +138,7 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 ## 4. Backup Policy, Retention, and Geographic Protection
 
-*Traces to RC-1.5.2, RC-2.3.1, and RC-2.3.2.*
+*Traces to RC-1.2.1, RC-1.2.2, RC-1.5.2, RC-2.3.1, and RC-2.3.2.*
 
 **Policy by objective.** One policy per recovery objective sets schedule, retention, and immutability. The pipeline binds it to each resource from its recovery-objective tag, and an untagged resource cannot be deployed. Azure Backup applies it in the cloud, and Veeam applies it on premises.
 
@@ -147,9 +148,11 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 | `24h` | Daily | 35 daily copies and 12 monthly copies |
 | `7d` | Daily incremental, with a weekly full backup | 7 daily copies and 4 weekly copies |
 
+**The policies and jobs as code.** The three policies are kept in [`infra/backup/policies.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/policies.yaml), and the backup check fails if they differ from this table. Each job is defined in [`infra/backup/jobs.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/jobs.yaml), which names the system it protects, its schedule, and where its copies go. The check fails any job slower than its system's policy. Ansible builds the Veeam jobs from that file, and the documentation platform's shared home is copied by a job in its own namespace. In Phase 1 no cloud virtual machine sits at the `4h` objective, so the Azure Backup vaults and the binding of each machine's policy from its tag are built in Phase 2.
+
 **Immutability.** Every copy is locked until its retention ends. StorageGRID's S3 Object Lock and immutable Blob storage hold each one in compliance mode. No account can shorten or remove the lock, however privileged. A spill caught in a locked copy is sanitized by destroying that backup set's key, under the KMP.
 
-**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site, and the other to immutable storage in US Gov Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
+**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, and the other over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
 
 ---
 

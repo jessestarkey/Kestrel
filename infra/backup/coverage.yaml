@@ -13,7 +13,7 @@
 # and alternate site segment is covered, rebuilt from code, or held as logs elsewhere.
 #
 # status: in-place means the code in this repository already does it, and the check
-# confirms the setting. planned means RC-1.2 to RC-1.5 build it. gap means no mechanism
+# confirms the setting or the job in jobs.yaml. planned means RC-1.2 to RC-1.5 build it. gap means no mechanism
 # that can protect it is yet confirmed, so it carries an owner, a disposition, and a date.
 
 # Frequencies, in minutes, that an entry may name.
@@ -35,7 +35,8 @@ systems:
     frequency: continuous
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    verify: { file: infra/backup/jobs.yaml, has: ['id: dc-directory'] }
   - name: Data center DNS
     segment: dc-infrastructure
     recovery_objective: 4h
@@ -44,7 +45,8 @@ systems:
     frequency: continuous
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    verify: { file: infra/backup/jobs.yaml, has: ['id: dc-dns-exports'] }
   - name: PKI and HSMs
     segment: dc-tier0
     recovery_objective: 4h
@@ -54,7 +56,8 @@ systems:
     frequency: every 15 minutes
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    verify: { file: infra/backup/jobs.yaml, has: ['id: dc-pki'] }
   - name: Privileged access platform
     segment: dc-tier0
     recovery_objective: 4h
@@ -63,7 +66,8 @@ systems:
     frequency: continuous
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    verify: { file: infra/backup/jobs.yaml, has: ['id: dc-cyberark-vault'] }
   - name: Firewall rule base
     segment: dc-oob-management
     recovery_objective: 4h
@@ -72,7 +76,8 @@ systems:
     frequency: continuous
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
-    status: planned
+    status: in-place
+    verify: { file: infra/backup/jobs.yaml, has: ['id: dc-config-exports'] }
   - name: Spoke Key Vaults
     segment: Platform Prod
     resource_types: [azurerm_key_vault, azurerm_key_vault_key]
@@ -117,16 +122,11 @@ systems:
     resource_types: [azurerm_storage_account, azurerm_storage_share]
     recovery_objective: 4h
     why_objective: Confluence's attachments and indexes are in its shared home, so the database alone cannot restore it.
-    mechanism: None confirmed. The share is NFS on Premium Files, and Azure Backup supports NFS shares only in private preview. The frequency is what a mission-essential system needs, for RC-1.2 to meet.
+    mechanism: A job in the confluence namespace syncs the NFS share, read-only, every 15 minutes into the immutable backup store in US Gov Arizona, whose container locks every version for a year. Azure Backup supports NFS shares only in preview.
     frequency: every 15 minutes
-    retention: 35 days
-    status: gap
-    gap:
-      owner: Platform Team
-      disposition: protect
-      interim: Zone-redundant storage protects against a zone failure, not against deletion or corruption.
-      plan: RC-1.2 picks a mechanism, such as a scheduled job that copies the share read-only into the immutable blob store, and records the choice in the Security Implementation Plan.
-      due: 2028-03-31
+    retention: 1 year, with every version locked
+    status: in-place
+    verify: { file: infra/backup/jobs.yaml, has: ['id: confluence-shared-home'] }
   - name: Service desk platform
     segment: Platform Prod
     recovery_objective: 4h
@@ -258,11 +258,12 @@ systems:
     segment: dc-backup, alt-backup
     recovery_objective: 4h
     why_objective: Every other restore reads from it.
-    mechanism: Veeam's primary repository at the data center, copied as each backup completes to the alternate site's hardened repository and to object-locked storage, so one copy is out of reach of an attacker holding the data center
+    mechanism: Veeam's primary repository is a hardened Linux host at the data center, and each restore point is copied as its job completes to the alternate site's hardened repository and to the immutable backup store in US Gov Arizona, so one copy is out of reach of an attacker holding the data center
     frequency: continuous
     full: daily
     retention: 1 year in the immutable copy
-    status: planned
+    status: in-place
+    verify: { file: infra/backup/jobs.yaml, has: ['id: copies'] }
 
 # Segments whose devices hold configuration only, covered by another entry.
 covered_elsewhere:

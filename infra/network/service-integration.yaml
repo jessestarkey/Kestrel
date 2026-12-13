@@ -204,5 +204,15 @@ services:
     owner: Platform Team
     reviewed: 2028-01-14
 
+  - id: backup-store
+    service: Storage account with version-level immutability, the immutable backup store in US Gov Arizona
+    spoke: recovery-keys
+    subnet: private-endpoints
+    mode: private-endpoint
+    interface: HTTPS on 443 at a blob private endpoint, with Entra ID only and no shared keys, reached from the data center's backup repository over F20 and Confluence's backup job over F49
+    connections: []
+    owner: Platform Team
+    reviewed: 2028-01-29
+
 # Connections ended at a review, with the reason. None have been ended yet.
 terminated: []

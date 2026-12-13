@@ -1,0 +1,79 @@
+# The backup job for Confluence's shared home, in the confluence namespace. RC-1.2.1.
+#
+# Azure Backup cannot protect an NFS file share yet, so this job copies the share itself.
+# Every 15 minutes it runs azcopy sync from the shared home, mounted read-only, into the
+# confluence-shared-home container of the immutable backup store in US Gov Arizona, over
+# F49. The container keeps every version and locks each one for a year, so a changed file
+# becomes a new version and no earlier version can be changed or deleted. The job never
+# deletes at the destination, and its role could not if it tried.
+#
+# It signs in with its own workload identity, confluence-backup, which holds only the
+# backup writer role on that one container. The azcopy image is built from Microsoft's
+# release, signed, and pulled through Artifactory, and its digest is a notional placeholder.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: confluence-backup
+  namespace: confluence
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000734"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: confluence-backup
+  namespace: confluence
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 840
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: confluence-backup
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: confluence-backup
+          automountServiceAccountToken: true
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 2002
+            runAsGroup: 2002
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sync
+              image: artifactory.kestrel.mil/platform/azcopy@sha256:4444444444444444444444444444444444444444444444444444444444444444
+              command: [azcopy, sync, /var/atlassian/shared-home, "https://stkestrelbackupaz.blob.core.usgovcloudapi.net/confluence-shared-home", --recursive, --delete-destination=false]
+              env:
+                # Sign in with the pod's federated workload identity token, against the
+                # Azure Government sign-in endpoint. Confirm the WORKLOAD login type against
+                # the azcopy release the image is built from.
+                - { name: AZCOPY_AUTO_LOGIN_TYPE, value: WORKLOAD }
+                - { name: AZCOPY_ACTIVE_DIRECTORY_ENDPOINT, value: https://login.microsoftonline.us }
+                - { name: AZCOPY_LOG_LOCATION, value: /tmp/azcopy }
+                - { name: AZCOPY_JOB_PLAN_LOCATION, value: /tmp/azcopy }
+              resources:
+                requests: { cpu: 250m, memory: 512Mi }
+                limits: { cpu: "1", memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: shared-home, mountPath: /var/atlassian/shared-home, readOnly: true }
+                - { name: scratch, mountPath: /tmp }
+          volumes:
+            - name: shared-home
+              persistentVolumeClaim:
+                claimName: confluence-shared-home
+                readOnly: true
+            - name: scratch
+              emptyDir: { sizeLimit: 1Gi }

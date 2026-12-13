@@ -2422,6 +2422,84 @@ technical_assets:
     data_formats_accepted: []
     communication_links: {}
 
+  # service: backup-store
+  # iac: infra/landing-zone/backup azurerm_storage_account.backup
+  Immutable Backup Store:
+    id: stkestrelbackupaz
+    description: Storage account stkestrelbackupaz in US Gov Arizona, holding the data center's backup copies and
+      the documentation platform's shared home under version-level immutability, so no locked version can be changed
+      or deleted. It is reached only through pe-stkestrelbackupaz.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: block-storage
+    tags:
+    - icon:azure-storage
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Confidential): Holds copies of Tier 0 systems and documentation, up
+      to CUI.
+
+
+      Integrity (Critical): An altered copy would restore an attacker''s changes.
+
+
+      Availability (Critical): Recovery of the 4-hour systems after a site loss reads from it.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # iac: infra/landing-zone/backup azurerm_private_endpoint.backup
+  Immutable Backup Store Private Endpoint:
+    id: pe-stkestrelbackupaz
+    description: Private endpoint pe-stkestrelbackupaz in the Recovery Keys Private Endpoints Subnet, the only network
+      path to stkestrelbackupaz. The subnet's NSG admits only the flows the approved-flow baseline maps. It writes
+      no logs of its own, and the spoke's VNet flow logs record the flows it carries.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: null
+    size: service
+    technology: private-endpoint
+    tags:
+    - icon:azure-private-link
+    - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: 'Confidentiality (Confidential): Carries everything sent to stkestrelbackupaz.
+
+
+      Integrity (Important): It forwards traffic but cannot change what the service stores.
+
+
+      Availability (Important): The service is unreachable without it.'
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
   # iac: infra/landing-zone/vdi-images azurerm_shared_image_gallery.vdi
   VDI Image Gallery:
     id: gal-kestrel-vdi

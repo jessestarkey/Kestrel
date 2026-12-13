@@ -876,6 +876,26 @@ recovery-keys:
   ports:
   - '443'
   cites: F42
+- name: fw-f20-backup-copies-to-second-region-tcp
+  priority: 301
+  protocol: Tcp
+  sources:
+  - 10.10.60.0/24
+  destinations:
+  - 10.20.176.0/24
+  ports:
+  - '443'
+  cites: F20
+- name: fw-f49-confluence-backup-to-second-region-tcp
+  priority: 302
+  protocol: Tcp
+  sources:
+  - 10.20.64.0/21
+  destinations:
+  - 10.20.176.0/24
+  ports:
+  - '443'
+  cites: F49
 vdi:
 - name: azure-load-balancer-any
   priority: 100

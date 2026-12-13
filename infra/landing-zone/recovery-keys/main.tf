@@ -4,8 +4,9 @@
 # as its own vault, so a recovery never waits on a key (KMP, Section 2). Those vaults
 # are reached only through private endpoints in this one small network. It is built
 # like any spoke: peered only with the cloud hub, routed through the hub firewalls, and
-# closed to inbound traffic. Its only traffic is the key import job over flow F42. When
-# the spokes are rebuilt in Arizona, they find their keys already in place.
+# closed to inbound traffic. Its traffic is the key import job over flow F42, and the
+# backup copies the immutable backup store takes over F20 and F49. When the spokes are
+# rebuilt in Arizona, they find their keys and their backups already in place.
 
 provider "azurerm" {
   features {}

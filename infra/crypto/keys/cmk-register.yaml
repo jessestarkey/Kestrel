@@ -163,6 +163,12 @@ keys:
     data_class: every team's page attachments, up to CUI
     owner: Platform Team
   - spoke: plat-prod
+    name: backup
+    protects: The immutable backup store in US Gov Arizona, which the storage account reads from Platform Prod's recovery vault
+    consumers: [backup-store]
+    data_class: backup copies of Tier 0 and mission-essential systems, up to CUI
+    owner: Platform Team
+  - spoke: plat-prod
     name: evidence
     protects: The program evidence repository's container and every version it keeps
     consumers: [evidence-repository]

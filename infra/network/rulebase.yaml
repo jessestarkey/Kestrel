@@ -47,6 +47,7 @@ addresses:
   vdi-host-pools: 10.20.32.0/21
   recovery-keys: 10.20.176.0/24
   dc-key-import: 10.10.8.20/32
+  dc-backup: 10.10.60.0/24
   ml-prod-foundation-model: 10.20.104.0/24
   datacenter: 10.10.0.0/16
   dc-mission-data-lake: 10.10.20.0/22
@@ -416,6 +417,28 @@ rules:
     to: [plat-prod]
     source: [dc-security-monitoring]
     destination: [plat-prod-private-endpoints]
+    applications: [ssl]
+    action: allow
+
+  # The data center's backup repository copies each restore point to the immutable
+  # backup store in US Gov Arizona, through its private endpoint in the recovery network.
+  # RC-1.2.1.
+  - name: f20-backup-copies-to-second-region
+    flows: [F20]
+    from: [datacenter]
+    to: [recovery-keys]
+    source: [dc-backup]
+    destination: [recovery-keys]
+    applications: [ssl]
+    action: allow
+
+  # Confluence's backup job syncs the shared home into the same store. RC-1.2.1.
+  - name: f49-confluence-backup-to-second-region
+    flows: [F49]
+    from: [plat-prod]
+    to: [recovery-keys]
+    source: [plat-prod-runners]
+    destination: [recovery-keys]
     applications: [ssl]
     action: allow
 

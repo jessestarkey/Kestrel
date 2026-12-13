@@ -1,0 +1,188 @@
+# The immutable backup store in the second IL5 region, US Gov Arizona. RC-1.2.1.
+#
+# Copies that leave the data center and the cloud land here, in the region KESTREL
+# recovers to, so a loss of US Gov Virginia or of the data center still leaves a copy.
+# The account keeps blob versions, and version-level immutability is enabled on it, so
+# a locked version cannot be changed or deleted until its period ends:
+#   - veeam holds the data center's copies over F20. Veeam sets each version's lock
+#     itself and manages the container's data alone, so the container has no default
+#     retention, as Veeam requires.
+#   - confluence-shared-home holds the copy of Confluence's NFS shared home, which the
+#     backup job in the confluence namespace syncs every 15 minutes over F49. Its default
+#     policy locks every version for the 4h policy's year, and the policy is locked.
+#
+# The account is encrypted with the backup key from Platform Prod's recovery vault, which
+# is also in Arizona, so a recovery never waits on Virginia for a key. Nothing signs in
+# with a shared key, and the account is reached only through its private endpoint in the
+# recovery network.
+
+provider "azurerm" {
+  features {}
+  environment         = "usgovernment"
+  subscription_id     = var.subscription_id
+  storage_use_azuread = true
+}
+
+locals {
+  policies = yamldecode(file("${path.module}/../../backup/policies.yaml")).policies
+  jobs     = yamldecode(file("${path.module}/../../backup/jobs.yaml"))
+  # Workload identities with a grant on this store, from infra/identity/workloads.yaml.
+  writers = {
+    for w in yamldecode(file("${path.module}/../../identity/workloads.yaml")).identities :
+    w.name => w.backup_grants if length(try(w.backup_grants, [])) > 0
+  }
+}
+
+resource "azurerm_resource_group" "backup" {
+  name     = "rg-plat-prod-backup-az"
+  location = "usgovarizona"
+  tags     = var.tags
+}
+
+resource "azurerm_user_assigned_identity" "backup" {
+  name                = "id-kestrel-backup-az"
+  location            = azurerm_resource_group.backup.location
+  resource_group_name = azurerm_resource_group.backup.name
+  tags                = var.tags
+}
+
+resource "azurerm_role_assignment" "backup_key" {
+  scope                = "${var.recovery_key_vault_id}/keys/backup"
+  role_definition_name = "Key Vault Crypto Service Encryption User"
+  principal_id         = azurerm_user_assigned_identity.backup.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_storage_account" "backup" {
+  name                              = "stkestrelbackupaz"
+  location                          = azurerm_resource_group.backup.location
+  resource_group_name               = azurerm_resource_group.backup.name
+  account_tier                      = "Standard"
+  account_replication_type          = "LRS"
+  min_tls_version                   = "TLS1_2"
+  https_traffic_only_enabled        = true
+  infrastructure_encryption_enabled = true
+  shared_access_key_enabled         = false
+  allow_nested_items_to_be_public   = false
+  cross_tenant_replication_enabled  = false
+  public_network_access_enabled     = false
+  tags                              = var.tags
+
+  # Version-level immutability, with no account-wide default. Each container sets its own
+  # default, or none where Veeam sets every version's lock itself.
+  immutability_policy {
+    state                         = "Disabled"
+    period_since_creation_in_days = 1
+    allow_protected_append_writes = false
+  }
+
+  blob_properties {
+    versioning_enabled  = true
+    change_feed_enabled = true
+    delete_retention_policy {
+      days = 35
+    }
+    container_delete_retention_policy {
+      days = 35
+    }
+  }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.backup.id]
+  }
+
+  customer_managed_key {
+    key_vault_key_id          = "${trimsuffix(var.recovery_key_vault_uri, "/")}/keys/backup"
+    user_assigned_identity_id = azurerm_user_assigned_identity.backup.id
+  }
+
+  depends_on = [azurerm_role_assignment.backup_key]
+}
+
+resource "azurerm_storage_container" "veeam" {
+  name                  = local.jobs.veeam.repositories["azure-arizona"].container
+  storage_account_id    = azurerm_storage_account.backup.id
+  container_access_type = "private"
+}
+
+resource "azurerm_storage_container" "confluence" {
+  name                  = "confluence-shared-home"
+  storage_account_id    = azurerm_storage_account.backup.id
+  container_access_type = "private"
+}
+
+# Every version of the shared home's copy is locked for the 4h policy's immutable period.
+# Locked, so the period can be lengthened but never shortened or removed.
+resource "azurerm_storage_container_immutability_policy" "confluence" {
+  storage_container_resource_manager_id = azurerm_storage_container.confluence.id
+  immutability_period_in_days           = local.policies["4h"].immutable_days
+  locked                                = true
+  protected_append_writes_all_enabled   = false
+  protected_append_writes_enabled       = false
+}
+
+# Write and read, with no delete. A sync job can add a new version of a changed file but
+# cannot remove one, even after its lock ends.
+resource "azurerm_role_definition" "writer" {
+  name        = "KESTREL Backup Writer"
+  scope       = azurerm_storage_account.backup.id
+  description = "Write and read backup copies in the immutable backup store, with no delete."
+
+  permissions {
+    actions = ["Microsoft.Storage/storageAccounts/blobServices/containers/read"]
+    data_actions = [
+      "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
+      "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write",
+      "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action",
+    ]
+  }
+
+  assignable_scopes = [azurerm_storage_account.backup.id]
+}
+
+resource "azurerm_role_assignment" "writer" {
+  for_each = merge([
+    for name, containers in local.writers : { for c in containers : "${name}/${c}" => { name = name, container = c } }
+  ]...)
+  scope              = "${azurerm_storage_account.backup.id}/blobServices/default/containers/${each.value.container}"
+  role_definition_id = azurerm_role_definition.writer.role_definition_resource_id
+  principal_id       = var.workload_principal_ids[each.value.name]
+  principal_type     = "ServicePrincipal"
+  description        = "From infra/identity/workloads.yaml"
+}
+
+# Veeam manages its container's data, including removing versions whose lock has ended,
+# so its identity holds the data contributor role on that container alone. A version's
+# lock still refuses any delete before its period ends.
+resource "azurerm_role_assignment" "veeam" {
+  scope                = azurerm_storage_container.veeam.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = var.veeam_principal_id
+  principal_type       = "ServicePrincipal"
+  description          = "The Veeam backup server's Entra ID application"
+}
+
+resource "azurerm_private_endpoint" "backup" {
+  name                = "pe-${azurerm_storage_account.backup.name}"
+  location            = azurerm_resource_group.backup.location
+  resource_group_name = azurerm_resource_group.backup.name
+  subnet_id           = var.recovery_private_endpoint_subnet_id
+  tags                = var.tags
+
+  private_service_connection {
+    name                           = azurerm_storage_account.backup.name
+    private_connection_resource_id = azurerm_storage_account.backup.id
+    subresource_names              = ["blob"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "blob"
+    private_dns_zone_ids = [var.blob_private_dns_zone_id]
+  }
+}
+
+output "account_id" {
+  value = azurerm_storage_account.backup.id
+}

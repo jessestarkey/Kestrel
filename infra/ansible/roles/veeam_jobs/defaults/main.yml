@@ -1,0 +1,6 @@
+---
+# The jobs, repositories, and policies come from infra/backup, so the backup check and
+# this role read the same files. RC-1.2.1.
+veeam_jobs_file: "{{ playbook_dir }}/../backup/jobs.yaml"
+veeam_jobs_policies_file: "{{ playbook_dir }}/../backup/policies.yaml"
+veeam_jobs_inventory_file: "{{ playbook_dir }}/inventories/datacenter/hosts.yml"

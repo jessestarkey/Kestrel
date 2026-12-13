@@ -206,3 +206,20 @@ spec:
     ports:
     - protocol: TCP
       port: 2049
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-to-recovery-keys
+  namespace: confluence
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.20.176.0/24
+    ports:
+    - protocol: TCP
+      port: 443

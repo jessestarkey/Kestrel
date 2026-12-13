@@ -1,0 +1,101 @@
+# KESTREL's backup jobs, as code. RC-1.2.1 and RC-1.2.2.
+#
+# Each job protects one system in coverage.yaml and runs on that system's recovery
+# objective's policy in policies.yaml. check.py confirms that every job's schedule meets
+# its system's frequency, that every system marked in-place has its jobs here, and that
+# each Ansible group a job targets exists. Phase 1 builds the four-hour systems. The
+# 24-hour and 7-day systems join in Phase 2.
+#
+# The data center's servers run on KVM, which Veeam does not protect at the hypervisor,
+# so every on-premises job is a Veeam agent job the backup server manages. The Veeam
+# backup server holds every domain controller's image, so it is a Tier 0 asset: it sits
+# in the data center's Tier 0 segment and is administered only from the privileged
+# access workstations. Its repositories are hardened Linux hosts whose backups are
+# immutable for the policy's period, so an attacker holding the backup server still
+# cannot delete a copy.
+
+veeam:
+  server: { group: veeam_backup_servers, segment: dc-tier0 }
+  repositories:
+    dc-hardened: { group: veeam_hardened_repositories, host: dc-vhr-01.kestrel.mil, segment: dc-backup }
+    alt-hardened: { group: veeam_hardened_repositories, host: alt-vhr-01.kestrel.mil, segment: alt-backup }
+    # The second region's copy. Version-level immutability is enabled on the container
+    # with no default retention, and only Veeam manages its data, as Veeam requires.
+    azure-arizona: { storage_account: stkestrelbackupaz, container: veeam }
+
+jobs:
+  - id: dc-directory
+    system: Identity provider and directory
+    platform: veeam
+    group: domain_controllers
+    kind: agent-windows
+    application_aware: true
+    schedule_minutes: 15
+    full: daily
+    repository: dc-hardened
+    note: The standby directory at the alternate site replicates continuously, which meets the continuous objective. Veeam's 15-minute job is the restorable copy behind it.
+
+  - id: dc-pki
+    system: PKI and HSMs
+    platform: veeam
+    group: hsm_clients
+    kind: agent-windows
+    application_aware: true
+    schedule_minutes: 15
+    full: daily
+    repository: dc-hardened
+    exclude: [C:\ProgramData\nCipher\Key Management Data\local]
+    note: The nShield security world's local key files are excluded, since key material goes only to the standby nShield.
+
+  - id: dc-cyberark-vault
+    system: Privileged access platform
+    platform: veeam
+    group: cyberark_vaults
+    kind: agent-windows
+    application_aware: true
+    schedule_minutes: 15
+    full: daily
+    repository: dc-hardened
+    note: CyberArk replicates continuously to the standby vault. Veeam's job is the restorable copy behind it.
+
+  - id: dc-config-exports
+    system: Firewall rule base
+    platform: veeam
+    group: veeam_backup_servers
+    kind: file
+    paths: [D:\Exports\panorama]
+    schedule_minutes: 15
+    full: daily
+    repository: dc-hardened
+    note: The daily export job writes Panorama's running configuration here. The rule base itself is code in the source repository.
+
+  - id: dc-dns-exports
+    system: Data center DNS
+    platform: veeam
+    group: veeam_backup_servers
+    kind: file
+    paths: [D:\Exports\infoblox]
+    schedule_minutes: 15
+    full: daily
+    repository: dc-hardened
+    note: Directory-integrated zones replicate with the directory. This job keeps the appliances' Grid backup.
+
+  - id: copies
+    system: Backup repository
+    platform: veeam
+    group: veeam_backup_servers
+    kind: backup-copy
+    sources: [dc-directory, dc-pki, dc-cyberark-vault, dc-config-exports, dc-dns-exports]
+    schedule_minutes: 0
+    full: daily
+    targets: [alt-hardened, azure-arizona]
+    note: Each restore point is copied as soon as its job completes, over F19 to the alternate site and over F20 to US Gov Arizona, so no single site or region holds every copy.
+
+  - id: confluence-shared-home
+    system: Documentation platform shared home
+    platform: kubernetes
+    manifest: infra/kubernetes/confluence/backup.yaml
+    schedule_minutes: 15
+    full: daily
+    store: { storage_account: stkestrelbackupaz, container: confluence-shared-home }
+    note: An azcopy sync of the NFS share, read-only, into a container whose versions are locked for a year. Each change is a new version, and no earlier version can be changed or deleted.

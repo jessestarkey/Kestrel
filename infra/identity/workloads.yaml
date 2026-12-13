@@ -18,6 +18,8 @@
 #     DA-3.10.1 and DA-3.10.2.
 #   - azure_roles name a role on one spoke's subscription. A team's pipeline reaches only
 #     its own dev/test spoke, and only the release pipeline reaches a prod spoke. AP-2.22.1.
+#   - backup_grants give the backup writer role on one container of the immutable backup
+#     store, which writes new versions but never deletes one. RC-1.2.1.
 #   - evidence_grants give the append role on the program evidence repository's container,
 #     which adds and reads artifacts but never deletes one. Only the evidence filing job's
 #     runner holds it. CO-1.3.1.
@@ -178,6 +180,20 @@ identities:
       - { spoke: plat-prod, kind: secret, name: confluence-db-password, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: confluence-license, role: Key Vault Secrets User }
     azure_roles: []
+  # The backup job in the confluence namespace, which syncs the shared home into the
+  # immutable backup store in US Gov Arizona every 15 minutes. It may write new versions
+  # but never delete one. RC-1.2.1.
+  - name: confluence-backup
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: confluence
+    service_account: confluence-backup
+    owner: Platform Team
+    purpose: The backup job writes the shared home's copy into the immutable backup store
+    vault_grants: []
+    azure_roles: []
+    backup_grants: [confluence-shared-home]
   # The edge's Application Gateway, whose identity the edge root creates. It reads its
   # DoD PKI server certificate and the program root it verifies backends against. DA-2.2.2.
   - name: edge-gateway

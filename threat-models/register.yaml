@@ -22,7 +22,7 @@ models:
     model: models/modular-apps-repo/confluence
     gate:
       reviewer: Jordan Ellery
-      date: 2028-01-10
+      date: 2028-01-30
       snapshot: gate/TM-001-confluence.json
       decision: returned
       note: >
@@ -39,7 +39,11 @@ models:
         readiness checks, raising the findings to 168. The untested IRP and the containment
         dispositions of six assets are Elevated and tracked to the Security Team. The DMZ
         gateway's containment disposition is High and stays open until IRP Section 5 records
-        it, so three findings now hold the build.
+        it, so three findings now hold the build. Reviewed a sixth time on 2028-01-30, after
+        RC-1.2 added the shared home's backup job and the immutable backup store, raising the
+        findings to 187. Six of the eight that needed a disposition are mitigated by the job's
+        hardening and the store's logging. Its run logging and failure alerts are Elevated and
+        tracked to the Platform Team, and the same three findings hold the build.
       open:
         - missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
         - missing-token-binding@entra-id

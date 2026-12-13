@@ -6,7 +6,9 @@ The rules, from KMP Sections 2 and 3:
   (2) Every spoke with AKS clusters has an etcd key and a disk key, named as the AKS
       module expects and covering exactly the clusters its values file builds.
   (3) Every managed service holding data at rest has a key in its own spoke, or an
-      exemption that says why it needs none. ML Dev/Test's data always has a key.
+      exemption that says why it needs none. ML Dev/Test's data always has a key. The
+      recovery key network sits in Platform Prod's subscription, so a service there
+      takes a Platform Prod key, read from Platform Prod's recovery vault.
   (4) Every spoke with keys builds a recovery vault in US Gov Arizona, and the key
       import rule reaches the spoke and the recovery key network.
   (5) No command link key appears, since row 13 keys never leave the HSMs.
@@ -69,7 +71,7 @@ ids = {s['id']: s for s in services}
 for c, k in consumed.items():
     if c not in ids:
         errors.append(f'{k["spoke"]}/{k["name"]}: consumer {c} is not a managed service')
-    elif ids[c]['spoke'] != k['spoke']:
+    elif ids[c]['spoke'] != k['spoke'] and not (ids[c]['spoke'] == 'recovery-keys' and k['spoke'] == 'plat-prod'):
         errors.append(f'{k["spoke"]}/{k["name"]}: consumer {c} is in {ids[c]["spoke"]}, not this spoke')
 for sid, s in ids.items():
     if sid.startswith('aks-'):

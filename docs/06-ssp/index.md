@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.83 |
-| Date | 2028-01-29 |
+| SSP Version | 0.84 |
+| Date | 2028-01-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -110,6 +110,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.81 | 2028-01-10 | KESTREL ISSM | Recorded mission criticality and recovery objectives as separate tags, and stated backups and recovery by objective |
 | 0.82 | 2028-01-10 | KESTREL ISSM | Recorded the third open finding on Confluence's threat model gate, raised by its mission-essential rating |
 | 0.83 | 2028-01-29 | KESTREL ISSM | Recorded the 2028 roles review. The responsibility matrix gains the AI/ML Governance Review Board and the supply chain lead, with rows for emergency changes, break-glass use, AI approvals, and supplier assessments |
+| 0.84 | 2028-01-30 | KESTREL ISSM | Recorded RC-1.2 as built. Backup policies and jobs are code, the Veeam jobs copy to the alternate site and to an immutable store in US Gov Arizona, and the documentation platform's shared home is backed up |
 
 ---
 
@@ -119,7 +120,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 278 planned, 45 partially does, 42 currently does. The board snapshot was taken on 2026-12-12.
+**Status today.** 365 in-scope outcomes: 277 planned, 45 partially does, 43 currently does. The board snapshot was taken on 2026-12-12.
 
 ---
 
@@ -348,7 +349,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F17 | CSSP analysts | Security monitoring platform | Remote desktop display and input, with read access to the monitoring platform and the cloud's native threat protection, and pre-approved containment playbooks | Authorization boundary | Boundary Cloud Access Point, cloud hub inspection, VDI brokers with CAC, CSSP host pool, data center hub inspection, recorded sessions |
 | F18 | Mission team data lake zones | ML training zone | Data each zone's owner has released for training | Data lake zone | Data Team curation only, release approval from the zone's owner, payload vendor terms, dataset provenance record |
 | F19 | Mission data center | Alternate site | Directory replication, PKI and key backups, and backup copies | Site to site | Dedicated circuits through the cloud hub, IPsec tunnels between the firewalls, inspection at both hubs and the site firewall, TLS, key backups only as HSM-wrapped blobs |
-| F20 | Mission data center | Cloud provider's second IL5 region | Backup copies for immutable storage | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, TLS, retention lock |
+| F20 | Mission data center's backup repository | Immutable backup store in the cloud provider's second IL5 region, through its private endpoint in the recovery network | Backup copies for immutable storage | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, TLS, retention lock |
 | F21 | Data center, alternate site, and IT/OT DMZ servers | Cloud management services | Server inventory and policy state, and the policy sent back | On-premises to cloud | Dedicated circuits, IPsec tunnels between the firewalls, private endpoints, cloud hub inspection, TLS |
 | F22 | Ground segment and operating site services | Data center and IT/OT DMZ | Host logs, sensor reports, time, revocation lists, admission policy replication, and brokered maintenance sessions | OT zone to IT network | Ground segment firewall, IT/OT DMZ, data center hub inspection, TLS, no command and control traffic |
 | F23 | Each mission team's data lake zone | That team's dev/test spoke | Sanitized and synthetic test data, with identifying text and people removed | On-premises to cloud | Data Team sanitizing inside the zone, dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, TLS |
@@ -377,6 +378,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F46 | Pipeline runners in Platform Prod | Documentation platform in Platform Prod | Generated plans and procedures, published to their spaces | Namespace to namespace | A service account's personal access token from the vault, expiring within 90 days, write access only to the plan spaces, mutual TLS, namespace policies |
 | F47 | One Splunk heavy forwarder in the data center's security monitoring segment | Security workspace's export hub and the workspace itself, through their private endpoints in Platform Prod | Exported cloud log tables, and AzureDiagnostics records the export cannot send | On-premises to cloud | Pulled from the data center only, AMQP over WebSockets and HTTPS on one port, Entra sign-in with a certificate, read-only roles, dedicated circuit and IPsec tunnel between the hubs, cloud hub inspection |
 | F48 | The vulnerability scanners in the data center | Every host they scan, at both sites, in the IT/OT DMZ, and in the VDI spoke | Authenticated scan probes, and the configuration and package data they read | Segment | Credentials checked out of CyberArk for each scan, only the Tier 0 scanner may reach Tier 0, a firewall rule for each scanner, data center hub inspection |
+| F49 | Confluence's backup job in Platform Prod's prod cluster | Immutable backup store in the second IL5 region, through its private endpoint in the recovery network | Copies of the documentation platform's shared home, as new blob versions | Cloud spoke to cloud spoke, across regions | HTTPS on one port, its own workload identity with a write-only role on one container, cloud hub inspection, versions locked for a year |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 
@@ -604,11 +606,11 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DA: Data](07-data.md) | 27 | 17 | 4 | 6 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
-| [RC: Recovery](10-recovery.md) | 16 | 14 | 2 | 0 | 0 |
+| [RC: Recovery](10-recovery.md) | 16 | 13 | 2 | 1 | 0 |
 | [GV: Governance](11-governance.md) | 34 | 21 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **278** | **45** | **42** | **0** |
+| **Total** | **365** | **277** | **45** | **43** | **0** |
 
 ---
 
