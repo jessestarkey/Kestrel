@@ -190,8 +190,9 @@ identities:
     namespace: confluence
     service_account: confluence-backup
     owner: Platform Team
-    purpose: The backup job writes the shared home's copy into the immutable backup store
-    vault_grants: []
+    purpose: The backup job writes the shared home's copy into the immutable backup store, and posts each run's summary to Splunk
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: splunk-hec-backup-token, role: Key Vault Secrets User }
     azure_roles: []
     backup_grants: [confluence-shared-home]
   # The edge's Application Gateway, whose identity the edge root creates. It reads its

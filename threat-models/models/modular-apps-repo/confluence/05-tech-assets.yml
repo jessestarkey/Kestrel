@@ -1386,9 +1386,40 @@ technical_assets:
     data_assets_processed:
     - documentation-attachments
     - workload-tokens
+    - workload-secrets
+    - security-logs
     data_assets_stored: []
     data_formats_accepted: []
     communication_links:
+      Run Summary:
+        target: security-monitoring-platform
+        description: Posts each run's result, exit code, duration, and file counts to the HTTP Event Collector over
+          F10, with a token limited to the backup index.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - security-logs
+        data_assets_received: []
+      Mounted Token:
+        target: secrets-csi-plat-prod
+        description: Reads its collector token from the file the driver mounts under the job's own identity.
+        protocol: local-file-access
+        authentication: none
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: business
+        data_assets_sent: []
+        data_assets_received:
+        - workload-secrets
       Shared Home Read:
         target: pe-stkestrelconfhomeva
         description: Reads the shared home over NFS from a read-only mount of the same volume Confluence uses.

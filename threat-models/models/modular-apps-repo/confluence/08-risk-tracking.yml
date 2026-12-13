@@ -838,6 +838,16 @@ risk_tracking:
     date: 2028-01-30
     checked_by: Jordan Ellery
 
+  server-side-request-forgery@confluence-backup-plat-prod@security-monitoring-platform@confluence-backup-plat-prod>run-summary:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. The
+      collector's URL is fixed in the CronJob's command, so no file in the shared home or
+      other input chooses where the job sends its run summary.
+    ticket: PLAT-1222
+    date: 2028-01-31
+    checked_by: Jordan Ellery
+
   untrusted-container-image@confluence-backup-plat-prod:
     status: mitigated
     justification: >
@@ -893,21 +903,21 @@ risk_tracking:
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@confluence-backup-plat-prod:
-    status: in-progress
+    status: mitigated
     justification: >
-      Owner: Platform Team. Due: 2028-03-31. azcopy writes its per-file log to scratch
-      space that ends with the pod. Send each run's summary and failures to Splunk under
-      Backup Health and Operations Monitoring (RC-1.6).
+      Mitigated by Backup Health Monitoring (RC-1.6.1). Each run posts its result, exit
+      code, duration, and azcopy's file counts to Splunk's backup index, and the stale
+      backup detection catches a run that never reports.
     ticket: PLAT-1222
-    date: 2028-01-30
+    date: 2028-01-31
     checked_by: Jordan Ellery
 
   mishandling-exceptional-conditions@confluence-backup-plat-prod:
-    status: in-progress
+    status: mitigated
     justification: >
-      Owner: Platform Team. Due: 2028-03-31. A failed run is recorded only in the job's
-      history. Alert on a failed run, or on a recovery point older than 15 minutes, under
-      Backup Health and Operations Monitoring (RC-1.6).
+      Mitigated by Alert Configuration (RC-1.6.2). A failed run, or a last success older
+      than 30 minutes, raises a high finding in the backup operators' queue, which
+      escalates to the Platform Team lead after 30 minutes.
     ticket: PLAT-1222
-    date: 2028-01-30
+    date: 2028-01-31
     checked_by: Jordan Ellery

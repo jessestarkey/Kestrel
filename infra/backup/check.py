@@ -21,6 +21,9 @@ The rules:
       as its system's policy, and names an inventory group, repository, or manifest
       that exists. A Kubernetes job's schedule in its manifest matches. A job on the HSM
       clients excludes the nShield key files, and a copy job copies only jobs that exist.
+      A Kubernetes job posts each run's summary to Splunk under its own name, reading its
+      collector token under its own identity and only the secrets that identity holds.
+      RC-1.6.1.
 
 Run from the repository root: python infra/backup/check.py [baseline]
 """
@@ -39,6 +42,7 @@ cp = open(os.environ.get('BACKUP_CP') or os.path.join(ROOT, 'tools', 'github', '
 policies = yaml.safe_load(open(os.environ.get('BACKUP_POLICIES') or os.path.join(HERE, 'policies.yaml'), encoding='utf-8'))
 jobs = yaml.safe_load(open(os.environ.get('BACKUP_JOBS') or os.path.join(HERE, 'jobs.yaml'), encoding='utf-8'))
 inventory = yaml.safe_load(open(os.path.join(INFRA, 'ansible', 'inventories', 'datacenter', 'hosts.yml'), encoding='utf-8'))
+workloads = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'workloads.yaml'), encoding='utf-8'))
 today = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 # The objectives in the tagging framework's order, fastest first.
 ORDER = {k: i for i, k in enumerate(fw['tags']['recovery-objective']['allowed'])}
@@ -197,6 +201,19 @@ for j in jobs.get('jobs') or []:
             errors.append(f"job {j['id']}: its manifest {j.get('manifest')} holds no CronJob schedule")
         elif int(m.group(1)) != j.get('schedule_minutes'):
             errors.append(f"job {j['id']}: its manifest runs every {m.group(1)} minutes, not {j.get('schedule_minutes')}")
+        # Each run reports to Splunk under its own name, with a token only its identity reads. RC-1.6.1.
+        if f'"job":"{j["id"]}"' not in text or 'sourcetype=kestrel:backup:run&index=backup' not in text:
+            errors.append(f"job {j['id']}: its manifest does not post each run's summary to Splunk under its name")
+        docs = [d for d in yaml.safe_load_all(text) if d] if text else []
+        sa = next((d for d in docs if d['kind'] == 'ServiceAccount'), {})
+        spc = next((d for d in docs if d['kind'] == 'SecretProviderClass'), {})
+        ident = next((w for w in workloads['identities'] if w.get('service_account') == sa.get('metadata', {}).get('name')
+                      and w.get('namespace') == sa.get('metadata', {}).get('namespace')), {})
+        read = sorted(re.findall(r'objectName: (\S+)', spc.get('spec', {}).get('parameters', {}).get('objects', '')))
+        if not spc or spc['spec']['parameters'].get('clientID') != sa.get('metadata', {}).get('annotations', {}).get('azure.workload.identity/client-id'):
+            errors.append(f"job {j['id']}: its secret provider must use the job's own identity")
+        if read != sorted(g['name'] for g in ident.get('vault_grants', [])):
+            errors.append(f"job {j['id']}: its secret provider reads {read}, which differs from its identity's grants")
     else:
         errors.append(f"job {j['id']}: platform {j.get('platform')!r} is not veeam or kubernetes")
 

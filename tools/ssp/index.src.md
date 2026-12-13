@@ -113,6 +113,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.84 | 2028-01-30 | KESTREL ISSM | Recorded RC-1.2 as built. Backup policies and jobs are code, the Veeam jobs copy to the alternate site and to an immutable store in US Gov Arizona, and the documentation platform's shared home is backed up |
 | 0.85 | 2028-01-30 | KESTREL ISSM | Took up SABER v2.0's inventory changes: the extension allowlist under DI-5.1, add-ons through intake, one non-person entity inventory, and each cryptographic use linked to its module |
 | 0.86 | 2028-01-30 | KESTREL ISSM | Showed the recovery network in US Gov Arizona in the topology, as recovery data only inside Platform Prod's subscription |
+| 0.87 | 2028-01-31 | KESTREL ISSM | Recorded how every backup job reports to Splunk, and the detections that route a failed, stale, or slow job to its owner |
 
 ---
 

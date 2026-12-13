@@ -9,7 +9,15 @@
 #
 # It signs in with its own workload identity, confluence-backup, which holds only the
 # backup writer role on that one container. The azcopy image is built from Microsoft's
-# release, signed, and pulled through Artifactory, and its digest is a notional placeholder.
+# release with a shell and curl added, signed, and pulled through Artifactory, and its
+# digest is a notional placeholder.
+#
+# Each run reports to Splunk. A short wrapper runs azcopy with JSON output, then posts one
+# summary record to the HTTP Event Collector on the data center's heavy forwarders over
+# F10: the job's name, succeeded or failed, azcopy's exit code, the run's duration, and
+# azcopy's own end-of-job summary with its file counts. The collector token comes from
+# Platform Prod's vault under this identity's one grant. A run that cannot post still ends,
+# and the stale backup detection notices the missing record. RC-1.6.1.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -50,7 +58,22 @@ spec:
           containers:
             - name: sync
               image: artifactory.kestrel.mil/platform/azcopy@sha256:4444444444444444444444444444444444444444444444444444444444444444
-              command: [azcopy, sync, /var/atlassian/shared-home, "https://stkestrelbackupaz.blob.core.usgovcloudapi.net/confluence-shared-home", --recursive, --delete-destination=false]
+              command: [/bin/sh, -c]
+              args:
+                - |
+                  start=$(date +%s)
+                  azcopy sync /var/atlassian/shared-home "https://stkestrelbackupaz.blob.core.usgovcloudapi.net/confluence-shared-home" \
+                    --recursive --delete-destination=false --output-type json > /tmp/azcopy/run.json
+                  code=$?
+                  status=succeeded; [ "$code" -eq 0 ] || status=failed
+                  summary=$(grep '"MessageType":"EndOfJob"' /tmp/azcopy/run.json | tail -n 1)
+                  printf '{"time":"%s","job":"confluence-shared-home","status":"%s","exit_code":%d,"duration_seconds":%d,"azcopy":%s}' \
+                    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status" "$code" "$(( $(date +%s) - start ))" "${summary:-null}" > /tmp/azcopy/summary.json
+                  curl --silent --show-error --max-time 20 --cacert /etc/ssl/certs/ca-certificates.crt \
+                    -H "Authorization: Splunk $(cat /mnt/secrets/splunk-hec-backup-token)" \
+                    --data-binary @/tmp/azcopy/summary.json \
+                    "https://dc-splunk-hf-01.kestrel.mil:8088/services/collector/raw?sourcetype=kestrel:backup:run&index=backup" || true
+                  exit "$code"
               env:
                 # Sign in with the pod's federated workload identity token, against the
                 # Azure Government sign-in endpoint. Confirm the WORKLOAD login type against
@@ -70,6 +93,7 @@ spec:
               volumeMounts:
                 - { name: shared-home, mountPath: /var/atlassian/shared-home, readOnly: true }
                 - { name: scratch, mountPath: /tmp }
+                - { name: hec-token, mountPath: /mnt/secrets, readOnly: true }
           volumes:
             - name: shared-home
               persistentVolumeClaim:
@@ -77,3 +101,27 @@ spec:
                 readOnly: true
             - name: scratch
               emptyDir: { sizeLimit: 1Gi }
+            - name: hec-token
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes: { secretProviderClass: confluence-backup }
+---
+# The backup job's one secret: its HTTP Event Collector token, read under its own identity.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: confluence-backup
+  namespace: confluence
+spec:
+  provider: azure
+  parameters:
+    clientID: "00000000-0000-0000-0000-000000000734"
+    keyvaultName: kv-kestrel-plat-prod
+    tenantId: "00000000-0000-0000-0000-000000000000"
+    cloudName: AzureUSGovernmentCloud
+    objects: |
+      array:
+        - |
+          objectName: splunk-hec-backup-token
+          objectType: secret

@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.5 |
-| Date | 2028-01-10 |
+| CP Version | 0.7 |
+| Date | 2028-01-31 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -36,6 +36,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.4 | 2028-01-04 | Platform Team lead | Made the coverage baseline the record of what each tier backs up, and recorded the documentation platform's shared home as a coverage gap |
 | 0.5 | 2028-01-10 | Platform Team lead, with the program manager | Renamed the three recovery tiers as the `4h`, `24h`, and `7d` recovery objectives, kept separate from mission criticality under CCB-2027-081, and moved Section 4's 7-day backups from weekly to daily to match Section 1 |
 | 0.6 | 2028-01-30 | Platform Team lead | Recorded the backup policies and jobs as code, and the immutable backup store in US Gov Arizona that closes the shared home's coverage gap |
+| 0.7 | 2028-01-31 | Platform Team lead | Recorded how every backup job reports to Splunk, the detections for a failed, stale, or slow job, and the owner's queue and escalation for each finding. |
 
 ---
 
@@ -138,7 +139,7 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 ## 4. Backup Policy, Retention, and Geographic Protection
 
-*Traces to RC-1.2.1, RC-1.2.2, RC-1.5.2, RC-2.3.1, and RC-2.3.2.*
+*Traces to RC-1.2.1, RC-1.2.2, RC-1.5.2, RC-1.6.1, RC-1.6.2, RC-2.3.1, and RC-2.3.2.*
 
 **Policy by objective.** One policy per recovery objective sets schedule, retention, and immutability. The pipeline binds it to each resource from its recovery-objective tag, and an untagged resource cannot be deployed. Azure Backup applies it in the cloud, and Veeam applies it on premises.
 
@@ -153,6 +154,8 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 **Immutability.** Every copy is locked until its retention ends. StorageGRID's S3 Object Lock and immutable Blob storage hold each one in compliance mode. No account can shorten or remove the lock, however privileged. A spill caught in a locked copy is sanitized by destroying that backup set's key, under the KMP.
 
 **Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, and the other over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
+
+**Monitoring.** Every backup job reports its result to Splunk's `backup` index. Veeam's backup server forwards its job events, and the shared home job posts a summary of each run. A generated list of the jobs in [`infra/backup/jobs.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/jobs.yaml) gives each one's objective and owner. Three detections raise a finding when a job fails, when its last success is older than twice its policy's interval, or when a run takes more than twice its 14-day median. A job that stops reporting is treated as stale, not as quiet. Each finding goes to the Platform Team's backup operators, at high severity for a `4h` system, medium for `24h`, and low for `7d`. A finding still unworked after 30 minutes at high, 4 hours at medium, or a day at low escalates to the Platform Team lead.
 
 ---
 

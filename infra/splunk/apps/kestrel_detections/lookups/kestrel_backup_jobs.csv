@@ -1,0 +1,9 @@
+job,system,objective,max_age_minutes,severity,owner_queue
+dc-directory,Identity provider and directory,4h,30,high,platform-backup-operators
+dc-pki,PKI and HSMs,4h,30,high,platform-backup-operators
+dc-cyberark-vault,Privileged access platform,4h,30,high,platform-backup-operators
+dc-config-exports,Firewall rule base,4h,30,high,platform-backup-operators
+dc-dns-exports,Data center DNS,4h,30,high,platform-backup-operators
+copies-alt-hardened,Backup repository,4h,30,high,platform-backup-operators
+copies-azure-arizona,Backup repository,4h,30,high,platform-backup-operators
+confluence-shared-home,Documentation platform shared home,4h,30,high,platform-backup-operators

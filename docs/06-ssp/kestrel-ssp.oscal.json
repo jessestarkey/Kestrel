@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2028-01-30T00:00:00Z",
-      "version": "0.86",
+      "last-modified": "2028-01-31T00:00:00Z",
+      "version": "0.87",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -5094,13 +5094,23 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/CO-2.1.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for CO-2.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-1.6.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-1.6.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-1.6.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-1.6.2"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "64170d93-95bf-5b3e-8645-f4c1228335fc",
-              "description": "Implemented through ID-5.2 (Planned), AP-5.6 (Planned), AI-9.1 (Planned), AI-9.9 (Planned), RC-1.6 (Planned), CO-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-5.2 (Planned), AP-5.6 (Planned), AI-9.1 (Planned), AI-9.9 (Planned), RC-1.6 (Partially Does), CO-2.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -7490,9 +7500,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0723ea56-8d96-5cc7-98bc-96de64b7c740",
-              "description": "Implemented through RC-1.6 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RC-1.6 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

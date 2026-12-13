@@ -1,0 +1,95 @@
+# Backup health detections. RC-1.6.1 and RC-1.6.2.
+#
+# Every backup job reports to the backup index: Veeam's job finished events from the backup
+# server, and the Confluence shared home job's own run summaries over the HTTP Event
+# Collector. The kestrel_backup_jobs lookup, generated from infra/backup, lists every job
+# with its system, recovery objective, how old its last success may grow, and its owner's
+# queue. A finding's severity comes from that objective, high for a four-hour system,
+# medium for 24 hours, and low for seven days, and it lands in the owner's queue.
+#
+# Enterprise Security takes a result's severity field over the detection's default.
+# Confirm that on the installed release before relying on the lower severities.
+detections:
+  - name: Backup job failed
+    description: A backup job session or run finished with a failed result, so its system has no new restore point from that run.
+    search: >-
+      index=backup ((sourcetype="XmlWinEventLog" EventCode IN (490, 790) JobResult=2)
+      OR (sourcetype="kestrel:backup:run" status="failed"))
+      | eval job=coalesce(JobName, job)
+      | lookup kestrel_backup_jobs job OUTPUT system objective severity owner_queue
+      | stats latest(_time) AS failed_at count AS failures BY job system objective severity owner_queue
+      | eval kestrel_queue=owner_queue
+      | table job system objective severity failures failed_at kestrel_queue
+    severity: high
+    queue: owner
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [job]
+    drilldown:
+      name: The job's results over the last day
+      search: index=backup (JobName="$job$" OR job="$job$") earliest=-24h
+
+  - name: Backup job stale
+    description: A backup job's last success is older than twice its policy's interval, or it has never reported, so its system is past its recovery point whether the job failed or stopped reporting.
+    search: >-
+      | inputlookup kestrel_backup_jobs
+      | join type=left job
+      [ search index=backup earliest=-7d ((sourcetype="XmlWinEventLog" EventCode IN (490, 790) JobResult IN (0, 1))
+      OR (sourcetype="kestrel:backup:run" status="succeeded"))
+      | eval job=coalesce(JobName, job)
+      | stats max(_time) AS last_success BY job ]
+      | eval age_minutes=if(isnull(last_success), 10080, round((now() - last_success) / 60, 0))
+      | where age_minutes > max_age_minutes
+      | eval kestrel_queue=owner_queue
+      | table job system objective severity age_minutes max_age_minutes kestrel_queue
+    severity: high
+    queue: owner
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -7d
+    suppress_fields: [job]
+    drilldown:
+      name: The job's results over the last week
+      search: index=backup (JobName="$job$" OR job="$job$") earliest=-7d
+
+  - name: Backup job running slow
+    description: A backup job's latest run took more than twice its 14-day median, so it will soon miss its window.
+    search: >-
+      index=backup sourcetype="XmlWinEventLog" EventCode IN (410, 490, 710, 790)
+      | stats min(_time) AS started max(_time) AS _time BY JobName JobSessionID
+      | eval job=JobName, duration=_time - started
+      | append [ search index=backup sourcetype="kestrel:backup:run" earliest=-14d | eval duration=duration_seconds ]
+      | stats median(duration) AS median_seconds latest(duration) AS last_seconds BY job
+      | where median_seconds > 60 AND last_seconds > 2 * median_seconds
+      | lookup kestrel_backup_jobs job OUTPUT system objective owner_queue
+      | eval severity="medium", kestrel_queue=owner_queue
+      | table job system objective severity median_seconds last_seconds kestrel_queue
+    severity: medium
+    queue: owner
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -14d
+    suppress_fields: [job]
+    drilldown:
+      name: The job's runs over the last two weeks
+      search: index=backup (JobName="$job$" OR job="$job$") earliest=-14d
+
+  - name: Backup finding not picked up
+    description: A backup finding is still New past its severity's interval, so it escalates to the Platform Team lead.
+    search: >-
+      `notable` | search rule_name IN ("Backup job failed", "Backup job stale", "Backup job running slow") status_label="New"
+      | eval age_minutes=round((now() - _time) / 60, 0)
+      | eval after_minutes=case(severity="high", 30, severity="medium", 240, severity="low", 1440)
+      | where age_minutes > after_minutes
+      | table rule_name job system severity age_minutes
+    severity: high
+    queue: platform-team-lead
+    escalates: platform-backup-operators
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -7d
+    suppress_fields: [rule_name, job]
+    drilldown:
+      name: The finding's job results over the last day
+      search: index=backup (JobName="$job$" OR job="$job$") earliest=-24h

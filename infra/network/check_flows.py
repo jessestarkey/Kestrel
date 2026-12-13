@@ -125,11 +125,14 @@ for s, cfg in spokes.items():
                 continue
             ok = False
             for r in rb['rules']:
-                if r['action'] != 'allow' or s not in r['from'] or not set(e['ports']) <= set(r['applications']):
+                # A rule allows a port by its application, or by a kestrel- service of that name.
+                named = set(r['applications']) | {x.removeprefix('kestrel-') for x in r.get('services') or []}
+                if r['action'] != 'allow' or s not in r['from'] or not set(e['ports']) <= named:
                     continue
                 srcs = [address(x, s) for x in r['source']]
                 aks = net(subnets[s]['aks'])
-                if not any(x and aks.subnet_of(x) for x in srcs):
+                # A rule whose source is any admits every subnet of the spokes it names.
+                if 'any' not in r['source'] and not any(x and aks.subnet_of(x) for x in srcs):
                     continue
                 if any(address(d, s) and dst.subnet_of(address(d, s)) for d in r['destination']):
                     ok = True

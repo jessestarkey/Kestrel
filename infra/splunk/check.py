@@ -4,7 +4,8 @@ The rules:
   (1) Every logging outcome in the Security Implementation Plan has a source in
       sources.yaml, and every source names a real logging or detection outcome.
   (2) Every source lands in a defined index, every index holds a source, and every
-      source has a parser and the CIM data models its records must fill. KESTREL's own
+      source has a parser and the CIM data models its records must fill, or records why
+      none fits. KESTREL's own
       sourcetypes are parsed by the kestrel_parsing app. The HSM index matches the
       hsm_audit role's.
   (3) Planned volume stays within the license's headroom and the indexers' planning
@@ -14,7 +15,10 @@ The rules:
   (5) Every forwarder waits for acknowledgment and verifies the indexers over TLS 1.2,
       and each syslog listener has its own port and accepts only named networks.
   (6) Every detection has a severity routing.yaml knows, an allowed security domain, a
-      schedule, suppression fields, and a drilldown that brings back its records.
+      schedule, suppression fields, and a drilldown that brings back its records. A
+      detection that names its queue names one that exists, or sets its owner's from a
+      lookup. An escalation detection waits the intervals routing.yaml sets, and every
+      backup job's owner queue exists. RC-1.6.2.
   (7) Every configured infrastructure and identity source (DE-2.1) has its path in code:
       forwarder inputs for inventory groups that exist and hold hosts, a TLS listener, an
       Ansible role that exists, cloud tables the security workspace exports, or other
@@ -55,8 +59,8 @@ used = {x['index'] for x in sources}
 for x in sources:
     if x['index'] not in s['indexes']:
         errors.append(f"{x['id']}: lands in {x['index']}, which is not a defined index")
-    if not x.get('parser', {}).get('kind') or not x.get('data_models'):
-        errors.append(f"{x['id']}: needs a parser and the data models its records fill")
+    if not x.get('parser', {}).get('kind') or not (x.get('data_models') or x.get('no_cim')):
+        errors.append(f"{x['id']}: needs a parser and the data models its records fill, or the reason none fits")
     if set(x.get('data_models', [])) - CIM:
         errors.append(f"{x['id']}: names a data model outside the CIM: {sorted(set(x['data_models']) - CIM)}")
     sts = x['parser'].get('sourcetype', [])
@@ -108,12 +112,35 @@ for path in sorted(glob.glob(os.path.join(args[3] or os.path.join(HERE, 'detecti
                 errors.append(f'{n}: missing its {f}')
         if d.get('drilldown') and not d['drilldown'].get('search'):
             errors.append(f'{n}: its drilldown brings back no records')
+        q = d.get('queue')
+        if q == 'owner' and 'kestrel_queue=owner_queue' not in d.get('search', ''):
+            errors.append(f'{n}: routes to its owner, but its search never sets the owner' + chr(39) + 's queue')
+        elif q and q != 'owner' and q not in r['queues']:
+            errors.append(f'{n}: routes to {q}, which is not a queue')
+        if d.get('escalates'):
+            esc = r.get('escalations', {}).get(d['escalates'])
+            if not esc:
+                errors.append(f"{n}: escalates {d['escalates']}, which has no escalation")
+            else:
+                for sev, minutes in esc['after_minutes'].items():
+                    if f'severity="{sev}", {minutes}' not in d.get('search', ''):
+                        errors.append(f'{n}: does not escalate a {sev} finding after {minutes} minutes, as routing.yaml sets')
+                if q != esc['to']:
+                    errors.append(f"{n}: escalates to {q}, but routing.yaml names {esc['to']}")
 for sev, v in r['severities'].items():
     if v['queue'] not in r['queues']:
         errors.append(f'{sev}: routes to {v["queue"]}, which is not a queue')
+for qn, esc in (r.get('escalations') or {}).items():
+    if qn not in r['queues'] or esc.get('to') not in r['queues']:
+        errors.append(f'{qn}: escalates between queues that do not exist')
+# Every backup job's owner queue exists, and the stale detection covers the whole job list.
+sys.path.insert(0, HERE)
+from render import backup_jobs
+for row in backup_jobs():
+    if row['owner_queue'] not in r['queues']:
+        errors.append(f"backup job {row['job']}: its owner queue {row['owner_queue']} is not a queue")
 
 # (7) Every configured DE-2.1 source has its path in code.
-sys.path.insert(0, HERE)
 from render import group_hosts
 lz = open(os.path.join(ROOT, 'infra', 'landing-zone', 'logging', 'kestrel.auto.tfvars'), encoding='utf-8').read()
 exported = set(re.findall(r'"(\w+)"', re.search(r'exported_tables\s*=\s*\[(.*?)\]', lz, re.S).group(1)))

@@ -18,7 +18,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Draft 0.1, in Configuration Control Board review |
 | [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.13, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
 | [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Draft 0.2, 2028-01-10, with the interim IRP due in Phase 1 |
-| [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.5, for Configuration Control Board review in Phase 2 |
+| [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.7, for Configuration Control Board review in Phase 2 |
 | [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.4, for Configuration Control Board review in Phase 2 |
 | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | CO-2.1 | Approved 1.0 as the interim plan, 2027-11-27, with the full plan in Phase 2 |
 | [Compliance Program Plan](Compliance-Program-Plan) | CO-1.1, CO-2.2, CO-2.3, CO-3 | Draft 0.1, sections pending their approvers |

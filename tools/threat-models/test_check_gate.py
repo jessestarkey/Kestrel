@@ -26,6 +26,9 @@ def run(root):
 
 
 REG = 'threat-models/register.yaml'
+# The first gate's review date, read from the register so the case follows each re-review.
+import re
+GATE_DATE = re.search(r'^      date: (\S+)\n      snapshot:', open(os.path.join(ROOT, REG), encoding='utf-8').read(), re.M).group(1)
 TRACK = os.path.join(APP, '08-risk-tracking.yml')
 CASES = {
     'an engine on a branch': (REG, 'commit: bf6b64432012d692d6daab28298ef94e31cb1fa6', 'commit: master', 'pinned to a full commit'),
@@ -36,7 +39,7 @@ CASES = {
     'an entry under the wrong name': (REG, 'application: Artifactory', 'application: JFrog', 'its intake record is Artifactory'),
     'an overdue pending model': (REG, '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    due: 2028-03-31', '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    due: 2027-12-01', 'was due 2027-12-01'),
     'a gate reviewed by someone else': (REG, 'reviewer: Jordan Ellery', 'reviewer: Platform Team lead', 'reviewed by the PMO ISSE'),
-    'a gate reviewed before the intake approval': (REG, '      date: 2028-01-30', '      date: 2027-12-01', 'between the intake approval and the clock'),
+    'a gate reviewed before the intake approval': (REG, f'      date: {GATE_DATE}\n      snapshot:', '      date: 2027-12-01\n      snapshot:', 'between the intake approval and the clock'),
     'a snapshot from another engine': ('threat-models/gate/TM-001-confluence.json', '"engine_commit": "bf6b64432012d692d6daab28298ef94e31cb1fa6"', '"engine_commit": "abc"', 'not this model run on the pinned engine'),
     'a gate cleared with findings open': (REG, 'decision: returned', 'decision: cleared', 'the gate is cleared, but 3'),
     'a Critical left unchecked': (TRACK, '  dynamic-code-rce@confluence-plat-prod:\n    status: mitigated', '  dynamic-code-rce@confluence-plat-prod:\n    status: unchecked', 'the open findings are not the ones the gate review lists'),

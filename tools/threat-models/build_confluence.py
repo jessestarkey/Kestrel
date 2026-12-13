@@ -72,7 +72,9 @@ A['pe-psql-kestrel-confluence'] = ([PAGES, SEC], [], {'Database Server': link('p
 A['psql-kestrel-confluence'] = ([PAGES], [PAGES], {'Database Logs': logs()})
 A['pe-stkestrelconfhomeva'] = ([ATT], [], {'File Share': link('stkestrelconfhomeva', 'Carries NFS sessions over Microsoft' + chr(39) + 's backbone.', 'nfs', 'none', 'none', [ATT], [ATT])})
 A['stkestrelconfhomeva'] = ([ATT], [ATT], {'Storage Logs': logs()})
-A['confluence-backup-plat-prod'] = ([ATT, WT], [], {
+A['confluence-backup-plat-prod'] = ([ATT, WT, SEC, LOGS], [], {
+    'Run Summary': link('security-monitoring-platform', 'Posts each run' + chr(39) + 's result, exit code, duration, and file counts to the HTTP Event Collector over F10, with a token limited to the backup index.', 'https', 'token', 'technical-user', [LOGS], [], usage='devops'),
+    'Mounted Token': link('secrets-csi-plat-prod', 'Reads its collector token from the file the driver mounts under the job' + chr(39) + 's own identity.', 'local-file-access', 'none', 'technical-user', [], [SEC]),
     'Shared Home Read': link('pe-stkestrelconfhomeva', 'Reads the shared home over NFS from a read-only mount of the same volume Confluence uses.', 'nfs', 'none', 'none', [], [ATT], readonly=True),
     'Backup Copy': link('pe-stkestrelbackupaz', 'Syncs changed files every 15 minutes into the immutable backup store in US Gov Arizona over F49, with its own workload identity, which may write new versions but not delete one.', 'https', 'token', 'technical-user', [ATT], [])})
 A['pe-stkestrelbackupaz'] = ([ATT], [], {'Backup Store': link('stkestrelbackupaz', 'Carries blob writes over Microsoft' + chr(39) + 's backbone.', 'https', 'token', 'technical-user', [ATT], [])})

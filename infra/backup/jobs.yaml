@@ -14,6 +14,11 @@
 # immutable for the policy's period, so an attacker holding the backup server still
 # cannot delete a copy.
 
+# Who owns every job's alerts: the Platform Team's backup operators, unless a job names its
+# own owner_queue. A failed, stale, or slow job raises a finding in this queue, routed
+# through infra/splunk's kestrel_backup_jobs lookup. RC-1.6.2.
+owner: { team: Platform Team, queue: platform-backup-operators }
+
 veeam:
   server: { group: veeam_backup_servers, segment: dc-tier0 }
   repositories:

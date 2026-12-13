@@ -58,6 +58,33 @@ def find_group(tree, name):
     return None
 
 
+BACKUP = os.path.join(HERE, '..', 'backup')
+# A backup finding's severity follows its system's recovery objective. RC-1.6.2.
+BACKUP_SEVERITY = {'4h': 'high', '24h': 'medium', '7d': 'low'}
+
+
+def backup_jobs():
+    """One row per backup job as Splunk sees it, for the backup detections' lookup.
+
+    Each Veeam copy job runs once per target, named job-target, as the veeam_jobs role
+    creates it. A job is stale once twice its policy's interval passes without a success,
+    and a copy job follows its sources' interval. RC-1.6.1.
+    """
+    jobs = yaml.safe_load(open(os.path.join(BACKUP, 'jobs.yaml'), encoding='utf-8'))
+    pol = yaml.safe_load(open(os.path.join(BACKUP, 'policies.yaml'), encoding='utf-8'))['policies']
+    systems = {x['name']: x for x in yaml.safe_load(open(os.path.join(BACKUP, 'coverage.yaml'), encoding='utf-8'))['systems']}
+    owner = jobs['owner']['queue']
+    rows = []
+    for j in jobs['jobs']:
+        obj = systems[j['system']]['recovery_objective']
+        names = [f"{j['id']}-{t}" for t in j['targets']] if j.get('targets') else [j['id']]
+        for n in names:
+            rows.append({'job': n, 'system': j['system'], 'objective': obj,
+                         'max_age_minutes': 2 * pol[obj]['schedule_minutes'],
+                         'severity': BACKUP_SEVERITY[obj], 'owner_queue': j.get('owner_queue', owner)})
+    return rows
+
+
 def site_of(host):
     """A host's site, from its name: the alternate site's hosts begin alt-."""
     return 'alternate_site' if host.startswith('alt-') else 'data_center'
@@ -136,6 +163,7 @@ def render():
     # Parsing for KESTREL's own sourcetypes.
     own = [st for x in s['sources'] if x['parser']['kind'] == 'kestrel-app' for st in sourcetypes(x)]
     props = {'kestrel:app': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3N%z'},
+             'kestrel:backup:run': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
              'gitlab:audit': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false'},
              'gitlab:job': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false',
@@ -154,9 +182,12 @@ def render():
     for path in sorted(glob.glob(os.path.join(HERE, 'detections', '*.yaml'))):
         for d in yaml.safe_load(open(path, encoding='utf-8'))['detections']:
             sev = r['severities'][d['severity']]
+            # A detection routed to its owner sets kestrel_queue in its own search.
+            q = d.get('queue', sev['queue'])
+            route = '' if q == 'owner' else f' | eval kestrel_queue="{q}"'
             out += stanza(f"KESTREL - {d['name']}", {
                 'description': d['description'],
-                'search': d['search'].strip() + f' | eval kestrel_queue="{sev["queue"]}"',
+                'search': d['search'].strip() + route,
                 'cron_schedule': d['schedule'], 'dispatch.earliest_time': d['earliest'], 'dispatch.latest_time': 'now',
                 'enableSched': 1, 'counttype': 'number of events', 'relation': 'greater than', 'quantity': 0,
                 'action.correlationsearch.enabled': 1, 'action.correlationsearch.label': f"KESTREL - {d['name']}",
@@ -167,6 +198,11 @@ def render():
                                                                          'earliest_offset': '$info_min_time$', 'latest_offset': '$info_max_time$'}]),
                 'alert.suppress': 'true', 'alert.suppress.fields': ','.join(d['suppress_fields']), 'alert.suppress.period': sev['suppress']})
     files['kestrel_detections/default/savedsearches.conf'] = out
+    # The backup job list the backup detections read, generated from infra/backup.
+    cols = ['job', 'system', 'objective', 'max_age_minutes', 'severity', 'owner_queue']
+    files['kestrel_detections/lookups/kestrel_backup_jobs.csv'] = ','.join(cols) + '\n' + ''.join(
+        ','.join(f'"{row[c]}"' if ',' in str(row[c]) else str(row[c]) for c in cols) + '\n' for row in backup_jobs())
+    files['kestrel_detections/default/transforms.conf'] = HEAD + stanza('kestrel_backup_jobs', {'filename': 'kestrel_backup_jobs.csv'})
 
     # Universal forwarder inputs, one app per source that names inventory groups. DE-2.1.
     for x in s['sources']:

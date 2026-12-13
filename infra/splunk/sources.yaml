@@ -173,6 +173,39 @@ sources:
     gb_per_day: 30
     status: configured
 
+  # Backup job results, for Backup Health and Operations Monitoring. Backup results fit no
+  # CIM data model, so these sources record why and the backup detections search the index
+  # directly. RC-1.6.1.
+  - id: backup-jobs
+    outcome: RC-1.6
+    what: Veeam's job started and finished events for every agent, file, and copy job session, each finished event carrying its result
+    collected_at: data_center
+    transport: A universal forwarder on the Veeam backup server reads its Veeam Backup event log
+    index: backup
+    parser: { kind: vendor-addon, product: Microsoft Windows }
+    no_cim: Backup job results fit no CIM data model
+    # Veeam writes 410 and 490 when a copy job session starts and finishes, and 710 and 790
+    # for an agent or file job. Confirm the log's name and fields on the installed release.
+    forward:
+      groups: [veeam_backup_servers]
+      inputs:
+        "WinEventLog://Veeam Backup": { renderXml: "true", whitelist: "410,490,710,790" }
+    # A few megabytes a day, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: configured
+
+  - id: backup-runs
+    outcome: RC-1.6
+    what: Each run of the Confluence shared home backup job, with its exit code, files copied and failed, and duration
+    collected_at: cloud
+    transport: The job posts its run summary to the HTTP Event Collector on the heavy forwarders over F10, with a token from Platform Prod's vault
+    index: backup
+    parser: { kind: kestrel-app, sourcetype: "kestrel:backup:run" }
+    no_cim: Backup job results fit no CIM data model
+    # A few megabytes a day, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: configured
+
   - id: source-control
     outcome: AP-2.18
     what: GitLab's audit events, including changes to branch protection, approval rules, and merges, and the pipeline integrity guard's job events
@@ -287,6 +320,7 @@ indexes:
   hsm: HSM audit records
   storage: Object store audit logs
   k8s: Cluster audit, runtime, and registry events
+  backup: Backup job results
   app: KESTREL application events
   edge: WAF and API gateway rejections
   pan: Firewall traffic and threat logs

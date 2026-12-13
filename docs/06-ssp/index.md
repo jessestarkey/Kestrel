@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.86 |
-| Date | 2028-01-30 |
+| SSP Version | 0.87 |
+| Date | 2028-01-31 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -113,6 +113,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.84 | 2028-01-30 | KESTREL ISSM | Recorded RC-1.2 as built. Backup policies and jobs are code, the Veeam jobs copy to the alternate site and to an immutable store in US Gov Arizona, and the documentation platform's shared home is backed up |
 | 0.85 | 2028-01-30 | KESTREL ISSM | Took up SABER v2.0's inventory changes: the extension allowlist under DI-5.1, add-ons through intake, one non-person entity inventory, and each cryptographic use linked to its module |
 | 0.86 | 2028-01-30 | KESTREL ISSM | Showed the recovery network in US Gov Arizona in the topology, as recovery data only inside Platform Prod's subscription |
+| 0.87 | 2028-01-31 | KESTREL ISSM | Recorded how every backup job reports to Splunk, and the detections that route a failed, stale, or slow job to its owner |
 
 ---
 
@@ -122,7 +123,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 277 planned, 45 partially does, 43 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 276 planned, 46 partially does, 43 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -608,11 +609,11 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DA: Data](07-data.md) | 27 | 17 | 4 | 6 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 20 | 0 | 0 | 0 |
-| [RC: Recovery](10-recovery.md) | 16 | 13 | 2 | 1 | 0 |
+| [RC: Recovery](10-recovery.md) | 16 | 12 | 3 | 1 | 0 |
 | [GV: Governance](11-governance.md) | 34 | 21 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **277** | **45** | **43** | **0** |
+| **Total** | **365** | **276** | **46** | **43** | **0** |
 
 ---
 

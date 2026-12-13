@@ -7,7 +7,8 @@ Run from the repository root: python infra/splunk/test_check.py
 import os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml', 'detections/audit-integrity.yaml']
+FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml', 'detections/audit-integrity.yaml',
+         'detections/backup-health.yaml']
 CASES = {
     'a TLS listener allowing P-256': ('platform.yaml', 'ecdh_curves: secp384r1', 'ecdh_curves: prime256v1'),
     'a syslog listener open to every network': ('sources.yaml', 'accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.20.74.0/28]', 'accept_from: ["0.0.0.0/0"]'),
@@ -36,6 +37,11 @@ CASES = {
     'an object lock shorter than retention': ('platform.yaml', 'mode: compliance, retention_days: 913', 'mode: compliance, retention_days: 365'),
     'a capacity warning that disagrees with the detection': ('platform.yaml', '  warn_percent_used: 75', '  warn_percent_used: 85'),
     'no break-glass detection': ('detections/audit-integrity.yaml', '  - name: Logging platform break-glass sign-in', '  - name: Splunk admin sign-in'),
+    'a source with neither data models nor a reason': ('sources.yaml', '    no_cim: Backup job results fit no CIM data model\n    # Veeam', '    # Veeam'),
+    'a detection routed to a queue that does not exist': ('detections/backup-health.yaml', '    queue: platform-team-lead\n', '    queue: nobody\n'),
+    'an owner-routed detection that never sets the owner queue': ('detections/backup-health.yaml', '      | eval kestrel_queue=owner_queue\n      | table job system objective severity failures', '      | table job system objective severity failures'),
+    'an escalation slower than routing.yaml sets': ('detections/backup-health.yaml', 'severity="high", 30', 'severity="high", 60'),
+    'an escalation to a queue that does not exist': ('routing.yaml', '    to: platform-team-lead\n', '    to: nobody\n'),
     'a severity routed to no queue': ('routing.yaml', '  low: { suppress: 24h, queue: security-team-triage }', '  low: { suppress: 24h, queue: nobody }'),
 }
 
