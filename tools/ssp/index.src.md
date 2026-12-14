@@ -115,6 +115,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.86 | 2028-01-30 | KESTREL ISSM | Showed the recovery network in US Gov Arizona in the topology, as recovery data only inside Platform Prod's subscription |
 | 0.87 | 2028-01-31 | KESTREL ISSM | Recorded how every backup job reports to Splunk, and the detections that route a failed, stale, or slow job to its owner |
 | 0.88 | 2028-02-01 | KESTREL ISSM | Recorded each vault's fixed endpoint address, the NSG rules that limit it to the vault's own users, and the daily check of each vault's network posture |
+| 0.89 | 2028-02-02 | KESTREL ISSM | Recorded the secrets register, the daily rotation of the application database credentials, and the daily check of every vaulted secret's expiry |
 
 ---
 

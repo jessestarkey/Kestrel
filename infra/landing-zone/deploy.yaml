@@ -16,7 +16,7 @@
 # State lives in Platform Prod, one container per root, encrypted client-side by OpenTofu.
 # The state accounts are made in the bootstrap build, under the AP-2.13.3 exception. Each
 # pipeline root's passphrase is a secret in Platform Prod's vault, which only the runner
-# reads. Each Tier 0 root's passphrase is held in CyberArk's Tier 0 safe.
+# reads. Each Tier 0 root's passphrase is held in CyberArk's KESTREL-Tier0State safe.
 backend:
   pipeline: { resource_group: rg-plat-prod-state, storage_account: stkestreltofustate }
   tier0: { resource_group: rg-plat-prod-state-tier0, storage_account: stkestreltier0state }

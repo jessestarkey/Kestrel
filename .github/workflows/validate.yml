@@ -151,6 +151,10 @@ jobs:
         run: |
           python3 infra/identity/check_workloads.py
           python3 infra/identity/test_check_workloads.py
+          python3 infra/identity/check_secrets.py
+          python3 infra/identity/test_check_secrets.py
+          python3 infra/identity/test_rotate_secrets.py
+          python3 infra/identity/test_secret_expiry.py
       - name: Check the entitlement catalog and access requests
         run: |
           python3 infra/identity/check_entitlements.py

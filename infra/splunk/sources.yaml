@@ -192,6 +192,22 @@ sources:
     gb_per_day: 0
     status: configured
 
+  - id: secret-expiry
+    outcome: ID-3.6
+    what: The daily secret expiry job's finding for each vaulted secret, with its owner, rotation method, and expiry date, never its value
+    collected_at: data_center
+    transport: A universal forwarder on the key import host reads the job's result file
+    index: azure
+    parser: { kind: kestrel-app, sourcetype: "kestrel:secret:expiry" }
+    no_cim: Secret expiry results fit no CIM data model
+    forward:
+      groups: [key_import]
+      inputs:
+        "monitor:///var/log/kestrel/secret-expiry.json": { sourcetype: "kestrel:secret:expiry" }
+    # About 23 short lines a day, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: configured
+
   - id: backup-jobs
     outcome: RC-1.6
     what: Veeam's job started and finished events for every agent, file, and copy job session, each finished event carrying its result

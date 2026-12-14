@@ -25,6 +25,7 @@ queues:
   security-team-review: Read in the weekly detection review, for tuning
   platform-backup-operators: Worked by the Platform Team's backup operators, who own every backup job, within the hour for a high finding
   platform-team-lead: Owen Pritchard, the Platform Team lead, who takes a backup finding nobody has picked up
+  platform-secret-owners: Worked by the Platform Team member who owns each vaulted secret, who replaces it at its issuer before it expires
 
 # A detection may name its queue instead of taking its severity's. queue: owner means the
 # search sets kestrel_queue itself from the owner a lookup records for the resource, as the

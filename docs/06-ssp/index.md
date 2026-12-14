@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.88 |
-| Date | 2028-02-01 |
+| SSP Version | 0.89 |
+| Date | 2028-02-02 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -115,6 +115,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.86 | 2028-01-30 | KESTREL ISSM | Showed the recovery network in US Gov Arizona in the topology, as recovery data only inside Platform Prod's subscription |
 | 0.87 | 2028-01-31 | KESTREL ISSM | Recorded how every backup job reports to Splunk, and the detections that route a failed, stale, or slow job to its owner |
 | 0.88 | 2028-02-01 | KESTREL ISSM | Recorded each vault's fixed endpoint address, the NSG rules that limit it to the vault's own users, and the daily check of each vault's network posture |
+| 0.89 | 2028-02-02 | KESTREL ISSM | Recorded the secrets register, the daily rotation of the application database credentials, and the daily check of every vaulted secret's expiry |
 
 ---
 
@@ -124,7 +125,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 275 planned, 46 partially does, 44 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 274 planned, 47 partially does, 44 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -164,7 +165,7 @@ The SCTM records inheritance control by control, and Inherited Control Validatio
 | Component | What it does | Deployment Type | Affected Components |
 | :--- | :--- | :--- | :--- |
 | Cloud network hub | Next-generation firewall at the center of the IL5 network, inspecting all traffic between the ten spokes and the recovery network | Cloud | Network Firewall, Intrusion Detection/Prevention System (IDPS), Segmentation Policy |
-| Spoke secrets vaults | One vault per spoke, holding only that spoke's pipeline and workload secrets | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
+| Spoke secrets vaults | One vault per spoke, holding only that spoke's pipeline and workload secrets. A daily rotator in Platform Prod's cluster rotates the application database credentials they hold | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Recovery key vaults | One vault per spoke in the second IL5 region, holding the same imported keys as the spoke's own vault, reached only from the recovery key network there | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Dev, test, and stage clusters | Three clusters in every dev/test spoke, with stage carrying production's configuration | Cloud | Container, Container Orchestration Control Plane |
 
@@ -603,7 +604,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 20 | 6 | 6 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 19 | 7 | 6 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 19 | 4 | 6 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 21 | 5 | 2 | 0 |
 | [AP: Application](05-application.md) | 55 | 37 | 7 | 11 | 0 |
@@ -615,7 +616,7 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [GV: Governance](11-governance.md) | 34 | 21 | 4 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **275** | **46** | **44** | **0** |
+| **Total** | **365** | **274** | **47** | **44** | **0** |
 
 ---
 

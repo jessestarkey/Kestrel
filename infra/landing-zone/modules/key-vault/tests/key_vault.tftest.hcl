@@ -135,6 +135,14 @@ run "admin_role_for_a_workload_is_rejected" {
   expect_failures = [var.workload_grants]
 }
 
+run "secrets_officer_on_a_key_is_rejected" {
+  command = plan
+  variables {
+    workload_grants = { bad = { principal_id = "00000000-0000-0000-0000-000000000201", object_kind = "key", object_name = "release-signing", role = "Key Vault Secrets Officer" } }
+  }
+  expect_failures = [var.workload_grants]
+}
+
 run "whole_vault_grant_is_rejected" {
   command = plan
   variables {

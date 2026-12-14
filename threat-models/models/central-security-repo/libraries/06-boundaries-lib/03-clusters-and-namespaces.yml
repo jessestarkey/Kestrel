@@ -1061,6 +1061,15 @@ trust_boundaries:
     - icon:k8s-namespace
     technical_assets_inside: []
     trust_boundaries_nested: []
+  Platform Prod Secret Rotation Namespace:
+    id: ns-plat-prod-secret-rotation
+    description: The secret-rotation app's namespace. It starts from the default-deny baseline and allows only the
+      flows the approved-flow baseline maps for the app.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside: []
+    trust_boundaries_nested: []
   Platform Prod GitLab Runners Namespace:
     id: ns-plat-prod-gitlab-runners
     description: The gitlab-runners app's namespace. It starts from the default-deny baseline and allows only the
@@ -1112,6 +1121,7 @@ trust_boundaries:
     - ns-plat-prod-kube-system
     - ns-plat-prod-gatekeeper-system
     - ns-plat-prod-dependency-track
+    - ns-plat-prod-secret-rotation
     - ns-plat-prod-gitlab-runners
     - ns-plat-prod-coding-agent
     - ns-plat-prod-service-desk

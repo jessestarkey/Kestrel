@@ -30,10 +30,11 @@ generated_keys = {
 # Dependency-Track reads the first three under its grants in infra/identity/workloads.yaml.
 # The GitHub App key and the service desk token are the copies of record for what an
 # administrator enters into Dependency-Track's encrypted store. AP-5.12.1. Confluence
-# reads its own three under its grants, AP-1.4.
+# reads its own three under its grants, AP-1.4. infra/identity/secrets.yaml lists each
+# secret's owner, cadence, and rotation, ID-3.6.
 held_secrets = {
-  dtrack-db-username         = "The database role Dependency-Track signs in as"
-  dtrack-db-password         = "That role's password, rotated yearly"
+  dtrack-db-username         = "The database role Dependency-Track signs in as, one of a pair the secret rotator alternates"
+  dtrack-db-password         = "That role's password, rotated every 30 days by the secret rotator"
   dtrack-kek                 = "The Tink keyset that encrypts Dependency-Track's stored secrets"
   dtrack-github-app-key      = "The program GitHub App's private key, in PKCS#8, for GitHub Security Advisories"
   dtrack-jira-token          = "The service desk account's personal access token, for opening tickets"
@@ -48,8 +49,8 @@ held_secrets = {
   tofu-state-vdi-images      = "The vdi-images root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   psql-admin-dtrack          = "The database server's administrator password, which the databases root reads"
   psql-admin-confluence      = "Confluence's database server administrator password, which the databases root reads"
-  confluence-db-username     = "The database role Confluence signs in as"
-  confluence-db-password     = "That role's password, rotated yearly"
+  confluence-db-username     = "The database role Confluence signs in as, one of a pair the secret rotator alternates"
+  confluence-db-password     = "That role's password, rotated every 30 days by the secret rotator"
   confluence-license         = "Confluence Data Center's license key"
   confluence-publisher-token = "The plan publisher account's Confluence personal access token, replaced before its 90 days run out"
   splunk-hec-backup-token    = "The HTTP Event Collector token the shared home backup job posts its run summaries with, limited to the backup index"

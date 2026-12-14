@@ -141,7 +141,7 @@ Every flow between the cloud and the data center crosses exactly one inspection 
 | Component | What it does | Deployment Type | Affected Components |
 | :--- | :--- | :--- | :--- |
 | Cloud network hub | Next-generation firewall at the center of the IL5 network, inspecting all traffic between the ten spokes and the recovery network | Cloud | Network Firewall, Intrusion Detection/Prevention System (IDPS), Segmentation Policy |
-| Spoke secrets vaults | One vault per spoke, holding only that spoke's pipeline and workload secrets | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
+| Spoke secrets vaults | One vault per spoke, holding only that spoke's pipeline and workload secrets. A daily rotator in Platform Prod's cluster rotates the application database credentials they hold | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Recovery key vaults | One vault per spoke in the second IL5 region, holding the same imported keys as the spoke's own vault, reached only from the recovery key network there | Cloud | Secrets Vault, Serverless/Platform Service, Service-Native/Resource-Level Firewall |
 | Dev, test, and stage clusters | Three clusters in every dev/test spoke, with stage carrying production's configuration | Cloud | Container, Container Orchestration Control Plane |
 

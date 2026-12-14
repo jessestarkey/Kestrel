@@ -112,6 +112,7 @@ if 'ARM_USE_AKS_WORKLOAD_IDENTITY: "true"' not in tpl or re.search(r'CLIENT_SECR
 # (8) and (9) Vault grants and Azure roles.
 common = open(os.path.join(INFRA, 'landing-zone', 'spokes', 'common.tfvars'), encoding='utf-8').read()
 principals = set(re.findall(r'^  ([a-z0-9-]+)\s*=\s*"[0-9a-f-]{36}"', common.split('workload_principal_ids')[-1], re.M))
+ROTATED = {s['name'] for s in yaml.safe_load(open(os.path.join(INFRA, 'identity', 'secrets.yaml'), encoding='utf-8'))['secrets'] if s['rotation'] == 'rotator'}
 USER_ROLES = {'Key Vault Crypto User', 'Key Vault Crypto Service Encryption User', 'Key Vault Secrets User'}
 for w in reg['identities']:
     grants, roles, evidence = w.get('vault_grants', []), w.get('azure_roles', []), w.get('evidence_grants', [])
@@ -124,7 +125,11 @@ for w in reg['identities']:
         errors.append(f"{w['name']}: has grants but no principal ID in spokes/common.tfvars")
     for g in grants:
         path = os.path.join(INFRA, 'landing-zone', 'spokes', f"{g['spoke']}.tfvars")
-        if g['kind'] not in ('key', 'secret') or g['role'] not in USER_ROLES:
+        if g['role'] == 'Key Vault Secrets Officer' and w['name'] == 'secret-rotator' and g['kind'] == 'secret':
+            # The rotator alone may write, and only the secrets the register assigns it.
+            if g['name'] not in ROTATED:
+                errors.append(f"secret-rotator: may write only the secrets infra/identity/secrets.yaml rotates, not {g['name']}")
+        elif g['kind'] not in ('key', 'secret') or g['role'] not in USER_ROLES:
             errors.append(f"{w['name']}: may hold only a user role on one key or secret, not {g['role']} on a {g['kind']}")
         elif not os.path.exists(path) or not re.search(rf"^  {re.escape(g['name'])}\s*=", open(path, encoding='utf-8').read(), re.M):
             errors.append(f"{w['name']}: {g['spoke']}'s vault holds no {g['kind']} named {g['name']}")

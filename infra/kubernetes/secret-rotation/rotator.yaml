@@ -1,0 +1,161 @@
+# The secret rotator, in its own namespace on Platform Prod's prod cluster. ID-3.6.2.
+#
+# The namespace starts from the cluster baseline in infra/kubernetes/baseline/namespace.yaml,
+# which denies all traffic, allows cluster DNS, joins the mesh, and requires mutual TLS.
+# The rotator takes no inbound traffic. The policies below add only what it needs:
+#   - Platform Prod's vault, on its private endpoint's fixed address, on 443
+#   - the database servers' private endpoints, on 5432
+#   - the cluster's API server, to restart the workloads whose credentials it changed
+# Entra token requests go through the cluster-wide policy in
+# infra/kubernetes/cluster/entra-token-egress.yaml.
+#
+# Each day at 03:30 it runs the script and plan in config.yaml, which
+# infra/identity/build_rotation.py renders from infra/identity/secrets.yaml. It signs in
+# with its own workload identity, secret-rotator, which may write new versions of the four
+# database credential secrets and no others. Each database server holds it as an Entra
+# principal with only the right to change its two application roles' passwords, which a
+# Tier 0 administrator grants once per server under AMP Section 3.
+#
+# The image is Python 3.12 with psycopg added, built, signed, and pulled through
+# Artifactory, and its digest is a notional placeholder.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-vault-and-databases
+  namespace: secret-rotation
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: secret-rotator
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.20.75.250/32
+      ports:
+        - { protocol: TCP, port: 443 }
+    - to:
+        - ipBlock:
+            cidr: 10.20.75.0/24
+      ports:
+        - { protocol: TCP, port: 5432 }
+---
+# The private cluster's API server, which Cilium identifies as an entity rather than an
+# address.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-api-server
+  namespace: secret-rotation
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: secret-rotator
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: secret-rotator
+  namespace: secret-rotation
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000735"
+---
+# The rotator may restart Dependency-Track's API server and Confluence, and nothing else.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-rotator-restart
+  namespace: dependency-track
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [dependency-track-api-server]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: secret-rotator-restart
+  namespace: dependency-track
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: secret-rotator-restart
+subjects:
+  - { kind: ServiceAccount, name: secret-rotator, namespace: secret-rotation }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-rotator-restart
+  namespace: confluence
+rules:
+  - apiGroups: [apps]
+    resources: [statefulsets]
+    resourceNames: [confluence]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: secret-rotator-restart
+  namespace: confluence
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: secret-rotator-restart
+subjects:
+  - { kind: ServiceAccount, name: secret-rotator, namespace: secret-rotation }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: secret-rotator
+  namespace: secret-rotation
+spec:
+  schedule: "30 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: secret-rotator
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: secret-rotator
+          automountServiceAccountToken: true
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 2003
+            runAsGroup: 2003
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: rotate
+              image: artifactory.kestrel.mil/platform/secret-rotator@sha256:5555555555555555555555555555555555555555555555555555555555555555
+              command: [python3, /opt/rotator/rotate_secrets.py, /opt/rotator/plan.json]
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: rotator, mountPath: /opt/rotator, readOnly: true }
+          volumes:
+            - name: rotator
+              configMap:
+                name: secret-rotator

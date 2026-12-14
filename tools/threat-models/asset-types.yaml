@@ -747,6 +747,42 @@ apps:
       data_assets_stored: []
       data_formats_accepted: []
       communication_links: {}
+  secret-rotation:
+    title: Secret Rotator
+    asset:
+      description: A Kubernetes CronJob in its own Platform Prod namespace that rotates each application's database
+        credentials daily, alternating two roles per application, writing the new credential to the vault, and
+        restarting the application, with its own workload identity.
+      type: process
+      usage: devops
+      used_as_client_by_human: false
+      out_of_scope: false
+      justification_out_of_scope: null
+      size: component
+      technology: batch-processing
+      tags:
+      - feature:background-jobs
+      internet: false
+      machine: container
+      encryption: none
+      owner: Platform Team
+      confidentiality: strictly-confidential
+      integrity: critical
+      availability: important
+      justification_cia_rating: 'Confidentiality (Strictly Confidential): Generates and writes application database passwords.
+
+
+        Integrity (Critical): A wrong write or a role change it should not make locks an application out of its database.
+
+
+        Availability (Important): Credentials stay valid while it is down, and the expiry job raises a finding before they lapse.'
+      multi_tenant: false
+      redundant: false
+      custom_developed_parts: true
+      data_assets_processed: []
+      data_assets_stored: []
+      data_formats_accepted: []
+      communication_links: {}
   gitlab-runners:
     title: GitLab Runners
     asset:

@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.2 |
-| Date | 2028-01-30 |
+| AMP Version | 2.3 |
+| Date | 2028-02-02 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -45,6 +45,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.0 | 2028-01-21 | KESTREL ISSM | Built the break-glass accounts from a register in Section 11 and recorded tailoring action 6 as approved. Replaced the alternate site's direct Azure Monitor alerting, which needs Azure Arc, with Splunk and a call to the Security Team |
 | 2.1 | 2028-01-29 | KESTREL ISSM | Built the certificate trust store and certificate sign-in method from a register in Section 2, and added sponsored vendor accounts and their monthly review to Section 1 |
 | 2.2 | 2028-01-30 | KESTREL ISSM | Named the non-person entity inventory in Section 4, for SABER v2.0's change to ID-3.2.1 |
+| 2.3 | 2028-02-02 | KESTREL ISSM | Rewrote Section 3's Key Vault rows by secret class, since Key Vault rotation policies cover keys only, and added the secrets register, the secret rotator, owner replacement, and expiry alerts |
 
 ---
 
@@ -132,8 +133,16 @@ The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN res
 | The Active Directory krbtgt account key | Every 180 days, twice in succession | At once after any suspected Tier 0 compromise |
 | Local administrator passwords on servers and workstations | Every 30 days, by Windows LAPS | After every use |
 | Service accounts of the directory, Entra Connect Sync, and the certificate authorities | Every 30 days as group Managed Service Accounts, or every 90 days through CyberArk where that account type is not possible | After any change in who administers them |
-| Secrets in production spokes' Azure Key Vaults | Every 30 days, by Key Vault rotation policy | At once on suspected exposure |
-| Secrets in dev/test spokes' Azure Key Vaults | Every 90 days, by Key Vault rotation policy | At once on suspected exposure |
+| Application database credentials in Key Vault | Every 30 days in production and 90 in dev/test, by the secret rotator | At once on suspected exposure |
+| Tokens, keys, and licenses another system issues, held in Key Vault | Before the issuer's expiry, at most every 90 days for a token and yearly for a key or license, by the secret's owner | At once on suspected exposure |
+| OpenTofu state passphrases, database server administrator passwords, and Dependency-Track's keyset | Yearly, by a Tier 0 administrator | At once on suspected exposure |
+
+**Vaulted secrets.** The secrets register, `infra/identity/secrets.yaml`, lists every secret a Key Vault holds, with its owner, its class, how it is rotated, and its longest life. Each spoke's vault holds only that spoke's secrets, and the Tier 0 roots' state passphrases are held in CyberArk's KESTREL-Tier0State safe. Every Key Vault secret carries an expiry date no later than its cadence allows. Key Vault rotation policies cover keys only, so secrets are rotated by KESTREL's own tooling or by their owners.
+
+- **The secret rotator.** A daily job in Platform Prod's cluster rotates the application database credentials. Each application has two database roles, and the rotator changes the password of the one not in use once fewer than 7 days remain. It then writes that role's name and password to the vault and restarts the application, so the old role keeps working until the new pods are up. A Tier 0 administrator creates each pair of roles once per server, and adds the rotator to the server as an Entra principal that may change only those two roles' passwords.
+- **Owner replacement.** A token, key, license, or certificate another system issues cannot be rotated on KESTREL's schedule. Its owner replaces it at the issuer and writes the new value with a new expiry date.
+- **Yearly replacement.** A Tier 0 administrator replaces each state passphrase through OpenTofu's fallback key, so the state is re-encrypted without losing access. The same administrator replaces the database server administrator passwords, which nobody signs in with, and Dependency-Track's keyset together with the re-encryption of its stored secrets.
+- **Expiry alerts.** A daily job on the key import host compares each vault's secret names and dates against the register, without reading any value. Splunk alerts a secret's owner 30 days before it expires. It raises a high finding for a secret that has expired, has no expiry date, outlives its cadence, was missed by the rotator, or is in the vault but not the register.
 
 OT and legacy devices that can hold a certificate get a constrained lifecycle. Certificates are valid for two years, enrolled with the manufacturer's tool during a maintenance window, and renewed in the window falling 60 days before expiry. Rotation of those certificates, of vendor gateway credentials, and of any credential remediated on fleet equipment rides the next maintenance window rather than a continuous cadence. Datalink keys are rotated as the KMP sets.
 

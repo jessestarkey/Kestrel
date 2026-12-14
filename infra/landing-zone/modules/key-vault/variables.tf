@@ -90,11 +90,13 @@ variable "workload_grants" {
     error_message = "Each grant names one key or one secret. No workload is granted a whole vault."
   }
 
+  # The secret rotator alone writes secrets, and only one secret per grant, which
+  # infra/identity/check_workloads.py limits to the secrets the register rotates. ID-3.6.2.
   validation {
     condition = alltrue([for g in values(var.workload_grants) : contains(
       ["Key Vault Crypto Service Encryption User", "Key Vault Crypto User", "Key Vault Secrets User"], g.role
-    )])
-    error_message = "Workloads hold only key user roles, never administration."
+    ) || (g.role == "Key Vault Secrets Officer" && g.object_kind == "secret")])
+    error_message = "Workloads hold only user roles, or Key Vault Secrets Officer on one secret, never administration."
   }
 }
 

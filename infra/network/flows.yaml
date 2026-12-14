@@ -94,6 +94,9 @@ spokes:
       - name: dependency-track
         serves: Vulnerability monitor
         manifest: infra/kubernetes/dependency-track/namespace.yaml
+      - name: secret-rotation
+        serves: Spoke secrets vaults
+        manifest: infra/kubernetes/secret-rotation/rotator.yaml
       - name: gitlab-runners
         serves: Source repository and CI/CD pipeline
         egress:
