@@ -108,8 +108,11 @@ cyberark:
     - { name: KESTREL-Logging, holds: "Splunk administrator accounts", tier: tier1, users: KESTREL Logging Administrators, approvers: KESTREL ISSOs, dual_control: true }
     # The Tier 0 OpenTofu roots' state passphrases, which infra/landing-zone/deploy.yaml
     # places here. The paw path reads each one when a Tier 0 administrator applies a root.
-    # ID-3.6.1, listed in infra/identity/secrets.yaml.
-    - { name: KESTREL-Tier0State, holds: "Tier 0 OpenTofu state passphrases", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: true }
+    # ID-3.6.1, listed in infra/identity/secrets.yaml. A passphrase is used by OpenTofu, not
+    # through a session, so this is the one safe whose users may retrieve, and only after an
+    # approver confirms. Its passphrases are replaced yearly with a re-encryption of the
+    # state, so no password manager rotates them on its own.
+    - { name: KESTREL-Tier0State, holds: "Tier 0 OpenTofu state passphrases", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: true, retrieve: true, cpm: false }
     # Vulnerability scan accounts, DI-5.4.1. Each scanner retrieves its accounts through
     # CyberArk's Central Credential Provider for each scan, and only the Tier 0 scanner's
     # application identity may read the Tier 0 safe. The users below maintain the accounts.

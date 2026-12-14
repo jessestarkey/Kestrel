@@ -23,7 +23,7 @@
       SafeName: "{{ cyberark_safe.name }}"
       Description: "{{ cyberark_safe.holds }}"
       OLACEnabled: false
-      ManagingCPM: "{{ cyberark_safes_policy.cyberark.managing_cpm }}"
+      ManagingCPM: "{{ cyberark_safes_policy.cyberark.managing_cpm if cyberark_safe.cpm | default(true) else '' }}"
       NumberOfDaysRetention: "{{ cyberark_safes_policy.cyberark.retention_days | int }}"
 
 - name: Read the safe's members
@@ -54,7 +54,9 @@
       - MemberName: "{{ cyberark_safe.users }}"
         SearchIn: "{{ cyberark_safes_directory }}"
         MemberType: Group
-        Permissions: "{{ cyberark_safes_user_permissions | combine({'AccessWithoutConfirmation': not cyberark_safe.dual_control}) }}"
+        Permissions: >-
+          {{ cyberark_safes_user_permissions | combine({'AccessWithoutConfirmation': not cyberark_safe.dual_control,
+          'RetrieveAccounts': cyberark_safe.retrieve | default(false)}) }}
       - MemberName: "{{ cyberark_safe.approvers }}"
         SearchIn: "{{ cyberark_safes_directory }}"
         MemberType: Group

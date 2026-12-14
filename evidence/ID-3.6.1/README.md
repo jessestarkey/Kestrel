@@ -18,7 +18,7 @@ Every non-person secret KESTREL's cloud workloads use was already held in its ow
 
 The new secrets register, `infra/identity/secrets.yaml`, lists all 23 vaulted secrets, two in the DMZ and 21 in Platform Prod. Each entry names its vault, its owner, its class, how it is rotated, and its longest life. It also lists the six Tier 0 OpenTofu roots' state passphrases, held in CyberArk.
 
-Building the register turned up a gap. The deploy register said those passphrases sit in CyberArk's "Tier 0 safe", but no safe held them. A new dual-control safe, KESTREL-Tier0State, now does, with the Tier 0 Key Custodians as its users and the ISSOs as approvers.
+Building the register turned up a gap. The deploy register said those passphrases sit in CyberArk's "Tier 0 safe", but no safe held them. A new dual-control safe, KESTREL-Tier0State, now does, with the Tier 0 Key Custodians as its users and the ISSOs as approvers. OpenTofu reads a passphrase rather than using it through a recorded session, so this is the one safe whose users may retrieve a value, and only after an approver confirms. No password manager rotates its passphrases, since each replacement re-encrypts the state.
 
 A new check, `check_secrets.py`, fails any of these:
 - a secret in a vault that the register does not list, or the reverse
