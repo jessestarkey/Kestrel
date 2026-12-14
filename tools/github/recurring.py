@@ -262,8 +262,9 @@ CYCLES = {
         'team': 'Security Team (ISSM)',
         'procedure': f'{WIKI}/Plan-of-Action-and-Milestones#2-milestone-monitoring-and-reporting',
         'scope': ('Confirm every milestone due this month was met or escalated before its date, record each rebaseline '
-                  'with its reason, and mark Delayed any item whose completion moved. Send open items by severity to '
-                  'the AO in the monthly summary.'),
+                  'with its reason, and mark Delayed any item whose completion moved. Check each condition of the '
+                  'interim authorization to test, and escalate to the AO any item whose slip would reach a condition\'s '
+                  'due date. Send open items by severity, and the conditions, to the AO in the monthly summary.'),
         'triggers': 'a slip on an item tied to an authorization condition, or a new SAR',
         'due': [('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29')],
     },

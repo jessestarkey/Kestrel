@@ -34,6 +34,7 @@
 - [Supplier Register](Supplier-Register)
 - [AI Component Catalog](AI-Component-Catalog)
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
+- [Interim Authorization to Test](Interim-Authorization-to-Test)
 - [Appointment Letter Template](Appointment-Letter-Template)
 - [AO Incident Report Template](AO-Incident-Report-Template)
 

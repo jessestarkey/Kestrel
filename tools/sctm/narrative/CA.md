@@ -30,7 +30,7 @@ POA&M items will live in eMASS from Phase 1, covering the conditions of the inte
 
 ## CA-6
 
-The AO will grant an interim authorization to test in Phase 1. It covers the spare aircraft and the simulator, the access point and CSSP connections, and the prior collection. The ATO decision is due on 2029-06-30, on the full package the ISSM submits in eMASS. After that, the authorization is kept current through ongoing authorization, with agreed reauthorization triggers and a status report to the AO each quarter.
+The AO granted an interim authorization to test on 2028-02-04. It covers integration testing with spare aircraft and the simulator, the access point and CSSP connections, and the prior collection, and its five conditions are tracked to closure through the POA&M. The ATO decision is due on 2029-06-30, on the full package the ISSM submits in eMASS. After that, the authorization is kept current through ongoing authorization, with agreed reauthorization triggers and a status report to the AO each quarter.
 
 ## CA-7
 

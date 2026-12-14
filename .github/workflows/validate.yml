@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/suppliers/**, tools/sip/catalog.py, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/suppliers/**, tools/sip/catalog.py, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/suppliers/**, tools/sip/catalog.py, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/suppliers/**, tools/sip/catalog.py, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,10 @@ jobs:
           python3 tools/interconnections/check.py
           python3 tools/interconnections/test_check.py
           python3 tools/interconnections/wiki.py --check
+      - name: Check the interim authorization to test
+        run: |
+          python3 tools/authorization/check.py
+          python3 tools/authorization/test_check.py
       - name: Check the supplier register
         run: |
           python3 tools/suppliers/check.py
@@ -97,6 +101,7 @@ jobs:
           python3 tools/poam/check.py
           python3 tools/poam/test_check.py
           python3 tools/poam/wiki.py --check
+          python3 tools/poam/oscal.py --check
       - name: Check the evidence records and the retention schedule
         run: |
           python3 tools/evidence/check.py
@@ -120,6 +125,10 @@ jobs:
         run: |
           python3 tools/oscal/trestle_check.py
           python3 tools/oscal/test_trestle_check.py
+      - name: Validate the POA&M against NIST's OSCAL 1.1.2 POA&M schema and load it with compliance-trestle
+        run: |
+          python3 tools/oscal/validate.py tools/oscal/oscal_poam_schema.json docs/07-poam/kestrel-poam.oscal.json
+          python3 -c "from trestle.oscal.poam import PlanOfActionAndMilestones as P; p = P.oscal_read(__import__('pathlib').Path('docs/07-poam/kestrel-poam.oscal.json')); print('trestle loads the POA&M,', len(p.poam_items), 'items')"
 
   policy:
     name: Azure Policy and crypto inventory

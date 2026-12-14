@@ -117,6 +117,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.88 | 2028-02-01 | KESTREL ISSM | Recorded each vault's fixed endpoint address, the NSG rules that limit it to the vault's own users, and the daily check of each vault's network posture |
 | 0.89 | 2028-02-02 | KESTREL ISSM | Recorded the secrets register, the daily rotation of the application database credentials, and the daily check of every vaulted secret's expiry |
 | 0.90 | 2028-02-03 | KESTREL ISSM | Recorded the interim IRP's approval, its handling, and the CSSP's interim access |
+| 0.91 | 2028-02-04 | KESTREL ISSM | Recorded the interim authorization to test, its scope and conditions, and the first POA&M items |
 
 ---
 

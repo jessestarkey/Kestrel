@@ -43,7 +43,8 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Interconnection Agreement Register](Interconnection-Agreement-Register) | GV-5.6 | Seven agreements signed, two partner MOAs drafted |
 | [AI Component Catalog](AI-Component-Catalog) | AI-1.4 | Ten entries approved 2028-01-15, no guardrail model yet |
 | [Supplier Register](Supplier-Register) | GV-3.1 | Thirty-four suppliers, 28 awarded, three findings open |
-| [Plan of Action and Milestones (POA&M)](Plan-of-Action-and-Milestones) | RK-1.8 | Approved 1.1, 2027-12-03, no items yet |
+| [Plan of Action and Milestones (POA&M)](Plan-of-Action-and-Milestones) | RK-1.8 | Approved 1.1, 2027-12-03, three items open |
+| [Interim Authorization to Test](Interim-Authorization-to-Test) | GV-5.7 | Granted 2028-02-04, to 2029-06-30, five conditions open |
 | [Appointment Letter Template](Appointment-Letter-Template) | GV-1.3 | Approved 1.0, 2027-12-03, four letters in force |
 | [AO Incident Report Template](AO-Incident-Report-Template) | RS-4.1 | Approved with the interim IRP, 2028-02-03, no reports yet |
 

@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.90 |
-| Date | 2028-02-03 |
+| SSP Version | 0.91 |
+| Date | 2028-02-04 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -117,6 +117,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.88 | 2028-02-01 | KESTREL ISSM | Recorded each vault's fixed endpoint address, the NSG rules that limit it to the vault's own users, and the daily check of each vault's network posture |
 | 0.89 | 2028-02-02 | KESTREL ISSM | Recorded the secrets register, the daily rotation of the application database credentials, and the daily check of every vaulted secret's expiry |
 | 0.90 | 2028-02-03 | KESTREL ISSM | Recorded the interim IRP's approval, its handling, and the CSSP's interim access |
+| 0.91 | 2028-02-04 | KESTREL ISSM | Recorded the interim authorization to test, its scope and conditions, and the first POA&M items |
 
 ---
 
@@ -126,7 +127,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 273 planned, 48 partially does, 44 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 272 planned, 49 partially does, 44 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -614,10 +615,10 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 19 | 1 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 12 | 3 | 1 | 0 |
-| [GV: Governance](11-governance.md) | 34 | 21 | 4 | 9 | 0 |
+| [GV: Governance](11-governance.md) | 34 | 20 | 5 | 9 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **273** | **48** | **44** | **0** |
+| **Total** | **365** | **272** | **49** | **44** | **0** |
 
 ---
 

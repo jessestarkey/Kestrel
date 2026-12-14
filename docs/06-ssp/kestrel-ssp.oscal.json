@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2028-02-03T00:00:00Z",
-      "version": "0.90",
+      "last-modified": "2028-02-04T00:00:00Z",
+      "version": "0.91",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -5057,9 +5057,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b381b44d-050e-5905-af9d-dc1deef5d007",
-              "description": "Implemented through GV-5.7 (Planned), GV-5.10 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-5.7 (Partially Does), GV-5.10 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -11399,9 +11399,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "89604e9b-1703-5b89-83ab-a0551a945170",
-              "description": "Implemented through GV-5.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-5.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]

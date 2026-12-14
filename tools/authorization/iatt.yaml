@@ -1,0 +1,77 @@
+# KESTREL's interim authorization to test (IATT). GV-5.7.4.
+#
+# This file stands in for the AO's decision in eMASS. It states what the test may touch,
+# over which connections, with which data, for how long, and on what conditions, and
+# check.py holds the record to those terms. GV-5.7.3 tracks each condition to closure,
+# reading the POA&M in tools/poam/poam.yaml rather than keeping a second list.
+decision:
+  type: Interim authorization to test
+  authorizing_official: The government AO
+  requested: 2028-02-03
+  requested_by: Marcus Oyelaran, ISSM
+  granted: 2028-02-04
+  ends: 2029-06-30
+  ends_when: The ATO decision, the end date, or the AO's notice that a condition has lapsed, whichever comes first
+  basis: [CCSD 1.1, SADD 1.0, SSP 0.91, SCTM 0.81, Continuous Monitoring Plan 1.0, Incident Response Plan 1.0, POA&M]
+  ato_decision: 2029-06-30
+
+scope:
+  covers: Building and integration testing of KESTREL's cloud, data center, and pipeline, and integration testing with spare aircraft and the simulator.
+  excludes: Fielded aircraft, live missions, partner releases, and any product released to the IL6 enclave or to partners.
+  # Flows that reach an aircraft or a ground control station run only with the spare
+  # aircraft and the simulator, never with a fielded aircraft.
+  limited_to_test_assets: [F1, F2, F3, F6, F34]
+  test_assets: [spare aircraft, the simulator]
+
+connections:
+  - { flow: F11, purpose: Security telemetry and incident reports to the CSSP }
+  - { flow: F31, purpose: Threat indicators and directives from the CSSP }
+  - { flow: F14, purpose: Performer source code pushes and pulls through the access point }
+  - { flow: F15, purpose: Performer remote desktop sessions through the access point }
+  - { flow: F38, purpose: Program Office approvals through the access point }
+  - { flow: F40, purpose: Service desk tickets and access requests through the access point }
+  - { flow: F44, purpose: Documentation platform sessions through the access point }
+  - { flow: F28, purpose: Government-furnished prior collection admitted for training }
+
+# Flows the test may not use, each with the reason. A flow that is neither connected nor
+# excluded stays inside the boundary.
+excluded:
+  - { flow: F7, reason: No analyst or partner sessions before the ATO }
+  - { flow: F13, reason: Nothing is received from the IL6 enclave before the ATO }
+  - { flow: F17, reason: The CSSP's VDI access waits for its own subnet, condition C1 }
+
+data:
+  - The government-furnished prior collection the AO admits over F28, recorded with its provenance
+  - Synthetic data built for testing
+
+conditions:
+  - id: C1
+    condition: Give the CSSP's VDI pool its own subnet and firewall rule before its analysts get interactive access
+    owner: Platform Team
+    due: 2028-06-30
+    poam: POAM-2028-001
+    status: Open
+  - id: C2
+    condition: Put the rebuild prerequisites in US Gov Arizona and show a spoke can be rebuilt there before the ATO package is submitted
+    owner: Platform Team
+    due: 2028-12-31
+    poam: POAM-2028-002
+    status: Open
+  - id: C3
+    condition: Name a validated module for every use in the cryptographic inventory before the ATO package is submitted
+    owner: Security Team
+    due: 2028-12-31
+    poam: POAM-2028-003
+    status: Open
+  - id: C4
+    condition: Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic
+    owner: Security Team
+    due: 2029-06-30
+    poam: null
+    status: Open
+  - id: C5
+    condition: Send the AO the monthly continuous monitoring report, with the POA&M and these conditions, while the authorization stands
+    owner: Security Team
+    due: 2029-06-30
+    poam: null
+    status: Open
