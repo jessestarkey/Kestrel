@@ -13,12 +13,12 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCTM Version | 0.79 |
-| Date | 2028-01-10 |
+| SCTM Version | 0.80 |
+| Date | 2028-02-03 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.24 |
+| Source SIP Version | 0.28 |
 | SSP Validation | Built from the same sources as the SSP, and compared with it control by control on every change, as Review and Update describes. |
 | Classification / Handling | CUI |
 
@@ -105,6 +105,7 @@ This matrix carries every control in KESTREL's approved set to the SADD outcomes
 | 0.77 | 2028-01-09 | KESTREL ISSM | Recorded the landing zone pipeline and detection of changes made outside code, and moved to SIP 0.23 |
 | 0.78 | 2028-01-10 | KESTREL ISSM | Recorded application registration in the shared inventory |
 | 0.79 | 2028-01-10 | KESTREL ISSM | Stated backups and recovery by recovery objective, kept separate from mission criticality, and moved to SIP 0.24 |
+| 0.80 | 2028-02-03 | KESTREL ISSM | Recorded the interim IRP's approval under IR-1, IR-8, and IR-8(1), and moved to SIP 0.28 |
 
 ---
 
@@ -388,7 +389,7 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 
 | Control ID | Control Name | Designation | Implementation Status | Narrative |
 |---|---|---|---|---|
-| IR-1 | Policy and Procedures | System-Specific | Planned | The program manager will issue the incident response policy as part of KESTREL's system security policy. The Incident Response Plan will hold the procedures. The Configuration Control Board will approve both, and each will be reviewed at least once a year. The SSP describes them under [RS-4.1](../06-ssp/09-response.md#rs-4-incident-response-planning), [GV-1.1](../06-ssp/11-governance.md#gv-1-security-governance-structure). |
+| IR-1 | Policy and Procedures | System-Specific | Partially implemented | The program manager will issue the incident response policy as part of KESTREL's system security policy. The Incident Response Plan holds the procedures, and the Configuration Control Board approved its interim version on 2028-02-03. The board will approve the policy and the full IRP, and each will be reviewed at least once a year. The SSP describes them under [RS-4.1](../06-ssp/09-response.md#rs-4-incident-response-planning), [GV-1.1](../06-ssp/11-governance.md#gv-1-security-governance-structure). Evidence: [RS-4.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.1/README.md). |
 | IR-2 | Incident Response Training | System-Specific | Planned | Everyone with an incident response role will be trained on KESTREL's runbooks when they take the role and each year after. That covers the Security Team, the Platform Team, IT Operations, the Data Team, and Fleet Operations. The SSP describes it under [RS-1.2](../06-ssp/09-response.md#rs-1-incident-preparation). |
 | IR-2(1) | Incident Response Training \| Simulated Events | System-Specific | Planned | Training will include simulated incidents, so responders practice the runbooks rather than only reading them. The SSP describes it under [RS-1.2](../06-ssp/09-response.md#rs-1-incident-preparation). |
 | IR-2(2) | Incident Response Training \| Automated Training Environments | System-Specific | Planned | Training will run in the exercise environment, which mirrors production's tools without touching production. The SSP describes it under [RS-1.2](../06-ssp/09-response.md#rs-1-incident-preparation). |
@@ -406,8 +407,8 @@ These rows go to the SADD's gap register (Section 9) for disposition.
 | IR-6(3) | Incident Reporting \| Supply Chain Coordination | System-Specific | Planned | Incidents that involve a supplier's product will be coordinated with that supplier, under the notification terms in its contract. The SSP describes it under [RS-1.6](../06-ssp/09-response.md#rs-1-incident-preparation). |
 | IR-7 | Incident Response Assistance | System-Specific | Planned | The CSSP will provide incident response support around the clock under its service agreement, including triage and pre-approved containment. The ISSM tracks each CSSP directive to completion. The SSP describes it under [RS-1.7](../06-ssp/09-response.md#rs-1-incident-preparation). |
 | IR-7(1) | Incident Response Assistance \| Automation Support for Availability of Information and Support | System-Specific | Planned | Splunk will forward all telemetry to the CSSP automatically, so its analysts have the same information as the Security Team, and a stalled feed raises an alert. The SSP describes it under [RS-1.7](../06-ssp/09-response.md#rs-1-incident-preparation). |
-| IR-8 | Incident Response Plan | System-Specific | Planned | The ISSM will have an interim IRP approved in Phase 1 for the interim authorization to test, covering declaration, reporting to the CSSP, and who acts. The full IRP, with its runbooks, follows in Phase 2. It is revised each year and after each exercise. The SSP describes it under [RS-4.1](../06-ssp/09-response.md#rs-4-incident-response-planning). |
-| IR-8(1) | Incident Response Plan \| Breaches | System-Specific | Planned | The IRP will cover breaches of personal information, including the privacy officer's reporting duty and the notice owed to the people affected. The SSP describes it under [RS-4.1](../06-ssp/09-response.md#rs-4-incident-response-planning). |
+| IR-8 | Incident Response Plan | System-Specific | Partially implemented | The Configuration Control Board approved the interim IRP on 2028-02-03 for the interim authorization to test. It covers who acts, severity and declaration, reporting to the CSSP and the AO, and classified spills. It is CUI, kept in a restricted Confluence space, and was circulated to everyone it names. The full IRP, with its runbooks, follows in Phase 2. It is revised each year and after each exercise. The SSP describes it under [RS-4.1](../06-ssp/09-response.md#rs-4-incident-response-planning). Evidence: [RS-4.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.1/README.md), [RS-4.1.2](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.2/README.md). |
+| IR-8(1) | Incident Response Plan \| Breaches | System-Specific | Partially implemented | The interim IRP covers breaches of personal information, including the privacy officer's reporting duty within 1 hour and the component's breach report. The notice owed to the people affected follows with the full IRP in Phase 2. The SSP describes it under [RS-4.1](../06-ssp/09-response.md#rs-4-incident-response-planning). Evidence: [RS-4.1.1](https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.1/README.md). |
 
 ### MA: Maintenance
 

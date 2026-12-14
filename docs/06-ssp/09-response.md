@@ -86,8 +86,8 @@ Nevertheless, the fleet rules leave a window in which a compromise cannot be con
 
 ## RS-4: Incident Response Planning
 
-The Incident Response Plan (IRP) holds the procedures this focus area follows, from declaring an incident to reporting it and closing it out. The ISSM will have an interim IRP approved in Phase 1, for the interim authorization to test. It covers declaring an incident, reporting to the CSSP, and who acts. The full IRP, with its runbooks, follows in Phase 2, and it is revised each year and after each exercise.
+The Incident Response Plan (IRP) holds the procedures this focus area follows, from declaring an incident to reporting it and closing it out. The Configuration Control Board approved the interim IRP on 2028-02-03, for the interim authorization to test. It covers who acts, how incidents are scored and declared, reporting to the CSSP and the AO, and classified spills. It is CUI, kept in a restricted Confluence space readable only by the people it names. Until the CSSP's analysts have a VDI pool of their own, the CSSP works only from the telemetry KESTREL forwards to it. The full IRP, with its runbooks, follows in Phase 2, and it is revised each year and after each exercise.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RS-4.1: Incident Response Plan (IRP) | Planned | IR-1, IR-8, IR-8(1) | [RS-4.1](../04-sip/09-response.md#rs-41-incident-response-plan-irp) | [Incident Response Plan](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan) |
+| RS-4.1: Incident Response Plan (IRP) | Partially Does | IR-1, IR-8, IR-8(1) | [RS-4.1](../04-sip/09-response.md#rs-41-incident-response-plan-irp) | [Incident Response Plan](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan) |

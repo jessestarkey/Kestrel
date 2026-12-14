@@ -280,6 +280,18 @@ CYCLES = {
         'triggers': 'a new product or contract, a vendor release that adds an AI feature, or a change to a use case',
         'due': [('2028-Q1', '2028-03-15', '2028-03-31')],
     },
+    'RS-4.1.3': {
+        'title': 'Incident response plan review',
+        'outcome': 'RS-4.1',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Incident-Response-Plan#periodic-review-and-revision',
+        'scope': ('Review the IRP against changes to the response team, the reporting obligations, the criticality and '
+                  'severity models, the systems it covers, and the findings of the year\'s incidents and exercises. '
+                  'Revise it, route the revision to the Configuration Control Board, and circulate the approved plan.'),
+        'triggers': 'a change to the response team, a reporting deadline, the CSSP agreement, or a major incident',
+        'due': [('2029', '2029-01-03', '2029-02-03')],
+    },
     'GV-1.5.3': {
         'title': 'Board decision log review',
         'outcome': 'GV-1.5',

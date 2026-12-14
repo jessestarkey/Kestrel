@@ -17,12 +17,12 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 0.2 |
-| Date | 2028-01-10 |
+| IRP Version | 1.0 |
+| Date | 2028-02-03 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
-| Approved By | Configuration Control Board, chaired by the chief engineer |
-| Source SADD Version | 0.5 |
-| Source SIP Version | 0.3 |
+| Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.28 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -31,6 +31,9 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 |---|---|---|---|
 | 0.1 | 2026-11-24 | KESTREL ISSM | Initial draft, marking the sections that form the interim IRP for Phase 1 |
 | 0.2 | 2028-01-10 | KESTREL ISSM | Replaced the criticality tiers with the four mission criticality ratings, which count a wrong output as well as an outage, in the asset table, the severity table, and the anomaly rule |
+| 1.0 | 2028-02-03 | KESTREL ISSM | Approved Sections 1, 2, 3, 6, and 8 as the interim IRP. Added the plan's handling, linked the AO incident report template, and stated the CSSP's interim access in Section 8 |
+
+**Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
 ---
 
@@ -121,7 +124,7 @@ A detection the analyst cannot yet confirm is scored one level lower until it is
 |---|---|---|---|---|
 | CSSP | Every declared incident | At declaration, automatically | Jira Service Management | Notification to the CSSP's operations center |
 | DoD reporting chain | Every reportable event under CJCSM 6510.01B | The timeline CJCSM 6510.01B sets for its category | The CSSP | The CSSP's own reporting channel |
-| AO | Severity 1 or 2 | 1 hour for severity 1, 4 hours for severity 2 | The ISSM | Phone, then the AO incident report template in Confluence |
+| AO | Severity 1 or 2 | 1 hour for severity 1, 4 hours for severity 2 | The ISSM | Phone, then the [AO incident report](AO-Incident-Report-Template) |
 | AO | Severity 3 or 4 | The monthly continuous monitoring report | The ISSM | The monthly report |
 | Partner nations | Partner data affected | 24 hours after the AO is told | The foreign disclosure officer | The channel each memorandum of agreement names |
 | DoD component privacy office | Personal information breached | The timelines DoD privacy policy sets, with the privacy officer told within 1 hour | The privacy officer | The component's breach report |
@@ -241,7 +244,9 @@ A response metrics dashboard in Splunk Enterprise Security tracks the measures b
 
 *Traces to RS-1.7.1.*
 
-KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks.
+KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks. The CSSP confirmed this split in writing on 2028-02-02.
+
+**Interim access.** Until its analysts' VDI pool has a subnet and firewall rule of its own, the CSSP works only from the telemetry KESTREL forwards to it over F11 and F31. It has no interactive access to Splunk or to any KESTREL system in that time. The containment playbooks start in Phase 2, as the interim IRP notice above says.
 
 | Function | The CSSP | KESTREL's Security Team |
 |---|---|---|
@@ -271,17 +276,17 @@ Each runbook is versioned against the IRP version it executes under. None is wri
 
 ## Approval
 
-**Approved By:** Pending. The Configuration Control Board approves the interim IRP in Phase 1 and the full plan in Phase 2. The CSSP confirms the split in Section 8 before either approval.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved Sections 1, 2, 3, 6, and 8 as the interim IRP in [CCB-2027-088](Configuration-Control-Board-Decision-Log). The full plan comes to the board in Phase 2 as version 2.0. The CSSP confirmed the split in Section 8 on 2028-02-02, before the approval.
 
 **Circulated To:** the Security Team, the Platform Team, IT Operations, the Data Team, the ML Team, Fleet Operations, every team lead, the PSO, the privacy officer, the foreign disclosure officer, program counsel, and the CSSP.
 
-**Approval Date:** Pending.
+**Approval Date:** 2028-02-03, for the interim IRP.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor.
+**Review Cadence:** Annually, as a floor. The first review is due by 2029-02-03.
 
 **Revision Triggers:**
 - A change to the response team, its roles, or its resourcing

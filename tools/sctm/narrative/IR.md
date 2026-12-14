@@ -2,7 +2,7 @@
 
 ## IR-1
 
-The program manager will issue the incident response policy as part of KESTREL's system security policy. The Incident Response Plan will hold the procedures. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager will issue the incident response policy as part of KESTREL's system security policy. The Incident Response Plan holds the procedures, and the Configuration Control Board approved its interim version on 2028-02-03. The board will approve the policy and the full IRP, and each will be reviewed at least once a year.
 
 ## IR-2
 
@@ -74,8 +74,8 @@ Splunk will forward all telemetry to the CSSP automatically, so its analysts hav
 
 ## IR-8
 
-The ISSM will have an interim IRP approved in Phase 1 for the interim authorization to test, covering declaration, reporting to the CSSP, and who acts. The full IRP, with its runbooks, follows in Phase 2. It is revised each year and after each exercise.
+The Configuration Control Board approved the interim IRP on 2028-02-03 for the interim authorization to test. It covers who acts, severity and declaration, reporting to the CSSP and the AO, and classified spills. It is CUI, kept in a restricted Confluence space, and was circulated to everyone it names. The full IRP, with its runbooks, follows in Phase 2. It is revised each year and after each exercise.
 
 ## IR-8(1)
 
-The IRP will cover breaches of personal information, including the privacy officer's reporting duty and the notice owed to the people affected.
+The interim IRP covers breaches of personal information, including the privacy officer's reporting duty within 1 hour and the component's breach report. The notice owed to the people affected follows with the full IRP in Phase 2.

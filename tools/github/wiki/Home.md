@@ -17,7 +17,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17, amended 1.2, 2028-01-15 |
 | [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Draft 0.1, in Configuration Control Board review |
 | [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Draft 0.14, Section 1 to 4 additions approved, whole plan in Configuration Control Board review |
-| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Draft 0.2, 2028-01-10, with the interim IRP due in Phase 1 |
+| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Approved 1.0, 2028-02-03, as the interim IRP, with the full plan due in Phase 2 |
 | [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.7, for Configuration Control Board review in Phase 2 |
 | [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.4, for Configuration Control Board review in Phase 2 |
 | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | CO-2.1 | Approved 1.0 as the interim plan, 2027-11-27, with the full plan in Phase 2 |
@@ -45,6 +45,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 | [Supplier Register](Supplier-Register) | GV-3.1 | Thirty-four suppliers, 28 awarded, three findings open |
 | [Plan of Action and Milestones (POA&M)](Plan-of-Action-and-Milestones) | RK-1.8 | Approved 1.1, 2027-12-03, no items yet |
 | [Appointment Letter Template](Appointment-Letter-Template) | GV-1.3 | Approved 1.0, 2027-12-03, four letters in force |
+| [AO Incident Report Template](AO-Incident-Report-Template) | RS-4.1 | Approved with the interim IRP, 2028-02-03, no reports yet |
 
 ## Runbooks
 

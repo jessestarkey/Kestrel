@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2028-02-02T00:00:00Z",
-      "version": "0.89",
+      "last-modified": "2028-02-03T00:00:00Z",
+      "version": "0.90",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -20,7 +20,7 @@
         {
           "name": "source-sip",
           "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
-          "value": "0.24"
+          "value": "0.28"
         },
         {
           "name": "board-snapshot",
@@ -8701,13 +8701,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-4.1.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1fed2786-3a6b-592d-b674-89a99139563c",
-              "description": "Implemented through RS-4.1 (Planned), GV-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-4.1 (Partially Does), GV-1.1 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -9265,13 +9272,25 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-4.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-4.1.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "d63e02d8-bab0-5f6c-ba22-f145ec865e1b",
-              "description": "Implemented through RS-4.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-4.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -9296,13 +9315,20 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-4.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RS-4.1.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "196a691e-525b-5e0f-9180-f1b3f27c752b",
-              "description": "Implemented through RS-4.1 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through RS-4.1 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
