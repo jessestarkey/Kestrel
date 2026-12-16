@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.6 |
-| Date | 2028-01-10 |
+| Charter Version | 0.7 |
+| Date | DATE-PENDING |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -35,6 +35,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.4 | 2027-11-19 | Program manager | Added signing and releasing to Section 6's processes, as the Contingency Plan already listed it, stated when an outage is intolerable, and recorded Section 6's approval |
 | 0.5 | 2028-01-10 | Program manager | Split Section 6's results into recovery objectives, from outages alone, and mission criticality, the worse of an outage and a wrong or compromised output |
 | 0.6 | 2028-01-10 | PMO ISSE | Renamed Section 6 to match the SABER template's Impact Ratings title, with no change to its approved content |
+| 0.7 | DATE-PENDING | Program manager | Recorded the AO's approval of Section 2, with each tier's reason, the AO's delegation in the authorization record, the transition rule for acceptances under an old band, and the first review date. The tier and ladder tables are now generated from the approved statement |
 
 ---
 
@@ -110,21 +111,23 @@ The second example is the one the training dwells on. Score the worst thing the 
 
 **NIST Control Mapping:** PM-28 (partial) and PM-9 (partial).
 
-**The statement.** The program manager drafts KESTREL's risk appetite statement, and the AO approves it. KESTREL's appetite is lowest where a failure could reach an aircraft or a key. It is moderate for analytic availability and for development.
+**The statement.** The program manager drafted KESTREL's risk appetite statement, and the AO approved it. KESTREL's appetite is lowest where a failure could reach an aircraft or a key. It is moderate for analytic availability and for development. The bands are written in Section 1's ratings, so a scored risk lands in a band without translation. The [approved statement](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/appetite.yaml) generates the table below, and a check in the Validate infrastructure workflow holds it to Section 1 and the CCSD.
 
-| Tier | What it covers | Carried without further action | Treated, or accepted under the appendix's table | Never carried |
-|---|---|---|---|---|
-| Flight safety and keys | CCSD rows 6, 8, 10, and 13: command and control, certified models, signed releases, and key material | Very Low | Low and above | High and Very High |
-| Mission data | Every other CCSD row rated Moderate | Very Low and Low | Moderate and above | Very High |
-| Analytic availability and development | Dev/test spokes, training scratch, experimentation, and analytic availability | Very Low and Low | Moderate and above | Very High |
+<!-- tiers:start -->
+| Tier | What it covers | Carried without further action | Treated, or accepted under the appendix's table | Never carried | Why |
+|---|---|---|---|---|---|
+| Flight safety and keys | CCSD rows 6, 8, 10, and 13, namely command and control, certified models, signed releases, and key material | Very Low | Low and Moderate | High and Very High | These are the rows rated High, where a failure can cost an aircraft or put an adversary's model or command on one. KESTREL gives up schedule here before it carries risk. |
+| Mission data | Every other CCSD row, in production | Very Low and Low | Moderate and High | Very High | A failure here degrades a product or exposes CUI inside the boundary, which analyst review and the certification gate catch before it reaches an aircraft. Delivery may carry Low risk to keep products moving. |
+| Analytic availability and development | Dev/test spokes, training scratch, experimentation, and the availability of analytic processes | Very Low and Low | Moderate and High | Very High | Nothing built here reaches production without passing a gate, and an analytic outage is tolerable for a day. KESTREL trades some risk here for the speed development needs. |
+<!-- tiers:end -->
 
-"Never carried" means no authority accepts it. The affected function stops, or the risk is treated until it drops below that band.
+"Never carried" means no authority accepts it. The affected function stops, or the risk is treated until it drops below that band. The flight safety and keys tier always covers the CCSD rows rated High and no others, so a CCSD revision that raises a row moves it into the tier.
 
-**Why authority attaches to roles.** The AO accepts every risk. A standing AO delegation lets the PMO ISSE accept the lowest bands. The interim authorization to test records it, and the ATO decision carries it forward. The delegation names a role, not a person, so it survives a change of holder without reissue. The accepting authority is never the team whose delivery the risk blocks. The appendix holds the band-to-authority table.
+**Why authority attaches to roles.** The AO accepts every risk. A standing AO delegation lets the PMO ISSE accept the lowest bands, within a ceiling the AO set. The [interim authorization to test](Interim-Authorization-to-Test) records it, and the ATO decision carries it forward. The delegation names a role, not a person, so it survives a change of holder without reissue. The accepting authority is never the team whose delivery the risk blocks. The appendix holds the band-to-authority table.
 
-**When the authority is unavailable.** A request the PMO ISSE cannot reach waits for the AO. A request the AO cannot reach waits too. Nobody else accepts risk on their behalf. The finding stays open, with its compensating measures in place, until the authority decides.
+**When the authority is unavailable.** A request the PMO ISSE cannot reach goes to the AO. A request the AO cannot reach waits. Nobody else accepts risk on their behalf. The finding stays open, with its compensating measures in place, until the authority decides.
 
-**Review.** The statement is reviewed each year with the steering committee. It is reviewed sooner after a mission, categorization, or threat change. It is also reviewed when a band is routinely exceeded and accepted anyway, since the tolerance has then already shifted.
+**Review.** The statement is reviewed each year with the steering committee, first by 2028-11-18 alongside Section 1's method, since the bands move with its scales. It is reviewed sooner after a mission, categorization, or threat change. It is also reviewed when the acceptance record shows a band routinely exceeded and accepted anyway, since the tolerance has then already shifted. Each review reads every acceptance granted since the last, by tier and band. When a band moves, an acceptance granted under the old band stands until its own expiry. Its next quarterly re-review decides it against the new band, and the outcomes that read the ladder are re-run in the same cycle.
 
 ---
 
@@ -266,15 +269,17 @@ The method exists in Phase 1, so backups at the 4-hour objective start on provis
 
 ## Appendix: Reference Data and Live Registers
 
-**Tolerance-to-Acceptance-Authority Tier Table** *(RK-1.2.2)*:
+**Tolerance-to-Acceptance-Authority Tier Table** *(RK-1.2.2)*: Generated from the approved statement. The Risk Acceptance Process, Policy Exception Management, the AI/ML Governance Review Board, and the AI/ML Vendor/Model Risk Assessment read it by name.
 
+<!-- ladder:start -->
 | Residual risk | In CCSD rows 6, 8, 10, and 13 | Elsewhere |
 |---|---|---|
 | Very Low | The PMO ISSE, under the AO's delegation | The PMO ISSE, under the AO's delegation |
-| Low | The AO | The PMO ISSE, under the AO's delegation |
-| Moderate | The AO | The AO |
-| High | Never carried | The AO, for up to one year |
+| Low | The government AO | The PMO ISSE, under the AO's delegation |
+| Moderate | The government AO | The government AO |
+| High | Never carried | The government AO, for up to one year |
 | Very High | Never carried | Never carried |
+<!-- ladder:end -->
 
 If the entitled role is unavailable, the request waits, as Section 2 sets out.
 
@@ -291,7 +296,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | Section | Approved by | Status |
 |---|---|---|
 | 1. Risk Assessment Methodology | The PMO ISSE | Approved 2027-11-18 |
-| 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Pending |
+| 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Approved DATE-PENDING |
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
 | 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Pending |

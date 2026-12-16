@@ -1,0 +1,62 @@
+# KESTREL's security categorization. GV-5.5.1 and GV-5.5.2.
+#
+# This file stands in for the categorization memorandum in eMASS. It records the
+# determination, the reasoning behind each level, and the AO's concurrence in it. The
+# CCSD carries the levels in its Section 4, and the SSP and the OSCAL SSP carry them
+# from there. check_categorization.py recomputes the levels from the CCSD's information
+# types and holds the CCSD, the SSP, and this record to one answer. It also fails once
+# the CCSD is revised past the version evaluated here, until the categorization is
+# reassessed under GV-5.5.3.
+
+method:
+  standard: CNSSI 1253 (2014), Section 3.1, applying FIPS 199 and NIST SP 800-60 Vol. 1, Section 4
+  rule: Each objective takes the highest impact value any information type holds for it. The three values stay separate, since CNSSI 1253 does not adopt the single high-water mark of FIPS 200.
+  interpretation: Moderate and High are read as if FIPS 199's definitions ended with "exceeding mission expectations", as CNSSI 1253 directs for national security systems.
+  adjustments: Aggregation and named separations are weighed under NIST SP 800-60 Vol. 1, Section 4.4.2. A level is never moved to change which controls apply, since CNSSI 1253 leaves that to tailoring.
+
+evaluated:
+  ccsd_version: '1.1'
+  rows: 18
+  by: Jordan Ellery, PMO ISSE
+
+system:
+  confidentiality: { level: High, set_by: [13] }
+  integrity: { level: High, set_by: [6, 8, 10, 13] }
+  availability: { level: Moderate, set_by: [1, 2, 3, 4, 6, 13, 15, 17] }
+
+# Every departure the PMO ISSE weighed. A level that differs from the highest
+# information type value needs an entry here that Raised or Lowered it.
+adjustments:
+  - objective: confidentiality
+    considered: Raising it by aggregation, since rows 1, 5, and 16 together show where KESTREL collects, what it plans to collect next, and how many aircraft can fly.
+    decision: Not raised
+    rationale: The combined holdings remain controlled unclassified information under the program's classification guide, and their disclosure would cause serious harm, not severe harm beyond mission expectations. A compilation the guide rated classified would move to the IL6 enclave rather than raise this system.
+  - objective: integrity
+    considered: Lowering it, since the High rows sit only in the HSMs, the datalink modules, the model registry, and the signing chain.
+    decision: Not lowered
+    rationale: A narrow High type still sets the system value under CNSSI 1253. The SADD concentrates the High integrity controls on those components through tailoring, which is where the guide places that choice.
+  - objective: availability
+    considered: Raising it, since a hub outage could stop collection, analysis, and partner release together while aircraft are airborne.
+    decision: Not raised
+    rationale: Each aircraft's lost-link procedure returns it safely without the command link, so a total outage delays products without endangering an aircraft. The Contingency Plan's four-hour objectives are supportable with Moderate availability controls.
+
+# The AO concurs before the baseline is selected, and again whenever a CCSD revision
+# changes the information types the determination rests on.
+concurrence:
+  - date: 2026-08-28
+    ccsd_version: '0.1'
+    rows: 17
+    by: the government AO
+    instrument: AO memorandum concurring in the categorization, before the baseline was selected
+  - date: 2027-10-16
+    ccsd_version: '1.1'
+    rows: 18
+    by: the government AO
+    instrument: AO approval of CCSD 1.1, whose Section 4 carried the categorization over the new row 18 unchanged
+
+baseline_selected: 2026-10-02
+
+reassessment:
+  owner: Program Office (PMO ISSE)
+  activity: GV-5.5.3
+  when: Every CCSD revision, a new interconnection or mission, or a threat or consequence assumption behind a level that stops holding

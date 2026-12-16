@@ -6,7 +6,7 @@ The program manager will issue the risk assessment policy as part of KESTREL's s
 
 ## RA-2
 
-KESTREL will be categorized High for confidentiality and integrity, and Moderate for availability, by CNSSI 1253's high-water mark over the CCSD's 18 information types. The AO concurred in the categorization on 2026-08-28, and it is reassessed with every CCSD revision.
+KESTREL is categorized High for confidentiality and integrity, and Moderate for availability. Each objective takes the highest value any of the CCSD's 18 information types holds for it, and the three stay separate under CNSSI 1253. The categorization record states why no level was raised for aggregation or lowered for the components holding the High types. The AO concurred on 2026-08-28, before the baseline was selected, and again in approving CCSD 1.1. A workflow check recomputes the levels from the CCSD and fails on any CCSD revision until the categorization is reassessed.
 
 ## RA-3
 

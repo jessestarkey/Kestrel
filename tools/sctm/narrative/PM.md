@@ -18,7 +18,7 @@ KESTREL's security architecture will be the SADD, which the AO approves as the d
 
 ## PM-9
 
-The risk management strategy will be the Risk Management Program Charter. It sets one assessment method based on NIST SP 800-30, the program's risk appetite, and the chain of authority for accepting risk. The AO approves the appetite statement, and the charter is reviewed each year.
+The risk management strategy is the Risk Management Program Charter. It sets one assessment method based on NIST SP 800-30, the program's risk appetite, and the chain of authority for accepting risk. The AO has approved the appetite statement, and each section of the charter is reviewed each year.
 
 ## PM-10
 
@@ -50,7 +50,7 @@ The quality of personal information will be managed under the privacy program. U
 
 ## PM-28
 
-The program's risk framing will be set in the risk appetite statement. Appetite is lowest where a failure could reach an aircraft or a key, and moderate for analytic availability and development. The program manager drafts the statement and the AO approves it.
+The program's risk tolerance is set in the risk appetite statement, which the program manager drafted and the AO approved. It sets three tiers, each with the residual risk carried, the band that needs treatment or acceptance, and the band never carried. Appetite is lowest for the CCSD rows rated High, and moderate for analytic availability and development. A ladder binds each band to the role that may accept it, with the AO at the top. The statement is reviewed each year with the steering committee, and sooner when the acceptance record shows a band routinely exceeded.
 
 ## PM-31
 

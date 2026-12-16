@@ -49,7 +49,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.20 | 2028-01-14 | Platform Team lead, with the Security Team | Added the change record definition, the merge request change note, post-change validation, and privileged activation citations to Section 2 |
 | 0.21 | 2028-01-25 | Platform Team lead, with the Security Team | Added the device compliance register, co-management of the compliance workload with Intune, and the quarantine OU that holds a failing workstation outside the Tier 0 silo |
 | 0.22 | 2028-01-30 | Platform Team lead, with the Security Team | Added the browser and development tool extension allowlist to Section 7, from Phase 2, for SABER v2.0's DI-5.1.5 |
-| 0.23 | DATE-PENDING | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2) |
+| 0.23 | DATE-PENDING | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2). Pointed Section 2 to the agreed reauthorization triggers, and made the approved PPS baseline a generated, checked record in the appendix (GV-5.10.2 and NE-2.12.2) |
 
 ---
 
@@ -133,6 +133,8 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 The reviewer approves on that assessed risk, not on the change alone. Every change enters Security Impact Analysis (`GV-5.11`) through its note. A change the analysis finds significant goes to the SCA and the AO before it is built. Each analysis is recorded on its own SIA record, not in this plan.
 
 **Security impact analysis intake.** An intake job runs on every merge request and classifies the change by the paths it touches, against a classification file kept with the pipeline templates. A change that touches no part of the authorization is a standard application release, and its merge request is the record. Any other change cannot merge until its description cites an SIA record from the Security Impact Analysis request type in Jira Service Management. The board also approved retraining within a model's approved envelope as a standing class, which the continuous training pipeline will classify once it is built. Service desk changes, including fleet maintenance, are raised in the same request type. Emergency changes are analyzed after the fact, within the board's two business day review.
+
+**Reauthorization triggers.** Before proposing a change, its owner checks it against the triggers the ISSM agreed with the AO, listed on the [Ongoing Authorization](Ongoing-Authorization) page. The intake flags the ones a change's paths signal, and the ISSM judges the rest on each record. A change that meets a Reauthorization trigger does not take effect until the AO decides.
 
 **Configuration Control Board.** The chief engineer chairs the board, which meets weekly. Its members are the PMO ISSE, the ISSM, the Platform Team lead, and Fleet Operations' operations lead. The lead of any team with a change on the agenda joins them. These changes go to it:
 
@@ -560,7 +562,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Allowed Function Code/Command Allow-List** *(NE-2.11.2)*: The commands each station may send to its launch and recovery equipment, held in Fleet Operations' repository as custom App-ID signatures. It is built on the spares in Phase 2.
 
-**Approved PPS Baseline / Ports, Protocols, and Services Matrix (PPSM)** *(NE-2.12.2)*: Every port, protocol, and service crossing the boundary, with its justification and approver. It is held in Confluence and registered in the DoD PPSM registry. The pipeline checks the rule base against it on every change from Phase 2.
+**Approved PPS Baseline / Ports, Protocols, and Services Matrix (PPSM)** *(NE-2.12.2)*: Every port, protocol, and service crossing a boundary, with its justification, Category Assurance List category, and approver, registered in the DoD PPSM Registry. The [matrix](Ports-Protocols-and-Services-Matrix) is generated from `infra/network/ppsm.yaml`, and a check in the Validate infrastructure workflow ties it to the rule base and the circuits on every change. From Phase 2, the pipeline also compares the deployed rules and observed reachability with it.
 
 ---
 
