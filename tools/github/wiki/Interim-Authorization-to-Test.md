@@ -43,6 +43,10 @@ The flows that reach an aircraft or a ground control station, F1, F2, F3, F6, an
 
 The test uses the government-furnished prior collection the AO admits over F28, recorded with its provenance, and synthetic data built for testing. No operational mission data enters before the ATO.
 
+## Delegation
+
+The AO added a standing delegation of risk acceptance to this decision on DATE-PENDING, on approving the risk appetite statement. The PMO ISSE may accept residual risk on the AO's behalf, up to Very Low for CCSD rows 6, 8, 10, and 13 and up to Low elsewhere. The [Risk Management Program Charter](Risk-Management-Program-Charter), Section 2, sets how it is used, and the ATO decision carries it forward.
+
 ## Conditions
 
 | ID | Condition | Owner | Due | POA&M item | Status |

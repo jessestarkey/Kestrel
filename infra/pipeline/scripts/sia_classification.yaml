@@ -109,9 +109,10 @@ standing:
     source: retraining
     rule: A retraining run inside the model's approved data, architecture, and evaluation envelope, classified by the continuous training pipeline once it is built
 
-# The reauthorization triggers agreed for the interim authorization to test, from the
-# SSP's GV-5 narrative. A matched signal marks the change potentially significant, and
-# the ISSM decides. Triggers with no path signal are judged by the ISSM on every record.
+# The reauthorization triggers agreed for the interim authorization to test, from
+# tools/authorization/triggers.yaml, whose check holds this list to the entries it marks
+# for the intake (GV-5.10.2). A matched signal marks the change potentially significant,
+# and the ISSM decides. Triggers with no path signal are judged by the ISSM on every record.
 triggers:
   - id: new-interconnection
     text: A new interconnection
@@ -134,6 +135,16 @@ triggers:
     text: A slip of the payload processing workstation's replacement past 2028-12-31
   - id: tailoring-action-6
     text: Tailoring action 6's annual review
+  - id: ai-envelope
+    text: A new AI use case, or a model released outside its approved envelope
+  - id: hosting-change
+    text: A move to a new cloud region, provider, or impact level, or a new operating site
+  - id: test-scope
+    text: A fielded aircraft, a live mission, or a release to partners or the IL6 enclave before the ATO
+  - id: control-replaced
+    text: A control the authorization rested on replaced, removed, or moved to a different provider
+  - id: categorization-increase
+    text: A rise in any objective's categorization level
 
 # The checks that confirm a changed area's controls still hold after the change, from
 # the Validate infrastructure workflow. Each SIA record cites the results in Section 5.

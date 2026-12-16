@@ -1,0 +1,71 @@
+> **Notional system.** KESTREL is fictional. This page stands in for the approved ports, protocols, and services baseline in KESTREL's self-hosted Confluence, and for its registration in the DoD PPSM Registry. The registry record and the Category Assurance List entries are notional.
+
+# KESTREL Ports, Protocols, and Services Matrix (PPSM)
+
+This matrix lists every port, protocol, and service that crosses a KESTREL boundary, with its justification, its Category Assurance List category, and its approver. It is the approved baseline the Configuration Management Plan names, and the record of what KESTREL registered in the DoD PPSM Registry under DoDI 8551.01.
+
+**NIST Control Mapping:** CM-7(3) (partial), held through NE-2.12.
+
+*Traces to NE-2.12.1 and NE-2.12.2.*
+
+---
+
+## Document Control
+
+| Field | Value |
+|---|---|
+| Baseline Version | 1.0 |
+| Approved By | Configuration Control Board, with the ISSM's concurrence, decision CCB-PENDING |
+| Registered | DATE-PENDING, in the NIPRNet PPSM Registry, by Priya Raman, ISSO, for the Security Team |
+| Classification / Handling | CUI |
+
+**How it is kept.** The page is generated from [`ppsm.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ppsm.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_ppsm.py) in the Validate infrastructure workflow ties it to the firewall rule base and the circuits on every change. Every allow rule that reaches outside KESTREL needs an entry for each service it allows, at each boundary it crosses, and an entry whose rule is gone fails the check. A service the Category Assurance List restricts or bans cannot be approved. A new crossing is registered in the PPSM Registry before its rule merges, through the same merge request. From Phase 2, the pipeline also compares the deployed rules and observed reachability with this baseline.
+
+---
+
+## Matrix
+
+### Boundary Cloud Access Point
+
+| Entry | Service | Protocol / Port | Direction | Flows | CAL category | Mitigation | Justification | Owner |
+|---|---|---|---|---|---|---|---|---|
+| PPS-01 | HTTPS | TCP 443 | Inbound | F7, F14, F15, F17, F37, F38, F40, F44 | Permitted with mitigation | TLS 1.2 or 1.3 under the KMP's TLS baseline, terminated at the DMZ edge and its WAF, never at a workload | Every user session reaches KESTREL only through the DMZ's edge services and VDI brokers, with CAC, ECA, or partner PKI credentials | Platform Team |
+| PPS-03 | HTTPS | TCP 443 | Outbound | F12, F13, F29, F30 | Permitted with mitigation | Only to named URL categories or the owners' published address lists, with Threat Prevention and URL filtering at the cloud hub | Package and advisory pulls, the Microsoft 365 DoD tenant, the DNS threat feed, and the cross domain gateway's sessions with the enterprise solution | Platform Team |
+| PPS-04 | HTTP, for certificate revocation | TCP 80 | Outbound | F29 | Permitted with mitigation | Only to crl.disa.mil and ocsp.disa.mil, whose responses are signed, with no other content allowed | DoD PKI publishes its CRLs and OCSP responses over HTTP, and the cloud's services check revocation against them | Platform Team |
+
+### DISA's internet access points
+
+| Entry | Service | Protocol / Port | Direction | Flows | CAL category | Mitigation | Justification | Owner |
+|---|---|---|---|---|---|---|---|---|
+| PPS-02 | HTTPS | TCP 443 | Inbound | F7, F14, F15, F17, F37, F38, F40, F44 | Permitted with mitigation | The same TLS baseline, and only the DMZ edge and VDI broker listeners are exposed | Partners, the performer, vendors, and the parent organization reach the DMZ from the internet, so the same listener is registered at DISA's internet access points | Platform Team |
+
+### Data center hub's egress to DISN
+
+| Entry | Service | Protocol / Port | Direction | Flows | CAL category | Mitigation | Justification | Owner |
+|---|---|---|---|---|---|---|---|---|
+| PPS-05 | HTTPS | TCP 443 | Outbound | F11, F29, F31 | Permitted with mitigation | Only to the owners' published address lists, with TLS under the KMP's baseline and inspection at the data center hub | Telemetry and incident reports to the CSSP and its indicators back, the Microsoft 365 DoD tenant, the DNS threat feed, and paging | Security Team |
+| PPS-06 | HTTP, for certificate revocation | TCP 80 | Outbound | F29 | Permitted with mitigation | Only to crl.disa.mil and ocsp.disa.mil, whose responses are signed, with no other content allowed | The data center's services and the PKI check revocation against DoD PKI's CRLs and OCSP responders | Platform Team |
+| PPS-07 | NTP | UDP 123 | Outbound | F29 | Permitted with mitigation | Only from the time segment to the two named DoD servers, never from any other host | The data center's time servers take time from the two DoD stratum 1 servers, and every other KESTREL host takes time from them | Platform Team |
+
+### Dedicated circuits over DISN
+
+| Entry | Service | Protocol / Port | Direction | Flows | CAL category | Mitigation | Justification | Owner |
+|---|---|---|---|---|---|---|---|---|
+| PPS-08 | IKEv2 | UDP 500 | Both | Circuits dc-a, dc-b, alt-a | Permitted | None needed | Each circuit carries an IPsec tunnel between the firewalls, since ExpressRoute private peering is not encrypted | Platform Team |
+| PPS-09 | IPsec ESP | IP 50 | Both | Circuits dc-a, dc-b, alt-a | Permitted | None needed | Every flow between the sites and the cloud rides these tunnels, under the CNSA tunnel profile in hybrid-connectivity.yaml | Platform Team |
+
+## Crossings With Nothing to Register
+
+| Flow | Why |
+|---|---|
+| F28 | Government media carried by hand to the data center's media intake station, with no network connection |
+
+## Pending Registrations
+
+| Flow | What is needed | Owner | Needed by |
+|---|---|---|---|
+| F33 | Each operating site's backhaul to the IT/OT DMZ, an encrypted tunnel over a DISN transport, registered once its ground segment firewall design names the tunnel's protocols | Fleet Operations | 2028-12-31 |
+
+## Periodic Review
+
+The Security Team recertifies every entry each year with its owning team, from Phase 2, and removes any entry no longer justified. A new, changed, or retired crossing updates the registration and this baseline when it happens.
