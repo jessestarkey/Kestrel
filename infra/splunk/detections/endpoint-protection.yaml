@@ -1,0 +1,56 @@
+# Detections for malware and for attempts to weaken the endpoint agent. DI-5.2.1 and
+# DI-5.3.2.
+#
+# Defender for Endpoint's streaming export sends each device's events to Event Hub, and
+# the hosts source carries them into the os index. Each record keeps the export's
+# category and its properties, as Microsoft's streaming API writes them. Confirm the
+# sourcetype and field names on the installed Microsoft Cloud Services add-on before
+# relying on these searches.
+detections:
+  - name: Malware detected on an endpoint
+    description: The behavioral engine detected malicious code on a host, whether it blocked it or, on a passive payload vendor host, only reported it. The Security Team confirms the remediation in Defender XDR and opens an incident under the IRP where the file ran. DI-5.2.1.
+    search: >-
+      index=os sourcetype="mscs:azure:eventhub" category="AdvancedHunting-DeviceEvents"
+      properties.ActionType IN ("AntivirusDetection", "AntivirusMalwareBlocked", "AntivirusMalwareActionFailed")
+      | rename properties.DeviceName AS host properties.ActionType AS action properties.FileName AS file properties.FolderPath AS path
+      | stats count min(_time) AS first max(_time) AS last values(action) AS actions values(path) AS paths BY host file
+    severity: high
+    security_domain: endpoint
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host, file]
+    drilldown:
+      name: The host's antivirus events over the last day
+      search: index=os sourcetype="mscs:azure:eventhub" properties.DeviceName="$host$" properties.ActionType="Antivirus*" earliest=-24h
+
+  - name: Endpoint agent tampering attempt
+    description: Someone tried to stop, change, or remove Defender for Endpoint, or to turn off a protected antivirus setting. Tamper protection blocks this on Windows and only reports it on RHEL, so on RHEL the analyst confirms the agent's state at once. An approved change still matches, and the analyst closes it against its change record. DI-5.3.2.
+    search: >-
+      index=os sourcetype="mscs:azure:eventhub" category="AdvancedHunting-DeviceEvents"
+      properties.ActionType="TamperingAttempt"
+      | rename properties.DeviceName AS host properties.InitiatingProcessFileName AS process properties.InitiatingProcessAccountName AS account
+      | stats count min(_time) AS first max(_time) AS last values(process) AS processes values(account) AS accounts BY host
+    severity: high
+    security_domain: endpoint
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's tampering events over the last week
+      search: index=os sourcetype="mscs:azure:eventhub" properties.DeviceName="$host$" properties.ActionType="TamperingAttempt" earliest=-7d
+
+  - name: Endpoint signatures not updating
+    description: A host failed to update its antivirus signatures, so new malware would pass its engine. The daily verification in Ansible Automation Platform also fails the host once its signatures are a day old. DI-5.2.1.
+    search: >-
+      index=os sourcetype="mscs:azure:eventhub" category="AdvancedHunting-DeviceEvents"
+      properties.ActionType="AntivirusDefinitionsUpdateFailed"
+      | rename properties.DeviceName AS host
+      | stats count latest(_time) AS last BY host
+    severity: medium
+    security_domain: endpoint
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [host]
+    drilldown:
+      name: The host's update events over the last day
+      search: index=os sourcetype="mscs:azure:eventhub" properties.DeviceName="$host$" properties.ActionType="AntivirusDefinitions*" earliest=-24h

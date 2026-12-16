@@ -1,9 +1,11 @@
 ---
-# Builds the Veeam repositories, backup jobs, and copy jobs from infra/backup/jobs.yaml.
-# RC-1.2.1. A Tier 0 administrator runs it from a privileged access workstation, since the
-# Veeam server holds every domain controller's image.
+# Builds the Veeam repositories, backup jobs, and copy jobs from infra/backup/jobs.yaml,
+# then applies who may operate them and how each is encrypted from security.yaml. RC-1.2.1,
+# RC-2.1.1, and RC-2.2.1. A Tier 0 administrator runs it from a privileged access
+# workstation, since the Veeam server holds every domain controller's image.
 - name: Build the Veeam jobs
   hosts: veeam_backup_servers
   gather_facts: false
   roles:
     - veeam_jobs
+    - veeam_security

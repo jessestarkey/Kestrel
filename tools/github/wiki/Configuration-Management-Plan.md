@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.22 |
-| Date | 2028-01-30 |
+| CMP Version | 0.23 |
+| Date | DATE-PENDING |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -49,6 +49,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.20 | 2028-01-14 | Platform Team lead, with the Security Team | Added the change record definition, the merge request change note, post-change validation, and privileged activation citations to Section 2 |
 | 0.21 | 2028-01-25 | Platform Team lead, with the Security Team | Added the device compliance register, co-management of the compliance workload with Intune, and the quarantine OU that holds a failing workstation outside the Tier 0 silo |
 | 0.22 | 2028-01-30 | Platform Team lead, with the Security Team | Added the browser and development tool extension allowlist to Section 7, from Phase 2, for SABER v2.0's DI-5.1.5 |
+| 0.23 | DATE-PENDING | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2) |
 
 ---
 
@@ -279,7 +280,7 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 
 ## 7. Endpoint Security Controls
 
-*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.4.6, DI-5.5.2, and DI-5.5.4.*
+*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.2.1, DI-5.3.2, DI-5.4.6, DI-5.5.2, and DI-5.5.4.*
 
 **Device control.** Across the IT estate, removable storage is blocked by policy. The one exception is the media intake station, which reads only encrypted government media. Bluetooth, cameras, and microphones are disabled on the privileged access workstations and in the VDI image. Permitted peripherals are keyboards, mice, displays, CAC readers, and the YubiKeys used for cloud break-glass. No other exception exists. A request for one is a change under Section 2, and the Security Team must approve it.
 
@@ -287,9 +288,13 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 
 **Extensions.** From Phase 2, Edge on the privileged access workstations and VDI desktops, and the development tools on the VDI desktops, install only extensions on an allowlist, which starts empty. A team requests an extension through the same request as a program. The Security Team reviews its publisher and the permissions it asks for, and reviews it again when either changes. Each approved extension is recorded under its browser's or tool's Assets record.
 
-**EDR blocking.** Defender for Endpoint runs in audit mode in Phase 1 and in blocking mode from Phase 2. In blocking mode it kills, quarantines, or blocks these without waiting for an analyst:
+**Anti-malware.** Defender Antivirus runs in real time with behavior monitoring and cloud protection on every server, privileged access workstation, and VDI desktop from Phase 1. It blocks and quarantines known malware, and files the cloud protection service rates malicious, without waiting for an analyst. Potentially unwanted applications are blocked, and a user cannot allow or restore a detected file. Only files Microsoft rates safe are sent for analysis, and a daily and weekly scan check what real-time scanning missed. Windows takes its settings from the DISA Defender Antivirus STIG, and Red Hat Enterprise Linux from [`mdatp_managed.json`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/defender_endpoint/templates/mdatp_managed.json.j2). Hosts running payload vendor software run the engine in passive mode until the Security Team profiles that software. A daily Ansible job confirms each host's engine, behavior monitoring, tamper protection, and signatures, which must be under a day old.
 
-- Known malware, and files the cloud protection service rates malicious
+**Tamper protection.** Tamper protection is on for every Windows host, so no local administrator or Group Policy can turn off Defender. The Tier 0 administrators own the tenant-wide setting, and each change needs the Security Team's approval through a change record. On Red Hat Enterprise Linux Microsoft offers tamper protection only in audit mode, so Splunk raises every tampering attempt on any host as a high-severity alert. The settings are recorded in [`coverage.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/coverage.yaml).
+
+**EDR blocking.** Defender for Endpoint's EDR runs in audit mode in Phase 1 and in blocking mode from Phase 2. In blocking mode it kills, quarantines, or blocks these without waiting for an analyst:
+
+- Malware that the antivirus engine missed, found from its behavior after the fact
 - Ransomware behavior, such as mass encryption or deletion of shadow copies
 - Credential theft, such as reading LSASS memory
 - Attack surface reduction rule violations on Windows hosts

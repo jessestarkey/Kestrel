@@ -1,5 +1,5 @@
-"""Check KESTREL's endpoint coverage baseline. DI-5.4.1, DI-5.4.2, DI-5.4.7, DI-5.4.8,
-and DI-5.4.10.
+"""Check KESTREL's endpoint coverage baseline. DI-5.2.1, DI-5.3.2, DI-5.4.1, DI-5.4.2,
+DI-5.4.7, DI-5.4.8, and DI-5.4.10.
 
 The rules:
   (1) Every host in the inventory belongs to a class or an exclusion, and every group
@@ -20,6 +20,17 @@ The rules:
       pilot say what remains. Both server image sources boot with Secure Boot and a vTPM.
   (7) Every exclusion gives its reason and what covers it instead. A sensor that is
       not yet in place says why.
+  (8) Every class runs the behavioral engine in real time, or says why it has none or
+      why it is not yet running. DI-5.2.1. The RHEL settings turn on behavior
+      monitoring, cloud protection, automatic signature updates, scheduled scans, and
+      blocking of unwanted applications, and never send every sample. Every Windows
+      image and the PAWs apply the Defender Antivirus STIG.
+  (9) Tamper protection blocks on every Windows class and audits on every Linux class,
+      the only mode Microsoft offers there, and verification checks it on both. The Tier
+      0 administrators' group owns the tenant setting through a Tier 0 role, the
+      Security Team approves a change, and any other group whose role can change it is
+      listed with its reason. DI-5.3.2.
+  (10) The daily verification reaches every host the onboarding playbook reaches.
 
 Run from the repository root: python infra/endpoint/check.py [baseline]
 """
@@ -35,6 +46,9 @@ base = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HE
 rb = yaml.safe_load(open(os.environ.get('ENDPOINT_RULEBASE') or os.path.join(INFRA, 'network', 'rulebase.yaml'), encoding='utf-8'))
 inv = yaml.safe_load(open(os.path.join(ANS, 'inventories', 'datacenter', 'hosts.yml'), encoding='utf-8'))
 priv = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'privileged.yaml'), encoding='utf-8'))
+roles = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'roles.yaml'), encoding='utf-8'))
+# The test points ENDPOINT_DEFENDER at an edited copy of the sensor role's defaults.
+DEFENDER = os.environ.get('ENDPOINT_DEFENDER') or os.path.join(ANS, 'roles', 'defender_endpoint', 'defaults', 'main.yml')
 status = json.load(open(os.path.join(ROOT, 'tools', 'ssp', 'status.json'), encoding='utf-8'))['status']
 errors = []
 classes = base.get('classes') or []
@@ -99,7 +113,7 @@ if any(c.get('sensor', {}).get('method', '').startswith('image') for c in classe
         errors.append('the RHEL image must install the sensor with defender_endpoint_onboard false, so no server shares its identity')
 
 # (3) Modes.
-de = yaml.safe_load(read('infra/ansible/roles/defender_endpoint/defaults/main.yml'))
+de = yaml.safe_load(open(DEFENDER, encoding='utf-8'))
 for c in classes:
     mode = c.get('sensor', {}).get('mode')
     if mode not in ('audit', 'passive'):
@@ -187,10 +201,69 @@ for c in classes:
     if s.get('status') and not s.get('note'):
         errors.append(f"{c['name']}: a sensor not yet in place says why")
 
+# (8) The behavioral engine. DI-5.2.1.
+for c in classes:
+    am = c.get('antimalware') or {}
+    if am.get('engine') not in ('real_time', 'none'):
+        errors.append(f"{c['name']}: its engine must run in real time, or be none with a reason")
+    if (am.get('engine') == 'none' or am.get('status')) and not am.get('note'):
+        errors.append(f"{c['name']}: an engine that is not running says why")
+    if c.get('sensor', {}).get('mode') == 'passive' and 'kestrel_payload_vendor' not in am.get('note', ''):
+        errors.append(f"{c['name']}: a passive sensor's engine notes the payload vendor hosts it applies to")
+ls = de.get('defender_endpoint_linux_settings') or {}
+av, cloud = ls.get('antivirusEngine') or {}, ls.get('cloudService') or {}
+threats = {x['key']: x['value'] for x in av.get('threatTypeSettings') or []}
+if av.get('behaviorMonitoring') != 'enabled' or av.get('scheduledScan') != 'enabled':
+    errors.append('the RHEL engine must turn on behavior monitoring and scheduled scans')
+if threats.get('potentially_unwanted_application') != 'block':
+    errors.append('the RHEL engine must block potentially unwanted applications')
+if not (cloud.get('enabled') and cloud.get('automaticDefinitionUpdateEnabled')):
+    errors.append('the RHEL engine must use cloud protection and update its signatures automatically')
+if cloud.get('automaticSampleSubmissionConsent') not in ('none', 'safe'):
+    errors.append('the RHEL engine may send only safe samples, never documents that could carry CUI')
+for f in ('infra/ansible/image-windows-server.yml', 'infra/ansible/harden-paw.yml'):
+    if 'Defender Antivirus STIG' not in read(f):
+        errors.append(f'{f}: must apply the Defender Antivirus STIG GPOs')
+
+# (9) Tamper protection. DI-5.3.2.
+tp = base.get('tenant', {}).get('tamper_protection') or {}
+for c in classes:
+    want = {'windows': 'block', 'rhel': 'audit', 'linux': 'audit'}.get(c.get('os'))
+    if want is None:
+        errors.append(f"{c['name']}: names no operating system the baseline knows")
+    elif c.get('antimalware', {}).get('engine') == 'real_time' and c['antimalware'].get('tamper') != want:
+        errors.append(f"{c['name']}: tamper protection on {c['os']} must be {want}")
+if tp.get('windows') is not True or tp.get('linux') != 'audit':
+    errors.append('tamper protection must be on in the tenant for Windows, and audit on Linux')
+health = de.get('defender_endpoint_linux_health') or {}
+if health.get('tamper_protection') != '"audit"' or 'real_time_protection_enabled' not in health or 'behavior_monitoring' not in health:
+    errors.append('verification must check tamper protection, real-time protection, and behavior monitoring on RHEL')
+if not {'IsTamperProtected', 'RealTimeProtectionEnabled', 'BehaviorMonitorEnabled'} <= set(de.get('defender_endpoint_windows_health') or []):
+    errors.append('verification must check tamper protection, real-time protection, and behavior monitoring on Windows')
+CAN_CHANGE = {'entra/Global Administrator', 'entra/Security Administrator', 'entra/Security Operator'}
+groups_by = {g['group']: g for g in roles['groups']}
+owner = groups_by.get(tp.get('owner'), {})
+if owner.get('tier') != 'tier0' or 'entra/Security Administrator' not in owner.get('roles', []):
+    errors.append('the tamper protection owner must be a Tier 0 group holding Security Administrator')
+if tp.get('change_approval') != 'Security Team':
+    errors.append('a tamper protection change needs the Security Team\'s approval')
+interim = {h['group']: h for h in tp.get('interim_holders') or []}
+for g in roles['groups']:
+    if CAN_CHANGE & set(g['roles']) and g['group'] != tp.get('owner'):
+        h = interim.get(g['group'])
+        if not h or not str(h.get('reason') or '').strip():
+            errors.append(f"{g['group']}: its role can change tamper protection, so it must be the owner or an interim holder with a reason")
+
+# (10) Verification.
+verify_hosts, _ = pattern_hosts(base.get('verification') or base['playbooks']['sensor'])
+if verify_hosts != sensor_hosts:
+    errors.append(f'the verification playbook reaches {sorted(verify_hosts ^ sensor_hosts)} differently from onboarding')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 pilots = sum(1 for c in classes if c.get('boot', {}).get('status') == 'pilot')
 print(f'{len(classes)} endpoint classes and {len(excluded)} exclusions cover all {len(all_hosts)} inventory hosts, '
       f'{len(watched)} Tier 0 hosts under file integrity monitoring and the Tier 0 scanner, '
-      f'sensors in audit or passive mode, and {pilots} boot setting awaiting its pilot')
+      f'sensors in audit or passive mode with the engine in real time and tamper protection on, '
+      f'and {pilots} boot setting awaiting its pilot')

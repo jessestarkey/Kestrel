@@ -14,7 +14,7 @@ Splunk and Jira Service Management will track every finding's remediation status
 
 ## SI-3
 
-Malicious code protection will run at every entry point. Defender for Endpoint runs on every server, workstation, and VDI desktop, and Defender for Containers protects every cluster. ClamAV scans every package and image the mirror fetches and every build artifact. ModelScan checks every model file before it can load.
+Malicious code protection will run at every entry point. Defender Antivirus runs in real time with behavior monitoring and cloud protection on every server and workstation, and a daily job confirms its engine and signatures. Defender for Containers will protect every cluster. ClamAV scans every package and image the mirror fetches and every build artifact. ModelScan checks every model file before it can load.
 
 ## SI-4
 
@@ -66,7 +66,7 @@ Security functions will be checked to confirm they still work. Boot integrity at
 
 ## SI-7
 
-Software and information will be protected against unauthorized change. Tamper protection keeps the EDR agent running, and exploit protection guards every host. The applications serve only their own client code, with content security policies blocking anything else.
+Software and information will be protected against unauthorized change. Tamper protection keeps the EDR agent running on Windows, and Splunk alerts on every tampering attempt on Linux, where Microsoft offers audit mode only. Exploit protection will guard every host. The applications serve only their own client code, with content security policies blocking anything else.
 
 ## SI-7(1)
 

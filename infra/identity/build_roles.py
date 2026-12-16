@@ -22,7 +22,7 @@ for g in reg['groups']:
     tier = {'tier0': 'Tier 0', 'tier1': 'Tier 1'}[g['tier']]
     where = ', '.join(g['surfaces']) + (', except ' + ', '.join(g['excludes']) if g.get('excludes') else '')
     rows.append(f"| {g['group']} | {tier} | {g['team']} | {where} | {ACT[g['jit']]} | {roles} |")
-PLATFORM = {'entra': 'Entra ID', 'azure': 'Azure', 'aks': 'AKS', 'cyberark': 'CyberArk', 'splunk': 'Splunk', 'gitlab': 'GitLab'}
+PLATFORM = {'entra': 'Entra ID', 'azure': 'Azure', 'aks': 'AKS', 'cyberark': 'CyberArk', 'splunk': 'Splunk', 'gitlab': 'GitLab', 'veeam': 'Veeam'}
 refused = [f"| {PLATFORM[p]} | {e['role']} | {e['reason']} |" for p, es in reg['platform_roles'].items() for e in es if not e['adopted']]
 table = '\n'.join(rows + ['', 'Built-in roles not adopted:', '', '| Platform | Role | Reason |', '|---|---|---|'] + refused)
 

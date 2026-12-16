@@ -66,7 +66,7 @@ Every identity will have only the access its role needs. Role bundles are scoped
 
 ## AC-6(1)
 
-Access to security functions will be limited to the roles that need it. The Security Team reads the asset inventory without the right to change it. Vault access is activated just in time, inside an administrative session. Deleting backups or shortening their retention needs a second approver.
+Access to security functions will be limited to the roles that need it. The Security Team reads the asset inventory without the right to change it. Vault access is activated just in time, inside an administrative session. Every Veeam role is held through vaulted Tier 0 accounts, and deleting backups or shortening their retention needs a second approver.
 
 ## AC-6(2)
 

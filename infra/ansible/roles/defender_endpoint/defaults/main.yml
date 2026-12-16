@@ -30,3 +30,51 @@ defender_endpoint_enforcement: real_time
 # Their engine runs passive, reporting but never blocking or removing, until the
 # software is profiled and its exclusions are recorded in the CMP.
 defender_endpoint_payload_vendor_enforcement: passive
+
+# The behavioral engine on RHEL, written to mdatp_managed.json. DI-5.2.1, CMP Section 7.
+# Behavior monitoring works only in real time, so a passive host runs without it. Cloud
+# protection reaches the DoD tenant's service over F29. Automatic sample submission
+# stays at safe, which sends executables but never documents that could carry CUI.
+defender_endpoint_linux_settings:
+  antivirusEngine:
+    behaviorMonitoring: enabled
+    scanAfterDefinitionUpdate: true
+    scanArchives: true
+    enableFileHashComputation: true
+    threatTypeSettings:
+      - { key: potentially_unwanted_application, value: block }
+      - { key: archive_bomb, value: audit }
+    disallowedThreatActions: [allow, restore]
+    scheduledScan: enabled
+  scheduledScan:
+    dailyConfiguration: { timeOfDay: 120 }
+    weeklyConfiguration: { dayOfWeek: 1, scanType: full, timeOfDay: 180 }
+    lowPriorityScheduledScan: true
+    checkForDefinitionsUpdate: true
+    randomizeScanStartTime: 2
+  cloudService:
+    enabled: true
+    diagnosticLevel: required
+    automaticSampleSubmissionConsent: safe
+    automaticDefinitionUpdateEnabled: true
+    cloudBlockLevel: normal
+
+# What each host must report after onboarding and in the daily verification. DI-5.2.1
+# and DI-5.3.2. On RHEL these are mdatp health fields. Tamper protection on Linux only
+# audits, which Microsoft enables by default from release 101.26102.0001. On Windows
+# these are Get-MpComputerStatus properties. Tamper protection there comes from the
+# tenant setting, which the Tier 0 administrators own.
+defender_endpoint_linux_health:
+  real_time_protection_enabled: "true"
+  behavior_monitoring: '"enabled"'
+  definitions_status: '"up_to_date"'
+  tamper_protection: '"audit"'
+defender_endpoint_windows_health:
+  - AMServiceEnabled
+  - AntivirusEnabled
+  - RealTimeProtectionEnabled
+  - BehaviorMonitorEnabled
+  - IoavProtectionEnabled
+  - IsTamperProtected
+# The oldest signatures a host may run, in days, before verification fails it.
+defender_endpoint_max_signature_age_days: 1

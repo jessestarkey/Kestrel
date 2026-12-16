@@ -1,0 +1,28 @@
+---
+# Tamper protection arrives from the tenant setting some minutes after onboarding, so
+# only the daily verification runs this.
+- name: Read the antivirus status
+  ansible.windows.win_powershell:
+    script: |
+      param([string[]]$Fields, [int]$MaxAge)
+      $s = Get-MpComputerStatus
+      $Ansible.Changed = $false
+      @{
+        off = @($Fields | Where-Object { -not $s.$_ })
+        age = [int]$s.AntivirusSignatureAge
+        max = $MaxAge
+      }
+    parameters:
+      Fields: "{{ defender_endpoint_windows_health }}"
+      MaxAge: "{{ defender_endpoint_max_signature_age_days }}"
+  register: defender_endpoint_status
+
+- name: Fail a host with a protection off or stale signatures
+  ansible.builtin.assert:
+    that:
+      - defender_endpoint_status.output[0].off | length == 0
+      - defender_endpoint_status.output[0].age <= defender_endpoint_max_signature_age_days | int
+    fail_msg: >-
+      {{ inventory_hostname }}: off {{ defender_endpoint_status.output[0].off }},
+      signatures {{ defender_endpoint_status.output[0].age }} days old
+    quiet: true

@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  role_name: veeam_security
+  namespace: kestrel
+  author: KESTREL Platform Team
+  description: Applies who may operate Veeam and how every Veeam job and path is encrypted.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Windows
+      versions:
+        - "2022"
+dependencies: []

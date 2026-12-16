@@ -6,3 +6,9 @@
 - name: Onboard the sensor on Windows
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts.os_family == 'Windows'
+
+# Windows takes tamper protection from the tenant some minutes after onboarding, so only
+# the daily verification checks it there. DI-5.2.1 and DI-5.3.2.
+- name: Verify the engine and tamper protection on RHEL
+  ansible.builtin.include_tasks: verify_linux.yml
+  when: ansible_facts.os_family == 'RedHat' and defender_endpoint_onboard

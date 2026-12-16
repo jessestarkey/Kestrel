@@ -264,6 +264,20 @@ entries:
     status: cnsa1
     pqc_path: { route: provider, depends_on: Key Vault support for ML-KEM-1024 or AES key wrap of customer keys }
 
+  - id: backup-encryption
+    use: Wrapping each Veeam backup session's AES-256 storage keys under its job's key pair, RC-2.2.1
+    protocol: KMIP 1.4 key management, RSA-OAEP key wrap
+    product: Veeam Backup & Replication, with keys in Entrust KeyControl Vault for KMIP rooted in the nShield HSMs
+    module: unidentified
+    owner: Platform
+    key_establishment: RSA-3072 key pairs, with RSA-OAEP using SHA-1, which Veeam requires of the key manager
+    signature: none
+    certificate: KeyControl-issued KMIP client certificate for the backup server
+    flags: [long-term, mission-critical]
+    status: below-cnsa1
+    pqc_path: { route: update, depends_on: Veeam supporting SHA-384 OAEP and ML-KEM-1024 key wrap with its key managers }
+    mitigation: M11
+
   - id: rhel-ssh
     use: SSH to every RHEL 9 server, brokered by CyberArk
     protocol: SSH
@@ -384,3 +398,10 @@ mitigations:
     mission_criticality: mission-support
     path: The key only signs requests for public advisory data and protects no KESTREL data. It stays in Platform Prod's vault, rotates yearly, and moves to a stronger key when GitHub offers one.
     review_by: 2028-02-01
+  - id: M11
+    entry: backup-encryption
+    product: Veeam Backup & Replication
+    algorithm: RSA-OAEP with SHA-1, the only padding Veeam asks its key manager for
+    mission_criticality: mission-critical
+    path: The data itself is AES-256, and every copy also sits under its store's own encryption. Ask Veeam the advisory's vendor readiness questions, and move each job to a stronger wrap when Veeam supports one.
+    review_by: 2028-08-01

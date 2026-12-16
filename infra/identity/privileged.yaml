@@ -104,7 +104,12 @@ cyberark:
     - { name: KESTREL-Hypervisors, holds: "KVM host root accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-OOB, holds: "Server management controller accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-Databases, holds: "Database engine administrator accounts", tier: tier1, users: KESTREL Platform Database Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
-    - { name: KESTREL-Backup, holds: "Veeam administrator accounts", tier: tier1, users: KESTREL IT Operations Backup Administrators, approvers: KESTREL ISSOs, dual_control: true }
+    # The Veeam accounts, RC-2.1.1 under infra/backup/security.yaml. The backup server holds
+    # every domain controller's image, so both safes are Tier 0. The Backup Administrator
+    # account can delete copies and shorten retention, so its safe needs an ISSO's approval.
+    # The repositories' root accounts sit with it, since root could read every copy.
+    - { name: KESTREL-Backup, holds: "The Veeam Backup Administrator account and the hardened repositories' root accounts", tier: tier0, users: KESTREL Tier 0 Backup Operators, approvers: KESTREL ISSOs, dual_control: true }
+    - { name: KESTREL-BackupOps, holds: "The Veeam Backup Operator and Restore Operator accounts", tier: tier0, users: KESTREL Tier 0 Backup Operators, approvers: KESTREL ISSOs, dual_control: false }
     - { name: KESTREL-Logging, holds: "Splunk administrator accounts", tier: tier1, users: KESTREL Logging Administrators, approvers: KESTREL ISSOs, dual_control: true }
     # The Tier 0 OpenTofu roots' state passphrases, which infra/landing-zone/deploy.yaml
     # places here. The paw path reads each one when a Tier 0 administrator applies a root.
