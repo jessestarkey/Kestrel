@@ -1,0 +1,49 @@
+{
+  "name": "kestrel-storage-firewall-default-deny",
+  "properties": {
+    "displayName": "KESTREL: storage account firewalls deny by default",
+    "description": "Deny any of KESTREL's storage accounts whose own firewall does not deny by default, so a source reaches the account only where a rule admits it.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "NE-2.3.1",
+      "nistControls": [
+        "SC-7"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/networkAcls.defaultAction",
+            "notEquals": "Deny"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

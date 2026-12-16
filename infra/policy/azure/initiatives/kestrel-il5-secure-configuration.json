@@ -92,6 +92,21 @@
         "policyDefinitionReferenceId": "kestrel-search-public-network-disabled",
         "policyDefinitionName": "kestrel-search-public-network-disabled",
         "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-firewall-default-deny",
+        "policyDefinitionName": "kestrel-storage-firewall-default-deny",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-keyvault-firewall-default-deny",
+        "policyDefinitionName": "kestrel-keyvault-firewall-default-deny",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-eventhub-public-network-disabled",
+        "policyDefinitionName": "kestrel-eventhub-public-network-disabled",
+        "parameters": {}
       }
     ]
   }

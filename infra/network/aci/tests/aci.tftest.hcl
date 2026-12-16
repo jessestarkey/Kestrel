@@ -48,3 +48,29 @@ run "the_firewall_reaches_every_segment_through_one_external_group" {
     error_message = "The external group stands for everything beyond the firewall."
   }
 }
+
+run "administrators_use_the_directory_with_lockout_and_timeout" {
+  command = plan
+
+  assert {
+    condition     = length(aci_ldap_provider.directory) >= 2 && alltrue([for p in aci_ldap_provider.directory : p.enable_ssl == "yes" && p.port == "636" && p.ssl_validation_level == "strict"])
+    error_message = "The APIC authenticates administrators against at least two domain controllers over verified LDAPS."
+  }
+  assert {
+    condition     = aci_default_authentication.directory.realm == "ldap" && aci_console_authentication.local.realm == "local"
+    error_message = "Sign-in uses the directory, and the local account of last resort works only at the console."
+  }
+  assert {
+    condition     = tonumber(aci_global_security.kestrel.ui_idle_timeout_seconds) <= 600 && tonumber(aci_global_security.kestrel.max_failed_attempts) <= 3 && aci_global_security.kestrel.enable_login_block == "enable"
+    error_message = "Idle sessions end within 10 minutes, and three failures block the account."
+  }
+}
+
+run "no_bridge_domain_carries_ipv6" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for s in aci_subnet.gateway : !strcontains(s.ip, ":")])
+    error_message = "Every data center segment is IPv4 only (NE-1.2.3), so no gateway may carry an IPv6 address."
+  }
+}

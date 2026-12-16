@@ -17,6 +17,21 @@ locals {
   forwarders  = yamldecode(file("${path.module}/../../splunk/platform.yaml")).heavy_forwarders.data_center.hosts
   syslog_port = [for s in yamldecode(file("${path.module}/../../splunk/sources.yaml")).sources : s.listen.port if s.id == "firewalls"][0]
   log_types   = ["traffic", "threat", "url", "wildfire", "data", "decryption", "auth"]
+
+  # Intrusion prevention. Each allow rule takes the profile group its path's mode names.
+  # East-west is between two spokes other than the DMZ, and every other path blocks.
+  tp     = yamldecode(file("${path.module}/../threat-prevention.yaml"))
+  spokes = setsubtract(toset(local.rb.zones.spokes), ["dmz"])
+  path_of = { for r in local.rb.rules : r.name => (
+    contains(r.to, "outside") ? "outbound" :
+    contains(r.from, "outside") || contains(r.from, "dmz") ? "inbound" :
+    length(setsubtract(toset(r.from), local.spokes)) == 0 && length(setsubtract(toset(r.to), toset(local.rb.zones.spokes))) == 0 ? "east-west" :
+    "circuit"
+  ) }
+  group_of = { for n, p in local.path_of : n => local.tp.rule_sets[local.tp.modes[p].mode].group }
+
+  # Device management, from ../device-baselines.yaml. NE-1.2.2.
+  mp = yamldecode(file("${path.module}/../device-baselines.yaml")).management_plane
 }
 
 resource "panos_device_group" "hubs" {
@@ -66,14 +81,65 @@ resource "panos_url_filtering_security_profile" "kestrel" {
   depends_on  = [panos_device_group.hubs]
 }
 
-resource "panos_security_profile_group" "strict" {
+# Threat Prevention's rule sets, one profile group per mode, from ../threat-prevention.yaml.
+# The block set resets serious matches, and the alert set only logs the same signatures.
+# NE-3.2.1, NE-3.2.3, and NE-3.2.4.
+resource "panos_vulnerability_security_profile" "kestrel" {
+  for_each    = local.tp.rule_sets
+  location    = local.where
+  name        = each.value.vulnerability
+  description = "KESTREL ${each.key} rule set"
+  rules = [for r in each.value.rules : {
+    name     = r.name
+    severity = r.severity
+    host     = "any"
+    category = "any"
+    action   = { (replace(r.action, "-", "_")) = {} }
+  }]
+  depends_on = [panos_device_group.hubs]
+}
+
+resource "panos_anti_spyware_security_profile" "kestrel" {
+  for_each    = local.tp.rule_sets
+  location    = local.where
+  name        = each.value.spyware
+  description = "KESTREL ${each.key} rule set"
+  rules = [for r in each.value.rules : {
+    name     = r.name
+    severity = r.severity
+    category = "any"
+    action   = { (replace(r.action, "-", "_")) = {} }
+  }]
+  depends_on = [panos_device_group.hubs]
+}
+
+resource "panos_security_profile_group" "kestrel" {
+  for_each          = local.tp.rule_sets
   location          = local.where
-  name              = "kestrel-strict"
+  name              = each.value.group
   virus             = ["default"]
-  spyware           = ["strict"]
-  vulnerability     = ["strict"]
+  spyware           = [panos_anti_spyware_security_profile.kestrel[each.key].name]
+  vulnerability     = [panos_vulnerability_security_profile.kestrel[each.key].name]
   url_filtering     = [panos_url_filtering_security_profile.kestrel.name]
   wildfire_analysis = ["default"]
+}
+
+# Applications and threats content, installed after the threshold on every firewall in
+# the template. NE-3.2.1.
+resource "panos_dynamic_updates" "content" {
+  location = { template = { name = panos_template.hubs.name } }
+  update_schedule = {
+    threats = {
+      recurring = {
+        hourly = {
+          action = local.tp.content.action
+          at     = local.tp.content.at_minute
+        }
+        threshold    = local.tp.content.threshold_hours
+        sync_to_peer = local.tp.content.sync_to_peer
+      }
+    }
+  }
 }
 
 # Every firewall's logs go to Splunk over TLS, as well as to Panorama. The syslog server
@@ -89,6 +155,41 @@ resource "panos_template" "hubs" {
 resource "panos_general_settings" "banner" {
   location     = { template = { name = panos_template.hubs.name } }
   login_banner = trimspace(file("${path.module}/../../identity/banner/dod-notice-and-consent.txt"))
+}
+
+# Administrators sign in against two domain controllers over LDAPS, and three failures
+# lock the account for 15 minutes. The local account of last resort stays in the local
+# database, outside this profile. NE-1.2.2.
+resource "panos_ldap_profile" "directory" {
+  location                  = { template = { name = panos_template.hubs.name } }
+  name                      = "kestrel-directory"
+  ldap_type                 = "active-directory"
+  base                      = local.mp.directory.base_dn
+  bind_dn                   = var.ldap_bind_dn
+  bind_password             = var.ldap_bind_password
+  ssl                       = local.mp.directory.tls
+  verify_server_certificate = local.mp.directory.verify_certificate
+  servers = [for s in local.mp.directory.servers : {
+    name    = s.name
+    address = s.address
+    port    = local.mp.directory.port
+  }]
+}
+
+resource "panos_authentication_profile" "administrators" {
+  location = { template = { name = panos_template.hubs.name } }
+  name     = "kestrel-administrators"
+  method = {
+    ldap = {
+      server_profile  = panos_ldap_profile.directory.name
+      login_attribute = local.mp.directory.login_attribute
+    }
+  }
+  lockout = {
+    failed_attempts = local.mp.lockout.failed_attempts
+    lockout_time    = local.mp.lockout.lockout_minutes
+  }
+  allow_list = ["all"]
 }
 
 resource "panos_syslog_profile" "splunk" {
@@ -161,7 +262,7 @@ resource "panos_security_policy" "shared" {
     action                = r.action
     log_end               = true
     log_setting           = panos_log_forwarding_profile.splunk.name
-    profile_setting       = r.action == "allow" ? { group = [panos_security_profile_group.strict.name] } : null
+    profile_setting       = r.action == "allow" ? { group = [local.group_of[r.name]] } : null
   }]
-  depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel]
+  depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel, panos_security_profile_group.kestrel]
 }

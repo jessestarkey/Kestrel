@@ -49,6 +49,16 @@ resource "azurerm_eventhub_namespace" "export" {
   minimum_tls_version           = "1.2"
   tags                          = var.tags
 
+  # The namespace's own firewall denies everything, with no trusted service exception and
+  # no IP or network rules, so only its private endpoint connects. NE-2.3.1.
+  network_rulesets = [{
+    default_action                 = "Deny"
+    public_network_access_enabled  = false
+    trusted_service_access_enabled = false
+    ip_rule                        = []
+    virtual_network_rule           = []
+  }]
+
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.export.id]

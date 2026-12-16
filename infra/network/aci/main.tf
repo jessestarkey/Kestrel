@@ -171,6 +171,68 @@ resource "aci_l3_ext_subnet" "everything" {
   scope                                = ["import-security"]
 }
 
+# The APIC's management plane, from ../device-baselines.yaml. NE-1.2.2.
+#
+# Administrators sign in against two domain controllers over LDAPS, with the local
+# account of last resort only at the console. Three failures in 15 minutes block the
+# account for 15 minutes, and an idle session ends after 10 minutes.
+locals {
+  mp = yamldecode(file("${path.module}/../device-baselines.yaml")).management_plane
+}
+
+resource "aci_ldap_provider" "directory" {
+  for_each             = { for s in local.mp.directory.servers : s.name => s }
+  name                 = each.value.address
+  type                 = "ldap"
+  port                 = tostring(local.mp.directory.port)
+  enable_ssl           = local.mp.directory.tls ? "yes" : "no"
+  ssl_validation_level = local.mp.directory.verify_certificate ? "strict" : "permissive"
+  basedn               = local.mp.directory.base_dn
+  rootdn               = var.ldap_bind_dn
+  key                  = var.ldap_bind_password
+  attribute            = "memberOf"
+  filter               = "${local.mp.directory.login_attribute}=$userid"
+}
+
+resource "aci_rest_managed" "directory_group" {
+  dn         = "uni/userext/ldapext/ldapprovidergroup-kestrel-directory"
+  class_name = "aaaLdapProviderGroupP"
+  content    = { name = "kestrel-directory" }
+}
+
+resource "aci_login_domain_provider" "directory" {
+  for_each  = { for i, s in local.mp.directory.servers : s.name => { address = s.address, order = i + 1 } }
+  parent_dn = aci_rest_managed.directory_group.dn
+  name      = aci_ldap_provider.directory[each.key].name
+  order     = tostring(each.value.order)
+}
+
+resource "aci_login_domain" "directory" {
+  name           = "KESTREL"
+  realm          = "ldap"
+  provider_group = "kestrel-directory"
+  depends_on     = [aci_login_domain_provider.directory]
+}
+
+resource "aci_default_authentication" "directory" {
+  realm          = "ldap"
+  provider_group = "kestrel-directory"
+  fallback_check = "false"
+  depends_on     = [aci_login_domain_provider.directory]
+}
+
+resource "aci_console_authentication" "local" {
+  realm = "local"
+}
+
+resource "aci_global_security" "kestrel" {
+  ui_idle_timeout_seconds    = tostring(local.mp.idle_timeout_minutes * 60)
+  enable_login_block         = "enable"
+  max_failed_attempts        = tostring(local.mp.lockout.failed_attempts)
+  max_failed_attempts_window = tostring(local.mp.lockout.lockout_minutes)
+  block_duration             = tostring(local.mp.lockout.lockout_minutes)
+}
+
 output "endpoint_groups" {
   value = { for k, v in aci_application_epg.segment : k => v.id }
 }

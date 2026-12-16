@@ -1,0 +1,134 @@
+# KESTREL's network device hardening baselines. NE-1.2.1, NE-1.2.2, and NE-1.2.3, under
+# CMP Section 4.
+#
+# One entry per device class, naming the DISA STIGs that harden it, how each device's
+# compliance is checked, and every approved deviation. The management plane settings
+# apply to every class, and the panorama and aci roots read them from here. The IPv6
+# section records each location's address family disposition. check_device_baselines.py
+# tests the file against the rule base, the segment plan, the spokes, and both roots.
+#
+# STIG releases are those on DISA's library at baseline approval. A new release reissues
+# the baseline through the CMP's change process, which makes this file event-driven.
+# NOTIONAL: KESTREL is fictional, so the deviations and review results are invented.
+
+classes:
+  - id: palo-alto-firewalls
+    devices: [cloud hub VM-Series pair, data center hub PA-Series pair, alternate site firewall]
+    configured_by: infra/network/panorama
+    stigs:
+      - { name: Palo Alto Networks NDM STIG, release: V3R3, date: 2025-03-12 }
+      - { name: Palo Alto Networks ALG STIG, release: V3R4, date: 2025-03-12 }
+      - { name: Palo Alto Networks IDPS STIG, release: V3R2, date: 2024-12-19 }
+    # No SCAP benchmark covers PAN-OS, so each firewall is a manual review in STIG
+    # Manager, against its running configuration exported from Panorama.
+    checked_with: STIG Manager manual review of each firewall's running configuration
+    phase: 1
+    deviations: []
+
+  - id: panorama
+    devices: [Panorama pair in the data center]
+    configured_by: infra/network/panorama
+    # DISA publishes no Panorama STIG. Panorama is a network device management system, so
+    # the Palo Alto NDM STIG's management requirements apply to it.
+    stigs:
+      - { name: Palo Alto Networks NDM STIG, release: V3R3, date: 2025-03-12 }
+    checked_with: STIG Manager manual review of Panorama's running configuration
+    phase: 1
+    deviations: []
+
+  - id: aci-fabric
+    devices: [ACI spine and leaf switches, APIC cluster]
+    configured_by: infra/network/aci
+    stigs:
+      - { name: Cisco ACI NDM STIG, release: V1R2, date: 2025-12-11 }
+      - { name: Cisco ACI Layer 2 Switch STIG, release: V1R2, date: 2025-12-11 }
+      - { name: Cisco ACI Router STIG, release: V1R2, date: 2025-12-11 }
+    checked_with: STIG Manager manual review of the APIC's exported configuration
+    phase: 1
+    deviations: []
+
+  - id: infoblox-nios
+    devices: [Infoblox NIOS appliances in the data center and alternate site, NIOS virtual appliances in Platform Prod]
+    configured_by: infra/ansible (nios_banner role), with the remaining settings in Grid Manager under a change record
+    stigs:
+      - { name: Infoblox NIOS 9.x STIG, release: V1R1, date: 2026-08-14 }
+      - { name: Infoblox 8.x DNS STIG, release: V1R4, date: 2026-09-01 }
+    checked_with: STIG Manager manual review of the Grid's settings
+    phase: 1
+    deviations: []
+
+  - id: ground-segment-switches
+    devices: [Each operating site's ground segment switches]
+    configured_by: Fleet Operations' repository
+    stigs:
+      - { name: The manufacturer's hardening guide, with the DISA Layer 2 Switch SRG where it does not conflict, release: set when the model is fixed, date: null }
+    checked_with: STIG Manager manual review on the spares, then at each site
+    phase: 2
+    deviations: []
+
+# Devices KESTREL does not configure. The provider hardens them under its provisional
+# authorization, and KESTREL inherits the control.
+inherited:
+  - devices: The network beneath the cloud hub, the ExpressRoute gateways, and Application Gateway
+    provider: The IL5 cloud provider, under its provisional authorization
+
+# Every class's management plane. NE-1.2.2.
+management_plane:
+  # Administrators sign in with Active Directory accounts that CyberArk holds in the
+  # KESTREL-Network safe, checked out through PSM. Each device asks two domain
+  # controllers over LDAPS, so one outage does not lock administrators out.
+  directory:
+    servers:
+      - { name: dc-adds-01, address: dc-adds-01.kestrel.mil }
+      - { name: dc-adds-02, address: dc-adds-02.kestrel.mil }
+    port: 636
+    tls: true
+    verify_certificate: true
+    base_dn: OU=Platform Team,OU=Teams,OU=KESTREL,DC=kestrel,DC=mil
+    login_attribute: sAMAccountName
+    safe: KESTREL-Network
+  # One local account per device, for when both domain controllers are unreachable. Its
+  # password sits in the same safe, and it signs in only at the console.
+  local_account_of_last_resort: { count: 1, console_only: true, safe: KESTREL-Network }
+  # The PSM session hosts' subnets, inside each site's Tier 0 segment. A device's
+  # management interface accepts no other source. The firewalls open their own
+  # connection to Panorama, so Panorama needs no entry. Addresses are notional.
+  admin_sources:
+    - { name: dc-psm, address: 10.10.9.32/28 }
+    - { name: alt-psm, address: 10.30.9.32/28 }
+  admin_transport: [https, ssh]
+  disabled_services: [telnet, http, snmp]
+  # KESTREL runs no SNMP manager, so SNMP is off on every device. A device that later
+  # needs it takes the version below, SNMPv3 with authentication and privacy, and nothing older.
+  snmp: { enabled: false, version: v3-authpriv }
+  idle_timeout_minutes: 10
+  lockout: { failed_attempts: 3, lockout_minutes: 15 }
+  # Interior routing. The ACI fabric's own IS-IS runs only on its fabric links, and the
+  # L3Out reaches the hub pair over static routes, so no interior adjacency exists to
+  # authenticate. The circuits' BGP sessions are authenticated in hybrid-connectivity.yaml.
+  interior_routing_adjacencies: []
+  # The settings the PAN-OS provider cannot set, applied in the hubs' template in
+  # Panorama under a change record and confirmed by each STIG review.
+  set_in_template_by_hand: [permitted IP addresses on the management interface, management service toggles, idle timeout, IPv6 firewalling]
+
+# The address family each location runs. NE-1.2.3.
+#
+# IPv6 is enabled only where a service requires it, with every rule there written for
+# both families. No KESTREL service requires it today. Azure's private endpoints, which
+# every platform service uses, accept only IPv4, and the circuits and partners connect
+# over IPv4. Every location is therefore IPv4 only. IPv6 is turned off on each device,
+# and the firewalls inspect IPv6 so it meets the rule base, where every allow rule names
+# an IPv4 address and so cannot match it. A location moves to dual-stack only through the
+# CMP's change process, with its IPv6 rules, flow logs, and first-hop protections built
+# at the same time.
+ipv6:
+  locations:
+    - { location: cloud spokes and hub, disposition: disabled, how: No IPv6 address space in any virtual network }
+    - { location: data center segments, disposition: disabled, how: No IPv6 subnet on any bridge domain }
+    - { location: alternate site, disposition: disabled, how: No IPv6 address on any firewall zone interface }
+    - { location: out-of-band management networks, disposition: disabled, how: No IPv6 address on any management interface }
+    - { location: IT/OT DMZ, disposition: disabled, how: No IPv6 address on any interface }
+    - { location: ground segment, disposition: disabled, how: Each site's ground segment firewall drops IPv6 at its conduit }
+  # Applications that tunnel IPv6 inside IPv4. No allow rule may name one, so the last
+  # rule denies them.
+  tunneling_applications: [teredo, ipv6, 6to4, isatap, iptunnel]

@@ -13,3 +13,16 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "ldap_bind_dn" {
+  description = "The read-only directory account the firewalls bind with to look up administrators."
+  type        = string
+  default     = "CN=svc-panos-ldap,OU=Service Accounts,OU=Platform Team,OU=Teams,OU=KESTREL,DC=kestrel,DC=mil"
+}
+
+variable "ldap_bind_password" {
+  description = "The bind account's password, supplied by the pipeline from CyberArk."
+  type        = string
+  sensitive   = true
+  default     = null
+}
