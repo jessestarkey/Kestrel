@@ -33,6 +33,7 @@ owner_metadata: Owner
 expiration_alerts:
   - { profile: workload-tls, lead_days: 21 }
   - { profile: device-8021x, lead_days: 21 }
+  - { profile: service-account, lead_days: 21 }
   - { profile: aircraft-station, lead_days: 120 }
   - { profile: code-signing, lead_days: 45 }
   - { profile: breakglass, lead_days: 45 }

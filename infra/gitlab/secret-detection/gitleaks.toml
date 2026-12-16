@@ -1,0 +1,64 @@
+# KESTREL's secret detection rules for Gitleaks, on top of its default rules. AP-2.4.1 and
+# AP-2.4.3, under ASP Section 3.
+#
+# Every program repository carries this file as .gitleaks.toml, where the pre-commit hook
+# reads it. The pipeline's scanner reads the same rules through
+# secret-detection-ruleset.toml, and check_secret_detection.py holds the two to the same
+# rules and allowlist. The default rules cover vendor formats such as GitLab, Azure, and
+# AWS tokens and private keys. The rules below cover formats only KESTREL uses.
+
+title = "KESTREL secret detection"
+
+[extend]
+useDefault = true
+
+# A literal password in an LDAP bind setting, such as the firewalls' and the fabric's
+# directory lookups. The pipeline supplies these from CyberArk, so a literal is a leak.
+[[rules]]
+id = "kestrel-bind-password"
+description = "Literal directory bind password"
+regex = '''(?i)\b(?:ldap_)?bind_password\s*=\s*"([^"$\s{][^"\s]{7,})"'''
+secretGroup = 1
+keywords = ["bind_password"]
+
+# A literal OpenTofu state passphrase. Each root reads its passphrase from Key Vault or
+# CyberArk at run time.
+[[rules]]
+id = "kestrel-state-passphrase"
+description = "Literal OpenTofu state passphrase"
+regex = '''(?i)\b(?:state_)?passphrase\s*=\s*"([^"$\s{][^"\s]{11,})"'''
+secretGroup = 1
+keywords = ["passphrase"]
+
+# A Splunk HTTP Event Collector token, as it appears in an Authorization header.
+[[rules]]
+id = "kestrel-splunk-hec-token"
+description = "Splunk HTTP Event Collector token"
+regex = '''(?i)\bSplunk\s+([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b'''
+secretGroup = 1
+keywords = ["splunk"]
+
+# A Jira or Confluence Data Center personal access token, which has no prefix of its own
+# and is found only by the setting that names it.
+[[rules]]
+id = "kestrel-atlassian-pat"
+description = "Jira or Confluence Data Center personal access token"
+regex = '''(?i)(?:jira|confluence|atlassian)[\w.-]{0,20}(?:token|pat)\w*\s*[:=]\s*["']?([A-Za-z0-9+/]{44})'''
+secretGroup = 1
+keywords = ["jira", "confluence", "atlassian"]
+
+# Findings adjudicated as false positives by the Security Team, from the history sweep
+# in settings.yaml. Each regex matches one value exactly, so a real secret near it is
+# still found. Rule samples in settings.yaml carry the notionalsample stop word.
+[allowlist]
+description = "Adjudicated false positives"
+regexes = [
+  '''^glpat-notional-value-never$''',
+  '''^glpat-0123456789abcdefghij$''',
+  '''^0123456789abcdef0123456789abcdef$''',
+  '''^(?:Application/API|PKI/Certificate)$''',
+  '''^(?:00482a5a-887f-4fb3-b363-3b7fe8e74483|8b54135c-b56d-4d72-a534-26097cfdc8d8|12338af0-0e69-4776-bea7-57ae8d297424|b86a8fe4-44ce-4948-aee5-eccb2c155cd7|4633458b-17de-408a-b874-0445c86b69e6)$''',
+  '''^test-only-passphrase$''',
+  '''^5a1e0000-0000-4000-8000-00000000c0de$''',
+]
+stopwords = ["notionalsample"]

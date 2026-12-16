@@ -40,6 +40,7 @@ profiles:
   mesh-workload: { methods: [istiod] }
   device-8021x: { methods: [autoenrollment] }
   aircraft-station: { methods: [maintenance-window] }
+  service-account: { methods: [keyfactor-renewal-handler] }
   code-signing:
     methods: [manual]
     reason: Each renewal needs a second Tier 0 approver under KMP Section 4.

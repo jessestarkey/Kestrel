@@ -80,6 +80,8 @@ elements:
     - /infra/gitlab/
     - /infra/jira/
     - /infra/vpmp/
+    - /.gitleaks.toml
+    - /.pre-commit-config.yaml
     - go.mod
     - go.sum
     - package.json

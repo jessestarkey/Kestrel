@@ -20,3 +20,8 @@ cyberark_safes_approver_permissions:
   ListAccounts: true
   ViewSafeMembers: true
   RequestsAuthorizationLevel1: true
+
+# Where Ansible Automation Platform's credential for svc-ansible-pam places its program
+# PKI certificate and key for the job. ID-3.2.3.
+cyberark_safes_client_cert: "{{ lookup('ansible.builtin.env', 'KESTREL_PAM_CLIENT_CERT') }}"
+cyberark_safes_client_key: "{{ lookup('ansible.builtin.env', 'KESTREL_PAM_CLIENT_KEY') }}"

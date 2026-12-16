@@ -288,6 +288,7 @@ A check in the Validate infrastructure workflow tests the file against each rule
 | Mesh workload identity | 24 hours | Digital signature, client and server authentication | The workload's SPIFFE ID only | istiod, automatic |
 | Device, for 802.1X | 1 year | Digital signature, client authentication | The device's Assets record name | Automatic enrollment |
 | Aircraft and station | 2 years | Digital signature, client authentication | The tail number or station ID | In a maintenance window |
+| Service account authentication | 1 year | Digital signature, client authentication | The service account's user principal name only | Keyfactor's renewal handler, 42 days ahead |
 | Code signing | 1 year | Digital signature, code signing | None | Manual, with a second Tier 0 approver |
 | Break-glass | 1 year, under the dedicated break-glass CA | Digital signature, smart card logon | The break-glass account only | Manual, under the AMP |
 

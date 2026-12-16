@@ -48,7 +48,7 @@ policies:
   - { id: MS.AAD.4.1v1, level: SHALL, status: met, by: infra/landing-zone/logging/main.tf, setting: azurerm_monitor_aad_diagnostic_setting }
 
   # 5. Application registration and consent
-  - { id: MS.AAD.5.1v1, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: allowedToCreateApps }
+  - { id: MS.AAD.5.1v1, level: SHALL, status: met, by: infra/identity/non-privileged.yaml, setting: allowedToCreateApps }
   - { id: MS.AAD.5.2v1, level: SHALL, status: gap, outcome: ID-1.6, note: Third-Party Application and SaaS Access Governance owns the consent gate. }
   - { id: MS.AAD.5.3v1, level: SHALL, status: gap, outcome: ID-1.6, note: Third-Party Application and SaaS Access Governance owns the admin consent workflow. }
   - { id: MS.AAD.5.5v1, level: SHOULD, status: gap, outcome: ID-1.6, note: The application credential policy belongs with the consent gate. }

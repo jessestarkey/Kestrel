@@ -1,14 +1,26 @@
 ---
 # Builds each safe and its two members through the PVWA's REST API. The automation
-# account's password comes from CyberArk's own vault through Ansible Automation Platform.
+# account, svc-ansible-pam, signs in with its program PKI certificate, so it holds no
+# shared secret. Ansible Automation Platform injects the certificate and key as files
+# for the job only. ID-3.2.3, under the service accounts in infra/identity/workloads.yaml.
 
-- name: Sign in to the PVWA
-  cyberark.pas.cyberark_authentication:
-    api_base_url: "{{ cyberark_safes_pvwa }}"
-    username: "{{ cyberark_safes_user }}"
-    password: "{{ cyberark_safes_password }}"
-    use_ldap_authentication: true
+- name: Sign in to the PVWA with the automation account's certificate
+  ansible.builtin.uri:
+    url: "{{ cyberark_safes_pvwa }}/PasswordVault/API/auth/PKI/Logon"
+    method: POST
+    body_format: json
+    body: {}
+    client_cert: "{{ cyberark_safes_client_cert }}"
+    client_key: "{{ cyberark_safes_client_key }}"
     validate_certs: true
+    return_content: true
+  register: cyberark_safes_logon
+  no_log: true
+
+- name: Keep the session token for the safe tasks
+  ansible.builtin.set_fact:
+    cyberark_session:
+      token: "{{ cyberark_safes_logon.json if cyberark_safes_logon.json is string else cyberark_safes_logon.content | trim('\"') }}"
   no_log: true
 
 - name: Build each safe and its members
@@ -19,6 +31,9 @@
     label: "{{ cyberark_safe.name }}"
 
 - name: Sign out of the PVWA
-  cyberark.pas.cyberark_authentication:
-    state: absent
-    cyberark_session: "{{ cyberark_session }}"
+  ansible.builtin.uri:
+    url: "{{ cyberark_safes_pvwa }}/PasswordVault/API/Auth/Logoff"
+    method: POST
+    headers: { Authorization: "{{ cyberark_session.token }}" }
+    validate_certs: true
+  no_log: true
