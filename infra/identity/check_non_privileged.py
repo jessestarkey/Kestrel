@@ -65,7 +65,7 @@ want_tenant = {'allowedToSignUpEmailBasedSubscriptions': False, 'allowEmailVerif
 for k, v in want_tenant.items():
     if dp['entra']['tenant'].get(k) is not v:
         errors.append(f'entra: {k} must be {str(v).lower()}')
-if 'defaultUserRolePermissions = local.default_permissions.default_user_role' not in tenant_tf \
+if not re.search(r'defaultUserRolePermissions\s*=\s*(merge\()?local\.default_permissions\.default_user_role', tenant_tf) \
         or 'merge(local.default_permissions.tenant' not in tenant_tf:
     errors.append('the Entra root must build the authorization policy from this file')
 quota = dp['active_directory'].get('ms-DS-MachineAccountQuota')

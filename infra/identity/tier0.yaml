@@ -76,6 +76,7 @@ templates:
   KESTRELFleetDevice: { subject: request, enroll: [svc-keyfactor] }
   KESTRELCodeSigning: { subject: request, enroll: [svc-keyfactor] }
   KESTRELBreakGlass: { subject: request, enroll: [KESTREL Tier 0 Key Custodians], manager_approval: true }
+  KESTRELServiceAccount: { subject: request, enroll: [svc-keyfactor] }
 issuance_services: [svc-keyfactor]
 unprivileged_groups: [Authenticated Users, Domain Users, Domain Computers, Everyone]
 template_owners: [KESTREL Tier 0 Key Custodians]

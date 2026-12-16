@@ -309,6 +309,17 @@ service_accounts:
       why_not_stronger: Keyfactor Command's services and its CA connector run under a domain account with a password, and gMSA support in the installed release is not yet confirmed.
       consumer: { kind: windows-service, file: infra/crypto/pki/monitoring.yaml }
 
+    - name: svc-adsync-connector
+      kind: secret
+      request: KSD-2318
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter, alternate-site]
+      purpose: Reads the directory for Entra Connect Sync, as its AD DS connector account on the active and staging servers
+      secret: { safe: KESTREL-Directory, delivery: cpm-usage }
+      why_not_stronger: Entra Connect does not support a group Managed Service Account or a certificate for the AD DS connector account.
+      consumer: { kind: windows-service, file: infra/identity/tier0.yaml, code: infra/ansible/roles/entra_connect_hardening/tasks/main.yml }
+
     - name: svc-veeam-ansible
       kind: secret
       request: KSD-2314
@@ -357,3 +368,6 @@ service_accounts:
   # secrets register, which sets its owner and rotation.
   application_accounts:
     - { name: svc-dtrack, application: jira, secret: dtrack-jira-token, purpose: Dependency-Track opens Jira issues for fielded release vulnerabilities }
+    - { name: svc-assets-resource-graph, application: jira, secret: assets-resource-graph-token, purpose: Discovery writes cloud resources and their tags from Azure Resource Graph into the KESTREL Inventory schema }
+    - { name: svc-assets-defender, application: jira, secret: assets-defender-token, purpose: Discovery writes on-premises servers and workstations from the Defender for Endpoint device inventory into the KESTREL Inventory schema }
+    - { name: svc-assets-apic, application: jira, secret: assets-apic-token, purpose: Discovery writes data center fabric endpoints from the APIC into the KESTREL Inventory schema }

@@ -43,13 +43,13 @@ windows:
       collection: KESTREL Patch Ring 1
       success_percent: 100
       defer_days: 3
-      hosts: [alt-adds-01, alt-adfs-01, kpaw-alt-01, alt-vault-01]
+      hosts: [alt-adds-01, alt-adfs-01, kpaw-alt-01, alt-vault-01, alt-sync-01]
     - phase: ring-2a
       ring: 2
       collection: KESTREL Patch Ring 2 First Nodes
       success_percent: 100
       defer_days: 1
-      hosts: [dc-adds-01, dc-adfs-01, dc-ca-01, kpaw-dc-01, dc-cm-01, dc-vbr-01, dc-vault-01, dc-pvwa-01]
+      hosts: [dc-adds-01, dc-adfs-01, dc-ca-01, kpaw-dc-01, dc-cm-01, dc-vbr-01, dc-vault-01, dc-pvwa-01, dc-sync-01]
     - phase: ring-2b
       ring: 2
       collection: KESTREL Patch Ring 2 Second Nodes

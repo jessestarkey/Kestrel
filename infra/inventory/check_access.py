@@ -20,6 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 doc = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'access.yaml'), encoding='utf-8'))
 catalog = {g['group']: g for g in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'roles.yaml'), encoding='utf-8'))['groups']}
+# The schema's discovery accounts are Jira application accounts in the non-person entity inventory.
+discovery = {a['name'] for a in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'identity', 'workloads.yaml'), encoding='utf-8'))['service_accounts']['application_accounts'] if a['application'] == 'jira'}
 errors = []
 
 sec = doc['security_team_group']
@@ -47,9 +49,9 @@ for x in doc['excluded']:
 
 # (3)
 for m, rs in holders.items():
-    if m not in catalog and not re.fullmatch(r'svc-assets-[a-z0-9-]+', m):
+    if m not in catalog and m not in discovery:
         errors.append(f'{m}: holds {sorted(rs)} but is neither a group in roles.yaml nor a discovery integration account')
-    if re.fullmatch(r'svc-assets-[a-z0-9-]+', m) and rs != {'Object Schema Developers'}:
+    if m in discovery and rs != {'Object Schema Developers'}:
         errors.append(f'{m}: a discovery account writes objects only, as an Object Schema Developer')
 
 # (4)
