@@ -1,0 +1,50 @@
+{
+  "name": "kestrel-postgresql-log-checkpoints",
+  "properties": {
+    "displayName": "KESTREL: PostgreSQL flexible servers log checkpoints",
+    "description": "Report a PostgreSQL flexible server whose log_checkpoints parameter is not set as the baseline requires. Mirrors Microsoft built-in 70be9e12-c935-49ac-9bd8-fd64b85c1f87, Log checkpoints should be enabled for PostgreSQL flexible servers.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.3.2",
+      "nistControls": [
+        "CM-2",
+        "AU-12"
+      ],
+      "mirrorsBuiltIn": "70be9e12-c935-49ac-9bd8-fd64b85c1f87"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "AuditIfNotExists",
+        "allowedValues": [
+          "AuditIfNotExists",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Report each resource outside the baseline."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.DBforPostgreSQL/flexibleServers"
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.DBforPostgreSQL/flexibleServers/configurations",
+          "name": "log_checkpoints",
+          "existenceCondition": {
+            "field": "Microsoft.DBforPostgreSQL/flexibleServers/configurations/value",
+            "equals": "ON"
+          }
+        }
+      }
+    }
+  }
+}

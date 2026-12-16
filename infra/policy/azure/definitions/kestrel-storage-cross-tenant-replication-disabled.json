@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-storage-cross-tenant-replication-disabled",
+  "properties": {
+    "displayName": "KESTREL: cross-tenant object replication disallowed on storage accounts",
+    "description": "Deny a storage account that allows object replication to or from another Entra ID tenant. Mirrors Microsoft built-in 92a89a79-6c52-4a7e-a03f-61306fc49312, Storage accounts should prevent cross tenant object replication.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.3.1",
+      "nistControls": [
+        "CM-2",
+        "AC-4"
+      ],
+      "mirrorsBuiltIn": "92a89a79-6c52-4a7e-a03f-61306fc49312"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/allowCrossTenantReplication",
+            "notEquals": "false"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

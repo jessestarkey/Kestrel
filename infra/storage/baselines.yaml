@@ -1,0 +1,163 @@
+# KESTREL's storage and database secure baselines. DI-3.3.1 to DI-3.3.4, under CMP Section 4.
+#
+# Four parts, one per activity:
+#   cloud_storage           object and file storage in the IL5 cloud (DI-3.3.1)
+#   cloud_databases         managed database services in the IL5 cloud (DI-3.3.2)
+#   on_premises_storage     the data lake's object store at the data center (DI-3.3.3)
+#   on_premises_databases   the database engines KESTREL runs itself (DI-3.3.4)
+#
+# The cloud parts extend the storage, sql, and postgresql classes of
+# infra/policy/azure/platform-baselines.yaml, which Azure Policy holds. This file adds the
+# rules Azure Policy cannot see: each service is reached only through a private endpoint
+# in its own spoke, and its access logs reach Splunk. The on-premises parts hold the
+# StorageGRID settings, one bucket policy per data lake zone, and the database STIGs.
+# render.py writes each zone's bucket policy to bucket-policies/, and check.py tests this
+# file against the platform baselines, the service register, and the segment plan.
+#
+# Encryption is not here. Default Data at Rest Encryption (DA-1) owns it, and the KMP
+# records each key.
+#
+# NOTIONAL: KESTREL is fictional. The tenant account ID and group names are invented, and
+# each StorageGRID setting is confirmed on the grid when it is built.
+
+cloud_storage:
+  platform_class: storage
+  services: [confluence-shared-home, evidence-repository, backup-store]
+  public_access:
+    policies: [kestrel-storage-public-network-disabled, kestrel-storage-blob-anonymous-access-disabled, kestrel-storage-cross-tenant-replication-disabled]
+  private_network: Each account takes connections only at a private endpoint in its own spoke's private-endpoints subnet, and opens no connection out of it
+  access_logging:
+    policies: [kestrel-log-storage-blob, kestrel-log-storage-file, kestrel-log-storage-queue, kestrel-log-storage-table]
+    reaches_splunk_through: security-export
+
+cloud_databases:
+  platform_classes: [sql, postgresql]
+  services: [portal-database, vuln-database, confluence-database]
+  public_access:
+    policies: [kestrel-sql-public-network-disabled]
+    by: public_network_access_enabled = false on every PostgreSQL flexible server in infra/landing-zone/databases, which secure_config.rego requires in every plan
+  private_network: Each server takes connections only at a private endpoint in its own spoke's private-endpoints subnet, and only from that spoke's workloads
+  authentication:
+    policies: [kestrel-sql-entra-only]
+    by: Entra ID administrators through the Tier 0 group on every PostgreSQL server, with one vaulted application login per database
+  access_logging:
+    policies: [kestrel-log-sql-auditing, kestrel-log-sql-database, kestrel-postgresql-log-connections, kestrel-postgresql-log-disconnections, kestrel-postgresql-log-checkpoints, kestrel-postgresql-pgaudit]
+    by: pgaudit records DDL and role changes, set in infra/landing-zone/databases with the connection logging the definitions check
+    reaches_splunk_through: security-export
+
+on_premises_storage:
+  product: NetApp StorageGRID, one grid at the data center with its backup copies at the alternate site
+  # DISA publishes no STIG for StorageGRID, so NetApp's hardening guidance is the baseline,
+  # under the General Purpose OS SRG for its nodes' appliance operating system.
+  guidance: [NetApp's StorageGRID hardening guidelines, DISA General Purpose Operating System SRG]
+  grid:
+    - setting: TLS policy
+      value: The policy that admits only TLS 1.2 and 1.3 with the KMP's cipher suites
+      why: Every client and node connection stays within the KMP's TLS floor
+    - setting: Load balancer endpoints
+      value: HTTPS only on every S3 endpoint, with no HTTP endpoint defined
+      why: Object data never crosses the fabric in the clear
+    - setting: Legacy protocols
+      value: The Swift API, and S3 over HTTP, are not offered on any endpoint
+      why: Only the S3 API that the bucket policies govern reaches the data
+    - setting: Management interfaces
+      value: The Grid Manager and Tenant Manager listen only on the admin network in dc-oob-management, reached through CyberArk-brokered sessions from the PAWs
+      why: The array's administration stays on the out-of-band network, like every other device's
+    - setting: Local accounts
+      value: Grid and tenant administrators sign in through federation with the on-premises directory, and the grid root account's password is vaulted for break-glass
+      why: No shared or default credential administers the grid
+    - setting: Platform services
+      value: Off for every tenant, so no bucket replicates, notifies, or indexes to an endpoint outside the grid
+      why: A platform service would copy zone data past the bucket policy
+    - setting: S3 Object Lock
+      value: On for the grid, with each zone's bucket under compliance mode for its retention
+      why: The Contingency Plan relies on the object store's own retention lock
+    - setting: Audit
+      value: Audit messages for every client read and write sent to the heavy forwarders over syslog with TLS, into the storage index
+      why: The security monitoring platform sees every access to a zone
+
+  # The tenant account every zone's bucket sits in, and the groups federated from the
+  # on-premises directory that a bucket policy may admit.
+  tenant_account: "10000000000000000001"
+  principals:
+    mt1-workloads: { group: kestrel-mt1-workloads, team: Mission Team 1 }
+    mt2-workloads: { group: kestrel-mt2-workloads, team: Mission Team 2 }
+    data-team: { group: kestrel-data-team, team: Data Team }
+    ml-training: { group: kestrel-ml-training, team: ML Team }
+    report-readers: { group: kestrel-report-readers, team: every team }
+    catalog-scan: { group: kestrel-catalog-scan, team: Data Team, read_only: true }
+    backup-service: { group: kestrel-backup-service, team: Platform Team, read_only: true }
+
+  # The actions each kind of access grants. Read-only principals may hold only read.
+  access:
+    read: [s3:GetObject, s3:GetObjectVersion, s3:ListBucket]
+    write: [s3:GetObject, s3:GetObjectVersion, s3:ListBucket, s3:PutObject]
+    # The training zone's transfer reads only what a zone's owner released under F18.
+    released: [s3:GetObject, s3:GetObjectVersion]
+
+  zones:
+    - segment: dc-mt1-data-lake
+      bucket: kestrel-mt1-data-lake
+      vendor: Payload Vendor A
+      grants:
+        - { principal: mt1-workloads, access: write }
+        - { principal: data-team, access: write }
+        - { principal: ml-training, access: released, prefix: released-for-training/ }
+        - { principal: catalog-scan, access: read }
+        - { principal: backup-service, access: read }
+    - segment: dc-mt2-data-lake
+      bucket: kestrel-mt2-data-lake
+      vendor: Payload Vendor B
+      grants:
+        - { principal: mt2-workloads, access: write }
+        - { principal: data-team, access: write }
+        - { principal: ml-training, access: released, prefix: released-for-training/ }
+        - { principal: catalog-scan, access: read }
+        - { principal: backup-service, access: read }
+    - segment: dc-ml-training-zone
+      bucket: kestrel-ml-training
+      grants:
+        - { principal: ml-training, access: read }
+        - { principal: data-team, access: write }
+        - { principal: catalog-scan, access: read }
+        - { principal: backup-service, access: read }
+    - segment: dc-shared-reports
+      bucket: kestrel-shared-reports
+      grants:
+        - { principal: report-readers, access: read }
+        - { principal: mt1-workloads, access: write }
+        - { principal: mt2-workloads, access: write }
+        - { principal: data-team, access: write }
+        - { principal: catalog-scan, access: read }
+        - { principal: backup-service, access: read }
+
+  # The backup repository on the Veeam hardened repositories is reachable only from the
+  # backup service, under RC-1.2 and the dc-backup segment's rules.
+  backup_repository: Reached only by the Veeam data mover's single-use credential, under infra/backup/security.yaml
+
+  # verify-bucket-policies.yml compares each deployed policy with its rendered file after
+  # every change, and reports a difference as drift.
+  verified_by: infra/ansible/verify-bucket-policies.yml
+
+on_premises_databases:
+  # Each self-hosted engine, with the DISA STIG that hardens it. Every entry states the
+  # four settings DI-3.3.4 names. The ISSOs review each checklist by hand in STIG Manager,
+  # since DISA publishes no SCAP benchmark for these products.
+  - engine: PostgreSQL 15, Ansible Automation Platform's database
+    host: The controller's database host in the data center's management segment
+    application: aap
+    stig: DISA Crunchy Data PostgreSQL STIG
+    role: infra/ansible/roles/postgresql_hardening
+    accounts: The postgres superuser takes only local peer sign-in, and the template and sample databases beyond template0, template1, and the controller's own are dropped
+    grants: The controller's role owns only its database, and PUBLIC loses CREATE on the public schema
+    network: The listener binds to the host's address and pg_hba.conf admits only the controller hosts, over TLS with SCRAM-SHA-256
+    audit: pgaudit records DDL and role changes, and every connection and disconnection is logged to the host's journal for the forwarders
+  - engine: Microsoft SQL Server 2022, Keyfactor Command's database
+    host: The Keyfactor database host in the data center's management segment
+    application: keyfactor
+    stig: DISA Microsoft SQL Server 2022 Instance and Database STIGs
+    role: null
+    accounts: The sa login is disabled and renamed, Windows authentication only, and the sample databases are never installed
+    grants: Keyfactor's service account owns only the Keyfactor database, and guest is disabled in every user database
+    network: The instance listens on one fixed port, and the host firewall admits only the Keyfactor Command servers
+    audit: A SQL Server Audit writes logins, permission changes, and schema changes to the Windows Security log for the forwarders

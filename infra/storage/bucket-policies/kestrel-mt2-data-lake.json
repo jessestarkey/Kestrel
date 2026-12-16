@@ -1,0 +1,84 @@
+{
+  "Statement": [
+    {
+      "Sid": "mt2-workloads-write",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-mt2-workloads"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-mt2-data-lake/*",
+        "arn:aws:s3:::kestrel-mt2-data-lake"
+      ]
+    },
+    {
+      "Sid": "data-team-write",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-data-team"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-mt2-data-lake/*",
+        "arn:aws:s3:::kestrel-mt2-data-lake"
+      ]
+    },
+    {
+      "Sid": "ml-training-released",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-ml-training"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-mt2-data-lake/released-for-training/*"
+      ]
+    },
+    {
+      "Sid": "catalog-scan-read",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-catalog-scan"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-mt2-data-lake/*",
+        "arn:aws:s3:::kestrel-mt2-data-lake"
+      ]
+    },
+    {
+      "Sid": "backup-service-read",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-backup-service"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-mt2-data-lake/*",
+        "arn:aws:s3:::kestrel-mt2-data-lake"
+      ]
+    }
+  ]
+}

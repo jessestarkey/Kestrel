@@ -61,8 +61,18 @@ run "connections_need_tls_1_2_and_administrators_use_entra" {
   }
 
   assert {
-    condition     = azurerm_postgresql_flexible_server_configuration.this["dtrack/azure.extensions"].value == "PG_TRGM"
-    error_message = "Only the extension Dependency-Track needs is allowed."
+    condition     = azurerm_postgresql_flexible_server_configuration.this["dtrack/azure.extensions"].value == "PG_TRGM,PGAUDIT" && azurerm_postgresql_flexible_server_configuration.this["confluence/azure.extensions"].value == "PGAUDIT"
+    error_message = "Only the extensions each application needs, and pgaudit, are allowed."
+  }
+
+  assert {
+    condition     = alltrue([for k in ["dtrack", "confluence"] : azurerm_postgresql_flexible_server_configuration.this["${k}/pgaudit.log"].value == "DDL,ROLE" && strcontains(azurerm_postgresql_flexible_server_configuration.this["${k}/shared_preload_libraries"].value, "pgaudit")])
+    error_message = "Every server loads pgaudit and records DDL and role changes."
+  }
+
+  assert {
+    condition     = alltrue([for k in ["dtrack", "confluence"] : alltrue([for p in ["log_connections", "log_disconnections", "log_checkpoints"] : azurerm_postgresql_flexible_server_configuration.this["${k}/${p}"].value == "on"])])
+    error_message = "Every server logs connections, disconnections, and checkpoints, as the database baseline requires."
   }
 
   assert {

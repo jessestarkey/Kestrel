@@ -1,0 +1,25 @@
+# Remediation deadline exceptions. DI-4.8.7, under VPMP Section 5.
+#
+# A finding that will miss its VPMP deadline gets an entry here before the deadline
+# passes. The entry ties the finding's ticket to two records: the risk acceptance that
+# carries its residual risk, decided under the Risk Acceptance Process (RK-1.4) with
+# source kind Vulnerability, and the POA&M item that tracks the fix. This file decides
+# nothing itself. It only lets the compliance report and check_records.py read which
+# missed deadlines are covered, so the acceptance stays the one authority.
+#
+# An entry looks like this:
+#   - id: VEX-2028-001
+#     ticket: VULN-412               # the finding's ticket in the service desk's VULN project
+#     cve: CVE-2028-0001
+#     assets: [dc-app-01]            # inventory names
+#     tier: 14-day
+#     deadline: 2028-04-10           # the ticket's VPMP deadline
+#     acceptance: ACC-2028-004       # in tools/risk/acceptances.yaml, kind Vulnerability, ref the ticket
+#     poam: POAM-2028-004            # opened on or before the deadline
+#     requested: 2028-04-03          # before the deadline
+#     review_by: 2028-07-02          # 90 days for a High or Very High residual risk, 180 otherwise
+#
+# The container scan gate keeps its own accepted image vulnerabilities in
+# infra/policy/vulnerability-exceptions.yaml, since the gate reads that file when it runs.
+# No deadline has needed an exception yet.
+exceptions: []

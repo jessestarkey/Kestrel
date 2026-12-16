@@ -1,0 +1,79 @@
+# Approved maintenance and diagnostic tools. DI-2.4.4, under CMP Section 14.
+#
+# Only a tool listed here may be used to maintain a KESTREL IT asset. The Security Team
+# approves each entry and reviews it each year. Every tool is inspected at the media
+# intake station before each use, and media is scanned for malicious code there. A tool
+# that can hold program information leaves a facility only by its exit rule:
+#   sanitized   wiped with Blancco Drive Eraser, with the certificate filed on the record
+#   destroyed   destroyed on site under the Media Protection Policy and Procedures
+#   stays       never leaves the facility, and is kept in the maintenance cage
+#   exemption   leaves under a named exemption the ISSM approved, recorded here
+# Vendor-owned tools are handled as visitors: escorted, inspected on entry, and checked
+# on exit. Fleet tools stay with Maintenance Tool and Diagnostic Equipment Inspection.
+# check.py tests this file.
+#
+# NOTIONAL: KESTREL is fictional, so these approvals and dates are invented.
+
+review_days: 365
+
+tools:
+  - id: maintenance-laptops
+    what: KESTREL-owned maintenance laptops, built from the Windows golden image with the server vendors' diagnostic utilities
+    owner: IT Operations
+    vendor_owned: false
+    holds_program_information: true
+    entry: Compliance scan and malware scan at the media intake station before each use
+    exit: stays
+    approved: 2028-02-20
+    approved_by: Security Team
+
+  - id: blancco-media
+    what: Blancco Drive Eraser boot media, built from the vendor's signed image
+    owner: IT Operations
+    vendor_owned: false
+    holds_program_information: false
+    entry: Image checksum verified against the vendor's published value before each build
+    exit: stays
+    approved: 2028-02-20
+    approved_by: Security Team
+
+  - id: server-diagnostic-media
+    what: The server vendor's bootable diagnostic image, mirrored in Artifactory with its checksum
+    owner: IT Operations
+    vendor_owned: false
+    holds_program_information: false
+    entry: Checksum verified and malware scan at the media intake station
+    exit: stays
+    approved: 2028-02-20
+    approved_by: Security Team
+
+  - id: console-kits
+    what: Serial console cables and adapters for network devices, HSMs, and time servers
+    owner: IT Operations
+    vendor_owned: false
+    holds_program_information: false
+    entry: Visual inspection for added hardware
+    exit: stays
+    approved: 2028-02-20
+    approved_by: Security Team
+
+  - id: vendor-engineer-laptop
+    what: A supplier engineer's laptop, brought in for on-site repair
+    owner: The supplier
+    vendor_owned: true
+    holds_program_information: true
+    entry: Escorted, inspected, and connected only to the component under repair through a console cable, never to a KESTREL network
+    exit: exemption
+    exemption: Leaves after the escort confirms no KESTREL file, log, or support bundle was copied to it, recorded on the maintenance record
+    approved: 2028-02-20
+    approved_by: Security Team
+
+  - id: failed-drives
+    what: Drives removed from servers, arrays, and repositories during repair
+    owner: IT Operations
+    vendor_owned: false
+    holds_program_information: true
+    entry: Not applicable, since a failed drive is equipment leaving service
+    exit: destroyed
+    approved: 2028-02-20
+    approved_by: Security Team

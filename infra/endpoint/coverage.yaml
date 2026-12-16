@@ -81,7 +81,7 @@ classes:
     boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
 
   - name: RHEL servers
-    groups: [rhel9, splunk_search_heads, splunk_cluster_manager, splunk_indexers, splunk_deployment_server, splunk_heavy_forwarders]
+    groups: [rhel9, splunk_search_heads, splunk_cluster_manager, splunk_indexers, splunk_deployment_server, splunk_heavy_forwarders, postgresql_servers]
     tier: tier1
     os: rhel
     antimalware: { engine: real_time, tamper: audit }

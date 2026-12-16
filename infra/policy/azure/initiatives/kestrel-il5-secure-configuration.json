@@ -2,7 +2,7 @@
   "name": "kestrel-il5-secure-configuration",
   "properties": {
     "displayName": "KESTREL IL5 secure configuration",
-    "description": "The landing zone's guardrails, assigned at KESTREL's management group so every spoke inherits them. Tags audit in Phase 1 and deny from Phase 2. From DI-3.4.1, it also holds each managed service's platform baseline, listed in platform-baselines.yaml.",
+    "description": "The landing zone's guardrails, assigned at KESTREL's management group so every spoke inherits them. Tags audit in Phase 1 and deny from Phase 2. From DI-3.4.1, it also holds each managed service's platform baseline, listed in platform-baselines.yaml, and from DI-3.3 the storage and database baselines in infra/storage/baselines.yaml.",
     "policyType": "Custom",
     "metadata": {
       "category": "KESTREL",
@@ -161,6 +161,41 @@
       {
         "policyDefinitionReferenceId": "kestrel-ml-public-network-disabled",
         "policyDefinitionName": "kestrel-ml-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-blob-anonymous-access-disabled",
+        "policyDefinitionName": "kestrel-storage-blob-anonymous-access-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-cross-tenant-replication-disabled",
+        "policyDefinitionName": "kestrel-storage-cross-tenant-replication-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-sql-entra-only",
+        "policyDefinitionName": "kestrel-sql-entra-only",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-postgresql-log-connections",
+        "policyDefinitionName": "kestrel-postgresql-log-connections",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-postgresql-log-disconnections",
+        "policyDefinitionName": "kestrel-postgresql-log-disconnections",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-postgresql-log-checkpoints",
+        "policyDefinitionName": "kestrel-postgresql-log-checkpoints",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-postgresql-pgaudit",
+        "policyDefinitionName": "kestrel-postgresql-pgaudit",
         "parameters": {}
       }
     ]

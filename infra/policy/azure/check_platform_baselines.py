@@ -9,8 +9,8 @@ The rules, from the SADD's design for DI-3.4:
   (3) Every definition a baseline names exists, sits in an initiative assigned at the
       management group, and evaluates the baseline's resource provider, such as a vault's
       keys for a vault's baseline.
-  (4) Every definition written for DI-3.4.1 names the Microsoft built-in it mirrors, and
-      a baseline uses it.
+  (4) Every definition written for DI-3.4.1, DI-3.3.1, or DI-3.3.2 names the Microsoft
+      built-in it mirrors, and a baseline uses it.
   (5) The foundation model deployments' prompt logging exemption names its evidence, how
       it is verified, and a review within a year.
 
@@ -66,13 +66,13 @@ for b in doc['baselines']:
             elif b['type'].split('/')[0].lower() not in json.dumps(defs[name]['policyRule']).lower():
                 errors.append(f"{b['class']}: {name} does not evaluate {b['type']}")
 
-# (4) DI-3.4.1's own definitions.
+# (4) The definitions written for DI-3.4.1 and DI-3.3.
 for name, p in defs.items():
-    if p.get('metadata', {}).get('saberActivity') == 'DI-3.4.1':
+    if p.get('metadata', {}).get('saberActivity') in ('DI-3.4.1', 'DI-3.3.1', 'DI-3.3.2'):
         if not re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', p['metadata'].get('mirrorsBuiltIn', '')):
             errors.append(f'{name}: names no built-in it mirrors')
         if name not in used:
-            errors.append(f'{name}: written for DI-3.4.1 but no baseline uses it')
+            errors.append(f"{name}: written for {p['metadata']['saberActivity']} but no baseline uses it")
 
 # (5) The prompt logging exemption.
 ai = next((b for b in doc['baselines'] if b['type'] == 'Microsoft.CognitiveServices/accounts'), {})

@@ -1,0 +1,41 @@
+---
+# Renders the PostgreSQL baseline without a database server.
+# Run from infra/ansible: ansible-playbook tests/postgresql-hardening-settings.yml
+- name: Check the PostgreSQL baseline
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/postgresql_hardening/defaults/main.yml
+  # The hosts' values are set on each task, since task variables outrank the role
+  # defaults loaded through vars_files.
+  vars:
+    conf: "{{ lookup('ansible.builtin.template', '../roles/postgresql_hardening/templates/kestrel-hardening.conf.j2') }}"
+    hba: "{{ lookup('ansible.builtin.template', '../roles/postgresql_hardening/templates/pg_hba.conf.j2') }}"
+    hba_rules: "{{ hba.splitlines() | reject('match', '^\\s*(#|$)') | list }}"
+  tasks:
+    - name: The server listens on its own address, with TLS, SCRAM, and pgaudit
+      vars:
+        postgresql_hardening_listen_address: 10.10.250.40
+      ansible.builtin.assert:
+        that:
+          - conf is search("listen_addresses = '10.10.250.40'")
+          - conf is search("password_encryption = 'scram-sha-256'")
+          - conf is search("ssl_min_protocol_version = 'TLSv1.2'")
+          - conf is search("shared_preload_libraries = 'pgaudit'")
+          - conf is search("pgaudit.log = 'ddl,role'")
+          - conf is search("log_connections = on")
+          - conf is search("log_disconnections = on")
+          - conf is not search("listen_addresses = '\\*'")
+
+    - name: Only the superuser locally and the application from its hosts may connect
+      vars:
+        postgresql_hardening_app_hosts: [10.10.250.41, 10.10.250.42]
+      ansible.builtin.assert:
+        that:
+          - hba_rules | length == 3
+          - hba_rules[0] is match('local\s+all\s+postgres\s+peer$')
+          - hba_rules[1:] | select('match', '^hostssl\s+awx\s+awx\s+10\.10\.250\.4[12]/32\s+scram-sha-256$') | list | length == 2
+          - hba is not search('\btrust\b')
+          - hba is not search('\bmd5\b')
+          - hba is not search('0\.0\.0\.0/0')

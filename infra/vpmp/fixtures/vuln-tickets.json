@@ -1,0 +1,8 @@
+[
+  {"key": "VULN-401", "cve": "CVE-2028-1187", "asset": "dc-app-01", "asset_class": "RHEL server", "tier": "60-day", "opened": "2028-03-01", "due": "2028-04-30", "status": "Done", "resolved": "2028-03-21"},
+  {"key": "VULN-402", "cve": "CVE-2028-1187", "asset": "dc-app-02", "asset_class": "RHEL server", "tier": "60-day", "opened": "2028-03-01", "due": "2028-04-30", "status": "Done", "resolved": "2028-03-21"},
+  {"key": "VULN-405", "cve": "CVE-2028-1300", "asset": "dc-splunk-idx-01", "asset_class": "RHEL server", "tier": "14-day", "opened": "2028-03-20", "due": "2028-04-03", "status": "Open", "resolved": null},
+  {"key": "VULN-406", "cve": "CVE-2028-21004", "asset": "dc-adds-01", "asset_class": "Windows server", "tier": "14-day", "opened": "2028-02-14", "due": "2028-02-28", "status": "Done", "resolved": "2028-03-04"},
+  {"key": "VULN-409", "cve": "CVE-2028-1422", "asset": "dc-kvm-02-bmc", "asset_class": "Management controller", "tier": "60-day", "opened": "2028-01-10", "due": "2028-03-10", "status": "Open", "resolved": null},
+  {"key": "VULN-412", "cve": "CVE-2028-0001", "asset": "dc-app-01", "asset_class": "RHEL server", "tier": "14-day", "opened": "2028-03-27", "due": "2028-04-10", "status": "Open", "resolved": null}
+]

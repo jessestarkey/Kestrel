@@ -1,0 +1,103 @@
+{
+  "Statement": [
+    {
+      "Sid": "report-readers-read",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-report-readers"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports"
+      ]
+    },
+    {
+      "Sid": "mt1-workloads-write",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-mt1-workloads"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports"
+      ]
+    },
+    {
+      "Sid": "mt2-workloads-write",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-mt2-workloads"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports"
+      ]
+    },
+    {
+      "Sid": "data-team-write",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-data-team"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports"
+      ]
+    },
+    {
+      "Sid": "catalog-scan-read",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-catalog-scan"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports"
+      ]
+    },
+    {
+      "Sid": "backup-service-read",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-backup-service"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+---
+# Patches one ring of RHEL hosts and management controllers. DI-4.8.3 and DI-4.8.4.
+#
+# IT Operations runs this from Ansible Automation Platform once per ring, after the ring
+# before it has passed its soak in infra/vpmp/rings.yaml. Ring 2 runs one host at a time,
+# and any failure stops the run, so the second node of a pair is never touched while the
+# first is unhealthy.
+# Run from infra/ansible: ansible-playbook patch-servers.yml -e patch_ring=1 -e patch_month=2028-04
+- name: Choose the ring's hosts
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    rings: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../vpmp/rings.yaml') | from_yaml }}"
+  tasks:
+    - name: Require a ring that exists
+      ansible.builtin.assert:
+        that: (patch_ring | int) in rings.linux.rings
+        fail_msg: Set patch_ring to 1 or 2, after the ring before it has passed its soak
+
+    - name: Add the ring's servers
+      ansible.builtin.add_host:
+        name: "{{ item }}.kestrel.mil"
+        groups: patch_targets
+      loop: "{{ rings.linux.rings[patch_ring | int] }}"
+
+    - name: Add the ring's management controllers
+      ansible.builtin.add_host:
+        name: "{{ item }}.kestrel.mil"
+        groups: firmware_targets
+      loop: "{{ (rings.vendor_images | selectattr('what', 'search', 'Management controller') | first).rings[patch_ring | int] | default([]) }}"
+
+- name: Patch the ring's servers
+  hosts: patch_targets
+  become: true
+  vars:
+    ring_register: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../vpmp/rings.yaml') | from_yaml }}"
+  serial: "{{ ring_register.linux.ring_2_serial if (patch_ring | default(0) | int) == 2 else '100%' }}"
+  max_fail_percentage: 0
+  roles:
+    - os_patching
+
+# Firmware moves only to an image mirrored in Artifactory with its checksum, and one
+# controller at a time, since a failed flash takes its host's management path with it.
+- name: Update the ring's management controller firmware
+  hosts: firmware_targets
+  connection: local
+  gather_facts: false
+  serial: 1
+  max_fail_percentage: 0
+  vars:
+    firmware_image_uri: "https://artifactory.kestrel.mil/artifactory/firmware/{{ bmc_model | default('kvm-host') }}/{{ patch_month }}/bmc.bin"
+  tasks:
+    - name: Start the firmware update through Redfish
+      community.general.redfish_command:
+        category: Update
+        command: SimpleUpdate
+        baseuri: "{{ bmc_address }}"
+        username: "{{ bmc_user }}"
+        password: "{{ bmc_password }}"
+        update_image_uri: "{{ firmware_image_uri }}"
+        update_protocol: HTTPS
+      no_log: true

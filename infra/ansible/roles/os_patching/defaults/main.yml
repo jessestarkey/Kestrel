@@ -1,0 +1,14 @@
+---
+# KESTREL's RHEL patching. DI-4.8.4, under VPMP Sections 3 and 7.
+#
+# Every ring installs the same month's frozen snapshot of the Red Hat repositories from
+# Artifactory, so a patch proved in ring 1 is the patch ring 2 receives. Before it
+# installs, the role records the host's last dnf transaction as its known-good point.
+# After it installs, it reboots if the kernel or a core library changed, and fails the
+# host if any service named for it is not running, which stops the ring.
+os_patching_month: "{{ patch_month }}"
+os_patching_repo_base: https://artifactory.kestrel.mil/artifactory/rhel9-snapshots
+os_patching_repos: [baseos, appstream]
+os_patching_state_dir: /var/lib/kestrel/patching
+os_patching_health_services: [sshd, splunkforwarder]
+os_patching_reboot_timeout: 1800

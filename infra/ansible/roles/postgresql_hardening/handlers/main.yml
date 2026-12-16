@@ -1,0 +1,6 @@
+---
+# Listener, TLS, and preloaded library changes take effect only when the server starts.
+- name: Restart postgresql
+  ansible.builtin.systemd_service:
+    name: "{{ postgresql_hardening_service }}"
+    state: restarted

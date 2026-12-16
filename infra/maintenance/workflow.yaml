@@ -1,0 +1,45 @@
+# The maintenance record. DI-2.4.2, under CMP Section 14.
+#
+# Every maintenance action on a KESTREL IT asset is one Maintenance request in Jira
+# Service Management, built from this file by the Platform Team's service desk
+# automation. The request moves through the states below in order, and each transition
+# has a gate that must hold before it is allowed. Maintenance that changes a component's
+# configuration also links a change record under CMP Section 2, so its security impact
+# is assessed there. check.py tests this file against tools.yaml and CMP Section 14.
+
+service_desk: KESTREL Service Desk
+request_type: Maintenance
+record_id: 'MNT-\d{4}-\d{4}'
+
+fields:
+  - { name: Assets, required: true, means: "The Assets object keys of every component maintained" }
+  - { name: Work, required: true, means: "What will be done, and whether it is on site or off site" }
+  - { name: Performed by, required: true, means: "KESTREL staff, or the supplier engineer and their escort" }
+  - { name: Escort, required: false, means: "The escort for a supplier engineer, who is KESTREL staff cleared for the facility" }
+  - { name: Tools, required: true, means: "Each tool used, by its ID in infra/maintenance/tools.yaml" }
+  - { name: Window, required: true, means: "The approved start and end" }
+  - { name: Components removed, required: false, means: "Each component leaving the facility, with its sanitization certificate or its destruction record" }
+  - { name: Change record, required: false, means: "The linked change record, when the maintenance changes configuration" }
+  - { name: Post-maintenance check, required: true, means: "The compliance scan result that shows the component back on its baseline" }
+
+states: [Requested, Approved, In progress, Post-maintenance check, Closed]
+
+gates:
+  Approved:
+    - The owning team's lead approves
+    - The Platform Team lead also approves when any asset is Tier 0
+  In progress:
+    - The window has started
+    - Every tool is in tools.yaml and its approval is current
+    - A supplier engineer has a named escort
+    - Storage is removed or sanitized before an engineer without a clearance works on a component
+  Post-maintenance check:
+    - Every component removed has its sanitization certificate or destruction record attached
+  Closed:
+    - A compliance scan shows each component on its baseline
+    - Every control the maintenance touched is confirmed working
+    - A configuration change links its change record
+
+# Supplier remote sessions are not maintenance records. They run only through the vendor
+# host pool, under Access Process for Third-Party Support.
+remote_sessions: ID-4.7

@@ -1,6 +1,8 @@
 # KESTREL's secure baselines for its managed cloud platform services. DI-3.4.1.
 #
-# One baseline per class of managed service, keyed by its Azure resource type. Each class
+# One baseline per class of managed service, keyed by its Azure resource type. The
+# storage, sql, and postgresql classes also carry DI-3.3's storage and database baselines,
+# which infra/storage/baselines.yaml extends with the settings Azure Policy cannot see. Each class
 # lists the services in infra/network/service-integration.yaml it covers, plus the ones
 # a later phase adds, and states four areas: network, authentication, encryption, and
 # logging. An area is held either by Azure Policy definitions (policies), which must sit
@@ -22,7 +24,7 @@ baselines:
   - class: storage
     type: Microsoft.Storage/storageAccounts
     services: [confluence-shared-home, evidence-repository, backup-store]
-    network: { policies: [kestrel-storage-public-network-disabled] }
+    network: { policies: [kestrel-storage-public-network-disabled, kestrel-storage-blob-anonymous-access-disabled, kestrel-storage-cross-tenant-replication-disabled] }
     authentication: { by: "shared_access_key_enabled = false in every storage root, so only Entra ID identities reach the data" }
     encryption: { policies: [kestrel-storage-cmk, kestrel-storage-double-encryption, kestrel-storage-https-only, kestrel-storage-min-tls] }
     logging: { policies: [kestrel-log-storage-blob, kestrel-log-storage-file, kestrel-log-storage-queue, kestrel-log-storage-table] }
@@ -69,7 +71,7 @@ baselines:
     type: Microsoft.Sql/servers
     services: [portal-database]
     network: { policies: [kestrel-sql-public-network-disabled] }
-    authentication: { by: "Entra-only authentication, required when the portal database is built" }
+    authentication: { policies: [kestrel-sql-entra-only] }
     encryption: { policies: [kestrel-sql-cmk, kestrel-sql-min-tls] }
     logging: { policies: [kestrel-log-sql-auditing, kestrel-log-sql-database] }
 
@@ -82,7 +84,7 @@ baselines:
     network: { by: "Delegated subnet with public_network_access_enabled = false in infra/landing-zone/databases, which secure_config.rego requires in every plan" }
     authentication: { by: "Entra ID administrators, and one vaulted application login per database, in infra/landing-zone/databases" }
     encryption: { by: "A customer-managed key and TLS 1.2 or later, which encryption.rego and crypto.rego require in every plan" }
-    logging: { by: "The server's diagnostic setting in infra/landing-zone/databases" }
+    logging: { policies: [kestrel-postgresql-log-connections, kestrel-postgresql-log-disconnections, kestrel-postgresql-log-checkpoints, kestrel-postgresql-pgaudit] }
 
   - class: event-hubs
     type: Microsoft.EventHub/namespaces
