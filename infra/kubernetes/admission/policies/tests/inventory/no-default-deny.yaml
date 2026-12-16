@@ -1,0 +1,21 @@
+# A workload namespace that lost its default-deny policy and keeps only an allowed flow.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: analyst-portal
+  labels:
+    kestrel.mil/team: mission-team-1
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-to-llm-assistant
+  namespace: analyst-portal
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: llm-assistant

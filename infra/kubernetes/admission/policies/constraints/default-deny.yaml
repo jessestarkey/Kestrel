@@ -1,0 +1,15 @@
+# Applies the default-deny rule to every pod outside kube-system and gatekeeper-system, in
+# deny mode. The rule itself judges only KESTREL's workload namespaces, the ones
+# build_flows.py generates with a team label, so cluster add-ons in their own namespaces
+# are outside it. AP-2.17.1.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KestrelDefaultDeny
+metadata:
+  name: kestrel-default-deny
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: [Pod]
+    excludedNamespaces: [kube-system, gatekeeper-system]

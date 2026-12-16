@@ -1,0 +1,17 @@
+
+-------------------------------------------------------------------------------
+
+malware-scan/mirror/pypi-upstream-cache/packages/ab/cd/evil-1.0.tar.gz: Eicar-Test-Signature FOUND
+malware-scan/image/sha256__2b1f: Eicar-Test-Signature FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628212
+Engine version: 1.5.5
+Scanned directories: 8
+Scanned files: 4
+Infected files: 2
+Data scanned: 2.24 KiB
+Data read: 584 B (ratio 3.92:1)
+Time: 12.969 sec (0 m 12 s)
+Start Date: 2026:12:16 01:41:04
+End Date:   2026:12:16 01:41:17

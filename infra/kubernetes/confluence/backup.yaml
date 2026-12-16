@@ -18,6 +18,10 @@
 # azcopy's own end-of-job summary with its file counts. The collector token comes from
 # Platform Prod's vault under this identity's one grant. A run that cannot post still ends,
 # and the stale backup detection notices the missing record. RC-1.6.1.
+#
+# The scratch volume at /tmp is the job's own emptyDir, which the IaC scanner reads as the
+# node's /tmp. The baseline records it as a false positive. AP-2.15.2.
+# kics-scan disable=b7652612-de4e-4466-a0bf-1cd81f0c6063
 apiVersion: v1
 kind: ServiceAccount
 metadata:

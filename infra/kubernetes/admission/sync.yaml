@@ -1,0 +1,15 @@
+# What Gatekeeper copies into its cache on every AKS cluster, for rules that look past the
+# object under review. AP-2.17.1.
+#
+# The default-deny rule checks a pod's namespace for its network policies, so Gatekeeper
+# syncs namespaces and network policies and nothing else.
+apiVersion: config.gatekeeper.sh/v1alpha1
+kind: Config
+metadata:
+  name: config
+  namespace: gatekeeper-system
+spec:
+  sync:
+    syncOnly:
+      - { group: "", version: v1, kind: Namespace }
+      - { group: networking.k8s.io, version: v1, kind: NetworkPolicy }

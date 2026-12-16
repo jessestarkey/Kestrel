@@ -1,0 +1,18 @@
+# A workload namespace whose policy named default-deny was loosened to admit any caller.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: analyst-portal
+  labels:
+    kestrel.mil/team: mission-team-1
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: analyst-portal
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - {}

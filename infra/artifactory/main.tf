@@ -124,6 +124,16 @@ resource "artifactory_remote_cargo_repository" "upstream" {
   xray_index                   = true
 }
 
+# The malware quarantine, AP-2.6.2. No virtual repository lists it, Xray does not index
+# its samples, and archives are not browsable in the UI. Read access for the Security
+# Team alone is set in the instance's permission targets, which this root does not manage.
+resource "artifactory_local_generic_repository" "quarantine" {
+  key                      = local.spec.quarantine.key
+  description              = "Malware samples the pipeline's ClamAV scans flagged, kept for analysis"
+  xray_index               = false
+  archive_browsing_enabled = false
+}
+
 # Container images. KESTREL's images live only in the local repository.
 resource "artifactory_local_docker_v2_repository" "platform" {
   key        = local.spec.images.local

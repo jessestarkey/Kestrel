@@ -16,6 +16,12 @@ Splunk and Jira Service Management will track every finding's remediation status
 
 Malicious code protection will run at every entry point. Defender for Endpoint runs on every server, workstation, and VDI desktop, and Defender for Containers protects every cluster. ClamAV scans every package and image the mirror fetches and every build artifact. ModelScan checks every model file before it can load.
 
+In the pipeline, package install scripts do not run, and ClamAV scans each build's dependencies before the build uses them, its outputs before release, and each image before it is signed. The scan refuses signatures more than seven days old, and it scans the package mirror's new cache each day.
+
+## SI-3(10)
+
+A file the pipeline's malware scan flags is uploaded to a quarantine repository with its signature and source, and kept for analysis. The pushed image or cached package it came from is removed, and Splunk raises a high-severity finding that the Security Team handles as an incident.
+
 ## SI-4
 
 KESTREL will monitor itself in every location. Splunk Enterprise Security correlates telemetry from endpoints, identity, the network, the cloud, data services, the models, and the ground segment. The CSSP monitors the same telemetry around the clock under its service agreement. Monitoring is tightened after an incident and around any asset that cannot be patched.

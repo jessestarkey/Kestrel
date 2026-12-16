@@ -1,0 +1,94 @@
+# KESTREL's IaC scanning baseline. AP-2.15.1 and AP-2.15.2.
+#
+# GitLab IaC Scanning runs KICS. Its rules are tuned to the baselines Baseline
+# Configuration Standards publishes (DI-3.1) rather than to a second definition. A rule
+# that contradicts one of those baselines is turned off, and a finding the baseline
+# accepts is suppressed or dismissed. Either way it is treated like a waiver: each entry
+# names the KICS rule, why KESTREL departs from it, the Security Team member who approved
+# it, and the date the quarterly review must look at it again.
+#
+# Three kinds of entry, by how far each reaches:
+#   disabled_rules     Off for every project, in infra/gitlab/sast-ruleset.toml.
+#   file_suppressions  Off for one file, by a kics-scan disable comment in that file.
+#   dismissed          One finding, dismissed in GitLab's vulnerability report.
+# A finding no entry covers stays open with its owner, and open lists them. check.py
+# holds the ruleset and every kics-scan comment in the repository to this file.
+
+scanner: GitLab IaC Scanning, KICS
+template: infra/pipeline/templates/iac-scanning.gitlab-ci.yml
+# The approval policy blocks these. KICS's High findings appear as Critical.
+blocking: [critical, high]
+# GitLab's default, which keeps test fixtures that break the rules by design out of scans.
+excluded_paths: "spec, test, tests, tmp"
+review_cycle: Periodic (Quarterly)
+
+disabled_rules:
+  - rule: 5400f379-a347-4bdd-a032-446465fdcc6f
+    name: Trusted Microsoft Services Not Enabled
+    reason: The IL5 secure configuration denies public network access to every storage account, which is reached only through its private endpoint. The rule asks for the trusted services bypass, which would open a path around that.
+    approved_by: Kendra Voss, ISSO
+    review_by: 2028-06-30
+
+file_suppressions:
+  - file: infra/kubernetes/baseline/kube-bench.yaml
+    rules:
+      - { rule: 302736f4-b16c-41b8-befe-c0baffa0bd9d, name: Shared Host PID Namespace }
+      - { rule: 5308a7a8-06f8-45ac-bf10-791fe21de46e, name: Workload Mounting With Sensitive OS Directory }
+      - { rule: b7652612-de4e-4466-a0bf-1cd81f0c6063, name: Volume Mount With OS Directory Write Permissions }
+      - { rule: cf34805e-3872-4c08-bf92-6ff7bb0cfadb, name: Container Running As Root }
+      - { rule: 02323c00-cdc3-4fdc-a310-4f2b3e7a1660, name: Container Running With Low UID }
+    reason: The CIS node checks read the host's processes and its kubelet and system configuration as root. The four host mounts are read-only, and KICS flags them because recursiveReadOnly is unset. The namespace is the baseline's one recorded exception, runs nothing else, and reaches nothing on the network.
+    approved_by: Kendra Voss, ISSO
+    review_by: 2028-06-30
+  - file: infra/kubernetes/confluence/backup.yaml
+    rules:
+      - { rule: b7652612-de4e-4466-a0bf-1cd81f0c6063, name: Volume Mount With OS Directory Write Permissions }
+    reason: False positive. The volume at /tmp is the job's own emptyDir scratch space, not the node's /tmp.
+    approved_by: Kendra Voss, ISSO
+    review_by: 2028-06-30
+
+dismissed:
+  - rule: 2e48d91c-50e4-45c8-9312-27b625868a72
+    name: WAF Is Disabled For Azure Application Gateway
+    file: infra/landing-zone/edge/main.tf
+    reason: False positive. The gateway runs the WAF_v2 tier with its firewall policy attached through firewall_policy_id, which the rule does not read.
+    approved_by: Kendra Voss, ISSO
+    review_by: 2028-06-30
+  - rule: 4d080822-5ee2-49a4-8984-68f3d4c890fc
+    name: Key Expiration Not Set
+    file: infra/landing-zone/modules/key-vault/main.tf
+    reason: False positive. Each generated key's rotation policy sets its expiry, 30 days past its rotation, which the rule does not read.
+    approved_by: Kendra Voss, ISSO
+    review_by: 2028-06-30
+  - rule: 7750fcca-dd03-4d38-b663-4b70289bcfd4
+    name: Small Flow Logs Retention Period
+    file: [infra/landing-zone/hub/main.tf, infra/landing-zone/modules/spoke/main.tf]
+    reason: The storage account holds flow logs for 30 days on their way to Splunk, which keeps every record for 30 months under the logging baseline.
+    approved_by: Kendra Voss, ISSO
+    review_by: 2028-06-30
+  - rule: 93d88cf7-f078-46a8-8ddc-178e03aeacf1
+    name: Missing Version Specification In dnf install
+    file: infra/images/containers/build-base/Containerfile
+    reason: The job image takes the current packages from the mirror each month by design, so a fix arrives with the next build. A pinned version would hold one back.
+    approved_by: Kendra Voss, ISSO
+    review_by: 2028-06-30
+
+# Findings that stay open, each with the team that owns the file. Medium and below do not
+# block a merge, and the quarterly review checks each one again.
+open:
+  - rule: 229588ef-8fde-40c8-8756-f4f2b5825ded
+    name: Memory Requests Not Defined
+    file: infra/kubernetes/baseline/kube-bench.yaml
+    owner: Platform Team
+  - rule: f377b83e-bd07-4f48-a591-60c82b14a78b
+    name: Seccomp Profile Is Not Configured
+    file: infra/kubernetes/baseline/kube-bench.yaml
+    owner: Platform Team
+  - rule: 02323c00-cdc3-4fdc-a310-4f2b3e7a1660
+    name: Container Running With Low UID
+    file: [infra/kubernetes/secret-rotation/rotator.yaml, infra/kubernetes/confluence/backup.yaml]
+    owner: Platform Team
+  - rule: 48471392-d4d0-47c0-b135-cdec95eb3eef
+    name: Service Account Token Automount Not Disabled
+    file: [infra/kubernetes/secret-rotation/rotator.yaml, infra/kubernetes/confluence/backup.yaml, infra/kubernetes/dependency-track/vpmp-tiering.yaml]
+    owner: Platform Team

@@ -10,6 +10,7 @@ runners:
       executor = "kubernetes"
       limit = 2
       request_concurrency = 2
+      environment = ["npm_config_ignore_scripts=true", "YARN_ENABLE_SCRIPTS=false", "PIP_ONLY_BINARY=:all:"]
       [runners.kubernetes]
         namespace = "gitlab-runner-release"
         image = "artifactory.kestrel.mil/platform/build-base:2028.01.1"

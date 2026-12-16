@@ -1,0 +1,29 @@
+# Infrastructure as code scanning on every commit and merge request. AP-2.15.1.
+#
+# GitLab IaC Scanning runs KICS over every OpenTofu file, Kubernetes manifest,
+# Containerfile, and Ansible playbook in the project. That covers the landing zone
+# modules, each team's infrastructure, and the hubs' rule base. Its analyzer image comes
+# through Artifactory. Its findings use the SAST report format, so the approval policy in
+# infra/gitlab/security-policies/policy.yml holds a merge request that adds a Critical or
+# High finding until the PMO ISSE approves it. KICS's High findings appear as Critical.
+#
+# The rendered plan is checked as well. The landing zone pipeline runs Conftest with
+# infra/policy/opa on every plan before it applies, and team pipelines do the same through
+# .policy-gate-plan, since some settings resolve only once variables and modules do.
+#
+# Each project reads the program's ruleset from .gitlab/sast-ruleset.toml, and per-file
+# suppressions sit in the files themselves. infra/policy/iac/baseline.yaml records every
+# one, with its reason, approver, and review date. Test fixtures under the default
+# excluded paths are not scanned, since they break the rules by design.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [sast.gitlab-ci.yml, iac-scanning.gitlab-ci.yml]
+
+include:
+  - template: Jobs/SAST-IaC.gitlab-ci.yml
+
+variables:
+  SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
+  SAST_EXCLUDED_PATHS: "spec, test, tests, tmp"

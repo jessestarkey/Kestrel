@@ -118,6 +118,14 @@ images:
       paths: [jetstack/]
       purpose: cert-manager's controller, webhook, and CA injector, which renew workload certificates
 
+# Where the malware scan puts every file ClamAV flags, AP-2.6.2. It is a generic local
+# repository that no virtual repository lists, so no build can resolve from it. Each
+# sample keeps its signature and source as properties. Only the Security Team is to read
+# it, under a permission target set on the instance.
+quarantine:
+  key: quarantine
+  readers: Security Team
+
 # C and C++ code builds only against vendor SDKs, which enter through vendor intake
 # rather than a package index. Models enter through the AI component catalog.
 not_an_ecosystem: [C, C++]
