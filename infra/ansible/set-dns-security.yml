@@ -1,0 +1,13 @@
+---
+# Sets the trusted DNS service on the Infoblox Grid from infra/network/dns.yaml.
+# NE-3.3.1 to NE-3.3.4.
+# Run from infra/ansible: ansible-playbook -i inventories/datacenter set-dns-security.yml
+- name: Set DNSSEC, recursion, forwarding, the policy zone, and the public zone
+  hosts: infoblox_grid_master
+  connection: local
+  gather_facts: false
+  vars:
+    dns_security_register: "{{ lookup('ansible.builtin.file', '../network/dns.yaml') | from_yaml }}"
+    dns_security_base: "https://{{ inventory_hostname }}/wapi/v{{ dns_security_wapi_version }}"
+  roles:
+    - dns_security

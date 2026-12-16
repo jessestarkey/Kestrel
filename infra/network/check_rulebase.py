@@ -53,7 +53,7 @@ for r in rb['rules']:
         continue
     if MGMT & set(r['destination']):
         errors.append(f'{n}: nothing may open a connection into a management network')
-    if MGMT & set(r['source']) and not (r['flows'] == ['F43'] and r['destination'] == ['dc-security-monitoring'] and set(r['applications']) <= {'ssl', 'syslog'}):
+    if MGMT & set(r['source']) and not (r['flows'] == ['F43'] and r['destination'] == ['dc-security-monitoring'] and set(r['applications']) == {'ssl'}):
         errors.append(f'{n}: a management network sends only logs, for F43, to security monitoring')
     if not r['flows']:
         errors.append(f'{n}: an allow rule must cite the data flows it carries')

@@ -1,0 +1,160 @@
+# KESTREL's register of insecure services and protocols. NE-1.3.1, NE-1.3.2, and NE-1.3.3,
+# under CMP Section 6.
+#
+# This file holds four things. First, the protocols KESTREL prohibits, each with the
+# App-IDs the firewalls know it by, its secure replacement, and how it is found. Second,
+# the methods that find them. Third, a review of every application the shared rule base
+# allows, so a cleartext protocol can reach the rule base only with a recorded reason.
+# Fourth, the findings and the retained exceptions. check_insecure_protocols.py tests the
+# file against the rule base, the PPS baseline, the segment plan, and the Splunk detection.
+#
+# App-ID names follow Palo Alto's Applipedia as KESTREL reads it. Applipedia could not be
+# read when this file was written, so the Security Team confirms each name on Panorama.
+
+prohibited:
+  - id: telnet
+    name: Telnet
+    app_ids: [telnet]
+    ports: [tcp/23]
+    replacement: SSH through CyberArk's session hosts
+    found_by: [hub-traffic, acas]
+  - id: ftp
+    name: FTP
+    app_ids: [ftp]
+    ports: [tcp/21]
+    replacement: SFTP or HTTPS on the transfer paths in infra/transfer/paths.yaml
+    found_by: [hub-traffic, acas]
+  - id: tftp
+    name: TFTP
+    app_ids: [tftp]
+    ports: [udp/69]
+    replacement: HTTPS or SCP image loading
+    found_by: [hub-traffic, acas]
+  - id: rsh-rlogin
+    name: rsh and rlogin
+    app_ids: [rsh, rlogin]
+    ports: [tcp/513, tcp/514]
+    replacement: SSH through CyberArk's session hosts
+    found_by: [hub-traffic, acas]
+  - id: snmp-v1-v2c
+    name: SNMP v1 and v2c
+    app_ids: [snmpv1, snmpv2]
+    ports: [udp/161, udp/162]
+    replacement: SNMPv3 with authentication and privacy, where a device needs SNMP at all
+    found_by: [hub-traffic, acas]
+  - id: cleartext-syslog
+    name: Syslog without TLS
+    app_ids: [syslog]
+    ports: [udp/514, tcp/514]
+    replacement: Syslog over TLS to the forwarders' listeners in infra/splunk/sources.yaml
+    found_by: [hub-traffic, rulebase-review]
+  - id: cleartext-http
+    name: HTTP carrying content
+    app_ids: [web-browsing]
+    ports: [tcp/80]
+    replacement: HTTPS. HTTP stays only as a redirect at the edge, and for signed revocation data, as the review below records
+    found_by: [hub-traffic, acas, rulebase-review]
+  - id: smbv1
+    name: SMBv1
+    # App-ID may carry SMB versions as sub-applications of ms-ds-smb. Until the Security
+    # Team confirms that on Panorama, the host baselines and ACAS find SMBv1.
+    app_ids: []
+    ports: [tcp/445]
+    replacement: SMB 3 with signing
+    found_by: [acas, host-baseline]
+  - id: unsigned-ldap
+    name: Unsigned or unsealed LDAP
+    # The firewalls see signed and unsigned LDAP as the same application, so the domain
+    # controllers themselves find unsigned binds.
+    app_ids: []
+    ports: [tcp/389, udp/389]
+    replacement: LDAP with signing and channel binding, or LDAPS
+    found_by: [directory-events]
+    owned_by: The domain controllers' baseline, under the Identity focus area's directory outcomes. This register lists the row so the protocol is tracked, and the owning role sets and reports it.
+  - id: legacy-tls
+    name: SSL and TLS below 1.2
+    app_ids: []
+    ports: [any]
+    replacement: TLS 1.2 with CNSA suites, or TLS 1.3, under the KMP's TLS baseline
+    found_by: [acas, decryption-logs]
+
+# How each kind of finding is made. Phase 1 methods run now, and later methods join as
+# their components arrive. None of them probes the ground segment, which is watched only
+# passively.
+methods:
+  hub-traffic:
+    phase: 1
+    how: The hubs' traffic logs in Splunk, searched for every prohibited App-ID, whether the session was allowed or denied
+    detection: infra/splunk/detections/insecure-protocols.yaml
+  acas:
+    phase: 1
+    how: ACAS's credentialed scans, whose service detection and TLS version checks report each listening cleartext service and each legacy TLS version
+  rulebase-review:
+    phase: 1
+    how: The rule base review below, which this file's check repeats on every change
+  host-baseline:
+    phase: 1
+    how: The STIG roles and their scans, which hold each host's SMB and remote access settings
+  directory-events:
+    phase: 1
+    how: The domain controllers' unsigned bind events, collected in the directory source
+  decryption-logs:
+    phase: 2
+    how: The hubs' decryption logs, which record each session's TLS version once decryption policy rules govern the traffic
+  corelight:
+    phase: 2
+    how: The Corelight sensors on the data center's span ports, which see protocols inside the fabric that never cross a hub
+  passive-ot:
+    phase: 3
+    how: The Guardian sensors in each ground segment zone, which watch without probing
+
+# Every application an allow rule names, by what protects it. A new application in the
+# rule base fails the check until it is classified here.
+rulebase_review:
+  encrypted: [ssl, ssh]
+  # Signing and sealing for these are enforced on the hosts, so the protocol rows above
+  # that the hosts own (SMBv1, unsigned LDAP) are where a weak use is found.
+  protected_by_host: [kerberos, ldap, msrpc, msrpc-base, ms-ds-smb, ms-wmi]
+  # Cleartext the program keeps. Each names the only rules that may carry it and why.
+  cleartext_permitted:
+    - application: web-browsing
+      rules: [f29-revocation]
+      ppsm: [PPS-04, PPS-06]
+      reason: DoD PKI publishes its CRLs over HTTP. Each CRL is signed by its issuing authority, and only crl.disa.mil is reachable.
+    - application: ocsp
+      rules: [f29-revocation]
+      ppsm: [PPS-04, PPS-06]
+      reason: OCSP responses are signed by the responder, and only ocsp.disa.mil is reachable.
+    - application: ntp
+      rules: [f29-time]
+      ppsm: [PPS-07]
+      reason: The data center's time servers check against DoD's time service, which offers no authenticated NTP. Time integrity is held by the GNSS references and drift monitoring under DE-3.4.
+    - application: dns
+      rules: [f25-devtest-to-shared-services, f41-vdi-image-build, f29-dns-forwarding]
+      ppsm: [PPS-10, PPS-11, PPS-12, PPS-13]
+      reason: The resolvers and DoD's resolvers support no encrypted transport between them. Every resolver validates DNSSEC, and lookups across the circuits stay inside the IPsec tunnels.
+    - application: ping
+      rules: [f48-scanning, f48-tier0-scanning]
+      reason: ICMP echo carries no data, and only the vulnerability scanners may send it.
+
+# Insecure services and protocols found, each disabled or carried as an exception.
+# A finding is open until its protocol is disabled and the same method no longer finds
+# it, and an open finding must name its owner and a due date.
+findings:
+  - id: IP-001
+    protocol: cleartext-syslog
+    where: Rule base rules f10-telemetry-to-monitoring and f43-management-logs-to-monitoring
+    found_by: rulebase-review
+    detail: Both log rules allowed the syslog App-ID as well as ssl. Every sender uses TLS, which App-ID identifies as ssl, so the extra App-ID let cleartext syslog reach the forwarders' TLS ports.
+    status: disabled
+    action: Removed syslog from both rules. The rule base check now admits only ssl on the F43 rule.
+    owner: Platform Team
+
+# Insecure protocols a legacy system cannot be moved off (NE-1.3.3). Each is confined to
+# a segment and its named peers, carried in a tunnel where the endpoints allow one,
+# watched more closely, registered in the PPS baseline, and approved by the board.
+#
+# There are none today. The payload processing workstation would become the one entry
+# only if the AO re-dates CCSD tailoring action 3. Its entry would then confine its
+# transfer to the reserved ground segment zone and the data lake.
+exceptions: []

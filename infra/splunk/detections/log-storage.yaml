@@ -1,0 +1,28 @@
+# Operations on KESTREL's own log stores. DE-2.2.2.
+#
+# Every legitimate change to a log store's retention, export, or deletion settings comes
+# through a merge request and the pipeline, so any such change raises a finding the
+# analyst matches to its merge request. Azure's records reach Splunk through the activity
+# log, which the Azure administrators cannot edit in Splunk. Splunk's own records also go
+# to the CSSP, as platform.yaml's cssp_audit_copy sets. Field names are the AzureActivity
+# table's and Splunk's own, confirmed against the first records each delivers.
+detections:
+  - name: Change to a log store's retention, deletion, or export
+    description: Someone changed the security workspace, its tables, its data export, the export hub, or a diagnostic setting, purged workspace data, or changed Splunk's index settings or ran Splunk's delete command. The analyst matches the change to its merge request and pipeline run. A change with no merge request is treated as tampering with the audit record.
+    search: >-
+      (index=azure Type=AzureActivity ActivityStatusValue="Success" OperationNameValue IN ("MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/WRITE", "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/DELETE", "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/PURGE/ACTION", "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/TABLES/WRITE", "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/TABLES/DELETE", "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/DATAEXPORTS/WRITE", "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/DATAEXPORTS/DELETE", "MICROSOFT.EVENTHUB/NAMESPACES/DELETE", "MICROSOFT.EVENTHUB/NAMESPACES/EVENTHUBS/WRITE", "MICROSOFT.EVENTHUB/NAMESPACES/EVENTHUBS/DELETE", "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE"))
+      OR (index=_configtracker "indexes.conf")
+      OR (index=_audit action=search search="*| delete*")
+      | eval store=case(index=="azure", _ResourceId, index=="_configtracker", "splunk:indexes.conf", true(), "splunk:delete command")
+      | eval actor=case(index=="azure", Caller, index=="_audit", user, true(), "splunkd")
+      | eval operation=case(index=="azure", OperationNameValue, index=="_configtracker", "configuration change", true(), "delete command")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count BY store actor operation
+      | table first_seen last_seen store actor operation count
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [store, actor, operation]
+    drilldown:
+      name: The actor's other changes over the last day
+      search: (index=azure Type=AzureActivity Caller="$actor$") OR (index=_audit user="$actor$") earliest=-24h

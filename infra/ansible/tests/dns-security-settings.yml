@@ -1,0 +1,53 @@
+---
+# Checks the structures the dns_security role writes, without reaching the Grid.
+# Run from infra/ansible: ansible-playbook -i inventories/datacenter tests/dns-security-settings.yml
+- name: Check the trusted DNS settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/dns_security/defaults/main.yml
+  vars:
+    rulebase: "{{ lookup('ansible.builtin.file', '../../network/rulebase.yaml') | from_yaml }}"
+  tasks:
+    # The role's defaults hold an empty register, and vars_files outranks play vars, so
+    # the register loads as a fact here.
+    - name: Load the DNS register
+      ansible.builtin.set_fact:
+        dns_security_register: "{{ lookup('ansible.builtin.file', '../../network/dns.yaml') | from_yaml }}"
+
+    - name: Every resolver validates, with no exempt zone, and recurses only for KESTREL
+      ansible.builtin.assert:
+        that:
+          - dns_security_grid_dns.dnssec_enabled
+          - dns_security_grid_dns.dnssec_validation_enabled | bool
+          - dns_security_grid_dns.dnssec_negative_trust_anchors | length == 0
+          - dns_security_grid_dns.recursive_query_list | map(attribute='permission') | unique | list == ['ALLOW']
+          - dns_security_grid_dns.recursive_query_list | map(attribute='address') | list == ['10.10.0.0/16', '10.20.0.0/16', '10.30.0.0/16']
+
+    - name: Only the members the forwarding rule carries forward, and only to DoD's resolvers
+      ansible.builtin.assert:
+        that:
+          - dns_security_forwarders | length == 4
+          - "'alt-nios-01.kestrel.mil' not in dns_security_forwarders"
+          - "'dc-nios-gm-01.kestrel.mil' not in dns_security_forwarders"
+          - dns_security_forward_to | map(attribute='address') | list == dns_security_register.outside_names.forward_addresses
+          - (rulebase.rules | selectattr('name', 'equalto', 'f29-dns-forwarding') | first).destination == [dns_security_register.outside_names.forward_to]
+
+    - name: The policy zone is local and logs every hit
+      ansible.builtin.assert:
+        that:
+          - dns_security_policy_zone.rpz_type == 'LOCAL'
+          - dns_security_policy_zone.log_rpz
+          - "'dns.google' in dns_security_register.policy_zone.block"
+
+    - name: The public zone is signed with P-384 and NSEC3, with keys rolled on schedule
+      ansible.builtin.assert:
+        that:
+          - dns_security_key_params.ksk_algorithms[0].algorithm == 'ECDSAP384SHA384'
+          - dns_security_key_params.zsk_algorithms[0].algorithm == 'ECDSAP384SHA384'
+          - dns_security_key_params.next_secure_type == 'NSEC3'
+          - dns_security_key_params.enable_ksk_auto_rollover | bool
+          - dns_security_key_params.ksk_rollover | int == 31536000
+          - dns_security_key_params.zsk_rollover | int == 2592000
+          - dns_security_key_params.signature_expiration | int == 345600
