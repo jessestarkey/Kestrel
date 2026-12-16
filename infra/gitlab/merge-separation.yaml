@@ -1,0 +1,40 @@
+# Separation of duties on every merge that reaches a release. AP-4.3.2, under ASP Section 5.
+#
+# GitLab refuses at the merge any approval by the merge request's author or by anyone who
+# committed to it, through the approval policy in security-policies/policy.yml. That check
+# works on GitLab accounts, so a second account of the same person, or a bot, gets past
+# it. Before the release key signs anything, the release pipeline's merge-separation job
+# resolves every approver and author of every merge in the release to a person through
+# Entra ID, with infra/pipeline/scripts/merge_separation.py, and refuses the release when:
+#   (1) an approver resolves to the same person as the author or any committer
+#   (2) an approver is a non-person identity, such as a bot or an agent's account
+#   (3) an approver or an author cannot be resolved to an Entra account
+#   (4) an approver does not hold an approval entitlement for the project's team
+#   (5) fewer than min_approvals approvals remain once those are set aside
+# Entra ID links a person's accounts, one per tier, by the employeeId attribute, which
+# Entra Connect synchronizes from Active Directory's employeeID.
+
+min_approvals: 1
+upn_domain: kestrel.mil
+person_attribute: employeeId
+graph: https://dod-graph.microsoft.us
+
+# The Entra groups whose members may approve a merge in each team's subgroup: the team's
+# own developers, and the Platform Team and Security Team developers, who approve as code
+# owners on sensitive paths. The PMO ISSE approves SAST exceptions through the Program
+# Office bundle. Group names follow the entitlement catalog's KESTREL-{team}-Developers.
+approver_groups:
+  all: [KESTREL-PLT-Developers, KESTREL-SEC-Developers, KESTREL-PMO-Staff]
+  teams:
+    platform: KESTREL-PLT-Developers
+    data: KESTREL-DAT-Developers
+    ml: KESTREL-ML-Developers
+    mt1: KESTREL-MT1-Developers
+    mt2: KESTREL-MT2-Developers
+    fleet: KESTREL-FLT-Developers
+    security: KESTREL-SEC-Developers
+
+# GitLab accounts that act for no one person, beyond the bot users GitLab marks itself.
+# They may author changes, and never approve one.
+non_person_accounts:
+  - kestrel-coding-agent

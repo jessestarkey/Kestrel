@@ -277,9 +277,9 @@ sources:
 
   - id: source-control
     outcome: AP-2.18
-    what: GitLab's audit events, including changes to branch protection, approval rules, and merges, and the job events of the pipeline integrity guard and the malware quarantine
+    what: GitLab's audit events, including changes to branch protection, approval rules, CI/CD variables, and merges, and every approval and override, and the job events of the pipeline integrity guard, the governance scans, the merge separation check, the malware quarantine, and each bundle verification
     collected_at: cloud
-    transport: GitLab Ultimate's audit event streaming, and the KESTREL group's job event webhook, to the HTTP Event Collector on the heavy forwarders. The heavy forwarders keep only those two jobs' events and drop the rest before indexing, so they do not count against the license.
+    transport: GitLab Ultimate's audit event streaming, and the KESTREL group's job event webhook, to the HTTP Event Collector on the heavy forwarders. The heavy forwarders keep only those jobs' events and drop the rest before indexing, so they do not count against the license.
     index: app
     parser: { kind: kestrel-app, sourcetype: ["gitlab:audit", "gitlab:job"] }
     data_models: [Change]

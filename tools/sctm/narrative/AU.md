@@ -78,7 +78,7 @@ Audit records will be stored on a separate system from the components they descr
 
 ## AU-9(3)
 
-Audit records will be protected cryptographically. Splunk hashes each batch it writes, GitLab's audit stream is hashed in batches, and the provenance ledger's entries are hash-chained and signed, so any alteration is detectable.
+Audit records will be protected cryptographically. Splunk hashes each batch it writes, GitLab's audit stream included, and the provenance ledger's entries are hash-chained and signed, so any alteration is detectable.
 
 ## AU-9(4)
 

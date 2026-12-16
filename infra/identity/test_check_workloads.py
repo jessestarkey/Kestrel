@@ -21,6 +21,8 @@ CASES = {
     'a grant on a key the vault does not hold': ('{ spoke: plat-prod, kind: key, name: release-signing,', '{ spoke: plat-prod, kind: key, name: release-signing-old,'),
     'a second Entra host': ('entra_hosts: [login.microsoftonline.us]', 'entra_hosts: [login.microsoftonline.us, graph.microsoft.us]'),
     'the rotator writing a secret it does not rotate': ('      - { spoke: plat-prod, kind: secret, name: confluence-db-password, role: Key Vault Secrets Officer }', '      - { spoke: plat-prod, kind: secret, name: confluence-license, role: Key Vault Secrets Officer }'),
+    'a team runner reading the directory': ('    azure_roles: [{ spoke: mt2-devtest, role: Contributor }]\n', '    azure_roles: [{ spoke: mt2-devtest, role: Contributor }]\n    graph_roles: [User.Read.All]\n'),
+    'the release runner writing the directory': ('graph_roles: [User.Read.All, GroupMember.Read.All]', 'graph_roles: [User.Read.All, GroupMember.ReadWrite.All]'),
     'another workload writing a secret': ('      - { spoke: plat-prod, kind: secret, name: confluence-db-password, role: Key Vault Secrets User }', '      - { spoke: plat-prod, kind: secret, name: confluence-db-password, role: Key Vault Secrets Officer }'),
 }
 failed = []

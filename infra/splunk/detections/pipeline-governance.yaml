@@ -1,0 +1,143 @@
+# Detections over Certification to Field's own controls: branch protection, approvals,
+# release bundle integrity, and the pipeline's credentials. AP-4.1.1, AP-4.2.2, AP-4.3.1,
+# AP-4.3.2, and AP-2.25.2.
+#
+# The records come from GitLab's audit event stream and from the job events the heavy
+# forwarders keep, in infra/splunk/render.py's KEPT_JOBS. Every index hashes its records,
+# and no Platform Team role in Splunk can edit or delete them, so a record of an approval
+# or an override stays as GitLab sent it. The event type names are GitLab's, and are
+# confirmed against the first events the stream delivers.
+detections:
+  # AP-4.2.2. A bundle member's digest does not match the signed manifest, a member is
+  # missing, something was added, or the manifest's signature fails. Even a benign cause is
+  # a control failure, so it goes to incident response rather than the release gate.
+  - name: Release bundle failed integrity verification
+    description: A verify-bundle job failed, so a deployment was stopped because the release bundle no longer matches the manifest signed when it was assembled. Treat it as possible tampering between build and deployment, and open an incident under the IRP.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="verify-bundle-*" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS target BY project_name ref sha pipeline_id
+    severity: critical
+    security_domain: threat
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The release pipeline's jobs at that commit
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" sha="$sha$" earliest=-24h
+
+  # AP-4.3.1. An approval or a protection was set aside, or a merge went through with a
+  # policy violation. Each is the override an assessor asks about first.
+  - name: Approval or branch protection bypassed
+    description: GitLab recorded a bypass of the approval policy or of branch protection, a merge with an unresolved or dismissed policy violation, a merge by a project bot, or the deletion of a merged merge request. Confirm who did it and why, and that the change went through Certification to Field.
+    search: >-
+      index=app sourcetype="gitlab:audit"
+      event_type IN ("security_policy_merge_request_bypass", "security_policy_protected_branch_bypass", "security_policy_user_push_bypass", "security_policy_access_token_push_bypass", "security_policy_service_account_push_bypass", "merge_request_branch_bypassed_by_security_policy", "security_policy_merge_request_merged_with_policy_violations", "merge_request_merged_with_dismissed_security_policy", "merge_request_merged_by_project_bot", "merged_merge_request_deleted")
+      | stats count values(event_type) AS event_type values(author_name) AS author_name BY entity_path
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [entity_path]
+    drilldown:
+      name: The project's audit events over the last day
+      search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" earliest=-24h
+
+  # AP-4.1.1 and AP-4.3.1. The group-level controls that enforce the branch protection
+  # standard: the approval policy, the push rules, and the group's approval settings.
+  - name: Central branch protection or approval policy changed
+    description: Someone changed the group's approval policy, its push rules, its merge request approval settings, or a protected branch's existence. Any of these can loosen the standard in infra/gitlab/branch-protection.yaml for every project at once.
+    search: >-
+      index=app sourcetype="gitlab:audit"
+      event_type IN ("security_policy_create", "security_policy_update", "security_policy_delete", "policy_project_updated", "group_push_rules_reject_unsigned_commits_updated", "project_push_rules_reject_unsigned_commits_updated", "group_push_rules_commit_committer_check_updated", "project_push_rules_commit_committer_check_updated", "allow_author_approval_updated", "allow_committer_approval_updated", "retain_approvals_on_push_updated", "require_password_to_approve_updated", "project_require_password_to_approve_updated", "allow_overrides_to_approver_list_per_merge_request_updated", "protected_branch_created", "protected_branch_removed")
+      | stats count values(event_type) AS event_type values(author_name) AS author_name BY entity_path
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [entity_path]
+    drilldown:
+      name: The group's or project's audit events over the last day
+      search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" earliest=-24h
+
+  # AP-4.3.1. The approval record depends on the stream itself. A changed or deleted
+  # destination, or a day with no events, means approvals may no longer be recorded.
+  - name: GitLab audit stream changed or silent
+    description: GitLab's audit event stream to Splunk was changed or deleted, or no audit event arrived in the last 24 hours. Approvals and overrides are not being recorded until the stream is restored.
+    search: >-
+      | tstats count AS events WHERE index=app sourcetype="gitlab:audit" earliest=-24h
+      | appendcols [ search index=app sourcetype="gitlab:audit" earliest=-1h event_type IN ("destroy_event_streaming_destination", "update_event_streaming_destination", "deleted_group_audit_event_streaming_destination", "updated_group_audit_event_streaming_destination", "destroy_instance_event_streaming_destination", "update_instance_event_streaming_destination", "deleted_instance_audit_event_streaming_destination", "updated_instance_audit_event_streaming_destination") | stats count AS changes values(author_name) AS author_name ]
+      | fillnull value=0 changes
+      | where events=0 OR changes>0
+      | eval stream="gitlab:audit"
+    severity: high
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [stream]
+    drilldown:
+      name: The audit stream's volume over the last week
+      search: index=app sourcetype="gitlab:audit" earliest=-7d | timechart span=1h count
+
+  # AP-4.3.2. The release gate refused a release whose merges an approver also authored,
+  # as the same person through another account, or whose approver lacked the entitlement.
+  - name: Release refused for merge separation of duties
+    description: The merge-separation job refused a release, because a merge in it was approved by the person who wrote it, by a non-person identity, or by someone without the approval entitlement. Find the merge in the job's report and have it reviewed again by an entitled second person.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="merge-separation" build_status=failed
+      | stats latest(build_status_changed_at) AS refused_at BY project_name ref sha pipeline_id
+    severity: high
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [project_name, sha]
+    drilldown:
+      name: The release pipeline's jobs at that commit
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" sha="$sha$" earliest=-24h
+
+  # AP-2.25.2. A CI/CD variable outside the credential register, or one created or changed
+  # at any level, including the instance, which the daily audit cannot read.
+  - name: CI/CD variable outside the credential register
+    description: The daily CI variable audit failed, so GitLab holds a CI/CD variable the register does not allow, or a masked, hidden, or credential-named one. A credential belongs in Key Vault or a federated token. Remove the variable, and rotate whatever it held.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="ci-variable-audit" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name]
+    drilldown:
+      name: CI/CD variable changes over the last week
+      search: index=app sourcetype="gitlab:audit" event_type IN ("ci_variable_created", "ci_variable_updated", "ci_group_variable_created", "ci_group_variable_updated", "ci_instance_variable_created", "ci_instance_variable_updated") earliest=-7d
+
+  - name: CI/CD variable created or changed
+    description: Someone created or changed a CI/CD variable at the project, group, or instance level. Confirm it is in infra/pipeline/credentials.yaml and holds no credential.
+    search: >-
+      index=app sourcetype="gitlab:audit"
+      event_type IN ("ci_variable_created", "ci_variable_updated", "ci_group_variable_created", "ci_group_variable_updated", "ci_instance_variable_created", "ci_instance_variable_updated")
+      | stats count values(event_type) AS event_type values(author_name) AS author_name BY entity_path
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [entity_path]
+    drilldown:
+      name: The variable changes over the last day
+      search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" event_type="ci_*variable*" earliest=-24h
+
+  # AP-4.1.1 and AP-2.25.2. A scan that stops running stops reporting drift.
+  - name: Governance scan failed or missed
+    description: The branch protection scan or the CI variable audit has not succeeded in the last 26 hours. Drift and stored credentials go unreported until it runs.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name IN ("branch-protection-scan", "ci-variable-audit") earliest=-26h
+      | append [| makeresults | eval build_name=split("branch-protection-scan,ci-variable-audit", ",") | mvexpand build_name]
+      | stats count(eval(build_status="success")) AS succeeded latest(build_status) AS last_status BY build_name
+      | where succeeded=0
+    severity: medium
+    security_domain: audit
+    schedule: "0 6 * * *"
+    earliest: -26h
+    suppress_fields: [build_name]
+    drilldown:
+      name: The scan's runs over the last week
+      search: index=app sourcetype="gitlab:job" build_name="$build_name$" earliest=-7d

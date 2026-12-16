@@ -16,7 +16,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 |---|---|
 | Program / System Name | KESTREL |
 | ASP Version | 1.11 |
-| Date | 2028-01-30 |
+| Date | DATE-PENDING |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -40,7 +40,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.8 | 2028-01-10 | PMO ISSE | Opened each application record at intake, completed it at release, and set its values from the tagging framework, in Sections 1 and 5 |
 | 1.9 | 2028-01-10 | PMO ISSE | Stated in Section 5 that an application's mission criticality can differ from where it runs, and that AI records take the AI/ML Security Plan's rating |
 | 1.10 | 2028-01-30 | PMO ISSE | Took add-ons into intake in Section 1, with a field naming the product each extends, for SABER v2.0's change to AP-1.2.1 |
-| 1.11 | DATE-PENDING | PMO ISSE, with the Platform Team | Added install script suppression, malware scanning and quarantine, base image lineage, IaC scanning with its misconfiguration baseline, and the network policy gate to Section 3, and the network policy setting to the appendix |
+| 1.11 | DATE-PENDING | PMO ISSE, with the Platform Team | Added install script suppression, malware scanning and quarantine, base image lineage, IaC scanning with its misconfiguration baseline, and the network policy gate to Section 3, and the network policy setting to the appendix. Added pipeline credentials to Section 3, and the branch protection standard, the approval record, separation of duties, and release bundle integrity to Section 5 |
 
 ---
 
@@ -144,7 +144,7 @@ An accepted risk joins the Architecture Risk Tracking register (`AP-5.1`). A cha
 
 ## 3. Secure Coding and Dependency Standards
 
-*Traces to AP-2.2.1, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, and AP-2.11.4.*
+*Traces to AP-2.2.1, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, AP-2.11.4, AP-2.25.1, and AP-2.25.2.*
 
 **Approved languages.**
 
@@ -227,6 +227,8 @@ A scan refuses signatures more than seven days old, and flags any archive it can
 
 **Network policy.** Every workload runs in a namespace generated from the approved flow map, which denies all traffic both ways and allows only the team's mapped flows. A release may carry a network policy only when it matches an approved one word for word, and may carry no namespace or Cilium policy of its own. The pipeline's manifest gate refuses anything else, and admission refuses a pod whose namespace has lost its default-deny policy. A new flow is added to the flow map first, through Communication Requirements Mapping (`NE-1.5`).
 
+**Pipeline credentials.** A pipeline job obtains every credential it uses in one of four ways, and the [credential register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/credentials.yaml) records which. The runner's workload identity signs in to Azure, and GitLab issues an ID token for each service the job calls, scoped to that one service. A GitLab job token covers calls back to GitLab, and both kinds of token expire with the job. Any secret still needed, such as a GitLab access token or a state passphrase, is read from Key Vault at run time, and only the runners the register names may read it. No CI/CD variable holds a credential, because GitLab shows a variable to anyone who can change the pipeline. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/check_credentials.py) in the Validate infrastructure workflow fails a template that reads an unregistered credential or a secret its runner was not granted. A daily [audit](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/ci_variable_audit.py) reads every group and project variable in GitLab and reports any that is not in the register, without printing a value.
+
 ---
 
 ## 4. Adversarial Code Review
@@ -254,7 +256,17 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 ## 5. Release Risk and Registry Hygiene
 
-*Traces to AP-4.5.1, AP-4.7.1, AP-4.7.2, and AP-5.4.1.*
+*Traces to AP-4.1.1, AP-4.1.2, AP-4.2.1, AP-4.2.2, AP-4.3.1, AP-4.3.2, AP-4.5.1, AP-4.7.1, AP-4.7.2, and AP-5.4.1.*
+
+**Branch protection.** Every repository in the KESTREL group meets the [branch protection standard](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/branch-protection.yaml). No one pushes or force pushes to a protected branch, and a merge needs a passing pipeline, the code owners' approval, and a second reviewer. Neither the author nor anyone who committed to the change may approve it, and every commit is signed. GitLab enforces the review rules at the group through an approval policy that no project can loosen and no user, role, or token can bypass. The group's push rule rejects unsigned commits.
+
+**Drift.** A daily [scan](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/branch_protection_scan.py) reads each repository's settings from GitLab and compares them with the standard. It opens an issue in a repository that has drifted, naming the settings to restore, for the team that owns the subgroup. The team restores them within five business days, and the next scan closes the issue. A repository that cannot conform, such as a vendor's mirror, needs an exception the ISSM approves. It names the rule, the compensating measure, and an expiry no more than 90 days out.
+
+**The approval record.** GitLab streams every review, approval, dismissal, and override in the group to Splunk, which hashes each batch it writes. No Platform Team administrator holds a Splunk role that could change it. Splunk raises a finding on any bypass of the approval policy or branch protection, any merge with a policy violation, any change to the central policy, and any day the stream falls silent.
+
+**Separation of duties.** Before the release key signs, the release pipeline resolves every approver and author of each merge in the release to a person through Entra ID, by employeeId. It refuses the release when an approver is also an author or committer under another account, or is a bot or an agent. It also refuses an approver who cannot be resolved, or who is not in the project team's developer group or the Platform Team, Security Team, or Program Office groups. The [rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/merge-separation.yaml) name those groups.
+
+**Bundle integrity.** When the release runner assembles a release bundle, it records the SHA-256 digest of every file and image in a manifest, and signs the manifest with the release key. Before each deployment to a production spoke or an on-premises target, a job verifies the signature and every member against the manifest. The deployment job repeats the check in its own workspace. A changed, missing, or added member stops the deployment with no override. Splunk raises a critical finding, and the Security Team works it as an incident.
 
 **Registration at release.** Before the release key signs anything, the release pipeline completes the application's Assets record. It refuses an application with no record, one still proposed, or one retired. It then records the release's version, environment, endpoints, repository, commit, and image digest, and marks the application fielded.
 

@@ -48,3 +48,9 @@ vdi_access = {
   cssp      = { requestor_group_ids = ["00000000-0000-0000-0000-00000000a034"], approver_group_id = "00000000-0000-0000-0000-00000000a043" }
   vendor    = { requestor_group_ids = ["00000000-0000-0000-0000-00000000a035"], approver_group_id = "00000000-0000-0000-0000-00000000a044" }
 }
+
+# Workload identities with Graph roles, from Platform Prod's spoke output
+# workload_principal_ids, the same IDs as landing-zone/spokes/common.tfvars. Notional.
+workload_principal_ids = {
+  runner-release = "00000000-0000-0000-0000-000000000216"
+}

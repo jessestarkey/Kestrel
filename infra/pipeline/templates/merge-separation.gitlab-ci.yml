@@ -1,0 +1,41 @@
+# Separation of duties on every merge in a release, before the release key signs. AP-4.3.2.
+#
+# GitLab's approval policy already refuses an approval by a merge request's author or
+# committers, account by account. This job checks the same thing person by person. It
+# resolves every approver, author, and committer of each merge since the previous release
+# tag through Entra ID, and refuses the release when an approver is the same person as an
+# author, is a non-person identity, cannot be resolved, or lacks the approval entitlement.
+# infra/gitlab/merge-separation.yaml sets the rules.
+#
+# It runs on the protected release runner. That runner's identity alone holds Graph's
+# User.Read.All and GroupMember.Read.All, and its namespace alone may reach Graph, under
+# infra/kubernetes/cluster/release-runner-graph-egress.yaml. The release signing job
+# needs this one, so a refused release is never signed. Splunk raises the failure from
+# the group's job events.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: merge-separation.gitlab-ci.yml
+#   release: { extends: .verify-provenance, needs: [build, register, merge-separation], then the release signing job }
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
+
+merge-separation:
+  extends: .azure-workload-identity
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  allow_failure: false
+  script:
+    - export PIPELINE_GUARD_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-guard-token)"
+    - python3.12 infra/pipeline/scripts/merge_separation.py infra/gitlab/merge-separation.yaml
+  artifacts:
+    when: always
+    paths: [merge-separation.json]
+    expire_in: 1 year

@@ -10,8 +10,8 @@
 # templates project's job token allowlist admits for the KESTREL group, and runs
 # scripts/pipeline_guard.py against the project. GUARD_REF matches the policy's own
 # ref, which infra/gitlab/check.py confirms. PIPELINE_GUARD_TOKEN is a read_api group
-# access token, held as a protected, masked, and hidden CI/CD variable on the KESTREL
-# group, which the policy forbids a project from overriding. A failure reaches Splunk
+# access token held in Platform Prod's Key Vault, not a CI/CD variable, and the job reads
+# it at run time with its runner's workload identity. AP-2.25.2. A failure reaches Splunk
 # through the group's job event webhook, in infra/gitlab/webhooks.yaml.
 
 variables:
@@ -22,4 +22,5 @@ pipeline-integrity:
   image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   script:
     - git clone --quiet --depth 1 --branch "$GUARD_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/guard
+    - export PIPELINE_GUARD_TOKEN="$(python3.12 /tmp/guard/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-guard-token)"
     - python3.12 /tmp/guard/scripts/pipeline_guard.py
