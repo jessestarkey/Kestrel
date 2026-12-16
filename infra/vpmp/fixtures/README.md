@@ -1,0 +1,1 @@
+These exports are a notional sample, shaped like a Jira Service Management export of the VULN project and an ACAS export of open findings. They exist so `test_compliance.py` can prove the compliance report sorts each case correctly. KESTREL is fictional, and none of these findings exist.

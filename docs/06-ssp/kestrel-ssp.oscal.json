@@ -2570,6 +2570,11 @@
               "text": "Evidence record for DA-3.10.2"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-1.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-1.4.1"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-2.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for RC-2.1.1"
@@ -5495,6 +5500,26 @@
               "text": "Evidence record for DI-3.2.5"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.3.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.3.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.3.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.3.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.3.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.3.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.3.4"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.4.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-3.4.1"
@@ -5582,6 +5607,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-4.8.3"
             }
           ],
           "by-components": [
@@ -9569,6 +9601,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.1"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9598,6 +9637,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.2"
             }
           ],
           "by-components": [
@@ -9639,6 +9685,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9668,6 +9721,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.4"
             }
           ],
           "by-components": [
@@ -9701,6 +9761,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9732,6 +9799,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9761,6 +9835,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.4"
             }
           ],
           "by-components": [
@@ -9932,6 +10013,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -9961,6 +10049,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.4.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.4.3"
             }
           ],
           "by-components": [
@@ -13135,6 +13230,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.7/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-4.8.7"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.4.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for RK-1.4.1"
@@ -14027,6 +14127,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.3.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-2.3.3"
             }
           ],
           "by-components": [
@@ -15403,6 +15510,16 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-4.8.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-4.8.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-4.8.4"
             }
           ],
           "by-components": [
@@ -15434,6 +15551,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.6/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-4.8.6"
             }
           ],
           "by-components": [
@@ -15843,6 +15967,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.8/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-4.8.8"
             }
           ],
           "by-components": [

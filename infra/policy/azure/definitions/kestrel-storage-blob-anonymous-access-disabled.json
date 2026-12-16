@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-storage-blob-anonymous-access-disabled",
+  "properties": {
+    "displayName": "KESTREL: anonymous blob access disallowed on storage accounts",
+    "description": "Deny a storage account that allows anonymous read access to its blobs. Mirrors Microsoft built-in 4fa4b6c0-31ca-4c0d-b10d-24b96f62a751, Storage account public access should be disallowed.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.3.1",
+      "nistControls": [
+        "CM-2",
+        "AC-3"
+      ],
+      "mirrorsBuiltIn": "4fa4b6c0-31ca-4c0d-b10d-24b96f62a751"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess",
+            "notEquals": "false"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

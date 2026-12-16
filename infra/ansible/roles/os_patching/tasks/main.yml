@@ -1,0 +1,70 @@
+---
+- name: Require the month being installed
+  ansible.builtin.assert:
+    that: os_patching_month is match('^\d{4}-\d{2}$')
+    fail_msg: Set patch_month to the snapshot's month, such as 2028-04
+
+- name: Write the snapshot repositories
+  ansible.builtin.template:
+    src: kestrel-snapshot.repo.j2
+    dest: /etc/yum.repos.d/kestrel-snapshot.repo
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Make the patching state directory
+  ansible.builtin.file:
+    path: "{{ os_patching_state_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Read the last dnf transaction
+  ansible.builtin.command:
+    argv: [dnf, -q, history, info, last]
+  register: os_patching_last
+  changed_when: false
+
+# The rollback point VPMP Section 3 names, alongside the snapshot taken on the KVM host.
+- name: Record it as the known-good point
+  ansible.builtin.copy:
+    content: "{{ os_patching_last.stdout }}\n"
+    dest: "{{ os_patching_state_dir }}/known-good-{{ os_patching_month }}.txt"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install the month's updates from the snapshot only
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    update_only: true
+    disablerepo: "*"
+    enablerepo: "{{ os_patching_repos | map('regex_replace', '^', 'kestrel-snapshot-') | join(',') }}"
+  register: os_patching_result
+
+- name: Ask whether the host needs a reboot
+  ansible.builtin.command:
+    argv: [needs-restarting, -r]
+  register: os_patching_restart
+  changed_when: false
+  failed_when: os_patching_restart.rc not in [0, 1]
+
+- name: Reboot when the kernel or a core library changed
+  ansible.builtin.reboot:
+    reboot_timeout: "{{ os_patching_reboot_timeout }}"
+  when: os_patching_restart.rc == 1
+
+- name: Read the services
+  ansible.builtin.service_facts:
+
+- name: Fail the ring if a named service is not running
+  ansible.builtin.assert:
+    that: >-
+      os_patching_health_services
+      | reject('in', ansible_facts.services | dict2items
+               | selectattr('value.state', 'equalto', 'running')
+               | map(attribute='value.name') | map('regex_replace', '\.service$', '') | list)
+      | list | length == 0
+    fail_msg: A service the host needs is not running after patching. Roll the host back under VPMP Section 3.

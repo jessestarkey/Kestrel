@@ -1,0 +1,6 @@
+# KESTREL's PostgreSQL baseline. DI-3.3.4. Managed by Ansible from the
+# postgresql_hardening role. postgresql.conf includes this directory last, so these
+# values win.
+{% for name, value in postgresql_hardening_settings.items() %}
+{{ name }} = {{ value }}
+{% endfor %}

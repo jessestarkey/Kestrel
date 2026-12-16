@@ -1,0 +1,9 @@
+# KESTREL's PostgreSQL client authentication. DI-3.3.4. Managed by Ansible from the
+# postgresql_hardening role. The superuser signs in only locally, by peer, and the
+# application role only from its hosts, over TLS with SCRAM-SHA-256. No other entry
+# exists, so every other connection is refused.
+# TYPE     DATABASE  USER  ADDRESS  METHOD
+local      all       postgres       peer
+{% for host in postgresql_hardening_app_hosts %}
+hostssl    {{ postgresql_hardening_database }}  {{ postgresql_hardening_app_role }}  {{ host }}/32  scram-sha-256
+{% endfor %}

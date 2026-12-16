@@ -1,0 +1,61 @@
+---
+- name: Include the KESTREL drop-in directory from postgresql.conf
+  ansible.builtin.lineinfile:
+    path: "{{ postgresql_hardening_data_dir }}/postgresql.conf"
+    regexp: "^#?include_dir"
+    line: "include_dir = 'conf.d'"
+  notify: Restart postgresql
+
+- name: Make the drop-in directory
+  ansible.builtin.file:
+    path: "{{ postgresql_hardening_data_dir }}/conf.d"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0700"
+
+- name: Write the baseline settings
+  ansible.builtin.template:
+    src: kestrel-hardening.conf.j2
+    dest: "{{ postgresql_hardening_data_dir }}/conf.d/kestrel-hardening.conf"
+    owner: postgres
+    group: postgres
+    mode: "0600"
+  notify: Restart postgresql
+
+- name: Write the client authentication rules
+  ansible.builtin.template:
+    src: pg_hba.conf.j2
+    dest: "{{ postgresql_hardening_data_dir }}/pg_hba.conf"
+    owner: postgres
+    group: postgres
+    mode: "0600"
+  notify: Restart postgresql
+
+- name: Apply the settings before checking the database
+  ansible.builtin.meta: flush_handlers
+
+# The STIG's account and grant checks: no CREATE for PUBLIC on the public schema, and
+# pgaudit created so the preloaded library records into the log.
+- name: Revoke CREATE on the public schema and create pgaudit
+  ansible.builtin.command:
+    argv: [psql, -v, ON_ERROR_STOP=1, -d, "{{ postgresql_hardening_database }}", -c,
+           "REVOKE CREATE ON SCHEMA public FROM PUBLIC; CREATE EXTENSION IF NOT EXISTS pgaudit;"]
+  become: true
+  become_user: postgres
+  changed_when: false
+
+- name: List the databases on the server
+  ansible.builtin.command:
+    argv: [psql, -At, -c, "SELECT datname FROM pg_database"]
+  become: true
+  become_user: postgres
+  register: postgresql_hardening_databases
+  changed_when: false
+
+# A sample or leftover database is removed by hand after review, so a drop never runs
+# unattended against a production engine.
+- name: Fail on any database the baseline does not keep
+  ansible.builtin.assert:
+    that: postgresql_hardening_databases.stdout_lines | difference(postgresql_hardening_kept_databases) | length == 0
+    fail_msg: "Remove these databases: {{ postgresql_hardening_databases.stdout_lines | difference(postgresql_hardening_kept_databases) }}"

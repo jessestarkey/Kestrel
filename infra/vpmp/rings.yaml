@@ -1,0 +1,100 @@
+# KESTREL's patch rings, and what patches each host. DI-4.8.3 and DI-4.8.4, under VPMP
+# Sections 3 and 7.
+#
+# Every host in the Ansible inventory is patched by exactly one path. Windows hosts take
+# Configuration Manager's monthly software update group through a phased deployment, one
+# phase per ring. RHEL hosts take the month's frozen repository snapshot through
+# patch-servers.yml, one ring at a time. Vendor appliances and management controllers
+# take their vendor's images, through the same rings. check_rings.py holds this file to
+# the inventory and to VPMP Section 3's soak periods.
+#
+# Configuration Manager cannot run a phased deployment from an automatic deployment rule.
+# The rule therefore only builds the month's software update group, and IT Operations
+# starts the phased deployment from that group.
+#
+# NOTIONAL: KESTREL is fictional, so the collections and snapshot names are invented.
+
+# The rings, as VPMP Section 3 sets them. soak_days is the shortest time a ring runs
+# without a failure before the next begins.
+rings:
+  - { ring: 0, covers: "Each team's dev/test spoke, and the IT Operations lab servers", soak_days: 2 }
+  - { ring: 1, covers: "Stage, and the alternate site's standbys for Tier 0 and on-premises patches", soak_days: 3 }
+  - { ring: 2, covers: "Production, one node of each redundant pair at a time", soak_days: 0 }
+
+windows:
+  mechanism: Configuration Manager in the Tier 0 enclave
+  update_group:
+    rule: KESTREL Windows monthly
+    template: Patch Tuesday
+    adds_to: A new software update group each month, so each month's set stays fixed through every ring
+    deployment: Required
+  # Phases of the phased deployment. A phase starts the next only when its success
+  # percentage is met and its deferral has passed. Production is split in two, so the
+  # second node of each pair waits until the first is healthy.
+  phases:
+    - phase: ring-0
+      ring: 0
+      collection: KESTREL Patch Ring 0
+      success_percent: 95
+      defer_days: 2
+      hosts: []
+    - phase: ring-1
+      ring: 1
+      collection: KESTREL Patch Ring 1
+      success_percent: 100
+      defer_days: 3
+      hosts: [alt-adds-01, alt-adfs-01, kpaw-alt-01, alt-vault-01]
+    - phase: ring-2a
+      ring: 2
+      collection: KESTREL Patch Ring 2 First Nodes
+      success_percent: 100
+      defer_days: 1
+      hosts: [dc-adds-01, dc-adfs-01, dc-ca-01, kpaw-dc-01, dc-cm-01, dc-vbr-01, dc-vault-01, dc-pvwa-01]
+    - phase: ring-2b
+      ring: 2
+      collection: KESTREL Patch Ring 2 Second Nodes
+      success_percent: 100
+      defer_days: 0
+      hosts: [dc-adds-02, dc-adfs-02, dc-ca-02, kpaw-dc-02]
+  maintenance_window: Weekly, Saturday 01:00 to 05:00 UTC, applied to software updates only, on every ring collection
+
+linux:
+  mechanism: Ansible Automation Platform, running infra/ansible/patch-servers.yml
+  snapshot: The month's frozen copy of the Red Hat repositories in Artifactory, so every ring installs the same packages
+  # Ring 2 runs one host at a time, so no two nodes of a pair are down together.
+  rings:
+    1: [alt-dns-01, alt-kvm-01, alt-kvm-02, alt-vhr-01, alt-rfs-01, alt-splunk-hf-01, alt-splunk-hf-02, dc-imagebuild-01]
+    2: [dc-dns-01, dc-dns-02, dc-kvm-01, dc-kvm-02, dc-kvm-03, dc-kvm-04, dc-app-01, dc-app-02, dc-vhr-01, dc-rfs-01,
+        dc-splunk-sh-01, dc-splunk-es-01, dc-splunk-cm-01, dc-splunk-idx-01, dc-splunk-idx-02, dc-splunk-idx-03,
+        dc-splunk-ds-01, dc-splunk-hf-01, dc-splunk-hf-02, dc-aapdb-01]
+  ring_2_serial: 1
+
+# Appliances and controllers that take vendor images rather than packages. Each image is
+# mirrored in Artifactory with its checksum before ring 1 starts.
+vendor_images:
+  - what: Management controller firmware on the KVM hosts
+    mechanism: Redfish SimpleUpdate through patch-servers.yml's firmware play
+    rings: { 1: [alt-kvm-01-bmc, alt-kvm-02-bmc], 2: [dc-kvm-01-bmc, dc-kvm-02-bmc, dc-kvm-03-bmc, dc-kvm-04-bmc] }
+  - what: Entrust KeyControl Vault
+    mechanism: The vendor's upgrade bundle, applied by IT Operations through each node's web interface
+    rings: { 1: [alt-kc-01], 2: [dc-kc-01] }
+  - what: Infoblox NIOS
+    mechanism: The Grid Manager's staged upgrade, members before the Grid Master
+    rings: { 2: [dc-nios-gm-01] }
+
+# Assets patched outside the inventory, each by the path the VPMP names.
+other_paths:
+  - { what: AKS node images and Kubernetes patch versions, by: "The cluster module's NodeImage and patch upgrade channels, inside each cluster's weekly maintenance window" }
+  - { what: Container images, by: "A rebuild from the patched base through the release pipeline, never a patch in place" }
+  - { what: VDI session hosts, by: "The monthly golden image rebuild, then a rolling replacement of each host pool" }
+  - { what: Managed PostgreSQL and SQL servers, by: "The provider, inside each server's scheduled maintenance window" }
+  - { what: Firewalls and network devices, by: "Panorama and each device's staged upgrade, under Network Resource Configuration Governance" }
+  - { what: "Fleet equipment, from Phase 3", by: "VPMP Section 4" }
+
+# Where each ring rolls back to, and how many known-good points are kept. A backout is
+# possible only while its point still exists, so each depth covers a full month.
+rollback:
+  - { asset: Windows hosts, point: "Configuration Manager's uninstall, or the snapshot taken before patching", keep: 2 monthly snapshots }
+  - { asset: RHEL hosts, point: "The dnf transaction recorded before patching, or the snapshot", keep: 2 monthly snapshots }
+  - { asset: Management controllers, point: "The previous firmware image, held in Artifactory", keep: 2 images }
+  - { asset: Vendor appliances, point: "The vendor's previous image, held in Artifactory", keep: 2 images }
