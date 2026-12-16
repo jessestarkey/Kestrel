@@ -1,0 +1,56 @@
+# Compiler and linker hardening for every build that produces native code. AP-2.2.3.
+#
+# A build job extends the hidden job for its language, which sets the coding standard's
+# flags in the variables each toolchain reads. The flags are the profiles in
+# infra/policy/coding-standard/standard.yaml, and check.py there holds this file to them.
+# A build that overrides CFLAGS or LDFLAGS must append to them, not replace them.
+#
+# The flags alone prove nothing, since vendored subprojects, release paths, and toolchain
+# upgrades drop them without anyone noticing. So a verify job reads each produced binary
+# and fails when one lacks a property its profile requires and no waiver in
+# infra/policy/hardening/waivers.yaml covers it. Signing and release wait for it.
+#
+# No toolchain image exists yet for C, C++, Go, or Rust, since no team builds native code
+# so far. Each toolchain image the Platform Team adds pins its compiler, as the standard's
+# toolchains section names, and the first native project includes this template.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: native-hardening.gitlab-ci.yml
+#   build:  { extends: .native-build-c, script: [make, 'cp build/tracker dist/'] }
+#   verify: { extends: .verify-native-hardening, needs: [build], variables: { NATIVE_PROFILE: c, BINARIES: dist/* } }
+#   sign:   { extends: .sign-image, needs: [build, verify, ...] }
+
+.native-build-c:
+  variables:
+    CFLAGS: "-O2 -Wall -Wformat -Wformat=2 -Wconversion -Wimplicit-fallthrough -Werror=format-security -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -D_GLIBCXX_ASSERTIONS -fstrict-flex-arrays=3 -fstack-clash-protection -fstack-protector-strong -fcf-protection=full -fPIE"
+    CXXFLAGS: "-O2 -Wall -Wformat -Wformat=2 -Wconversion -Wimplicit-fallthrough -Werror=format-security -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -D_GLIBCXX_ASSERTIONS -fstrict-flex-arrays=3 -fstack-clash-protection -fstack-protector-strong -fcf-protection=full -fPIE"
+    LDFLAGS: "-pie -Wl,-z,nodlopen -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--as-needed -Wl,--no-copy-dt-needed-entries"
+
+.native-build-go:
+  variables:
+    GOFLAGS: "-buildmode=pie -trimpath"
+    CGO_ENABLED: "0"
+
+# A Go build that links C code. The C parts take the c profile's flags, and the external
+# linker makes relocations fully read-only, which Go's own linker does not.
+.native-build-go-cgo:
+  variables:
+    GOFLAGS: '-buildmode=pie -trimpath "-ldflags=-linkmode=external -extldflags=-Wl,-z,relro,-z,now,-z,noexecstack"'
+    CGO_ENABLED: "1"
+    CGO_CFLAGS: "-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -fstack-clash-protection -fstack-protector-strong -fcf-protection=full"
+
+# Rust's stable compiler already builds position-independent executables with full
+# relocation read-only on Linux. Clippy refuses an unsafe block with no SAFETY comment.
+.native-build-rust:
+  before_script:
+    - cargo clippy --locked --all-targets -- -D clippy::undocumented_unsafe_blocks
+
+.verify-native-hardening:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - test -n "$NATIVE_PROFILE" && test -n "$BINARIES"
+    # BINARIES is a glob the shell expands to the produced files.
+    - python3.12 infra/pipeline/scripts/binary_hardening.py --profile "$NATIVE_PROFILE" --project "$CI_PROJECT_PATH" $BINARIES

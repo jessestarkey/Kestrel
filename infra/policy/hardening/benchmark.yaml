@@ -1,0 +1,39 @@
+# KESTREL's container hardening benchmark, as the pipeline checks it. AP-2.16.1.
+#
+# The benchmark is the restricted Pod Security Standard plus the runtime baseline's
+# privilege, filesystem, and resource settings (infra/kubernetes/runtime-baseline). Trivy
+# evaluates it in two places before an image is signed. First, it reads the pushed image's
+# configuration, where the user the image runs as is set. Second, it reads the release's
+# Kubernetes manifests, where privilege escalation, host access, capabilities, and limits
+# are set. The required checks below are the ones that fail a release. Every other Trivy
+# finding is reported in the job log and does not block, such as DS-0026, since
+# Kubernetes runs the liveness and readiness probes rather than an image's HEALTHCHECK.
+#
+# A required check that fails stops the release unless a waiver in waivers.yaml covers it
+# for that project and subject. hardening_gate.py applies this file, and check.py holds
+# it to the runtime baseline and the template.
+
+scanner:
+  image: artifactory.kestrel.mil/dockerhub/aquasec/trivy:0.77.0
+  # The checks embedded in the pinned release. KESTREL has no route to the public checks
+  # bundle, so a new check arrives with a new Trivy version, through Artifactory.
+  checks: embedded, --skip-check-update
+template: infra/pipeline/templates/container-hardening.gitlab-ci.yml
+
+required:
+  - { id: DS-0002, target: image, title: "Image user should not be 'root'", enforces: RB-04 }
+  - { id: KSV-0012, target: manifest, title: Runs as root user, enforces: RB-04 }
+  - { id: KSV-0001, target: manifest, title: Can elevate its own privileges, enforces: RB-05 }
+  - { id: KSV-0003, target: manifest, title: "Default capabilities: some containers do not drop all", enforces: RB-05 }
+  - { id: KSV-0005, target: manifest, title: SYS_ADMIN capability added, enforces: RB-05 }
+  - { id: KSV-0022, target: manifest, title: Specific capabilities added, enforces: RB-05 }
+  - { id: KSV-0017, target: manifest, title: Privileged, enforces: RB-05 }
+  - { id: KSV-0104, target: manifest, title: Seccomp policies disabled, enforces: RB-06 }
+  - { id: KSV-0014, target: manifest, title: Root file system is not read-only, enforces: RB-07 }
+  - { id: KSV-0011, target: manifest, title: CPU not limited, enforces: RB-09 }
+  - { id: KSV-0018, target: manifest, title: Memory not limited, enforces: RB-09 }
+  - { id: KSV-0009, target: manifest, title: Access to host network, enforces: RB-10 }
+  - { id: KSV-0024, target: manifest, title: Access to host ports, enforces: RB-10 }
+  - { id: KSV-0008, target: manifest, title: Access to host IPC namespace, enforces: Host Namespaces }
+  - { id: KSV-0010, target: manifest, title: Access to host PID, enforces: Host Namespaces }
+  - { id: KSV-0023, target: manifest, title: hostPath volumes mounted, enforces: HostPath Volumes }

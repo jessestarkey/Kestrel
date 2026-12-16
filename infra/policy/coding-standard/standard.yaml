@@ -1,0 +1,134 @@
+# KESTREL's secure coding standard. AP-2.2.1, AP-2.2.3, and AP-2.2.4, under ASP Section 3.
+#
+# The standard has four parts, each stated so a reviewer or a tool can judge compliance:
+#   languages        the approved languages and frameworks, matching the ASP's table
+#   prohibited       what developers may not call or write, each with what enforces it
+#   required         the pattern each flaw class KESTREL's stack produces must follow
+#   error_handling   what an application may show a user and where the detail goes
+#   build_hardening  the compiler and linker settings each native build must apply
+# The first version draws its entries from the Application Security and Development STIG,
+# OWASP ASVS 5.0, and the OpenSSF Compiler Options Hardening Guide for C and C++. Each
+# annual review adds the flaw classes SAST and the penetration tests find most often in
+# KESTREL's code, since a class that repeats across teams is a missing entry here.
+#
+# Semgrep-syntax rules in infra/gitlab/semgrep/coding-standard.yml carry the prohibited
+# and error handling entries a pattern can find. The program ruleset installs them beside
+# GitLab's own rules, so a finding appears in the merge request like any other. check.py
+# holds this file to those rules, the ASP, and the build template.
+
+version: "1.0"
+review_cycle: Periodic (Annual)
+
+languages:
+  - { language: Go, use: New services and the Platform Team's automation, frameworks: [the standard library net/http, gRPC] }
+  - { language: Rust, use: New services that parse untrusted or vendor-format data, frameworks: [axum, tonic] }
+  - { language: Python, use: "Machine learning, data pipelines, and agents", frameworks: [FastAPI, PyTorch] }
+  - { language: TypeScript, use: Web front ends, frameworks: [React] }
+  - { language: C, use: Only where a vendor SDK requires it, frameworks: [the vendor SDK] }
+  - { language: C++, use: Only where a vendor SDK requires it, frameworks: [the vendor SDK] }
+  - { language: Java, use: Only where a vendor SDK requires it, frameworks: [the vendor SDK] }
+
+# Each entry's asp text appears word for word in the ASP's Prohibited list. enforced_by
+# names the Semgrep rules that find it, or the other control that does.
+prohibited:
+  - id: CS-P01
+    asp: Evaluating or executing untrusted input, such as `eval` or a shell command built from it
+    cwe: [CWE-78, CWE-95]
+    enforced_by: { semgrep: [kestrel-python-eval, kestrel-python-shell, kestrel-go-shell, kestrel-ts-eval, kestrel-ts-child-process] }
+  - id: CS-P02
+    asp: SQL or queries built by string concatenation
+    cwe: [CWE-89]
+    enforced_by: { semgrep: [kestrel-python-sql-concat, kestrel-go-sql-concat, kestrel-java-sql-concat, kestrel-ts-sql-template] }
+  - id: CS-P03
+    asp: Loading a pickled or serialized model or object from outside the program, unless ModelScan has passed it (`AI-4.7`)
+    cwe: [CWE-502]
+    enforced_by: { semgrep: [kestrel-python-pickle, kestrel-java-object-stream], also: ModelScan at model intake, AI-4.7 }
+  - id: CS-P04
+    asp: Turning off certificate or hostname checking
+    cwe: [CWE-295]
+    enforced_by: { semgrep: [kestrel-python-tls-verify, kestrel-go-tls-verify, kestrel-ts-tls-verify, kestrel-rust-tls-verify] }
+  - id: CS-P05
+    asp: MD5 or SHA-1 for any security purpose
+    cwe: [CWE-327, CWE-328]
+    enforced_by: { semgrep: [kestrel-python-weak-hash, kestrel-go-weak-hash, kestrel-ts-weak-hash, kestrel-java-weak-hash] }
+  - id: CS-P06
+    asp: Secrets in code, configuration, or pipeline variables
+    cwe: [CWE-798]
+    enforced_by: { other: GitLab push protection and Secret Detection, AP-2.4, and the pipeline credential register, AP-2.25 }
+  - id: CS-P07
+    asp: Rust `unsafe` blocks without a `SAFETY:` comment giving the reason and a Section 4 review
+    cwe: [CWE-119]
+    enforced_by: { other: "Clippy's undocumented_unsafe_blocks lint, denied in the native build template, and code owner review of each unsafe block" }
+  - id: CS-P08
+    asp: "In C and C++, the unbounded string functions `gets`, `strcpy`, `strcat`, `sprintf`, and `vsprintf`"
+    cwe: [CWE-120, CWE-787]
+    enforced_by: { semgrep: [kestrel-c-unbounded-string] }
+
+# The pattern each flaw class must follow. Default GitLab SAST rules, the ASP's Section 2
+# security tests, and DAST check most of them, and code review checks the rest.
+required:
+  - { id: CS-R01, flaw: OS command injection, cwe: CWE-78, pattern: "Call a program by path with an argument list, never through a shell" }
+  - { id: CS-R02, flaw: SQL injection, cwe: CWE-89, pattern: Bind every value as a query parameter through the driver or ORM }
+  - { id: CS-R03, flaw: Cross-site scripting, cwe: CWE-79, pattern: "Render through the framework's escaping, and never insert raw HTML from data" }
+  - { id: CS-R04, flaw: Path traversal, cwe: CWE-22, pattern: "Resolve a file name against a fixed base directory, and refuse any result outside it" }
+  - { id: CS-R05, flaw: Deserialization of untrusted data, cwe: CWE-502, pattern: "Parse outside data only as JSON, Protocol Buffers, or another schema-checked format" }
+  - { id: CS-R06, flaw: Input validation, cwe: CWE-20, pattern: "Check every input on the server against a schema, and reject anything outside it" }
+  - { id: CS-R07, flaw: Server-side request forgery, cwe: CWE-918, pattern: Call only destinations from a configured allow list, never a URL taken from a request }
+  - { id: CS-R08, flaw: XML external entities, cwe: CWE-611, pattern: Turn off external entities and DTD processing in every XML parser }
+  - { id: CS-R09, flaw: Log injection, cwe: CWE-117, pattern: "Write logs as structured fields, never by joining user input into a message string" }
+  - { id: CS-R10, flaw: Integer overflow in sizes, cwe: CWE-190, pattern: "Check arithmetic on lengths and counts before it sizes a buffer or an allocation" }
+  - { id: CS-R11, flaw: Cryptographic choices, cwe: CWE-327, pattern: "Call the platform cryptography library and take the algorithm from configuration, per KMP Section 1" }
+
+# AP-2.2.4. What an application shows a user when something fails, and where the detail
+# goes. verified_by names the check each rule gets.
+error_handling:
+  - id: CS-E01
+    rule: "A user sees a generic message and a correlation ID, never a stack trace, exception text, query fragment, file path, or internal host name"
+    verified_by: { semgrep: [kestrel-go-error-to-client, kestrel-python-flask-debug, kestrel-ts-error-stack], test: "the ASP's Section 2 output test, with malformed input" }
+  - id: CS-E02
+    rule: "Sign-in and account recovery give the same response and timing whether or not the account exists"
+    verified_by: { test: a security test that compares the responses for a real and an unknown account }
+  - id: CS-E03
+    rule: "Each request runs under a handler at the service boundary that catches every error, logs it, and returns the generic response"
+    verified_by: { review: code review against this standard }
+  - id: CS-E04
+    rule: "The diagnostic detail goes to Splunk under the correlation ID, through Application/API Logging (DE-2.4), where only the owning team and the Security Team can read it"
+    verified_by: { test: "the ASP's Section 2 logging test, which finds the event in Splunk" }
+  - id: CS-E05
+    rule: "An error denies the request. Code never falls back to allowing access when a check fails"
+    verified_by: { review: code review against this standard, also: the authorization tests in ASP Section 2 }
+  - id: CS-E06
+    rule: "Debug modes, profilers, and verbose error pages are off in every release build"
+    verified_by: { semgrep: [kestrel-python-flask-debug], also: "runtime baseline RB-17" }
+
+# AP-2.2.3. The settings every build that produces native code applies, and the
+# properties binary_hardening.py requires of what it produced. The c flags follow the
+# OpenSSF guide's recommended set, plus its x86_64 control-flow flag, and need GCC 14 as
+# GCC Toolset 14 ships it on UBI 9. Go's own linker marks relocations read-only only in
+# part, so a pure Go build is held to pie and nx, and a cgo build links externally with
+# the c linker flags.
+build_hardening:
+  toolchains:
+    c: GCC Toolset 14 on KESTREL's UBI 9 base image
+    go: The Go release the Platform Team pins in each Go toolchain image
+    rust: The stable Rust release the Platform Team pins in each Rust toolchain image
+  profiles:
+    c:
+      languages: [C, C++]
+      cflags: "-O2 -Wall -Wformat -Wformat=2 -Wconversion -Wimplicit-fallthrough -Werror=format-security -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -D_GLIBCXX_ASSERTIONS -fstrict-flex-arrays=3 -fstack-clash-protection -fstack-protector-strong -fcf-protection=full"
+      ldflags: "-Wl,-z,nodlopen -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--as-needed -Wl,--no-copy-dt-needed-entries"
+      executable: "-fPIE -pie"
+      shared_library: "-fPIC -shared"
+      required: [pie, relro, nx, stack-protector, fortify, cfi]
+    go:
+      languages: [Go]
+      goflags: "-buildmode=pie -trimpath"
+      required: [pie, nx]
+    go-cgo:
+      languages: [Go]
+      goflags: '-buildmode=pie -trimpath "-ldflags=-linkmode=external -extldflags=-Wl,-z,relro,-z,now,-z,noexecstack"'
+      required: [pie, relro, nx]
+    rust:
+      languages: [Rust]
+      clippy: "-D clippy::undocumented_unsafe_blocks"
+      required: [pie, relro, nx]

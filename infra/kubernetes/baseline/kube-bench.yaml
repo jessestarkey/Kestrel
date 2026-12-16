@@ -1,7 +1,8 @@
 # kube-bench, which checks every cluster's nodes against the CIS AKS Benchmark each
 # week. DI-3.2.4.
 #
-# This follows kube-bench's own AKS job, pinned to v0.17.0 and pulled through Artifactory.
+# This follows kube-bench's own AKS job, pinned to v0.17.0 and pulled through Artifactory's
+# Docker Hub remote.
 # Checking a node needs the host's process namespace and read-only views of its kubelet
 # and system configuration, so this one namespace is the baseline's only exception to
 # the restricted Pod Security Standard. Nothing else runs in it, and the job reaches
@@ -9,7 +10,8 @@
 # forwards to Splunk with the rest of the cluster's logs.
 #
 # The same needs are accepted deviations from the IaC scanner's rules, recorded in
-# infra/policy/iac/baseline.yaml. AP-2.15.2.
+# infra/policy/iac/baseline.yaml, AP-2.15.2, and waived from the container hardening
+# benchmark as HW-001 in infra/policy/hardening/waivers.yaml, AP-2.16.2.
 # kics-scan disable=302736f4-b16c-41b8-befe-c0baffa0bd9d,5308a7a8-06f8-45ac-bf10-791fe21de46e,b7652612-de4e-4466-a0bf-1cd81f0c6063,cf34805e-3872-4c08-bf92-6ff7bb0cfadb,02323c00-cdc3-4fdc-a310-4f2b3e7a1660
 apiVersion: v1
 kind: Namespace
@@ -45,12 +47,15 @@ spec:
         spec:
           hostPID: true
           automountServiceAccountToken: false
+          securityContext:
+            seccompProfile: { type: RuntimeDefault }
           restartPolicy: Never
           containers:
             - name: kube-bench
-              image: artifactory.kestrel.mil/aquasec/kube-bench:v0.17.0
+              image: artifactory.kestrel.mil/dockerhub/aquasec/kube-bench:v0.17.0
               command: ["kube-bench", "run", "--targets", "node", "--benchmark", "aks-1.8", "--json"]
               resources:
+                requests: { cpu: 100m, memory: 128Mi }
                 limits: { cpu: 500m, memory: 256Mi }
               securityContext:
                 allowPrivilegeEscalation: false
