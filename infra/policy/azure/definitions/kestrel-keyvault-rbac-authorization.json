@@ -1,0 +1,49 @@
+{
+  "name": "kestrel-keyvault-rbac-authorization",
+  "properties": {
+    "displayName": "KESTREL: key vaults authorize through Entra ID roles",
+    "description": "Deny a key vault that does not use the Azure RBAC permission model. Under access policies, a Contributor on the vault can grant itself data access, which would join key administration and key use (KMP, Section 5).",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DA-3.6.1",
+      "nistControls": [
+        "AC-5"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.KeyVault/vaults"
+          },
+          {
+            "field": "Microsoft.KeyVault/vaults/enableRbacAuthorization",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

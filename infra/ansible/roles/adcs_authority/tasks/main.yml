@@ -1,0 +1,58 @@
+---
+- name: Record Certification Services events in the Security log
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ adcs_authority_audit_subcategory }}"
+    audit_type: success, failure
+
+# certutil -setreg writes under the active authority's configuration key, which is where
+# AD CS reads each value. Each value is compared first, so a run changes only what
+# differs.
+- name: Set role separation, the audit filter, the signing hash, and the revocation list periods
+  vars:
+    adcs_authority_settings:
+      RoleSeparationEnabled: "{{ adcs_authority_role_separation | ternary(1, 0) }}"
+      AuditFilter: "{{ adcs_authority_audit_filter }}"
+      CSP/CNGHashAlgorithm: "{{ adcs_authority_hash_algorithm }}"
+  ansible.windows.win_powershell:
+    parameters:
+      Settings: "{{ adcs_authority_crl | combine(adcs_authority_settings) }}"
+    script: |
+      param([hashtable]$Settings)
+      $ErrorActionPreference = 'Stop'
+      $ca = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration').Active
+      $key = "HKLM:\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration\$ca"
+      foreach ($name in $Settings.Keys) {
+        # A name with a slash, such as CSP/CNGHashAlgorithm, sits in a subkey.
+        $parts = $name -split '/'
+        $path = if ($parts.Count -gt 1) { Join-Path $key $parts[0] } else { $key }
+        $leaf = $parts[-1]
+        $current = (Get-ItemProperty -Path $path -Name $leaf -ErrorAction SilentlyContinue).$leaf
+        if ("$current" -ne "$($Settings[$name])") {
+          & certutil.exe -setreg ("CA\" + ($parts -join '\')) $Settings[$name] | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "certutil could not set $name" }
+          $Ansible.Changed = $true
+        }
+      }
+  notify: Restart Certificate Services
+
+# The Online Responder's revocation provider keeps RefreshTimeOut in milliseconds. Zero
+# means it waits for each list to expire, which could hold a revocation for a day.
+- name: Reload each authority's revocation list on the Online Responder every few minutes
+  ansible.windows.win_powershell:
+    parameters:
+      RefreshMs: "{{ adcs_authority_ocsp_refresh_minutes * 60000 }}"
+    script: |
+      param([int]$RefreshMs)
+      $ErrorActionPreference = 'Stop'
+      $admin = New-Object -ComObject 'CertAdm.OCSPAdmin'
+      $admin.GetConfiguration($env:COMPUTERNAME, $true)
+      foreach ($config in $admin.OCSPCAConfigurations) {
+        $props = $config.ProviderProperties
+        if ($props.ItemByName('RefreshTimeOut').Value -ne $RefreshMs) {
+          $props.ItemByName('RefreshTimeOut').Value = $RefreshMs
+          $config.ProviderProperties = $props
+          $Ansible.Changed = $true
+        }
+      }
+      if ($Ansible.Changed) { $admin.SetConfiguration($env:COMPUTERNAME, $true) }
+  when: adcs_authority_online_responder | bool

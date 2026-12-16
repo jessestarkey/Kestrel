@@ -1,0 +1,110 @@
+# Key access detections. DA-3.6.2, under KMP Section 5.
+#
+# Every Key Vault sends each operation to the security workspace, where Splunk queries
+# the AzureDiagnostics table, and every access change appears in the activity log. The
+# nShield modules' audit records reach the hsm index. These detections look for the
+# operations that signal misuse rather than counting every use: a refused operation, a
+# burst of decryption, an export, and a change to who may use a key. Field names are the
+# AzureDiagnostics columns Key Vault writes, confirmed against the first records.
+detections:
+  - name: Key Vault operation refused
+    description: Key Vault refused a key, secret, or certificate operation because the caller holds no role for it. A workload asking for an object it was never granted, or a person trying one at all, is investigated as possible misuse.
+    search: >-
+      index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" ResultSignature="Forbidden"
+      (OperationName="Key*" OR OperationName="Secret*" OR OperationName="Certificate*")
+      | eval caller=coalesce(identity_claim_upn_s, identity_claim_appid_g, identity_claim_oid_g)
+      | stats count values(OperationName) AS operations values(id_s) AS objects latest(_time) AS last_seen BY caller Resource
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [caller, Resource]
+    drilldown:
+      name: The vault's refused operations over the last day
+      search: index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" Resource="$Resource$" ResultSignature="Forbidden" earliest=-24h
+
+  - name: Bulk key decryption by one identity
+    description: One identity decrypted or unwrapped far more in the last hour than in any hour of the previous two weeks. Bulk decryption can precede the theft of data the key protects, so the owner confirms a reason, such as a new training run, or the Security Team investigates.
+    search: >-
+      index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" OperationName IN ("KeyDecrypt", "KeyUnwrap") ResultSignature="OK"
+      | eval caller=coalesce(identity_claim_upn_s, identity_claim_appid_g, identity_claim_oid_g)
+      | bin _time span=1h
+      | stats count BY _time caller Resource
+      | eventstats max(eval(if(_time < relative_time(now(), "-1h@h"), count, null()))) AS baseline BY caller Resource
+      | where _time >= relative_time(now(), "-1h@h") AND count > 100 AND count > 3 * coalesce(baseline, 0)
+      | table _time caller Resource count baseline
+    severity: high
+    security_domain: access
+    schedule: "5 * * * *"
+    earliest: -14d@h
+    suppress_fields: [caller, Resource]
+    drilldown:
+      name: The identity's decryption by hour over the last week
+      search: index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" OperationName IN ("KeyDecrypt", "KeyUnwrap") Resource="$Resource$" earliest=-7d
+
+  - name: Key backup, restore, or release attempted
+    description: Someone tried to back up, restore, or release a Key Vault key, secret, or certificate. KESTREL never does any of these, since keys come from the nShield HSMs and are re-imported rather than restored, so every attempt is a possible export.
+    search: >-
+      index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT"
+      OperationName IN ("KeyBackup", "KeyRestore", "KeyRelease", "SecretBackup", "SecretRestore", "CertificateBackup", "CertificateRestore")
+      | eval caller=coalesce(identity_claim_upn_s, identity_claim_appid_g, identity_claim_oid_g)
+      | stats count values(OperationName) AS operations values(ResultSignature) AS results values(id_s) AS objects BY caller Resource
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [caller, Resource]
+    drilldown:
+      name: The caller's vault operations over the last day
+      search: index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" Resource="$Resource$" earliest=-24h
+
+  # A vault's access is a role assignment on the vault or on one of its objects. A person
+  # making one bypasses the pipeline, while the pipeline's own changes are still raised
+  # for the Security Team to match against their merge request.
+  - name: Key Vault access changed by a person
+    description: A person, not the landing zone pipeline, granted or removed a role on a Key Vault or on a key, secret, or certificate in one. Only a Tier 0 administrator may do so, with a second Tier 0 approver, and the change must be added to code or reversed.
+    search: >-
+      index=azure Type=AzureActivity CategoryValue=Administrative ActivityStatusValue=Success Caller="*@*"
+      OperationNameValue IN ("MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE", "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/DELETE")
+      _ResourceId="*/providers/microsoft.keyvault/vaults/*"
+      | stats count values(OperationNameValue) AS operation latest(_time) AS last_change BY Caller _ResourceId SubscriptionId
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [Caller, _ResourceId]
+    drilldown:
+      name: The person's cloud changes over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" CategoryValue=Administrative earliest=-24h
+
+  - name: Key Vault access changed by the pipeline
+    description: The landing zone pipeline granted or removed a role on a Key Vault or an object in one. The Security Team matches the change to its approved merge request.
+    search: >-
+      index=azure Type=AzureActivity CategoryValue=Administrative ActivityStatusValue=Success NOT Caller="*@*"
+      OperationNameValue IN ("MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE", "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/DELETE")
+      _ResourceId="*/providers/microsoft.keyvault/vaults/*"
+      | stats count values(OperationNameValue) AS operation latest(_time) AS last_change BY Caller _ResourceId SubscriptionId
+    severity: low
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [_ResourceId]
+    drilldown:
+      name: The vault's access changes over the last week
+      search: index=azure Type=AzureActivity OperationNameValue="MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/*" _ResourceId="$_ResourceId$" earliest=-7d
+
+  # The command names are the nShield audit log's, confirmed against the first records
+  # the hsm_audit role forwards.
+  - name: HSM key exported or destroyed
+    description: An nShield module exported or destroyed a key, or changed a key's access rules. Keys leave an HSM only wrapped for import into Key Vault, by the daily key job or at a ceremony. The Security Team matches every one to its job run or ceremony record.
+    search: >-
+      index=hsm sourcetype="nshield:audit" ("Cmd_Export" OR "Cmd_Destroy" OR "Cmd_SetACL")
+      | stats count values(_raw) AS records latest(_time) AS last_seen BY host
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's HSM audit records over the last day
+      search: index=hsm sourcetype="nshield:audit" host="$host$" earliest=-24h

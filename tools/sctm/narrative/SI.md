@@ -18,7 +18,7 @@ Malicious code protection will run at every entry point. Defender for Endpoint r
 
 ## SI-4
 
-KESTREL will monitor itself in every location. Splunk Enterprise Security correlates telemetry from endpoints, identity, the network, the cloud, data services, the models, and the ground segment. The CSSP monitors the same telemetry around the clock under its service agreement. Monitoring is tightened after an incident and around any asset that cannot be patched.
+KESTREL will monitor itself in every location. Splunk Enterprise Security correlates telemetry from endpoints, identity, the network, the cloud, data services, the models, and the ground segment. Its key vaults are watched as systems too, by Defender for Key Vault and by Splunk detections for secret harvesting, deletion, purge attempts, and lost logging. The CSSP monitors the same telemetry around the clock under its service agreement. Monitoring is tightened after an incident and around any asset that cannot be patched.
 
 ## SI-4(2)
 

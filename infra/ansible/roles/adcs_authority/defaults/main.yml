@@ -1,0 +1,40 @@
+---
+# Settings on each online issuing authority and the Online Responder it hosts. DA-3.6.1
+# and DA-3.9.3, under KMP Sections 4 and 5. infra/crypto/pki/revocation.yaml holds the
+# same values, and check_revocation.py keeps the two in step.
+
+# AD CS refuses every action to an account that holds more than one CA role, so the CA
+# Administrator, the Certificate Manager, and the auditor stay different accounts.
+adcs_authority_role_separation: true
+
+# 127 audits every Certification Services event class: start and stop, backup and
+# restore, requests and issuance, revocation and CRL publication, security changes, key
+# archival, and configuration changes.
+adcs_authority_audit_filter: 127
+
+# Each authority signs with SHA-384, as CNSA requires. AD CS signs with SHA-256 unless
+# told otherwise, and a certificate signed before this setting keeps its hash until it
+# renews.
+adcs_authority_hash_algorithm: SHA384
+
+# The Windows audit subcategory that writes those events to the Security log.
+adcs_authority_audit_subcategory: Certification Services
+
+# Revocation lists. A revocation is published at once by the revocation runbook, which
+# runs certutil -crl. These periods bound how long a relying party may keep an older
+# list, and the delta list carries a revocation between base lists.
+adcs_authority_crl:
+  CRLPeriod: Days
+  CRLPeriodUnits: 7
+  CRLOverlapPeriod: Days
+  CRLOverlapUnits: 2
+  CRLDeltaPeriod: Hours
+  CRLDeltaPeriodUnits: 24
+  CRLDeltaOverlapPeriod: Hours
+  CRLDeltaOverlapUnits: 12
+
+# The Online Responder on each issuing authority's host serves ocsp.kestrel.mil. It
+# reloads each authority's revocation list on this interval, rather than waiting for the
+# list's own expiry, its default.
+adcs_authority_online_responder: true
+adcs_authority_ocsp_refresh_minutes: 15

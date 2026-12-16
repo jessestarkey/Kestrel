@@ -1,10 +1,11 @@
-"""Prove probe.py tells a current certificate from a stale or wrong one. DA-3.8.2.
+"""Prove probe.py tells a current certificate from a stale or wrong one. DA-3.8.2 and DA-3.9.1.
 
 It makes a test root and three leaf certificates with openssl, serves each from a local
 TLS server, and probes it with a 30-day renewal window:
   - a 120-day certificate for localhost must pass;
   - a 10-day certificate, as if a renewal was never picked up, must fail;
-  - a certificate for another name must fail verification.
+  - a certificate for another name must fail verification;
+  - the 120-day certificate must fail when another issuer is expected.
 
 Run from the repository root: python tools/certs/test_probe.py
 """
@@ -54,16 +55,17 @@ tmp = tempfile.mkdtemp()
 try:
     make(tmp)
     failed = []
-    for name, should_pass, expect in [('fresh', True, 'outside their renewal window'),
-                                      ('stale', False, 'inside its 30-day renewal window'),
-                                      ('wrong', False, 'fails verification')]:
+    for name, issuer, should_pass, expect in [('fresh', 'Test Root', True, 'outside their renewal window'),
+                                              ('stale', 'Test Root', False, 'inside its 30-day renewal window'),
+                                              ('wrong', 'Test Root', False, 'fails verification'),
+                                              ('fresh', 'KESTREL-ISSUING-CA-1', False, 'not by KESTREL-ISSUING-CA-1')]:
         port = serve(tmp, name)
-        r = subprocess.run([sys.executable, PROBE, '--ca', os.path.join(tmp, 'ca.pem'), '--target', f'localhost:{port}:30'],
+        r = subprocess.run([sys.executable, PROBE, '--ca', os.path.join(tmp, 'ca.pem'), '--target', f'localhost:{port}:30', '--issuer', issuer],
                            capture_output=True, text=True, timeout=60)
         if (r.returncode == 0) != should_pass or expect not in r.stdout:
             failed.append(f'{name}: expected {"a pass" if should_pass else "a failure"} saying {expect!r}, got {r.stdout.strip()!r} {r.stderr.strip()!r}')
     if failed:
         sys.exit('\n'.join(failed))
-    print('The probe passes a current certificate and rejects a stale one and one for another name')
+    print('The probe passes a current certificate and rejects a stale one, one for another name, and one from another issuer')
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
