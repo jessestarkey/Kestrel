@@ -23,6 +23,12 @@ failed = [f'{n}: expected a finding containing {w!r}, got {got.get(n)!r}' for n,
 extra = sorted(set(got) - set(expected))
 if extra:
     failed.append(f'unexpected findings for {extra}: a correct key, a node disk, a hub disk, or a recovery-region cluster was flagged')
+# A spoke ownership.yaml opens to platform keys loses only its platform-key finding.
+opened = {f['id'].rsplit('/', 1)[1] for f in ec.check(rows, register, ec.subscriptions(), platform={'mt1-prod'})}
+if 'stmt1scratch' in opened or 'mlw-training' not in opened:
+    failed.append('a spoke opened to platform keys still reported its platform-keyed store, or lost another finding')
+if ec.platform_spokes():
+    failed.append('ownership.yaml opens no spoke to platform keys today')
 if failed:
     sys.exit('\n'.join(failed))
 print(f'{len(rows)} resources compared, {len(expected)} findings as expected and {len(rows) - len(expected)} resources passed')

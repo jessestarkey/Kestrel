@@ -16,3 +16,18 @@ stig_rhel9_evidence_dir: "{{ playbook_dir }}/results"
 #     reason: Why the rule cannot apply to this host class
 #     approval: CMP exception reference
 stig_rhel9_deviations: []
+
+# Deviations every RHEL 9 server shares, written into the tailoring ahead of each play's
+# own. DA-2.3.2 limits SSH to CNSA 1.0 (AES-256 and SHA-512 only), a subset of the exact
+# lists RHEL-09-255065 and RHEL-09-255075 compare against. The remote_access_hardening
+# role sets FIPS:KESTREL-CNSA and verifies the generated lists on every run in their place.
+stig_rhel9_common_deviations:
+  - rule: configure_crypto_policy
+    reason: The policy is FIPS:KESTREL-CNSA, the FIPS policy narrowed to CNSA 1.0 for SSH, not bare FIPS.
+    approval: CCB-PENDING
+  - rule: harden_sshd_ciphers_opensshserver_conf_crypto_policy
+    reason: RHEL-09-255065. SSH offers only aes256-gcm@openssh.com and aes256-ctr, a subset of the STIG's list.
+    approval: CCB-PENDING
+  - rule: harden_sshd_macs_opensshserver_conf_crypto_policy
+    reason: RHEL-09-255075. SSH offers only the SHA-512 MACs, a subset of the STIG's list.
+    approval: CCB-PENDING

@@ -1,0 +1,63 @@
+{
+  "name": "kestrel-web-public-network-disabled",
+  "properties": {
+    "displayName": "KESTREL: no public network access to App Service or function apps",
+    "description": "Deny an App Service or function app with public network access, outside an App Service Environment. Mirrors 969ac98b-88a8-449f-883c-2e9adb123127.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "SC-7"
+      ],
+      "mirrorsBuiltIn": "969ac98b-88a8-449f-883c-2e9adb123127"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Web/sites"
+          },
+          {
+            "field": "Microsoft.Web/sites/hostingEnvironmentProfile.id",
+            "exists": "false"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Web/sites/publicNetworkAccess",
+                "exists": "false"
+              },
+              {
+                "field": "Microsoft.Web/sites/publicNetworkAccess",
+                "notEquals": "Disabled"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

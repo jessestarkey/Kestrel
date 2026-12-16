@@ -25,7 +25,7 @@ detections:
       search: index=corelight sourcetype=corelight_ssl id.resp_h="$id.resp_h$" earliest=-24h
 
   - name: SSH key exchange below the CNSA baseline
-    description: An SSH session used a key exchange other than ECDH on P-384 or Diffie-Hellman with a 3072-bit or larger group, the CNSA 1.0 options. The cryptographic inventory's mitigation M6 covers RHEL's SSH policy.
+    description: An SSH session used a key exchange other than ECDH on P-384 or Diffie-Hellman with a 3072-bit or larger group, the CNSA 1.0 options. RHEL servers offer only CNSA 1.0 key exchanges under the KESTREL-CNSA crypto policy, so a hit names a client or device outside it.
     search: >-
       index=corelight sourcetype=corelight_ssh
       | where NOT kex_alg IN ("ecdh-sha2-nistp384", "diffie-hellman-group16-sha512", "diffie-hellman-group18-sha512")

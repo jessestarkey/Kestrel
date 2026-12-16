@@ -1,0 +1,7 @@
+# KESTREL's sshd settings. DA-2.3.2. Managed by Ansible from the remote_access_hardening
+# role. This file sorts ahead of Red Hat's 50-redhat.conf, and sshd keeps the first value
+# it reads, so these settings win. Algorithms come from the system crypto policy.
+HostKey {{ remote_access_hardening_ssh_host_key }}
+{% for name, value in remote_access_hardening_sshd_settings.items() %}
+{{ name }} {{ value }}
+{% endfor %}

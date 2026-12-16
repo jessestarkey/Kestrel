@@ -1,0 +1,31 @@
+---
+# Windows Server: RDP accepts only NLA over TLS with a program PKI certificate, and
+# redirects nothing but the smart card. DA-2.3.2.
+- name: Set the Remote Desktop Services policy values
+  ansible.windows.win_regedit:
+    path: "{{ remote_access_hardening_rdp_policy_key }}"
+    name: "{{ item.key }}"
+    data: "{{ item.value.data }}"
+    type: "{{ item.value.type }}"
+  loop: "{{ remote_access_hardening_rdp_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} ({{ item.value.source }})"
+
+- name: Read the values back
+  ansible.windows.win_reg_stat:
+    path: "{{ remote_access_hardening_rdp_policy_key }}"
+    name: "{{ item.key }}"
+  loop: "{{ remote_access_hardening_rdp_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: remote_access_hardening_rdp_read
+
+- name: Check that every value holds
+  ansible.builtin.assert:
+    that:
+      - item.value | string == item.item.value.data | string
+    fail_msg: "{{ inventory_hostname }}: {{ item.item.key }} is {{ item.value | default('unset') }}"
+    quiet: true
+  loop: "{{ remote_access_hardening_rdp_read.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"

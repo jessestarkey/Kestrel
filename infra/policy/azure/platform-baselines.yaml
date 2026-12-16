@@ -1,0 +1,174 @@
+# KESTREL's secure baselines for its managed cloud platform services. DI-3.4.1.
+#
+# One baseline per class of managed service, keyed by its Azure resource type. Each class
+# lists the services in infra/network/service-integration.yaml it covers, plus the ones
+# a later phase adds, and states four areas: network, authentication, encryption, and
+# logging. An area is held either by Azure Policy definitions (policies), which must sit
+# in an initiative assigned at KESTREL's management group, or by a stated mechanism (by),
+# such as an OpenTofu module setting that Conftest checks in every plan. Additional
+# settings that turn off a feature a class does not need go under least_functionality.
+#
+# Definitions written for DI-3.4.1 mirror a Microsoft built-in, named by GUID in each
+# definition's metadata, so the rule is Microsoft's while the effect is KESTREL's. Azure
+# Government's built-in list is confirmed on the live tenant before each is assigned.
+# check_platform_baselines.py tests this file.
+#
+# The Configuration Control Board approves a change to this file through CMP Section 2,
+# and the Platform Team revises it when a provider adds a setting or a new class arrives.
+
+areas: [network, authentication, encryption, logging]
+
+baselines:
+  - class: storage
+    type: Microsoft.Storage/storageAccounts
+    services: [confluence-shared-home, evidence-repository, backup-store]
+    network: { policies: [kestrel-storage-public-network-disabled] }
+    authentication: { by: "shared_access_key_enabled = false in every storage root, so only Entra ID identities reach the data" }
+    encryption: { policies: [kestrel-storage-cmk, kestrel-storage-double-encryption, kestrel-storage-https-only, kestrel-storage-min-tls] }
+    logging: { policies: [kestrel-log-storage-blob, kestrel-log-storage-file, kestrel-log-storage-queue, kestrel-log-storage-table] }
+
+  - class: key-vault
+    type: Microsoft.KeyVault/vaults
+    services: [spoke-vaults]
+    network: { policies: [kestrel-keyvault-public-network-disabled] }
+    authentication: { policies: [kestrel-keyvault-rbac-authorization] }
+    # kestrel-keyvault-role-separation also denies a person any Key Vault data role, but it
+    # evaluates role assignments rather than vaults, so DA-3.6.1 holds it.
+    encryption: { policies: [kestrel-keyvault-key-strength] }
+    logging: { policies: [kestrel-log-keyvault] }
+    least_functionality: { policies: [kestrel-keyvault-purge-protection] }
+
+  # Each foundation model deployment also runs with provider-side prompt logging off.
+  # Microsoft grants that as an approval, modified abuse monitoring, not as a setting, so
+  # the approval is the baseline's evidence and is confirmed each year.
+  - class: ai-services
+    type: Microsoft.CognitiveServices/accounts
+    services: [foundation-model]
+    network: { policies: [kestrel-ai-public-network-disabled] }
+    authentication: { policies: [kestrel-ai-local-auth-disabled] }
+    encryption: { policies: [kestrel-ai-cmk] }
+    logging: { policies: [kestrel-log-ai-services] }
+    exemption:
+      what: Modified abuse monitoring, so Microsoft stores no prompt or response for human review
+      evidence: Microsoft's approval of KESTREL's application for each subscription that holds a deployment
+      verified_by: The ContentLogging capability reading false on each account
+      review_days: 365
+      # Microsoft offers no modified abuse monitoring for models it releases from
+      # 2027-01-15, so a deployment of a newer model needs the board's decision first.
+      models_released_before: 2027-01-15
+
+  - class: search
+    type: Microsoft.Search/searchServices
+    services: [report-index]
+    network: { policies: [kestrel-search-public-network-disabled] }
+    authentication: { policies: [kestrel-search-local-auth-disabled] }
+    encryption: { policies: [kestrel-search-cmk] }
+    logging: { policies: [kestrel-log-search] }
+
+  - class: sql
+    type: Microsoft.Sql/servers
+    services: [portal-database]
+    network: { policies: [kestrel-sql-public-network-disabled] }
+    authentication: { by: "Entra-only authentication, required when the portal database is built" }
+    encryption: { policies: [kestrel-sql-cmk, kestrel-sql-min-tls] }
+    logging: { policies: [kestrel-log-sql-auditing, kestrel-log-sql-database] }
+
+  # The Confluence and Dependency-Track databases. Neither product signs in to its
+  # database through Entra ID, so each keeps one password login, held in its spoke's
+  # vault and rotated under the AMP, while administrators sign in through Entra ID.
+  - class: postgresql
+    type: Microsoft.DBforPostgreSQL/flexibleServers
+    services: [vuln-database, confluence-database]
+    network: { by: "Delegated subnet with public_network_access_enabled = false in infra/landing-zone/databases, which secure_config.rego requires in every plan" }
+    authentication: { by: "Entra ID administrators, and one vaulted application login per database, in infra/landing-zone/databases" }
+    encryption: { by: "A customer-managed key and TLS 1.2 or later, which encryption.rego and crypto.rego require in every plan" }
+    logging: { by: "The server's diagnostic setting in infra/landing-zone/databases" }
+
+  - class: event-hubs
+    type: Microsoft.EventHub/namespaces
+    services: [security-export]
+    network: { by: "public_network_access_enabled = false in infra/landing-zone/logging, which secure_config.rego requires in every plan" }
+    authentication: { policies: [kestrel-eventhub-local-auth-disabled] }
+    encryption: { by: "Premium tier with the security-export customer-managed key, in infra/landing-zone/logging" }
+    logging: { policies: [kestrel-log-eventhub] }
+
+  - class: machine-learning
+    type: Microsoft.MachineLearningServices/workspaces
+    services: [aml-training]
+    network: { policies: [kestrel-ml-public-network-disabled] }
+    authentication: { by: "Entra ID only, since the workspace offers no key authentication of its own" }
+    encryption: { policies: [kestrel-ml-cmk] }
+    logging: { policies: [kestrel-log-ml-workspace] }
+
+  # The registry each Machine Learning workspace keeps for its environment images.
+  - class: container-registry
+    type: Microsoft.ContainerRegistry/registries
+    services: [aml-training]
+    network: { policies: [kestrel-acr-public-network-disabled] }
+    authentication: { policies: [kestrel-acr-admin-disabled, kestrel-acr-anonymous-pull-disabled] }
+    encryption: { by: "Premium tier under ML Dev/Test's cmk-data key, set when the workspace's registry is created" }
+    logging: { policies: [kestrel-log-container-registry] }
+
+  - class: container-instances
+    type: Microsoft.ContainerInstance/containerGroups
+    services: [aci-agent-tools]
+    network: { by: "Delegated to the agent-tools subnet with no public address, under kestrel-deny-public-ip" }
+    authentication: { by: "HTTPS from the agent only, with the agent's workload identity, under ID-3.1" }
+    encryption: { policies: [kestrel-aci-cmk] }
+    logging: { policies: [kestrel-log-container-instances] }
+
+  - class: application-gateway
+    type: Microsoft.Network/applicationGateways
+    services: [app-gateway]
+    network: { by: "Injected into the DMZ's edge subnet with a private frontend, under the rule base" }
+    authentication: { by: "CAC sign-in at the applications behind it, and mutual TLS to each backend" }
+    encryption: { by: "TLS 1.3 or the KMP's TLS 1.2 suites, checked by infra/crypto/check_tls.py" }
+    logging: { by: "The edge root's diagnostic setting in infra/landing-zone/edge" }
+    least_functionality: { by: "WAF v2 in prevention mode with its managed rule set, under NE-2.6" }
+
+  - class: api-management
+    type: Microsoft.ApiManagement/service
+    services: [api-management]
+    network: { by: "Injected into the DMZ's apim subnet in internal mode" }
+    authentication: { by: "Callers authenticate at the APIs behind it with CAC or partner credentials, under ID-1.2" }
+    encryption: { by: "The KMP's TLS suites on its gateway, checked by infra/crypto/check_tls.py" }
+    logging: { policies: [kestrel-log-api-management] }
+    least_functionality: { by: "Only routes in AP-5.7's runtime API inventory are published" }
+
+  - class: monitor
+    type: Microsoft.OperationalInsights/workspaces
+    services: [security-workspace]
+    network: { by: "Internet ingestion and query off, reached only through the Azure Monitor private link scope in private-only mode, in infra/landing-zone/logging" }
+    authentication: { by: "Entra ID roles, with local_authentication_enabled = false in infra/landing-zone/logging" }
+    encryption: { by: "Microsoft-managed keys, an open item for the board in KMP Section 2" }
+    logging: { policies: [kestrel-log-workspace] }
+
+  # Clusters follow the compute baselines in CMP Section 4, under DI-3.1.
+  - class: kubernetes
+    type: Microsoft.ContainerService/managedClusters
+    services: [aks-plat-prod, aks-ml-prod, aks-mt1-prod, aks-mt2-prod]
+    network: { by: "A private API server and egress through the hub, in the AKS baseline module" }
+    authentication: { by: "Entra ID and Azure RBAC only, in the AKS baseline module" }
+    encryption: { policies: [kestrel-aks-disk-cmk, kestrel-aks-encryption-at-host] }
+    logging: { policies: [kestrel-log-aks-audit] }
+
+  # From Phase 3: the feedback endpoints' queues and functions, which accept released
+  # products from the IL6 enclave as untrusted input.
+  - class: service-bus
+    type: Microsoft.ServiceBus/namespaces
+    services: [feedback-queues]
+    phase: 3
+    network: { policies: [kestrel-servicebus-public-network-disabled] }
+    authentication: { policies: [kestrel-servicebus-local-auth-disabled] }
+    encryption: { by: "Premium tier with a customer-managed key, as KMP Section 2 records" }
+    logging: { policies: [kestrel-log-servicebus] }
+
+  - class: app-service
+    type: Microsoft.Web/sites
+    services: [feedback-functions]
+    phase: 3
+    network: { policies: [kestrel-web-public-network-disabled] }
+    authentication: { by: "Entra ID tokens from the transfer gateway's workload identity, with function keys unused" }
+    encryption: { policies: [kestrel-web-https-only] }
+    logging: { by: "A diagnostic setting added to the resource logging initiative with the functions, before Phase 3" }
+    least_functionality: { policies: [kestrel-web-ftp-disabled, kestrel-web-remote-debugging-off] }

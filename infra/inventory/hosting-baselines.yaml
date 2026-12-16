@@ -1,0 +1,107 @@
+# How each KESTREL application is hosted: its infrastructure and runtime baseline.
+# DI-3.4.2. check_hosting.py tests it.
+#
+# One entry per record in applications.yaml, first-party and third-party alike. This is
+# the hosting layer only: application servers, web servers, runtimes, default content,
+# and management interfaces. The code itself belongs to the Application focus area.
+#
+# A first-party application is hosted on its release's runtime baseline (AP-4.4.1), which
+# adds the restricted Pod Security Standard and the namespace baseline on AKS. A
+# third-party product follows its vendor's hardening guidance and the DISA STIG or SRG
+# that fits it, and every entry states four settings:
+#   management    where its administrative interface is reachable, and by whom
+#   defaults      the sample content, demo data, and default pages removed or never installed
+#   accounts      what happens to the vendor's built-in accounts
+#   diagnostics   debug modes, verbose errors, and diagnostic endpoints, and their state
+# The ISSOs record which STIG or SRG checklist applies to each product in STIG Manager,
+# and the CMP's appendix lists this file as the authoritative application-hosting baseline.
+#
+# NOTIONAL: each third-party entry states the baseline a product must meet. Whether a
+# fielded instance meets it is confirmed when the product is configured, and from Phase 2
+# by Platform Services and Application Configuration Monitoring (DI-4.6).
+
+runtime_baseline: infra/kubernetes/runtime-baseline/baseline.yaml
+
+first_party:
+  alert-triage: { hosting: A RHEL 9 application host in the security monitoring segment, under the RHEL 9 STIG and the runtime baseline's process settings }
+  analyst-assistant: { hosting: ML Prod's serving cluster, under the runtime baseline and the namespace baseline }
+  cloud-detection: { hosting: ML Prod's serving cluster, under the runtime baseline and the namespace baseline }
+  coding-agent: { hosting: Platform Prod's cluster, under the runtime baseline and the namespace baseline }
+  imagery-sanitizing: { hosting: Each data lake zone's sanitizing pipeline on the data center application hosts, under the RHEL 9 STIG and the runtime baseline's process settings }
+  mission-planning-agent: { hosting: ML Prod's serving cluster, under the runtime baseline and the namespace baseline }
+  onboard-detection: { hosting: The aircraft, under the manufacturer's baseline from DI-3.5 when the fleet integrates }
+
+third_party:
+  confluence:
+    guidance: [Atlassian's Data Center security hardening guide, DISA Application Server SRG, DISA Web Server SRG]
+    management: Administration pages reached only through the identity-aware proxy, with secure administrator sessions on
+    defaults: The demonstration space and sample content are never created, since the instance is set up empty
+    accounts: The setup administrator is removed once Entra ID single sign-on works, and break-glass uses the AMP's procedure
+    diagnostics: Debug logging and the troubleshooting and support tools add-on's remote access are off
+  jira:
+    guidance: [Atlassian's Data Center security hardening guide, DISA Application Server SRG, DISA Web Server SRG]
+    management: Administration pages reached only through the identity-aware proxy, with secure administrator sessions on
+    defaults: Sample projects are never created, and the service desk's public portal and customer self-signup are off
+    accounts: The setup administrator is removed once Entra ID single sign-on works
+    diagnostics: Debug logging and the troubleshooting and support tools add-on's remote access are off
+  gitlab:
+    guidance: [GitLab's hardening recommendations, DISA Application Server SRG, DISA Web Server SRG]
+    management: The admin area reached only through the identity-aware proxy, by members of the administrator group
+    defaults: Sign-up, public and internal project visibility, and the sample project templates are off
+    accounts: The initial root account's password is vaulted in CyberArk, and the account is used only for break-glass
+    diagnostics: The performance bar and debug endpoints are limited to administrators, and Sentry reporting is off
+  artifactory:
+    guidance: [JFrog's security best practices for self-hosted platforms, DISA Application Server SRG]
+    management: The administration module reached only through the identity-aware proxy
+    defaults: Anonymous access and the default remote repositories are off, so only the repositories in infra/artifactory exist
+    accounts: The default admin account's password is replaced and vaulted, and the account is used only for break-glass
+    diagnostics: Debug logging is off, and the support bundle is generated only by an administrator
+  splunk:
+    guidance: [DISA Splunk Enterprise 8.x for Linux STIG, Splunk's securing Splunk Enterprise guide]
+    management: Splunk Web and the management port reached only from the PAWs and the data center's management segment
+    defaults: The sample apps and default dashboards that ship enabled are disabled, and only KESTREL's apps and named add-ons are deployed
+    accounts: The default admin account is renamed with a vaulted password, and users sign in through SAML
+    diagnostics: Debug logging is off, and diag bundles stay on the host
+  cyberark:
+    guidance: [CyberArk's Privileged Access Manager security standards, DISA Application Server SRG]
+    management: The PVWA reached only from the PAWs, and the vault servers accept only the vault protocol from the other components
+    defaults: The vault servers are built with CyberArk's hardening, so they run no other roles or software
+    accounts: The Master and Administrator users are kept for break-glass under dual control
+    diagnostics: Debug and trace levels are off outside a support case
+  keyfactor:
+    guidance: [Keyfactor's Command hardening guide, DISA Application Server SRG, DISA Web Server SRG]
+    management: The management portal reached only from the PAWs
+    defaults: The demo templates and sample workflows are not installed
+    accounts: The installation account is removed, and administrators sign in with their own credentials
+    diagnostics: Verbose logging is off outside a support case
+  panorama:
+    guidance: [DISA Palo Alto Networks NDM STIG, Palo Alto Networks' Panorama administrative access best practices]
+    management: The web interface and SSH reached only on the out-of-band network, through CyberArk-brokered sessions
+    defaults: Telnet and HTTP management are off, and only HTTPS and SSH remain
+    accounts: The default admin account is renamed and vaulted, and administrators sign in with their own accounts
+    diagnostics: Debug levels stay at their defaults outside a support case
+  pomerium:
+    guidance: [Pomerium's production deployment guidance, DISA Application Server SRG]
+    management: The enterprise console reached only through the proxy itself, by members of the administrator group
+    defaults: No route exists unless its policy is written in code
+    accounts: No local accounts, since every user authenticates through Entra ID
+    diagnostics: The metrics and debug listeners bind only to the cluster network
+  aap:
+    guidance: [DISA Red Hat Ansible Automation Controller STIG, Red Hat's Ansible Automation Platform hardening guide]
+    management: The controller's web interface reached only from the PAWs and the management segment
+    defaults: The demo project, inventory, job template, and credential are deleted after installation
+    accounts: The installation admin account is vaulted in CyberArk, and users sign in through SAML
+    diagnostics: Debug logging is off, and the API's browsable interface is off
+  dependency-track:
+    guidance: [OWASP Dependency-Track's deployment documentation, DISA Application Server SRG]
+    management: The administration pages reached only through the identity-aware proxy, by its administrators
+    defaults: The internal analyzers run, and no sample projects exist
+    accounts: The default admin account's password is changed at first start and vaulted, and users sign in through OIDC
+    diagnostics: Debug logging is off
+
+# Products the SADD names that have no application record yet. Each needs its record in
+# applications.yaml before it is installed, and then an entry above.
+pending_records:
+  payload-vendor-b-conversion:
+    product: Payload Vendor B's conversion software, on a supported server in the data center
+    reason: No application record exists yet. The vendor's deployment guidance becomes its hosting baseline when the record is opened

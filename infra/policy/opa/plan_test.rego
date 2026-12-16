@@ -93,7 +93,7 @@ test_private_registry_allowed if {
 }
 
 test_public_search_denied if {
-	count(deny) == 1 with input as plan("azurerm_search_service", {"public_network_access_enabled": true})
+	count(deny) == 1 with input as plan("azurerm_search_service", {"public_network_access_enabled": true, "local_authentication_enabled": false})
 }
 
 test_omitted_public_access_denied if {
@@ -180,4 +180,51 @@ test_postgres_tls_settings_allowed if {
 		{"address": "a", "type": "azurerm_postgresql_flexible_server_configuration", "change": {"actions": ["create"], "after": {"name": "ssl_min_protocol_version", "value": "TLSv1.2"}}},
 		{"address": "b", "type": "azurerm_postgresql_flexible_server_configuration", "change": {"actions": ["create"], "after": {"name": "require_secure_transport", "value": "ON"}}},
 	]}
+}
+
+# Platform service baselines, DI-3.4.1.
+good_function_app := {"public_network_access_enabled": false, "https_only": true, "site_config": [{"ftps_state": "Disabled", "remote_debugging_enabled": false}]}
+
+test_baselined_function_app_allowed if {
+	count(deny) == 0 with input as plan("azurerm_linux_function_app", good_function_app)
+}
+
+test_function_app_with_ftps_denied if {
+	count(deny) == 1 with input as plan("azurerm_linux_function_app", object.union(good_function_app, {"site_config": [{"ftps_state": "FtpsOnly"}]}))
+}
+
+test_function_app_over_http_denied if {
+	count(deny) == 1 with input as plan("azurerm_windows_function_app", object.union(good_function_app, {"https_only": false}))
+}
+
+test_web_app_with_remote_debugging_denied if {
+	count(deny) == 1 with input as plan("azurerm_linux_web_app", object.union(good_function_app, {"site_config": [{"remote_debugging_enabled": true}]}))
+}
+
+test_public_function_app_denied if {
+	count(deny) == 1 with input as plan("azurerm_linux_function_app", object.union(good_function_app, {"public_network_access_enabled": true}))
+}
+
+test_private_queue_without_keys_allowed if {
+	count(deny) == 0 with input as plan("azurerm_servicebus_namespace", {"public_network_access_enabled": false, "local_auth_enabled": false})
+}
+
+test_queue_with_shared_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_servicebus_namespace", {"public_network_access_enabled": false})
+}
+
+test_event_hub_with_shared_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_eventhub_namespace", {"public_network_access_enabled": false, "local_authentication_enabled": true})
+}
+
+test_search_with_api_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_search_service", {"public_network_access_enabled": false})
+}
+
+test_registry_admin_account_denied if {
+	count(deny) == 1 with input as plan("azurerm_container_registry", {"public_network_access_enabled": false, "admin_enabled": true})
+}
+
+test_public_ml_workspace_denied if {
+	count(deny) == 1 with input as plan("azurerm_machine_learning_workspace", {"public_network_access_enabled": true})
 }

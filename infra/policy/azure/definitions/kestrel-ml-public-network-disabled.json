@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-ml-public-network-disabled",
+  "properties": {
+    "displayName": "KESTREL: no public network access to Machine Learning workspaces",
+    "description": "Deny a Machine Learning workspace with public network access. The built-in a10ee784-7409-4941-b091-663697637c0f sets the same field with a modify effect.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "SC-7"
+      ],
+      "mirrorsBuiltIn": "a10ee784-7409-4941-b091-663697637c0f"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.MachineLearningServices/workspaces"
+          },
+          {
+            "field": "Microsoft.MachineLearningServices/workspaces/publicNetworkAccess",
+            "notEquals": "Disabled"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}
