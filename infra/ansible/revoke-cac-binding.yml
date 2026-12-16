@@ -1,0 +1,58 @@
+---
+# Removes a person's CAC binding and ends their cloud sessions. ID-2.2.2, under AMP
+# Section 2 and infra/identity/credentials.yaml.
+#
+# KESTREL cannot revoke a DoD certificate, so it stops trusting the card itself: with no
+# binding, the card no longer maps to the account at the domain controllers or in Entra ID,
+# whatever DoD's revocation status says. The service desk runs it for a lost or stolen
+# card or a suspected compromise, and the departure process runs it with the account's
+# disablement. The program office then asks DoD to revoke, as the register's case says.
+# Credentials come from Ansible Automation Platform: graph_token for the Entra
+# automation identity.
+# Run from infra/ansible: ansible-playbook revoke-cac-binding.yml -e user_sam=... -e case=...
+- name: Remove the card binding in Active Directory
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    credentials: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/credentials.yaml') | from_yaml }}"
+  tasks:
+    - name: Refuse a request without an account or a known case
+      ansible.builtin.assert:
+        that:
+          - user_sam is defined and user_sam is match('^[a-z0-9.-]+$')
+          - case | default('') in credentials.revocation.cases | map(attribute='case') | list
+        fail_msg: Name the account and one of the register's revocation cases
+
+    - name: Remove every card binding, leaving other kinds of binding alone
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ user_sam }}"
+        script: |
+          param([string]$Sam)
+          Import-Module ActiveDirectory
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $user = Get-ADUser -Identity $Sam -Properties altSecurityIdentities
+          $cards = @($user.altSecurityIdentities | Where-Object { $_ -match '^X509:<(I|PN)>' })
+          if ($cards) {
+            Set-ADUser -Identity $Sam -Remove @{ altSecurityIdentities = [string[]]$cards }
+            $Ansible.Changed = $true
+          }
+
+- name: End the account's cloud sessions
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    credentials: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/credentials.yaml') | from_yaml }}"
+    graph: https://dod-graph.microsoft.us/v1.0
+  tasks:
+    # Entra Connect carries the removal to Entra ID on its next cycle. Revoking the
+    # sessions now means no refresh token outlives the binding in the meantime.
+    - name: Revoke the account's Entra ID sessions and refresh tokens
+      ansible.builtin.uri:
+        url: "{{ graph }}/users/{{ user_sam }}@kestrel.mil/revokeSignInSessions"
+        method: POST
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        status_code: 200
+      when: credentials.revocation.revoke_sessions

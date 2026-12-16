@@ -30,6 +30,12 @@ BASE_CASES = {
     'Authenticator enabled while 3.3 is waived': ('disabled_methods: [Sms, Voice, Email, MicrosoftAuthenticator]', 'disabled_methods: [Sms, Voice, Email]'),
     # (5)
     'a cited detection that does not exist': ('setting: Entra ID Protection rated a user high risk', 'setting: Entra ID Protection rated a user risky'),
+    # (8)
+    'user consent allowed': ('  user_consent_policies: []', '  user_consent_policies: [managePermissionGrantsForSelf.microsoft-user-default-low]'),
+    'a reviewer group the root does not build': ('  reviewers: KESTREL Tier 0 Identity Administrators', '  reviewers: KESTREL Developers'),
+    'consent requests that never expire': ('  request_days: 14', '  request_days: 0'),
+    'application passwords allowed': ('    block_password_addition: true', '    block_password_addition: false'),
+    'year-long application passwords': ('    password_max_days: 180', '    password_max_days: 365'),
 }
 AUTH_CASES = {
     # (4)

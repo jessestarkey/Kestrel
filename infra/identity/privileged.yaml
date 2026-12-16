@@ -100,6 +100,9 @@ cyberark:
   safes:
     - { name: KESTREL-HSM, holds: "nShield HSM and RFS administrator accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL HSM Custodians, dual_control: true }
     - { name: KESTREL-PKI, holds: "Certificate authority administrator accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL PKI Officers, dual_control: true }
+    # The Entra Connect AD DS connector account, which cannot be a group Managed Service
+    # Account. ID-1.5.4, under infra/identity/tier0.yaml.
+    - { name: KESTREL-Directory, holds: "Directory service accounts that cannot be group Managed Service Accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: true }
     - { name: KESTREL-Network, holds: "Firewall, fabric, and Infoblox appliance administrators", tier: tier1, users: KESTREL Platform Network Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-Hypervisors, holds: "KVM host root accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-OOB, holds: "Server management controller accounts", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }

@@ -21,3 +21,70 @@
   loop: "{{ adcs_templates_pki.profiles | selectattr('template', 'defined') | list }}"
   loop_control:
     label: "{{ item.template.name }}"
+
+# ID-1.5.2. A template whose requester supplies the subject, with an authentication usage,
+# lets anyone who can enroll mint a certificate naming someone else (ESC1). So each
+# template takes its subject from the directory unless the register names it a request
+# template, and only the register's enrollers keep Enroll. Broad groups lose every right
+# but read, and the owner becomes the Tier 0 Key Custodians (ESC4).
+- name: Set each template's subject source, approval, owner, and enrollment rights
+  ansible.windows.win_powershell:
+    parameters:
+      Name: "{{ item.key }}"
+      Subject: "{{ item.value.subject }}"
+      Enroll: "{{ item.value.enroll }}"
+      AutoEnroll: "{{ item.value.autoenroll | default(false) }}"
+      Approval: "{{ item.value.manager_approval | default(false) }}"
+      Broad: "{{ adcs_templates_register.unprivileged_groups }}"
+      Owner: "{{ adcs_templates_register.template_owners[0] }}"
+      Config: "{{ adcs_templates_config_dn }}"
+      Server: "{{ adcs_templates_domain_server }}"
+    script: |
+      param([string]$Name, [string]$Subject, [string[]]$Enroll, [bool]$AutoEnroll, [bool]$Approval,
+            [string[]]$Broad, [string]$Owner, [string]$Config, [string]$Server)
+      Import-Module ActiveDirectory
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $dn = "CN=$Name,CN=Certificate Templates,CN=Public Key Services,CN=Services,$Config"
+      $t = Get-ADObject -Identity $dn -Server $Server -Properties 'msPKI-Certificate-Name-Flag', 'msPKI-Enrollment-Flag'
+      # CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT is 0x1, and CT_FLAG_PEND_ALL_REQUESTS is 0x2.
+      $name = [int]$t.'msPKI-Certificate-Name-Flag'
+      $want = if ($Subject -eq 'request') { $name -bor 1 } else { $name -band (-bnot 1) }
+      $enrollFlag = [int]$t.'msPKI-Enrollment-Flag'
+      $wantEnroll = if ($Approval) { $enrollFlag -bor 2 } else { $enrollFlag }
+      if ($want -ne $name -or $wantEnroll -ne $enrollFlag) {
+        Set-ADObject -Identity $dn -Server $Server -Replace @{ 'msPKI-Certificate-Name-Flag' = $want; 'msPKI-Enrollment-Flag' = $wantEnroll }
+        $Ansible.Changed = $true
+      }
+      $enrollRight = [guid]'0e10c968-78fb-11d2-90d4-00c04f79dc55'
+      $autoRight = [guid]'a05b8cc2-17bc-4802-a710-e7c15ab866a2'
+      $netbios = (Get-ADDomain -Server $Server).NetBIOSName
+      $acl = Get-Acl -Path "AD:$dn"
+      foreach ($rule in @($acl.Access)) {
+        $who = $rule.IdentityReference.Value -replace '^.*\\', ''
+        $writes = $rule.ActiveDirectoryRights -match 'GenericAll|GenericWrite|WriteDacl|WriteOwner|WriteProperty|ExtendedRight'
+        if ($who -in $Broad -and $who -notin $Enroll -and $rule.AccessControlType -eq 'Allow' -and $writes) {
+          $acl.RemoveAccessRule($rule) | Out-Null
+          $Ansible.Changed = $true
+        }
+      }
+      foreach ($principal in $Enroll) {
+        $sid = (New-Object System.Security.Principal.NTAccount($netbios, $principal)).Translate([System.Security.Principal.SecurityIdentifier])
+        $rights = @($enrollRight) + @(if ($AutoEnroll) { $autoRight })
+        foreach ($right in $rights) {
+          $has = $acl.Access | Where-Object { $_.ObjectType -eq $right -and $_.IdentityReference.Value -like "*\$principal" }
+          if (-not $has) {
+            $acl.AddAccessRule((New-Object System.DirectoryServices.ActiveDirectoryAccessRule($sid, 'ExtendedRight', 'Allow', $right)))
+            $Ansible.Changed = $true
+          }
+        }
+      }
+      $ownerSid = (New-Object System.Security.Principal.NTAccount($netbios, $Owner)).Translate([System.Security.Principal.SecurityIdentifier])
+      if ($acl.GetOwner([System.Security.Principal.SecurityIdentifier]) -ne $ownerSid) {
+        $acl.SetOwner($ownerSid)
+        $Ansible.Changed = $true
+      }
+      if ($Ansible.Changed) { Set-Acl -Path "AD:$dn" -AclObject $acl }
+  loop: "{{ adcs_templates_register.templates | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"

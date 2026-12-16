@@ -51,6 +51,13 @@ resource "azuread_conditional_access_policy" "default" {
     authentication_strength_policy_id = azuread_authentication_strength_policy.this[local.default.strength].id
     terms_of_use                      = [var.notice_agreement_id]
   }
+
+  # AMP Section 7's eight-hour session, ID-2.6.5, from ../sessions.yaml.
+  session_controls {
+    sign_in_frequency        = local.sessions.sign_in_frequency_hours
+    sign_in_frequency_period = "hours"
+    persistent_browser_mode  = local.sessions.persistent_browser
+  }
 }
 
 resource "azuread_conditional_access_policy" "population" {
@@ -73,6 +80,13 @@ resource "azuread_conditional_access_policy" "population" {
     operator                          = "AND"
     authentication_strength_policy_id = azuread_authentication_strength_policy.this[each.value.strength].id
     terms_of_use                      = [var.notice_agreement_id]
+  }
+
+  # AMP Section 7's eight-hour session, ID-2.6.5, from ../sessions.yaml.
+  session_controls {
+    sign_in_frequency        = local.sessions.sign_in_frequency_hours
+    sign_in_frequency_period = "hours"
+    persistent_browser_mode  = local.sessions.persistent_browser
   }
 }
 

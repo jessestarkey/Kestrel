@@ -61,7 +61,7 @@ playbooks:
 
 classes:
   - name: Tier 0 Windows servers and workstations
-    groups: [domain_controllers, adfs_servers, privileged_access_workstations, configmgr_site_servers, cyberark_pvwa, cyberark_vaults, veeam_backup_servers]
+    groups: [domain_controllers, adfs_servers, directory_sync_servers, privileged_access_workstations, configmgr_site_servers, cyberark_pvwa, cyberark_vaults, veeam_backup_servers]
     tier: tier0
     os: windows
     antimalware: { engine: real_time, tamper: block }

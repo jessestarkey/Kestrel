@@ -27,6 +27,14 @@
           - (policy.silos | selectattr('name', 'equalto', 'KESTREL-Tier0') | first).tgt_lifetime_minutes <= 240
           - "'OU=Privileged Access Workstations,OU=Tier 0' in (policy.silos | first).computers_ous"
 
+    - name: A PAW locks after the Tier 0 idle limit in sessions.yaml, within the STIG's 15 minutes
+      vars:
+        sessions: "{{ lookup('ansible.builtin.file', '../../identity/sessions.yaml') | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - paw_baseline_inactivity_seconds == (sessions.lifetimes | selectattr('id', 'equalto', 'tier0') | first).idle_minutes * 60
+          - paw_baseline_inactivity_seconds <= 900
+
 - name: Check the PAW inventory
   hosts: privileged_access_workstations
   connection: local

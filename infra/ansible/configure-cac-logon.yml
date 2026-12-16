@@ -1,0 +1,55 @@
+---
+# Lets only DoD's identity authorities issue certificates that log on to the domain, and
+# makes the domain controllers fail a logon whose revocation status is unknown. ID-2.2.1
+# and ID-2.2.4, under infra/identity/credentials.yaml.
+#
+# The NTAuth store lists the authorities whose certificates may map to an account. An
+# enterprise authority adds itself when it is installed, so KESTREL's own issuing
+# authorities are removed and no program PKI certificate can log on, whatever its
+# template allows. The authorities' certificates come from the trust store's sources,
+# checked by the pipeline as ID-1.2.1 describes, and arrive as ntauth_certificates.
+# A Tier 0 administrator runs it from a PAW with an account checked out of CyberArk.
+- name: Set the NTAuth store and the domain controllers' revocation behavior
+  hosts: domain_controllers
+  gather_facts: false
+  vars:
+    credentials: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/credentials.yaml') | from_yaml }}"
+    trust: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/external-trust.yaml') | from_yaml }}"
+    allowed_skis: "{{ credentials.ntauth | map('extract', trust.anchors) | map(attribute='ski') | list }}"
+  tasks:
+    - name: Publish the DoD identity authorities to NTAuth and remove every other authority
+      ansible.windows.win_powershell:
+        parameters:
+          Files: "{{ ntauth_certificates }}"
+          Allowed: "{{ allowed_skis }}"
+        script: |
+          param([string[]]$Files, [string[]]$Allowed)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          foreach ($file in $Files) {
+            & certutil.exe -dspublish -f $file NTAuthCA | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "certutil could not publish $file" }
+          }
+          $config = ([ADSI]'LDAP://RootDSE').configurationNamingContext
+          $store = [ADSI]"LDAP://CN=NTAuthCertificates,CN=Public Key Services,CN=Services,$config"
+          foreach ($raw in @($store.cACertificate)) {
+            $c = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2(,[byte[]]$raw)
+            $ski = ($c.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.14' }).SubjectKeyIdentifier
+            if ($ski -notin $Allowed) {
+              $store.cACertificate.Remove($raw)
+              $Ansible.Changed = $true
+            }
+          }
+          if ($Ansible.Changed) { $store.CommitChanges() }
+      # The store is forest-wide, so one domain controller writes it.
+      when: inventory_hostname == ansible_play_hosts[0]
+
+    - name: Fail a smart card logon whose revocation status the domain controller cannot learn
+      ansible.windows.win_regedit:
+        path: "{{ item.path }}"
+        name: "{{ item.name }}"
+        data: "{{ item.data }}"
+        type: dword
+      loop: "{{ credentials.kdc_revocation }}"
+      loop_control:
+        label: "{{ item.name }}"

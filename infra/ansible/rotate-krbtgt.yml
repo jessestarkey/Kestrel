@@ -1,0 +1,57 @@
+---
+# Rotates the directory's krbtgt key. ID-1.5.4, under infra/identity/tier0.yaml and AMP
+# Section 3.
+#
+# One reset leaves the previous key valid, because the account keeps two. Rotation is
+# therefore two runs: krbtgt_reset=first, then krbtgt_reset=second at least wait_hours
+# later, once every domain controller holds the first reset. Ansible Automation Platform
+# schedules both runs every 180 days, and a Tier 0 administrator runs both at once, the
+# wait included, after a suspected Tier 0 compromise.
+# Run from infra/ansible: ansible-playbook rotate-krbtgt.yml -e krbtgt_reset=first
+- name: Rotate the krbtgt key
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    krbtgt_rotation: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../identity/tier0.yaml') | from_yaml).rotation.krbtgt }}"
+  tasks:
+    - name: Refuse an unknown step
+      ansible.builtin.assert:
+        that: krbtgt_reset | default('') in ['first', 'second']
+        fail_msg: Set krbtgt_reset to first or second
+
+    # A reset made while replication is failing leaves some domain controllers on the old
+    # key, so their tickets fail until replication catches up.
+    - name: Confirm every domain controller replicates, and for the second reset that each holds the first and the wait has passed
+      ansible.windows.win_powershell:
+        parameters:
+          Step: "{{ krbtgt_reset }}"
+          WaitHours: "{{ krbtgt_rotation.wait_hours }}"
+        script: |
+          param([string]$Step, [int]$WaitHours)
+          Import-Module ActiveDirectory
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $failures = Get-ADReplicationFailure -Target (Get-ADDomain).DNSRoot -Scope Domain | Where-Object { $_.FailureCount -gt 0 }
+          if ($failures) { throw "Replication is failing on $($failures.Server -join ', ')" }
+          if ($Step -eq 'second') {
+            $stamps = Get-ADDomainController -Filter * | ForEach-Object { (Get-ADUser krbtgt -Server $_.HostName -Properties PasswordLastSet).PasswordLastSet }
+            if (($stamps | Sort-Object -Unique).Count -ne 1) { throw 'Not every domain controller holds the first reset yet' }
+            $age = (Get-Date) - $stamps[0]
+            if ($age.TotalHours -lt $WaitHours) { throw "Only $([int]$age.TotalHours) hours since the first reset, $WaitHours are needed" }
+          }
+      changed_when: false
+
+    - name: Reset the krbtgt password, which the directory turns into a new key
+      ansible.windows.win_powershell:
+        script: |
+          Import-Module ActiveDirectory
+          $ErrorActionPreference = 'Stop'
+          $bytes = New-Object byte[] 48
+          [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+          $password = ConvertTo-SecureString ([Convert]::ToBase64String($bytes)) -AsPlainText -Force
+          Set-ADAccountPassword -Identity krbtgt -Reset -NewPassword $password
+      no_log: true
+
+    - name: Record the reset for the rotation cycle's record
+      ansible.builtin.debug:
+        msg: "krbtgt {{ krbtgt_reset }} reset done on {{ inventory_hostname }}"

@@ -96,7 +96,7 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 ## 2. Authentication Policy
 
-*Traces to ID-1.2.1, ID-1.2.2, ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.3.*
+*Traces to ID-1.2.1, ID-1.2.2, ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.1 to ID-2.2.4.*
 
 **Primary authenticators.** Every person authenticates with a hardware certificate, namely the CAC for DoD staff, performers, the CSSP, and penetration testers, and a partner PKI or ECA certificate for partners and vendors. Cloud sign-in uses Microsoft Entra certificate-based authentication, and data center sign-in uses Active Directory smart card logon. No user role has a password path. FIPS 140-3 validated hardware keys, namely YubiKey 5 FIPS Series keys, are used only for the cloud break-glass accounts under Section 11.
 
@@ -106,7 +106,11 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 **When a CAC fails.** A locked CAC is unlocked at a CAC PIN reset workstation at the data center or an operating site. The workstation is run by IT Operations staff appointed as CAC PIN reset trusted agents, who verify the person in person first. A lost or broken CAC is reissued by a DoD ID card office, and the user has no KESTREL access until it is. KESTREL issues no alternate credential, so an operator without a working CAC hands the station to another operator.
 
-**Degraded revocation checking.** Active Directory Certificate Services publishes revocation status for the program PKI, and Entra ID checks DoD PKI and ECA revocation for cloud sign-in. If the revocation service cannot be reached, services accept a cached response for up to 24 hours and then deny. Ground control stations validate against a locally cached revocation list refreshed daily and before each flight, so a revoked credential stops working within 24 hours and revocation outages never block an operator in flight.
+**Card binding.** KESTREL issues no person credential. The program office's Trusted Agents sponsor each performer's CAC in DMDC's Trusted Associate Sponsorship System, and a DoD ID card office issues it. IT Operations then reads the card's identity certificate and binds it to the person's account with the [`bind-cac.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/bind-cac.yml) playbook. The playbook refuses a certificate that does not chain to DOD ID CA-72 or CA-73, assert a DoD Medium Hardware policy, and pass its revocation check. It writes the card's issuer and serial number, the strong mapping the domain controllers require, and its principal name, on which Entra ID binds. An account holds one current card, so a reissued card replaces the binding of the card before it. Only DoD's identity authorities sit in the directory's NTAuth store, so no program PKI certificate can log on to the domain. [`credentials.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/credentials.yaml) holds these rules and records what waits on DoD PKI and DMDC.
+
+**Revocation and renewal.** KESTREL cannot revoke a DoD certificate, so it stops trusting the card itself. The [`revoke-cac-binding.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/revoke-cac-binding.yml) playbook removes the binding and ends the account's Entra ID sessions and refresh tokens. It runs within one hour of a reported loss or a suspected compromise, and within 24 hours of a departure. The program office then asks DoD to revoke the card the same day. A card's expiry is DoD's to manage, and a renewed card is bound again before the old binding is removed.
+
+**Degraded revocation checking.** Entra ID checks each DoD PKI and ECA authority's CRL at cloud sign-in, and refuses an authority without one. The domain controllers check DoD's OCSP responders, then its CRLs, through the revocation flow to crl.disa.mil and ocsp.disa.mil, and fail a logon whose status they cannot learn. Active Directory Certificate Services publishes revocation status for the program PKI. If a revocation service cannot be reached, each relying party uses its cached response or list until that data's own next update, and then denies. DoD sets those update periods for its own lists, while the program PKI's are set in the KMP. An outage longer than the cached data lasts falls to break-glass under Section 11. Ground control stations validate against a locally cached revocation list refreshed daily and before each flight, so a revoked credential stops working within 24 hours and revocation outages never block an operator in flight. A failure of DoD's own issuing infrastructure stops new performers from being onboarded, while existing cards keep working.
 
 **OT and legacy systems.** Ground control stations authenticate operators with a local smart card check, because the enterprise sign-in flow cannot be relied on during flight. Their compensating controls are the station's controlled operating area and the physical presence of the operator, as CCSD tailoring action 2 records. Launch and recovery equipment accepts maintenance access only through the brokered vendor path in Section 12.
 
@@ -133,11 +137,13 @@ The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN res
 | Credential | Cadence | Also rotated |
 |---|---|---|
 | The Active Directory krbtgt account key | Every 180 days, twice in succession | At once after any suspected Tier 0 compromise |
-| Local administrator passwords on servers and workstations | Every 30 days, by Windows LAPS | After every use |
+| Local administrator passwords on servers and workstations | Every 30 days, by Windows LAPS | Within eight hours after every use |
 | Service accounts of the directory, Entra Connect Sync, and the certificate authorities | Every 30 days as group Managed Service Accounts, or every 90 days through CyberArk where that account type is not possible | After any change in who administers them |
 | Application database credentials in Key Vault | Every 30 days in production and 90 in dev/test, by the secret rotator | At once on suspected exposure |
 | Tokens, keys, and licenses another system issues, held in Key Vault | Before the issuer's expiry, at most every 90 days for a token and yearly for a key or license, by the secret's owner | At once on suspected exposure |
 | OpenTofu state passphrases, database server administrator passwords, and Dependency-Track's keyset | Yearly, by a Tier 0 administrator | At once on suspected exposure |
+
+**Tier 0 rotation.** The [`rotate-krbtgt.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/rotate-krbtgt.yml) playbook resets the krbtgt key twice, at least ten hours apart, because the account keeps its previous key until a second reset. Each reset waits until every domain controller replicates, and the second waits until each holds the first. Windows LAPS gives each Windows host's built-in Administrator a unique 20-character password, encrypted in Active Directory and readable only by that tier's administrators. LAPS does not run on the domain controllers, whose restore mode passwords stay sealed under Section 11. The Entra Connect AD DS connector account cannot be a group Managed Service Account, so it sits in CyberArk's KESTREL-Directory safe, and Entra Connect authenticates to Entra ID with its own application certificate. [`tier0.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/tier0.yaml) holds each cadence, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_tier0.py) holds this table to it.
 
 **Vaulted secrets.** The secrets register, `infra/identity/secrets.yaml`, lists every secret a Key Vault holds, with its owner, its class, how it is rotated, and its longest life. Each spoke's vault holds only that spoke's secrets, and the Tier 0 roots' state passphrases are held in CyberArk's KESTREL-Tier0State safe. Every Key Vault secret carries an expiry date no later than its cadence allows. Key Vault rotation policies cover keys only, so secrets are rotated by KESTREL's own tooling or by their owners.
 
@@ -233,11 +239,11 @@ Entra ID Governance runs every campaign except the vaulted privileged accounts, 
 | Tier 1 activation | 4 hours | 15 minutes |
 | Tier 0 activation | 1 hour | 10 minutes |
 
-Access tokens last one hour. Refresh tokens are bound to the device that received them and are revoked when the session's risk rises, through Entra continuous access evaluation.
+A user session's eight-hour maximum is a sign-in frequency on every population's Conditional Access policy. Once it passes, Entra ID asks for a fresh certificate sign-in, and the browser never keeps the session after it closes. Entra ID has no idle timeout of its own, so idle is enforced where a session runs. Microsoft 365's web apps sign a user out after 15 idle minutes. VDI session hosts disconnect an idle session at 15 minutes and end it 15 minutes later, and device lock covers every other session. Access tokens last one hour under the tenant's default token lifetime policy. A client that supports continuous access evaluation may hold a longer token, which Entra ID revokes on a critical event. Binding refresh tokens to the device that received them waits for Phase 2. [`sessions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/sessions.yaml) holds these values, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_sessions.py) holds the table above to it.
 
 **AI agent sessions.** Each agent task runs in a session lasting no more than 30 minutes. A task that calls a tool outside its registered scope, or that tries to reach anything able to task an aircraft, is suspended at once and an ISSO is alerted.
 
-**Device lock and concurrent sessions.** Every KESTREL device locks after 15 minutes of inactivity, except a ground control station whose aircraft is airborne, as CCSD tailoring action 2 records. A user may hold three concurrent sessions, and a privileged role one.
+**Device lock and concurrent sessions.** Every KESTREL device locks after 15 minutes of inactivity, except a ground control station whose aircraft is airborne, as CCSD tailoring action 2 records. A privileged access workstation locks after 10 minutes, the Tier 0 idle timeout. Each device also locks on request and when its smart card is removed, hides the screen while locked, and asks for the card again to unlock. The STIG roles set the lock, so a user cannot lengthen it. A user may hold three concurrent sessions, and a privileged role one.
 
 ---
 
@@ -269,7 +275,7 @@ Every developer's laptop runs the GitLab secret detection pre-commit hook the pe
 
 ## 10. Privileged Access Management
 
-*Traces to ID-4.2.1 to ID-4.2.3, ID-4.3.1 to ID-4.3.4, ID-4.4.1 to ID-4.4.4, ID-4.5.1, and ID-4.5.5.*
+*Traces to ID-1.5.1 to ID-1.5.3, ID-4.2.1 to ID-4.2.3, ID-4.3.1 to ID-4.3.4, ID-4.4.1 to ID-4.4.4, ID-4.5.1, and ID-4.5.5.*
 
 **Tier model.**
 
@@ -282,6 +288,14 @@ Every developer's laptop runs the GitLab secret detection pre-commit hook the pe
 Tier 0 roles may be activated only by the Platform Team's named Tier 0 administrators, for up to one hour. Activation works only from the Windows 11 privileged access workstations in the data center and at the alternate site. Tier 1 roles may be activated by each team's named administrators for that team's own systems, from the platform Azure Virtual Desktop host pool, for up to four hours. Entra Privileged Identity Management activates cloud roles, and CyberArk Privileged Access Manager brokers, vaults, and records every on-premises and fleet session. No privilege is standing.
 
 **Administrative origin and credential isolation.** Each tier's administrators hold a separate account for that tier. Conditional Access blocks a Tier 0 account's sign-in from any device but a privileged access workstation, and a Tier 1 account's from any device but the platform VDI pool. Each device must be compliant, joined the way its build joins it, and named with its build's prefix, which only the Tier 0 build process assigns. In Active Directory, an enforced authentication policy silo gives Tier 0 accounts a Kerberos ticket only on the PAWs, the Tier 0 servers, and the domain controllers, for at most four hours. Tier 0 accounts are also in Protected Users. The PAWs carry the Windows 11 STIG, no mail client or office suite, a browser limited to administrative sites, and outbound traffic limited to Tier 0 networks, the resolvers, and HTTPS.
+
+**Tier 0 infrastructure.** The directory, the certificate authorities, and the Entra Connect Sync servers carry identity-role settings on top of their STIG baselines, held in [`tier0.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/tier0.yaml).
+
+- **The directory.** Domain controllers require signed, channel-bound LDAP and a strong certificate mapping, and refuse LM, NTLMv1, DES, and RC4. Only domain controllers hold unconstrained delegation, and constrained delegation needs an approved SIA. No ordinary user joins computers, the print spooler is off, AdminSDHolder carries nothing beyond its built-in principals, and any future trust must filter SIDs.
+- **The certificate authorities.** The root stays offline. The issuing authorities refuse a subject alternative name a request adds, require encrypted requests, and run no web enrollment. Each template takes its subject from the directory unless only Keyfactor Command enrolls in it, or a Tier 0 Key Custodian requests it with approval. No broad group enrolls in such a template, owns a template, or manages an authority.
+- **The sync servers.** Entra Connect Sync runs at the data center, with a staging server at the alternate site, both in the Tier 0 silo. Its connector account may only read the directory and write the consistency GUID, and Entra ID refuses any synchronized object that tries to take over a cloud account.
+
+Defender for Identity and Splunk alert on delegation granted to an account, a change to AdminSDHolder, a krbtgt reset, and a certificate issued with a requester-supplied name.
 
 **The policy as code.** The windows, approvals, and safes are held in [`privileged.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/privileged.yaml).
 
@@ -327,7 +341,7 @@ Each custodian has a named alternate, recorded in the privileged access platform
 
 ## 12. Third-Party and Vendor Access
 
-*Traces to ID-4.7.1, ID-4.7.2, ID-4.7.3, and ID-4.7.4.*
+*Traces to ID-1.6.1, ID-4.7.1, ID-4.7.2, ID-4.7.3, and ID-4.7.4.*
 
 Vendor support access exists only for an open support case, recorded as a Vendor Support Access request in Jira Service Management. The lead of the team that owns the system approves the request and decides three things: whether the named engineer is eligible, which systems are in scope, and when access ends. The account behind the access is the sponsored vendor account in Section 1, which carries the case number and expires with the case. [`vendor-support.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/vendor-support.yaml) holds these rules, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_vendor_support.py) holds the register to this section and to what is built.
 
@@ -343,6 +357,8 @@ A request beyond the ISSM's limits is refused. A request no one decides within o
 **The path.** A vendor engineer signs in to the vendor VDI host pool with an ECA Medium Hardware certificate. The vendor's own device only displays that desktop, and Conditional Access blocks a vendor account from every other cloud resource. From the session host, the engineer requests an account in a vendor support safe in CyberArk, KESTREL-VendorPlatform or KESTREL-VendorFleet. Each safe holds vendor support accounts on one team's systems, never that team's own administrator accounts. Each request waits for the owning team's lead, who checks it against the open case and its window. PSM then brokers the session, injects the credential, and records it. A session lasts at most eight hours.
 
 **Monitoring.** PSM records every vendor session, and an ISSO may watch any session live from the PVWA and end it. Splunk raises a finding for four conditions: a vendor sign-in outside the vendor desktop, a vendor session without an approval, a vendor session longer than its approved window, and an ended vendor account enabled again.
+
+**Third-party applications.** No user, group owner, or team owner may consent to an application, so only an administrator grants one access to KESTREL's identities or data. A user who needs an application asks through Entra ID's admin consent workflow. The Tier 0 identity administrators review each request against the application's intake, and a request no one decides expires after 14 days. The only SaaS service admitted is KESTREL's own Microsoft 365 DoD tenant, and every application KESTREL registers itself sits in the single sign-on register. No application may add a password, and application passwords and certificates last at most 180 and 365 days. Splunk raises a finding for every consent, which the Security Team confirms against intake. [`tenant-baseline.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/tenant-baseline.yaml) holds these settings.
 
 **Ending an engagement.** An engagement ends when its case closes, its approved window ends, or its account expires, whichever comes first, without anyone having to remember. The service desk runs the [end-of-engagement playbook](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/end-vendor-engagement.yml) when a case closes, and Ansible Automation Platform runs it every hour as a backstop. For each ended engagement, the playbook disables the account and removes its vendor groups in Active Directory. It also removes the vendor access package assignment, revokes the account's Entra ID sessions and refresh tokens, and ends its live PSM sessions. A returning engineer gets a new request and a new account, never a re-enabled one.
 

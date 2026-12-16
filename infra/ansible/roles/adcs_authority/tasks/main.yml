@@ -56,3 +56,53 @@
       }
       if ($Ansible.Changed) { $admin.SetConfiguration($env:COMPUTERNAME, $true) }
   when: adcs_authority_online_responder | bool
+
+# ID-1.5.2. certutil reports each flag by name, so a run changes only a flag that differs.
+- name: Remove the edit flags that let a request name its own subject, and require encrypted requests
+  ansible.windows.win_powershell:
+    parameters:
+      Removed: "{{ adcs_authority_edit_flags_removed }}"
+      Set: "{{ adcs_authority_interface_flags_set }}"
+    script: |
+      param([string[]]$Removed, [string[]]$Set)
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $edit = (& certutil.exe -getreg policy\EditFlags) -join "`n"
+      foreach ($flag in $Removed) {
+        if ($edit -match "\b$flag\b") {
+          & certutil.exe -setreg policy\EditFlags "-$flag" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "certutil could not clear $flag" }
+          $Ansible.Changed = $true
+        }
+      }
+      $iface = (& certutil.exe -getreg CA\InterfaceFlags) -join "`n"
+      foreach ($flag in $Set) {
+        if ($iface -notmatch "\b$flag\b") {
+          & certutil.exe -setreg CA\InterfaceFlags "+$flag" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "certutil could not set $flag" }
+          $Ansible.Changed = $true
+        }
+      }
+  notify: Restart Certificate Services
+
+- name: Remove the web enrollment role services
+  ansible.windows.win_feature:
+    name: "{{ adcs_authority_absent_features }}"
+    state: absent
+
+# The run fails rather than editing the authority's security, so a Tier 0 administrator
+# finds out how the grant got there first.
+- name: Refuse any grant of CA Administrator or Certificate Manager to a broad group
+  ansible.windows.win_powershell:
+    parameters:
+      Broad: "{{ adcs_authority_unprivileged_groups }}"
+    script: |
+      param([string[]]$Broad)
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $lines = & certutil.exe -getreg CA\Security | Where-Object { $_ -match 'Allow' -and $_ -match 'CA Administrator|Certificate Manager' }
+      foreach ($group in $Broad) {
+        $hit = $lines | Where-Object { $_ -match [regex]::Escape($group) }
+        if ($hit) { throw "$group may manage the authority or its certificates: $hit" }
+      }
+  changed_when: false
