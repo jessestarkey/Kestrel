@@ -104,15 +104,15 @@ Applications will show users a generic error and send diagnostic detail only to 
 
 ## SI-12
 
-Information will be kept only as long as the DMP's retention schedule allows, then disposed of as it sets out. Registry images and model versions expire on the ASP's and the AISP's schedules, and agent memory entries expire after 180 days. Evidence is kept in immutable storage for as long as its rules require.
+Information is kept only as long as the DMP's retention schedule allows, then disposed of as it sets out. Each of the CCSD's 18 information types has record classes, each with a period, a disposition method, and its governing schedule, which a check holds to the GRS items it cites. Registry images and model versions expire on the ASP's and the AISP's schedules, and agent memory entries expire after 180 days. Evidence is kept in immutable storage for as long as its rules require.
 
 ## SI-12(1)
 
-Personal information will be limited to what each purpose needs. Presidio redacts personal information from inference logs, and the DMP's minimization rules cover every other record.
+Personal information is limited to what each purpose needs, under minimization rules the privacy officer approved in the DMP. Presidio redacts personal information from inference logs.
 
 ## SI-12(2)
 
-Test, training, and research data will hold no identifying text, and no imagery of people unless the AISP's privacy requirements allow it.
+Test, training, and research data hold no identifying text, and no imagery of people unless the AISP's privacy requirements allow it, as the DMP's minimization rule for that purpose sets.
 
 ## SI-12(3)
 

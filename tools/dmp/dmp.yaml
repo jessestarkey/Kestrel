@@ -1,0 +1,192 @@
+# KESTREL's retention schedule and minimization rules. DA-1.9.2 and DA-1.9.3, under DMP Section 5.
+#
+# The Data Management Plan is written by hand, and its retention and minimization tables
+# are generated from this file by wiki.py. check.py holds the file to the CCSD's
+# information types, to the records schedule items it cites, and to the disposition
+# methods Media Protection names.
+#
+# Each CCSD row has one or more record classes. A class names its retention, its
+# disposition method, and its governing source, which is one of four kinds:
+#   grs        A NARA General Records Schedule item, with its disposition authority. The
+#              items and their periods were checked against GRS 3.1 (Transmittal 30,
+#              November 2019) and GRS 3.2 (Transmittal 33, January 2023).
+#   component  The parent component's NARA-approved records schedule. GRS 3.2 does not
+#              cover system data or content, so mission data falls under the component's
+#              own schedule. The item numbers are Notional until the component records
+#              officer confirms them, and until then no class under them is destroyed
+#              early. That confirmation is a condition the board tracks.
+#   plan       Another governing plan sets the period, and this file points to it.
+#   non-record Transitory operational material that is not a federal record, such as a
+#              credential, kept only as long as it is in use.
+#
+# Names are invented. KESTREL is a notional system.
+
+# The disposition methods. Media Protection (DA-1.8) and the decommissioning procedures
+# (DI-2.3) carry them out on media. A method that sanitizes media names its NIST SP
+# 800-88 Rev. 2 method, so the media procedures and this schedule cannot disagree.
+methods:
+  - id: delete
+    name: Deleted with every version purged
+    text: Deleted when its lock ends, with every object version purged. Media leaving service later is purged under Media Protection.
+    sp800_88: none
+  - id: purge
+    name: Purged on site
+    text: Purged on site with Blancco, verified, and recorded on a certificate of sanitization before the media leaves KESTREL's control.
+    sp800_88: purge
+  - id: destroy
+    name: Destroyed
+    text: Purged, then shredded on site, with a certificate of destruction naming the media's serial number.
+    sp800_88: destroy
+  - id: crypto-erase
+    name: Cryptographic erase
+    text: The backup set's key is destroyed, which leaves every copy unreadable, under the KMP.
+    sp800_88: purge
+  - id: zeroize
+    name: Zeroized
+    text: Zeroized in the HSM or crypto module under the KMP, and the module destroyed at its end of life.
+    sp800_88: purge
+  - id: revoke
+    name: Revoked and destroyed
+    text: Revoked at its source and deleted from every vault, under the KMP and the AMP.
+    sp800_88: none
+  - id: transfer
+    name: Transferred to the component
+    text: Transferred to the component records center or the National Archives as its schedule directs, then deleted from KESTREL.
+    sp800_88: none
+  - id: archive
+    name: Archived with the repository
+    text: Archived read-only with the repository when the system is retired, then deleted when its period ends.
+    sp800_88: none
+  - id: expire
+    name: Expires under rights protection
+    text: The wrapped partner copy expires on the foreign disclosure officer's terms, and KESTREL's record copy follows its own class.
+    sp800_88: none
+
+retention:
+  - row: 1
+    name: Raw sensor collection
+    approved_by: [Intelligence mission leads, Privacy officer]
+    classes:
+      - { what: Raw collection in each mission team's zone, retain: 5 years after collection, method: delete, source: { kind: component, item: Notional component schedule, intelligence collection item } }
+  - row: 2
+    name: Processed sensor products and detections
+    approved_by: [Intelligence mission leads]
+    classes:
+      - { what: Processed products and detections, retain: 10 years after creation, method: delete, source: { kind: component, item: Notional component schedule, intelligence processing item } }
+  - row: 3
+    name: Analyst reports and corrections
+    approved_by: [Intelligence mission leads]
+    classes:
+      - { what: Finished reports and their corrections, retain: The life of the system, method: transfer, source: { kind: component, item: Notional component schedule, finished intelligence item } }
+  - row: 4
+    name: Released intelligence to partners
+    approved_by: [Intelligence mission leads]
+    classes:
+      - { what: The release record and KESTREL's copy of each release, retain: The life of the system, method: transfer, source: { kind: component, item: Notional component schedule, intelligence dissemination item } }
+      - { what: Wrapped copies held by partners, retain: The foreign disclosure officer's terms, method: expire, source: { kind: plan, plan: Data Management Plan Section 4 } }
+  - row: 5
+    name: Collection requests and mission plans
+    approved_by: [Intelligence mission leads]
+    classes:
+      - { what: Collection requests and approved mission plans, retain: 3 years after the mission, method: delete, source: { kind: component, item: Notional component schedule, intelligence planning item } }
+  - row: 6
+    name: UAS command and control
+    approved_by: [Operations lead]
+    classes:
+      - { what: Command and control telemetry and flight logs, retain: 3 years after the flight, or longer while a safety investigation holds them, method: delete, source: { kind: component, item: Notional component schedule, flight operations item } }
+  - row: 7
+    name: Model training data
+    approved_by: [ML lead Ingrid Solberg, Privacy officer]
+    classes:
+      - { what: Training snapshots and curated corpora, retain: While any certified model traces to it, method: delete, source: { kind: plan, plan: AI/ML Security Plan } }
+  - row: 8
+    name: Trained models and model lineage
+    approved_by: [ML lead Ingrid Solberg]
+    classes:
+      - { what: Models, lineage, and model cards, retain: As the AISP sets, method: delete, source: { kind: plan, plan: AI/ML Security Plan } }
+  - row: 9
+    name: Source code, infrastructure as code, and pipeline definitions
+    approved_by: [Chief engineer Ruth Castellanos]
+    classes:
+      - { what: Repositories and their history, retain: 5 years after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.1 item 030, daa: DAA-GRS-2013-0005-0005 } }
+  - row: 10
+    name: Signed releases and baselines
+    approved_by: [Chief engineer Ruth Castellanos]
+    classes:
+      - { what: Release manifests and the release gate's decision records, retain: 5 years after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.1 item 030, daa: DAA-GRS-2013-0005-0005 } }
+      - { what: Release images in the registry, retain: As the ASP's registry retention sets, method: delete, source: { kind: plan, plan: Application Security Plan Section 5 } }
+  - row: 11
+    name: Configuration baselines and infrastructure state
+    approved_by: [Chief engineer Ruth Castellanos]
+    classes:
+      - { what: Baselines, state, and change records, retain: 5 years after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.1 item 030, daa: DAA-GRS-2013-0005-0005 } }
+  - row: 12
+    name: Credentials and security configuration
+    approved_by: [ISSM Marcus Oyelaran]
+    classes:
+      - { what: Credentials, secrets, and certificates, retain: Until replaced or revoked, method: revoke, source: { kind: non-record, why: A credential is operational material, not a record of an action } }
+      - { what: Security configuration and its documentation, retain: 1 year after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.2 item 010, daa: DAA-GRS-2013-0006-0001 } }
+  - row: 13
+    name: Command link and root signing key material
+    approved_by: [ISSM Marcus Oyelaran]
+    classes:
+      - { what: Datalink keys and root signing keys, retain: As the KMP sets, method: zeroize, source: { kind: non-record, why: Key material is operational, and the KMP's key ceremony records hold the record of each action } }
+  - row: 14
+    name: Security telemetry and audit records
+    approved_by: [ISSM Marcus Oyelaran]
+    classes:
+      - { what: Security event logs, retain: 30 months, 12 searchable and 18 archived, method: delete, source: { kind: grs, item: GRS 3.2 item 036, daa: DAA-GRS-2022-0005-0002 } }
+      - { what: Alert and incident records, retain: 3 years after all follow-up actions are complete, method: delete, source: { kind: grs, item: GRS 3.2 item 020, daa: DAA-GRS-2013-0006-0002 } }
+  - row: 15
+    name: User identity and authentication records
+    approved_by: [ISSM Marcus Oyelaran, Privacy officer]
+    classes:
+      - { what: Accounts, profiles, and group memberships, retain: 6 years after the account is terminated, method: delete, source: { kind: grs, item: GRS 3.2 item 031, daa: DAA-GRS-2013-0006-0004 } }
+  - row: 16
+    name: Fleet and ground equipment maintenance records
+    approved_by: [Operations lead]
+    classes:
+      - { what: Aircraft and ground equipment maintenance histories, retain: The life of the aircraft or equipment plus 3 years, method: delete, source: { kind: component, item: Notional component schedule, aircraft maintenance item } }
+      - { what: Data center and IT maintenance records, retain: 3 years after the activity is completed or superseded, method: delete, source: { kind: grs, item: GRS 3.1 item 020, daa: DAA-GRS-2013-0005-0004 } }
+  - row: 17
+    name: Backup and archive copies
+    approved_by: [ISSM Marcus Oyelaran]
+    classes:
+      - { what: Backup sets, retain: As the CP sets for each recovery objective, method: crypto-erase, source: { kind: plan, plan: Contingency Plan Section 4 } }
+  - row: 18
+    name: Service desk records
+    approved_by: [IT Operations lead, Privacy officer]
+    classes:
+      - { what: Tickets and service requests, retain: 3 years after the ticket closes, method: delete, source: { kind: grs, item: GRS 3.1 item 020, daa: DAA-GRS-2013-0005-0004 } }
+      - { what: Change records, retain: 5 years after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.1 item 030, daa: DAA-GRS-2013-0005-0005 } }
+      - { what: Access requests and approvals, retain: 6 years after the account is terminated, method: delete, source: { kind: grs, item: GRS 3.2 item 031, daa: DAA-GRS-2013-0006-0004 } }
+
+# What KESTREL may collect and keep, by purpose. DA-1.9.3 is the single holder of the
+# minimization determination, and SI-12(2) covers personal information in test,
+# training, and research data.
+minimization:
+  - purpose: Intelligence collection against approved collection requests
+    rows: [1, 2]
+    collect: Only what an approved collection request covers, over the requested area and time
+    keep: Incidental imagery of people only where a detection task needs it, never indexed by person
+    approved_by: Privacy officer
+  - purpose: Model training, testing, and research
+    rows: [7]
+    collect: Snapshots drawn from verified collection, with no identifying text
+    keep: No imagery of people unless the AISP's privacy requirements allow it, and then blurred or cropped
+    approved_by: Privacy officer
+  - purpose: Signing in and administering access
+    rows: [15]
+    collect: The DoD ID number, name, organization, role, and certificate from the CAC or ECA credential
+    keep: No Social Security number, birth date, or home contact detail
+    approved_by: Privacy officer
+  - purpose: Service desk support
+    rows: [18]
+    collect: The requester's name, organization, and work contact, and what the request needs
+    keep: No personal information in ticket text beyond the requester's work identity
+    approved_by: Privacy officer
+  - purpose: Security monitoring
+    rows: [14]
+    collect: Events with the user, action, object, result, and source, as Application/API Logging sets
+    keep: No record content, secret, or token in an event
+    approved_by: ISSM Marcus Oyelaran

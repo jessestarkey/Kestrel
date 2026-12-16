@@ -42,11 +42,11 @@ Documentation for each certified model will be generated from its validation res
 
 ## SA-8
 
-Security engineering principles will be applied as requirements are derived. The PMO ISSE turns the SADD's design principles, such as least privilege, deny by default, and separation of the payload vendor data, into testable requirements for each application.
+Security engineering principles are applied as requirements are derived. The PMO ISSE has turned the SADD's design principles, such as least privilege, deny by default, and separation of the payload vendor data, into 24 testable requirements for every application, baselined in the ASP.
 
 ## SA-8(33)
 
-KESTREL will collect and keep only the personal information its mission needs. Incidental imagery of people is the only personal information in the collection, and training sets keep it only where a detection task requires it. The DMP sets the minimization rules, and the AISP sets the privacy requirements for models.
+KESTREL collects and keeps only the personal information its mission needs. Incidental imagery of people is the only personal information in the collection, and training sets keep it only where a detection task requires it. The DMP sets a minimization rule for each purpose, approved by the privacy officer, and the AISP sets the privacy requirements for models.
 
 ## SA-9
 

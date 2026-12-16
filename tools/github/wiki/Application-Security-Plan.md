@@ -98,21 +98,48 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 ## 2. Security Requirements and Threat Modeling
 
-*Traces to AP-1.3.2, AP-1.4.1, AP-1.4.2, AP-1.4.3, AP-1.4.4, and AP-1.4.5.*
+*Traces to AP-1.3.1, AP-1.3.2, AP-1.3.3, AP-1.3.4, AP-1.4.1, AP-1.4.2, AP-1.4.3, AP-1.4.4, and AP-1.4.5.*
 
-**Where the requirements come from.** The PMO ISSE derives them from the CCSD's control set. OWASP ASVS 5.0 Level 2 is the reference. Level 3 applies to anything partner-facing, internet-reachable, or callable by an agent. Each requirement enters the team's backlog as an acceptance criterion with a test that proves it. A product owner accepts no story until its security tests pass.
+**Where the requirements come from.** The PMO ISSE derives them from the controls in the AO-tailored baseline that an application implements. OWASP ASVS 5.0 Level 2 is the reference, the version the threat modeling library quotes. Level 3 applies to anything partner-facing, internet-reachable, or callable by an agent, as intake records. Each requirement enters the team's backlog as an acceptance criterion with the test named below. A product owner accepts no story until its security tests pass. The set is kept in the [requirement register](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/requirements.yaml), and the table below is [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/wiki.py) from it.
+
+**Control traceability.** Every control the applications implement is allocated in the register, with the requirements that stand behind it. The appendix shows the trace. The SCTM stays the record of every control in the system, and this trace is the finer grain an engineer builds against. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/check.py) reads the SCTM and fails on an allocated control outside the approved set, or on one with no active requirement. A change to the tailored baseline, or to which controls an application carries, therefore reopens the allocation before it can pass.
+
+**What a requirement must say.** A requirement is written so that a test case follows from it directly. Each names the behavior, the limit or value, and the data it applies to. A cryptographic requirement names the algorithm, the key length, where the key comes from, and the data classes it protects, never "encrypt data at rest." Requirements consume the program's own services, namely Entra ID for sign-in, the policy decision service for data access, Key Vault for keys, and the shared logging library. The logging requirement points at Application/API Logging (`DE-2.4`) rather than defining an event list per application.
 
 **The standing requirements.**
 
-| Area | Requirement | How it is tested |
-|---|---|---|
-| Authentication | Users sign in only through Entra ID or Active Directory with a CAC or ECA credential. No application keeps its own accounts or passwords. | A request without a valid token is refused |
-| Authorization | Access is denied by default and checked on the server for every object, scoped to the caller's team. | A test account for each role reaches only its own team's objects |
-| Sessions | A session ends after 15 minutes idle and 8 hours in all. Sign-out ends it on the server. | A token used after either limit is refused |
-| Input | Every input is checked on the server against a schema, and anything outside it is rejected. | Fuzzed and malformed inputs are rejected without an error trace |
-| Output | Output is encoded for where it is shown. Errors show users a generic message, and detail goes only to the logs. | DAST finds no injection or reflected content |
-| Logging | Sign-ins, access decisions, privileged actions, and data exports are logged to Splunk with the user, action, object, and result. | Each event appears in Splunk during the test |
-| Cryptography | Only FIPS 140-3 validated modules through the platform libraries, with the TLS versions and algorithms KMP Section 1 sets. No team writes its own cryptography or fixes an algorithm in code, so the algorithm can change without a rebuild. | SAST finds no unapproved algorithm, library, or hardcoded algorithm choice |
+<!-- requirements:start -->
+| ID | Area | Requirement | How it is tested | ASVS 5.0 | Controls |
+|---|---|---|---|---|---|
+| APR-001 | Authentication | Users sign in only through Entra ID or Active Directory with a CAC or ECA credential. No application keeps its own accounts, passwords, or sign-in page. | A request without a valid identity provider token is refused with 401, and SAST finds no password store, hash, or sign-in form in the code. | V6.3, V6.8, V10.5 | IA-2, IA-2(1), IA-2(2), IA-8 |
+| APR-002 | Authentication | Every token is validated for issuer, audience, expiry, and a signature by the identity provider's published keys. A token signed with none, HS256, or an unlisted key is refused. | Tokens with a wrong audience, an expired time, alg none, an HS256 signature, and an unknown key ID are each refused with 401. | V9.1, V9.2, V10.1, V10.3 | IA-2, SC-23 |
+| APR-003 | Authentication | An administrative action, an export, or a release requires a sign-in no older than 15 minutes, checked from the token's authentication time. | The same action with a token whose authentication time is 16 minutes old is refused and redirected to sign in again. | V7.6 | IA-11 |
+| APR-004 | Authorization | Access is denied by default and checked on the server for every request and every object, scoped to the caller's team and role. | A test account for each role reaches only its own team's objects, and changing an object ID in a request returns 403. | V8.2, V8.3 | AC-3, AC-6 |
+| APR-005 | Authorization | Data access decisions come from the program's policy decision service, using the DMP's subject and resource attributes. The application refuses access when the service cannot be reached. | A record outside the caller's payload vendor rights is refused, and stopping the policy decision service makes every data request fail closed. | V8.2, V8.4 | AC-3, AC-4 |
+| APR-006 | Authorization | Administrative functions sit on separate routes that need an administrative role from Entra ID, and are never published through the DMZ edge. | A non-administrative account gets 403 on every administrative route, and the edge returns 404 for each one. | V8.2, V13.4 | AC-6 |
+| APR-007 | Authorization | An export of more than 1,000 records or 100 MB needs the export role, passes through a named release path, and is logged with its scope. | An export above either limit without the export role is refused, and one with the role appears in Splunk with its record count. | V2.3, V14.2 | AC-4 |
+| APR-008 | Sessions | A session ends after 15 minutes idle and 8 hours in all, under the AMP's session lifetimes. Sign-out ends it on the server. | A session token used after 15 idle minutes, after 8 hours, or after sign-out is refused. | V7.3, V7.4 | AC-12, SC-23 |
+| APR-009 | Sessions | The session is a new random token issued at each sign-in, held only in a cookie set Secure, HttpOnly, and SameSite=Strict. | The session identifier changes across sign-in, the cookie carries all three attributes, and no token appears in a URL or in local storage. | V3.3, V7.2 | SC-23 |
+| APR-010 | Input | Every input is checked on the server against a schema that sets type, length, and range, and a request with an unknown field or a value outside the schema is rejected. | Fuzzed, oversized, and malformed inputs and an added unknown field each return 400 without an error trace. | V2.2, V4.1, V4.2 | SI-10 |
+| APR-011 | Input | Queries bind every value as a parameter, and no input reaches a template engine, an interpreter, a shell, or a deserializer as code. | SAST finds no string-built query, eval, shell call, or unsafe deserializer, and DAST finds no injection. | V1.2, V1.3, V1.5 | SI-10 |
+| APR-012 | Input | An upload is accepted only from an allowlist of types checked by content, under a size limit, scanned for malware before it is stored, and stored outside any served path under a generated name. | A file of an unlisted type, an oversized file, the EICAR test file, and a name with a path separator are each refused. | V5.2, V5.3 | SI-10 |
+| APR-013 | Input | The application calls out only to hosts named in its allowlist, never to an address taken from a request. | A request that names an internal address, a metadata address, or an unlisted host is refused without a connection being made. | V1.3, V13.2 | SI-10, AC-4 |
+| APR-014 | Input | Each caller is limited to a set request rate, request size, and processing time, and repeated failures are slowed and logged. | Requests above the rate limit get 429, an oversized body gets 413, and a slow request is cut off at its time limit. | V2.4, V4.1 | SC-5 |
+| APR-015 | Output | Output is encoded for the context it is shown in, and rich text, Markdown, and PDF input passes an allowlist sanitizer before it is rendered. | DAST and the stored payload set find no script execution, injected markup, or reflected content. | V1.2, V1.3, V3.2 | SI-10 |
+| APR-016 | Output | Browser responses carry the runtime baseline's headers, a CSP of default-src 'self' with no third-party sources, HSTS, nosniff, and frame-ancestors 'none'. CORS allows only the baseline's origins. | Every response carries the headers, and a request from an unlisted origin gets no CORS grant. | V3.4, V3.5, V3.6 | SC-18 |
+| APR-017 | Output | Errors show users a generic message and a reference number, and detail goes only to the logs. | A forced error returns the generic message and its reference, and the same reference appears in Splunk with the detail. | V13.4, V16.5 | SI-11 |
+| APR-018 | Logging | The application emits the events Application/API Logging (DE-2.4) defines through the shared logging library, with the user, action, object, result, source, trace identifier, and UTC time from the system clock. | Each listed event appears in Splunk during the test with every field, including a denied access and an export. | V16.2, V16.3 | AU-2, AU-3, AU-3(1), AU-8, AU-12 |
+| APR-019 | Logging | Events never hold secrets, tokens, or record content, and the application has no permission to change or delete its events once written. | A scan of the test run's events finds no token, secret, or record body, and the workload identity is refused a delete on the log store. | V16.2, V16.4 | AU-9 |
+| APR-020 | Cryptography | Connections use TLS 1.3 with TLS_AES_256_GCM_SHA384, or TLS 1.2 with the CNSA suites only where KMP Section 1 allows it, and mutual TLS inside the mesh. No code turns off certificate validation. | A TLS 1.1 or AES-128 handshake fails, a plaintext request fails, and SAST finds no disabled certificate check. | V12.1, V12.2, V12.3 | SC-8, SC-8(1), SC-13 |
+| APR-021 | Cryptography | Personal fields and payload vendor restricted fields are encrypted with AES-256-GCM through the platform library, under a customer-managed key in the spoke's Key Vault. Other CUI relies on the store's encryption at rest under KMP key ownership. | A database read outside the application returns ciphertext for each personal and vendor field, and the key is held in Key Vault, not the application. | V11.3, V14.1, V14.2, Level 3 only | SC-28, SC-28(1), SC-12, SC-13 |
+| APR-022 | Cryptography | Cryptography comes only from FIPS 140-3 validated modules through the platform libraries, with the CNSA algorithms KMP Section 1 sets, SHA-384 or SHA-512 for hashing, and the operating system's random source. No team writes its own cryptography or fixes an algorithm in code. | SAST finds no unapproved algorithm, library, random source, or hardcoded algorithm choice. | V11.2, V11.4, V11.5 | SC-13 |
+| APR-023 | Cryptography | Secrets and keys are read at run time from Key Vault through the workload identity, and none sit in code, configuration, images, or environment files. | Secret detection finds nothing in the repository or image, and the workload starts only with its workload identity. | V13.3 | SC-12 |
+| APR-024 | Authorization | A multi-step workflow, such as a release or a mission plan approval, is enforced on the server in order, and a step cannot be skipped or repeated by calling it directly. | Calling a later step without the earlier one, or repeating a completed step, returns 409. | V2.3 | AC-3 |
+<!-- requirements:end -->
+
+**Validation against the threat models.** The PMO ISSE checks the set against every threat model the design gate has reviewed. An abuse case in a model is met by a requirement citing its ASVS section, or is recorded as held by another outcome, such as dependency review. An abuse case keyed by a control, and each Critical or High risk category in the gate's snapshot, is recorded with the requirements or the outcome that mitigates it. The check fails on any modeled threat with neither, so a new model or a new rule finding reopens the set. Validating the Confluence model added APR-003, APR-007, APR-013, APR-014, and APR-024, which the control-derived set had missed. It also added the SSRF and PDF injection terms to APR-013 and APR-015.
+
+**Sign-off and baseline.** The Security Team, the Platform Team lead, the mission team leads, and the ML lead review the set before it is baselined. The Configuration Control Board approves the baseline, and the register records the version, the decision, and a digest of the approved set. Every later change is recorded in the register with its summary, approver, decision, and new digest. The check fails when the set differs from its latest approved digest, so a requirement cannot change or drop out quietly. A withdrawn requirement keeps its number, its reason, and the change that withdrew it.
 
 **The methodology.** KESTREL threat-models with Threagile, using the program's custom image. That image adds IL5 rules and a risk engine that cites MITRE ATLAS for AI. The methodology, its risk rules, and its templates live in the program repository's `threat-models` folder, imported from the threat modeling methodology at a recorded commit. The intake form's checklist questions are always compared with that copy. Each model is YAML in the same folder, built from the program's modular templates and asset libraries, never from a blank page. A team starts by reusing the closest existing model for the same kind of architecture.
 
@@ -275,7 +302,7 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 ## 5. Release Risk and Registry Hygiene
 
-*Traces to AP-4.1.1, AP-4.1.2, AP-4.2.1, AP-4.2.2, AP-4.3.1, AP-4.3.2, AP-4.5.1, AP-4.7.1, AP-4.7.2, and AP-5.4.1.*
+*Traces to AP-4.1.1, AP-4.1.2, AP-4.2.1, AP-4.2.2, AP-4.3.1, AP-4.3.2, AP-4.5.1, AP-4.5.2, AP-4.5.3, AP-4.7.1, AP-4.7.2, and AP-5.4.1.*
 
 **Branch protection.** Every repository in the KESTREL group meets the [branch protection standard](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/branch-protection.yaml). No one pushes or force pushes to a protected branch, and a merge needs a passing pipeline, the code owners' approval, and a second reviewer. Neither the author nor anyone who committed to the change may approve it, and every commit is signed. GitLab enforces the review rules at the group through an approval policy that no project can loosen and no user, role, or token can bypass. The group's push rule rejects unsigned commits.
 
@@ -291,15 +318,17 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 **The record's values.** Owner, mission criticality, and classification use the tagging framework's values, and a release never changes them. Mission criticality is the worse of what the application's loss and a wrong output would do, so it can differ from the segment it runs in. An AI application takes the rating the AI/ML Security Plan gives its use case, and an application's threat model carries the same rating as its record. Recovery objectives belong to the segment or backed-up system the application runs in. A retired record is kept with its date and reason. First-party and third-party records share these fields, so the inventory answers who owns what and where it runs in one place.
 
+**The scoring model.** The release gate combines what the upstream scans already found into one decision, and rescans nothing. The [model](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/release-risk/model.yaml) names each input, how its report is recognized, and how its severities map onto one scale, from Critical to Low. Each tool's scale is undone first. KICS reports its own High as GitLab Critical, so an IaC Critical scores as High, and API fuzzing reports every finding as Unknown, which scores as High. Any other unrated finding counts as High, since nothing shows it is less. Findings dismissed in GitLab, and container vulnerabilities accepted in the container gate's exception file, are left out, since their own gates already decided them. ASD STIG checks join the model in Phase 2, when ASD STIG Compliance (`AP-3.3`) maps findings to ASD IDs.
+
 **Conditions that block outright.** A release cannot proceed while any of these hold.
 
 - An open Critical finding from any scanner
 - An open High finding from SAST, dependency, container, or DAST scanning
-- A verified secret in the code or its history
-- A missing signature, provenance attestation, or SBOM
-- A failed runtime baseline check in stage (appendix)
+- A secret detected in the code or its history
+- A missing signature, provenance attestation, or SBOM, or one that names another image
+- A failed container scan or hardening gate, or, from Phase 2, a failed runtime baseline check in stage (appendix)
 
-**The score.** Every other open finding adds points. Each scanner's severity is first mapped onto one scale, from Critical to Low.
+**The score.** Every other open finding adds points.
 
 | Finding | Points |
 |---|---|
@@ -309,7 +338,11 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 Points double for anything partner-facing, internet-reachable, or callable by an agent, as intake recorded.
 
-**The threshold.** A release scoring 20 or less carries Very Low residual risk and proceeds on the pipeline's evidence. Every release is CCSD row 10, so a release scoring above 20 goes to the PMO ISSE. The PMO ISSE sends it back, or approves it once fixes or compensating measures bring it back to Very Low. Anything still above Very Low goes to the AO under Risk Acceptance Process (`RK-1.4`). Open findings in a release that proceeds become tickets with the VPMP's deadlines.
+**The threshold.** A release scoring 20 or less carries Very Low residual risk and proceeds on the pipeline's evidence. Every release is CCSD row 10, so a release scoring above 20 goes to the PMO ISSE. The PMO ISSE sends it back, or routes it under Risk Acceptance Process (`RK-1.4`). Open findings in a release that proceeds become tickets with the VPMP's deadlines.
+
+**The gate.** On the protected release runner, before the release key signs, a [gate job](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/release-gate.gitlab-ci.yml) applies the model to the release. GitLab starts it only after the scans, the container and hardening gates, and the provenance and SBOM checks have passed. It refuses a release that meets a blocking condition, and refers one above the threshold, so the release key never signs either. Each run writes a decision record into the release bundle, so the signed manifest carries it. The record holds the decision, the score, each input report's digest, every finding counted, and any override applied.
+
+**Overrides.** A blocked or referred release proceeds only under a recorded decision, and the threshold itself never moves. The owning team requests an acceptance under Risk Acceptance Process, naming the release as its source and the findings it would carry. The accepting authority comes from the acceptance ladder's flight safety and keys column, since every release is CCSD row 10. The PMO ISSE may accept only a Very Low residual, once fixes or compensating measures bring it there, and anything higher goes to the AO. The team whose release is blocked never decides it. Once the acceptance is granted, an entry in the [override register](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/release-risk/overrides.yaml) names the release, the acceptance, and each finding by its gate key, and the gate is run again. The gate applies an override only while its acceptance is granted and unexpired, and only when it names every finding the release carries past the threshold. A secret and missing or mismatched release evidence are never overridden. An acceptance expires within a year, and a finding still open then becomes a POA&M item.
 
 **Registry retention, from Phase 2.** Artifactory keeps these images:
 
@@ -347,6 +380,39 @@ Every event goes to Splunk. No application deviates from this default yet. A dev
 ## Appendix: Reference Catalogs and Configuration Baselines
 
 Each item below is living data that the pipeline or a team consults, kept where its tool reads it.
+
+**Control-to-Requirement Traceability** *(AP-1.3.1)*: Each control in the AO-tailored baseline that an application implements, with the requirements in Section 2 that stand behind it. Generated from the requirement register, and checked against the SCTM.
+
+<!-- requirement-trace:start -->
+| Control | Why an application implements it | Requirements |
+|---|---|---|
+| AC-3 | Every application decides access to its own objects and functions | APR-004, APR-005, APR-024 |
+| AC-4 | Applications that export or release data enforce the payload vendor split and releasability on the way out | APR-005, APR-007, APR-013 |
+| AC-6 | Application roles grant only what each function needs | APR-004, APR-006 |
+| AC-12 | The application ends its own sessions on idle and absolute limits | APR-008 |
+| IA-2 | Every user is identified and authenticated through the identity provider before any access | APR-001, APR-002 |
+| IA-2(1) | Privileged users reach applications only through the identity provider's multifactor sign-in | APR-001 |
+| IA-2(2) | Non-privileged users reach applications only through the identity provider's multifactor sign-in | APR-001 |
+| IA-8 | Partner users authenticate through the same identity provider | APR-001 |
+| IA-11 | Applications require fresh authentication before privileged and bulk actions | APR-003 |
+| SC-23 | Applications protect the authenticity of each session and token they accept | APR-002, APR-008, APR-009 |
+| AU-2 | Applications log the event types the program selects | APR-018 |
+| AU-3 | Each application event carries who | APR-018 |
+| AU-3(1) | Events also carry the object and the trace identifier | APR-018 |
+| AU-8 | Event times come from the synchronized system clock in UTC | APR-018 |
+| AU-9 | Applications cannot alter or delete the events they emit | APR-019 |
+| AU-12 | Applications generate their events through the shared logging library | APR-018 |
+| SC-5 | Applications limit request rates and sizes so one caller cannot exhaust them | APR-014 |
+| SC-8 | Applications accept and make connections only over the approved TLS | APR-020 |
+| SC-8(1) | Applications rely on cryptographic protection in transit | APR-020 |
+| SC-12 | Applications take keys and secrets only from the program's key services | APR-021, APR-023 |
+| SC-13 | Applications use only the CNSA algorithms through FIPS 140-3 validated modules | APR-020, APR-021, APR-022 |
+| SC-18 | Browser applications restrict the code a page may load and run | APR-016 |
+| SC-28 | Applications that store CUI encrypt it at rest | APR-021 |
+| SC-28(1) | Personal and vendor-restricted fields are encrypted with field-level keys | APR-021 |
+| SI-10 | Applications validate every input on the server | APR-010, APR-011, APR-012, APR-013, APR-015 |
+| SI-11 | Applications show users generic errors and keep detail in the logs | APR-017 |
+<!-- requirement-trace:end -->
 
 **Approved Component and Paved-Road Template Catalog** *(AP-2.2.2, from Phase 2)*: Two parts, held in GitLab.
 
