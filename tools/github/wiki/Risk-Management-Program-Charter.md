@@ -36,6 +36,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.5 | 2028-01-10 | Program manager | Split Section 6's results into recovery objectives, from outages alone, and mission criticality, the worse of an outage and a wrong or compromised output |
 | 0.6 | 2028-01-10 | PMO ISSE | Renamed Section 6 to match the SABER template's Impact Ratings title, with no change to its approved content |
 | 0.7 | 2028-03-01 | Program manager | Recorded the AO's approval of Section 2, with each tier's reason, the AO's delegation in the authorization record, the transition rule for acceptances under an old band, and the first review date. The tier and ladder tables are now generated from the approved statement |
+| NEXT | DATE-PENDING | PMO ISSE | Pointed Section 2 and the appendix to the Risk Acceptance Process, which applies the ladder to each request, with no change to the approved bands |
 
 ---
 
@@ -123,7 +124,7 @@ The second example is the one the training dwells on. Score the worst thing the 
 
 "Never carried" means no authority accepts it. The affected function stops, or the risk is treated until it drops below that band. The flight safety and keys tier always covers the CCSD rows rated High and no others, so a CCSD revision that raises a row moves it into the tier.
 
-**Why authority attaches to roles.** The AO accepts every risk. A standing AO delegation lets the PMO ISSE accept the lowest bands, within a ceiling the AO set. The [interim authorization to test](Interim-Authorization-to-Test) records it, and the ATO decision carries it forward. The delegation names a role, not a person, so it survives a change of holder without reissue. The accepting authority is never the team whose delivery the risk blocks. The appendix holds the band-to-authority table.
+**Why authority attaches to roles.** The AO accepts every risk. A standing AO delegation lets the PMO ISSE accept the lowest bands, within a ceiling the AO set. The [interim authorization to test](Interim-Authorization-to-Test) records it, and the ATO decision carries it forward. The delegation names a role, not a person, so it survives a change of holder without reissue. The accepting authority is never the team whose delivery the risk blocks. The appendix holds the band-to-authority table, and the [Risk Acceptance Process](Risk-Acceptance-Process) sets how a request reaches the entitled role and how each acceptance expires and is decided again.
 
 **When the authority is unavailable.** A request the PMO ISSE cannot reach goes to the AO. A request the AO cannot reach waits. Nobody else accepts risk on their behalf. The finding stays open, with its compensating measures in place, until the authority decides.
 
@@ -269,7 +270,7 @@ The method exists in Phase 1, so backups at the 4-hour objective start on provis
 
 ## Appendix: Reference Data and Live Registers
 
-**Tolerance-to-Acceptance-Authority Tier Table** *(RK-1.2.2)*: Generated from the approved statement. The Risk Acceptance Process, Policy Exception Management, the AI/ML Governance Review Board, and the AI/ML Vendor/Model Risk Assessment read it by name.
+**Tolerance-to-Acceptance-Authority Tier Table** *(RK-1.2.2)*: Generated from the approved statement. The [Risk Acceptance Process](Risk-Acceptance-Process), Policy Exception Management, the AI/ML Governance Review Board, and the AI/ML Vendor/Model Risk Assessment read it by name.
 
 <!-- ladder:start -->
 | Residual risk | In CCSD rows 6, 8, 10, and 13 | Elsewhere |

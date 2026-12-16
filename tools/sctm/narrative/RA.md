@@ -38,7 +38,7 @@ KESTREL's internet-reachable endpoints will be enrolled in the DoD Vulnerability
 
 ## RA-7
 
-Each risk will get a recorded response: fix it, compensate for it, or accept it under the risk acceptance process. Release and model scores route anything outside their thresholds to the PMO ISSE. Anything above Very Low in the flight safety and key material rows goes to the AO. Assets that cannot be patched get a fixed set of compensating controls. Accepted design risks are tracked in their own register.
+Each risk will get a recorded response: fix it, compensate for it, or accept it under the risk acceptance process. Release and model scores route anything outside their thresholds to the PMO ISSE. Anything above Very Low in the flight safety and key material rows goes to the AO. Assets that cannot be patched get a fixed set of compensating controls. Accepted design risks are tracked in their own register. Every other carried risk goes through the Risk Acceptance Process. The ISSM scores it, the acceptance ladder sets who may accept it, and each acceptance expires within a year and is re-reviewed each quarter. A check in the Validate infrastructure workflow holds each acceptance to those rules and to the finding it covers.
 
 ## RA-8
 

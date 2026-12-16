@@ -41,12 +41,13 @@ CASES = {
     'a gate reviewed by someone else': (REG, 'reviewer: Jordan Ellery', 'reviewer: Platform Team lead', 'reviewed by the PMO ISSE'),
     'a gate reviewed before the intake approval': (REG, f'      date: {GATE_DATE}\n      snapshot:', '      date: 2027-12-01\n      snapshot:', 'between the intake approval and the clock'),
     'a snapshot from another engine': ('threat-models/gate/TM-001-confluence.json', '"engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118"', '"engine_commit": "abc"', 'not this model run on the pinned engine'),
-    'a gate cleared with findings open': (REG, 'decision: returned', 'decision: cleared', 'the gate is cleared, but 3'),
+    'a gate cleared with findings open': (TRACK, '  missing-token-binding@entra-id:\n    status: accepted', '  missing-token-binding@entra-id:\n    status: in-discussion', 'the gate is cleared, but 1'),
+    'a gate returned with nothing open': (REG, 'decision: cleared', 'decision: returned', 'the gate is returned, but no Critical or High finding is open'),
     'a Critical left unchecked': (TRACK, '  dynamic-code-rce@confluence-plat-prod:\n    status: mitigated', '  dynamic-code-rce@confluence-plat-prod:\n    status: unchecked', 'the open findings are not the ones the gate review lists'),
     'a mitigation citing a row the model lacks': (TRACK, 'Mitigated in the design by the Session Management row.', 'Mitigated in the design by the Session Policy row.', 'cites a design row the model does not have'),
-    'an acceptance with no expiration': (TRACK, '  missing-token-binding@entra-id:\n    status: in-discussion', '  missing-token-binding@entra-id:\n    status: accepted', 'accepted with no expiration'),
+    'an acceptance with no expiration': (TRACK, ' ends the acceptance. Expiration: 2028-12-31.', ' ends the acceptance.', 'accepted with no expiration'),
     'an Elevated finding with no owner': (TRACK, 'Owner: Platform Team. Due: 2028-03-31. Run and record a restore', 'Due: 2028-03-31. Run and record a restore', 'is Elevated with no owner'),
-    'a gate review listing no open findings': (REG, '      open:\n', '      open_findings:\n', 'the open findings are not the ones the gate review lists'),
+    'a gate review listing a finding not open': (REG, '      open: []\n', '      open:\n        - missing-token-binding@entra-id\n', 'the open findings are not the ones the gate review lists'),
     'a stale tracking entry': (TRACK, 'risk_tracking:\n', 'risk_tracking:\n\n  missing-vault@retired-asset:\n    status: mitigated\n    justification: "Mitigated: an old decision."\n    ticket: X\n    date: 2027-12-23\n    checked_by: Jordan Ellery\n', 'matches no finding of the run'),
 }
 

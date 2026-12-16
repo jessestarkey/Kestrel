@@ -36,6 +36,11 @@ PHASES = {
 FY = {1: ['FY27', 'FY28'], 2: ['FY28', 'FY29'], 3: ['FY29'], 4: ['FY29', 'FY30']}
 # Work due by the ATO decision must be ready two months early, so the SCA can assess it.
 ASSESS_READY = '2029-04-30'
+# Each record carries its story's status from the board snapshot, in the template's
+# terms, so the plan shows what teams are working to (GV-5.2.3).
+BOARD = json.load(open(os.path.join(REPO, 'tools', 'ssp', 'status.json'), encoding='utf-8'))
+STATUS = {'Backlog': 'Not Started', 'Ready': 'Not Started', 'In Progress': 'In Progress', 'Blocked': 'Blocked',
+          'Done': 'Delivered', 'Closed': 'Delivered'}
 SEC6 = 'index.md#6-contracting-and-procurement-cross-references'
 
 
@@ -101,6 +106,7 @@ starts = {}; dep_refs = {}; l1_last = {}; act_phase = {}
 graph = {'outcomes': [], 'focus_areas': {}, 'capabilities': {}, 'activities': {}}
 stats = []; contract_use = collections.defaultdict(list); phase_count = collections.Counter()
 phase_fa = collections.defaultdict(collections.Counter); warnings = []
+state = collections.defaultdict(collections.Counter)
 for fname in sorted(os.listdir(S.FW)):
     m = re.match(r'(0[2-9]|1[0-3])-saber-(.+)\.md$', fname)
     if not m:
@@ -157,6 +163,7 @@ for fname in sorted(os.listdir(S.FW)):
         graph['capabilities'][cid] = cap['title'].split(':', 1)[1].strip()
         for o, oid, ot, sel, phase, aph in recs:
             n += 1; phase_count[phase] += 1; phase_fa[phase][code] += 1
+            state[code][STATUS.get(BOARD['status'].get(oid), 'Not Started')] += 1
             for k in sel['tools']:
                 c = PRODUCTS[k][1]
                 if c not in (GOV, OSS, SRC) and oid not in contract_use[c]:
@@ -183,7 +190,7 @@ for fname in sorted(os.listdir(S.FW)):
                      f'**Rollout Phase:** {span}', '',
                      f'**Target Date / Sprint:** {end}', '',
                      f"**Contracting / Procurement Reference:** {contracting(sel['tools'])}", '',
-                     '**Status:** Not Started', '',
+                     f"**Status:** {STATUS.get(BOARD['status'].get(oid), 'Not Started')}", '',
                      '**Activity-Level Metadata:**', '',
                      '| Activity | Phase | ' + ' | '.join(ACT_COLS) + ' |', '|---|---|' + '---|' * len(ACT_COLS)]
             for a in o['acts']:
@@ -232,10 +239,12 @@ for p, (name, start, end, fund) in PHASES.items():
     major = ', '.join(f'{c} ({phase_fa[p][c]})' for c in codes if phase_fa[p][c])
     ph.append(f'| Phase {p}, {name} | {start} to {end} | {RATIONALE[p]} | {fund} | '
               f'{act_count[p]} activities. {phase_count[p]} records start here: {major} |')
-status = ['| Pillar | Focus Area | Records | Activities |', '|---|---|---|---|']
+COLS = ['Not Started', 'In Progress', 'Blocked', 'Delivered']
+status = ['| Pillar | Focus Area | Records | Activities | ' + ' | '.join(COLS) + ' |', '|---|---|---|---|' + '---|' * len(COLS)]
 for pillar, fa, code, out, n, acts in stats:
-    status.append(f'| {pillar} | [{fa}]({out}) | {n} | {acts} |')
-status.append(f"| | **Total** | **{sum(s[4] for s in stats)}** | **{sum(s[5] for s in stats)}** |")
+    status.append(f'| {pillar} | [{fa}]({out}) | {n} | {acts} | ' + ' | '.join(str(state[code][c]) for c in COLS) + ' |')
+status.append(f"| | **Total** | **{sum(s[4] for s in stats)}** | **{sum(s[5] for s in stats)}** | "
+              + ' | '.join(f'**{sum(state[c][k] for c in state)}**' for k in COLS) + ' |')
 c6 = ['| Contract | Selected Product / Service | Required Contract Clause(s) | Source | Status | Records |', '|---|---|---|---|---|---|']
 for cid, (veh, clauses, srcx, st) in CONTRACTS.items():
     c6.append(f'| {cid} | {veh} | {clauses} | {srcx} | {st} | {len(contract_use[cid])} |')
@@ -244,7 +253,8 @@ os_ = sorted({PRODUCTS[k][0] for k in PRODUCTS if PRODUCTS[k][1] == OSS}, key=st
 sa = sorted({PRODUCTS[k][0] for k in PRODUCTS if PRODUCTS[k][1] == SRC}, key=str.lower)
 src = (src.replace('{{PHASES}}', '\n'.join(ph)).replace('{{STATUS}}', '\n'.join(status))
           .replace('{{CONTRACTS}}', '\n'.join(c6)).replace('{{GOV}}', ', '.join(gf))
-          .replace('{{OSS}}', ', '.join(os_)).replace('{{SRC}}', ', '.join(sa)).replace('{{NREC}}', str(sum(s[4] for s in stats))))
+          .replace('{{OSS}}', ', '.join(os_)).replace('{{SRC}}', ', '.join(sa)).replace('{{NREC}}', str(sum(s[4] for s in stats)))
+          .replace('{{TAKEN}}', BOARD['taken']))
 open(os.path.join(DOCS, 'index.md'), 'w', encoding='utf-8', newline='\n').write(src)
 graph['phases'] = {p: {'name': v[0], 'start': v[1], 'end': v[2]} for p, v in PHASES.items()}
 json.dump(graph, open(os.path.join(DOCS, 'dependencies.json'), 'w', encoding='utf-8', newline='\n'), indent=1)

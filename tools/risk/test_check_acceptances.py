@@ -1,0 +1,109 @@
+"""Prove check_acceptances.py passes the register and rejects each broken copy for its own reason.
+
+Each case edits a parsed copy of acceptances.yaml, writes it to a temporary file, and runs
+the check on it. A date still awaiting its decision is set to the demo clock first.
+Run from the repository root: python tools/risk/test_check_acceptances.py
+"""
+import datetime as dt, json, os, subprocess, sys, tempfile
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+CHECK = os.path.join(HERE, 'check_acceptances.py')
+CLOCK = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+D = dt.timedelta
+
+
+def base():
+    text = open(os.path.join(HERE, 'acceptances.yaml'), encoding='utf-8').read()
+    return yaml.safe_load(text.replace('DATE-PENDING', CLOCK.isoformat()))
+
+
+def entry(reg, acc_id):
+    return next(e for e in reg['acceptances'] if e['id'] == acc_id)
+
+
+def setv(acc_id, **kw):
+    def f(reg):
+        entry(reg, acc_id).update(kw)
+    return f
+
+
+def overdue(reg):
+    e = entry(reg, 'ACC-2028-001')
+    e.update(requested=CLOCK - D(100), decided=CLOCK - D(100))
+
+
+def expired(reg):
+    e = entry(reg, 'ACC-2028-003')
+    e.update(requested=CLOCK - D(200), decided=CLOCK - D(200), expires=CLOCK - D(1),
+             reviews=[{'date': CLOCK - D(10), 'by': 'AO', 'decision': 'continue', 'note': 'Notional'}])
+
+
+def two_extensions(reg):
+    e = entry(reg, 'ACC-2028-002')
+    e['extensions'] = [{'date': CLOCK, 'by': 'PMO ISSE', 'expires': CLOCK + D(200), 'reason': 'Notional'},
+                       {'date': CLOCK, 'by': 'PMO ISSE', 'expires': CLOCK + D(300), 'reason': 'Notional'}]
+
+
+def kind(reg):
+    entry(reg, 'ACC-2028-001')['source']['kind'] = 'Hallway conversation'
+
+
+def finding(reg):
+    entry(reg, 'ACC-2028-001')['source']['finding'] = 'missing-vault@retired-asset'
+
+
+def drop(reg):
+    reg['acceptances'] = [e for e in reg['acceptances'] if e['id'] != 'ACC-2028-002']
+
+
+CASES = {
+    'no compensating measure': (setv('ACC-2028-001', compensating=[]), 'missing compensating'),
+    'scored by someone other than the ISSM': (setv('ACC-2028-001', scored_by='Jordan Ellery'), 'scored by the ISSM'),
+    'a rating that does not match the score': (setv('ACC-2028-003', rating='Low'), 'rates Moderate, not Low'),
+    'a delegate accepting above the ladder': (setv('ACC-2028-003', granted_by='PMO ISSE'), 'to accept, not the PMO ISSE'),
+    'a flight safety row in a delegated acceptance': (setv('ACC-2028-001', ccsd_rows=[11, 13]), 'to accept, not the PMO ISSE'),
+    'a never-carried risk accepted': (setv('ACC-2028-003', likelihood=5, impact=5, rating='Very High'), 'never carried'),
+    'an authority accepting what blocks its own team': (setv('ACC-2028-001', blocks='Program Office (PMO ISSE)'), 'blocks its own team'),
+    'an expiry more than a year out': (setv('ACC-2028-001', expires=CLOCK + D(400)), 'within a year'),
+    'a decision before its request': (setv('ACC-2028-001', requested=CLOCK + D(1)), 'on or after its request'),
+    'a decision after the clock': (setv('ACC-2028-001', requested=CLOCK, decided=CLOCK + D(5)), 'not after the clock'),
+    'a quarterly re-review overdue': (overdue, 'quarterly re-review is overdue'),
+    'an expired acceptance still granted': (expired, 'is still granted'),
+    'an expired acceptance with nothing reopened': (setv('ACC-2028-002', status='expired'), 'names no open finding'),
+    'a second extension not by the AO': (two_extensions, 'goes to the AO'),
+    'a review by someone not entitled': (setv('ACC-2028-001', reviews=[{'date': CLOCK, 'by': 'ISSM', 'decision': 'continue'}]), 'not entitled'),
+    'an accepted threat model finding with no acceptance': (drop, 'cites no granted acceptance'),
+    'a source finding that does not exist': (finding, 'does not hold'),
+    'an expiration the threat model does not state': (setv('ACC-2028-002', expires=dt.date(2028, 11, 30)), 'Expiration: 2028-11-30'),
+    'a source of no listed kind': (kind, 'listed kinds'),
+    'a duplicate ID': (setv('ACC-2028-002', id='ACC-2028-001'), 'unique ID'),
+}
+
+
+def run(reg, path):
+    with open(path, 'w', encoding='utf-8') as f:
+        yaml.safe_dump(reg, f, sort_keys=False, allow_unicode=True)
+    r = subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+failed = []
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, 'acceptances.yaml')
+    code, out = run(base(), path)
+    if code != 0:
+        failed.append('the register: ' + out)
+    for name, (edit, expect) in CASES.items():
+        reg = base()
+        edit(reg)
+        code, out = run(reg, path)
+        if code == 0 or expect not in out:
+            failed.append(f'{name}: expected a failure naming "{expect}", got: {out.strip()[:300]}')
+        else:
+            print(f'rejected: {name}')
+if failed:
+    sys.exit('\n'.join(failed))
+print(f'The register passes, and {len(CASES)} broken copies are rejected')

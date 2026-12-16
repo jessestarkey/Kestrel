@@ -1,0 +1,259 @@
+# KESTREL's configuration item classes and the baselines under configuration control. DI-6.1.1.
+#
+# The CMP's Roles and Configuration Items section and its appendix are generated from
+# this file by wiki.py, and check.py holds it to the repository and the Validate
+# infrastructure workflow. A class says how each item in it is identified and where its
+# authoritative copy lives. A baseline row names one approved configuration, the team
+# that owns it, the files that hold it, the workflow step that checks it, and the CMP
+# section that governs it. A baseline whose component has not arrived is listed as
+# pending, with the phase that brings it, so the plan shows what it will govern.
+#
+# Adding a baseline: add a row under its class, run python tools/cmp/wiki.py, and record
+# the change in the CMP's version history through Section 2.
+
+classes:
+  - id: code
+    name: Infrastructure and policy code
+    examples: OpenTofu roots and modules, Azure Policy definitions, plan rules, admission rules, and the Splunk apps
+    identified_by: Repository path and commit in GitLab
+    authoritative: GitLab. A change made outside code is reconciled back into the code, under Section 1
+  - id: images
+    name: Golden images
+    examples: Server, VDI, and container base images
+    identified_by: Image name and version, or digest, recorded with the build that produced it
+    authoritative: The image's build definition in GitLab, and the built image in Artifactory or the Azure Compute Gallery
+  - id: host-config
+    name: Host configuration
+    examples: Ansible roles that apply a STIG or a component's hardened settings, and the device compliance register
+    identified_by: Role or register path and commit in GitLab
+    authoritative: GitLab, applied by Ansible Automation Platform or Configuration Manager
+  - id: network
+    name: Network configuration
+    examples: The shared rule base, segment plan, approved flows, PPS baseline, and data center fabric policy
+    identified_by: Repository path and commit in GitLab
+    authoritative: GitLab, pushed through Panorama and the APIC
+  - id: assets
+    name: Hardware and software assets
+    examples: Every server, workstation, network device, cloud resource, and installed product
+    identified_by: Jira Service Management Assets object key, with the eight required tags
+    authoritative: Jira Service Management Assets, fed by discovery under Section 1
+  - id: releases
+    name: Application and model releases
+    examples: Each application release's images and runtime settings, and each certified model
+    identified_by: Signed release manifest, with every image by digest
+    authoritative: Artifactory's release namespace, and the model registry from Phase 3
+  - id: fleet
+    name: Fleet devices and firmware
+    examples: Ground control stations, launch and recovery equipment, aircraft, and their firmware
+    identified_by: Assets object key and the approved firmware version for the device model
+    authoritative: Jira Service Management Assets and the manufacturer's hardening guide
+  - id: documents
+    name: Governing plans and runbooks
+    examples: This plan, the other governing plans, and the runbooks beneath them
+    identified_by: Page name and version in its Document Control table
+    authoritative: Confluence, with the wiki as its published copy
+
+baselines:
+  # Infrastructure and policy code
+  - id: landing-zone
+    name: Landing zone modules and roots
+    class: code
+    owner: Platform Team
+    held_in: [infra/landing-zone]
+    checked_by: landing-zone/spoke
+    cmp_section: 1
+    status: built
+  - id: azure-policy
+    name: Azure Policy initiatives
+    class: code
+    owner: Platform Team
+    held_in: [infra/policy/azure]
+    checked_by: infra/policy/azure/check.py
+    cmp_section: 4
+    status: built
+  - id: plan-rules
+    name: OpenTofu plan rules
+    class: code
+    owner: Platform Team
+    held_in: [infra/policy/opa]
+    checked_by: opa test infra/policy/opa
+    cmp_section: 4
+    status: built
+  - id: admission-rules
+    name: Cluster admission rules
+    class: code
+    owner: Platform Team
+    held_in: [infra/kubernetes/admission]
+    checked_by: verify policies/tests
+    cmp_section: 4
+    status: built
+  - id: monitoring-platform
+    name: Security monitoring platform as code
+    class: code
+    owner: Security Team
+    held_in: [infra/splunk]
+    checked_by: infra/splunk/render.py --check
+    cmp_section: 13
+    status: built
+
+  # Golden images
+  - id: server-images
+    name: RHEL 9 and Windows Server 2022 server images
+    class: images
+    owner: Platform Team
+    held_in: [infra/images/servers.pkr.hcl, infra/images/windows]
+    checked_by: packer validate
+    cmp_section: 4
+    status: built
+  - id: container-base
+    name: Container base images
+    class: images
+    owner: Platform Team
+    held_in: [infra/images/containers]
+    checked_by: infra/images/check.py
+    cmp_section: 4
+    status: built
+  - id: vdi-image
+    name: VDI golden image
+    class: images
+    owner: Platform Team
+    held_in: [infra/images/vdi, infra/landing-zone/vdi-images]
+    checked_by: infra/images/check.py
+    cmp_section: 4
+    status: built
+
+  # Host configuration
+  - id: cluster-baseline
+    name: AKS cluster and namespace baseline
+    class: host-config
+    owner: Platform Team
+    held_in: [infra/landing-zone/modules/aks, infra/kubernetes/baseline]
+    checked_by: Validate the cluster baseline manifests
+    cmp_section: 4
+    status: built
+  - id: stig-roles
+    name: RHEL 9 and Windows STIG roles
+    class: host-config
+    owner: Platform Team
+    held_in: [infra/ansible/roles/stig_rhel9, infra/ansible/roles/stig_windows]
+    checked_by: ansible-lint --offline
+    cmp_section: 4
+    status: built
+  - id: management-controllers
+    name: Management controller baseline
+    class: host-config
+    owner: Platform Team
+    held_in: [infra/ansible/roles/bmc_hardening]
+    checked_by: tests/bmc-hardening-settings.yml
+    cmp_section: 4
+    status: built
+  - id: privileged-workstations
+    name: Privileged access workstation baseline
+    class: host-config
+    owner: Platform Team
+    held_in: [infra/ansible/roles/paw_baseline]
+    checked_by: tests/paw-settings.yml
+    cmp_section: 5
+    status: built
+  - id: device-compliance
+    name: Device compliance register
+    class: host-config
+    owner: Platform Team
+    held_in: [infra/endpoint/device-compliance.yaml]
+    checked_by: infra/endpoint/check_device_compliance.py
+    cmp_section: 5
+    status: built
+
+  # Network configuration
+  - id: rule-base
+    name: Shared firewall rule base
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/rulebase.yaml, infra/network/panorama]
+    checked_by: infra/network/check_rulebase.py
+    cmp_section: 8
+    status: built
+  - id: segments
+    name: Segment plan
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/segments.yaml]
+    checked_by: infra/network/check_segments.py
+    cmp_section: 8
+    status: built
+  - id: approved-flows
+    name: Approved-flow baseline
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/flows.yaml]
+    checked_by: infra/network/check_flows.py
+    cmp_section: 8
+    status: built
+  - id: pps-baseline
+    name: Approved PPS baseline
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/ppsm.yaml]
+    checked_by: infra/network/check_ppsm.py
+    cmp_section: 8
+    status: built
+  - id: fabric-policy
+    name: Data center fabric policy
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/aci]
+    checked_by: tofu -chdir=infra/network/aci test
+    cmp_section: 8
+    status: built
+
+  # Hardware and software assets
+  - id: tagging
+    name: Tagging framework
+    class: assets
+    owner: Platform Team
+    held_in: [infra/inventory/tagging.yaml]
+    checked_by: infra/inventory/check_tagging.py
+    cmp_section: 1
+    status: built
+  - id: inventory-schema
+    name: Asset inventory schema and discovery
+    class: assets
+    owner: Platform Team
+    held_in: [infra/inventory/assets-schema.yaml, infra/inventory/queries]
+    checked_by: infra/inventory/check.py
+    cmp_section: 1
+    status: built
+
+  # Application and model releases
+  - id: runtime-baseline
+    name: Release runtime configuration baseline
+    class: releases
+    owner: Platform Team
+    held_in: [infra/kubernetes/runtime-baseline]
+    checked_by: infra/kubernetes/runtime-baseline/check.py
+    cmp_section: 4
+    status: built
+
+  # Fleet devices and firmware
+  - id: fleet-firmware
+    name: Firmware version and patch-level baseline
+    class: fleet
+    owner: Fleet Operations
+    held_in: []
+    checked_by: null
+    cmp_section: 4
+    status: pending
+    from: Phase 2, proved on the spares before the fleet integrates in Phase 3
+
+  # Governing plans and runbooks
+  - id: governing-plans
+    name: Governing plans and their runbooks
+    class: documents
+    owner: Program Office
+    held_in: [tools/github/wiki]
+    checked_by: tools/github/check_home.py
+    cmp_section: 2
+    status: built
+
+  # Baselines built alongside this plan's approval for network devices, storage, and
+  # platform services and applications are added below, each under its class.
