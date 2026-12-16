@@ -1,0 +1,49 @@
+---
+# Runs on each Entra Connect Sync server.
+
+- name: Limit the local Administrators group to the Tier 0 group and Domain Admins
+  ansible.windows.win_group_membership:
+    name: Administrators
+    members: "{{ ['Administrator'] + entra_connect_hardening_settings.local_administrators }}"
+    state: pure
+
+- name: Confirm the release and the server's mode
+  ansible.windows.win_powershell:
+    parameters:
+      Minimum: "{{ entra_connect_hardening_settings.minimum_version }}"
+      Staging: "{{ entra_connect_hardening_settings.servers[inventory_hostname].mode == 'staging' }}"
+    script: |
+      param([string]$Minimum, [bool]$Staging)
+      Import-Module ADSync
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $version = [version](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Azure AD Connect').Version
+      if ($version -lt [version]$Minimum) { throw "Entra Connect $version is older than $Minimum" }
+      # A staging server imports and synchronizes but never exports, so it can take over
+      # without having written anything while the active server ran.
+      if ((Get-ADSyncScheduler).StagingModeEnabled -ne $Staging) { throw "Staging mode should be $Staging on this server" }
+  changed_when: false
+
+# The connector account reads the directory and writes only the consistency GUID. Its own
+# object is locked down so no one but the domain's administrators can reset it.
+- name: Grant the AD DS connector account only what KESTREL's sync needs, and lock its object down
+  ansible.windows.win_powershell:
+    parameters:
+      Module: "{{ entra_connect_hardening_module }}"
+      Account: "{{ entra_connect_hardening_settings.connector_account }}"
+      Grants: "{{ entra_connect_hardening_settings.connector_permissions }}"
+      AdminUser: "{{ ansible_user }}"
+      AdminPassword: "{{ ansible_password }}"
+    script: |
+      param([string]$Module, [string]$Account, [string[]]$Grants, [string]$AdminUser, [string]$AdminPassword)
+      Import-Module $Module
+      Import-Module ActiveDirectory
+      $ErrorActionPreference = 'Stop'
+      $dn = (Get-ADUser -Identity $Account).DistinguishedName
+      foreach ($grant in $Grants) { & $grant -ADConnectorAccountDN $dn -Confirm:$false }
+      # The Tier 0 account checked out of CyberArk for this run, never the connector itself.
+      $admin = New-Object System.Management.Automation.PSCredential($AdminUser, (ConvertTo-SecureString $AdminPassword -AsPlainText -Force))
+      Set-ADSyncRestrictedPermissions -ADConnectorAccountDN $dn -Credential $admin -Confirm:$false
+  no_log: true
+  run_once: true
+  when: entra_connect_hardening_settings.servers[inventory_hostname].mode == 'active'

@@ -21,3 +21,7 @@ paw_baseline_outbound_allowed:
   - { name: KESTREL resolvers over UDP, remote: "10.10.4.0/22,10.30.4.0/22", ports: "53", protocol: UDP }
   - { name: KESTREL resolvers over TCP, remote: "10.10.4.0/22,10.30.4.0/22", ports: "53", protocol: TCP }
   - { name: KESTREL HTTPS through the perimeter, remote: any, ports: "443" }
+
+# A Tier 0 session idles out after 10 minutes, so the PAW locks sooner than the STIG's 15.
+# ID-2.6.7, under infra/identity/sessions.yaml.
+paw_baseline_inactivity_seconds: 600

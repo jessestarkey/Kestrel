@@ -1,0 +1,80 @@
+---
+# Checks the Tier 0 hardening settings without reaching a host. ID-1.5.1, ID-1.5.3, and
+# ID-1.5.4. Run from infra/ansible: ansible-playbook tests/directory-hardening-settings.yml
+- name: Check the directory, sync server, and LAPS settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    tier0: "{{ lookup('ansible.builtin.file', '../../identity/tier0.yaml') | from_yaml }}"
+    directory: "{{ tier0.directory }}"
+    regvals: "{{ directory.registry | items2dict(key_name='name', value_name='data') }}"
+    laps: "{{ tier0.rotation.laps }}"
+    sync: "{{ tier0.synchronization }}"
+    harden: "{{ lookup('ansible.builtin.file', '../harden-directory.yml') | from_yaml }}"
+    laps_hosts: "{{ (harden | selectattr('roles', 'contains', 'windows_laps') | first).hosts.split(':') }}"
+  tasks:
+    - name: LDAP binds are signed and channel-bound, and certificate logons need a strong mapping
+      ansible.builtin.assert:
+        that:
+          - regvals.LDAPServerIntegrity == 2
+          - regvals.LdapEnforceChannelBinding == 2
+          - regvals.StrongCertificateBindingEnforcement == 2
+
+    - name: LM, NTLMv1, DES, and RC4 are refused
+      ansible.builtin.assert:
+        that:
+          - regvals.LmCompatibilityLevel == 5
+          # 0x7FFFFFF8 leaves only the AES types and future ones.
+          - regvals.SupportedEncryptionTypes == 2147483640
+
+    - name: No delegation beyond the domain controllers, no AdminSDHolder additions, and no ordinary user joins computers
+      ansible.builtin.assert:
+        that:
+          - directory.unconstrained_delegation == ['domain controllers']
+          - directory.constrained_delegation | rejectattr('sia', 'defined') | list | length == 0
+          - directory.adminsdholder_extra_principals | length == 0
+          - directory.machine_account_quota == 0
+          - directory.trust_rule == 'sid_filtering'
+          - "'Spooler' in directory.disabled_services"
+
+    - name: One sync server is active at the data center and one stages at the alternate site, both in the Tier 0 silo
+      ansible.builtin.assert:
+        that:
+          - sync.servers | dict2items | selectattr('value.mode', 'equalto', 'active') | map(attribute='key') | list == ['dc-sync-01.kestrel.mil']
+          - sync.servers | dict2items | selectattr('value.mode', 'equalto', 'staging') | map(attribute='key') | list == ['alt-sync-01.kestrel.mil']
+          - groups['directory_sync_servers'] | sort == sync.servers.keys() | sort
+          - sync.ou == 'OU=Servers,OU=Tier 0'
+          - sync.entra_authentication == 'application'
+
+    - name: The connector account never gets password hash or writeback permissions
+      ansible.builtin.assert:
+        that:
+          - sync.connector_permissions | intersect(sync.refused_permissions) | length == 0
+          - "'Set-ADSyncPasswordHashSyncPermissions' in sync.refused_permissions"
+          - sync.block_soft_match and sync.block_hard_match_takeover
+
+    - name: LAPS keeps an encrypted 30-day password in the directory and resets it after use, never touching restore mode
+      ansible.builtin.assert:
+        that:
+          - laps.backup_directory == 2
+          - laps.password_age_days == 30
+          - laps.password_length >= 15
+          - laps.password_complexity == 4
+          - laps.post_authentication_actions == 3
+          - laps.encryption
+          - not laps.backup_dsrm
+
+    - name: LAPS reaches every Windows Tier 0 host group but the domain controllers
+      ansible.builtin.assert:
+        that:
+          - "'domain_controllers' not in laps_hosts"
+          - laps_hosts | difference(groups.keys() | list) | length == 0
+          - "'directory_sync_servers' in laps_hosts and 'privileged_access_workstations' in laps_hosts"
+
+    - name: The krbtgt key is reset twice, a ticket lifetime apart, every 180 days
+      ansible.builtin.assert:
+        that:
+          - tier0.rotation.krbtgt.every_days == 180
+          - tier0.rotation.krbtgt.resets == 2
+          - tier0.rotation.krbtgt.wait_hours >= 10

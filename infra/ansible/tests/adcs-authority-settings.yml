@@ -47,3 +47,16 @@
     - name: Both online issuing authorities are in the inventory group the playbook targets
       ansible.builtin.assert:
         that: groups['certificate_authorities'] | sort == ['dc-ca-01.kestrel.mil', 'dc-ca-02.kestrel.mil']
+
+    - name: The authority refuses requester-supplied names and unencrypted requests, has no web enrollment, and matches tier0.yaml
+      vars:
+        ca: "{{ (lookup('ansible.builtin.file', '../../identity/tier0.yaml') | from_yaml).certificate_authorities }}"
+      ansible.builtin.assert:
+        that:
+          - "'EDITF_ATTRIBUTESUBJECTALTNAME2' in adcs_authority_edit_flags_removed"
+          - "'IF_ENFORCEENCRYPTICERTREQUEST' in adcs_authority_interface_flags_set"
+          - "'ADCS-Web-Enrollment' in adcs_authority_absent_features"
+          - adcs_authority_edit_flags_removed == ca.edit_flags_removed
+          - adcs_authority_interface_flags_set == ca.interface_flags_set
+          - adcs_authority_absent_features == ca.absent_features
+          - ca.enrollment_agents | length == 0

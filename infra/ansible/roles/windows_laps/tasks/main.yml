@@ -1,0 +1,47 @@
+---
+# The directory needs the schema and permissions once, before any host backs up a password.
+- name: Extend the schema, and let each tier's hosts write their own password and only that tier's administrators read it
+  ansible.windows.win_powershell:
+    parameters:
+      Ous: "{{ windows_laps_ous }}"
+      Readers: "{{ windows_laps_settings.readers }}"
+      Domain: "OU=KESTREL,{{ windows_laps_domain_dn }}"
+    script: |
+      param([hashtable]$Ous, [hashtable]$Readers, [string]$Domain)
+      Import-Module LAPS
+      $ErrorActionPreference = 'Stop'
+      Update-LapsADSchema -Confirm:$false
+      foreach ($tier in $Ous.Keys) {
+        foreach ($ou in $Ous[$tier]) {
+          Set-LapsADComputerSelfPermission -Identity "$ou,$Domain" | Out-Null
+          Set-LapsADReadPasswordPermission -Identity "$ou,$Domain" -AllowedPrincipals @($Readers[$tier]) | Out-Null
+        }
+      }
+  delegate_to: "{{ groups['domain_controllers'][0] }}"
+  run_once: true
+
+- name: Set the LAPS policy
+  ansible.windows.win_regedit:
+    path: "{{ windows_laps_policy_key }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: "{{ item.type | default('dword') }}"
+  loop:
+    - { name: BackupDirectory, data: "{{ windows_laps_settings.backup_directory }}" }
+    - { name: PasswordAgeDays, data: "{{ windows_laps_settings.password_age_days }}" }
+    - { name: PasswordLength, data: "{{ windows_laps_settings.password_length }}" }
+    - { name: PasswordComplexity, data: "{{ windows_laps_settings.password_complexity }}" }
+    - { name: PostAuthenticationActions, data: "{{ windows_laps_settings.post_authentication_actions }}" }
+    - { name: PostAuthenticationResetDelay, data: "{{ windows_laps_settings.post_authentication_reset_hours }}" }
+    - { name: ADPasswordEncryptionEnabled, data: "{{ windows_laps_settings.encryption | ternary(1, 0) }}" }
+    - { name: ADPasswordEncryptionPrincipal, data: "{{ windows_laps_settings.readers[windows_laps_tier] }}", type: string }
+    - { name: ADBackupDSRMPassword, data: "{{ windows_laps_settings.backup_dsrm | ternary(1, 0) }}" }
+  loop_control:
+    label: "{{ item.name }}"
+
+# LAPS otherwise waits up to an hour for its next policy cycle.
+- name: Apply the policy now
+  ansible.windows.win_powershell:
+    script: |
+      Invoke-LapsPolicyProcessing
+  changed_when: false

@@ -26,6 +26,29 @@
         that: >-
           templated | map(attribute='issuer') | difference(pki.authorities | selectattr('kind', 'equalto', 'issuing')
           | map(attribute='id') | list) | length == 0
+    - name: Read the template rules
+      ansible.builtin.set_fact:
+        tier0: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../identity/tier0.yaml') | from_yaml }}"
+    - name: Every template has a subject source and enrollers in tier0.yaml, and the register names no other template
+      ansible.builtin.assert:
+        that: templated | map(attribute='template.name') | sort == tier0.templates.keys() | sort
+    - name: A template whose requester supplies an authenticating subject is enrolled only by an issuance service or needs approval
+      ansible.builtin.assert:
+        that: >-
+          (tier0.templates[item.template.name].enroll | difference(tier0.issuance_services) | length == 0)
+          or (tier0.templates[item.template.name].manager_approval | default(false))
+        fail_msg: "{{ item.template.name }} lets a requester name its own subject"
+      loop: "{{ templated | selectattr('eku', 'contains', 'client_auth') | list }}"
+      loop_control:
+        label: "{{ item.template.name }}"
+      when: tier0.templates[item.template.name].subject == 'request'
+    - name: No broad group enrolls in a request template, and no broad group owns a template
+      ansible.builtin.assert:
+        that:
+          - >-
+            tier0.templates | dict2items | selectattr('value.subject', 'equalto', 'request') | map(attribute='value.enroll')
+            | flatten | intersect(tier0.unprivileged_groups) | length == 0
+          - tier0.template_owners | intersect(tier0.unprivileged_groups) | length == 0
     - name: Show the templates
       ansible.builtin.debug:
         msg: "{{ templated | map(attribute='template.name') | list }}"

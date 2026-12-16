@@ -13,6 +13,11 @@ The rules:
   (6) Every domain controller runs Defender for Endpoint, which carries the identity
       sensor, and the Defender for Identity playbook.
   (7) AMP Sections 2 and 7 link the baseline and the risk policy.
+  (8) No user, group owner, or team owner may consent, the admin consent workflow's
+      reviewers are an administrative group the Entra root builds and its requests
+      expire, no application may add a password, application credentials stay within
+      the SCuBA lifetimes, a detection watches consents, and AMP Section 12 states the
+      consent rule. ID-1.6.1.
 
 Run from the repository root: python infra/identity/check_identity_threat.py [baseline [authentication]]
 """
@@ -118,6 +123,22 @@ if 'infra/identity/tenant-baseline.yaml' not in s2:
     errors.append('AMP Section 2 must link tenant-baseline.yaml')
 if 'Defender for Identity' not in s7 or 'infra/identity/authentication.yaml' not in s7:
     errors.append('AMP Section 7 must describe identity threat detection and link the risk policy')
+
+# (8)
+c = base.get('consent', {})
+if c.get('user_consent_policies') != []:
+    errors.append('consent: no user, group owner, or team owner may consent to an application')
+tfvars = open(os.path.join(HERE, 'entra', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+if f'"{c.get("reviewers")}"' not in tfvars or not 1 <= int(c.get('request_days', 0)) <= 30:
+    errors.append('consent: the workflow needs reviewers from an administrative group the Entra root builds, and requests that expire within 30 days')
+creds = c.get('app_credentials', {})
+if creds.get('block_password_addition') is not True or creds.get('password_max_days', 999) > 180 or creds.get('certificate_max_days', 999) > 365:
+    errors.append('consent: applications must add no password, and credentials must last at most 180 days for a password and 365 for a certificate')
+if 'Application consent granted' not in names:
+    errors.append('consent: missing the detection: Application consent granted')
+s12 = amp.split('## 12. ', 1)[1].split('\n## ', 1)[0] if '## 12. ' in amp else ''
+if 'admin consent workflow' not in s12:
+    errors.append('AMP Section 12 must state the consent rule')
 
 if errors:
     print('\n'.join(errors))

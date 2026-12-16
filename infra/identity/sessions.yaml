@@ -1,0 +1,85 @@
+# KESTREL's session lifetimes and device lock as data. ID-2.6.5 and ID-2.6.7, under AMP
+# Section 7.
+#
+# The Entra root builds the cloud lifetimes from this file, the VDI image applies the
+# desktop limits, and the STIG roles enforce device lock. check_sessions.py holds the file
+# to AMP Section 7's tables and to each place that enforces it.
+
+# Each session class, with its longest life and idle timeout, and where each is enforced.
+# A maximum is a sign-in frequency: Entra ID asks for a fresh certificate sign-in once it
+# passes, whatever the user is doing. Entra ID has no idle timeout of its own, so idle is
+# enforced where the session runs: Microsoft 365's web apps, the desktop, and device lock.
+lifetimes:
+  - id: user
+    session: User sessions, direct or through single sign-on
+    max_hours: 8
+    idle_minutes: 15
+    max_enforced_by: infra/identity/entra/authentication.tf
+    idle_enforced_by: [Microsoft 365 idle session timeout, device lock]
+  - id: vdi
+    session: VDI sessions
+    max_hours: 8
+    idle_minutes: 15
+    max_enforced_by: infra/images/vdi/harden-vdi.ps1
+    idle_enforced_by: [infra/images/vdi/harden-vdi.ps1]
+  - id: tier1
+    session: Tier 1 activation
+    max_hours: 4
+    idle_minutes: 15
+    max_enforced_by: infra/identity/privileged.yaml
+    idle_enforced_by: [device lock]
+  - id: tier0
+    session: Tier 0 activation
+    max_hours: 1
+    idle_minutes: 10
+    max_enforced_by: infra/identity/privileged.yaml
+    idle_enforced_by: [infra/ansible/roles/paw_baseline]
+
+# Every population's sign-in policy carries this frequency, and the browser never keeps
+# the session past closing.
+sign_in_frequency_hours: 8
+persistent_browser: never
+
+# Access tokens. Entra ID's default is a random 60 to 90 minutes, so the organization
+# default policy fixes it at one hour. A client that supports continuous access
+# evaluation may still hold a longer token, which Entra ID revokes on a critical event.
+access_token_minutes: 60
+
+# Microsoft 365's idle session timeout for its web apps, the organization-wide
+# activity-based timeout policy.
+m365_web_idle_minutes: 15
+
+# The Remote Desktop session limits on every VDI session host, in minutes. A session idle
+# for the limit is disconnected, and a disconnected or over-long session is ended.
+vdi:
+  idle_minutes: 15
+  max_minutes: 480
+  disconnected_minutes: 15
+
+# ID-2.6.7. Each device class, its lock after inactivity, and what enforces it. Every
+# class also locks on request and when its smart card is removed, and hides the screen
+# while locked. A station whose aircraft is airborne does not lock, under CCSD tailoring
+# action 2, and joins in Phase 3.
+lock_minutes: 15
+devices:
+  - class: Windows servers, workstations, and privileged access workstations
+    lock_minutes: 15
+    enforced_by: stig_windows role
+    setting: InactivityTimeoutSecs 900, and ScRemoveOption 1 to lock on card removal
+    phase: 1
+  - class: VDI desktops
+    lock_minutes: 15
+    enforced_by: infra/images/vdi/harden-vdi.ps1
+    setting: The Windows 11 STIG's InactivityTimeoutSecs 900, applied to the image
+    phase: 1
+  - class: RHEL 9 servers
+    lock_minutes: 15
+    enforced_by: stig_rhel9 role
+    setting: The STIG's console and graphical session lock after 15 minutes
+    phase: 1
+  - class: Ground control stations
+    lock_minutes: 15
+    enforced_by: Fleet Operations' station baseline
+    setting: Locks after 15 minutes, except while the station's aircraft is airborne
+    exception: CCSD tailoring action 2
+    phase: 3

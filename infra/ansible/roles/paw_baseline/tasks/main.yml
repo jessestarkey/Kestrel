@@ -40,3 +40,11 @@
         Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Block
         $Ansible.Changed = $true
       }
+
+# ID-2.6.7. The STIG's limit is 15 minutes at most, so this stricter value stays within it.
+- name: Lock the workstation after the Tier 0 idle limit
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: InactivityTimeoutSecs
+    data: "{{ paw_baseline_inactivity_seconds }}"
+    type: dword

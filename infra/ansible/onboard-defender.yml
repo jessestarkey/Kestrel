@@ -9,6 +9,7 @@
     - rhel9
     - domain_controllers
     - adfs_servers
+    - directory_sync_servers
     - hsm_clients
     - privileged_access_workstations
     - configmgr_site_servers

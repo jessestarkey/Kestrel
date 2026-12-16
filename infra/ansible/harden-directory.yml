@@ -1,0 +1,22 @@
+---
+# Hardens KESTREL's Tier 0 identity infrastructure on top of the DISA STIGs. ID-1.5.1,
+# ID-1.5.3, and ID-1.5.4, under infra/identity/tier0.yaml. The certificate authorities'
+# hardening is in configure-adcs-authority.yml and adcs-templates.yml (ID-1.5.2).
+# A Tier 0 administrator runs it from a PAW with an account checked out of CyberArk.
+- name: Harden the domain controllers
+  hosts: domain_controllers
+  gather_facts: false
+  roles:
+    - directory_hardening
+
+- name: Harden the Entra Connect Sync servers
+  hosts: directory_sync_servers
+  gather_facts: false
+  roles:
+    - entra_connect_hardening
+
+- name: Rotate each Windows host's local administrator password with Windows LAPS
+  hosts: privileged_access_workstations:certificate_authorities:adfs_servers:directory_sync_servers:configmgr_site_servers:veeam_backup_servers:cyberark_vaults
+  gather_facts: false
+  roles:
+    - windows_laps

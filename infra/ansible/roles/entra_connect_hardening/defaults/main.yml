@@ -1,0 +1,11 @@
+---
+# The Entra Connect Sync servers as Tier 0 assets. ID-1.5.3, under
+# infra/identity/tier0.yaml, which check_tier0.py holds to the AMP.
+#
+# Both servers sit in the Tier 0 servers OU, so the ad_tiering silo already confines
+# Tier 0 credentials to them, and windows_laps rotates their local administrator.
+entra_connect_hardening_register_file: "{{ playbook_dir }}/../identity/tier0.yaml"
+entra_connect_hardening_settings: "{{ (lookup('ansible.builtin.file', entra_connect_hardening_register_file) | from_yaml).synchronization }}"
+entra_connect_hardening_domain_dn: DC=kestrel,DC=mil
+# Microsoft's ADSyncConfig module ships with Entra Connect in its install folder.
+entra_connect_hardening_module: C:\Program Files\Microsoft Azure Active Directory Connect\AdSyncConfig\AdSyncConfig.psm1

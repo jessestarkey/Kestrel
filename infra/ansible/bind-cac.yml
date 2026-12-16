@@ -1,0 +1,72 @@
+---
+# Binds one person's DoD-issued CAC to their KESTREL account. ID-2.2.1 and ID-2.2.2, under
+# AMP Section 2 and infra/identity/credentials.yaml.
+#
+# KESTREL issues no card. IT Operations reads the identity certificate from the card at
+# enrollment, or when DoD reissues it, and Ansible Automation Platform runs this with the
+# certificate's file. The run refuses a certificate that does not chain to DoD's identity
+# authorities, assert the DoD hardware policy, and pass its revocation check. It then
+# replaces the account's card binding with the new card's issuer and serial number, the
+# strong mapping the domain controllers require, and its principal name for Entra ID.
+# Run from infra/ansible: ansible-playbook bind-cac.yml -e user_sam=... -e cert_path=...
+- name: Bind a CAC to its account
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    credentials: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/credentials.yaml') | from_yaml }}"
+    trust: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/external-trust.yaml') | from_yaml }}"
+    auth: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/authentication.yaml') | from_yaml }}"
+    issuers: "{{ credentials.issuance.issuing | map('extract', trust.anchors) | map(attribute='subject') | list }}"
+    policy_oids: "{{ auth.strengths[credentials.issuance.strength].policy_oids }}"
+  tasks:
+    - name: Refuse a request without an account or a certificate
+      ansible.builtin.assert:
+        that:
+          - user_sam is defined and user_sam is match('^[a-z0-9.-]+$')
+          - cert_path is defined
+        fail_msg: Name the account and the certificate read from the card
+
+    - name: Validate the certificate and replace the account's card binding
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ user_sam }}"
+          CertPath: "{{ cert_path }}"
+          Issuers: "{{ issuers }}"
+          PolicyOids: "{{ policy_oids }}"
+        script: |
+          param([string]$Sam, [string]$CertPath, [string[]]$Issuers, [string[]]$PolicyOids)
+          Import-Module ActiveDirectory
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($CertPath)
+          $chain = New-Object System.Security.Cryptography.X509Certificates.X509Chain
+          $chain.ChainPolicy.RevocationMode = 'Online'
+          $chain.ChainPolicy.RevocationFlag = 'EntireChain'
+          foreach ($oid in $PolicyOids) { $chain.ChainPolicy.CertificatePolicy.Add($oid) | Out-Null }
+          if (-not $chain.Build($cert)) { throw "The certificate does not validate: $($chain.ChainStatus.StatusInformation -join '; ')" }
+          $issuerCn = ($cert.Issuer -split ',')[0] -replace '^CN=', ''
+          if ($issuerCn -notin $Issuers) { throw "$issuerCn is not a DoD identity authority KESTREL accepts" }
+          $upn = ($cert.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.17' }).Format($false) -split ', ' |
+            Where-Object { $_ -match '^Other Name:Principal Name=' } | ForEach-Object { $_ -replace '^Other Name:Principal Name=', '' }
+          if (-not $upn) { throw 'The certificate carries no principal name' }
+          # KB5014754: the issuer's name components in reverse order, and the serial number's
+          # bytes in reverse order.
+          $parts = $cert.IssuerName.Name -split ', '
+          [array]::Reverse($parts)
+          $bytes = @($cert.SerialNumber -split '(..)' | Where-Object { $_ })
+          [array]::Reverse($bytes)
+          $strong = "X509:<I>$($parts -join ',')<SR>$(-join $bytes)"
+          $principal = "X509:<PN>$upn"
+          $user = Get-ADUser -Identity $Sam -Properties altSecurityIdentities
+          # One current card per account: every earlier card binding is replaced, and any
+          # binding of another kind, such as a vendor's key identifier, is left alone.
+          $others = @($user.altSecurityIdentities | Where-Object { $_ -notmatch '^X509:<(I|PN)>' })
+          $want = $others + @($strong, $principal)
+          if (Compare-Object @($user.altSecurityIdentities) $want) {
+            Set-ADUser -Identity $Sam -Replace @{ altSecurityIdentities = [string[]]$want }
+            $Ansible.Changed = $true
+          }
+          if (-not (Get-ADUser -Identity $Sam -Properties SmartcardLogonRequired).SmartcardLogonRequired) {
+            Set-ADUser -Identity $Sam -SmartcardLogonRequired $true
+            $Ansible.Changed = $true
+          }
