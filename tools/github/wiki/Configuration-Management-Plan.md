@@ -16,7 +16,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 |---|---|
 | Program / System Name | KESTREL |
 | CMP Version | 0.23 |
-| Date | DATE-PENDING |
+| Date | 2028-03-01 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -49,7 +49,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.20 | 2028-01-14 | Platform Team lead, with the Security Team | Added the change record definition, the merge request change note, post-change validation, and privileged activation citations to Section 2 |
 | 0.21 | 2028-01-25 | Platform Team lead, with the Security Team | Added the device compliance register, co-management of the compliance workload with Intune, and the quarantine OU that holds a failing workstation outside the Tier 0 silo |
 | 0.22 | 2028-01-30 | Platform Team lead, with the Security Team | Added the browser and development tool extension allowlist to Section 7, from Phase 2, for SABER v2.0's DI-5.1.5 |
-| 0.23 | DATE-PENDING | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2). Pointed Section 2 to the agreed reauthorization triggers, and made the approved PPS baseline a generated, checked record in the appendix (GV-5.10.2 and NE-2.12.2) |
+| 0.23 | 2028-03-01 | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2). Pointed Section 2 to the agreed reauthorization triggers, and made the approved PPS baseline a generated, checked record in the appendix (GV-5.10.2 and NE-2.12.2) |
 
 ---
 

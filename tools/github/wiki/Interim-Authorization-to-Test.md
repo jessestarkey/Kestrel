@@ -45,7 +45,7 @@ The test uses the government-furnished prior collection the AO admits over F28, 
 
 ## Delegation
 
-The AO added a standing delegation of risk acceptance to this decision on DATE-PENDING, on approving the risk appetite statement. The PMO ISSE may accept residual risk on the AO's behalf, up to Very Low for CCSD rows 6, 8, 10, and 13 and up to Low elsewhere. The [Risk Management Program Charter](Risk-Management-Program-Charter), Section 2, sets how it is used, and the ATO decision carries it forward.
+The AO added a standing delegation of risk acceptance to this decision on 2028-03-01, on approving the risk appetite statement. The PMO ISSE may accept residual risk on the AO's behalf, up to Very Low for CCSD rows 6, 8, 10, and 13 and up to Low elsewhere. The [Risk Management Program Charter](Risk-Management-Program-Charter), Section 2, sets how it is used, and the ATO decision carries it forward.
 
 ## Conditions
 

@@ -53,7 +53,7 @@ delegations:
     role: PMO ISSE
     authority: Accept residual risk on the AO's behalf, within the ceiling
     ceiling: { flight-safety-and-keys: Very Low, elsewhere: Low }
-    granted: DATE-PENDING
+    granted: 2028-03-01
     carried_forward_by: The ATO decision
 
 conditions:

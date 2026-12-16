@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-01, on the demo clock |
+| Story | [RC-2.1](https://github.com/jessestarkey/Kestrel/issues/1312) |
+| Issue | [#1313](https://github.com/jessestarkey/Kestrel/issues/1313) |
 | Performed by | Tier 0 administrators, with ISSO Tomás Herrera |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, CCB-2027-093 |
 | Controls supported | AC-6(1) (partial) |
 
 ## What Was Done

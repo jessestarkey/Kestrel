@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-01, on the demo clock |
+| Story | [DA-3.12](https://github.com/jessestarkey/Kestrel/issues/1065) |
+| Issue | [#1066](https://github.com/jessestarkey/Kestrel/issues/1066) |
 | Performed by | Platform Team, with the Tier 0 administrators |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-092](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since the SADD maps no control to this outcome |
 
 ## What Was Done

@@ -15,8 +15,8 @@ This matrix lists every port, protocol, and service that crosses a KESTREL bound
 | Field | Value |
 |---|---|
 | Baseline Version | 1.0 |
-| Approved By | Configuration Control Board, with the ISSM's concurrence, decision CCB-PENDING |
-| Registered | DATE-PENDING, in the NIPRNet PPSM Registry, by Priya Raman, ISSO, for the Security Team |
+| Approved By | Configuration Control Board, with the ISSM's concurrence, decision CCB-2027-094 |
+| Registered | 2028-03-01, in the NIPRNet PPSM Registry, by Priya Raman, ISSO, for the Security Team |
 | Classification / Handling | CUI |
 
 **How it is kept.** The page is generated from [`ppsm.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ppsm.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_ppsm.py) in the Validate infrastructure workflow ties it to the firewall rule base and the circuits on every change. Every allow rule that reaches outside KESTREL needs an entry for each service it allows, at each boundary it crosses, and an entry whose rule is gone fails the check. A service the Category Assurance List restricts or bans cannot be approved. A new crossing is registered in the PPSM Registry before its rule merges, through the same merge request. From Phase 2, the pipeline also compares the deployed rules and observed reachability with this baseline.

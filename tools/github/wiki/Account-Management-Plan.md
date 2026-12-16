@@ -14,7 +14,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 |---|---|
 | Program / System Name | KESTREL |
 | AMP Version | 2.4 |
-| Date | DATE-PENDING |
+| Date | 2028-03-01 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -46,7 +46,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.1 | 2028-01-29 | KESTREL ISSM | Built the certificate trust store and certificate sign-in method from a register in Section 2, and added sponsored vendor accounts and their monthly review to Section 1 |
 | 2.2 | 2028-01-30 | KESTREL ISSM | Named the non-person entity inventory in Section 4, for SABER v2.0's change to ID-3.2.1 |
 | 2.3 | 2028-02-02 | KESTREL ISSM | Rewrote Section 3's Key Vault rows by secret class, since Key Vault rotation policies cover keys only, and added the secrets register, the secret rotator, owner replacement, and expiry alerts |
-| 2.4 | DATE-PENDING | KESTREL ISSM | Moved the Veeam accounts to two Tier 0 safes under the new KESTREL Tier 0 Backup Operators group, and added Veeam's roles to the Appendix (RC-2.1.1) |
+| 2.4 | 2028-03-01 | KESTREL ISSM | Moved the Veeam accounts to two Tier 0 safes under the new KESTREL Tier 0 Backup Operators group, and added Veeam's roles to the Appendix (RC-2.1.1) |
 
 ---
 

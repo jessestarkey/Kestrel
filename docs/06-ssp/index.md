@@ -13,13 +13,13 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.91 |
-| Date | 2028-02-04 |
+| SSP Version | 0.92 |
+| Date | 2028-03-01 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.28 |
+| Source SIP Version | 0.29 |
 | Board Status Snapshot | 2026-12-13, from the project board |
 | Classification / Handling | CUI. Distribution is limited as Section 7 sets out. |
 
@@ -118,16 +118,17 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.89 | 2028-02-02 | KESTREL ISSM | Recorded the secrets register, the daily rotation of the application database credentials, and the daily check of every vaulted secret's expiry |
 | 0.90 | 2028-02-03 | KESTREL ISSM | Recorded the interim IRP's approval, its handling, and the CSSP's interim access |
 | 0.91 | 2028-02-04 | KESTREL ISSM | Recorded the interim authorization to test, its scope and conditions, and the first POA&M items |
+| 0.92 | 2028-03-01 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work across the pipeline gates, pipeline governance, key and certificate management, hosts and backups, and authorization and risk |
 
 ---
 
 ## 1. Purpose and Source
 
-This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.28 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
+This SSP records how KESTREL has implemented the tailored control set that SADD version 1.0 designed, and that Security Implementation Plan version 0.29 selected products and sequencing for. KESTREL is not yet built, so every outcome is planned. Each capability's narrative describes the planned implementation in the future tense, and its table names the Security Implementation Plan record that schedules each outcome. As work reaches Done on the board, its outcome's status changes in the table, and the narrative is rewritten in the present tense to describe what was actually built.
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 272 planned, 49 partially does, 44 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 252 planned, 60 partially does, 53 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -607,18 +608,18 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
 | [ID: Identity](02-identity.md) | 32 | 19 | 7 | 6 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 19 | 4 | 6 | 0 |
-| [NE: Network and Environment](04-network-and-environment.md) | 28 | 21 | 5 | 2 | 0 |
-| [AP: Application](05-application.md) | 55 | 37 | 7 | 11 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 17 | 6 | 6 | 0 |
+| [NE: Network and Environment](04-network-and-environment.md) | 28 | 20 | 6 | 2 | 0 |
+| [AP: Application](05-application.md) | 55 | 29 | 10 | 16 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 77 | 3 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 16 | 4 | 7 | 0 |
+| [DA: Data](07-data.md) | 27 | 12 | 6 | 9 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 19 | 1 | 0 | 0 |
-| [RC: Recovery](10-recovery.md) | 16 | 12 | 3 | 1 | 0 |
-| [GV: Governance](11-governance.md) | 34 | 20 | 5 | 9 | 0 |
-| [RK: Risk](12-risk.md) | 14 | 11 | 2 | 1 | 0 |
+| [RC: Recovery](10-recovery.md) | 16 | 10 | 4 | 2 | 0 |
+| [GV: Governance](11-governance.md) | 34 | 18 | 7 | 9 | 0 |
+| [RK: Risk](12-risk.md) | 14 | 10 | 2 | 2 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **272** | **49** | **44** | **0** |
+| **Total** | **365** | **252** | **60** | **53** | **0** |
 
 ---
 

@@ -24,13 +24,13 @@
 registry:
   network: NIPRNet
   registered_by: Priya Raman, ISSO, for the Security Team
-  registered: DATE-PENDING
+  registered: 2028-03-01
   record: The PPSM Registry entry for KESTREL, whose tracking identifier DISA's connection approval requires
 
 baseline:
   version: '1.0'
   approved_by: Configuration Control Board, with the ISSM's concurrence
-  decision: CCB-PENDING
+  decision: CCB-2027-094
   cmp: Configuration Management Plan, appendix, Approved PPS Baseline
 
 entries:

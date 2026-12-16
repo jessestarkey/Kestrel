@@ -118,6 +118,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.89 | 2028-02-02 | KESTREL ISSM | Recorded the secrets register, the daily rotation of the application database credentials, and the daily check of every vaulted secret's expiry |
 | 0.90 | 2028-02-03 | KESTREL ISSM | Recorded the interim IRP's approval, its handling, and the CSSP's interim access |
 | 0.91 | 2028-02-04 | KESTREL ISSM | Recorded the interim authorization to test, its scope and conditions, and the first POA&M items |
+| 0.92 | 2028-03-01 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work across the pipeline gates, pipeline governance, key and certificate management, hosts and backups, and authorization and risk |
 
 ---
 

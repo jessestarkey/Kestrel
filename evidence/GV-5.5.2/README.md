@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-01, on the demo clock |
+| Story | [GV-5.5](https://github.com/jessestarkey/Kestrel/issues/1464) |
+| Issue | [#1466](https://github.com/jessestarkey/Kestrel/issues/1466) |
 | Performed by | Program Office (PMO ISSE, Jordan Ellery) |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-094](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-2 (partial) |
 
 ## What Was Done

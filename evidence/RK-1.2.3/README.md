@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-01, on the demo clock |
+| Story | [RK-1.2](https://github.com/jessestarkey/Kestrel/issues/1508) |
+| Issue | [#1511](https://github.com/jessestarkey/Kestrel/issues/1511) |
 | Performed by | Program Office (program manager, Dana Whitfield) |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-094](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-28 (partial) |
 
 ## What Was Done

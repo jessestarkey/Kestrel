@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-01, on the demo clock |
+| Story | [NE-2.12](https://github.com/jessestarkey/Kestrel/issues/430) |
+| Issue | [#432](https://github.com/jessestarkey/Kestrel/issues/432) |
 | Performed by | Security Team (ISSO, Priya Raman), with the Platform Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-094](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-7(3) (partial) |
 
 ## What Was Done

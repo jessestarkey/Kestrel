@@ -38,10 +38,15 @@ suppliers:
     foci: None reported
     evidence: [FedRAMP High authorization package, SOC 2 Type II report]
     checks: {sprs: 110, sprs_checked: 2027-02-08, exclusions_checked: 2027-02-08}
-    assessments: [2027-02-10]
+    # Reassessed 2028-02-10: the questionnaire answered again with no ownership change, the
+    # FedRAMP High authorization and the SOC 2 Type II report both renewed for the year, and
+    # the SPRS score unchanged. No exclusion was found.
+    assessments: [2027-02-10, 2028-02-10]
+    rechecks:
+      - {assessment: 2028-02-10, sprs: 110, sprs_checked: 2028-02-08, exclusions_checked: 2028-02-08}
     decision: proceed
     awarded: 2027-03-15
-    next_reassessment: 2028-02-10
+    next_reassessment: 2029-02-10
     findings: []
 
   gitlab:
@@ -450,6 +455,8 @@ suppliers:
         due: 2028-02-29
         state: open
         jira: SCRM-15
+        escalated: 2028-02-29
+        decision: The steering committee kept the award while the PSO finishes the review with DCSA, now due 2028-05-31. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory.
 
   corelight:
     name: Corelight

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-01, on the demo clock |
+| Story | [DI-5.3](https://github.com/jessestarkey/Kestrel/issues/288) |
+| Issue | [#290](https://github.com/jessestarkey/Kestrel/issues/290) |
 | Performed by | Tier 0 administrators, with the Security Team |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, CCB-2027-093 |
 | Controls supported | SI-7 (partial) |
 
 ## What Was Done

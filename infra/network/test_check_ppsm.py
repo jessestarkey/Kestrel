@@ -24,8 +24,8 @@ CASES = {
     'an owner the SIP does not assign': ('    owner: Security Team\n    cal: permitted-with-mitigation\n', '    owner: The CSSP\n    cal: permitted-with-mitigation\n'),
     'a banned service approved': ('    owner: Platform Team\n    cal: permitted\n  - id: PPS-09', '    owner: Platform Team\n    cal: banned\n  - id: PPS-09'),
     'a mitigation category with no mitigation': ('    mitigation: Only from the time segment to the two named DoD servers, never from any other host\n', ''),
-    'a registration with no date': ('  registered: DATE-PENDING\n', '  registered: ""\n'),
-    'a baseline with no decision': ('  decision: CCB-PENDING\n', '  decision: ""\n'),
+    'a registration with no date': ('  registered: 2028-03-01\n', '  registered: ""\n'),
+    'a baseline with no decision': ('  decision: CCB-2027-094\n', '  decision: ""\n'),
 }
 # Two entries for one port needs a second entry, so that case appends a copy of PPS-07.
 DUP = ('  - id: PPS-07b\n    service: NTP\n    protocol: udp\n    port: 123\n    applications: [ntp]\n    boundary: disn-dc\n'

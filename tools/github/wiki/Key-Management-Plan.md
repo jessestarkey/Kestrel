@@ -16,7 +16,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 |---|---|
 | Program / System Name | KESTREL |
 | KMP Version | 1.0 |
-| Date | DATE-PENDING |
+| Date | 2028-03-01 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -41,7 +41,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.12 | 2028-01-14 | KESTREL Tier 0 administrators, with the Platform Team | Added the evidence repository's key, and recorded the security workspace's Microsoft-managed keys as an open item, in Section 2 |
 | 0.13 | 2028-01-30 | KESTREL Tier 0 administrators, with the Platform Team | Linked each cryptographic inventory entry to its module in Section 1, for SABER v2.0's change to DA-3.1.1 and DA-3.2.1 |
 | 0.14 | 2028-02-01 | KESTREL Tier 0 administrators, with the Platform Team | Fixed each vault's endpoint address and limited it to the vault's own users in Section 2, added the daily network verification, and corrected Section 5's administrative path to the PAWs, for DA-3.11 |
-| 1.0 | DATE-PENDING | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5. Added the backup key manager to Section 2, and a key pair per Veeam job to Section 3, rotated yearly and kept as long as its copies. For DA-3.6, DA-3.9, DA-3.12, DA-3.13, RC-2.2.1, and RC-2.2.2 |
+| 1.0 | 2028-03-01 | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5. Added the backup key manager to Section 2, and a key pair per Veeam job to Section 3, rotated yearly and kept as long as its copies. For DA-3.6, DA-3.9, DA-3.12, DA-3.13, RC-2.2.1, and RC-2.2.2 |
 
 ---
 
@@ -332,11 +332,11 @@ AD CS role separation is on, so the authorities refuse every action to an accoun
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-PENDING](Configuration-Control-Board-Decision-Log), after the Security Team's review. The security workspace's key in Section 2 stays an open item for the board's separate decision, and the CNSA 2.0 sequence in Section 1 comes in Phase 2.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-092](Configuration-Control-Board-Decision-Log), after the Security Team's review. The security workspace's key in Section 2 stays an open item for the board's separate decision, and the CNSA 2.0 sequence in Section 1 comes in Phase 2.
 
 **Circulated To:** the Platform Team, Fleet Operations, the Security Team, the Data Team, the ML Team, and every team lead whose services draw keys or certificates.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-03-01.
 
 ---
 

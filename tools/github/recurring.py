@@ -89,7 +89,7 @@ CYCLES = {
                   'positive in the quarter, re-enable any whose reason no longer holds, and set the next review date '
                   'for each entry.'),
         'triggers': 'an update to the rule content of the analyzers, or a confirmed flaw a suppression had hidden',
-        'due': [('2028-Q1', '2028-02-02', '2028-02-16')],
+        'due': [('2028-Q1', '2028-02-02', '2028-02-16'), ('2028-Q2', '2028-05-02', '2028-05-16')],
     },
     'AP-2.8.2': {
         'title': 'License acceptance policy annual review',
@@ -266,7 +266,7 @@ CYCLES = {
                   'interim authorization to test, and escalate to the AO any item whose slip would reach a condition\'s '
                   'due date. Send open items by severity, and the conditions, to the AO in the monthly summary.'),
         'triggers': 'a slip on an item tied to an authorization condition, or a new SAR',
-        'due': [('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29')],
+        'due': [('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29'), ('2028-03', '2028-03-24', '2028-03-31'), ('2028-04', '2028-04-23', '2028-04-30'), ('2028-05', '2028-05-24', '2028-05-31'), ('2028-06', '2028-06-23', '2028-06-30')],
     },
     'GV-4.1.3': {
         'title': 'AI use case inventory review and discovery sweep',
@@ -303,7 +303,7 @@ CYCLES = {
                   'its source and rationale, and that each open condition is still tracked or has been closed by '
                   'a later decision. Report the month\'s decisions to the program manager.'),
         'triggers': 'an escalation to the steering committee or the AO',
-        'due': [('2027-08', '2027-08-25', '2027-08-31'), ('2027-09', '2027-09-24', '2027-09-30'), ('2027-10', '2027-10-25', '2027-10-31'), ('2027-11', '2027-11-24', '2027-11-30'), ('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29')],
+        'due': [('2027-08', '2027-08-25', '2027-08-31'), ('2027-09', '2027-09-24', '2027-09-30'), ('2027-10', '2027-10-25', '2027-10-31'), ('2027-11', '2027-11-24', '2027-11-30'), ('2027-12', '2027-12-24', '2027-12-31'), ('2028-01', '2028-01-24', '2028-01-31'), ('2028-02', '2028-02-22', '2028-02-29'), ('2028-03', '2028-03-24', '2028-03-31'), ('2028-04', '2028-04-23', '2028-04-30'), ('2028-05', '2028-05-24', '2028-05-31'), ('2028-06', '2028-06-23', '2028-06-30')],
     },
     'DI-1.1.5': {
         'title': 'License and usage review',
@@ -316,6 +316,84 @@ CYCLES = {
                   'sharing software has been found.'),
         'triggers': 'a new product or contract, a true-up date, or a detected peer-to-peer client',
         'due': [('2027-Q4', '2027-10-15', '2027-11-01'), ('2028-Q1', '2028-01-15', '2028-02-01'), ('2028-Q2', '2028-04-15', '2028-05-01')],
+    },
+    'AP-2.15.2': {
+        'title': 'IaC misconfiguration baseline quarterly review',
+        'outcome': 'AP-2.15',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Security Team',
+        'procedure': 'https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/iac/baseline.yaml',
+        'scope': ('Review every IaC scanning rule disabled in the program ruleset, every per-file suppression, and every '
+                  'finding dismissed or left open in the quarter. Close or renew each entry, and set its next review date.'),
+        'triggers': 'an update to the IaC analyzer rules, or a confirmed misconfiguration a suppression had hidden',
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30')],
+    },
+    'RC-2.1.1': {
+        'title': 'Backup platform access review',
+        'outcome': 'RC-2.1',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Platform Team',
+        'procedure': 'https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml',
+        'scope': ('Compare the backup console role list, MFA, FIPS mode, and service account with the backup security '
+                  'register, and review the members and checkouts of the two backup safes with the ISSO.'),
+        'triggers': 'a backup platform upgrade, or a change to either backup safe',
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30')],
+    },
+    'RC-2.2.2': {
+        'title': 'Backup key recovery test',
+        'outcome': 'RC-2.2',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Platform Team (Tier 0 administrators)',
+        'procedure': f'{WIKI}/Key-Management-Plan',
+        'scope': ('Restore one copy of each backup job at the alternate site using only the alternate site key manager, '
+                  'and confirm each job key rotated within the year and every retired key still decrypts its copies.'),
+        'triggers': 'a key manager upgrade, or the destruction of any backup key',
+        'due': [('2029', '2029-02-01', '2029-03-01')],
+    },
+    'DA-3.13.3': {
+        'title': 'Key management plan review',
+        'outcome': 'DA-3.13',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Platform Team (Tier 0 administrators)',
+        'procedure': f'{WIKI}/Key-Management-Plan',
+        'scope': ('Review the whole KMP against changes to algorithms, key tiers, the separation register, and the '
+                  'post-quantum milestones, and against the year of key and certificate events. Route the revision '
+                  'to the Configuration Control Board and circulate the approved plan.'),
+        'triggers': 'an algorithm or key tier change, a post-quantum milestone, or a key compromise',
+        'due': [('2029', '2029-02-01', '2029-03-01')],
+    },
+    'GV-5.10.2': {
+        'title': 'Reauthorization trigger criteria review',
+        'outcome': 'GV-5.10',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Ongoing-Authorization',
+        'scope': ('Review the trigger criteria with the AO against the year of Security Impact Analysis records and the '
+                  'authorization decision, revise any criterion that missed a change, and rerun the trigger check.'),
+        'triggers': 'a new authorization decision, or a change the criteria failed to flag',
+        'due': [('2029', '2029-01-04', '2029-02-04')],
+    },
+    'GV-5.10.3': {
+        'title': 'Quarterly authorization status report',
+        'outcome': 'GV-5.10',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Ongoing-Authorization',
+        'scope': ('Draft the report with tools/authorization/status_report.py, add the ISSM determination, send it to '
+                  'the AO through eMASS, and mark each Security Impact Analysis record it reports.'),
+        'triggers': 'the end of each quarter while the authorization stands',
+        'due': [('2028-Q1', '2028-03-17', '2028-03-31'), ('2028-Q2', '2028-06-16', '2028-06-30')],
+    },
+    'RK-1.2.3': {
+        'title': 'Risk appetite and tolerance review',
+        'outcome': 'RK-1.2',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office',
+        'procedure': f'{WIKI}/Risk-Management-Program-Charter',
+        'scope': ('Read the year of risk acceptances by tier and band, revise any band that was routinely exceeded, and '
+                  'rerun the outcomes that consume the bands. Record the AO approval of any change.'),
+        'triggers': 'the annual date, or a band routinely exceeded',
+        'due': [('2028', '2028-10-18', '2028-11-18')],
     },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')

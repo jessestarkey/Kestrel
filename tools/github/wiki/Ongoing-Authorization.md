@@ -14,7 +14,7 @@ This page sets out how KESTREL keeps its authorization current between decisions
 |---|---|
 | Program / System Name | KESTREL |
 | Procedure Version | 1.0 |
-| Date | DATE-PENDING |
+| Date | 2028-03-01 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Agreed By | The government AO, for the interim authorization to test of 2028-02-04 |
 | Classification / Handling | CUI |
@@ -23,7 +23,7 @@ This page sets out how KESTREL keeps its authorization current between decisions
 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
-| 1.0 | DATE-PENDING | ISSM | Agreed the reauthorization triggers with the AO, and set the quarterly status report |
+| 1.0 | 2028-03-01 | ISSM | Agreed the reauthorization triggers with the AO, and set the quarterly status report |
 
 ---
 

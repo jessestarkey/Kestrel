@@ -18,7 +18,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 |---|---|
 | Program / System Name | KESTREL |
 | Charter Version | 0.7 |
-| Date | DATE-PENDING |
+| Date | 2028-03-01 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -35,7 +35,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.4 | 2027-11-19 | Program manager | Added signing and releasing to Section 6's processes, as the Contingency Plan already listed it, stated when an outage is intolerable, and recorded Section 6's approval |
 | 0.5 | 2028-01-10 | Program manager | Split Section 6's results into recovery objectives, from outages alone, and mission criticality, the worse of an outage and a wrong or compromised output |
 | 0.6 | 2028-01-10 | PMO ISSE | Renamed Section 6 to match the SABER template's Impact Ratings title, with no change to its approved content |
-| 0.7 | DATE-PENDING | Program manager | Recorded the AO's approval of Section 2, with each tier's reason, the AO's delegation in the authorization record, the transition rule for acceptances under an old band, and the first review date. The tier and ladder tables are now generated from the approved statement |
+| 0.7 | 2028-03-01 | Program manager | Recorded the AO's approval of Section 2, with each tier's reason, the AO's delegation in the authorization record, the transition rule for acceptances under an old band, and the first review date. The tier and ladder tables are now generated from the approved statement |
 
 ---
 
@@ -296,7 +296,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | Section | Approved by | Status |
 |---|---|---|
 | 1. Risk Assessment Methodology | The PMO ISSE | Approved 2027-11-18 |
-| 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Approved DATE-PENDING |
+| 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Approved 2028-03-01 |
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
 | 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Pending |
