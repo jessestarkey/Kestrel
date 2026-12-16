@@ -966,7 +966,7 @@ MANAGE = {
 'GV-5.4': dict(tools=['confluence', 'emass'], team=PMO, deps='GV-1.2',
     tailoring="The CCSD lists the 18 information types and the tailoring actions. Version 1.1 is approved, after 1.0. It is revised whenever an information type, interconnection, or boundary changes, including a slip of tailoring action 3."),
 'GV-5.5': dict(tools=['emass'], team=PMO, deps='GV-5.4',
-    tailoring="The categorization is High for confidentiality and integrity and Moderate for availability, by CNSSI 1253's high-water mark over the CCSD's information types. It is reassessed with every CCSD revision."),
+    tailoring="The categorization is High for confidentiality and integrity and Moderate for availability, by CNSSI 1253's high-water mark for each objective over the CCSD's information types, with the three objectives kept separate. It is reassessed with every CCSD revision."),
 'GV-5.6': dict(tools=['confluence', 'emass'], team='Program Office', deps="GV-1.2, Cyber defense service provider, Cross domain service provider and IL6 enclave AO, Partner nations, Performer, DoD PKI and External Certificate Authorities, DNS threat feed vendor, Paging service, Parent organization's managed devices",
     tailoring="Each signed agreement is stored in Confluence and recorded in eMASS. The CSSP and access point agreements are signed in Phase 1 for the interim authorization to test. Partner nation agreements follow before their first release. Each is reviewed each year and whenever its connection changes."),
 'GV-5.7': dict(tools=['emass', 'jira'], phase=3, deps='GV-5.3, GV-5.4, GV-5.6, GV-5.12, RS-4.1, RK-1.8', target='2029-06-30',

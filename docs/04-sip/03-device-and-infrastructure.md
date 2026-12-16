@@ -690,7 +690,7 @@
 
 **Selected Tool / Product / Service:** Defender for Servers, Azure Arc-enabled servers, Microsoft Defender for Endpoint, Defender for Containers
 
-**Environment-Specific Tailoring:** Defender for Servers licenses Defender for Endpoint on every server, through Azure Arc for the data center, the alternate site, and the IT/OT DMZ. KESTREL's Microsoft 365 DoD tenant licenses it on the privileged access workstations and VDI desktops. Defender for Containers protects every AKS cluster, including the notebook and serving node pools. Azure ML training images are scanned before use under AP-2.5.
+**Environment-Specific Tailoring:** Defender Antivirus runs in real time with behavior monitoring and cloud protection on every server, privileged access workstation, and VDI desktop from Phase 1, onboarded straight to the Microsoft 365 DoD tenant. Defender for Servers and Azure Arc are held under CCB-2027-075, and the DISA Defender Antivirus STIG sets the Windows policy. Defender for Containers protects every AKS cluster, including the notebook and serving node pools. Azure ML training images are scanned before use under AP-2.5.
 
 **Accountable Team:** Platform Team
 
@@ -723,7 +723,7 @@
 
 **Selected Tool / Product / Service:** Microsoft Defender for Endpoint, Microsoft Configuration Manager, Ansible Automation Platform, Windows Defender Firewall, firewalld on Red Hat Enterprise Linux
 
-**Environment-Specific Tailoring:** Configuration Manager and Ansible apply exploit protection and default-deny host firewalls to every privileged access workstation, VDI desktop, and server. The Security Team owns tamper protection in Defender for Endpoint, so no Platform Team administrator can switch off the agent that watches them.
+**Environment-Specific Tailoring:** Configuration Manager and Ansible apply exploit protection and default-deny host firewalls to every privileged access workstation, VDI desktop, and server. The Tier 0 administrators own tamper protection in Defender for Endpoint, and the Security Team approves each change, so no Platform Team administrator can switch off the agent that watches them. On Red Hat Enterprise Linux, Microsoft offers tamper protection only in audit mode, so Splunk raises every tampering attempt.
 
 **Accountable Team:** Platform Team, with the Security Team for the tamper protection policy
 

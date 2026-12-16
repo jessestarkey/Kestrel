@@ -209,7 +209,7 @@
 
 **Selected Tool / Product / Service:** Veeam Data Platform, Azure Backup, CyberArk Privileged Access Manager, Splunk Enterprise
 
-**Environment-Specific Tailoring:** Veeam operators are a named Platform Team group, and deleting backups or shortening retention needs a second approver through CyberArk. Azure Backup's multi-user authorization uses a Resource Guard held by the Tier 0 administrators. The Security Team audits every such action in Splunk.
+**Environment-Specific Tailoring:** Every Veeam role is Tier 0, held through vaulted accounts that the Tier 0 administrators check out of CyberArk. Deleting backups or shortening retention needs a second approver through CyberArk, and the console requires MFA. Azure Backup's multi-user authorization uses a Resource Guard held by the Tier 0 administrators. The Security Team audits every such action in Splunk.
 
 **Accountable Team:** Platform Team
 
@@ -236,9 +236,9 @@
 
 ### RC-2.2: Backup Data Encryption
 
-**Selected Tool / Product / Service:** Veeam Data Platform, Azure Backup, Entrust nShield 5 HSMs, Azure Key Vault Premium
+**Selected Tool / Product / Service:** Veeam Data Platform, Azure Backup, Entrust nShield 5 HSMs, Entrust KeyControl Vault for KMIP, Azure Key Vault Premium
 
-**Environment-Specific Tailoring:** Veeam encrypts each backup set under its own key rooted in the nShield HSMs. Azure Backup vaults use customer-managed keys in Key Vault Premium. Each mission team's zone has its own key and vault.
+**Environment-Specific Tailoring:** Veeam encrypts each backup job under its own key pair in Entrust KeyControl, which is rooted in the nShield HSMs, since Veeam needs a KMIP key manager. Azure Backup vaults use customer-managed keys in Key Vault Premium. Each mission team's zone has its own key and vault.
 
 **Accountable Team:** Platform Team
 
