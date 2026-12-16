@@ -1,0 +1,102 @@
+# KESTREL's release risk scoring model. AP-4.5.1, under ASP Section 5.
+#
+# The release gate (infra/pipeline/scripts/release_gate.py) reads the reports the
+# upstream scans already wrote for the release commit and combines them into one
+# decision. It runs no scanner of its own. This file is the model the ASP states in
+# prose: how each input is recognized, how its severities map onto one scale, which
+# conditions block regardless of score, what each remaining finding scores, and the
+# threshold. check.py holds this file to ASP Section 5's tables, so the plan and the
+# gate cannot disagree.
+
+version: '1.0'
+
+# The program's one scale, most severe first. A finding mapped to null is not scored.
+scale: [Critical, High, Medium, Low]
+
+# Each upstream outcome's report. GitLab security reports carry scan.type, and IaC
+# Scanning writes the SAST format with the kics analyzer, so the analyzer tells the two
+# apart. Severity maps undo each tool's own scale:
+#   - KICS reports its CRITICAL and HIGH as GitLab Critical and its LOW as Info, since
+#     SARIF has no high level (GitLab's severity levels page). An IaC Critical is
+#     therefore scored as High, and an IaC Info is not scored.
+#   - API fuzzing reports every finding as Unknown, and the ASP scores those as High.
+#   - Any other Unknown counts as High, since an unrated finding has not been shown to
+#     be less.
+#   - GitLab's secrets analyzer rates every finding Critical, so a secret always blocks.
+inputs:
+  - id: sast
+    outcome: AP-2.3
+    scan_type: sast
+    not_analyzer: kics
+    map: { Critical: Critical, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
+  - id: iac
+    outcome: AP-2.15
+    scan_type: sast
+    analyzer: kics
+    map: { Critical: High, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
+  - id: dependency
+    outcome: AP-2.8
+    scan_type: dependency_scanning
+    map: { Critical: Critical, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
+  - id: container
+    outcome: AP-2.5
+    scan_type: container_scanning
+    # Accepted vulnerabilities the container scan gate already reads.
+    accepted_from: infra/policy/vulnerability-exceptions.yaml
+    map: { Critical: Critical, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
+  - id: dast
+    outcome: AP-3.2
+    scan_type: dast
+    map: { Critical: Critical, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
+  - id: api_fuzzing
+    outcome: AP-3.4
+    scan_type: api_fuzzing
+    map: { Critical: Critical, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
+  - id: secrets
+    outcome: AP-2.4
+    scan_type: secret_detection
+    map: { Critical: Critical, High: Critical, Medium: Critical, Low: Critical, Info: Critical, Unknown: Critical }
+  # ASD STIG checks join when ASD STIG Compliance (AP-3.3) maps SAST and DAST findings to
+  # ASD IDs in Phase 2. Until then no report carries them.
+  - id: asd_stig
+    outcome: AP-3.3
+    scan_type: asd_stig
+    pending: Phase 2, with AP-3.3
+    map: { Critical: Critical, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
+
+# Conditions that block a release whatever its score.
+disqualifying:
+  # An open Critical finding from any scanner.
+  critical_from: [sast, iac, dependency, container, dast, api_fuzzing, secrets, asd_stig]
+  # An open High finding from these scanners.
+  high_from: [sast, dependency, container, dast]
+  # Release evidence each candidate must carry. The gate reads the statements the
+  # verify jobs wrote and checks each names the release image's digest.
+  evidence:
+    signature: signature.json
+    provenance: provenance-statement.json
+    sbom: sbom-statement.json
+  # Upstream gates whose failure stops the pipeline before this gate runs. The gate
+  # template needs each of these jobs, and GitLab starts it only when all have passed.
+  gate_jobs: [container-gate, container-hardening-gate]
+  # The runtime baseline check against the release running in stage joins from Phase 2,
+  # as the ASP's appendix sets. Until then admission refuses a pod that breaks it.
+  pending_gate_jobs: [runtime-baseline-stage]
+  # Conditions no override may cover, since each means the release is not what was
+  # built and scanned, or exposes a credential.
+  never_overridden: [secrets, evidence, gate_jobs]
+
+# Points for every other open finding.
+points:
+  High: 8
+  Medium: 3
+  Low: 1
+# Points double for an application whose intake answers say it is partner-facing,
+# internet-reachable, or callable by an agent.
+double_when:
+  - { item: Users and exposure, any_of: [Mission partners, Public users, Internet-facing endpoints] }
+  - { item: Called by AI agents, any_of: ['Yes'] }
+
+# A release scoring at or below this proceeds on the pipeline's evidence, as Very Low
+# residual risk. Above it, the release goes to the PMO ISSE.
+threshold: 20

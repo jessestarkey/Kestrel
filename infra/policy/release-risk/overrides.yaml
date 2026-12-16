@@ -1,0 +1,25 @@
+# Release threshold overrides. AP-4.5.3, under ASP Section 5.
+#
+# A release the gate blocks or refers proceeds only under an entry here. Each entry names
+# the release, the findings it carries by their gate keys, and the acceptance in the risk
+# acceptance register (tools/risk/acceptances.yaml) that decided them. The acceptance holds
+# the accepting authority, the compensating measures, and the expiration, so this file
+# never restates them. The gate applies an entry only while its acceptance is granted and
+# unexpired, and only when the acceptance's source is this release under CCSD row 10.
+#
+# Every release is CCSD row 10, which sits in the flight safety and keys column of the
+# acceptance ladder. The PMO ISSE may therefore grant only a Very Low residual, once fixes
+# or compensating measures bring it there, and anything higher goes to the AO. The team
+# whose release is blocked never decides it. Secrets and missing or mismatched release
+# evidence are never overridden. check.py holds this file to these rules.
+#
+# An entry looks like this:
+#   - id: OVR-2028-001
+#     project: mt1/analyst-portal       # the GitLab project path
+#     release: v1.4.0                   # the release tag
+#     acceptance: ACC-2028-004          # its source: { kind: Vulnerability, ref: mt1/analyst-portal@v1.4.0 }
+#     findings:                         # each finding's key, as the gate's decision record prints it
+#       - dast|CWE-693|https://portal.mt1.az.kestrel.mil/
+#
+# No release has needed an override yet.
+overrides: []

@@ -50,3 +50,7 @@
     - >-
       jq -n --arg s "$CI_PROJECT_URL" --arg c "$CI_COMMIT_SHA" '{expected: {source: $s, commit: $c}}' > expected.json
     - conftest test statement.json --policy infra/policy/provenance --namespace provenance --data infra/policy/provenance/builders.json --data expected.json
+  # The release gate (AP-4.5.2) reads the verified statement to confirm it names the release image.
+  artifacts:
+    paths: [statement.json]
+    expire_in: 90 days

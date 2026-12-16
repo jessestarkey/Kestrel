@@ -1,0 +1,280 @@
+# KESTREL's application security requirements. AP-1.3.1 to AP-1.3.4, under ASP Section 2.
+#
+# This file stands in for the requirement set the PMO ISSE keeps in Confluence. Each
+# requirement enters a team's backlog in Jira as an acceptance criterion with the test
+# named here, and a product owner accepts no story until its test passes.
+#
+# Four parts:
+#   allocation    The controls in the AO-tailored baseline that an application implements,
+#                 each traced to the requirements that stand behind it (AP-1.3.1). The
+#                 SCTM remains the control traceability record. This is the finer grain
+#                 an engineer builds against, and check.py reads the SCTM to confirm each
+#                 control is in the approved set.
+#   requirements  The numbered requirements, each testable as written (AP-1.3.2). The
+#                 ASVS sections come from OWASP ASVS 5.0, the version the threat modeling
+#                 library quotes. A requirement is never deleted. A withdrawn one keeps its
+#                 number, its reason, and the change that withdrew it.
+#   threats       How each modeled threat is met (AP-1.3.3). An abuse case keyed by an
+#                 ASVS section is met by a requirement citing that section, unless it is
+#                 listed here as held by another outcome. An abuse case keyed by a control,
+#                 and each Critical or High risk category in a design gate snapshot, is
+#                 listed here with the requirements or the outcome that mitigates it.
+#   baseline      The approved set and every approved change since, each with the digest
+#                 of the requirement set it approved (AP-1.3.4). check.py fails when the
+#                 set no longer matches the latest approved digest, so no requirement can
+#                 change or drop out without a recorded approval.
+#
+# Names are invented. KESTREL is a notional system.
+
+asvs:
+  version: '5.0'
+  # Level 2 for every application. Level 3 adds the requirements marked level 3 for
+  # anything partner-facing, internet-reachable, or callable by an agent, the same
+  # answers that call for the full threat model (infra/jira/intake.yaml rigor).
+  level: 2
+  level_3_when:
+    - { item: Users and exposure, any_of: [Mission partners, Public users, Internet-facing endpoints] }
+    - { item: Called by AI agents, any_of: ['Yes'] }
+
+allocation:
+  - { control: AC-3, why: Every application decides access to its own objects and functions }
+  - { control: AC-4, why: Applications that export or release data enforce the payload vendor split and releasability on the way out }
+  - { control: AC-6, why: Application roles grant only what each function needs, with administration separate }
+  - { control: AC-12, why: The application ends its own sessions on idle and absolute limits }
+  - { control: IA-2, why: Every user is identified and authenticated through the identity provider before any access }
+  - { control: IA-2(1), why: Privileged users reach applications only through the identity provider's multifactor sign-in }
+  - { control: IA-2(2), why: Non-privileged users reach applications only through the identity provider's multifactor sign-in }
+  - { control: IA-8, why: Partner users authenticate through the same identity provider, never an application account }
+  - { control: IA-11, why: Applications require fresh authentication before privileged and bulk actions }
+  - { control: SC-23, why: Applications protect the authenticity of each session and token they accept }
+  - { control: AU-2, why: Applications log the event types the program selects }
+  - { control: AU-3, why: Each application event carries who, what, where, when, and the result }
+  - { control: AU-3(1), why: Events also carry the object and the trace identifier }
+  - { control: AU-8, why: Event times come from the synchronized system clock in UTC }
+  - { control: AU-9, why: Applications cannot alter or delete the events they emit }
+  - { control: AU-12, why: Applications generate their events through the shared logging library }
+  - { control: SC-5, why: Applications limit request rates and sizes so one caller cannot exhaust them }
+  - { control: SC-8, why: Applications accept and make connections only over the approved TLS }
+  - { control: SC-8(1), why: Applications rely on cryptographic protection in transit, never on network position }
+  - { control: SC-12, why: Applications take keys and secrets only from the program's key services }
+  - { control: SC-13, why: Applications use only the CNSA algorithms through FIPS 140-3 validated modules }
+  - { control: SC-18, why: Browser applications restrict the code a page may load and run }
+  - { control: SC-28, why: Applications that store CUI encrypt it at rest }
+  - { control: SC-28(1), why: Personal and vendor-restricted fields are encrypted with field-level keys }
+  - { control: SI-10, why: Applications validate every input on the server }
+  - { control: SI-11, why: Applications show users generic errors and keep detail in the logs }
+
+requirements:
+  - id: APR-001
+    area: Authentication
+    statement: Users sign in only through Entra ID or Active Directory with a CAC or ECA credential. No application keeps its own accounts, passwords, or sign-in page.
+    test: A request without a valid identity provider token is refused with 401, and SAST finds no password store, hash, or sign-in form in the code.
+    asvs: [V6.3, V6.8, V10.5]
+    controls: [IA-2, IA-2(1), IA-2(2), IA-8]
+  - id: APR-002
+    area: Authentication
+    statement: Every token is validated for issuer, audience, expiry, and a signature by the identity provider's published keys. A token signed with none, HS256, or an unlisted key is refused.
+    test: Tokens with a wrong audience, an expired time, alg none, an HS256 signature, and an unknown key ID are each refused with 401.
+    asvs: [V9.1, V9.2, V10.1, V10.3]
+    controls: [IA-2, SC-23]
+  - id: APR-003
+    area: Authentication
+    statement: An administrative action, an export, or a release requires a sign-in no older than 15 minutes, checked from the token's authentication time.
+    test: The same action with a token whose authentication time is 16 minutes old is refused and redirected to sign in again.
+    asvs: [V7.6]
+    controls: [IA-11]
+  - id: APR-004
+    area: Authorization
+    statement: Access is denied by default and checked on the server for every request and every object, scoped to the caller's team and role.
+    test: A test account for each role reaches only its own team's objects, and changing an object ID in a request returns 403.
+    asvs: [V8.2, V8.3]
+    controls: [AC-3, AC-6]
+  - id: APR-005
+    area: Authorization
+    statement: Data access decisions come from the program's policy decision service, using the DMP's subject and resource attributes. The application refuses access when the service cannot be reached.
+    test: A record outside the caller's payload vendor rights is refused, and stopping the policy decision service makes every data request fail closed.
+    asvs: [V8.2, V8.4]
+    controls: [AC-3, AC-4]
+  - id: APR-006
+    area: Authorization
+    statement: Administrative functions sit on separate routes that need an administrative role from Entra ID, and are never published through the DMZ edge.
+    test: A non-administrative account gets 403 on every administrative route, and the edge returns 404 for each one.
+    asvs: [V8.2, V13.4]
+    controls: [AC-6]
+  - id: APR-007
+    area: Authorization
+    statement: An export of more than 1,000 records or 100 MB needs the export role, passes through a named release path, and is logged with its scope.
+    test: An export above either limit without the export role is refused, and one with the role appears in Splunk with its record count.
+    asvs: [V2.3, V14.2]
+    controls: [AC-4]
+  - id: APR-008
+    area: Sessions
+    statement: A session ends after 15 minutes idle and 8 hours in all, under the AMP's session lifetimes. Sign-out ends it on the server.
+    test: A session token used after 15 idle minutes, after 8 hours, or after sign-out is refused.
+    asvs: [V7.3, V7.4]
+    controls: [AC-12, SC-23]
+  - id: APR-009
+    area: Sessions
+    statement: The session is a new random token issued at each sign-in, held only in a cookie set Secure, HttpOnly, and SameSite=Strict.
+    test: The session identifier changes across sign-in, the cookie carries all three attributes, and no token appears in a URL or in local storage.
+    asvs: [V3.3, V7.2]
+    controls: [SC-23]
+  - id: APR-010
+    area: Input
+    statement: Every input is checked on the server against a schema that sets type, length, and range, and a request with an unknown field or a value outside the schema is rejected.
+    test: Fuzzed, oversized, and malformed inputs and an added unknown field each return 400 without an error trace.
+    asvs: [V2.2, V4.1, V4.2]
+    controls: [SI-10]
+  - id: APR-011
+    area: Input
+    statement: Queries bind every value as a parameter, and no input reaches a template engine, an interpreter, a shell, or a deserializer as code.
+    test: SAST finds no string-built query, eval, shell call, or unsafe deserializer, and DAST finds no injection.
+    asvs: [V1.2, V1.3, V1.5]
+    controls: [SI-10]
+  - id: APR-012
+    area: Input
+    statement: An upload is accepted only from an allowlist of types checked by content, under a size limit, scanned for malware before it is stored, and stored outside any served path under a generated name.
+    test: A file of an unlisted type, an oversized file, the EICAR test file, and a name with a path separator are each refused.
+    asvs: [V5.2, V5.3]
+    controls: [SI-10]
+  - id: APR-013
+    area: Input
+    statement: The application calls out only to hosts named in its allowlist, never to an address taken from a request.
+    test: A request that names an internal address, a metadata address, or an unlisted host is refused without a connection being made.
+    asvs: [V1.3, V13.2]
+    controls: [SI-10, AC-4]
+  - id: APR-014
+    area: Input
+    statement: Each caller is limited to a set request rate, request size, and processing time, and repeated failures are slowed and logged.
+    test: Requests above the rate limit get 429, an oversized body gets 413, and a slow request is cut off at its time limit.
+    asvs: [V2.4, V4.1]
+    controls: [SC-5]
+  - id: APR-015
+    area: Output
+    statement: Output is encoded for the context it is shown in, and rich text, Markdown, and PDF input passes an allowlist sanitizer before it is rendered.
+    test: DAST and the stored payload set find no script execution, injected markup, or reflected content.
+    asvs: [V1.2, V1.3, V3.2]
+    controls: [SI-10]
+  - id: APR-016
+    area: Output
+    statement: Browser responses carry the runtime baseline's headers, a CSP of default-src 'self' with no third-party sources, HSTS, nosniff, and frame-ancestors 'none'. CORS allows only the baseline's origins.
+    test: Every response carries the headers, and a request from an unlisted origin gets no CORS grant.
+    asvs: [V3.4, V3.5, V3.6]
+    controls: [SC-18]
+  - id: APR-017
+    area: Output
+    statement: Errors show users a generic message and a reference number, and detail goes only to the logs.
+    test: A forced error returns the generic message and its reference, and the same reference appears in Splunk with the detail.
+    asvs: [V13.4, V16.5]
+    controls: [SI-11]
+  - id: APR-018
+    area: Logging
+    statement: The application emits the events Application/API Logging (DE-2.4) defines through the shared logging library, with the user, action, object, result, source, trace identifier, and UTC time from the system clock.
+    test: Each listed event appears in Splunk during the test with every field, including a denied access and an export.
+    asvs: [V16.2, V16.3]
+    controls: [AU-2, AU-3, AU-3(1), AU-8, AU-12]
+  - id: APR-019
+    area: Logging
+    statement: Events never hold secrets, tokens, or record content, and the application has no permission to change or delete its events once written.
+    test: A scan of the test run's events finds no token, secret, or record body, and the workload identity is refused a delete on the log store.
+    asvs: [V16.2, V16.4]
+    controls: [AU-9]
+  - id: APR-020
+    area: Cryptography
+    statement: Connections use TLS 1.3 with TLS_AES_256_GCM_SHA384, or TLS 1.2 with the CNSA suites only where KMP Section 1 allows it, and mutual TLS inside the mesh. No code turns off certificate validation.
+    test: A TLS 1.1 or AES-128 handshake fails, a plaintext request fails, and SAST finds no disabled certificate check.
+    asvs: [V12.1, V12.2, V12.3]
+    controls: [SC-8, SC-8(1), SC-13]
+  - id: APR-021
+    area: Cryptography
+    statement: Personal fields and payload vendor restricted fields are encrypted with AES-256-GCM through the platform library, under a customer-managed key in the spoke's Key Vault. Other CUI relies on the store's encryption at rest under KMP key ownership.
+    test: A database read outside the application returns ciphertext for each personal and vendor field, and the key is held in Key Vault, not the application.
+    asvs: [V11.3, V14.1, V14.2]
+    controls: [SC-28, SC-28(1), SC-12, SC-13]
+    level: 3
+  - id: APR-022
+    area: Cryptography
+    statement: Cryptography comes only from FIPS 140-3 validated modules through the platform libraries, with the CNSA algorithms KMP Section 1 sets, SHA-384 or SHA-512 for hashing, and the operating system's random source. No team writes its own cryptography or fixes an algorithm in code.
+    test: SAST finds no unapproved algorithm, library, random source, or hardcoded algorithm choice.
+    asvs: [V11.2, V11.4, V11.5]
+    controls: [SC-13]
+  - id: APR-023
+    area: Cryptography
+    statement: Secrets and keys are read at run time from Key Vault through the workload identity, and none sit in code, configuration, images, or environment files.
+    test: Secret detection finds nothing in the repository or image, and the workload starts only with its workload identity.
+    asvs: [V13.3]
+    controls: [SC-12]
+  - id: APR-024
+    area: Authorization
+    statement: A multi-step workflow, such as a release or a mission plan approval, is enforced on the server in order, and a step cannot be skipped or repeated by calling it directly.
+    test: Calling a later step without the earlier one, or repeating a completed step, returns 409.
+    asvs: [V2.3]
+    controls: [AC-3]
+
+threats:
+  # Abuse cases keyed by an ASVS section that another outcome holds, so no application
+  # requirement cites the section for that case.
+  asvs_held_elsewhere:
+    'ASVS V7.5: Session Token Replay via AiTM Proxy or Infostealer': { outcome: ID-2.6, why: Token Binding and Proof-of-Possession binds a session to the device, which an application cannot do alone }
+    'ASVS V11.1: Self-Authorized Key Misuse and Trace Removal': { outcome: DA-3.6, why: Key Access Separation of Duties keeps key use and key audit apart }
+    'ASVS V15.2: Known-Vulnerable Dependency Exploited for RCE': { outcome: AP-2.8, why: Dependency Review blocks a known-vulnerable component before merge }
+  # Abuse cases keyed by a control, which threaten the platform rather than the application.
+  controls:
+    AC-17: { outcome: ID-4.4, why: Administrative access runs only through privileged session brokering }
+    AC-6(1): { outcome: AP-2.22, why: Workload and build service accounts hold least privilege }
+    AC-6(5): { outcome: ID-1.7, why: Workload identities are scoped and reviewed through their lifecycle }
+    CM-14: { outcome: AP-2.13, why: Only signed images are admitted }
+    CM-7: { outcome: AP-4.4, why: The runtime baseline drops privileges and capabilities }
+    CP-4: { outcome: RC-1.6, why: Restoration is tested on a cadence }
+    CP-9: { outcome: RC-1.2, why: Backups are immutable and separately administered }
+    IR-3: { outcome: RS-1.3, why: The IRP is exercised }
+    IR-4: { outcome: RS-3.4, why: Eradication includes credential rotation }
+    SC-28: { outcome: DA-2.4, why: Every disk and store is encrypted at rest by default }
+    SC-5: { outcome: AP-4.4, why: The runtime baseline sets resource limits on every workload }
+    SC-7(21): { outcome: NE-1.5, why: Micro-segmentation isolates workloads and blocks the metadata service }
+    SC-7: { outcome: NE-1.4, why: Macro segmentation limits each spoke's reach }
+    SI-2: { outcome: DI-4.8, why: Vulnerability and patch management keeps hosts current }
+  # Critical and High risk categories from the design gate snapshots.
+  categories:
+    broken-function-level-authorization: { requirements: [APR-004, APR-006] }
+    broken-object-level-authorization: { requirements: [APR-004] }
+    broken-object-property-level-authorization: { requirements: [APR-004, APR-010] }
+    bulk-import-export-abuse: { requirements: [APR-007] }
+    cross-site-scripting: { requirements: [APR-015, APR-016] }
+    dynamic-code-rce: { requirements: [APR-011] }
+    exposed-admin-panel: { requirements: [APR-006] }
+    hardcoded-credentials-secrets-sprawl: { requirements: [APR-023] }
+    insecure-session-management: { requirements: [APR-008, APR-009] }
+    insufficient-audit-logging: { requirements: [APR-018] }
+    missing-authentication: { requirements: [APR-001] }
+    oauth-oidc-vulnerabilities: { requirements: [APR-002] }
+    path-traversal: { requirements: [APR-010, APR-012] }
+    pdf-generation-injection: { requirements: [APR-015] }
+    permissive-cors-framing-policy: { requirements: [APR-016] }
+    search-index-abuse: { requirements: [APR-005] }
+    server-side-request-forgery: { requirements: [APR-013] }
+    sql-nosql-injection: { requirements: [APR-011] }
+    unencrypted-communication: { requirements: [APR-020] }
+    cui-telemetry-spillage: { requirements: [APR-019], outcome: DE-2.4, why: The application keeps record content out of its events, and Application/API Logging governs what the platform forwards }
+    cluster-control-plane-audit-gap: { outcome: DE-2.3, why: Container and orchestration platform logging }
+    container-platform-escape: { outcome: AP-4.4, why: The runtime baseline }
+    dangerous-container-capabilities: { outcome: AP-2.16, why: Container hardening verification }
+    dangling-dns-subdomain-takeover: { outcome: NE-1.1, why: Private DNS is managed centrally }
+    missing-endpoint-security-agents: { outcome: DI-5.4, why: Endpoint detection coverage }
+    missing-token-binding: { outcome: ID-2.6, why: Token Binding and Proof-of-Possession }
+    missing-vault-isolation: { outcome: DA-3.11, why: Secrets vault network hardening }
+    oauth-illicit-consent-grant: { outcome: ID-2.3, why: Single sign-on admits only registered applications, and user consent is off }
+    unauthorized-marketplace-plugin: { outcome: AP-1.2, why: Every add-on enters through application intake }
+    undocumented-containment-disposition: { outcome: RS-3.3, why: Human-in-the-loop containment records each asset's disposition }
+    unguarded-access-from-internet: { outcome: NE-2.6, why: The web application firewall at the DMZ edge }
+    unhardened-os-missing-patch-management: { outcome: DI-4.8, why: Vulnerability and patch management }
+    untrusted-container-image: { outcome: AP-2.13, why: Image signing and admission }
+
+baseline:
+  version: '1.0'
+  reviewed_by: [Security Team, Platform Team lead, mission team leads, ML lead Ingrid Solberg]
+  approved_by: Configuration Control Board
+  decision: CCB-PENDING
+  date: DATE-PENDING
+  digest: e1caabefa74bad1e9d22563d8f577087ebf040a1dda73c00d2fa51be8f53a4a4
+changes: []

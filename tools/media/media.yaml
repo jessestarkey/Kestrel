@@ -1,0 +1,73 @@
+# KESTREL's permitted removable media. DA-1.8.1 and DA-1.8.2, under the Media Protection Procedures.
+#
+# Removable media is prohibited in KESTREL except for the classes listed here. Each class
+# says how its media is marked, who issues and holds it, what record accounts for it, how
+# it moves and is stored, and which components may read it. wiki.py writes the procedure
+# page's marking and handling tables from this file, and check.py holds the file to the
+# system description, the CMP's device control rule, and the DMP's disposition methods.
+#
+# KESTREL's boundary holds CUI and no classified information. The IL6 enclave is reached
+# only through the cross domain solution, never by media, so no class here carries a
+# classified marking.
+#
+# Names are invented. KESTREL is a notional system.
+
+classes:
+  - id: mission-storage-module
+    name: Aircraft mission storage modules
+    holds: Raw sensor recordings and flight logs (CCSD rows 1 and 6)
+    marking: A permanent label reading CUI, with the payload vendor whose terms apply (Vendor A or Vendor B) and the module's identifier
+    identifier: MSM-<aircraft tail>-<slot>, recorded as the module's Assets object
+    encryption: AES-256 under keys held in the aircraft's crypto module, so a module is readable only by a station or IT/OT DMZ reader holding the fleet key
+    issued_by: Fleet Operations
+    custodian: A named custodian on the operating site's flight line roster
+    record: The module custody log in Jira Service Management Assets, updated when the module leaves an aircraft and at each handoff
+    transport: In a sealed, tamper-evident container carried by the named custodian, who keeps it in sight from aircraft to station
+    storage: The ground control station's locked media store between missions
+    reads_at: [Ground control stations, IT/OT DMZ]
+    from_phase: Phase 2, on the spare aircraft, then across the fleet in Phase 3
+  - id: government-media
+    name: Encrypted government media
+    holds: Government-furnished prior collection (CCSD row 7, over F28)
+    marking: The sender's CUI marking, kept as received, plus a KESTREL intake label with the media's identifier
+    identifier: GM-<year>-<number>, recorded in the media intake log when the media arrives
+    encryption: The sender's encryption. KESTREL reads it only at the intake station and never writes to it
+    issued_by: The government source. KESTREL issues none of this media
+    custodian: The Data Team member on duty at the intake station
+    record: The media intake log, from receipt through scanning to return or destruction
+    transport: Received by hand or registered courier into the data center's controlled area, and kept there
+    storage: The intake station's locked cabinet until returned to the sender or destroyed as the sender directs
+    reads_at: [Media intake station]
+    from_phase: Phase 1, before prior collection arrives
+  - id: key-loader
+    name: Datalink key loaders
+    holds: Datalink key material in transit to the crypto modules (CCSD row 13)
+    marking: A permanent label reading CUI, KEY MATERIAL, TWO-PERSON CONTROL, with the loader's identifier
+    identifier: KL-<number>, recorded as the loader's Assets object
+    encryption: Keys are wrapped by the HSM before loading and unwrapped only inside the FIPS 140-3 validated datalink module
+    issued_by: The ISSM, through the KMP's key custodians
+    custodian: Two named key custodians, neither alone
+    record: The key loader custody log, with both custodians' signatures for every checkout, load, and return
+    transport: In a locked container that needs both custodians to open, carried with both present
+    storage: The key custodians' safe, which needs both custodians to open
+    reads_at: [Ground control stations, Aircraft]
+    from_phase: Phase 2, on the spare aircraft, then across the fleet in Phase 3
+
+# Media fixed inside equipment, such as a server's drives or a station's internal disk, is
+# not removable media. It is exempt from marking while installed inside a controlled area,
+# since its asset label and Assets record identify it. The exemption ends when the drive
+# or module is removed: it is marked, bagged, and logged before it leaves the rack or
+# station, and it travels under the handling rules until it is sanitized.
+fixed_media:
+  marking_on_removal: A label reading CUI, AWAITING SANITIZATION, with the asset's Assets key and the date removed
+  record: The asset's Assets record, moved to awaiting sanitization, with each handoff logged
+  storage: The data center's locked media store, or the operating site's, until sanitized
+  sanitized_by: [purge, destroy, zeroize]
+  procedure: Media Sanitization and Destruction Procedures (DA-1.8.3) and Secure Decommissioning Procedures (DI-2.3), from Phase 2
+
+# Rules that apply to every class.
+rules:
+  - No other removable media connects to any KESTREL system. Endpoint policy blocks removable storage on every IT host, as CMP Section 7 sets.
+  - Media leaves its controlled area only in its class's container, with its custodian, and its record shows each move.
+  - A lost or unaccounted medium is reported to the Security Team at once and handled as an incident under the IRP.
+  - Each class's records are reconciled against the media on hand every quarter by its issuing team.
