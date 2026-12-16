@@ -1,0 +1,65 @@
+---
+# RHEL 9: SSH limited to CNSA 1.0, key and certificate sign-in only, and SFTP transfers
+# logged with their files and sizes. DA-2.3.2 and DA-2.3.3. Windows hosts use
+# tasks_from: windows.
+- name: Write the crypto policy module that narrows SSH to CNSA 1.0
+  ansible.builtin.template:
+    src: crypto-policy-module.pmod.j2
+    dest: "/etc/crypto-policies/policies/modules/{{ remote_access_hardening_crypto_module }}.pmod"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read the system crypto policy in force
+  ansible.builtin.command:
+    argv: [update-crypto-policies, --show]
+  register: remote_access_hardening_policy_now
+  changed_when: false
+
+- name: Apply FIPS with the KESTREL module
+  ansible.builtin.command:
+    argv: [update-crypto-policies, --set, "{{ remote_access_hardening_crypto_policy }}"]
+  when: remote_access_hardening_policy_now.stdout | trim != remote_access_hardening_crypto_policy
+  changed_when: true
+  notify: Restart sshd
+
+- name: Make a P-384 host key, since the default ECDSA key is P-256
+  ansible.builtin.command:
+    argv: [ssh-keygen, -q, -t, ecdsa, -b, "384", -N, "", -f, "{{ remote_access_hardening_ssh_host_key }}"]
+    creates: "{{ remote_access_hardening_ssh_host_key }}"
+  notify: Restart sshd
+
+- name: Restrict the host key to root
+  ansible.builtin.file:
+    path: "{{ remote_access_hardening_ssh_host_key }}"
+    owner: root
+    group: ssh_keys
+    mode: "0640"
+
+- name: Write KESTREL's sshd settings ahead of Red Hat's
+  ansible.builtin.template:
+    src: sshd-kestrel.conf.j2
+    dest: "{{ remote_access_hardening_sshd_dropin }}"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart sshd
+
+- name: Log every SFTP transfer with its file and size
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^\s*Subsystem\s+sftp\s'
+    line: "Subsystem sftp {{ remote_access_hardening_sftp_subsystem }}"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart sshd
+
+- name: Test the whole sshd configuration before any restart
+  ansible.builtin.command:
+    argv: [/usr/sbin/sshd, -t]
+  changed_when: false
+
+- name: Apply a pending restart now, so the verification reads the live settings
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify the algorithms the OpenSSH server will offer
+  ansible.builtin.import_tasks: verify_linux.yml

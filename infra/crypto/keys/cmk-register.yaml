@@ -8,7 +8,9 @@
 # file, and check.py tests it against the clusters, the managed services, and the KMP.
 #
 # Each key carries the tags below in Key Vault, so Encryption Compliance Monitoring and
-# Enforcement can read its purpose and owner from the key itself.
+# Enforcement can read its purpose and owner from the key itself. classes names the CCSD
+# rows the key protects, by the labels in ownership.yaml, and check_ownership.py confirms
+# each one's tier is customer-managed. DA-2.5.2.
 
 defaults:
   type: RSA-HSM
@@ -23,161 +25,188 @@ keys:
     protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
     clusters: [dev, test, stage]
     data_class: credentials and security configuration
+    classes: [12]
     owner: Platform Team
   - spoke: plat-devtest
     name: aks-disks
     protects: Node disks of the dev, test, and stage clusters
     clusters: [dev, test, stage]
     data_class: workload data on node disks
+    classes: [9, synthetic]
     owner: Platform Team
   - spoke: plat-prod
     name: aks-etcd
     protects: Kubernetes secrets in the prod cluster's etcd
     clusters: [prod]
     data_class: credentials and security configuration
+    classes: [12]
     owner: Platform Team
   - spoke: plat-prod
     name: aks-disks
     protects: Node disks of the prod cluster
     clusters: [prod]
     data_class: workload data on node disks
+    classes: [9, 10, 11, 18]
     owner: Platform Team
   - spoke: ml-devtest
     name: aks-etcd
     protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
     clusters: [dev, test, stage]
     data_class: credentials and security configuration
+    classes: [12]
     owner: ML Team
   - spoke: ml-devtest
     name: aks-disks
     protects: Node disks of the dev, test, and stage clusters
     clusters: [dev, test, stage]
     data_class: workload data on node disks
+    classes: [7, 8]
     owner: ML Team
   - spoke: ml-prod
     name: aks-etcd
     protects: Kubernetes secrets in the serving cluster's etcd
     clusters: [serving]
     data_class: credentials and security configuration
+    classes: [12]
     owner: ML Team
   - spoke: ml-prod
     name: aks-disks
     protects: Node disks of the serving cluster
     clusters: [serving]
     data_class: workload data on node disks
+    classes: [3, 8]
     owner: ML Team
   - spoke: mt1-devtest
     name: aks-etcd
     protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
     clusters: [dev, test, stage]
     data_class: credentials and security configuration
+    classes: [12]
     owner: Mission Team 1
   - spoke: mt1-devtest
     name: aks-disks
     protects: Node disks of the dev, test, and stage clusters
     clusters: [dev, test, stage]
     data_class: workload data on node disks
+    classes: [synthetic]
     owner: Mission Team 1
   - spoke: mt1-prod
     name: aks-etcd
     protects: Kubernetes secrets in the prod cluster's etcd
     clusters: [prod]
     data_class: credentials and security configuration
+    classes: [12]
     owner: Mission Team 1
   - spoke: mt1-prod
     name: aks-disks
     protects: Node disks of the prod cluster
     clusters: [prod]
     data_class: workload data on node disks
+    classes: [2, 3, 4]
     owner: Mission Team 1
   - spoke: mt2-devtest
     name: aks-etcd
     protects: Kubernetes secrets in the dev, test, and stage clusters' etcd
     clusters: [dev, test, stage]
     data_class: credentials and security configuration
+    classes: [12]
     owner: Mission Team 2
   - spoke: mt2-devtest
     name: aks-disks
     protects: Node disks of the dev, test, and stage clusters
     clusters: [dev, test, stage]
     data_class: workload data on node disks
+    classes: [synthetic]
     owner: Mission Team 2
   - spoke: mt2-prod
     name: aks-etcd
     protects: Kubernetes secrets in the prod cluster's etcd
     clusters: [prod]
     data_class: credentials and security configuration
+    classes: [12]
     owner: Mission Team 2
   - spoke: mt2-prod
     name: aks-disks
     protects: Node disks of the prod cluster
     clusters: [prod]
     data_class: workload data on node disks
+    classes: [2, 3, 4, 5]
     owner: Mission Team 2
   - spoke: ml-devtest
     name: cmk-data
     protects: Training compute disks and the workspace storage
     consumers: [aml-training]
     data_class: mission data, labeled training sets, and model checkpoints
+    classes: [7, 8]
     owner: ML Team
   - spoke: ml-prod
     name: cmk-data
     protects: The foundation model deployment's stored data
     consumers: [foundation-model]
     data_class: prompts, fine-tuning files, and model artifacts
+    classes: [3, 8]
     owner: ML Team
   - spoke: mt1-prod
     name: cmk-data
     protects: The portal database and the report index
     consumers: [portal-database, report-index]
     data_class: analyst workspaces, detection review state, and mission report embeddings
+    classes: [3]
     owner: Mission Team 1
   - spoke: mt2-prod
     name: cmk-data
     protects: The agent tools' container groups
     consumers: [aci-agent-tools]
     data_class: mission-planning agent tool data
+    classes: [5]
     owner: Mission Team 2
   - spoke: plat-prod
     name: security-export
     protects: The security workspace's export, held in Event Hubs for up to seven days
     consumers: [security-export]
     data_class: security logs from every cloud resource and the tenant
+    classes: [14]
     owner: Platform Team
   - spoke: plat-prod
     name: dtrack-db
     protects: Dependency-Track's PostgreSQL database and its backups
     consumers: [vuln-database]
     data_class: software inventories of every fielded release, and their vulnerability findings
+    classes: [10]
     owner: Platform Team
   - spoke: plat-prod
     name: confluence-db
     protects: Confluence's PostgreSQL database and its backups
     consumers: [confluence-database]
     data_class: every team's plans, runbooks, designs, and procedures, up to CUI
+    classes: [11]
     owner: Platform Team
   - spoke: plat-prod
     name: confluence-home
     protects: Confluence's shared home, its attachments, and their share snapshots
     consumers: [confluence-shared-home]
     data_class: every team's page attachments, up to CUI
+    classes: [11]
     owner: Platform Team
   - spoke: plat-prod
     name: backup
     protects: The immutable backup store in US Gov Arizona, which the storage account reads from Platform Prod's recovery vault
     consumers: [backup-store]
     data_class: backup copies of Tier 0 and mission-essential systems, up to CUI
+    classes: [17]
     owner: Platform Team
   - spoke: plat-prod
     name: evidence
     protects: The program evidence repository's container and every version it keeps
     consumers: [evidence-repository]
     data_class: program evidence, up to CUI
+    classes: [11, 14]
     owner: Platform Team
   - spoke: plat-prod
     name: flow-logs
     protects: Every VNet flow log, in Platform Prod's flow log storage account
     data_class: network telemetry
+    classes: [14]
     owner: Platform Team
     # Microsoft's flow logs stop when their storage account's key rotates, so the key job
     # turns every flow log off and on again after rotating this key.
@@ -186,11 +215,13 @@ keys:
     name: fw-disks
     protects: The cloud hub firewalls' disks, through the hub's disk encryption set
     data_class: credentials and security configuration
+    classes: [12]
     owner: Platform Team
   - spoke: vdi
     name: desktop-disks
     protects: The VDI image build VM's and session hosts' disks, through the VDI disk encryption set
     data_class: desktop sessions and administrative tools
+    classes: [12]
     owner: Platform Team
 
 # Managed services that hold no data of their own at rest, and why no key is needed.

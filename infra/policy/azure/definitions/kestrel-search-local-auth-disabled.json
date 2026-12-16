@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-search-local-auth-disabled",
+  "properties": {
+    "displayName": "KESTREL: no key authentication on AI Search",
+    "description": "Deny an Azure AI Search service that still accepts API keys. Mirrors 6300012e-e9a4-4649-b41f-a85f5c43be91.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "IA-5(7)"
+      ],
+      "mirrorsBuiltIn": "6300012e-e9a4-4649-b41f-a85f5c43be91"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Search/searchServices"
+          },
+          {
+            "field": "Microsoft.Search/searchServices/disableLocalAuth",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

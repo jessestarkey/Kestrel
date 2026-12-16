@@ -3113,6 +3113,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.3.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-2.3.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -4666,6 +4673,11 @@
               "text": "Evidence record for AP-4.3.1"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.3.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-2.3.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DE-2.1.1"
@@ -5445,6 +5457,16 @@
               "text": "Evidence record for DI-3.2.5"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.4.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.4.2"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-1.1.1"
@@ -6194,6 +6216,16 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.4/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-3.2.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.4.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-3.4.2"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-2.2.2/README.md",
@@ -14475,6 +14507,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.2.3/README.md",
               "rel": "evidence",
               "text": "Evidence record for DA-2.2.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-2.3.1"
             }
           ],
           "by-components": [
@@ -14518,6 +14555,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.2.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for DA-2.2.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-2.3.1"
             }
           ],
           "by-components": [
@@ -14583,6 +14625,16 @@
             }
           ],
           "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-2.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-2.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-2.5.2"
+            },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.3.1/README.md",
               "rel": "evidence",

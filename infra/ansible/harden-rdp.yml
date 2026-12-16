@@ -1,0 +1,12 @@
+---
+# Holds Remote Desktop Services on every running Windows server to NLA over TLS with a
+# program PKI certificate. DA-2.3.2. New servers take the same settings from the image.
+# Run from infra/ansible: ansible-playbook harden-rdp.yml
+- name: Harden Remote Desktop Services on the Windows servers
+  hosts: domain_controllers:certificate_authorities:configmgr_site_servers:veeam_backup_servers:cyberark_vaults
+  gather_facts: false
+  tasks:
+    - name: Apply and verify the RDP settings
+      ansible.builtin.include_role:
+        name: remote_access_hardening
+        tasks_from: windows

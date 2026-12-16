@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-acr-admin-disabled",
+  "properties": {
+    "displayName": "KESTREL: no admin account on container registries",
+    "description": "Deny a container registry with its local admin account on. Mirrors dc921057-6b28-4fbe-9b83-f7bec05db6c2.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "IA-5(7)"
+      ],
+      "mirrorsBuiltIn": "dc921057-6b28-4fbe-9b83-f7bec05db6c2"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ContainerRegistry/registries"
+          },
+          {
+            "field": "Microsoft.ContainerRegistry/registries/adminUserEnabled",
+            "equals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

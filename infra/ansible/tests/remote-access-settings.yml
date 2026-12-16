@@ -1,0 +1,65 @@
+---
+# Checks the SSH and RDP hardening settings, and the STIG deviations they need, without a
+# host. DA-2.3.2. Run from infra/ansible: ansible-playbook tests/remote-access-settings.yml
+- name: Check the SSH and RDP hardening settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/remote_access_hardening/defaults/main.yml
+    - ../roles/stig_rhel9/defaults/main.yml
+  vars:
+    ssh_deviations: [configure_crypto_policy, harden_sshd_ciphers_opensshserver_conf_crypto_policy, harden_sshd_macs_opensshserver_conf_crypto_policy]
+    win_hardening: { name: remote_access_hardening, tasks_from: windows }
+    pmod: "{{ lookup('ansible.builtin.template', '../roles/remote_access_hardening/templates/crypto-policy-module.pmod.j2') }}"
+    dropin: "{{ lookup('ansible.builtin.template', '../roles/remote_access_hardening/templates/sshd-kestrel.conf.j2') }}"
+    rhel: "{{ lookup('ansible.builtin.file', playbook_dir + '/../harden-rhel9.yml') | from_yaml }}"
+    image: "{{ lookup('ansible.builtin.file', playbook_dir + '/../image-rhel9.yml') | from_yaml }}"
+    win_image: "{{ lookup('ansible.builtin.file', playbook_dir + '/../image-windows-server.yml') | from_yaml }}"
+  tasks:
+    - name: SSH is limited to the CNSA 1.0 algorithms in KMP Section 1
+      ansible.builtin.assert:
+        that:
+          - "'cipher@SSH = AES-256-GCM AES-256-CTR' in pmod"
+          - "'mac@SSH = HMAC-SHA2-512' in pmod"
+          - "'group@SSH = SECP384R1 FFDHE-4096 FFDHE-8192' in pmod"
+          - remote_access_hardening_crypto_policy == 'FIPS:KESTREL-CNSA'
+          - remote_access_hardening_expected_ciphers | select('search', '128') | list | length == 0
+          - remote_access_hardening_expected_macs | select('search', 'sha2-256|sha1|md5') | list | length == 0
+          - remote_access_hardening_allowed_kex | select('search', 'nistp256|nistp521|group14|group1-|exchange|25519') | list | length == 0
+
+    - name: Sign-in takes keys only, and SFTP transfers are logged with their files
+      ansible.builtin.assert:
+        that:
+          - "'PasswordAuthentication no' in dropin"
+          - "'KbdInteractiveAuthentication no' in dropin"
+          - "'PermitRootLogin no' in dropin"
+          - "'HostKey /etc/ssh/ssh_host_ecdsa384_key' in dropin"
+          - "'HostKeyAlgorithms ecdsa-sha2-nistp384' in dropin"
+          - "'LogLevel VERBOSE' in dropin"
+          - remote_access_hardening_sshd_dropin is match('/etc/ssh/sshd_config.d/[0-4][0-9]-')
+          - remote_access_hardening_sftp_subsystem is search('-l INFO') and remote_access_hardening_sftp_subsystem is search('-f AUTHPRIV')
+
+    - name: RDP keeps the four STIG values and adds NLA over TLS with a program PKI certificate
+      ansible.builtin.assert:
+        that:
+          - remote_access_hardening_rdp_settings.fDisableCdm.data == 1
+          - remote_access_hardening_rdp_settings.fPromptForPassword.data == 1
+          - remote_access_hardening_rdp_settings.fEncryptRPCTraffic.data == 1
+          - remote_access_hardening_rdp_settings.MinEncryptionLevel.data == 3
+          - remote_access_hardening_rdp_settings.UserAuthentication.data == 1
+          - remote_access_hardening_rdp_settings.SecurityLayer.data == 2
+          - remote_access_hardening_rdp_settings.CertTemplateName.data == 'KESTRELWorkloadTLS'
+
+    - name: The STIG deviations are exactly the three SSH lists, each awaiting or holding approval
+      ansible.builtin.assert:
+        that:
+          - stig_rhel9_common_deviations | map(attribute='rule') | sort == ssh_deviations
+          - stig_rhel9_common_deviations | rejectattr('approval', 'match', 'CCB-') | list | length == 0
+
+    - name: Every RHEL 9 server and image, and the Windows image, takes the hardening after the STIG
+      ansible.builtin.assert:
+        that:
+          - rhel[0].roles == ['stig_rhel9', 'remote_access_hardening']
+          - "'remote_access_hardening' in (image[0].roles | map('string') | list | join(' '))"
+          - (win_image[0].post_tasks | first)['ansible.builtin.include_role'] == win_hardening

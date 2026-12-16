@@ -4,7 +4,8 @@ Azure Policy blocks a resource with no customer-managed key, but it cannot tell 
 the key is the right one. This reads the export of encryption-at-rest.kql and reports
 each resource that is on platform keys, under a key the register does not assign to its
 spoke and purpose, or in a spoke whose register has no key for that purpose. A wrong
-key is a finding just as missing encryption is, as DA-2.4.3 requires.
+key is a finding just as missing encryption is, as DA-2.4.3 requires. Platform keys are
+allowed only in the spokes ownership.yaml opens to them, which today is none (DA-2.5.2).
 
 Usage: python infra/crypto/keys/encryption_compliance.py EXPORT_JSON [path-to-register]
 Prints the findings as JSON, and exits 1 if there are any.
@@ -47,7 +48,14 @@ def expected_key(row, spoke):
     return None
 
 
-def check(rows, register, subs):
+def platform_spokes(path=os.path.join(HERE, 'ownership.yaml')):
+    """The spokes whose synthetic data may sit on platform keys, from the one mapping."""
+    own = yaml.safe_load(open(path, encoding='utf-8'))
+    return set(own['tiers']['platform-managed'].get('allowed_spokes') or [])
+
+
+def check(rows, register, subs, platform=None):
+    platform = platform_spokes() if platform is None else platform
     have = {(k['spoke'], k['name']) for k in register['keys']}
     findings = []
     for row in rows:
@@ -56,6 +64,8 @@ def check(rows, register, subs):
         f = lambda why: findings.append({'id': row['id'], 'spoke': spoke, 'finding': why})
         if not spoke or not want:
             f('a resource holding data in a subscription or class the register does not cover')
+            continue
+        if not row.get('keyUrl') and spoke in platform:
             continue
         if (spoke, want) not in have:
             f(f'the register has no {want} key for {spoke}')

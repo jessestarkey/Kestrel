@@ -278,19 +278,34 @@ entries:
     pqc_path: { route: update, depends_on: Veeam supporting SHA-384 OAEP and ML-KEM-1024 key wrap with its key managers }
     mitigation: M11
 
+  # The remote_access_hardening role narrows the STIG's FIPS policy to CNSA 1.0 for SSH,
+  # and check_inventory.py reads its settings. DA-2.3.2 closed mitigation M6.
   - id: rhel-ssh
-    use: SSH to every RHEL 9 server, brokered by CyberArk
+    use: SSH and SFTP to every RHEL 9 server, brokered by CyberArk or run by a registered transfer path
     protocol: SSH
-    product: OpenSSH on RHEL 9, under the STIG's FIPS crypto policy
+    product: OpenSSH on RHEL 9, under the FIPS:KESTREL-CNSA crypto policy
     module: rhel9-openssl
     owner: Platform
-    key_establishment: The FIPS policy's set, which includes curves other than P-384
-    signature: The FIPS policy's set
+    key_establishment: ECDH on P-384, or Diffie-Hellman with the 4096-bit or 8192-bit group, with AES-256 and SHA-512 MACs
+    signature: ECDSA P-384 host keys, and ECDSA P-384 or RSA-3072 or larger user keys with SHA-512
     certificate: none
     flags: [widely-depended]
+    status: cnsa1
+    pqc_path: { route: configure, depends_on: RHEL shipping an ML-KEM-1024 SSH key exchange in its crypto policies }
+
+  - id: windows-rdp
+    use: RDP to every Windows server, brokered by CyberArk's session manager
+    protocol: RDP over TLS, with Network Level Authentication
+    product: Remote Desktop Services on Windows Server 2022, through Schannel
+    module: windows-cng
+    owner: Platform
+    key_establishment: Schannel's default TLS 1.2 suites and curves, which include AES-128 and P-256
+    signature: RSA-3072 from the KESTRELWorkloadTLS profile
+    certificate: KESTRELWorkloadTLS, enrolled through the RDP certificate template policy
+    flags: [widely-depended]
     status: residual
-    pqc_path: { route: configure, depends_on: a crypto policy limited to P-384 and AES-256, then RHEL's PQC policy }
-    mitigation: M6
+    pqc_path: { route: configure, depends_on: the Schannel cipher suite and curve order policies limited to KMP Section 1, then Windows support for ML-KEM }
+    mitigation: M12
 
   - id: datalinks
     use: Command uplink, telemetry, and payload downlink between aircraft and stations
@@ -368,7 +383,7 @@ mitigations:
     product: OpenSSH on RHEL 9
     algorithm: Key exchange curves other than P-384 that the FIPS crypto policy allows
     mission_criticality: mission-critical
-    path: Add a crypto policy module that limits SSH and TLS to P-384 and AES-256 on top of the STIG's FIPS policy, tested against the STIG first.
+    path: Closed for SSH by DA-2.3.2's KESTREL-CNSA crypto policy module, with three STIG deviations for the narrower lists. OpenSSL's TLS on RHEL stays under the FIPS policy until DA-3.1.3's estate scan.
     review_by: 2028-02-01
   - id: M7
     entry: datalinks
@@ -405,3 +420,10 @@ mitigations:
     mission_criticality: mission-critical
     path: The data itself is AES-256, and every copy also sits under its store's own encryption. Ask Veeam the advisory's vendor readiness questions, and move each job to a stronger wrap when Veeam supports one.
     review_by: 2028-08-01
+  - id: M12
+    entry: windows-rdp
+    product: Remote Desktop Services on Windows Server 2022
+    algorithm: Schannel's default TLS 1.2 suites with AES-128 and its default curve order with P-256
+    mission_criticality: mission-critical
+    path: RDP is reached only through CyberArk's session manager inside the data center, and NLA over TLS with a program PKI certificate is enforced. Set the SSL cipher suite order and ECC curve order policies to KMP Section 1's suites and P-384, tested against the Windows Server 2022 STIG first.
+    review_by: 2028-09-01

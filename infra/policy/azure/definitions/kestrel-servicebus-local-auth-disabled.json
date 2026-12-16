@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-servicebus-local-auth-disabled",
+  "properties": {
+    "displayName": "KESTREL: no shared access key authentication on Service Bus",
+    "description": "Deny a Service Bus namespace that still accepts shared access keys. Mirrors cfb11c26-f069-4c14-8e36-56c394dae5af.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "IA-5(7)"
+      ],
+      "mirrorsBuiltIn": "cfb11c26-f069-4c14-8e36-56c394dae5af"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ServiceBus/namespaces"
+          },
+          {
+            "field": "Microsoft.ServiceBus/namespaces/disableLocalAuth",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

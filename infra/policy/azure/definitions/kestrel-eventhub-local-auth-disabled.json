@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-eventhub-local-auth-disabled",
+  "properties": {
+    "displayName": "KESTREL: no shared access key authentication on Event Hubs",
+    "description": "Deny an Event Hubs namespace that still accepts shared access keys. Mirrors 5d4e3c65-4873-47be-94f3-6f8b953a3598.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "IA-5(7)"
+      ],
+      "mirrorsBuiltIn": "5d4e3c65-4873-47be-94f3-6f8b953a3598"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.EventHub/namespaces"
+          },
+          {
+            "field": "Microsoft.EventHub/namespaces/disableLocalAuth",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

@@ -11,13 +11,13 @@ CASES = {
     'a 2048-bit key': ('  size: 3072', '  size: 2048'),
     'a two-year rotation': ('  rotate_days: 365', '  rotate_days: 730'),
     'a key generated outside the HSMs': ('  source: nshield', '  source: key-vault'),
-    'a cluster without its disk key': ('  - spoke: mt1-prod\n    name: aks-disks\n    protects: Node disks of the prod cluster\n    clusters: [prod]\n    data_class: workload data on node disks\n    owner: Mission Team 1\n', ''),
+    'a cluster without its disk key': ('  - spoke: mt1-prod\n    name: aks-disks\n    protects: Node disks of the prod cluster\n    clusters: [prod]\n    data_class: workload data on node disks\n    classes: [2, 3, 4]\n    owner: Mission Team 1\n', ''),
     'a cluster key missing a cluster': ('  - spoke: mt2-devtest\n    name: aks-etcd\n    protects: Kubernetes secrets in the dev, test, and stage clusters\' etcd\n    clusters: [dev, test, stage]', '  - spoke: mt2-devtest\n    name: aks-etcd\n    protects: Kubernetes secrets in the dev, test, and stage clusters\' etcd\n    clusters: [dev, test]'),
     'a database with no key or exemption': ('    consumers: [portal-database, report-index]', '    consumers: [report-index]'),
     'a key for a service in another spoke': ('    consumers: [aci-agent-tools]', '    consumers: [aci-agent-tools, portal-database]'),
     'ML Dev/Test data on platform keys': ('    consumers: [aml-training]', '    consumers: []'),
     'a command link key in the cloud': ('    data_class: mission data, labeled training sets, and model checkpoints', '    data_class: command link key material'),
-    'a key with no owner for its tags': ('    data_class: mission data, labeled training sets, and model checkpoints\n    owner: ML Team', '    data_class: mission data, labeled training sets, and model checkpoints'),
+    'a key with no owner for its tags': ('    data_class: mission data, labeled training sets, and model checkpoints\n    classes: [7, 8]\n    owner: ML Team', '    data_class: mission data, labeled training sets, and model checkpoints\n    classes: [7, 8]'),
 }
 
 failed = []

@@ -17,7 +17,9 @@ deny contains msg if {
 	r.type in {
 		"azurerm_storage_account", "azurerm_key_vault", "azurerm_mssql_server",
 		"azurerm_cognitive_account", "azurerm_container_registry", "azurerm_search_service",
-		"azurerm_postgresql_flexible_server", "azurerm_eventhub_namespace",
+		"azurerm_postgresql_flexible_server", "azurerm_servicebus_namespace", "azurerm_eventhub_namespace",
+		"azurerm_machine_learning_workspace", "azurerm_linux_function_app", "azurerm_windows_function_app",
+		"azurerm_linux_web_app", "azurerm_windows_web_app",
 	}
 
 	# Azure defaults these services to public access, so a plan that omits the setting is public.
@@ -79,4 +81,52 @@ deny contains msg if {
 	missing := required_tags - {k | some k, _ in object.get(after(r), "tags", {})}
 	count(missing) > 0
 	msg := sprintf("%s: missing required tags %v", [r.address, sort(missing)])
+}
+
+# Platform service baselines, DI-3.4.1. Each mirrors a definition in the IL5 secure
+# configuration initiative, as infra/policy/azure/platform-baselines.yaml lists them.
+local_auth_setting := {
+	"azurerm_search_service": "local_authentication_enabled",
+	"azurerm_eventhub_namespace": "local_authentication_enabled",
+	"azurerm_servicebus_namespace": "local_auth_enabled",
+}
+
+deny contains msg if {
+	some r in changed
+	field := local_auth_setting[r.type]
+	object.get(after(r), field, true) != false
+	msg := sprintf("%s: key authentication must be disabled", [r.address])
+}
+
+deny contains msg if {
+	some r in changed
+	r.type == "azurerm_container_registry"
+	some field in ["admin_enabled", "anonymous_pull_enabled"]
+	object.get(after(r), field, false) != false
+	msg := sprintf("%s: %s must be off", [r.address, field])
+}
+
+web_apps := {"azurerm_linux_function_app", "azurerm_windows_function_app", "azurerm_linux_web_app", "azurerm_windows_web_app"}
+
+deny contains msg if {
+	some r in changed
+	r.type in web_apps
+	object.get(after(r), "https_only", false) != true
+	msg := sprintf("%s: must accept HTTPS only", [r.address])
+}
+
+deny contains msg if {
+	some r in changed
+	r.type in web_apps
+	site := object.get(after(r), "site_config", [{}])[0]
+	object.get(site, "ftps_state", "Disabled") != "Disabled"
+	msg := sprintf("%s: FTP and FTPS must be disabled, since code deploys through the pipeline", [r.address])
+}
+
+deny contains msg if {
+	some r in changed
+	r.type in web_apps
+	site := object.get(after(r), "site_config", [{}])[0]
+	object.get(site, "remote_debugging_enabled", false) != false
+	msg := sprintf("%s: remote debugging must be off", [r.address])
 }

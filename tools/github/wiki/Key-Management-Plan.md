@@ -42,6 +42,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.13 | 2028-01-30 | KESTREL Tier 0 administrators, with the Platform Team | Linked each cryptographic inventory entry to its module in Section 1, for SABER v2.0's change to DA-3.1.1 and DA-3.2.1 |
 | 0.14 | 2028-02-01 | KESTREL Tier 0 administrators, with the Platform Team | Fixed each vault's endpoint address and limited it to the vault's own users in Section 2, added the daily network verification, and corrected Section 5's administrative path to the PAWs, for DA-3.11 |
 | 1.0 | 2028-03-01 | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5. Added the backup key manager to Section 2, and a key pair per Veeam job to Section 3, rotated yearly and kept as long as its copies. For DA-3.6, DA-3.9, DA-3.12, DA-3.13, RC-2.2.1, and RC-2.2.2 |
+| NEXT | DATE-PENDING | KESTREL Tier 0 administrators, with the PMO ISSE | Published the key ownership mapping as data and added each tier's availability, rotation, recovery, and separation requirements and the services where a customer-managed key does not fit, to Section 2. Recorded SSH's CNSA 1.0 crypto policy in Section 1. For DA-2.3.2, DA-2.5.1, and DA-2.5.2 |
 
 ---
 
@@ -82,6 +83,8 @@ Key exchange uses P-384, and certificates sign with ECDSA on P-384 or RSA-3072 o
 **Mesh and gateways.** Each AKS cluster runs the Istio add-on, and every workload namespace joins the mesh with a policy that requires STRICT mutual TLS on every port. Platform Prod's mesh signs workload certificates under an intermediate from the program PKI, held in Key Vault. The other clusters use the add-on's own authority until each has its own intermediate. Each internal Istio gateway takes TLS 1.2 or later with the two TLS 1.2 suites above. Application Gateway checks each backend's certificate against the program root, which it reads from Key Vault.
 
 Two services fall short of this table, and the cryptographic inventory records both. Application Gateway always offers TLS_AES_128_GCM_SHA256 under TLS 1.3, and the provider does not let KESTREL remove it or choose the key exchange groups. The partner API stays at TLS 1.2 with the CNSA suites until each partner confirms TLS 1.3. Every other edge application takes TLS 1.3 only. Splunk's listeners accept only the two TLS 1.2 suites above, on P-384.
+
+**SSH and RDP.** Every RHEL 9 server runs the STIG's FIPS crypto policy narrowed by a KESTREL module, as `FIPS:KESTREL-CNSA`. SSH therefore offers only AES-256 in GCM or CTR mode, SHA-512 MACs, ECDH on P-384 or the 4096-bit and 8192-bit Diffie-Hellman groups, and a P-384 host key. Those lists are narrower than the ones RHEL-09-255065 and RHEL-09-255075 compare against, so the STIG tailoring records three deviations, and the [`remote_access_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/remote_access_hardening) role verifies the generated lists on every run. SSH takes keys only, never passwords. Windows servers accept RDP only with Network Level Authentication over TLS, under a certificate from the `KESTRELWorkloadTLS` profile. Schannel's default suites still include AES-128 and P-256, which the cryptographic inventory records as mitigation M12 until the suite and curve order policies are set.
 
 **Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage that accepts plain HTTP, storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies. Scanning for anything that slips past both starts in Phase 2.
 
@@ -126,19 +129,43 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
+*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-2.5.2, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
 
-**Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups.
+**Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups. Each class of data is assigned a key ownership tier by its label, the CCSD row Data Discovery, Labeling, and Classification (`DA-1.1`) writes, never by the system that holds it. The mapping is published once, as data, in [`infra/crypto/keys/ownership.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/ownership.yaml). The key register, the encryption at rest initiative, and the encryption compliance comparison all read it, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/check_ownership.py) in the Validate infrastructure workflow holds this table to it.
 
-| Data | Key ownership |
-|---|---|
-| Mission data, models, and lineage (CCSD rows 1 to 8) | Customer-managed, imported from the nShield HSMs |
-| Code, releases, and configuration (rows 9 to 11) | Customer-managed, imported from the nShield HSMs |
-| Credentials and security configuration (row 12) | Customer-managed, in each spoke's Key Vault |
-| Command link and root signing key material (row 13) | Held only in the nShield HSMs and the datalink crypto modules, never in the cloud |
-| Telemetry, identity, maintenance, and service desk records (rows 14 to 16 and 18) | Customer-managed, imported from the nShield HSMs |
-| Backup and archive copies (row 17) | Customer-managed, with each backup set's key escrowed under Section 3 |
-| Synthetic or sanitized dev/test data | Customer-managed, imported from the nShield HSMs, since the encryption at rest initiative applies in every spoke |
+| Data | CCSD rows | Tier | Key ownership |
+|---|---|---|---|
+| Mission data, models, and lineage | 1 to 8 | `customer-managed` | Customer-managed, imported from the nShield HSMs |
+| Code, releases, and configuration | 9 to 11 | `customer-managed` | Customer-managed, imported from the nShield HSMs |
+| Credentials and security configuration | 12 | `customer-managed` | Customer-managed, in each spoke's Key Vault |
+| Command link and root signing key material | 13 | `hsm-only` | Held only in the nShield HSMs and the datalink crypto modules, never in the cloud |
+| Telemetry, identity, maintenance, and service desk records | 14 to 16 and 18 | `customer-managed` | Customer-managed, imported from the nShield HSMs |
+| Backup and archive copies | 17 | `backup-escrowed` | Customer-managed, with each backup set's key escrowed under Section 3 |
+| Synthetic or sanitized dev/test data | synthetic | `customer-managed` | Customer-managed, imported from the nShield HSMs, since the encryption at rest initiative applies in every spoke |
+
+**What each tier requires.** Each tier carries four requirements, set when KESTREL chose customer-managed keys (`DA-2.5.1`). Specifically, a key must stay available for recovery, rotate on a fixed cadence, survive a deletion, and keep its administration apart from its use.
+
+| Tier | Availability | Rotation | Recovery | Separation of duties |
+|---|---|---|---|---|
+| `customer-managed` | The same key in the spoke's vault and its recovery vault in US Gov Arizona | Every 365 days, with 30 days' notice | 90-day soft delete with purge protection, and the original in the security world | The Key Vault roles in Section 5 |
+| `hsm-only` | The HSM pair, with the standby HSM at the alternate site | As Section 3 sets for each key | Security world backups to the standby HSM as wrapped blobs over F19 | The nShield card quorums in Section 5 |
+| `backup-escrowed` | A KeyControl node at each site, either of which decrypts every copy | Every 365 days | Each retired key decrypts for 400 days, and KeyControl's sealed backup sits at the alternate site | The nShield card quorums in Section 5 |
+| `platform-managed` | The provider's | The provider's | The provider's | Inherited |
+
+The SADD allows the `platform-managed` tier only for synthetic or sanitized dev/test data, and never in ML Dev/Test. KESTREL assigns it to no class and no spoke today, so the encryption compliance comparison reports every platform-keyed resource. On one hand, customer-managed keys remove the provider's ability to decrypt KESTREL's data. On the other hand, they add an availability dependency on the vaults, which the recovery vaults and the daily key job carry. KESTREL accepts that dependency everywhere, because a second key regime for dev/test would cost more to run than it saves.
+
+**Where a customer-managed key does not fit.** Before writing the requirement, the Platform Team identified each service where a customer-managed key is unavailable, costly, or unnecessary, so the requirement creates no standing exception. The ownership file records each one, and every exemption in the key register must appear there.
+
+| Service | Constraint | Decision |
+|---|---|---|
+| Security workspace | A customer-managed key needs a dedicated cluster, billed at 100 GB a day or more | Open, for the board, as the open item below sets out |
+| Application Gateway, API Management | Hold only configuration, the edge certificate, and API definitions | No key needed |
+| Spoke vaults | Are the key store itself | No key needed |
+| Entra ID and Defender for Cloud | The provider holds identity and posture data under its own keys | Inherited. Their logs reach KESTREL's own stores, which take customer-managed keys |
+| Azure OpenAI abuse monitoring | Microsoft stores prompts for review under its own keys unless it approves modified abuse monitoring | KESTREL applies for the approval, and DI-3.4.1 files it as the deployment baseline's evidence |
+| The feedback endpoints' queues, from Phase 3 | Service Bus offers a customer-managed key only on its Premium tier | Designed on Premium, so the queues take a customer-managed key |
+
+The Tier 0 administrators and the PMO ISSE review the mapping, the tier requirements, and these limits each year, and whenever a new class of data or a new managed service arrives. A change is a merge request to the ownership file, which the check holds to this section before it merges.
 
 A customer-managed key must be available in the second IL5 region, so recovery never waits on it. Each spoke therefore has a recovery vault in US Gov Arizona holding the same keys, reached only through the recovery key network there. Key Vault's own replication goes only to its paired region, on a best-effort basis and read-only after failover, so KESTREL does not rely on it. Key administration is separate from key use, as Section 5 sets out.
 
@@ -347,6 +374,7 @@ AD CS role separation is on, so the authorities refuse every action to an accoun
 **Revision Triggers:**
 - A change to the approved algorithm baseline
 - A change to a key tier, the HSMs, or the program PKI
+- A new class of data, or a managed service that cannot take a customer-managed key
 - A CNSA 2.0 transition milestone, including the cryptographic inventory's completion in Phase 2
 - A lost aircraft or a key compromise that tested this plan
 - A change to a governing requirement, such as CNSSP 15

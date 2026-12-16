@@ -1,0 +1,46 @@
+# File transfer detections. DA-2.3.3.
+#
+# Every path files move along is registered in infra/transfer/paths.yaml, and its records
+# reach Splunk through the sources it names. These detections watch the two record kinds
+# any identity can use to pull files out in bulk: SFTP reads on a KESTREL host, which the
+# remote_access_hardening role logs with each file and its size, and blob reads from a
+# cloud storage account. Data Loss Prevention and Monitoring (DA-1.5) reads the same
+# records in Phase 2 rather than building a second detection stack. The thresholds are
+# starting points, tuned in the weekly detection review.
+detections:
+  - name: Large SFTP download from a KESTREL host
+    description: One SFTP session read more than 1 GB from a KESTREL host within an hour. No registered transfer path reads files from a host by SFTP, so the account and its source address need an explanation.
+    search: >-
+      index=os sourcetype=linux_secure ("internal-sftp" OR "sftp-server") "bytes read"
+      | rex "close \"(?<file>[^\"]+)\" bytes read (?<bytes_read>\d+) written (?<bytes_written>\d+)"
+      | rex "\[(?<session_pid>\d+)\]"
+      | stats sum(bytes_read) AS bytes_read dc(file) AS files values(file) AS sample_files BY host session_pid
+      | where bytes_read > 1073741824
+      | eval gb_read=round(bytes_read / 1073741824, 2)
+      | table host session_pid gb_read files sample_files
+    severity: medium
+    security_domain: access
+    schedule: "10 * * * *"
+    earliest: -70m
+    suppress_fields: [host, session_pid]
+    drilldown:
+      name: The host's SSH and SFTP records for the session
+      search: index=os sourcetype=linux_secure host="$host$" "[$session_pid$]" earliest=-24h
+
+  - name: Large blob download by one identity
+    description: One identity read more than 50 GB from a KESTREL storage account within an hour. Training jobs and backup restores read in bulk, so the finding names the identity for the analyst to match against its registered transfer path.
+    search: >-
+      index=azure Type=StorageBlobLogs OperationName="GetBlob" StatusCode=200
+      | eval identity=coalesce(RequesterUpn, RequesterObjectId, CallerIpAddress)
+      | stats sum(ResponseBodySize) AS bytes_read dc(Uri) AS blobs BY identity AccountName
+      | where bytes_read > 53687091200
+      | eval gb_read=round(bytes_read / 1073741824, 1)
+      | table identity AccountName gb_read blobs
+    severity: medium
+    security_domain: access
+    schedule: "20 * * * *"
+    earliest: -70m
+    suppress_fields: [identity, AccountName]
+    drilldown:
+      name: The identity's blob reads over the last day
+      search: index=azure Type=StorageBlobLogs OperationName="GetBlob" AccountName="$AccountName$" earliest=-24h

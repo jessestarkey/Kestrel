@@ -18,6 +18,12 @@
           - DoD Windows Defender Firewall STIG v2r2/GPOs
           - DoD Microsoft Edge v2r3/GPOs
   post_tasks:
+    # RDP as every running server has it: NLA over TLS with a program PKI certificate.
+    - name: Harden Remote Desktop Services
+      ansible.builtin.include_role:
+        name: remote_access_hardening
+        tasks_from: windows
+
     - name: Remove features no server runs from the image
       ansible.windows.win_feature:
         name: "{{ image_removed_features }}"

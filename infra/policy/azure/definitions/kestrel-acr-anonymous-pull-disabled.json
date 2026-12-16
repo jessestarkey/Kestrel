@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-acr-anonymous-pull-disabled",
+  "properties": {
+    "displayName": "KESTREL: no anonymous pull from container registries",
+    "description": "Deny a container registry that allows anonymous pulls. Mirrors 9f2dea28-e834-476c-99c5-3507b4728395.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "AC-3"
+      ],
+      "mirrorsBuiltIn": "9f2dea28-e834-476c-99c5-3507b4728395"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ContainerRegistry/registries"
+          },
+          {
+            "field": "Microsoft.ContainerRegistry/registries/anonymousPullEnabled",
+            "equals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

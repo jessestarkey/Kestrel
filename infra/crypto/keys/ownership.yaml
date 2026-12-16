@@ -1,0 +1,118 @@
+# KESTREL's key ownership tiers, and the tier each class of data must use. DA-2.5.1 and
+# DA-2.5.2, under KMP Section 2.
+#
+# This file is the one published copy of the mapping. The KMP's key ownership table names
+# the same tiers, the key register tags each key with the classes it protects, Azure
+# Policy's encryption at rest initiative denies the resource types listed under enforced
+# below, and encryption_compliance.py reads which spokes may hold platform keys. All four
+# read this file, so they cannot disagree. check_ownership.py holds them to it.
+#
+# Classes are the CCSD's information types, rows 1 to 18, which Data Discovery, Labeling,
+# and Classification (DA-1.1) writes as each record's label, plus synthetic or sanitized
+# dev/test data. A class is mapped by its label, never by the system that holds it.
+
+# Each tier states the four requirements DA-2.5.1 asks of a key ownership choice.
+tiers:
+  hsm-only:
+    keys: Generated and held only in the nShield HSMs, the datalink crypto modules, and the key loaders, never in the cloud
+    availability: The HSM pair in the data center, with the standby HSM at the alternate site
+    rotation: As KMP Section 3 sets for each key, since the fleet and datalink keys follow the fleet's own schedule
+    recovery: Security world backups reach the standby HSM only as HSM-wrapped blobs over F19
+    separation: nshield
+  customer-managed:
+    keys: Generated in the nShield HSMs and imported into the spoke's Key Vault Premium and its recovery vault in the cloud, or drawn from the HSMs directly on premises
+    availability: The same key in the spoke's vault and its recovery vault in US Gov Arizona, so recovery never waits on a key
+    rotation_days: 365
+    notify_days: 30
+    source: nshield
+    recovery: 90-day soft delete with purge protection in each vault, and the original in the security world
+    separation: key-vault
+  backup-escrowed:
+    keys: One key pair per Veeam backup job in KeyControl, rooted in the nShield security world
+    availability: The KeyControl node at each site, either of which decrypts every copy
+    rotation_days: 365
+    recovery: Each retired key decrypts for 400 days, and KeyControl's sealed backup sits at the alternate site
+    separation: nshield
+  platform-managed:
+    keys: Generated and held by the cloud provider
+    availability: The provider's, under its provisional authorization
+    rotation: The provider's
+    recovery: The provider's
+    separation: The provider's, inherited
+    # The SADD allows this tier for synthetic or sanitized dev/test data only, and never
+    # in ML Dev/Test. KESTREL assigns no class to it today, since the encryption at rest
+    # initiative applies in every spoke (KMP 0.7).
+    allowed_classes: [synthetic]
+    never_in: [ml-devtest]
+    # The spokes whose synthetic data may sit on platform keys. encryption_compliance.py
+    # reports a platform-keyed resource anywhere else.
+    allowed_spokes: []
+
+classes:
+  1: { name: Raw sensor collection, tier: customer-managed }
+  2: { name: Processed sensor products and detections, tier: customer-managed }
+  3: { name: Analyst reports and corrections, tier: customer-managed }
+  4: { name: Released intelligence to partners, tier: customer-managed }
+  5: { name: Collection requests and mission plans, tier: customer-managed }
+  6: { name: UAS command and control, tier: customer-managed }
+  7: { name: Model training data, tier: customer-managed }
+  8: { name: Trained models and model lineage, tier: customer-managed }
+  9: { name: Source code, infrastructure as code, and pipeline definitions, tier: customer-managed }
+  10: { name: Signed releases and baselines, tier: customer-managed }
+  11: { name: Configuration baselines and infrastructure state, tier: customer-managed }
+  12: { name: Credentials and security configuration, tier: customer-managed }
+  13: { name: Command link and root signing key material, tier: hsm-only }
+  14: { name: Security telemetry and audit records, tier: customer-managed }
+  15: { name: User identity and authentication records, tier: customer-managed }
+  16: { name: Fleet and ground equipment maintenance records, tier: customer-managed }
+  17: { name: Backup and archive copies, tier: backup-escrowed }
+  18: { name: Service desk records, tier: customer-managed }
+  synthetic: { name: Synthetic or sanitized dev/test data, tier: customer-managed }
+
+# The resource types Azure Policy must deny without a customer-managed key, by the
+# definition in the encryption at rest initiative that denies each.
+enforced:
+  Microsoft.Compute/disks: kestrel-vm-disk-cmk
+  Microsoft.ContainerService/managedClusters: kestrel-aks-disk-cmk
+  Microsoft.Storage/storageAccounts: kestrel-storage-cmk
+  Microsoft.Sql/servers: kestrel-sql-cmk
+  Microsoft.Search/searchServices: kestrel-search-cmk
+  Microsoft.CognitiveServices/accounts: kestrel-ai-cmk
+  Microsoft.ContainerInstance/containerGroups: kestrel-aci-cmk
+
+# Reported, not denied, so a workspace can be created before its key is attached.
+reported:
+  Microsoft.MachineLearningServices/workspaces: kestrel-ml-cmk
+
+# Services where a customer-managed key is unavailable, costly, or unnecessary, found
+# before the requirement was written so it creates no standing exception (DA-2.5.1).
+# Every exemption in the key register appears here with its decision.
+limits:
+  security-workspace:
+    service: Log Analytics workspace behind the Azure Monitor private link scope
+    constraint: A customer-managed key needs a dedicated cluster, billed at a commitment tier of at least 100 GB a day
+    decision: Open. The Configuration Control Board chooses between a dedicated cluster under a security-workspace key and a recorded exemption (KMP Section 2)
+  app-gateway:
+    service: Application Gateway WAF v2
+    constraint: Holds only its configuration and the edge certificate, which stays in the DMZ vault
+    decision: No key needed
+  api-management:
+    service: API Management
+    constraint: Holds only its configuration and API definitions, which are code under change control
+    decision: No key needed
+  spoke-vaults:
+    service: Key Vault Premium, one per spoke
+    constraint: Is the key store itself, protected by Key Vault's HSMs
+    decision: No key needed
+  entra-and-defender:
+    service: Entra ID and Defender for Cloud
+    constraint: The provider holds identity and posture data under its own keys, and offers no customer key
+    decision: Inherited under the provider's authorization. Their logs reach KESTREL's own stores, which take customer-managed keys
+  foundation-model-abuse-monitoring:
+    service: Azure OpenAI's abuse monitoring store
+    constraint: Microsoft stores prompts for abuse review under its own keys unless it approves modified abuse monitoring
+    decision: KESTREL applies for the approval, whose record DI-3.4.1 files as the deployment baseline's evidence, so no prompt is stored there
+  feedback-queues:
+    service: The feedback endpoints' queues, from Phase 3
+    constraint: Service Bus offers a customer-managed key only on its Premium tier
+    decision: The feedback endpoints are designed on Premium, so their queues take a customer-managed key like every other store
