@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.16](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-03-27, on the demo clock |
+| Story | [AP-2.16](https://github.com/jessestarkey/Kestrel/issues/563) |
+| Issue | [#565](https://github.com/jessestarkey/Kestrel/issues/565) |
 | Performed by | PMO ISSE, with the Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-096](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-6 (partial) |
 
 ## What Was Done
@@ -34,5 +34,5 @@ The register starts with one waiver, HW-001, for the weekly kube-bench job. The 
 ## How It Was Verified
 
 - `python infra/policy/hardening/check.py` passes with HW-001.
-- Its test rejects a waiver with no expiry, one past its expiry or running more than a year, one on an unapproved decision, one with no compensating control, and one above Very Low with no risk acceptance.
+- Its test rejects a waiver with no expiry, one past its expiry, and one running more than a year. It also rejects one on an unapproved decision, one with no compensating control, and one above Very Low with no risk acceptance.
 - `python infra/pipeline/scripts/test_hardening_gate.py` and `test_binary_hardening.py` confirm both gates honor a live waiver and refuse an expired one or another project's.

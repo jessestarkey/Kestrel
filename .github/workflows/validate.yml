@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/catalog.py, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/catalog.py, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -50,11 +50,22 @@ jobs:
           python3 tools/authorization/test_check_triggers.py
           python3 tools/authorization/test_status_report.py
           python3 tools/authorization/wiki.py --check
-      - name: Check the risk appetite statement
+      - name: Check the risk appetite statement and the acceptance register
         run: |
           python3 tools/risk/check_appetite.py
           python3 tools/risk/test_check_appetite.py
           python3 tools/risk/wiki.py --check
+          python3 tools/risk/check_acceptances.py
+          python3 tools/risk/test_check_acceptances.py
+      - name: Check the CMP's configuration items, baselines, and approval
+        run: |
+          python3 tools/cmp/check.py
+          python3 tools/cmp/test_check.py
+          python3 tools/cmp/wiki.py --check
+      - name: Check the Security Implementation Plan is approved and current
+        run: |
+          python3 tools/sip/check.py
+          python3 tools/sip/test_check.py
       - name: Check the supplier register
         run: |
           python3 tools/suppliers/check.py
@@ -400,6 +411,59 @@ jobs:
           python3 infra/crypto/keys/test_check_separation.py
           python3 infra/crypto/pki/check_lifecycle.py
           python3 infra/crypto/pki/test_check_lifecycle.py
+      - name: Check single sign-on
+        run: |
+          python3 infra/identity/check_sso.py
+          python3 infra/identity/test_check_sso.py
+      - name: Check vendor support access
+        run: |
+          python3 infra/identity/check_vendor_support.py
+          python3 infra/identity/test_check_vendor_support.py
+          python3 infra/identity/test_vendor_engagements.py
+      - name: Check the secure coding standard and its rules
+        run: |
+          python3 infra/policy/coding-standard/check.py
+          python3 infra/policy/coding-standard/test_check.py
+          docker run --rm -v "$PWD/infra/gitlab/semgrep:/src" -w /src semgrep/semgrep:1.188.0 semgrep --test --metrics=off .
+      - name: Check native build hardening
+        run: python3 infra/pipeline/scripts/test_binary_hardening.py
+      - name: Check the container hardening benchmark and waivers
+        run: |
+          python3 infra/policy/hardening/check.py
+          python3 infra/policy/hardening/test_check.py
+          python3 infra/pipeline/scripts/test_hardening_gate.py
+          docker run --rm -v "$PWD:/r" -w /r aquasec/trivy:0.77.0 config --quiet --skip-check-update --skip-dirs admission/policies/tests --format json --output /r/hardening-manifests.json infra/kubernetes
+          docker run --rm -v "$PWD:/r" -w /r aquasec/trivy:0.77.0 config --quiet --skip-check-update --format json --output /r/hardening-images.json infra/images
+          python3 infra/pipeline/scripts/hardening_gate.py --project platform/infrastructure --manifest-root infra/kubernetes --today clock hardening-manifests.json
+          python3 infra/pipeline/scripts/hardening_gate.py --project platform/infrastructure --manifest-root infra/images --today clock hardening-images.json
+      - name: Check the network device baselines
+        run: |
+          python3 infra/network/check_device_baselines.py
+          python3 infra/network/test_check_device_baselines.py
+      - name: Check the managed service firewalls
+        run: |
+          python3 infra/network/check_service_firewalls.py
+          python3 infra/network/test_check_service_firewalls.py
+      - name: Check intrusion prevention
+        run: |
+          python3 infra/network/check_threat_prevention.py
+          python3 infra/network/test_check_threat_prevention.py
+      - name: Check the file transfer paths
+        run: |
+          python3 infra/transfer/check.py
+          python3 infra/transfer/test_check.py
+      - name: Check the key ownership tiers
+        run: |
+          python3 infra/crypto/keys/check_ownership.py
+          python3 infra/crypto/keys/test_check_ownership.py
+      - name: Check the platform service baselines
+        run: |
+          python3 infra/policy/azure/check_platform_baselines.py
+          python3 infra/policy/azure/test_check_platform_baselines.py
+      - name: Check the application hosting baselines
+        run: |
+          python3 infra/inventory/check_hosting.py
+          python3 infra/inventory/test_check_hosting.py
 
   opa:
     name: Plan rules (OPA)
@@ -531,6 +595,15 @@ jobs:
         working-directory: infra/ansible
       - name: Test the certificate authority settings
         run: ansible-playbook tests/adcs-authority-settings.yml
+        working-directory: infra/ansible
+      - name: Test the AD FS federation settings
+        run: ansible-playbook tests/adfs-federation-settings.yml
+        working-directory: infra/ansible
+      - name: Test the end of vendor engagements
+        run: ansible-playbook tests/end-vendor-engagement.yml
+        working-directory: infra/ansible
+      - name: Test the SSH and RDP hardening
+        run: ansible-playbook tests/remote-access-settings.yml
         working-directory: infra/ansible
 
   packer:

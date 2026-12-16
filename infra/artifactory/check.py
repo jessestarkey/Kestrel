@@ -90,7 +90,7 @@ def repositories(node):
 for values in glob.glob(os.path.join(INFRA, 'kubernetes', 'admission', '*-values.yaml')):
     refs += list(repositories(yaml.safe_load(open(values, encoding='utf-8'))))
 # Every image a Kubernetes manifest or pipeline template names directly, outside the test
-# samples that break the rules on purpose.
+# samples built to break the rules.
 IMAGE_REF = re.compile(r'^\s*-?\s*(?:image|[A-Z_]*_IMAGE):\s+["\']?([\w.-]+\.[\w.-]+/[^\s"\']+)', re.M)
 for f in glob.glob(os.path.join(INFRA, 'kubernetes', '**', '*.yaml'), recursive=True) + \
         glob.glob(os.path.join(INFRA, 'pipeline', 'templates', '*.yml')):

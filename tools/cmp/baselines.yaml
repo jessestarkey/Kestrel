@@ -257,3 +257,75 @@ baselines:
 
   # Baselines built alongside this plan's approval for network devices, storage, and
   # platform services and applications are added below, each under its class.
+
+  - id: network-device-baselines
+    name: Network device hardening baselines, management plane, and IPv6 disposition
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/device-baselines.yaml]
+    checked_by: infra/network/check_device_baselines.py
+    cmp_section: 4
+    status: built
+
+  - id: intrusion-prevention
+    name: Intrusion prevention rule sets and modes
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/threat-prevention.yaml, infra/network/panorama]
+    checked_by: infra/network/check_threat_prevention.py
+    cmp_section: 4
+    status: built
+
+  - id: service-firewalls
+    name: Managed service firewalls and the sources each admits
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/service-firewalls.yaml]
+    checked_by: infra/network/check_service_firewalls.py
+    cmp_section: 4
+    status: built
+
+  - id: platform-service-baselines
+    name: Managed platform service baselines
+    class: code
+    owner: Platform Team
+    held_in: [infra/policy/azure/platform-baselines.yaml]
+    checked_by: infra/policy/azure/check_platform_baselines.py
+    cmp_section: 4
+    status: built
+
+  - id: hosting-baselines
+    name: Application hosting baselines
+    class: assets
+    owner: Platform Team
+    held_in: [infra/inventory/hosting-baselines.yaml]
+    checked_by: infra/inventory/check_hosting.py
+    cmp_section: 4
+    status: built
+
+  - id: remote-access
+    name: SSH and RDP hardening and file transfer paths
+    class: host-config
+    owner: Platform Team
+    held_in: [infra/ansible/roles/remote_access_hardening, infra/transfer/paths.yaml]
+    checked_by: infra/transfer/check.py
+    cmp_section: 4
+    status: built
+
+  - id: container-hardening
+    name: Container hardening benchmark, native build profiles, and their waivers
+    class: releases
+    owner: Platform Team
+    held_in: [infra/policy/hardening, infra/policy/coding-standard]
+    checked_by: infra/policy/hardening/check.py
+    cmp_section: 4
+    status: built
+
+  - id: single-sign-on
+    name: Single sign-on register and federation settings
+    class: code
+    owner: Platform Team
+    held_in: [infra/identity/sso.yaml, infra/ansible/roles/adfs_federation]
+    checked_by: infra/identity/check_sso.py
+    cmp_section: 4
+    status: built

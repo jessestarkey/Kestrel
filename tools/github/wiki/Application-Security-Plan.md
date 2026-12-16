@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.11 |
-| Date | 2028-03-01 |
+| ASP Version | 1.12 |
+| Date | 2028-03-27 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -41,7 +41,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.9 | 2028-01-10 | PMO ISSE | Stated in Section 5 that an application's mission criticality can differ from where it runs, and that AI records take the AI/ML Security Plan's rating |
 | 1.10 | 2028-01-30 | PMO ISSE | Took add-ons into intake in Section 1, with a field naming the product each extends, for SABER v2.0's change to AP-1.2.1 |
 | 1.11 | 2028-03-01 | PMO ISSE, with the Platform Team | Added install script suppression, malware scanning and quarantine, base image lineage, IaC scanning with its misconfiguration baseline, and the network policy gate to Section 3, and the network policy setting to the appendix. Added pipeline credentials to Section 3, and the branch protection standard, the approval record, separation of duties, and release bundle integrity to Section 5 |
-| NEXT | DATE-PENDING | PMO ISSE, with the Platform Team | Recorded the secure coding standard as a checked file, added the unbounded C string functions to the prohibited list, and added error handling, build hardening with its binary check, container hardening, and the hardening waiver register to Section 3 |
+| 1.12 | 2028-03-27 | PMO ISSE, with the Platform Team | Recorded the secure coding standard as a checked file, added the unbounded C string functions to the prohibited list. Added error handling, build hardening with its binary check, container hardening, and the hardening waiver register to Section 3 |
 
 ---
 

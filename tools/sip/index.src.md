@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.29 |
-| Date | 2028-03-01 |
+| SIP Version | 1.0 |
+| Date | 2028-03-27 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -51,7 +51,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.27 | 2028-01-30 | KESTREL PMO ISSE | Took up SABER v2.0's Browser and Development Tool Extension Control under DI-5.1, scheduled with its other activities, CCB-2027-084 |
 | 0.28 | 2028-01-30 | KESTREL PMO ISSE | Recorded in RC-3.3 the three rebuild prerequisites not yet built in US Gov Arizona: GitLab and Artifactory backups, a circuit path to an Arizona hub, and a copy of the OpenTofu state |
 | 0.29 | 2028-03-01 | KESTREL PMO ISSE | Selected Entrust KeyControl Vault as the KMIP key manager for backup encryption, aligned the DI-5.2 and DI-5.3 tailoring with direct Defender for Endpoint onboarding, and corrected the categorization wording, CCB-2027-093 and CCB-2027-094 |
-| NEXT | DATE-PENDING | KESTREL PMO ISSE | Approved by the program manager after review by the chief engineer, the team leads, the contracting officer, and the budget lead. Each record now carries its story's status from the board, and the quarterly review's steps are set out. Corrected Section 1, which still said the SADD awaited approval |
+| 1.0 | 2028-03-27 | KESTREL PMO ISSE | Approved by the program manager after review by the chief engineer, the team leads, the contracting officer, and the budget lead. Each record now carries its story's status from the board, and the quarterly review's steps are set out. Corrected Section 1, which still said the SADD awaited approval |
 
 ---
 
@@ -137,7 +137,7 @@ Each contract below groups the products bought under one vehicle. The Records co
 
 **Circulated To:** the performer's team leads, the contracting officer, the program's budget lead, the ISSM, and the CSSP for its containment role.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-03-27.
 
 **Published To:** Confluence, with the stories and sub-tasks imported into Jira from this plan's records, so the approved sequence is the board's sequence.
 

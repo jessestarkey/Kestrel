@@ -74,7 +74,7 @@ modes:
   outbound: { mode: block }
   east-west:
     mode: alert
-    alert_since: DATE-PENDING
+    alert_since: 2028-03-27
     promote_after_days: 30
     approver: Security Team (ISSO, Kendra Voss)
     extension: null

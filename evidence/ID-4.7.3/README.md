@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [ID-4.7](https://github.com/jessestarkey/Kestrel/issues/166) |
+| Issue | [#169](https://github.com/jessestarkey/Kestrel/issues/169) |
 | Performed by | Security Team, with Priya Raman (ISSO) |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-PENDING |
+| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
 | Controls supported | AC-17(1) (partial), MA-4(1) (partial), MA-4 (partial), PS-7 (partial) |
 
 ## What Was Done

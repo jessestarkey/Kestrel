@@ -30,7 +30,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2028-10-04 |
 | The performer | Prime contract | Fleet, mission data, keys, builds | 1 | Proceed | 2026-10-30 | 2028-10-04 |
 | Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2028-08-16 |
-| Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2028-03-08 |
+| Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2029-03-08 |
 | Trellix | C32 | Mission data | 1 | Not yet assessed | Not yet | Before award, Supply chain lead |
 | Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2028-05-03 |
 | Acalvio | C17 | Security configuration | 2 | Not yet assessed | Not yet | Before award, Supply chain lead |

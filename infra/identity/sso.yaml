@@ -14,7 +14,7 @@
 # NOTIONAL: hostnames, callback paths, and client IDs are placeholders. Each product's
 # callback path is confirmed against its own documentation when the product is onboarded.
 
-# The identity providers. A KESTREL application trusts exactly one issuer.
+# The identity providers. A KESTREL application trusts one issuer only.
 identity_providers:
   entra:
     where: cloud

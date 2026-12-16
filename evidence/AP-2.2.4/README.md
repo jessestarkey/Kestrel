@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.2](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-03-27, on the demo clock |
+| Story | [AP-2.2](https://github.com/jessestarkey/Kestrel/issues/508) |
+| Issue | [#512](https://github.com/jessestarkey/Kestrel/issues/512) |
 | Performed by | PMO ISSE, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-096](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-11 (full) |
 
 ## What Was Done
@@ -22,7 +22,7 @@ The coding standard now carries six error handling rules, each naming how it is 
 5. An error denies the request, and never falls back to allowing it.
 6. Debug modes, profilers, and verbose error pages are off in every release build.
 
-Three Semgrep-syntax rules find the patterns a tool can see: a Go handler writing an error's text to the response, a Flask or FastAPI application in debug mode, and an Express handler sending a stack trace. The rest are checked by the security tests in ASP Section 2, such as the malformed input test and the logging test, and by code review. The runtime baseline's RB-17 checks the release in stage for debug features.
+Three Semgrep-syntax rules find the patterns a tool can see. They catch a Go handler writing an error's text to the response, a Flask or FastAPI application in debug mode, and an Express handler sending a stack trace. The rest are checked by the security tests in ASP Section 2, such as the malformed input test and the logging test, and by code review. The runtime baseline's RB-17 checks the release in stage for debug features.
 
 No application team has started building, so no code has been checked against the rules yet.
 

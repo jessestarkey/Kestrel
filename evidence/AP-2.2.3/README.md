@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.2](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-03-27, on the demo clock |
+| Story | [AP-2.2](https://github.com/jessestarkey/Kestrel/issues/508) |
+| Issue | [#511](https://github.com/jessestarkey/Kestrel/issues/511) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-096](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-15 (partial), SI-16 (partial) |
 
 ## What Was Done
@@ -42,6 +42,6 @@ Items to confirm on a live system:
 
 - The c profile's flags build `hello.c` on UBI 9 with GCC Toolset 14.2.1, and `readelf` shows PIE, BIND_NOW, and the IBT and SHSTK properties the check reports.
 - `python infra/pipeline/scripts/test_binary_hardening.py` passes. The hardened fixture carries all six properties and the bare one none, and six broken copies of the hardened binary, each missing one property, all fail. A live waiver lets the bare binary pass, while an expired one or another project's does not.
-- Go 1.25.14 and Rust 1.100.1 builds, run through the check, gave the results the go and rust profiles rely on: an internal-linked Go PIE lacks immediate binding, an externally linked one has it, and Rust's default has all three of its properties.
+- Go 1.25.14 and Rust 1.100.1 builds, run through the check, gave the results the go and rust profiles rely on. An internal-linked Go PIE lacks immediate binding, an externally linked one has it, and Rust's default has all three of its properties.
 - `python infra/policy/coding-standard/check.py` confirms the template's flags match the profiles.
 - The flag list and minimum compiler versions follow the OpenSSF Compiler Options Hardening Guide for C and C++, dated 2026-08-20.

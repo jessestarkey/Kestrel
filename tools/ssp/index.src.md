@@ -119,6 +119,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.90 | 2028-02-03 | KESTREL ISSM | Recorded the interim IRP's approval, its handling, and the CSSP's interim access |
 | 0.91 | 2028-02-04 | KESTREL ISSM | Recorded the interim authorization to test, its scope and conditions, and the first POA&M items |
 | 0.92 | 2028-03-01 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work across the pipeline gates, pipeline governance, key and certificate management, hosts and backups, and authorization and risk |
+| 0.93 | 2028-03-27 | KESTREL ISSM | Recorded thirteen outcomes' Phase 1 work, from single sign-on and vendor support access to platform baselines. Also recorded risk acceptance, and the approved CMP and SIP |
 
 ---
 

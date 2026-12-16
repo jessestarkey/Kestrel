@@ -157,7 +157,7 @@ risk_tracking:
       rules, the namespace egress policy, encryption in transit, and the storage logs are the
       compensating measures. Expiration: 2029-02-28.
     ticket: ACC-2028-001
-    date: DATE-PENDING
+    date: 2028-03-27
     checked_by: Jordan Ellery
 
   unencrypted-communication@confluence-plat-prod>shared-home@confluence-plat-prod@pe-stkestrelconfhomeva:
@@ -449,7 +449,7 @@ risk_tracking:
       ends. The AMP's 15-minute idle limit and CAC sign-in are the compensating measures, and
       ID-2.6.6's token binding in Phase 2 ends the acceptance. Expiration: 2028-12-31.
     ticket: ACC-2028-002
-    date: DATE-PENDING
+    date: 2028-03-27
     checked_by: Jordan Ellery
 
   search-index-abuse@confluence-plat-prod:
@@ -815,7 +815,7 @@ risk_tracking:
       SOAR never isolates the gateway unattended. PLAT-1219 records its disposition and ends
       the acceptance. Expiration: 2028-06-30.
     ticket: ACC-2028-003
-    date: DATE-PENDING
+    date: 2028-03-27
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@*:

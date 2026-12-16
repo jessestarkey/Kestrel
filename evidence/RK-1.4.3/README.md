@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-1.4](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [RK-1.4](https://github.com/jessestarkey/Kestrel/issues/1518) |
+| Issue | [#1521](https://github.com/jessestarkey/Kestrel/issues/1521) |
 | Performed by | ISSM Marcus Oyelaran, with the PMO ISSE and the AO as deciders |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-099](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-7 (partial) |
 
 ## What Was Done

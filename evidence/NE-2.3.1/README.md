@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [NE-2.3](https://github.com/jessestarkey/Kestrel/issues/376) |
+| Issue | [#377](https://github.com/jessestarkey/Kestrel/issues/377) |
 | Performed by | Platform Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-097](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-7 (partial) |
 
 ## What Was Done
@@ -39,5 +39,5 @@ Having said that, Azure Policy has no definition here for PostgreSQL's or Azure 
 
 - The evidence, backup, and logging roots' OpenTofu tests confirm each firewall denies by default with no trusted service exception.
 - The OPA tests cover an omitted firewall, a firewall allowing by default, and a public Event Hubs namespace.
-- The policy aliases were read from Microsoft's built-in definitions "Storage accounts should restrict network access", "Azure Key Vault should have firewall enabled or public network access disabled", and "Event Hub Namespaces should disable public network access".
+- The policy aliases were read from three of Microsoft's built-in definitions. They are "Storage accounts should restrict network access", "Azure Key Vault should have firewall enabled or public network access disabled", and "Event Hub Namespaces should disable public network access".
 - Microsoft's Azure Government comparison lists Storage, Key Vault, and Event Hubs with no exceptions for these features.

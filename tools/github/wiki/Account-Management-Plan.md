@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.4 |
-| Date | 2028-03-01 |
+| AMP Version | 2.5 |
+| Date | 2028-03-27 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -47,7 +47,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.2 | 2028-01-30 | KESTREL ISSM | Named the non-person entity inventory in Section 4, for SABER v2.0's change to ID-3.2.1 |
 | 2.3 | 2028-02-02 | KESTREL ISSM | Rewrote Section 3's Key Vault rows by secret class, since Key Vault rotation policies cover keys only, and added the secrets register, the secret rotator, owner replacement, and expiry alerts |
 | 2.4 | 2028-03-01 | KESTREL ISSM | Moved the Veeam accounts to two Tier 0 safes under the new KESTREL Tier 0 Backup Operators group, and added Veeam's roles to the Appendix (RC-2.1.1) |
-| NEXT | DATE-PENDING | KESTREL ISSM | Built single sign-on from a register in Section 8, with AD FS for the data center and a hardened protocol profile, and rewrote Section 12 around per-case vendor approval levels, the vendor support safes, monitoring, and automatic end of engagement. Added the KESTREL Vendor Support Engineers group to the Appendix (ID-2.3, ID-4.7) |
+| 2.5 | 2028-03-27 | KESTREL ISSM | Built single sign-on from a register in Section 8, with AD FS for the data center and a hardened protocol profile. Rewrote Section 12 around per-case vendor approval levels, the vendor support safes, monitoring, and automatic end of engagement. Added the KESTREL Vendor Support Engineers group to the Appendix (ID-2.3, ID-4.7) |
 
 ---
 
@@ -253,7 +253,7 @@ KESTREL federates its applications using OIDC, and uses SAML only for COTS produ
 
 **Protocol profile.** Every federation is hardened the same way, and the identity provider and the consuming library each enforce their half:
 
-- **OIDC.** Applications use the authorization code flow with S256 PKCE and never the implicit grant. Each redirect URI is registered exactly, over https, with no wildcard or localhost. An Entra application trusts only KESTREL's tenant, and a browser application registers single-page redirects, so Entra ID refuses its code exchange without PKCE. An AD FS client proves itself with a program PKI certificate rather than a shared secret. The library validates the token's signature against the issuer's published keys, its issuer, audience, nonce, and expiry, and accepts only RS256.
+- **OIDC.** Applications use the authorization code flow with S256 PKCE and never the implicit grant. Each redirect URI is registered as an exact match, over https, with no wildcard or localhost. An Entra application trusts only KESTREL's tenant, and a browser application registers single-page redirects, so Entra ID refuses its code exchange without PKCE. An AD FS client proves itself with a program PKI certificate rather than a shared secret. The library validates the token's signature against the issuer's published keys, its issuer, audience, nonce, and expiry, and accepts only RS256.
 - **SAML.** AD FS signs both the response and the assertion with SHA-256, and no IdP-initiated sign-on page exists. The library validates the signature, audience, recipient, InResponseTo, and validity window on every assertion, and refuses an unsolicited one. A library that cannot resist signature wrapping is replaced.
 - **Both.** Clock skew is at most five minutes, and only the groups an entry names receive a token or assertion.
 

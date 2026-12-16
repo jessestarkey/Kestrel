@@ -24,10 +24,10 @@ stig_rhel9_deviations: []
 stig_rhel9_common_deviations:
   - rule: configure_crypto_policy
     reason: The policy is FIPS:KESTREL-CNSA, the FIPS policy narrowed to CNSA 1.0 for SSH, not bare FIPS.
-    approval: CCB-PENDING
+    approval: CCB-2027-098
   - rule: harden_sshd_ciphers_opensshserver_conf_crypto_policy
     reason: RHEL-09-255065. SSH offers only aes256-gcm@openssh.com and aes256-ctr, a subset of the STIG's list.
-    approval: CCB-PENDING
+    approval: CCB-2027-098
   - rule: harden_sshd_macs_opensshserver_conf_crypto_policy
     reason: RHEL-09-255075. SSH offers only the SHA-512 MACs, a subset of the STIG's list.
-    approval: CCB-PENDING
+    approval: CCB-2027-098

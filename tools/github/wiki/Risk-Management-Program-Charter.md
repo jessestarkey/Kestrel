@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.7 |
-| Date | 2028-03-01 |
+| Charter Version | 0.8 |
+| Date | 2028-03-27 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -36,7 +36,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.5 | 2028-01-10 | Program manager | Split Section 6's results into recovery objectives, from outages alone, and mission criticality, the worse of an outage and a wrong or compromised output |
 | 0.6 | 2028-01-10 | PMO ISSE | Renamed Section 6 to match the SABER template's Impact Ratings title, with no change to its approved content |
 | 0.7 | 2028-03-01 | Program manager | Recorded the AO's approval of Section 2, with each tier's reason, the AO's delegation in the authorization record, the transition rule for acceptances under an old band, and the first review date. The tier and ladder tables are now generated from the approved statement |
-| NEXT | DATE-PENDING | PMO ISSE | Pointed Section 2 and the appendix to the Risk Acceptance Process, which applies the ladder to each request, with no change to the approved bands |
+| 0.8 | 2028-03-27 | PMO ISSE | Pointed Section 2 and the appendix to the Risk Acceptance Process, which applies the ladder to each request, with no change to the approved bands |
 
 ---
 

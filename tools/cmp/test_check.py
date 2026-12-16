@@ -20,9 +20,9 @@ def row(bid, **kw):
     return f
 
 
-def drop(bid):
+def drop(*ids):
     def f(reg):
-        reg['baselines'] = [b for b in reg['baselines'] if b['id'] != bid]
+        reg['baselines'] = [b for b in reg['baselines'] if b['id'] not in ids]
     return f
 
 
@@ -36,7 +36,7 @@ def text(pattern, repl):
 
 # Each case: (edit to the register, edit to the page, text the failure must name).
 CASES = {
-    'a class with no baseline': (drop('runtime-baseline'), None, 'class releases: has no baseline'),
+    'a class with no baseline': (drop('runtime-baseline', 'container-hardening'), None, 'class releases: has no baseline'),
     'a baseline in no class': (row('segments', **{'class': 'paperwork'}), None, 'is not a configuration item class'),
     'a duplicate baseline': (row('segments', id='rule-base'), None, 'needs a unique ID'),
     'an owner that is not a team': (row('segments', owner='Tiger Team'), None, 'not a performer team'),

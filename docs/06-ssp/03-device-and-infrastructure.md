@@ -95,7 +95,7 @@ However, three baselines rest on someone other than DISA. Disabling the provider
 | DI-3.1: Secure Configurations | Currently Does | CM-2, CM-2(2), SC-24 | [DI-3.1](../04-sip/03-device-and-infrastructure.md#di-31-secure-configurations) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) |
 | DI-3.2: Secure Compute Baselines | Currently Does | CM-2, CM-6, CM-7, IA-5 | [DI-3.2](../04-sip/03-device-and-infrastructure.md#di-32-secure-compute-baselines) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) |
 | DI-3.3: Secure Storage Baselines | Planned | CM-2 | [DI-3.3](../04-sip/03-device-and-infrastructure.md#di-33-secure-storage-baselines) |  |
-| DI-3.4: Secure Platform Services and Application Baselines | Planned | CM-2, CM-7 | [DI-3.4](../04-sip/03-device-and-infrastructure.md#di-34-secure-platform-services-and-application-baselines) |  |
+| DI-3.4: Secure Platform Services and Application Baselines | Currently Does | CM-2, CM-7 | [DI-3.4](../04-sip/03-device-and-infrastructure.md#di-34-secure-platform-services-and-application-baselines) |  |
 | DI-3.5: Secure OT/Legacy Device Baselines | Planned | CM-2 | [DI-3.5](../04-sip/03-device-and-infrastructure.md#di-35-secure-otlegacy-device-baselines) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#appendix-reference-data-and-configuration-baselines) |
 
 ## DI-4: Configuration Policy Orchestration
@@ -178,13 +178,15 @@ Nevertheless, much of the protection described here detects before it blocks. Th
 
 The Configuration Management Plan (CMP) gathers this focus area's baselines, change rules, and hardening decisions in one document. The sections above describe how they work, and the CMP holds the specifics.
 
-One plan will cover the cloud, the data center, the alternate site, and the fleet. The Platform Team writes it, with Fleet Operations writing the OT and legacy sections and IT Operations the maintenance sections. The Security Team reviews it, and the Configuration Control Board approves it. It is revised each year and after any significant change, such as a new spoke or interconnection.
+One plan covers the cloud, the data center, the alternate site, and the fleet. The Platform Team writes it, with Fleet Operations writing the OT and legacy sections and IT Operations the maintenance sections. The Security Team reviews it, and the Configuration Control Board approves it. It is revised each year and after any significant change, such as a new spoke or interconnection.
 
-The plan is approved in parts as the build reaches them. The Configuration Control Board approved its Section 4 additions, covering the reference architecture, baselines as code, and fail-secure states, in February 2027. The whole plan still goes through its own review for approval.
+The Configuration Control Board approved version 1.0 of the whole plan on 2028-03-27, after the Security Team's review against the SADD. The plan names six configuration management roles and eight configuration item classes, each with how an item is identified and where its authoritative copy lives. Its appendix lists every baseline under configuration control, with its owning team and the workflow step that checks it. A check in the Validate infrastructure workflow fails if a listed baseline's files are missing or its check does not run.
+
+The plan is CUI, stored in Confluence where only KESTREL's staff and the CSSP can read it. It goes to the roles it names, the CSSP, the SCA, and the AO, and only its section authors may edit it. Its first annual review falls due within a year of approval.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-6.1: Configuration Management Plan (CMP) | Planned | CM-1, CM-9 | [DI-6.1](../04-sip/03-device-and-infrastructure.md#di-61-configuration-management-plan-cmp) | [Configuration Management Plan](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan) |
+| DI-6.1: Configuration Management Plan (CMP) | Partially Does | CM-1, CM-9 | [DI-6.1](../04-sip/03-device-and-infrastructure.md#di-61-configuration-management-plan-cmp) | CMP [Section Roles and Configuration Items](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#roles-and-configuration-items), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#appendix-reference-data-and-configuration-baselines) |
 
 ## DI-7: Vulnerability and Patch Management Planning
 

@@ -5,12 +5,12 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [ID-2.3](https://github.com/jessestarkey/Kestrel/issues/70) |
+| Issue | [#72](https://github.com/jessestarkey/Kestrel/issues/72) |
 | Performed by | Platform Team, with Tier 0 administrators Owen Pritchard and Lena Marsh for the AD FS farm |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-PENDING |
-| Controls supported | IA-2(10) (full, with ID-2.3.1) |
+| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
+| Controls supported | IA-2(10) (full, with SSO Planning) |
 
 ## What Was Done
 

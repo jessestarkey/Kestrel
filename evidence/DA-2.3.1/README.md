@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [DA-2.3](https://github.com/jessestarkey/Kestrel/issues/1013) |
+| Issue | [#1014](https://github.com/jessestarkey/Kestrel/issues/1014) |
 | Performed by | Platform Team, with the Data Team and Fleet Operations |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-098](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-8 (partial), SC-8(1) (partial) |
 
 ## What Was Done

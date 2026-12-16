@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [NE-3.2](https://github.com/jessestarkey/Kestrel/issues/444) |
+| Issue | [#445](https://github.com/jessestarkey/Kestrel/issues/445) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-097](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4(1) (partial) |
 
 ## What Was Done
@@ -18,7 +18,7 @@ Threat Prevention is now part of the shared rule base's code rather than a prede
 
 The deployment has three parts. First, the license register records the Threat Prevention subscription on every firewall under contract C08. Second, the hubs' template installs applications and threats content each hour after a six hour threshold, which follows Palo Alto's security-first guidance of six to twelve hours, and syncs it to each pair's peer. Third, every firewall's matches already reach Splunk in its threat log through the `kestrel-splunk` forwarding profile, so one search covers the cloud hub, the data center hub, and the alternate site firewall.
 
-Two Splunk detections use that view. One raises any critical or high match at any firewall, and the other flags a firewall whose threat logs stop for six hours, since a lapsed license or a broken forwarder would leave a boundary unwatched.
+Two Splunk detections use that view. One raises any critical or high match at any firewall, and the other flags a firewall whose threat logs stop for six hours. A lapsed license or a broken forwarder would leave a boundary unwatched.
 
 Items to confirm on a live system:
 - That the Threat Prevention subscription is active on each VM-Series in Azure Government. Palo Alto documents the VM-Series there, but its page does not name the subscription.

@@ -22,7 +22,7 @@ models:
     model: models/modular-apps-repo/confluence
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-03-27
       snapshot: gate/TM-001-confluence.json
       decision: cleared
       note: >
@@ -51,7 +51,7 @@ models:
         to Splunk, raising the findings to 192. The job's run logging and failure alerts are
         now mitigated, as is request forgery on the new summary link, and the same three
         findings hold the build. Run again on 2028-02-01 on engine commit 580d152, which adds
-        an AISVS field to the AI rules. The 192 findings are unchanged. Cleared on DATE-PENDING,
+        an AISVS field to the AI rules. The 192 findings are unchanged. Cleared on 2028-03-27,
         once the Risk Acceptance Process (RK-1.4) existed. The PMO ISSE accepted the two Low
         findings, the shared home's NFS authentication and the session cookie's binding, as
         ACC-2028-001 and ACC-2028-002. The AO accepted the DMZ gateway's containment

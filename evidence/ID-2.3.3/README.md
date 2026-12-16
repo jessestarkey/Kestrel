@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [ID-2.3](https://github.com/jessestarkey/Kestrel/issues/70) |
+| Issue | [#73](https://github.com/jessestarkey/Kestrel/issues/73) |
 | Performed by | Platform Team, with Tomás Herrera (ISSO) |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-PENDING |
+| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
 | Controls supported | SI-10 (partial), SI-10(5) (partial) |
 
 ## What Was Done
 
-The register's protocol profile fixes how every federation is hardened, and the identity provider and each consuming library enforce their halves of it. OIDC applications use the authorization code flow with S256 PKCE and never the implicit grant. Each redirect URI is registered exactly over https, and tokens are signed with RS256. Entra applications trust only KESTREL's tenant, and Dependency-Track registers single-page redirects, so Entra ID refuses its code exchange without PKCE. AD FS clients prove themselves with a program PKI certificate rather than a shared secret.
+The register's protocol profile fixes how every federation is hardened, and the identity provider and each consuming library enforce their halves of it. OIDC applications use the authorization code flow with S256 PKCE and never the implicit grant. Each redirect URI is registered as an exact match over https, and tokens are signed with RS256. Entra applications trust only KESTREL's tenant, and Dependency-Track registers single-page redirects, so Entra ID refuses its code exchange without PKCE. AD FS clients prove themselves with a program PKI certificate rather than a shared secret.
 
 AD FS signs every SAML response and assertion with SHA-256 and checks the chain of a signed request's certificate. Its sign-on page that the identity provider starts is off, along with persistent sessions, device code sign-in, and token replay. Each library validates the signature, issuer or audience, recipient, InResponseTo or nonce, and validity window, with at most five minutes of clock skew.
 

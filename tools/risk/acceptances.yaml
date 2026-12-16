@@ -60,9 +60,9 @@ acceptances:
       - Every mount uses encryption in transit through the AZNFS mount helper, at TLS 1.2 or later
       - The storage account's logs go to the security workspace and Splunk
     ends_when: No planned change retires it, since Azure Files NFS supports no client or user authentication. Each re-review asks whether that has changed.
-    requested: DATE-PENDING
+    requested: 2028-03-27
     granted_by: PMO ISSE
-    decided: DATE-PENDING
+    decided: 2028-03-27
     expires: 2029-02-28
     status: granted
     reviews: []
@@ -88,9 +88,9 @@ acceptances:
       - A session ends after 15 minutes idle and 8 hours at most, under the AMP's session lifetimes, which limits how long a stolen cookie stays useful
       - Every sign-in needs a CAC through Entra ID, so a stolen cookie cannot start a new session
     ends_when: Token Binding and Proof-of-Possession (ID-2.6.6), scheduled for Phase 2, binds the session to the device.
-    requested: DATE-PENDING
+    requested: 2028-03-27
     granted_by: PMO ISSE
-    decided: DATE-PENDING
+    decided: 2028-03-27
     expires: 2028-12-31
     status: granted
     reviews: []
@@ -116,9 +116,9 @@ acceptances:
       - IRP Section 5 holds every cloud workload quarantine for Security Team approval in the playbook, so Splunk SOAR never isolates the gateway unattended
       - The approver decides from the incident record, which names the asset and the action requested
     ends_when: PLAT-1219 records the gateway's disposition in IRP Section 5 and on its Assets record, due 2028-06-30.
-    requested: DATE-PENDING
+    requested: 2028-03-27
     granted_by: AO
-    decided: DATE-PENDING
+    decided: 2028-03-27
     expires: 2028-06-30
     status: granted
     reviews: []

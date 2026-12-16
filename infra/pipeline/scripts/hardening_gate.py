@@ -39,12 +39,19 @@ def findings(report, manifest_root):
             yield 'image' if r.get('Type') == 'dockerfile' else 'manifest', path, m['ID'], m.get('Title', '')
 
 
+def day(value):
+    """A date, or the demo clock in tools/clock.json when the value is clock."""
+    if value == 'clock':
+        value = json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']
+    return dt.date.fromisoformat(value)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--project', required=True)
     ap.add_argument('--manifest-root', default='')
     ap.add_argument('--root', default=ROOT)
-    ap.add_argument('--today', type=dt.date.fromisoformat, default=dt.date.today())
+    ap.add_argument('--today', type=day, default=dt.date.today(), help='a date, or clock for the demo clock')
     ap.add_argument('reports', nargs='+')
     a = ap.parse_args(argv)
     pol = os.path.join(a.root, 'infra', 'policy', 'hardening')

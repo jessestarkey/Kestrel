@@ -78,9 +78,9 @@ Data in use is not encrypted, apart from the personal fields under column encryp
 |---|---|---|---|---|
 | DA-2.1: Classification-Tied Document/Field-Level Encryption | Planned | SC-28(1) | [DA-2.1](../04-sip/07-data.md#da-21-classification-tied-documentfield-level-encryption) | DMP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Data-Management-Plan#5-retention-minimization-and-encryption-requirements) |
 | DA-2.2: TLS Encryption Enforcement | Currently Does | SC-8, SC-8(1) | [DA-2.2](../04-sip/07-data.md#da-22-tls-encryption-enforcement) | KMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#1-tls-and-algorithm-baselines) |
-| DA-2.3: Secure File Transfer and Management Protocols | Planned | SC-8, AC-17(2), AU-12 | [DA-2.3](../04-sip/07-data.md#da-23-secure-file-transfer-and-management-protocols) |  |
+| DA-2.3: Secure File Transfer and Management Protocols | Currently Does | SC-8, AC-17(2), AU-12 | [DA-2.3](../04-sip/07-data.md#da-23-secure-file-transfer-and-management-protocols) |  |
 | DA-2.4: Default Data at Rest Encryption | Partially Does | SC-28, SC-28(1), SC-39(1) | [DA-2.4](../04-sip/07-data.md#da-24-default-data-at-rest-encryption) | KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure) |
-| DA-2.5: Encryption Key Ownership and Control | Planned | SC-12 | [DA-2.5](../04-sip/07-data.md#da-25-encryption-key-ownership-and-control) | KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure) |
+| DA-2.5: Encryption Key Ownership and Control | Currently Does | SC-12 | [DA-2.5](../04-sip/07-data.md#da-25-encryption-key-ownership-and-control) | KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure) |
 
 ## DA-3: Cryptographic Management
 

@@ -16,7 +16,7 @@ This procedure sets how KESTREL decides to carry a residual risk rather than fix
 |---|---|
 | Program / System Name | KESTREL |
 | Procedure Version | 1.0 |
-| Date | DATE-PENDING |
+| Date | 2028-03-27 |
 | Prepared By | PMO ISSE, with the ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -27,7 +27,7 @@ This procedure sets how KESTREL decides to carry a residual risk rather than fix
 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
-| 1.0 | DATE-PENDING | PMO ISSE | Initial procedure, approved by the Configuration Control Board in decision CCB-PENDING. Records the first three acceptances, which clear the Confluence threat model's design gate |
+| 1.0 | 2028-03-27 | PMO ISSE | Initial procedure, approved by the Configuration Control Board in decision CCB-2027-099. Records the first three acceptances, which clear the Confluence threat model's design gate |
 
 ---
 
@@ -110,20 +110,20 @@ Generated from the register. The authority is the role that made the latest deci
 <!-- acceptances:start -->
 | ID | Risk | Source | Owner | Rating | Decided by | Decided | Expires | Extensions | Last re-review | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ACC-2028-001 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating, and read or alter attachments that hold plans and runbooks. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | DATE-PENDING | 2029-02-28 | 0 | None yet | Granted |
-| ACC-2028-002 | Confluence's session cookie is not bound to the device that signed in, so a cookie stolen from an endpoint works from another host until the session ends. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | DATE-PENDING | 2028-12-31 | 0 | None yet | Granted |
-| ACC-2028-003 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it during an incident without knowing it cuts every user off from Confluence and the other applications behind it. | Threat model, TM-001 | Security Team | Moderate (2 x 4) | The government AO | DATE-PENDING | 2028-06-30 | 0 | None yet | Granted |
+| ACC-2028-001 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating, and read or alter attachments that hold plans and runbooks. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-03-27 | 2029-02-28 | 0 | None yet | Granted |
+| ACC-2028-002 | Confluence's session cookie is not bound to the device that signed in, so a cookie stolen from an endpoint works from another host until the session ends. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-03-27 | 2028-12-31 | 0 | None yet | Granted |
+| ACC-2028-003 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it during an incident without knowing it cuts every user off from Confluence and the other applications behind it. | Threat model, TM-001 | Security Team | Moderate (2 x 4) | The government AO | 2028-03-27 | 2028-06-30 | 0 | None yet | Granted |
 <!-- acceptances:end -->
 
 ---
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-PENDING](Configuration-Control-Board-Decision-Log). The acceptance ladder it applies is the AO's, approved with the risk appetite statement.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log). The acceptance ladder it applies is the AO's, approved with the risk appetite statement.
 
 **Circulated To:** the AO, the program manager, the ISSM, the ISSOs, every team lead, and the steering committee.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-03-27.
 
 ---
 

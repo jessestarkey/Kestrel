@@ -161,10 +161,15 @@ suppliers:
     foci: None reported
     evidence: [ISO/IEC 27001 certificate]
     checks: {sprs: 110, sprs_checked: 2027-03-05, exclusions_checked: 2027-03-05}
-    assessments: [2027-03-08]
+    # Reassessed 2028-03-08: the questionnaire answered again with no ownership change, the
+    # ISO/IEC 27001 certificate still in force, and the SPRS score unchanged. No exclusion
+    # was found.
+    assessments: [2027-03-08, 2028-03-08]
+    rechecks:
+      - {assessment: 2028-03-08, sprs: 110, sprs_checked: 2028-03-06, exclusions_checked: 2028-03-06}
     decision: proceed
     awarded: 2027-04-12
-    next_reassessment: 2028-03-08
+    next_reassessment: 2029-03-08
     findings: []
 
   pomerium:

@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-5.2](STORY-PENDING) |
-| Issue | ISSUE-PENDING |
+| As of | 2028-03-27, on the demo clock |
+| Story | [GV-5.2](https://github.com/jessestarkey/Kestrel/issues/1450) |
+| Issue | [#1453](https://github.com/jessestarkey/Kestrel/issues/1453) |
 | Performed by | PMO ISSE Jordan Ellery, with the performer's team leads |
 | Approved by | Program manager Dana Whitfield, for each revision |
 | Controls supported | None. The SADD declines every control for this outcome, since none covers product selection and rollout sequencing |

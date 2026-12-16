@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.2](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-03-27, on the demo clock |
+| Story | [AP-2.2](https://github.com/jessestarkey/Kestrel/issues/508) |
+| Issue | [#509](https://github.com/jessestarkey/Kestrel/issues/509) |
 | Performed by | PMO ISSE, with the Platform Team and the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-096](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-15 (partial) |
 
 ## What Was Done
@@ -46,4 +46,4 @@ Items to confirm on a live system:
 - `semgrep --test` (Semgrep 1.188.0) passes all 23 rules against the test files, each matching the lines marked `ruleid` and none marked `ok`.
 - `python infra/policy/coding-standard/check.py` passes, and its test rejects 15 broken copies, such as a prohibition the ASP does not list or a rule that would not block a merge.
 - `python infra/policy/sast/check.py` still passes with the new ruleset sections.
-- GitLab's documentation on customizing rulesets confirms that file passthroughs apply to Advanced SAST, that `keepdefaultrules` keeps the default rules, and that the Semgrep analyzer stops scanning the languages Advanced SAST covers apart from C and C++.
+- GitLab's documentation on customizing rulesets confirms that file passthroughs apply to Advanced SAST. It also confirms that `keepdefaultrules` keeps the default rules, and that the Semgrep analyzer stops scanning the languages Advanced SAST covers apart from C and C++.

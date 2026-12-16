@@ -182,7 +182,7 @@
 
 **Contracting / Procurement Reference:** [C04](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -589,7 +589,7 @@
 
 **Contracting / Procurement Reference:** None. Open source, so no new contract is needed.
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
