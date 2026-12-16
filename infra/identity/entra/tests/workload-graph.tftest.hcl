@@ -39,6 +39,12 @@ mock_provider "azuread" {
   mock_resource "azuread_authentication_strength_policy" {
     defaults = { id = "/policies/authenticationStrengthPolicies/00000000-0000-0000-0000-00000000b001" }
   }
+  mock_resource "azuread_application" {
+    defaults = { client_id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", object_id = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", id = "/applications/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" }
+  }
+  mock_resource "azuread_service_principal" {
+    defaults = { object_id = "cccccccc-cccc-cccc-cccc-cccccccccccc", id = "/servicePrincipals/cccccccc-cccc-cccc-cccc-cccccccccccc" }
+  }
 }
 
 mock_provider "msgraph" {}

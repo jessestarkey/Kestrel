@@ -1,0 +1,63 @@
+---
+# Checks the end-of-engagement playbook without reaching a host. ID-4.7.4.
+# Run from infra/ansible: ansible-playbook tests/end-vendor-engagement.yml
+- name: Check the end-of-engagement playbook
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    playbook: "{{ lookup('ansible.builtin.file', '../end-vendor-engagement.yml') | from_yaml }}"
+    support: "{{ lookup('ansible.builtin.file', '../../identity/vendor-support.yaml') | from_yaml }}"
+    cloud_urls: "{{ playbook[1].tasks | to_json }}"
+    disable_task: "{{ (playbook[0].tasks | selectattr('name', 'search', 'Disable') | first)['ansible.windows.win_powershell'] }}"
+    disable_script: "{{ disable_task.script }}"
+    disable_groups: "{{ disable_task.parameters.Groups | to_json }}"
+  tasks:
+    - name: The directory step disables each ended account and removes both vendor groups
+      ansible.builtin.assert:
+        that:
+          - "'Disable-ADAccount' in disable_script"
+          - "'Remove-ADGroupMember' in disable_script"
+          - disable_groups is search('vendors.ad_group')
+          - disable_groups is search('vendors.safe_group')
+
+    - name: The cloud and vault steps run on DoD endpoints and cover every step the register names
+      ansible.builtin.assert:
+        that:
+          - playbook[1].vars.graph is match('^https://dod-graph\.microsoft\.us/')
+          - "'revokeSignInSessions' in cloud_urls"
+          - "'entitlementManagement/assignmentRequests' in cloud_urls"
+          - "'LiveSessions' in cloud_urls and '/Terminate' in cloud_urls"
+          - support.deactivation.steps | length == 5
+
+    - name: Every call that carries a token keeps it out of the log
+      ansible.builtin.assert:
+        that:
+          - playbook[1].tasks | rejectattr('no_log', 'defined') | list | length == 0
+          - playbook[0].tasks | selectattr('name', 'search', 'service desk') | rejectattr('no_log', 'defined') | list | length == 0
+
+    - name: Decide a sample of engagements as the playbook does
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../../identity/vendor_engagements.py", /dev/stdin]
+        stdin: "{{ sample | to_json }}"
+      vars:
+        wf: "{{ support.request.window_end_field }}"
+        open_case: { fields: { status: { statusCategory: { key: indeterminate } } } }
+        done_case: { fields: { status: { statusCategory: { key: done } } } }
+        sample:
+          now: "2028-03-10T12:00:00"
+          window_field: "{{ wf }}"
+          accounts:
+            - { sam: kv-open, case: VSA-2028-0001, expires: "2028-03-20T00:00:00" }
+            - { sam: kv-closed, case: VSA-2028-0002, expires: "2028-03-20T00:00:00" }
+            - { sam: kv-nocase, case: null, expires: "2028-03-20T00:00:00" }
+          cases:
+            VSA-2028-0001: "{{ open_case | combine({'fields': {wf: '2028-03-12T18:00:00.000-0500'}}, recursive=true) }}"
+            VSA-2028-0002: "{{ done_case | combine({'fields': {wf: '2028-03-12T18:00:00.000-0500'}}, recursive=true) }}"
+      changed_when: false
+      register: decided
+
+    - name: Only the open engagement is kept
+      ansible.builtin.assert:
+        that:
+          - decided.stdout | from_json | map(attribute='sam') | sort == ['kv-closed', 'kv-nocase']

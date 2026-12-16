@@ -1,0 +1,113 @@
+---
+# Builds the AD FS farm and one federation for each AD FS entry in the single sign-on
+# register. ID-2.3.2 and ID-2.3.3. Each federation admits only the groups its entry
+# names, resolved to their SIDs, and an administrative console asks for a fresh sign-in
+# at every visit.
+
+- name: Install the federation service role
+  ansible.windows.win_feature:
+    name: ADFS-Federation
+    include_management_tools: true
+    state: present
+
+- name: Create the farm on the primary, or join it from the others
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$ServiceName, [string]$Gmsa, [string]$Thumbprint, [string]$Primary, [bool]$IsPrimary)
+      $Ansible.Changed = $false
+      $configured = $true
+      try { Get-AdfsProperties -ErrorAction Stop | Out-Null } catch { $configured = $false }
+      if (-not $configured) {
+        if ($IsPrimary) {
+          Install-AdfsFarm -FederationServiceName $ServiceName -GroupServiceAccountIdentifier $Gmsa -CertificateThumbprint $Thumbprint | Out-Null
+        } else {
+          Add-AdfsFarmNode -PrimaryComputerName $Primary -GroupServiceAccountIdentifier $Gmsa -CertificateThumbprint $Thumbprint | Out-Null
+        }
+        $Ansible.Changed = $true
+      }
+    parameters:
+      ServiceName: "{{ adfs_federation_service_name }}"
+      Gmsa: "{{ adfs_federation_gmsa }}"
+      Thumbprint: "{{ adfs_federation_certificate_thumbprint }}"
+      Primary: "{{ adfs_federation_primary }}"
+      IsPrimary: "{{ inventory_hostname == adfs_federation_primary }}"
+
+- name: Set the farm-wide settings
+  ansible.windows.win_powershell:
+    script: |
+      param([hashtable]$Properties)
+      $current = Get-AdfsProperties
+      $differs = @($Properties.Keys | Where-Object { "$($current.$_)" -ne "$($Properties[$_])" })
+      $Ansible.Changed = $differs.Count -gt 0
+      if ($Ansible.Changed) { Set-AdfsProperties @Properties }
+    parameters:
+      Properties: "{{ adfs_federation_properties }}"
+  when: inventory_hostname == adfs_federation_primary
+
+- name: Build each SAML application's relying party trust
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$Identifier, [string]$Acs, [string[]]$Groups, [bool]$Fresh, [hashtable]$Saml, [string]$Transform, [string]$Permit)
+      $rules = ($Groups | ForEach-Object { $Permit -f (Get-ADGroup -Identity $_).SID.Value }) -join "`n"
+      $endpoint = New-AdfsSamlEndpoint -Binding POST -Protocol SAMLAssertionConsumer -Uri $Acs -Index 0 -IsDefault $true
+      $Ansible.Changed = $false
+      if (-not (Get-AdfsRelyingPartyTrust -Name $Name)) {
+        Add-AdfsRelyingPartyTrust -Name $Name -Identifier $Identifier
+        $Ansible.Changed = $true
+      }
+      $trust = Get-AdfsRelyingPartyTrust -Name $Name
+      $drift = ($trust.IssuanceAuthorizationRules -ne $rules) -or ($trust.AlwaysRequireAuthentication -ne $Fresh)
+      $drift = $drift -or ("$($trust.SignatureAlgorithm)" -ne $Saml.SignatureAlgorithm)
+      if ($drift) { $Ansible.Changed = $true }
+      Set-AdfsRelyingPartyTrust -TargetName $Name -Identifier $Identifier -SamlEndpoint $endpoint @Saml `
+        -IssuanceAuthorizationRules $rules -IssuanceTransformRules $Transform -AlwaysRequireAuthentication $Fresh
+    parameters:
+      Name: "KESTREL {{ item.key }}"
+      Identifier: "{{ item.value.identifier }}"
+      Acs: "{{ item.value.acs }}"
+      Groups: "{{ (item.value.bundles | default([])) | map('extract', adfs_federation_bundle_groups) | list + (item.value.privileged_groups | default([])) }}"
+      Fresh: "{{ adfs_federation_register.session_classes[item.value.session].fresh_authentication | default(false) }}"
+      Saml: "{{ adfs_federation_saml }}"
+      Transform: "{{ adfs_federation_transform_rules }}"
+      Permit: "{{ adfs_federation_permit_rule }}"
+  loop: "{{ adfs_federation_apps | selectattr('value.protocol', 'equalto', 'saml') }}"
+  loop_control:
+    label: "{{ item.key }}"
+  vars:
+    adfs_federation_bundle_groups: "{{ adfs_federation_entitlements.bundles | items2dict(key_name='id', value_name='group') }}"
+  when: inventory_hostname == adfs_federation_primary
+
+- name: Build each OIDC application's group, with a certificate-authenticated client
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$ClientId, [string[]]$RedirectUris, [string]$Certificate, [string[]]$Groups, [bool]$Fresh, [string]$Transform,
+            [string]$Permit)
+      $rules = ($Groups | ForEach-Object { $Permit -f (Get-ADGroup -Identity $_).SID.Value }) -join "`n"
+      $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 -ArgumentList (,[Convert]::FromBase64String($Certificate))
+      $Ansible.Changed = $false
+      if (-not (Get-AdfsApplicationGroup -ApplicationGroupIdentifier $Name)) {
+        New-AdfsApplicationGroup -Name $Name -ApplicationGroupIdentifier $Name | Out-Null
+        Add-AdfsServerApplication -ApplicationGroupIdentifier $Name -Name "$Name client" -Identifier $ClientId -RedirectUri $RedirectUris `
+          -JWTSigningCertificate $cert -JWTSigningCertificateRevocationCheck CheckChainExcludeRoot | Out-Null
+        Add-AdfsWebApiApplication -ApplicationGroupIdentifier $Name -Name "$Name resource" -Identifier $ClientId `
+          -IssuanceAuthorizationRules $rules -IssuanceTransformRules $Transform -AlwaysRequireAuthentication:$Fresh | Out-Null
+        Grant-AdfsApplicationPermission -ClientRoleIdentifier $ClientId -ServerRoleIdentifier $ClientId -ScopeNames openid | Out-Null
+        $Ansible.Changed = $true
+      } else {
+        Set-AdfsServerApplication -TargetIdentifier $ClientId -RedirectUri $RedirectUris -JWTSigningCertificate $cert
+        Set-AdfsWebApiApplication -TargetIdentifier $ClientId -IssuanceAuthorizationRules $rules -IssuanceTransformRules $Transform `
+          -AlwaysRequireAuthentication:$Fresh
+      }
+    parameters:
+      Name: "KESTREL {{ item.key }}"
+      ClientId: "{{ item.value.client_id }}"
+      RedirectUris: "{{ item.value.redirect_uris }}"
+      Certificate: "{{ adfs_federation_client_certificates[item.key] }}"
+      Groups: "{{ item.value.privileged_groups | default([]) }}"
+      Fresh: "{{ adfs_federation_register.session_classes[item.value.session].fresh_authentication | default(false) }}"
+      Transform: "{{ adfs_federation_transform_rules }}"
+      Permit: "{{ adfs_federation_permit_rule }}"
+  loop: "{{ adfs_federation_apps | selectattr('value.protocol', 'equalto', 'oidc') }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: inventory_hostname == adfs_federation_primary

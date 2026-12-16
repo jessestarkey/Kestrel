@@ -4,6 +4,7 @@
 - name: Watch Tier 0 and CyberArk files
   hosts:
     - domain_controllers
+    - adfs_servers
     - hsm_clients
     - privileged_access_workstations
     - configmgr_site_servers

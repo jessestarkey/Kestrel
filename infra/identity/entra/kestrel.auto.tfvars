@@ -54,3 +54,19 @@ vdi_access = {
 workload_principal_ids = {
   runner-release = "00000000-0000-0000-0000-000000000216"
 }
+
+# Each entitlement bundle's groups, synchronized from Active Directory, for the single
+# sign-on assignments in sso.tf. Developers have one group per team. IDs are notional
+# placeholders. ID-2.3.2.
+sso_bundle_groups = {
+  imagery-analyst   = ["00000000-0000-0000-0000-00000000a301"]
+  signals-analyst   = ["00000000-0000-0000-0000-00000000a302"]
+  uas-operator      = ["00000000-0000-0000-0000-00000000a303"]
+  developer         = ["00000000-0000-0000-0000-00000000a310", "00000000-0000-0000-0000-00000000a311", "00000000-0000-0000-0000-00000000a312", "00000000-0000-0000-0000-00000000a313", "00000000-0000-0000-0000-00000000a314", "00000000-0000-0000-0000-00000000a315", "00000000-0000-0000-0000-00000000a316"]
+  data-scientist    = ["00000000-0000-0000-0000-00000000a304"]
+  platform-operator = ["00000000-0000-0000-0000-00000000a305"]
+  security-analyst  = ["00000000-0000-0000-0000-00000000a306"]
+  it-operations     = ["00000000-0000-0000-0000-00000000a307"]
+  data-engineer     = ["00000000-0000-0000-0000-00000000a308"]
+  program-office    = ["00000000-0000-0000-0000-00000000a309"]
+}

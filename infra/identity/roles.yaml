@@ -144,6 +144,10 @@ groups:
   - { group: KESTREL Platform Network Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a221, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
   - { group: KESTREL Platform Database Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a222, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
   - { group: KESTREL Fleet Operations Maintainers, object_id: 00000000-0000-0000-0000-00000000a224, tier: tier1, team: Fleet Operations, jit: cyberark, surfaces: [ground-segment], roles: [cyberark/Safe user] }
+  # Vendor engineers, one support case at a time. A member uses only the vendor support
+  # safes, through PSM, after the case's approver confirms each request. Tier 0 systems
+  # get no vendor access, and the security monitoring platform is excluded. ID-4.7.2.
+  - { group: KESTREL Vendor Support Engineers, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a228, tier: tier1, team: External Support, jit: cyberark, surfaces: [datacenter, alternate-site, ground-segment], roles: [cyberark/Safe user] }
   - { group: KESTREL Platform Team Leads, object_id: 00000000-0000-0000-0000-00000000a225, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }
   - { group: KESTREL ISSOs, object_id: 00000000-0000-0000-0000-00000000a226, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }
   - { group: KESTREL Fleet Operations Leads, object_id: 00000000-0000-0000-0000-00000000a227, tier: tier1, team: Approvers, jit: standing, surfaces: [ground-segment], roles: [cyberark/Safe approver] }

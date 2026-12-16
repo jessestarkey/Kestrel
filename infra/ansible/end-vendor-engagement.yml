@@ -1,0 +1,158 @@
+---
+# Ends vendor engagements whose case has closed, whose window has ended, or whose account
+# has expired. ID-4.7.4, under AMP Section 12 and infra/identity/vendor-support.yaml.
+#
+# The service desk runs it with -e only=<account> when a Vendor Support Access case
+# closes, and Ansible Automation Platform runs it hourly with no account as a backstop.
+# infra/identity/vendor_engagements.py decides which accounts end. For each, the play
+# disables the account and removes its groups in Active Directory, then removes its access
+# package assignment, revokes its Entra ID sessions, and ends its live PSM sessions, so no
+# token or session outlives the directory change. Credentials come from Ansible Automation
+# Platform: graph_token for the Entra automation identity and cyberark_token for the PVWA.
+# Run from infra/ansible: ansible-playbook end-vendor-engagement.yml [-e only=kv-name]
+- name: Find and disable the vendor accounts whose engagement has ended
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    register_file: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/external-trust.yaml') | from_yaml }}"
+    vendors: "{{ register_file.external_users.vendors }}"
+    support: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/vendor-support.yaml') | from_yaml }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+  tasks:
+    - name: List the enabled vendor accounts and the case each serves
+      ansible.windows.win_powershell:
+        parameters:
+          Ou: "{{ vendors.ou }}"
+        script: |
+          param($Ou)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          Get-ADUser -SearchBase "$Ou,OU=KESTREL,$domain" -Filter 'Enabled -eq $true' -Properties Description, AccountExpirationDate, UserPrincipalName |
+            ForEach-Object {
+              $case = if ($_.Description -match 'case (VSA-\d{4}-\d{4})') { $Matches[1] } else { $null }
+              $expires = if ($_.AccountExpirationDate) { $_.AccountExpirationDate.ToString('s') } else { $null }
+              [pscustomobject]@{ sam = $_.SamAccountName; upn = $_.UserPrincipalName; case = $case; expires = $expires }
+            }
+      register: vendor_accounts
+
+    - name: Read each case's status and approved window from the service desk
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue/{{ item.case }}?fields=status,{{ support.request.window_end_field }}"
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        status_code: [200, 404]
+      loop: "{{ vendor_accounts.output | selectattr('case') | list }}"
+      loop_control:
+        label: "{{ item.sam }}"
+      register: vendor_cases
+      delegate_to: localhost
+      no_log: true
+
+    - name: Decide which engagements have ended
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../identity/vendor_engagements.py", /dev/stdin]
+        stdin: "{{ vendor_input | to_json }}"
+      vars:
+        vendor_found: "{{ vendor_cases.results | default([]) | selectattr('status', 'equalto', 200) | list }}"
+        vendor_input:
+          now: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%S') }}"
+          only: "{{ only | default('') }}"
+          window_field: "{{ support.request.window_end_field }}"
+          accounts: "{{ vendor_accounts.output }}"
+          cases: "{{ dict(vendor_found | map(attribute='item.case') | zip(vendor_found | map(attribute='json'))) }}"
+      delegate_to: localhost
+      changed_when: false
+      register: vendor_decisions
+
+    - name: Disable each ended account and remove its vendor groups
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Groups: ["{{ vendors.ad_group }}", "{{ vendors.safe_group }}"]
+          Reason: "{{ item.reason }}"
+        script: |
+          param($Sam, $Groups, $Reason)
+          Disable-ADAccount -Identity $Sam
+          foreach ($g in $Groups) { Remove-ADGroupMember -Identity $g -Members $Sam -Confirm:$false -ErrorAction SilentlyContinue }
+          Set-ADUser -Identity $Sam -Description "Vendor engagement ended: $Reason, $(Get-Date -Format s)"
+      loop: "{{ vendor_decisions.stdout | from_json }}"
+      loop_control:
+        label: "{{ item.sam }}: {{ item.reason }}"
+
+    - name: Pass the ended accounts to the cloud and vault steps
+      ansible.builtin.set_fact:
+        vendor_ended: "{{ vendor_ended_sams | map('extract', vendor_upns) | list }}"
+        vendor_ended_sams: "{{ vendor_ended_sams }}"
+      vars:
+        vendor_ended_sams: "{{ vendor_decisions.stdout | from_json | map(attribute='sam') | list }}"
+        vendor_upns: "{{ vendor_accounts.output | items2dict(key_name='sam', value_name='upn') }}"
+      delegate_to: localhost
+      delegate_facts: true
+
+- name: End the ended accounts' cloud sessions, access package, and vault sessions
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    graph: https://dod-graph.microsoft.us/v1.0
+    pvwa: https://pvwa.kestrel.mil/PasswordVault/API
+  tasks:
+    - name: Revoke each account's Entra ID sessions and refresh tokens
+      ansible.builtin.uri:
+        url: "{{ graph }}/users/{{ item }}/revokeSignInSessions"
+        method: POST
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        status_code: [200, 204, 404]
+      loop: "{{ vendor_ended | default([]) }}"
+      changed_when: true
+      no_log: true
+
+    - name: Look up each account's Entra ID object
+      ansible.builtin.uri:
+        url: "{{ graph }}/users/{{ item }}?$select=id"
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        status_code: [200, 404]
+      loop: "{{ vendor_ended | default([]) }}"
+      register: vendor_users
+      no_log: true
+
+    - name: Find each account's vendor access package assignment
+      ansible.builtin.uri:
+        url: "{{ graph }}/identityGovernance/entitlementManagement/assignments?$filter=target/objectId eq '{{ item.json.id }}'"
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+      loop: "{{ vendor_users.results | selectattr('status', 'equalto', 200) | list }}"
+      loop_control:
+        label: "{{ item.item }}"
+      register: vendor_assignments
+      no_log: true
+
+    - name: Remove each assignment
+      ansible.builtin.uri:
+        url: "{{ graph }}/identityGovernance/entitlementManagement/assignmentRequests"
+        method: POST
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        body_format: json
+        body: { requestType: adminRemove, assignment: { id: "{{ item.id }}" } }
+        status_code: [201]
+      loop: "{{ vendor_assignments.results | map(attribute='json.value') | flatten | selectattr('state', 'equalto', 'delivered') | list }}"
+      loop_control:
+        label: "{{ item.id }}"
+      changed_when: true
+      no_log: true
+
+    - name: Find each account's live PSM sessions
+      ansible.builtin.uri:
+        url: "{{ pvwa }}/LiveSessions?Search={{ item }}"
+        headers: { Authorization: "{{ cyberark_token }}" }
+      loop: "{{ vendor_ended_sams | default([]) }}"
+      register: vendor_sessions
+      no_log: true
+
+    - name: End each live session
+      ansible.builtin.uri:
+        url: "{{ pvwa }}/LiveSessions/{{ item.SessionGuid | default(item.SessionID) }}/Terminate"
+        method: POST
+        headers: { Authorization: "{{ cyberark_token }}" }
+        status_code: [200, 204]
+      loop: "{{ vendor_sessions.results | map(attribute='json.LiveSessions') | flatten }}"
+      changed_when: true
+      no_log: true

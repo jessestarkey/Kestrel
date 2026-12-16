@@ -1,0 +1,10 @@
+---
+# Builds the AD FS farm and the data center applications' federations. ID-2.3.2 and
+# ID-2.3.3, from infra/identity/sso.yaml under AMP Section 8. The farm is Tier 0, so a
+# Tier 0 administrator runs this from a privileged access workstation.
+# Run from infra/ansible: ansible-playbook configure-adfs.yml
+- name: Build the AD FS farm and its federations
+  hosts: adfs_servers
+  gather_facts: false
+  roles:
+    - adfs_federation
