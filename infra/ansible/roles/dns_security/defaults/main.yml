@@ -1,0 +1,56 @@
+---
+# The trusted DNS service on the Infoblox Grid. NE-3.3.1 to NE-3.3.4.
+#
+# Every value comes from infra/network/dns.yaml, which the playbook reads into
+# dns_security_register. These defaults turn it into the WAPI's own structures. Field
+# names are from the WAPI 2.13.7 reference: grid:dns, zone_forward, zone_rp,
+# record:rpz:cname, zone_auth, and the dnsseckeyparams struct.
+
+dns_security_wapi_version: "2.13.7"
+dns_security_register: {}
+
+# grid:dns. Validation on, no zone exempt, and recursion only for KESTREL's ranges.
+dns_security_grid_dns:
+  dnssec_enabled: true
+  dnssec_validation_enabled: "{{ dns_security_register.validation.enabled }}"
+  dnssec_negative_trust_anchors: "{{ dns_security_register.validation.negative_trust_anchors }}"
+  allow_recursive_query: true
+  recursive_query_list: >-
+    {{ dns_security_register.recursion.allow_from
+       | map('community.general.dict_kv', 'address') | map('combine', {'permission': 'ALLOW'}) | list }}
+
+# The members that forward outside names: those whose networks the f29-dns-forwarding
+# rule carries. The alternate site's member asks the data center's pair.
+dns_security_forwarders: >-
+  {{ dns_security_register.grid.members | selectattr('role', 'equalto', 'recursive')
+     | selectattr('location', 'in', ['data center', 'cloud']) | map(attribute='name') | list }}
+
+# DoD's resolvers, as extserver structs.
+dns_security_forward_to: >-
+  {{ dns_security_register.outside_names.forward_addresses | map('community.general.dict_kv', 'address')
+     | map('combine', {'name': 'dod-resolver'}) | list }}
+
+# The local policy zone, served by every recursive member from the Grid Master.
+dns_security_policy_zone:
+  fqdn: "{{ dns_security_register.policy_zone.name }}"
+  rpz_type: LOCAL
+  rpz_policy: "{{ dns_security_register.policy_zone.policy }}"
+  rpz_severity: "{{ dns_security_register.policy_zone.severity }}"
+  log_rpz: true
+  use_log_rpz: true
+
+# The public zone's signing parameters. Rollover periods and signature lifetime are in
+# seconds.
+dns_security_key_params:
+  ksk_algorithms:
+    - algorithm: "{{ dns_security_register.public_zone.signing.ksk.algorithm }}"
+      size: "{{ dns_security_register.public_zone.signing.ksk.size | int }}"
+  zsk_algorithms:
+    - algorithm: "{{ dns_security_register.public_zone.signing.zsk.algorithm }}"
+      size: "{{ dns_security_register.public_zone.signing.zsk.size | int }}"
+  ksk_rollover: "{{ dns_security_register.public_zone.signing.ksk.rollover_days * 86400 }}"
+  zsk_rollover: "{{ dns_security_register.public_zone.signing.zsk.rollover_days * 86400 }}"
+  enable_ksk_auto_rollover: "{{ dns_security_register.public_zone.signing.ksk.auto_rollover }}"
+  zsk_rollover_mechanism: "{{ dns_security_register.public_zone.signing.zsk.mechanism }}"
+  next_secure_type: "{{ dns_security_register.public_zone.signing.next_secure }}"
+  signature_expiration: "{{ dns_security_register.public_zone.signing.signature_expiration_hours * 3600 }}"

@@ -1,0 +1,71 @@
+# KESTREL's web application firewall policies. NE-2.6.1 to NE-2.6.4, under CMP Section 10.
+#
+# Application Gateway WAF v2 in the DMZ's edge root fronts every user-facing application.
+# The edge root reads this file and builds one WAF policy per application, bound to that
+# application's listeners, plus a gateway-level policy that covers any listener without
+# one. check_waf.py tests the file against the edge root's application list.
+#
+# Each application's policy carries the shared managed rule set and settings below, its
+# own mode, its own request rate limit (set with the application in the edge root's
+# kestrel.auto.tfvars), and its own custom rules: the HTTP methods it accepts, and any
+# paths that must never be reached from outside, such as administration pages.
+
+# Microsoft's Default Rule Set 2.1, built on OWASP CRS 3.3.2 with Microsoft's threat
+# intelligence rules. It scores anomalies, and a request scoring 5 or more is blocked in
+# Prevention mode. Microsoft now recommends DRS 2.2, which the Platform Team adopts once
+# the provider and Azure Government both offer it, after a tuning pass in Detection mode.
+managed_rule_set:
+  type: Microsoft_DefaultRuleSet
+  version: "2.1"
+
+# Request inspection. The body is inspected and its size enforced, so an oversized body
+# cannot slip past inspection. Limits are Microsoft's defaults, which every application
+# fits today. NOTIONAL: no application needs a larger upload.
+policy_settings:
+  request_body_check: true
+  request_body_enforcement: true
+  request_body_inspect_limit_in_kb: 128
+  max_request_body_size_in_kb: 128
+  file_upload_enforcement: true
+  file_upload_limit_in_mb: 100
+
+# Detection mode is only a tuning stage (NE-2.6.3). A policy may sit in Detection for at
+# most 30 days, recorded from the day it started, and then moves to Prevention with the
+# approver's agreement. The check fails once a policy passes its window on the demo
+# clock, unless the board extended it.
+tuning:
+  max_detection_days: 30
+  approver: Security Team (ISSO, Kendra Voss)
+
+# One entry per application in the edge root. Methods are the ones the application's
+# clients use. Blocked paths are prefixes refused from outside, since administrators work
+# from the VDI pools and the privileged access workstations, inside the boundary.
+applications:
+  access-proxy:
+    mode: Prevention
+    methods: [GET, HEAD, POST, OPTIONS]
+    blocked_paths: []
+  confluence:
+    mode: Prevention
+    methods: [GET, HEAD, POST, PUT, DELETE]
+    blocked_paths: [/admin/]
+  service-desk:
+    mode: Prevention
+    methods: [GET, HEAD, POST, PUT, DELETE]
+    blocked_paths: [/secure/admin/]
+  analyst-portal:
+    mode: Prevention
+    methods: [GET, HEAD, POST]
+    blocked_paths: []
+  workbench:
+    mode: Prevention
+    methods: [GET, HEAD, POST, PUT, DELETE]
+    blocked_paths: []
+  partner-api:
+    mode: Prevention
+    methods: [GET, POST]
+    blocked_paths: []
+  assistant:
+    mode: Prevention
+    methods: [GET, HEAD, POST]
+    blocked_paths: []

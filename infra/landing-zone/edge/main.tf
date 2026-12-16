@@ -11,8 +11,12 @@
 # exchange groups can be set through the provider, so AES-128 is recorded in the
 # cryptographic inventory as a residual. Backends are reached over HTTPS and must present
 # a certificate that chains to the program root, which the gateway trusts from the DMZ's
-# Key Vault. DA-2.2.2. The WAF policy blocks in Prevention mode, and each application
-# has its own request rate limit.
+# Key Vault. DA-2.2.2.
+#
+# Each application has its own WAF policy, bound to its listeners, built from
+# infra/network/waf.yaml: the shared managed rule set, its mode, its request rate limit,
+# the methods it accepts, and the paths refused from outside. A gateway-level policy in
+# Prevention mode covers any listener left without one. NE-2.6.1 to NE-2.6.4.
 
 provider "azurerm" {
   features {}
@@ -33,6 +37,15 @@ resource "azurerm_user_assigned_identity" "gateway" {
   tags                = var.tags
 }
 
+locals {
+  waf = yamldecode(file("${path.module}/../../network/waf.yaml"))
+  # Each application's entry, with blocking defaults, so a missing entry fails the
+  # policy's precondition rather than the plan.
+  app_waf = { for k in keys(var.apps) : k => merge({ mode = "Prevention", methods = [], blocked_paths = [] }, try(local.waf.applications[k], {})) }
+}
+
+# The gateway-level policy. Every listener has its own application's policy, so this one
+# applies only to a listener added without one, and it blocks.
 resource "azurerm_web_application_firewall_policy" "edge" {
   name                = "waf-dmz-edge"
   location            = var.location
@@ -40,38 +53,112 @@ resource "azurerm_web_application_firewall_policy" "edge" {
   tags                = var.tags
 
   policy_settings {
-    enabled                     = true
-    mode                        = "Prevention"
-    request_body_check          = true
-    max_request_body_size_in_kb = 128
+    enabled                          = true
+    mode                             = "Prevention"
+    request_body_check               = local.waf.policy_settings.request_body_check
+    request_body_enforcement         = local.waf.policy_settings.request_body_enforcement
+    request_body_inspect_limit_in_kb = local.waf.policy_settings.request_body_inspect_limit_in_kb
+    max_request_body_size_in_kb      = local.waf.policy_settings.max_request_body_size_in_kb
+    file_upload_enforcement          = local.waf.policy_settings.file_upload_enforcement
+    file_upload_limit_in_mb          = local.waf.policy_settings.file_upload_limit_in_mb
   }
 
   managed_rules {
     managed_rule_set {
-      type    = "OWASP"
-      version = "3.2"
+      type    = local.waf.managed_rule_set.type
+      version = local.waf.managed_rule_set.version
+    }
+  }
+}
+
+# One policy per application, bound to its listeners below. NE-2.6.2 and NE-2.6.3.
+resource "azurerm_web_application_firewall_policy" "app" {
+  for_each            = var.apps
+  name                = "waf-dmz-${each.key}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.edge.name
+  tags                = var.tags
+
+  policy_settings {
+    enabled                          = true
+    mode                             = local.app_waf[each.key].mode
+    request_body_check               = local.waf.policy_settings.request_body_check
+    request_body_enforcement         = local.waf.policy_settings.request_body_enforcement
+    request_body_inspect_limit_in_kb = local.waf.policy_settings.request_body_inspect_limit_in_kb
+    max_request_body_size_in_kb      = local.waf.policy_settings.max_request_body_size_in_kb
+    file_upload_enforcement          = local.waf.policy_settings.file_upload_enforcement
+    file_upload_limit_in_mb          = local.waf.policy_settings.file_upload_limit_in_mb
+  }
+
+  managed_rules {
+    managed_rule_set {
+      type    = local.waf.managed_rule_set.type
+      version = local.waf.managed_rule_set.version
     }
   }
 
-  dynamic "custom_rules" {
-    for_each = { for i, k in sort(keys(var.apps)) : k => i }
-    content {
-      name                 = "ratelimit${replace(custom_rules.key, "-", "")}"
-      priority             = 10 + custom_rules.value
-      rule_type            = "RateLimitRule"
-      rate_limit_duration  = "OneMin"
-      rate_limit_threshold = var.apps[custom_rules.key].requests_per_minute
-      group_rate_limit_by  = "ClientAddr"
-      action               = "Block"
+  # Any method the application's clients do not use is refused.
+  custom_rules {
+    name      = "methods"
+    priority  = 10
+    rule_type = "MatchRule"
+    action    = "Block"
+    match_conditions {
+      match_variables {
+        variable_name = "RequestMethod"
+      }
+      operator           = "Equal"
+      negation_condition = true
+      match_values       = local.app_waf[each.key].methods
+    }
+  }
 
+  # Administration paths are refused from outside.
+  dynamic "custom_rules" {
+    for_each = length(local.app_waf[each.key].blocked_paths) > 0 ? [1] : []
+    content {
+      name      = "adminpaths"
+      priority  = 20
+      rule_type = "MatchRule"
+      action    = "Block"
       match_conditions {
         match_variables {
-          variable_name = "RequestHeaders"
-          selector      = "Host"
+          variable_name = "RequestUri"
         }
-        operator     = "Equal"
-        match_values = [var.apps[custom_rules.key].host]
+        operator     = "BeginsWith"
+        transforms   = ["Lowercase", "UrlDecode"]
+        match_values = local.app_waf[each.key].blocked_paths
       }
+    }
+  }
+
+  custom_rules {
+    name                 = "ratelimit"
+    priority             = 30
+    rule_type            = "RateLimitRule"
+    rate_limit_duration  = "OneMin"
+    rate_limit_threshold = each.value.requests_per_minute
+    group_rate_limit_by  = "ClientAddr"
+    action               = "Block"
+
+    match_conditions {
+      match_variables {
+        variable_name = "RequestHeaders"
+        selector      = "Host"
+      }
+      operator     = "Equal"
+      match_values = [each.value.host]
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = contains(keys(local.waf.applications), each.key)
+      error_message = "Every application needs an entry in infra/network/waf.yaml."
+    }
+    precondition {
+      condition     = contains(["Prevention", "Detection"], local.app_waf[each.key].mode) && (local.app_waf[each.key].mode == "Prevention" || can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", try(local.app_waf[each.key].detection_since, ""))))
+      error_message = "A policy blocks in Prevention mode, or records the day it entered Detection mode for tuning."
     }
   }
 }
@@ -197,6 +284,7 @@ resource "azurerm_application_gateway" "edge" {
       ssl_profile_name               = http_listener.value.tls == "1.3" ? "tls13" : null
       host_name                      = http_listener.value.host
       require_sni                    = true
+      firewall_policy_id             = azurerm_web_application_firewall_policy.app[http_listener.key].id
     }
   }
 
@@ -208,6 +296,7 @@ resource "azurerm_application_gateway" "edge" {
       frontend_port_name             = "http"
       protocol                       = "Http"
       host_name                      = http_listener.value.host
+      firewall_policy_id             = azurerm_web_application_firewall_policy.app[http_listener.key].id
     }
   }
 

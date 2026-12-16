@@ -36,7 +36,7 @@ exposure:
   - class: identity and directory services
     applications: [ldap, kerberos, msrpc, msrpc-base, ms-ds-smb, ms-wmi]
   - class: infrastructure services
-    applications: [dns, ntp, syslog, ping]
+    applications: [dns, ntp, ping]
   - class: administration and release over SSH
     applications: [ssh]
 

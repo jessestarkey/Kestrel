@@ -328,7 +328,7 @@ entries:
     module: [unidentified, provider]
     owner: Platform
     key_establishment: none
-    signature: not yet recorded
+    signature: ECDSA P-384 with SHA-384 on kestrel.mil, set in infra/network/dns.yaml, and the parent zone's algorithm not yet recorded
     certificate: none
     flags: [internet-facing, widely-depended]
     status: unverified
@@ -395,9 +395,9 @@ mitigations:
   - id: M8
     entry: dnssec
     product: Infoblox NIOS, and DoD's parent zone
-    algorithm: Not yet recorded
+    algorithm: ECDSA P-384 on KESTREL's own zone, and the parent zone's not yet recorded
     mission_criticality: mission-support
-    path: Record the zone signing algorithms with DoD's parent zone operator, and follow DNSSEC's post-quantum standards as they are published.
+    path: Record the parent zone's signing algorithm with DoD's parent zone operator, and follow DNSSEC's post-quantum standards as they are published.
     review_by: 2028-02-01
   - id: M9
     entry: ipsec-circuits

@@ -27,6 +27,9 @@ The rules:
       object lock held at least as long as the 30-month retention, a full disk stops
       indexing rather than overwriting, and the detections watch storage, the
       processing queues, and the break-glass account. DE-3.3.1 and DE-3.3.3.
+  (9) Splunk's own audit and configuration change records go to a receiver outside
+      KESTREL, over verified TLS with acknowledgment, and a detection watches every log
+      store's retention, deletion, and export settings. DE-2.2.2.
 
 Run from the repository root: python infra/splunk/check.py [platform] [sources] [routing] [detections-dir]
 """
@@ -185,6 +188,17 @@ if f"pct_used >= {p.get('disk', {}).get('warn_percent_used')}" not in cap:
 for n in ('Indexer processing queue blocked', 'Logging platform break-glass sign-in', 'Log source gone silent'):
     if n not in names:
         errors.append(f'missing the detection: {n}')
+
+# (9) The platform's own operations.
+cc = p.get('cssp_audit_copy') or {}
+if set(cc.get('indexes', [])) != {'_audit', '_configtracker'} or set(cc.get('sourcetypes', [])) != {'audittrail', 'splunk_configuration_change'}:
+    errors.append("Splunk's audit and configuration change records must both go to the CSSP")
+if not cc.get('receiver') or 'kestrel.mil' in cc['receiver']:
+    errors.append("the platform's own records must leave KESTREL, for a receiver its administrators do not control")
+if not cc.get('verify_receiver') or not cc.get('wait_for_ack'):
+    errors.append("the CSSP copy must verify the receiver and wait for acknowledgment")
+if 'Change to a log store' + chr(39) + 's retention, deletion, or export' not in names:
+    errors.append('missing the detection: Change to a log store' + chr(39) + 's retention, deletion, or export')
 
 if errors:
     print('\n'.join(errors))

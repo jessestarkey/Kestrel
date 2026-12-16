@@ -133,6 +133,10 @@ dynamic_lists:
   dns-feed-endpoints:
     flows: [F29]
     source: The DNS threat feed vendor's published distribution addresses, under its interconnection agreement
+  # NE-3.3.2. DISA publishes the DoD resolvers' addresses to DISN subscribers.
+  dod-resolvers:
+    flows: [F29]
+    source: DISA's published addresses for the DoD resolvers that answer DISN subscribers
   paging-endpoints:
     flows: [F29]
     source: The paging service's published API addresses, under its service contract
@@ -331,6 +335,17 @@ rules:
     applications: [ntp]
     action: allow
 
+  # The resolvers forward the outside names KESTREL needs, and only those, to DoD's
+  # resolvers. Every other outside name gets no answer. NE-3.3.2, under CMP Section 12.
+  - name: f29-dns-forwarding
+    flows: [F29]
+    from: [datacenter, plat-prod]
+    to: [outside]
+    source: [dc-resolvers, plat-prod-resolvers]
+    destination: [dod-resolvers]
+    applications: [dns]
+    action: allow
+
   - name: f29-m365-dod
     flows: [F29]
     from: [datacenter, vdi, plat-prod]
@@ -450,7 +465,7 @@ rules:
     to: [datacenter]
     source: [any]
     destination: [dc-security-monitoring]
-    applications: [ssl, syslog]
+    applications: [ssl]
     services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec]
     action: allow
 
@@ -496,7 +511,7 @@ rules:
     to: [datacenter]
     source: [hub-management, dc-oob-management, alt-oob-management]
     destination: [dc-security-monitoring]
-    applications: [ssl, syslog]
+    applications: [ssl]
     services: [kestrel-syslog-tls]
     action: allow
 

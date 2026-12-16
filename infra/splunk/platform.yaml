@@ -128,3 +128,23 @@ immutable_copy:
 disk:
   min_free_mb: 51200
   warn_percent_used: 75
+# The log platform's own operations. DE-2.2.2.
+#
+# Splunk records every search, with its user and search string, every export, every
+# delete attempt, and every edit made through Splunk in _audit. It records every change
+# to its configuration files, retention in indexes.conf included, in _configtracker. A
+# copy of both goes from every Splunk server to the CSSP's receiver, which no KESTREL
+# administrator controls, so the Logging Administrators cannot change the record of what
+# they did. Every other log store's operations are recorded on the Azure side, where the
+# workspace's query audit, the export hub's runtime audit, the flow log account's blob
+# logs, and every retention, purge, and export change in the activity log reach Splunk,
+# which the Azure administrators do not control. Servers that index locally keep their
+# copy and forward only the routed events. The forwarding tier sends them to both
+# the indexers and the CSSP. NOTIONAL: the receiver is invented, and the CSSP names its
+# real endpoint under the service agreement.
+cssp_audit_copy:
+  receiver: kestrel-intake.cssp.mil:9997
+  sourcetypes: [audittrail, splunk_configuration_change]
+  indexes: [_audit, _configtracker]
+  verify_receiver: true
+  wait_for_ack: true

@@ -17,7 +17,7 @@ CASES = {
     'content installed with no threshold': ('  threshold_hours: 6\n', '  threshold_hours: 0\n'),
     'content only downloaded': ('  action: download-and-install\n', '  action: download-only\n'),
     'a rule base application in no class': ('    applications: [ssh]\n', '    applications: []\n'),
-    'an application in two classes': ('    applications: [dns, ntp, syslog, ping]\n', '    applications: [dns, ntp, syslog, ping, ssh]\n'),
+    'an application in two classes': ('    applications: [dns, ntp, ping]\n', '    applications: [dns, ntp, ping, ssh]\n'),
     'a blocking set that only alerts': ('severity: [critical, high, medium], action: reset-both', 'severity: [critical, high, medium], action: alert'),
     'an alert set that drops': ('severity: [critical, high, medium], action: alert', 'severity: [critical, high, medium], action: drop'),
     'a severity left uncovered': ('      - { name: low-informational, severity: [low, informational], action: default }\n  alert:',
