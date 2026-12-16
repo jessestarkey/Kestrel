@@ -54,7 +54,7 @@ Certificate validation will build a path to an approved trust anchor and check r
 
 ## IA-5(6)
 
-Authenticators will be kept out of code, images, and settings. Each cloud spoke's Key Vault will hold that spoke's secrets, and CyberArk will vault administrative credentials and inject them only into recorded sessions. Pipeline and training jobs will receive short-lived tokens through workload identity rather than stored credentials. The foundation model is reached by workload identity with key-based access disabled, so no API key exists to protect.
+Authenticators will be kept out of code, images, and settings. Each cloud spoke's Key Vault will hold that spoke's secrets, and CyberArk will vault administrative credentials and inject them only into recorded sessions. Pipeline jobs receive short-lived tokens through workload identity or GitLab's per-job ID tokens rather than stored credentials, and read any remaining secret from Key Vault at run time. No CI/CD variable holds a credential, and a daily audit reports any that does. Training jobs will receive short-lived tokens through workload identity in the same way. The foundation model is reached by workload identity with key-based access disabled, so no API key exists to protect.
 
 ## IA-6
 

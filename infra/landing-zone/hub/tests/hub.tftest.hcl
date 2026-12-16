@@ -144,3 +144,16 @@ run "only_the_platform_team_is_eligible_on_the_hub" {
     error_message = "Only the Platform Team's cloud administrators are eligible on the hub, for Contributor."
   }
 }
+
+run "defender_watches_the_vaults_and_exports_its_alerts" {
+  command = plan
+
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.key_vaults.resource_type == "KeyVaults" && azurerm_security_center_subscription_pricing.key_vaults.tier == "Standard"
+    error_message = "Defender for Key Vault is on for the subscription (DA-3.12.2)."
+  }
+  assert {
+    condition     = azurerm_security_center_automation.export.action[0].resource_id == var.log_analytics_workspace_id && azurerm_security_center_automation.export.source[0].event_source == "Alerts"
+    error_message = "Defender's alerts are exported to the security workspace, where Splunk queries them."
+  }
+}

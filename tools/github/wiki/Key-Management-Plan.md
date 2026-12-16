@@ -15,12 +15,12 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 0.14 |
-| Date | 2028-02-01 |
+| KMP Version | 1.0 |
+| Date | 2028-03-01 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
-| Source SADD Version | 0.5 |
-| Source SIP Version | 0.3 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 0.28 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -41,6 +41,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.12 | 2028-01-14 | KESTREL Tier 0 administrators, with the Platform Team | Added the evidence repository's key, and recorded the security workspace's Microsoft-managed keys as an open item, in Section 2 |
 | 0.13 | 2028-01-30 | KESTREL Tier 0 administrators, with the Platform Team | Linked each cryptographic inventory entry to its module in Section 1, for SABER v2.0's change to DA-3.1.1 and DA-3.2.1 |
 | 0.14 | 2028-02-01 | KESTREL Tier 0 administrators, with the Platform Team | Fixed each vault's endpoint address and limited it to the vault's own users in Section 2, added the daily network verification, and corrected Section 5's administrative path to the PAWs, for DA-3.11 |
+| 1.0 | 2028-03-01 | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5. Added the backup key manager to Section 2, and a key pair per Veeam job to Section 3, rotated yearly and kept as long as its copies. For DA-3.6, DA-3.9, DA-3.12, DA-3.13, RC-2.2.1, and RC-2.2.2 |
 
 ---
 
@@ -125,7 +126,7 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, and DA-3.11.2.*
+*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
 
 **Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups.
 
@@ -146,7 +147,7 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 - In the cloud, the [encryption at rest initiative](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/initiatives/kestrel-encryption-at-rest.json) at the KESTREL management group denies a virtual machine or node pool without encryption at the host. It also denies any disk, storage account, SQL server, AI Search service, AI services account, or container group without a customer-managed key. Machine Learning workspaces without one are reported. [Conftest rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/opa/encryption.rego) stop the same gaps in each OpenTofu plan.
 - Policy cannot tell whether a key is the right one. A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/encryption-at-rest.kql) reports each resource's key, and a [comparison](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/encryption_compliance.py) with the key register finds any resource under another spoke's key or another purpose's key. A wrong key is a finding just as missing encryption is.
 - On premises, each KVM host keeps its guests' disks on one LUKS2 volume, AES-XTS with a 512-bit key, bound through Clevis to the host's TPM 2.0. The [`kvm_storage_encryption`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/kvm_storage_encryption) role checks it. Guests therefore do not encrypt their own partitions, under the deviation from RHEL-09-231190 that decision CCB-2027-018 approved.
-- StorageGRID and Veeam encrypt under keys from the HSMs when they are built.
+- Veeam encrypts each backup job under its own key pair in the backup key manager, rooted in the HSMs, as [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml) sets out. StorageGRID encrypts under a key from the HSMs when it is built.
 
 **Open item: the security workspace.** The Log Analytics workspace holds every cloud security log, encrypted under Microsoft-managed keys. A customer-managed key needs a dedicated cluster, which bills a commitment tier of at least 100 GB a day, held for 31 days before it can drop. The 2028-Q1 internal connection review found the gap. The Configuration Control Board decides between a dedicated cluster under a `security-workspace` key and a recorded exemption with its reasoning. Until then, the key register exempts only the private link scope in front of the workspace, which holds no data.
 
@@ -158,6 +159,7 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 | Cloud keys | Azure Key Vault Premium, one per spoke | Customer-managed keys, the pipeline's release and dev/test signing keys, and each spoke's secrets | HSM-backed keys validated at FIPS 140-3 Level 3, inside each spoke's own boundary |
 | Root keys | nShield HSMs in the data center | The root certificate authority, the issuing authorities, the fleet signing key, and the datalink key material | FIPS 140-3 Level 3, under KESTREL's own security world |
 | Standby | nShield HSM at the alternate site | Backups of the root keys and escrowed keys | Survives the loss of the data center |
+| Backup keys | Entrust KeyControl Vault for KMIP, a node in each site's Tier 0 segment, rooted in the nShield security world | One key pair per Veeam backup job | Veeam needs a KMIP key manager, which the HSMs alone do not provide, and the security world keeps the keys under the same root |
 
 Key Vault Premium's throughput covers KESTREL's peak, which is training runs unwrapping data keys. The Platform Team checks throttling in Splunk each quarter. The HSMs run as a pair in the data center, so one can fail without stopping signing or issuance. The tier selection is reviewed each year against the required validation level, throughput, and availability.
 
@@ -165,13 +167,15 @@ Key Vault Premium's throughput covers KESTREL's peak, which is training runs unw
 
 - It is reached only through its private endpoint, with public network access off and its firewall denying everything else, trusted Azure services included.
 - Its endpoint takes a fixed address the [rule base](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml) records. The NSG of the subnet holding it admits that address only from the spoke's own workloads, the key import host over F42, and the PAWs over F50, ahead of any rule that could admit more.
-- It authorizes through Entra ID roles rather than access policies, so the identity platform decides who may use it.
+- It authorizes through Entra ID roles rather than access policies, so the identity platform decides who may use it. Azure Policy denies a vault on access policies.
 - It sends every operation to the security logging workspace, which forwards to Splunk.
-- It has purge protection and 90-day soft delete on.
+- It has purge protection and 90-day soft delete on. Azure Policy denies a vault without purge protection or with a shorter retention.
 - Its key administrator role is a custom role that manages keys and secrets but cannot read a secret's value or use a key. Tier 0 holds it only as an eligible assignment in PIM.
 - Workloads are granted one key or one secret each, by name, and only key user roles.
 
 The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/modules/key-vault). Its tests, run in the Validate infrastructure workflow, check each of these properties and reject a weak or software key, an administrative role for a workload, and a grant to a whole vault.
+
+**Deletion and recovery.** A deleted vault, key, secret, or certificate stays recoverable for 90 days, and no one can purge it in that time, the vault's owner included. Purge protection cannot be turned off once on, and the retention cannot be changed after a vault is created, so the module sets both at creation. Splunk raises a high finding on any deletion and a critical one on any purge attempt, so a deletion is found while it can still be undone. A Tier 0 administrator recovers a key, secret, or certificate with the key administrator role, after the usual PIM approval. A whole vault is recovered by re-applying its spoke's OpenTofu root, since the provider recovers a soft-deleted vault of the same name by default. The same apply recreates the vault's role assignments and diagnostic setting, which a recovery does not restore. Vault recovery is tested on a dev/test spoke before any spoke goes live.
 
 **Network verification.** A [daily job](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/verify-vault-network.yml) on the key import host checks every vault from inside KESTREL. Each vault's name must resolve through KESTREL's resolvers to its endpoint's fixed address. Its settings must still keep public access off, deny by default with no exemptions, and hold one approved private endpoint. Splunk raises a high finding for a failed result and a medium one when no result arrives for 26 hours. A [flow check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_flows.py) in the Validate infrastructure workflow keeps the NSG rules and the rule base to the same limits.
 
@@ -179,7 +183,7 @@ The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree
 
 ## 3. Key Lifecycle Management
 
-*Traces to DA-3.5.1 to DA-3.5.4, and AP-2.13.1.*
+*Traces to DA-3.5.1 to DA-3.5.4, AP-2.13.1, and RC-2.2.2.*
 
 **Rotation.** Key Vault rotates the keys it generates on this cadence. Imported keys cannot rotate in place, so a [daily job](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/rotate-cmk.yml) on the key import host reads each key from both of its vaults. A key within 30 days of expiry gets a new version, generated in the HSMs and imported into both vaults. A key missing from either vault is imported there. Two vaults holding different material stop the job and page the Security Team, and the job never overwrites either one. A new etcd key version also needs a merge request, since each cluster's KMS setting names the version.
 
@@ -191,9 +195,11 @@ The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree
 | Fleet signing key | 2 years | Aircraft take the new key's certificate in a maintenance window first |
 | Datalink traffic keys | 30 days, on Fleet Operations' schedule | Superseded fleet-wide at once when an aircraft is lost |
 | Datalink key-encryption keys | 1 year | Loaded by key loader in a maintenance window |
-| Backup set keys | With each backup set | Escrowed, never rotated in place |
+| Veeam backup job keys | 1 year, in KeyControl | A retired key stays able to decrypt for 400 days, longer than any copy's retention or lock, and is then destroyed |
 | Root certificate authority | 20-year certificate, rekeyed at 10 years | Only in the nShield HSMs |
 | Issuing authorities | 5-year certificate, rekeyed at 2.5 years | Only in the nShield HSMs |
+
+**Backup keys.** Each Veeam backup job has its own key pair in KeyControl, named for the job, so one job's copies form one backup set wherever they are copied. Veeam encrypts each session's data with AES-256 under a new storage key and wraps that key with the job's public key. Only KeyControl holds the private key. A yearly rotation gives new restore points a new key pair. The retired key stays able to decrypt for 400 days, since the longest copy lives 372 days, so no rotation strands a copy. Cloud copies sit under the customer-managed keys in the key register, which Azure Storage rewraps on each new version, so an older version is never needed. The keys and their cadence are recorded in [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml), and a check in the Validate infrastructure workflow holds them to the backup policies and the key register.
 
 **Image signing.** The pipeline's two signing keys are EC P-384 keys generated non-exportable in Key Vault's HSMs, release-signing in Platform Prod and devtest-signing in Platform Dev/Test. Cosign signs each image by digest through Key Vault, as the [signing template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/image-signing.gitlab-ci.yml) sets out, using the runner's workload identity, so no job holds a key. Only the protected release runner's identity may use the release key. Signatures are stored beside each image in Artifactory and never sent to the public Sigstore transparency log, which KESTREL cannot reach. Each cluster's admission trusts only the public halves, kept in [the trust files](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/admission).
 
@@ -222,15 +228,15 @@ A check in the Validate infrastructure workflow tests the file against each rule
 
 **HSM audit.** Each client's hardserver sends the modules' audit records as UDP syslog, set in its `[auditlog_settings]`, and the [`hsm_audit`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/hsm_audit) Ansible role forwards them to Splunk's `hsm` index. Splunk alerts when an HSM client host sends no audit records for an hour. UDP gives no delivery guarantee, so the nShield Audit Log Service also keeps each module's signed logs in a local database on the client. The Security Team exports from it with `nshieldaudit` during an investigation.
 
-**Escrow and recovery.** Keys whose loss would destroy data are escrowed in the alternate site's HSM under split knowledge. Backup set keys are the main case. Recovering one needs a quorum of two of the four administrator cards. The ISSM and a Tier 0 administrator must both approve it first, on a Jira Service Management record. A recovery is allowed only when the operational key is lost, destroyed, or unusable, and the Security Team is told at once. Destroying a backup set's key sanitizes the set, as the IRP's spill procedure uses.
+**Escrow and recovery.** Keys whose loss would destroy data are escrowed in the alternate site's HSM under split knowledge. Backup keys are the main case: the alternate site's KeyControl node holds every one, and KeyControl's own backup, sealed under the security world, is kept at the alternate site and never written to Veeam. Each year a restore at the alternate site decrypts one copy of each job with the data center's node switched off. Recovering an escrowed key needs a quorum of two of the four administrator cards. The ISSM and a Tier 0 administrator must both approve it first, on a Jira Service Management record. A recovery is allowed only when the operational key is lost, destroyed, or unusable, and the Security Team is told at once. Destroying a backup job's key pair at both KeyControl nodes sanitizes that job's copies, as the IRP's spill procedure uses.
 
 ---
 
 ## 4. Certificate Management
 
-*Traces to DA-3.7.1, DA-3.7.2, DA-3.8.1, DA-3.8.2, and DA-3.9.3.*
+*Traces to DA-3.7.1, DA-3.7.2, DA-3.8.1, DA-3.8.2, DA-3.9.1, and DA-3.9.3.*
 
-**Issuers.** Active Directory Certificate Services issues KESTREL's device, workload, and code-signing certificates under the HSM-held root. Keyfactor Command distributes them and keeps the inventory. The PMO ISSE confirms the root's approval under DoDI 8520.02. User, partner, and edge server certificates come from DoD PKI and External Certificate Authorities, whose trust anchors the identity provider holds.
+**Issuers.** Active Directory Certificate Services issues KESTREL's device, workload, and code-signing certificates under the HSM-held root. Keyfactor Command distributes them and keeps the inventory. The PMO ISSE confirms the root's approval under DoDI 8520.02. Each online issuing authority signs with SHA-384, which the [`adcs_authority`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/adcs_authority) Ansible role sets, since AD CS signs with SHA-256 unless told otherwise. A certificate signed before that setting keeps its hash until it renews. User, partner, and edge server certificates come from DoD PKI and External Certificate Authorities, whose trust anchors the identity provider holds.
 
 **Authorities by purpose.** Each purpose has one issuer, and each external anchor is trusted only for named purposes:
 
@@ -264,17 +270,30 @@ Every profile uses ECDSA on P-384 or RSA-3072 or larger. No profile allows wildc
 
 A lead time must be at least a tenth of the certificate's life and cover three tries at the method's longest wait between tries. A renewed certificate a service never picked up still looks current in Keyfactor, so a daily probe checks what each service actually presents. It fails if a presented certificate is inside its renewal window or names another host. The register of methods, endpoints, and probe sites is [`renewal.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/pki/renewal.yaml), and a check in the Validate infrastructure workflow tests it, with a test that proves nineteen broken settings are rejected.
 
-**Revocation.** A certificate is revoked on compromise, decommissioning, or a change of role. The owning team, the Security Team, or the ISSM may request a revocation. A Tier 0 administrator authorizes each one. The updated revocation list and OCSP responses publish within one hour. The dedicated break-glass CA's revocation list has a seven-day validity, as the AMP sets out.
+**Monitoring.** Four watches cover the certificate estate, as [`monitoring.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/pki/monitoring.yaml) sets out:
 
-An aircraft declared lost has its device certificates revoked at once. Every datalink key it shared is superseded fleet-wide from the nShield HSMs by key loader. Stations refresh their cached revocation list daily and before each flight.
+1. Keyfactor's expiration alerts cover every profile. A profile renewed by automation alerts only once its renewal is overdue, at 21 days, so an alert means renewal failed. A manual or maintenance-window profile alerts before its renewal window opens. The authorities' own certificates alert a year or more ahead, and the external anchors 180 days ahead.
+2. Each issuing authority's Certification Services audit events reach Splunk. An issuance requested by anyone but Keyfactor's service account, or a computer account enrolling automatically, raises a high finding, since someone reached the authority directly.
+3. Keyfactor's discovery scans every site's networks weekly. A certificate with a key, curve, hash, or wildcard name outside Section 1's baseline goes to the Security Team, since KESTREL did not issue most such certificates.
+4. The daily probe checks what each renewed endpoint presents: its chain, its name, its renewal window, and whether its own profile's authority issued it.
+
+Keyfactor writes each alert to the issuing authority hosts' event log, which Splunk already collects, and an expiry finding goes to the team the certificate's Owner metadata names. A check in the Validate infrastructure workflow tests the watches and the revocation procedures against this section, with a test that proves 24 broken settings are rejected.
+
+**Revocation.** A certificate is revoked on compromise, decommissioning, a change of role, or a manual replacement, under the cases in [`revocation.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/pki/revocation.yaml) and the [Certificate Revocation](Certificate-Revocation) runbook. The owning team, the Security Team, or the ISSM may request a revocation. A Tier 0 administrator other than the requester authorizes each one in Keyfactor, which records both. A compromise is revoked within an hour, and a decommissioning or role change within a day. The dedicated break-glass CA's revocation list has a seven-day validity, as the AMP sets out.
+
+The updated revocation list and OCSP responses publish within one hour. The runbook publishes a new list at once with `certutil -crl`, and the Online Responder reloads every 15 minutes. Base lists last seven days and delta lists one day, which bounds how long a relying party that caches a list can keep an old one. Splunk raises a high finding when an authority revokes a certificate and publishes no list within the hour.
+
+An aircraft declared lost has its device certificates revoked at once. Every datalink key it shared is superseded fleet-wide from the nShield HSMs by key loader. Stations refresh their cached revocation list daily and before each flight. The Platform Team exercises the runbook once a year against a test certificate from each online issuing authority.
+
+Even so, a relying party that checks only a cached revocation list sees a revocation when its copy expires, not when it is published. A delta list lasts up to a day, and Entra ID holds the break-glass authority's list for up to its seven-day validity. A compromise that cannot wait for that is also contained by disabling the account or workload the certificate identifies, under the IRP.
 
 ---
 
 ## 5. Secrets Vault Access
 
-*Traces to DA-3.10.1.*
+*Traces to DA-3.6.1, DA-3.6.2, DA-3.10.1, DA-3.12.1, and DA-3.12.2.*
 
-**Roles.** Key administrators, key users, and key auditors are separate roles, and no identity holds two of them.
+**Roles.** Key administrators, key users, and key auditors are separate roles, and no identity holds two of them. The [separation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/separation.yaml) names who holds each role for each key service, and who authorizes administration and use. A check in the Validate infrastructure workflow tests it against the vault module, the identity baseline, the security world, and Azure Policy, with a test that proves 18 broken settings are rejected.
 
 | Role | Who holds it | May | May not |
 |---|---|---|---|
@@ -286,23 +305,44 @@ An aircraft declared lost has its device certificates revoked at once. Every dat
 
 **People.** No person holds standing vault access. A Tier 0 administrator activates access just in time from a privileged access workstation, under Just in Time Access (`ID-4.3`). The PAWs at both sites reach each vault's endpoint over F50 and nothing else in the spokes. Break-glass administration of a vault takes the same path, so no vault ever needs a public one.
 
-**Guarding the guards.** Keys are created non-exportable. Every vault has soft delete and purge protection on, so no one person can purge a vault or key. Changing a key service's access policy needs a second Tier 0 approver and alerts the Security Team. A key operation by any identity outside its role also alerts the Security Team, through Defender for Key Vault and Splunk.
+**Other key services.** The same three roles apply beyond Key Vault:
+
+| Service | Administers | Uses | Audits |
+|---|---|---|---|
+| nShield HSMs | The administrator card set, at a quorum of two | The operator card sets, and Fleet Operations' key loading staff | The Security Team, from the modules' signed audit log |
+| Issuing authorities | Tier 0 Key Custodians, as CA Administrator, from the KESTREL-PKI safe | Keyfactor Command's service account, as Certificate Manager, for requests Keyfactor's workflow approved | The Security Team, from the Certification Services audit events |
+
+AD CS role separation is on, so the authorities refuse every action to an account holding two CA roles. The ISSM holds an administrator card, and two ISSOs hold operator cards, since the security world gave them those cards before this register existed. A card holder therefore never reviews the audit records of a card set they hold, and ISSO 3, who holds no card, reviews them. An escrow recovery is approved by the ISSM and a Tier 0 administrator, and performed with the cards of two other holders.
+
+**Closing the escape hatches.** Azure Policy denies three ways around the roles. First, it denies Key Vault Administrator, Purge Operator, and Data Access Administrator to everyone. Second, it denies every Key Vault role that reads a secret or uses a key to anything but a service principal, so an Owner cannot grant a person key use. Third, it denies a vault on access policies, under which a Contributor could grant itself data access. Even so, a Tier 0 administrator holding Owner could create a service principal and grant it a key user role, which policy cannot tell from a real workload. Splunk raises every access change on a vault for the Security Team, and a person's change as a high finding, so that path is seen rather than prevented.
+
+**Guarding the guards.** Keys are created non-exportable. Every vault has soft delete and purge protection on, so no one can purge a vault or key inside the 90-day retention. Changing a key service's access policy needs a second Tier 0 approver and alerts the Security Team. A key operation by any identity outside its role also alerts the Security Team, through Defender for Key Vault and Splunk.
+
+**Key access monitoring.** Every Key Vault operation reaches Splunk with the calling identity, the object, the operation, and its result, and every HSM operation reaches it through the modules' audit log. The [key access detections](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/key-access.yaml) raise findings on patterns rather than counts:
+
+- an operation Key Vault refused, since a workload asking for an object it was never granted is a sign of misuse
+- an identity decrypting or unwrapping more than three times its busiest hour of the previous two weeks
+- any key, secret, or certificate backup, restore, or release, which KESTREL never does
+- any role change on a vault, high when a person made it
+- an HSM key export, destruction, or access rule change, which the Security Team matches to its job run or ceremony
+
+**Vault threat monitoring.** Defender for Key Vault runs in every subscription that holds a vault, and continuous export writes its alerts to the security workspace, where Splunk queries them. The export goes to the workspace rather than through Defender XDR, whose integration with a DoD tenant Microsoft does not confirm. The [vault detections](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/vault-threat.yaml) raise a finding when one identity reads five or more secrets in fifteen minutes, and when anything is deleted or a purge is tried. They also raise one when a person changes a vault's properties or logging, and when a vault's logs stop for 26 hours.
 
 ---
 
 ## Approval
 
-**Approved By:** Pending. The Configuration Control Board reviews version 0.1 in Phase 1.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-092](Configuration-Control-Board-Decision-Log), after the Security Team's review. The security workspace's key in Section 2 stays an open item for the board's separate decision, and the CNSA 2.0 sequence in Section 1 comes in Phase 2.
 
 **Circulated To:** the Platform Team, Fleet Operations, the Security Team, the Data Team, the ML Team, and every team lead whose services draw keys or certificates.
 
-**Approval Date:** Pending.
+**Approval Date:** 2028-03-01.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor.
+**Review Cadence:** Annually, as a floor. The first review falls due within a year of the approval date, under DA-3.13.3.
 
 **Revision Triggers:**
 - A change to the approved algorithm baseline

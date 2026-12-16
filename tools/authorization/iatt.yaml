@@ -44,6 +44,18 @@ data:
   - The government-furnished prior collection the AO admits over F28, recorded with its provenance
   - Synthetic data built for testing
 
+# The AO's standing delegation of risk acceptance, which the SIP places in this decision.
+# It was not recorded at the grant, so the AO added it on approving the risk appetite
+# statement, and the ATO decision carries it forward. The ceiling is the highest rating
+# the delegate may accept in each column of the acceptance ladder. RK-1.2.2.
+delegations:
+  - id: risk-acceptance
+    role: PMO ISSE
+    authority: Accept residual risk on the AO's behalf, within the ceiling
+    ceiling: { flight-safety-and-keys: Very Low, elsewhere: Low }
+    granted: 2028-03-01
+    carried_forward_by: The ATO decision
+
 conditions:
   - id: C1
     condition: Give the CSSP's VDI pool its own subnet and firewall rule before its analysts get interactive access

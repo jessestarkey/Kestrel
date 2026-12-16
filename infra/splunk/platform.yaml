@@ -81,6 +81,13 @@ cloud_inputs:
       query: AzureDiagnostics | where ingestion_time() between (ago(10m) .. ago(5m))
       interval: 300
       index: azure
+    # Defender for Cloud's alerts, which continuous export writes to the workspace. The
+    # Defender for Key Vault alerts are the ones KESTREL detects on. DA-3.12.2.
+    - name: securityalert
+      workspace_id: 8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34
+      query: SecurityAlert | where ingestion_time() between (ago(10m) .. ago(5m))
+      interval: 300
+      index: alerts
 
 # Every forwarder waits for the indexers to acknowledge each block, and checks the
 # indexers' certificates, issued by KESTREL's PKI, over TLS 1.2.

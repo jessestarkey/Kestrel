@@ -1,0 +1,5 @@
+# A namespace outside the workload namespaces, with no team label and no policies.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: analyst-portal

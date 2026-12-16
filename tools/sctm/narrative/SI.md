@@ -14,11 +14,17 @@ Splunk and Jira Service Management will track every finding's remediation status
 
 ## SI-3
 
-Malicious code protection will run at every entry point. Defender for Endpoint runs on every server, workstation, and VDI desktop, and Defender for Containers protects every cluster. ClamAV scans every package and image the mirror fetches and every build artifact. ModelScan checks every model file before it can load.
+Malicious code protection will run at every entry point. Defender Antivirus runs in real time with behavior monitoring and cloud protection on every server and workstation, and a daily job confirms its engine and signatures. Defender for Containers will protect every cluster. ClamAV scans every package and image the mirror fetches and every build artifact. ModelScan checks every model file before it can load.
+
+In the pipeline, package install scripts do not run, and ClamAV scans each build's dependencies before the build uses them, its outputs before release, and each image before it is signed. The scan refuses signatures more than seven days old, and it scans the package mirror's new cache each day.
+
+## SI-3(10)
+
+A file the pipeline's malware scan flags is uploaded to a quarantine repository with its signature and source, and kept for analysis. The pushed image or cached package it came from is removed, and Splunk raises a high-severity finding that the Security Team handles as an incident.
 
 ## SI-4
 
-KESTREL will monitor itself in every location. Splunk Enterprise Security correlates telemetry from endpoints, identity, the network, the cloud, data services, the models, and the ground segment. The CSSP monitors the same telemetry around the clock under its service agreement. Monitoring is tightened after an incident and around any asset that cannot be patched.
+KESTREL will monitor itself in every location. Splunk Enterprise Security correlates telemetry from endpoints, identity, the network, the cloud, data services, the models, and the ground segment. Its key vaults are watched as systems too, by Defender for Key Vault and by Splunk detections for secret harvesting, deletion, purge attempts, and lost logging. The CSSP monitors the same telemetry around the clock under its service agreement. Monitoring is tightened after an incident and around any asset that cannot be patched.
 
 ## SI-4(2)
 
@@ -66,7 +72,7 @@ Security functions will be checked to confirm they still work. Boot integrity at
 
 ## SI-7
 
-Software and information will be protected against unauthorized change. Tamper protection keeps the EDR agent running, and exploit protection guards every host. The applications serve only their own client code, with content security policies blocking anything else.
+Software and information will be protected against unauthorized change. Tamper protection keeps the EDR agent running on Windows, and Splunk alerts on every tampering attempt on Linux, where Microsoft offers audit mode only. Exploit protection will guard every host. The applications serve only their own client code, with content security policies blocking anything else.
 
 ## SI-7(1)
 

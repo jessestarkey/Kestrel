@@ -1,0 +1,68 @@
+# KESTREL's risk appetite and tolerance statement, and the acceptance ladder. RK-1.2.
+#
+# This file is the statement the AO approved, as Section 2 of the Risk Management
+# Program Charter. The bands use Section 1's rating units, so a scored risk lands in a
+# band without translation. check_appetite.py holds the file to Section 1, the CCSD, and
+# the AO's delegation in the authorization record, and wiki.py writes the charter's
+# tier and ladder tables from it. The Risk Acceptance Process, Policy Exception
+# Management, the AI/ML Governance Review Board, and the AI/ML Vendor/Model Risk
+# Assessment read the ladder by name.
+
+statement:
+  drafted_by: Dana Whitfield, program manager
+  approved_by: the government AO
+  approved: 2028-03-01
+  reviewed_with: the steering committee
+  # The first review joins Section 1's annual review of the method, since the bands are
+  # written in its units and move with them. RK-1.2.3.
+  next_review: 2028-11-18
+
+# The tiers, from lowest appetite to highest. A tier keyed by CCSD rows covers a risk to
+# any of those information types. The tier with no rows covers environments instead.
+tiers:
+  - id: flight-safety-and-keys
+    name: Flight safety and keys
+    covers: CCSD rows 6, 8, 10, and 13, namely command and control, certified models, signed releases, and key material
+    ccsd_rows: [6, 8, 10, 13]
+    carried: [Very Low]
+    treated: [Low, Moderate]
+    never: [High, Very High]
+    why: These are the rows rated High, where a failure can cost an aircraft or put an adversary's model or command on one. KESTREL gives up schedule here before it carries risk.
+  - id: mission-data
+    name: Mission data
+    covers: Every other CCSD row, in production
+    ccsd_rows: [1, 2, 3, 4, 5, 7, 9, 11, 12, 14, 15, 16, 17, 18]
+    carried: [Very Low, Low]
+    treated: [Moderate, High]
+    never: [Very High]
+    why: A failure here degrades a product or exposes CUI inside the boundary, which analyst review and the certification gate catch before it reaches an aircraft. Delivery may carry Low risk to keep products moving.
+  - id: analytic-and-development
+    name: Analytic availability and development
+    covers: Dev/test spokes, training scratch, experimentation, and the availability of analytic processes
+    ccsd_rows: []
+    carried: [Very Low, Low]
+    treated: [Moderate, High]
+    never: [Very High]
+    why: Nothing built here reaches production without passing a gate, and an analytic outage is tolerable for a day. KESTREL trades some risk here for the speed development needs.
+
+# The roles that accept risk. Each is a role, never a person, so a change of holder
+# needs no reissue. A delegated role cites the AO's delegation in the authorization record.
+roles:
+  AO:
+    title: The government AO
+    authority: own
+    when_unavailable: wait
+  PMO ISSE:
+    title: The PMO ISSE
+    authority: delegated
+    delegation: risk-acceptance
+    when_unavailable: The AO
+
+# Who accepts a residual risk of each rating. One column covers the flight safety and
+# keys tier, and the other every other tier, which share their bands.
+ladder:
+  - { rating: Very Low, flight-safety-and-keys: { by: PMO ISSE }, elsewhere: { by: PMO ISSE } }
+  - { rating: Low, flight-safety-and-keys: { by: AO }, elsewhere: { by: PMO ISSE } }
+  - { rating: Moderate, flight-safety-and-keys: { by: AO }, elsewhere: { by: AO } }
+  - { rating: High, flight-safety-and-keys: { by: Never carried }, elsewhere: { by: AO, limit: for up to one year } }
+  - { rating: Very High, flight-safety-and-keys: { by: Never carried }, elsewhere: { by: Never carried } }

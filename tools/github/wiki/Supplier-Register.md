@@ -23,7 +23,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2028-09-20 |
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2028-09-22 |
 | Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-03 |
-| Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2028-02-10 |
+| Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2029-02-10 |
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2028-04-20 |
 | Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2029-01-25 |
 | Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2029-01-25 |
@@ -77,7 +77,7 @@ The register records what each supplier reports about its ownership as a tiering
 | Payload Vendor B | Condition: Complete the subtier supplier list, which omitted the sensor firmware house | Supply chain lead | 2027-09-30 | Met |
 | Payload Vendor B | SCRM-7 (High): The subtier supplier list omitted the company that writes the sensor firmware. | Supply chain lead | 2027-09-30 | Closed, vendor fix |
 | Infoblox | SCRM-11 (Moderate): The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed. | Supply chain lead | 2028-03-31 | Open |
-| Nozomi Networks | SCRM-15 (Moderate): The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites. | PSO | 2028-02-29 | Open |
+| Nozomi Networks | SCRM-15 (Moderate): The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites. Escalated 2028-02-29: The steering committee kept the award while the PSO finishes the review with DCSA, now due 2028-05-31. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory. | PSO | 2028-02-29 | Open |
 
 ## Third-Party Applications
 

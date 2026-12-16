@@ -10,7 +10,13 @@
 # would refuse fails here first. Admission still checks every pod, since a workload can
 # reach a cluster by another path.
 #
-# Both gates fail the job on any violation. The release project's checkout of this
+# Network policy. The same job runs infra/policy/network over the release's manifests
+# beside the approved namespaces, which build_flows.py generates from the flow map. Each
+# workload must land in an approved namespace that denies all traffic by default, and
+# each network policy the release carries must match an approved one word for word. A release
+# may not carry a namespace or a Cilium policy at all. AP-2.17.1.
+#
+# Every gate fails the job on any violation. The release project's checkout of this
 # repository supplies the policies.
 #
 #   include:
@@ -29,3 +35,4 @@
   script:
     - test -n "$MANIFESTS"
     - gator test --filename "$MANIFESTS" --filename infra/kubernetes/admission/policies/templates --filename infra/kubernetes/admission/policies/constraints
+    - conftest test --combine --policy infra/policy/network --namespace network "$MANIFESTS" infra/kubernetes/namespaces

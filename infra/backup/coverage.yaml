@@ -58,6 +58,16 @@ systems:
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
     verify: { file: infra/backup/jobs.yaml, has: ['id: dc-pki'] }
+  - name: Backup key manager
+    segment: dc-tier0
+    recovery_objective: 4h
+    why_objective: No encrypted copy can be restored without the job keys it holds, so it returns before any restore. RC-2.2.2.
+    mechanism: The KeyControl cluster replicates continuously to its node at the alternate site. Its own backup, sealed under the nShield security world, is kept at the alternate site and never written into Veeam, since Veeam cannot restore the keys its copies need.
+    frequency: continuous
+    full: daily
+    retention: Every retired job key for 400 days, longer than any copy
+    status: in-place
+    verify: { file: infra/backup/security.yaml, has: ['alt-kc-01.kestrel.mil', 'retired_kept_days: 400'] }
   - name: Privileged access platform
     segment: dc-tier0
     recovery_objective: 4h
@@ -312,6 +322,9 @@ rebuilt_from_code:
   - azurerm_monitor_scheduled_query_rules_alert_v2
   - azurerm_monitor_private_link_scoped_service
   - azurerm_eventhub_namespace_customer_managed_key
+  # Defender for Key Vault's plan and the continuous export of its alerts. DA-3.12.2.
+  - azurerm_security_center_subscription_pricing
+  - azurerm_security_center_automation
   # The firewalls and clusters are stateless. Their configuration is code, and their
   # workloads' data is in the databases and shares above.
   - azurerm_linux_virtual_machine

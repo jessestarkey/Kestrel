@@ -1,0 +1,49 @@
+---
+# Checks the issuing authorities' settings without reaching a host.
+# Run from infra/ansible: ansible-playbook tests/adcs-authority-settings.yml
+- name: Check the issuing authorities' settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/adcs_authority/defaults/main.yml
+  vars:
+    revocation: "{{ lookup('ansible.builtin.file', '../../crypto/pki/revocation.yaml') | from_yaml }}"
+    separation: "{{ lookup('ansible.builtin.file', '../../crypto/keys/separation.yaml') | from_yaml }}"
+    pki: "{{ separation.services | selectattr('id', 'equalto', 'pki') | first }}"
+    pub: "{{ revocation.publication }}"
+  tasks:
+    - name: No account may hold two CA roles, as the separation register requires
+      ansible.builtin.assert:
+        that:
+          - adcs_authority_role_separation
+          - pki.role_separation
+
+    - name: Every Certification Services event class is audited, success and failure
+      ansible.builtin.assert:
+        that:
+          - adcs_authority_audit_filter == 127
+          - adcs_authority_audit_subcategory == 'Certification Services'
+
+    - name: Each authority signs with SHA-384
+      ansible.builtin.assert:
+        that: adcs_authority_hash_algorithm == 'SHA384'
+
+    - name: The revocation list periods are the ones the revocation register states
+      ansible.builtin.assert:
+        that:
+          - adcs_authority_crl.CRLPeriod == 'Days' and adcs_authority_crl.CRLPeriodUnits == pub.base_crl_days
+          - adcs_authority_crl.CRLOverlapPeriod == 'Days' and adcs_authority_crl.CRLOverlapUnits == pub.base_overlap_days
+          - adcs_authority_crl.CRLDeltaPeriod == 'Hours' and adcs_authority_crl.CRLDeltaPeriodUnits == pub.delta_crl_hours
+          - adcs_authority_crl.CRLDeltaOverlapPeriod == 'Hours' and adcs_authority_crl.CRLDeltaOverlapUnits == pub.delta_overlap_hours
+
+    - name: The Online Responder reloads each list well inside the publication window
+      ansible.builtin.assert:
+        that:
+          - adcs_authority_online_responder
+          - adcs_authority_ocsp_refresh_minutes == pub.ocsp_refresh_minutes
+          - adcs_authority_ocsp_refresh_minutes < revocation.publish_within_minutes
+
+    - name: Both online issuing authorities are in the inventory group the playbook targets
+      ansible.builtin.assert:
+        that: groups['certificate_authorities'] | sort == ['dc-ca-01.kestrel.mil', 'dc-ca-02.kestrel.mil']

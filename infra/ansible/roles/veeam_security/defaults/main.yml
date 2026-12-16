@@ -1,0 +1,12 @@
+---
+# Who may operate Veeam and how every job is encrypted come from infra/backup, so the
+# backup checks and this role read the same files. RC-2.1.1 and RC-2.2.1.
+veeam_security_file: "{{ playbook_dir }}/../backup/security.yaml"
+veeam_security_jobs_file: "{{ playbook_dir }}/../backup/jobs.yaml"
+
+# The key manager's CA certificate and Veeam's client certificate, issued by KeyControl
+# for the backup server. Ansible Automation Platform holds both as credential files, so
+# neither is stored here.
+veeam_security_kms_ca: "{{ lookup('ansible.builtin.env', 'VEEAM_KMS_CA') }}"
+veeam_security_kms_client: "{{ lookup('ansible.builtin.env', 'VEEAM_KMS_CLIENT') }}"
+veeam_security_kms_client_password: "{{ lookup('ansible.builtin.env', 'VEEAM_KMS_CLIENT_PASSWORD') }}"

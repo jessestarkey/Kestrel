@@ -1,0 +1,10 @@
+---
+# Sets role separation, Certification Services auditing, the revocation list periods,
+# and the Online Responder's refresh on each online issuing authority. DA-3.6.1 and
+# DA-3.9.3. A Tier 0 administrator runs it from a PAW with an account checked out of the
+# KESTREL-PKI safe.
+- name: Configure the issuing authorities
+  hosts: certificate_authorities
+  gather_facts: false
+  roles:
+    - adcs_authority

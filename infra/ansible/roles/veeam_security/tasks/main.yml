@@ -1,0 +1,122 @@
+---
+# Applies infra/backup/security.yaml to the Veeam backup server. RC-2.1.1 and RC-2.2.1.
+# Each task changes only what differs from the file. Confirm the cmdlet parameters
+# against Veeam's PowerShell reference for the installed release before the first run.
+# Four-eyes authorization blocks the role cmdlets, so RC-2.1.2 moves role changes to an
+# approved request when it turns four-eyes on in Phase 2.
+- name: Read the access and encryption settings and the jobs
+  ansible.builtin.set_fact:
+    veeam_security: "{{ lookup('ansible.builtin.file', veeam_security_file) | from_yaml }}"
+    veeam_security_jobs: "{{ (lookup('ansible.builtin.file', veeam_security_jobs_file) | from_yaml).jobs }}"
+  delegate_to: localhost
+
+- name: Bind each role to its group of vaulted accounts, and remove every other holder
+  ansible.windows.win_powershell:
+    script: |
+      param([object[]]$Roles, [string]$Automation)
+      $Ansible.Changed = $false
+      $want = @{}
+      foreach ($r in $Roles) { $want[$r.principal] = $r.cmdlet_role }
+      $want[$Automation] = 'BackupAdmin'
+      foreach ($a in Get-VBRUserRoleAssignment) {
+        if (-not $want.ContainsKey($a.Name) -or $want[$a.Name] -ne "$($a.Role)") {
+          Remove-VBRUserRoleAssignment -UserRoleAssignment $a
+          $Ansible.Changed = $true
+        }
+      }
+      $held = @(Get-VBRUserRoleAssignment | ForEach-Object { $_.Name })
+      foreach ($p in $want.Keys) {
+        if ($held -notcontains $p) {
+          Add-VBRUserRoleAssignment -Name $p -Role $want[$p]
+          $Ansible.Changed = $true
+        }
+      }
+    parameters:
+      Roles: "{{ veeam_security.access.veeam.roles }}"
+      Automation: "{{ veeam_security.access.veeam.automation_account.name }}"
+
+- name: Confirm no administrator group holds a Veeam role
+  ansible.windows.win_powershell:
+    script: |
+      param([string[]]$Removed)
+      $Ansible.Changed = $false
+      @(Get-VBRUserRoleAssignment | Where-Object { $Removed -contains $_.Name } | ForEach-Object { $_.Name })
+    parameters:
+      Removed: "{{ veeam_security.access.veeam.removed }}"
+  register: veeam_security_admins
+  failed_when: veeam_security_admins.output | length > 0
+
+- name: Encrypt every Veeam data path, inside one network too
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$Source, [string]$Target)
+      $s, $t = $Source.Split('-'), $Target.Split('-')
+      $rule = Get-VBRNetworkTrafficRule | Where-Object { $_.Name -eq $Name }
+      if ($rule -and $rule.EncryptionEnabled) {
+        $Ansible.Changed = $false
+      } elseif ($rule) {
+        Set-VBRNetworkTrafficRule -Rule $rule -EnableEncryption
+      } else {
+        Add-VBRNetworkTrafficRule -Name $Name -SourceIPStart $s[0] -SourceIPEnd $s[1] -TargetIPStart $t[0] -TargetIPEnd $t[1] -EnableEncryption
+      }
+    parameters:
+      Name: "{{ veeam_security.encryption.in_transit.veeam_traffic_rule.name }}"
+      Source: "{{ veeam_security.encryption.in_transit.veeam_traffic_rule.source }}"
+      Target: "{{ veeam_security.encryption.in_transit.veeam_traffic_rule.target }}"
+
+- name: Add the key manager, rooted in the nShield HSMs
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Server, [int]$Port, [string]$CA, [string]$Client, [string]$Password)
+      if (Get-VBRKMSServer -Name $Server -ErrorAction SilentlyContinue) {
+        $Ansible.Changed = $false
+        return
+      }
+      $ca = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 -ArgumentList $CA
+      $secure = ConvertTo-SecureString -String $Password -AsPlainText -Force
+      $client = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 -ArgumentList $Client, $secure
+      Add-VBRKMSServer -Server $Server -Port $Port -CACertificate $ca -ClientCertificate $client -Description 'KESTREL backup key manager'
+    parameters:
+      Server: "{{ veeam_security.encryption.key_manager.nodes[0] }}"
+      Port: "{{ veeam_security.encryption.key_manager.kmip_port }}"
+      CA: "{{ veeam_security_kms_ca }}"
+      Client: "{{ veeam_security_kms_client }}"
+      Password: "{{ veeam_security_kms_client_password }}"
+  no_log: true
+
+- name: Encrypt each Veeam job under its own key pair in the key manager
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Job, [string]$Server, [string]$Key)
+      $j = Get-VBRComputerBackupJob -Name $Job
+      if ($j.StorageOptions.EncryptionEnabled) {
+        $Ansible.Changed = $false
+        return
+      }
+      $kms = Get-VBRKMSServer -Name $Server
+      $opts = New-VBREncryptionOptions -KMSServer $kms -KMSSourceName $Key
+      Set-VBRComputerBackupJob -Job $j -EncryptionOptions $opts
+    parameters:
+      Job: "{{ item.id }}"
+      Server: "{{ veeam_security.encryption.key_manager.nodes[0] }}"
+      Key: "{{ veeam_security.keys.veeam.name | replace('{job}', item.id) }}"
+  loop: "{{ veeam_security_jobs | selectattr('encryption', 'defined') | selectattr('encryption', 'equalto', 'job-key') | list }}"
+  loop_control:
+    label: "{{ item.id }}"
+
+- name: Fail if any Veeam job is still unencrypted
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      @(Get-VBRComputerBackupJob | Where-Object { -not $_.StorageOptions.EncryptionEnabled } | ForEach-Object { $_.Name })
+  register: veeam_security_unencrypted
+  failed_when: veeam_security_unencrypted.output | length > 0
+
+# Copies taken before encryption stay locked until their period ends. List them, so the
+# Contingency Plan's record of the last one's date can be checked against the server.
+- name: List the backups that still hold unencrypted restore points
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      @(Get-VBRBackup | Where-Object { -not $_.IsEncrypted } | ForEach-Object { $_.Name })
+  register: veeam_security_before

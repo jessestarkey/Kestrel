@@ -1,0 +1,6 @@
+---
+# AD CS reads its registry settings only when the service starts.
+- name: Restart Certificate Services
+  ansible.windows.win_service:
+    name: CertSvc
+    state: restarted

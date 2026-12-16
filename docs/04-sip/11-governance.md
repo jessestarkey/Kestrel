@@ -773,7 +773,7 @@
 
 **Selected Tool / Product / Service:** eMASS
 
-**Environment-Specific Tailoring:** The categorization is High for confidentiality and integrity and Moderate for availability, by CNSSI 1253's high-water mark over the CCSD's information types. It is reassessed with every CCSD revision.
+**Environment-Specific Tailoring:** The categorization is High for confidentiality and integrity and Moderate for availability, by CNSSI 1253's high-water mark for each objective over the CCSD's information types, with the three objectives kept separate. It is reassessed with every CCSD revision.
 
 **Accountable Team:** Program Office (PMO ISSE)
 

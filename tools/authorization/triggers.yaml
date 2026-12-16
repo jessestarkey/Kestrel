@@ -1,0 +1,208 @@
+# KESTREL's reauthorization trigger criteria. GV-5.10.2.
+#
+# The criteria the ISSM and the government AO agreed for the interim authorization to
+# test, which the ATO decision carries forward. Each says which change, finding, or date
+# needs the AO, and how fast. Engineers meet them in the Security Impact Analysis intake,
+# whose trigger list must match the entries marked intake here, and on the Ongoing
+# Authorization wiki page, which wiki.py writes from this file. check_triggers.py holds
+# the file to both and to the CCSD's and the authorization's own dates.
+#
+# Responses:
+#   Reauthorization  The ISSM tells the AO within one business day of learning of it, and
+#                    the change does not take effect until the AO amends the authorization,
+#                    issues a new one, or refuses.
+#   Notification     The ISSM tells the AO within one business day, and the AO decides
+#                    whether to call for reauthorization.
+#   None             The record is kept, and the next quarterly status report lists it.
+
+agreed:
+  by: the government AO
+  with: Marcus Oyelaran, ISSM
+  date: 2028-03-01
+  basis: The interim authorization to test of 2028-02-04, carried forward by the ATO decision
+  next_review: 2029-02-04
+
+responses: [Reauthorization, Notification, None]
+kinds: [system change, categorization change, finding, elapsed interval]
+
+criteria:
+  # System changes. The intake flags the ones with a path signal on the merge request.
+  - id: new-interconnection
+    kind: system change
+    text: A new interconnection
+    response: Reauthorization
+    detected_by: The intake's interconnections element, and every SIA record
+    source: SADD GV-5.10
+    intake: true
+  - id: partner-nation
+    kind: system change
+    text: A new partner nation
+    response: Reauthorization
+    detected_by: The ISSM, on every SIA record and every draft partner agreement
+    source: SADD GV-5.10
+    intake: true
+  - id: payload-vendor
+    kind: system change
+    text: A new payload vendor
+    response: Reauthorization
+    detected_by: The ISSM, on every SIA record and every new supplier in the supplier register
+    source: SADD GV-5.10
+    intake: true
+  - id: foundation-model
+    kind: system change
+    text: A new foundation model
+    response: Reauthorization
+    detected_by: The ISSM, on every SIA record, and the AI Component Catalog's review
+    source: SADD GV-5.10
+    intake: true
+  - id: ai-envelope
+    kind: system change
+    text: A new AI use case, or a model released outside its approved envelope
+    response: Reauthorization
+    detected_by: The AI/ML Governance Review Board, and every SIA record
+    source: SABER GV-5.10.2
+    intake: true
+  - id: hosting-change
+    kind: system change
+    text: A move to a new cloud region, provider, or impact level, or a new operating site
+    response: Reauthorization
+    detected_by: The intake's boundary element, and every SIA record
+    source: NIST SP 800-37 Rev. 2, Appendix F
+    intake: true
+  - id: test-scope
+    kind: system change
+    text: A fielded aircraft, a live mission, or a release to partners or the IL6 enclave before the ATO
+    response: Reauthorization
+    detected_by: tools/authorization/check.py, which fails an aircraft flow not limited to the test assets
+    source: The interim authorization to test's scope
+    intake: true
+  - id: significant-change
+    kind: system change
+    text: A change the Security Impact Analysis finds significant
+    response: Reauthorization
+    detected_by: The ISSM's significance determination on each SIA record
+    source: SADD GV-5.11
+    intake: false
+  - id: new-spoke
+    kind: system change
+    text: A new spoke
+    response: Notification
+    detected_by: The intake, on a file added under infra/landing-zone/spokes
+    source: SADD GV-5.10
+    intake: true
+  - id: alternate-site
+    kind: system change
+    text: Activating the alternate site
+    response: Notification
+    detected_by: The incident lead's activation under the Contingency Plan
+    source: SADD GV-5.10
+    intake: true
+  - id: control-replaced
+    kind: system change
+    text: A control the authorization rested on replaced, removed, or moved to a different provider
+    response: Notification
+    detected_by: The ISSM, on every SIA record touching the controls element
+    source: SABER GV-5.10.2
+    intake: true
+  - id: ao-change
+    kind: system change
+    text: A new authorizing official
+    response: Reauthorization
+    detected_by: The program manager, on notice from the parent organization
+    source: NIST SP 800-37 Rev. 2, Appendix F
+    intake: false
+
+  # Categorization changes.
+  - id: information-types
+    kind: categorization change
+    text: A change to the CCSD's information types
+    response: Reauthorization
+    detected_by: The intake's information types element, on any change to the CCSD
+    source: SADD GV-5.10
+    intake: true
+  - id: categorization-increase
+    kind: categorization change
+    text: A rise in any objective's categorization level
+    response: Reauthorization
+    detected_by: tools/authorization/check_categorization.py, which fails on a CCSD revision until the categorization is reassessed
+    source: SABER GV-5.5.3 and GV-5.10.2
+    intake: true
+
+  # Findings.
+  - id: condition-lapse
+    kind: finding
+    text: An authorization condition past its due date, or a POA&M item behind one scheduled to finish after it
+    response: Reauthorization
+    detected_by: tools/authorization/check.py, and the monthly POA&M review
+    source: The interim authorization to test, which ends on the AO's notice that a condition has lapsed
+    intake: false
+  - id: high-row-breach
+    kind: finding
+    text: A monitoring threshold breach on CCSD row 6, 8, 10, or 13
+    response: Notification
+    detected_by: Splunk, against the Continuous Monitoring Plan's thresholds
+    source: Continuous Monitoring Plan, Section 3
+    intake: false
+  - id: targeted-threat
+    kind: finding
+    text: Specific and credible threat information that KESTREL is being targeted
+    response: Notification
+    detected_by: The CSSP's directives over F31, and the Security Team's vetting
+    source: NIST SP 800-37 Rev. 2, Appendix F
+    intake: false
+  - id: adversarial-retest
+    kind: finding
+    text: A fielded model failing an adversarial re-test
+    response: Notification
+    detected_by: The model's AI Cyber T&E record
+    source: SABER GV-5.10.2
+    intake: false
+
+  # Elapsed intervals. Each date is checked against the record it comes from.
+  - id: tailoring-action-3
+    kind: elapsed interval
+    text: A slip of the payload processing workstation's replacement past 2028-12-31
+    response: Reauthorization
+    detected_by: The Continuous Monitoring Plan's tailoring action 3 metric
+    source: CCSD tailoring action 3, which the AO must re-date or the workstation stays disconnected
+    intake: true
+    due: 2028-12-31
+  - id: tailoring-action-6
+    kind: elapsed interval
+    text: Tailoring action 6's annual review
+    response: Notification
+    detected_by: The Continuous Monitoring Plan's tailoring action 6 metric
+    source: CCSD tailoring action 6, reviewed each year with the privileged access review
+    intake: true
+    due: 2028-10-16
+  - id: authorization-end
+    kind: elapsed interval
+    text: The interim authorization to test reaching its end date
+    response: Reauthorization
+    detected_by: The ISSM, from the authorization record
+    source: The interim authorization to test, which ends at the ATO decision
+    intake: false
+    due: 2029-06-30
+
+  # Changes that need nothing beyond their own record.
+  - id: application-release
+    kind: system change
+    text: A standard application release that touches no authorization element
+    response: None
+    detected_by: The intake's standing class, with the merge request as its record
+    source: SADD GV-5.11
+    intake: false
+  - id: retraining-in-envelope
+    kind: system change
+    text: Retraining inside a model's approved data, architecture, and evaluation envelope
+    response: None
+    detected_by: The continuous training pipeline's standing class, once it is built
+    source: SADD GV-5.11
+    intake: false
+  - id: not-significant
+    kind: system change
+    text: Any other change the Security Impact Analysis finds not significant
+    response: None
+    detected_by: The ISSM's significance determination on each SIA record
+    source: SADD GV-5.11
+    intake: false

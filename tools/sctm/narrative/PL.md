@@ -26,7 +26,7 @@ Security controls that apply everywhere will be managed centrally. Policy as cod
 
 ## PL-10
 
-KESTREL's baseline will be selected from the CNSSI 1253 columns for its categorization of High confidentiality, High integrity, and Moderate availability.
+KESTREL's baseline is selected from the CNSSI 1253 columns for its categorization of High confidentiality, High integrity, and Moderate availability. The AO concurred in the categorization before approving the selection, so the categorization determined the baseline rather than the reverse.
 
 ## PL-11
 

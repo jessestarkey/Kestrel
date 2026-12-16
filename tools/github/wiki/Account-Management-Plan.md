@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.3 |
-| Date | 2028-02-02 |
+| AMP Version | 2.4 |
+| Date | 2028-03-01 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -46,6 +46,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.1 | 2028-01-29 | KESTREL ISSM | Built the certificate trust store and certificate sign-in method from a register in Section 2, and added sponsored vendor accounts and their monthly review to Section 1 |
 | 2.2 | 2028-01-30 | KESTREL ISSM | Named the non-person entity inventory in Section 4, for SABER v2.0's change to ID-3.2.1 |
 | 2.3 | 2028-02-02 | KESTREL ISSM | Rewrote Section 3's Key Vault rows by secret class, since Key Vault rotation policies cover keys only, and added the secrets register, the secret rotator, owner replacement, and expiry alerts |
+| 2.4 | 2028-03-01 | KESTREL ISSM | Moved the Veeam accounts to two Tier 0 safes under the new KESTREL Tier 0 Backup Operators group, and added Veeam's roles to the Appendix (RC-2.1.1) |
 
 ---
 
@@ -290,7 +291,7 @@ CyberArk's Master Policy, which turns on dual control, exclusive one-time access
 | Root and issuing certificate authority operations | Present |
 | Retrieving break-glass credentials | Present, as the second custodian |
 | Deleting audit records or shortening log retention | Approves, through CyberArk dual control on the Splunk administrator accounts |
-| Deleting Veeam backups or changing backup retention | Approves, through CyberArk dual control |
+| Deleting Veeam backups or changing backup retention | Approves, through CyberArk dual control on the Veeam Backup Administrator account |
 | Expanding an AI agent's tool or data scope | Approves |
 
 ---
@@ -352,6 +353,7 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 | KESTREL Tier 0 Key Custodians | Tier 0 | Tier 0 | pki-hsm, vault | CyberArk checkout | cyberark: Safe user, cyberark: Vault Admins |
 | KESTREL HSM Custodians | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
 | KESTREL PKI Officers | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
+| KESTREL Tier 0 Backup Operators | Tier 0 | Tier 0 | backup | CyberArk checkout | cyberark: Safe user, veeam: Veeam Backup Administrator, veeam: Veeam Backup Operator, veeam: Veeam Restore Operator |
 | KESTREL Platform Cloud Administrators | Tier 1 | Platform | hub, spoke:plat-prod, spoke:plat-devtest, spoke:dmz, spoke:vdi | PIM for Azure resources | azure: Contributor |
 | KESTREL Platform Cluster Administrators | Tier 1 | Platform | cluster:plat-prod, cluster:plat-devtest | PIM for Groups | aks: Azure Kubernetes Service RBAC Cluster Admin |
 | KESTREL ML Cloud Administrators | Tier 1 | ML | spoke:ml-prod, spoke:ml-devtest | PIM for Azure resources | azure: Contributor |
@@ -364,7 +366,6 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 | KESTREL Platform Server Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
 | KESTREL Platform Network Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
 | KESTREL Platform Database Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
-| KESTREL IT Operations Backup Administrators | Tier 1 | IT Operations | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
 | KESTREL Fleet Operations Maintainers | Tier 1 | Fleet Operations | ground-segment | CyberArk checkout | cyberark: Safe user |
 | KESTREL Platform Team Leads | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |
 | KESTREL ISSOs | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |
@@ -386,6 +387,10 @@ Built-in roles not adopted:
 | Azure | Security Admin | Owner, held only by the Tier 0 group, already covers Defender for Cloud settings, so a second write role is not needed |
 | AKS | Azure Kubernetes Service Cluster Admin Role | It lists the cluster's local admin credential, and every cluster has local accounts disabled |
 | Splunk | can_delete | Deleting audit records needs Configuration Control Board approval, AMP Section 10, so no standing role carries it |
+| Veeam | Veeam Security Administrator | It approves four-eyes requests, which start with RC-2.1.2 in Phase 2, and it manages every stored credential, which stays with the Backup Administrator account until then |
+| Veeam | Veeam Backup Viewer | The Security Team audits backups from Splunk, so no Tier 1 account signs in to the Tier 0 backup server |
+| Veeam | Veeam Tape Operator | KESTREL runs no tape |
+| Veeam | Incident API Operator | No tool reports malware events to Veeam's API in Phase 1 |
 <!-- roles:end -->
 
 ---

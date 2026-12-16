@@ -2,7 +2,7 @@
 
 ## SC-1
 
-The program manager will issue the system and communications protection policy as part of KESTREL's system security policy. The Key Management Plan will hold the cryptographic procedures, and the CMP the network and boundary procedures. The Configuration Control Board will approve them, and each will be reviewed at least once a year.
+The program manager will issue the system and communications protection policy as part of KESTREL's system security policy. The Key Management Plan holds the cryptographic procedures, and the Configuration Control Board approved it. The CMP will hold the network and boundary procedures. Each will be reviewed at least once a year.
 
 ## SC-2
 
@@ -34,7 +34,7 @@ Each external telecommunications service will have a managed interface. The thre
 
 ## SC-7(5)
 
-Every boundary will deny traffic by default and allow it by exception. Workload security groups, ACI contracts, Cilium network policies, and the ground segment conduits each allow only mapped flows. Training compute reaches only the model registry, the package mirror, and the training data zone.
+Every boundary will deny traffic by default and allow it by exception. Workload security groups, ACI contracts, Cilium network policies, and the ground segment conduits each allow only mapped flows. Admission refuses a pod in a namespace that no longer denies all traffic by default. Training compute reaches only the model registry, the package mirror, and the training data zone.
 
 ## SC-7(7)
 
@@ -86,7 +86,7 @@ Cameras and microphones will be disabled on the privileged access workstations a
 
 ## SC-17
 
-Certificates will come from approved authorities. The program PKI issues device, workload, and service certificates from issuing authorities under an offline root whose key is held in the HSMs. Keyfactor Command tracks every certificate. User-facing edge services present DoD PKI server certificates that browsers and partner systems already trust.
+Certificates come from approved authorities. The program PKI issues device, workload, and service certificates from issuing authorities under an offline root whose key is held in the HSMs, and each authority signs with SHA-384. Keyfactor Command tracks every certificate, and Splunk raises its expiry alerts and any issuance no approved channel requested. User-facing edge services present DoD PKI server certificates that browsers and partner systems already trust. A Tier 0 administrator other than the requester authorizes each revocation, and the revocation list and OCSP responses publish within an hour.
 
 ## SC-18
 

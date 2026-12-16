@@ -1,0 +1,89 @@
+# Certificate monitoring and revocation detections. DA-3.9.1 and DA-3.9.3, under KMP
+# Section 4.
+#
+# Each online issuing authority forwards its Certification Services audit events and the
+# Keyfactor Command alerts written to its Application log, as infra/crypto/pki/monitoring.yaml
+# sets out. Field names are those of the Windows add-on's XML events, and the Keyfactor
+# message's key=value pairs, confirmed against the first records.
+detections:
+  - name: Certificate nearing expiry
+    description: Keyfactor reports a certificate inside its profile's alert lead time. For a profile renewed by automation, the renewal has failed. The owning team, named in the certificate's Owner metadata, renews or replaces it.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" source="XmlWinEventLog:Application" "kestrel_alert=expiry"
+      | rex "profile=(?<profile>\S+) cn=\"(?<cn>[^\"]*)\" serial=(?<serial>\S+) expires=(?<expires>\S+) owner=\"(?<owner>[^\"]*)\""
+      | stats latest(expires) AS expires latest(owner) AS owner latest(profile) AS profile BY cn serial
+    severity: medium
+    security_domain: audit
+    queue: certificate-owners
+    schedule: "20 7 * * *"
+    earliest: -24h
+    suppress_fields: [serial]
+    drilldown:
+      name: Every Keyfactor alert for the certificate over the last month
+      search: index=wineventlog source="XmlWinEventLog:Application" "kestrel_alert=" "serial=$serial$" earliest=-30d
+
+  - name: Certificate outside the baseline found
+    description: Keyfactor found a certificate in KESTREL's networks with a key, curve, signature hash, or wildcard name outside the KMP's baseline. Most such certificates were not issued by KESTREL, so the Security Team finds the service presenting it and its owner.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" source="XmlWinEventLog:Application" "kestrel_alert=outside-baseline"
+      | rex "cn=\"(?<cn>[^\"]*)\" serial=(?<serial>\S+)"
+      | stats latest(_time) AS found BY cn serial
+    severity: medium
+    security_domain: audit
+    schedule: "25 7 * * *"
+    earliest: -24h
+    suppress_fields: [serial]
+    drilldown:
+      name: Every Keyfactor alert for the certificate over the last month
+      search: index=wineventlog source="XmlWinEventLog:Application" "kestrel_alert=" "serial=$serial$" earliest=-30d
+
+  # Approved requests come only from Keyfactor's service account and, for device
+  # certificates, from computer accounts enrolling automatically. monitoring.yaml lists them.
+  - name: Certificate issued outside an approved request
+    description: An issuing authority issued a certificate to a requester that is neither Keyfactor Command nor a computer account enrolling automatically. Someone reached the authority directly, so the Security Team identifies the certificate, and a Tier 0 administrator revokes it unless its request is found.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" EventCode=4887 host IN ("dc-ca-01*", "dc-ca-02*")
+      NOT Requester="KESTREL\\svc-keyfactor" NOT Requester="*$"
+      | stats count values(Subject) AS subjects values(RequestId) AS requests latest(_time) AS last_issued BY host Requester
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [host, Requester]
+    drilldown:
+      name: The authority's issuances over the last day
+      search: index=wineventlog sourcetype="XmlWinEventLog" EventCode=4887 host="$host$" earliest=-24h
+
+  # A revocation (4870) newer than the authority's last published list (4872), and more
+  # than an hour old, missed the KMP's publication time. revocation.yaml sets the hour.
+  - name: Revocation not published within the hour
+    description: An issuing authority revoked a certificate more than 60 minutes ago and has published no revocation list since. Relying parties still accept the certificate, so a Tier 0 administrator publishes the list at once and confirms the Online Responder answers revoked.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" EventCode IN (4870, 4872) host IN ("dc-ca-01*", "dc-ca-02*")
+      | stats max(eval(if(EventCode=4870, _time, null()))) AS last_revoked max(eval(if(EventCode=4872, _time, null()))) AS last_published
+      values(eval(if(EventCode=4870, SerialNumber, null()))) AS serials BY host
+      | eval waiting_minutes=round((now() - last_revoked) / 60)
+      | where last_revoked > coalesce(last_published, 0) AND waiting_minutes > 60
+      | table host serials last_revoked last_published waiting_minutes
+    severity: high
+    security_domain: access
+    schedule: "*/10 * * * *"
+    earliest: -8d
+    suppress_fields: [host]
+    drilldown:
+      name: The authority's revocations and publications over the last week
+      search: index=wineventlog sourcetype="XmlWinEventLog" EventCode IN (4870, 4872) host="$host$" earliest=-7d
+
+  - name: Issuing authority security or audit settings changed
+    description: An issuing authority's permissions, audit filter, certificate manager restrictions, or configuration changed. Any of these can undo role separation or blind the audit trail, so the change must match an approved change record.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" EventCode IN (4882, 4885, 4890, 4891, 4892) host IN ("dc-ca-01*", "dc-ca-02*")
+      | stats count values(EventCode) AS events latest(_time) AS last_change BY host
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [host]
+    drilldown:
+      name: The authority's configuration events over the last week
+      search: index=wineventlog sourcetype="XmlWinEventLog" EventCode IN (4882, 4885, 4890, 4891, 4892, 4897) host="$host$" earliest=-7d

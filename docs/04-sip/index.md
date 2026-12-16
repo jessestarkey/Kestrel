@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.28 |
-| Date | 2028-01-25 |
+| SIP Version | 0.29 |
+| Date | 2028-03-01 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -50,6 +50,7 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.26 | 2028-01-25 | KESTREL PMO ISSE | Added Microsoft Intune to DI-4.1's selection, co-managing the compliance workload so Entra ID receives each workstation's and session host's compliance state (CCB-2027-082) |
 | 0.27 | 2028-01-30 | KESTREL PMO ISSE | Took up SABER v2.0's Browser and Development Tool Extension Control under DI-5.1, scheduled with its other activities, CCB-2027-084 |
 | 0.28 | 2028-01-30 | KESTREL PMO ISSE | Recorded in RC-3.3 the three rebuild prerequisites not yet built in US Gov Arizona: GitLab and Artifactory backups, a circuit path to an Arizona hub, and a copy of the OpenTofu state |
+| 0.29 | 2028-03-01 | KESTREL PMO ISSE | Selected Entrust KeyControl Vault as the KMIP key manager for backup encryption, aligned the DI-5.2 and DI-5.3 tailoring with direct Defender for Endpoint onboarding, and corrected the categorization wording, CCB-2027-093 and CCB-2027-094 |
 
 ---
 
@@ -142,7 +143,7 @@ Each contract below groups the products bought under one vehicle. The Records co
 | C07 | CyberArk Privileged Access Manager, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, vulnerability disclosure | Standard Security Clause Library | Open | 19 |
 | C08 | Palo Alto Networks VM-Series, PA-Series, and Panorama | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, firmware signing | Standard Security Clause Library | Open | 21 |
 | C09 | Cisco ACI, APIC, and Identity Services Engine | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery, firmware signing | Standard Security Clause Library | Open | 10 |
-| C10 | Entrust nShield 5 HSMs | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, FIPS 140-3 Level 3 validation, firmware signing | Standard Security Clause Library | Open | 19 |
+| C10 | Entrust nShield 5 HSMs and KeyControl Vault for KMIP | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, FIPS 140-3 Level 3 validation, firmware signing | Standard Security Clause Library | Open | 19 |
 | C11 | Keyfactor Command, self-hosted | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 10 |
 | C12 | Infoblox NIOS and Threat Defense | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 6 |
 | C13 | Nozomi Networks Guardian and Central Management Console | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, CNSA 2.0 support or an NSA-approved exception or AO waiver, SBOM delivery | Standard Security Clause Library | Open | 8 |

@@ -1,5 +1,6 @@
-{
-  "antivirusEngine": {
-    "enforcementLevel": "{{ defender_endpoint_payload_vendor_enforcement if (kestrel_payload_vendor | default(false)) else defender_endpoint_enforcement }}"
-  }
-}
+{#- DI-5.2.1 and DI-5.4.7. A payload vendor host runs passive, where behavior monitoring cannot run. -#}
+{%- set passive = kestrel_payload_vendor | default(false) -%}
+{%- set engine = defender_endpoint_linux_settings.antivirusEngine | combine({
+      'enforcementLevel': defender_endpoint_payload_vendor_enforcement if passive else defender_endpoint_enforcement,
+      'behaviorMonitoring': 'disabled' if passive else defender_endpoint_linux_settings.antivirusEngine.behaviorMonitoring}) -%}
+{{ defender_endpoint_linux_settings | combine({'antivirusEngine': engine}) | to_nice_json(indent=2) }}

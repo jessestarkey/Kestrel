@@ -43,6 +43,8 @@ if any('gitlab-advanced-sast' in str(v) for v in cov.values()) and 'GITLAB_ADVAN
 # (2) Disabled rules and the baseline.
 disabled = set()
 for analyzer, body in rules.items():
+    if analyzer == 'kics':
+        continue  # IaC Scanning's rules, which infra/policy/iac/check.py holds to its own baseline
     for r in body.get('ruleset', []):
         if r.get('disable'):
             disabled.add((analyzer, r['identifier']['value']))

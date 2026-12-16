@@ -1,0 +1,47 @@
+# A pod may start in a workload namespace only while that namespace holds a network
+# policy that denies all traffic both ways. Most clusters allow every flow when no policy
+# is attached, so a namespace that lost its baseline would otherwise run wide open.
+# AP-2.17.1.
+#
+# The rule reads the namespaces and network policies Gatekeeper syncs into its cache, from
+# infra/kubernetes/admission/sync.yaml. It judges only the workload namespaces, which
+# carry a team label. A namespace the cache has not yet seen is not judged either, since
+# the cache fills a few seconds behind the API server.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: kestreldefaultdeny
+spec:
+  crd:
+    spec:
+      names:
+        kind: KestrelDefaultDeny
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package kestreldefaultdeny
+
+        namespace := ns {
+          ns := input.review.object.metadata.namespace
+        } else := ns {
+          ns := input.review.namespace
+        }
+
+        default_deny(p) {
+          object.get(p.spec, "podSelector", {}) == {}
+          {t | t := p.spec.policyTypes[_]} == {"Ingress", "Egress"}
+          count(object.get(p.spec, "ingress", [])) == 0
+          count(object.get(p.spec, "egress", [])) == 0
+        }
+
+        denies_by_default(ns) {
+          p := data.inventory.namespace[ns]["networking.k8s.io/v1"]["NetworkPolicy"][_]
+          default_deny(p)
+        }
+
+        violation[{"msg": msg}] {
+          ns := data.inventory.cluster["v1"]["Namespace"][namespace]
+          ns.metadata.labels["kestrel.mil/team"]
+          not denies_by_default(namespace)
+          msg := sprintf("namespace %v: has no network policy denying all traffic both ways, so this pod is refused", [namespace])
+        }

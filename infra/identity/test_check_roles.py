@@ -30,7 +30,7 @@ CASES = {
     'a safe user missing from the baseline': ('  - { group: KESTREL Platform Database Administrators', '  - { group: KESTREL Platform DB Administrators'),
     'a surface KESTREL does not have': ('surfaces: [ground-segment], roles: [cyberark/Safe approver] }', 'surfaces: [launch-site], roles: [cyberark/Safe approver] }'),
     'server administrators reaching the logging servers': ('  - { group: KESTREL Platform Server Administrators, excludes: [security-platform], ', '  - { group: KESTREL Platform Server Administrators, '),
-    'a Platform Team group administering the logging platform': ('jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }\n  - { group: KESTREL IT Operations Backup', 'jit: cyberark, surfaces: [datacenter, alternate-site, security-platform], roles: [cyberark/Safe user] }\n  - { group: KESTREL IT Operations Backup'),
+    'a Platform Team group administering the logging platform': ('jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }\n  - { group: KESTREL Fleet Operations Maintainers', 'jit: cyberark, surfaces: [datacenter, alternate-site, security-platform], roles: [cyberark/Safe user] }\n  - { group: KESTREL Fleet Operations Maintainers'),
 }
 failed = []
 for name, (old, new) in CASES.items():

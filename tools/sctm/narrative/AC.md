@@ -50,7 +50,7 @@ Individuals will be able to request access to the personal information KESTREL h
 
 ## AC-4
 
-Information flows will be enforced at every boundary. Workload security groups, ACI contracts, and Cilium network policies allow only each team's mapped flows, and the ground segment's conduits allow only approved traffic. Data loss prevention sits on every outbound path, and the partner API and the cross domain gateway check every release against its markings. Each agent tool call is checked against what its task authorized.
+Information flows will be enforced at every boundary. Workload security groups, ACI contracts, and Cilium network policies allow only each team's mapped flows, and the ground segment's conduits allow only approved traffic. Before deployment, the pipeline refuses a release whose network policies differ from the approved flow map. Data loss prevention sits on every outbound path, and the partner API and the cross domain gateway check every release against its markings. Each agent tool call is checked against what its task authorized.
 
 ## AC-4(4)
 
@@ -58,7 +58,7 @@ Both hubs will decrypt outbound TLS so its content can be inspected. Mutual TLS 
 
 ## AC-5
 
-Duties will be separated where combining them would let one person cause harm alone. No merge is approved by its own author. Key administration, key use, and key auditing are held by different roles. IT Operations provisions access, but the requester's team lead approves it.
+Duties will be separated where combining them would let one person cause harm alone. GitLab refuses an approval from a merge request's author or from anyone who committed to it. Before each release, the release pipeline resolves every approver and author to a person through Entra ID, and refuses a release whose approver is an author under another account. Key administration, key use, and key auditing are held by different roles for Key Vault, the HSMs, and the certificate authorities, and Azure Policy denies any Key Vault role that would let a person both manage and use a key. IT Operations provisions access, but the requester's team lead approves it.
 
 ## AC-6
 
@@ -66,7 +66,7 @@ Every identity will have only the access its role needs. Role bundles are scoped
 
 ## AC-6(1)
 
-Access to security functions will be limited to the roles that need it. The Security Team reads the asset inventory without the right to change it. Vault access is activated just in time, inside an administrative session. Deleting backups or shortening their retention needs a second approver.
+Access to security functions will be limited to the roles that need it. The Security Team reads the asset inventory without the right to change it. Vault access is activated just in time, inside an administrative session. Every Veeam role is held through vaulted Tier 0 accounts, and deleting backups or shortening their retention needs a second approver.
 
 ## AC-6(2)
 
@@ -86,7 +86,7 @@ Privileges will be reviewed on the AMP's cadence, with operator, platform admini
 
 ## AC-6(9)
 
-Every use of a privileged function will be logged, including every key operation, and CyberArk records every privileged session.
+Every use of a privileged function will be logged, and CyberArk records every privileged session. Every Key Vault and HSM key operation is logged to Splunk with its identity and result, and Splunk raises refused operations, bulk decryption, key exports, and access changes.
 
 ## AC-6(10)
 

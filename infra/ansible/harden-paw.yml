@@ -5,5 +5,14 @@
   hosts: privileged_access_workstations
   gather_facts: false
   roles:
-    - stig_windows
+    # The same STIG GPO set the server image takes, with Windows 11 in place of Server
+    # 2022. The Defender Antivirus STIG turns on real-time protection, behavior
+    # monitoring, and cloud protection, which DI-5.2.1 relies on.
+    - role: stig_windows
+      vars:
+        stig_windows_gpos:
+          - DoD Windows 11 v2r4/GPOs
+          - DoD Microsoft Defender Antivirus STIG v2r6/GPOs
+          - DoD Windows Defender Firewall STIG v2r2/GPOs
+          - DoD Microsoft Edge v2r3/GPOs
     - paw_baseline

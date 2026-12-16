@@ -8,7 +8,7 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'baseline.yaml'), encoding='utf-8').read()
 CASES = {
-    'a decision the board never approved': ('approved: CCB-2027-039', 'approved: CCB-2027-999'),
+    'a decision the board never approved': ('approved: CCB-2027-090', 'approved: CCB-2027-999'),
     'an area with no setting': ('    area: cookies\n', '    area: headers\n'),
     'two settings sharing an ID': ('  - id: RB-17\n', '  - id: RB-16\n'),
     'a setting with no required value': ('    required: runAsNonRoot is true\n', ''),

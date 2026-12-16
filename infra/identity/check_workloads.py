@@ -22,6 +22,10 @@ The rules:
   (11) Only the landing zone runner holds roles at the management group, and only
       Contributor and Role Based Access Control Administrator, which the management root
       limits to the delegate roles. DI-2.1.1.
+  (12) Only the release runner holds Microsoft Graph roles, and only User.Read.All and
+      GroupMember.Read.All, for the merge separation check. The Entra root holds its
+      principal ID, the same as the spokes' common values, and only the release runner's
+      namespace may reach Graph. AP-4.3.2.
 
 Run from the repository root: python infra/identity/check_workloads.py [register]
 """
@@ -140,6 +144,22 @@ for w in reg['identities']:
             errors.append(f"{w['name']}: spoke {r['spoke']} does not exist")
         elif not r['spoke'].endswith('-devtest') and w['name'] != 'runner-release':
             errors.append(f"{w['name']}: only the release pipeline may reach {r['spoke']}")
+
+# (12) Microsoft Graph roles.
+GRAPH_READ = {'User.Read.All', 'GroupMember.Read.All'}
+entra_vars = open(os.path.join(HERE, 'entra', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+entra_ids = dict(re.findall(r'^  ([a-z0-9-]+)\s*=\s*"([0-9a-f-]{36})"', entra_vars.split('workload_principal_ids')[-1], re.M))
+common_ids = dict(re.findall(r'^  ([a-z0-9-]+)\s*=\s*"([0-9a-f-]{36})"', common.split('workload_principal_ids')[-1], re.M))
+for w in reg['identities']:
+    g = w.get('graph_roles', [])
+    if g and (w['name'] != 'runner-release' or set(g) - GRAPH_READ):
+        errors.append(f"{w['name']}: only the release runner may hold Graph roles, and only {sorted(GRAPH_READ)}, not {g}")
+    if g and entra_ids.get(w['name']) != common_ids.get(w['name']):
+        errors.append(f"{w['name']}: the Entra root's principal ID must match spokes/common.tfvars")
+graph_pol = [d for _, d in docs if d['kind'] == 'CiliumClusterwideNetworkPolicy' and d['metadata']['name'] == 'release-runner-graph-egress']
+if any(w.get('graph_roles') for w in reg['identities']) and (len(graph_pol) != 1 or graph_pol[0]['spec']['endpointSelector']['matchLabels'] !=
+        {'k8s:io.kubernetes.pod.namespace': 'gitlab-runner-release', mech['pod_label']: 'true'}):
+    errors.append('only the release runner namespace\'s labeled pods may reach Graph, through release-runner-graph-egress')
 
 if errors:
     print('\n'.join(errors))

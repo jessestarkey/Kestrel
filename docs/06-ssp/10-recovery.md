@@ -30,16 +30,16 @@ Backups are checked, not assumed. Every backup job reports its result to Splunk:
 
 ## RC-2: Backup Data Protection
 
-Backups are a target in their own right, so KESTREL will protect them as carefully as production. Veeam's operators are a named Platform Team group. Deleting backups or shortening their retention needs a second approver through CyberArk's dual control. In the cloud, Azure Backup's multi-user authorization uses a Resource Guard held by the Tier 0 administrators, so the backup operators cannot override it themselves. The Security Team audits every such action in Splunk.
+Backups are a target in their own right, so KESTREL will protect them as carefully as production. The Veeam server holds every domain controller's image, so its roles are Tier 0, held through vaulted accounts the Tier 0 administrators check out of CyberArk. The console requires MFA, and no local or domain administrator holds a role. Deleting backups or shortening their retention needs a second approver through CyberArk's dual control. In the cloud, Azure Backup's multi-user authorization uses a Resource Guard held by the Tier 0 administrators, so the backup operators cannot override it themselves. The Security Team audits every such action in Splunk.
 
-Every backup set is encrypted under its own key. Veeam's keys are rooted in the nShield HSMs, and Azure Backup vaults use customer-managed keys in Key Vault Premium. Each mission team's data lake zone has its own backup key and vault, which keeps the payload vendor split intact in the backups too.
+Every backup set is encrypted under its own key. Veeam encrypts each job under its own key pair in Entrust KeyControl, which is rooted in the nShield HSMs and has a node at each site. Copies in the cloud and Azure Backup vaults use customer-managed keys in Key Vault Premium, and all backup traffic is encrypted. Each mission team's data lake zone has its own backup key and vault, which keeps the payload vendor split intact in the backups too.
 
 Every copy is also locked against change or deletion until its retention expires, even by a fully privileged account. StorageGRID's S3 Object Lock and immutable Blob storage hold each one in compliance mode. Copies leave the data center on two paths, to the alternate site and to US Gov Arizona, so no single site or region holds them all. A spill caught in a locked copy cannot be edited out. It is sanitized instead by destroying that backup set's key, which leaves the copy unreadable.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RC-2.1: Backup Access and Operations Security | Planned | AC-6(1), CP-9(7) | [RC-2.1](../04-sip/10-recovery.md#rc-21-backup-access-and-operations-security) |  |
-| RC-2.2: Backup Data Encryption | Planned | CP-9(8) | [RC-2.2](../04-sip/10-recovery.md#rc-22-backup-data-encryption) |  |
+| RC-2.1: Backup Access and Operations Security | Partially Does | AC-6(1), CP-9(7) | [RC-2.1](../04-sip/10-recovery.md#rc-21-backup-access-and-operations-security) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-2.2: Backup Data Encryption | Currently Does | CP-9(8) | [RC-2.2](../04-sip/10-recovery.md#rc-22-backup-data-encryption) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection)<br>KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#3-key-lifecycle-management) |
 | RC-2.3: Backup Immutability and Redundancy | Planned | CP-9, CP-9(3), CP-9(5) | [RC-2.3](../04-sip/10-recovery.md#rc-23-backup-immutability-and-redundancy) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 
 ## RC-3: Recovery Readiness

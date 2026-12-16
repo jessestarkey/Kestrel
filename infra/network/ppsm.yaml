@@ -1,0 +1,161 @@
+# KESTREL's approved ports, protocols, and services baseline. NE-2.12.1 and NE-2.12.2.
+#
+# Every port, protocol, and service that crosses a KESTREL boundary, as registered in the
+# DoD PPSM Registry under DoDI 8551.01. This file is the CMP's approved baseline, and
+# ppsm_wiki.py writes the matrix on the wiki from it. check_ppsm.py holds it to the rule
+# base, the circuits, and the system description: every allow rule that reaches outside
+# KESTREL needs an entry for each service it allows, and no entry may outlive its rule.
+#
+# Entries follow the registry's granularity: one per boundary, direction, protocol, and
+# port. Direction is the side that opens the session, so F31's indicators, which the data
+# center pulls, are outbound. A boundary is one of:
+#   bcap         The Boundary Cloud Access Point, between the cloud hub and DISN
+#   iap          DISA's internet access points, for the DMZ's internet-facing services
+#   disn-dc      The data center hub's own egress to DISN
+#   circuits     The dedicated circuits, which ride DISN through the access point
+#
+# CAL categories, as the program acts on them:
+#   permitted                  No condition beyond the registration
+#   permitted-with-mitigation  Allowed only with the mitigation the entry names
+#   restricted, banned         Never in an approved entry. Remediate or retire the service.
+# The Category Assurance List itself sits on DISA's PPSM site behind a CAC, so each
+# entry's category is the program's reading of it until the Security Team confirms it.
+
+registry:
+  network: NIPRNet
+  registered_by: Priya Raman, ISSO, for the Security Team
+  registered: 2028-03-01
+  record: The PPSM Registry entry for KESTREL, whose tracking identifier DISA's connection approval requires
+
+baseline:
+  version: '1.0'
+  approved_by: Configuration Control Board, with the ISSM's concurrence
+  decision: CCB-2027-094
+  cmp: Configuration Management Plan, appendix, Approved PPS Baseline
+
+entries:
+  - id: PPS-01
+    service: HTTPS
+    protocol: tcp
+    port: 443
+    applications: [ssl]
+    boundary: bcap
+    direction: inbound
+    rules: [inbound-to-the-edge]
+    flows: [F7, F14, F15, F17, F37, F38, F40, F44]
+    justification: Every user session reaches KESTREL only through the DMZ's edge services and VDI brokers, with CAC, ECA, or partner PKI credentials
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: TLS 1.2 or 1.3 under the KMP's TLS baseline, terminated at the DMZ edge and its WAF, never at a workload
+  - id: PPS-02
+    service: HTTPS
+    protocol: tcp
+    port: 443
+    applications: [ssl]
+    boundary: iap
+    direction: inbound
+    rules: [inbound-to-the-edge]
+    flows: [F7, F14, F15, F17, F37, F38, F40, F44]
+    justification: Partners, the performer, vendors, and the parent organization reach the DMZ from the internet, so the same listener is registered at DISA's internet access points
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: The same TLS baseline, and only the DMZ edge and VDI broker listeners are exposed
+  - id: PPS-03
+    service: HTTPS
+    protocol: tcp
+    port: 443
+    applications: [ssl]
+    boundary: bcap
+    direction: outbound
+    rules: [f30-mirror-to-package-sources, f30-dependency-track-to-advisory-feeds, f29-m365-dod, f29-dns-threat-feed, f12-f13-cds-provider]
+    flows: [F12, F13, F29, F30]
+    justification: Package and advisory pulls, the Microsoft 365 DoD tenant, the DNS threat feed, and the cross domain gateway's sessions with the enterprise solution
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only to named URL categories or the owners' published address lists, with Threat Prevention and URL filtering at the cloud hub
+  - id: PPS-04
+    service: HTTP, for certificate revocation
+    protocol: tcp
+    port: 80
+    applications: [ocsp, web-browsing]
+    boundary: bcap
+    direction: outbound
+    rules: [f29-revocation]
+    flows: [F29]
+    justification: DoD PKI publishes its CRLs and OCSP responses over HTTP, and the cloud's services check revocation against them
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only to crl.disa.mil and ocsp.disa.mil, whose responses are signed, with no other content allowed
+  - id: PPS-05
+    service: HTTPS
+    protocol: tcp
+    port: 443
+    applications: [ssl]
+    boundary: disn-dc
+    direction: outbound
+    rules: [f29-m365-dod, f11-f31-cssp, f29-dns-threat-feed, f29-paging]
+    flows: [F11, F29, F31]
+    justification: Telemetry and incident reports to the CSSP and its indicators back, the Microsoft 365 DoD tenant, the DNS threat feed, and paging
+    owner: Security Team
+    cal: permitted-with-mitigation
+    mitigation: Only to the owners' published address lists, with TLS under the KMP's baseline and inspection at the data center hub
+  - id: PPS-06
+    service: HTTP, for certificate revocation
+    protocol: tcp
+    port: 80
+    applications: [ocsp, web-browsing]
+    boundary: disn-dc
+    direction: outbound
+    rules: [f29-revocation]
+    flows: [F29]
+    justification: The data center's services and the PKI check revocation against DoD PKI's CRLs and OCSP responders
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only to crl.disa.mil and ocsp.disa.mil, whose responses are signed, with no other content allowed
+  - id: PPS-07
+    service: NTP
+    protocol: udp
+    port: 123
+    applications: [ntp]
+    boundary: disn-dc
+    direction: outbound
+    rules: [f29-time]
+    flows: [F29]
+    justification: The data center's time servers take time from the two DoD stratum 1 servers, and every other KESTREL host takes time from them
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only from the time segment to the two named DoD servers, never from any other host
+  - id: PPS-08
+    service: IKEv2
+    protocol: udp
+    port: 500
+    applications: [ike]
+    boundary: circuits
+    direction: both
+    circuits: [dc-a, dc-b, alt-a]
+    justification: Each circuit carries an IPsec tunnel between the firewalls, since ExpressRoute private peering is not encrypted
+    owner: Platform Team
+    cal: permitted
+  - id: PPS-09
+    service: IPsec ESP
+    protocol: ip
+    port: 50
+    applications: [ipsec-esp]
+    boundary: circuits
+    direction: both
+    circuits: [dc-a, dc-b, alt-a]
+    justification: Every flow between the sites and the cloud rides these tunnels, under the CNSA tunnel profile in hybrid-connectivity.yaml
+    owner: Platform Team
+    cal: permitted
+
+# Flows that cross the boundary without a network port, protocol, or service to register.
+exclusions:
+  - flow: F28
+    reason: Government media carried by hand to the data center's media intake station, with no network connection
+
+# Crossings not yet designed, each registered before it carries traffic.
+pending:
+  - flow: F33
+    need: Each operating site's backhaul to the IT/OT DMZ, an encrypted tunnel over a DISN transport, registered once its ground segment firewall design names the tunnel's protocols
+    owner: Fleet Operations
+    needed_by: 2028-12-31

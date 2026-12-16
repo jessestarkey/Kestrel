@@ -1,7 +1,7 @@
 """Prove check.py rejects a broken endpoint coverage baseline.
 
-Each case edits a copy of coverage.yaml, or of the firewall rule base, and expects the
-check to fail for its own reason.
+Each case edits a copy of coverage.yaml, the firewall rule base, or the sensor role's
+defaults, and expects the check to fail for its own reason.
 Run from the repository root: python infra/endpoint/test_check.py
 """
 import os, subprocess, sys, tempfile
@@ -9,8 +9,10 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 RB = os.path.join(ROOT, 'infra', 'network', 'rulebase.yaml')
+DE = os.path.join(ROOT, 'infra', 'ansible', 'roles', 'defender_endpoint', 'defaults', 'main.yml')
 ORIG = {'baseline': open(os.path.join(HERE, 'coverage.yaml'), encoding='utf-8').read(),
-        'rulebase': open(RB, encoding='utf-8').read()}
+        'rulebase': open(RB, encoding='utf-8').read(),
+        'defender': open(DE, encoding='utf-8').read()}
 # Each case is (file, text to replace, its replacement, a phrase the failure must contain).
 CASES = {
     'a host in no class': ('baseline', '    groups: [infoblox_grid_master]\n', '', 'in no class or exclusion'),
@@ -35,6 +37,23 @@ CASES = {
     'a pilot the code does not hold': ('baseline', 'text: "trusted_launch_enabled = true"', 'text: "trusted_launch_enabled = false"', 'boot setting is not in'),
     'a planned boot setting with nothing remaining': ('baseline', '    boot: { method: Trusted Launch, status: planned, note: Needs azurerm 5.14 or later, where KESTREL pins 4.14, and the same dedicated host pilot as VDI }',
                                                       '    boot: { method: Trusted Launch, status: planned }', 'says what remains'),
+    'an engine that only scans on demand': ('baseline', '    antimalware: { engine: real_time, tamper: audit }\n    sensor: { method: image, then onboarding script at provisioning, mode: audit }\n    integrity: AIDE',
+                                            '    antimalware: { engine: on_demand, tamper: audit }\n    sensor: { method: image, then onboarding script at provisioning, mode: audit }\n    integrity: AIDE', 'must run in real time'),
+    'a class with no engine and no reason': ('baseline', '    antimalware: { engine: none, note: Defender for Endpoint does not run on AKS nodes. Runtime protection comes from DI-5.2.5 in Phase 2, and Microsoft maintains the node images }',
+                                             '    antimalware: { engine: none }', 'says why'),
+    'a passive engine outside the payload vendor hosts': ('baseline', 'note: A host with kestrel_payload_vendor runs passive, with no behavior monitoring', 'note: These hosts run passive, with no behavior monitoring', 'payload vendor hosts it applies to'),
+    'behavior monitoring off on RHEL': ('defender', '    behaviorMonitoring: enabled', '    behaviorMonitoring: disabled', 'behavior monitoring and scheduled scans'),
+    'unwanted applications only audited': ('defender', '      - { key: potentially_unwanted_application, value: block }', '      - { key: potentially_unwanted_application, value: audit }', 'block potentially unwanted'),
+    'signatures not updated automatically': ('defender', '    automaticDefinitionUpdateEnabled: true', '    automaticDefinitionUpdateEnabled: false', 'update its signatures'),
+    'every sample sent to Microsoft': ('defender', '    automaticSampleSubmissionConsent: safe', '    automaticSampleSubmissionConsent: all', 'only safe samples'),
+    'Windows tamper protection only auditing': ('baseline', '    os: windows\n    antimalware: { engine: real_time, tamper: block }\n    sensor: { method: onboarding script at provisioning',
+                                                '    os: windows\n    antimalware: { engine: real_time, tamper: audit }\n    sensor: { method: onboarding script at provisioning', 'must be block'),
+    'tamper protection off in the tenant': ('baseline', '    windows: on\n', '    windows: off\n', 'must be on in the tenant'),
+    'Windows verification skipping tamper protection': ('defender', '  - IsTamperProtected\n', '', 'verification must check tamper protection'),
+    'a tamper protection owner outside Tier 0': ('baseline', '    owner: KESTREL Tier 0 Identity Administrators', '    owner: KESTREL Platform Cloud Administrators', 'must be a Tier 0 group'),
+    'a change without the Security Team': ('baseline', '    change_approval: Security Team', '    change_approval: Platform Team', "Security Team's approval"),
+    'another group able to change it unrecorded': ('baseline', '      - group: KESTREL EDR Responders\n', '      - group: KESTREL EDR Responder\n', 'interim holder with a reason'),
+    'a verification that misses hosts': ('baseline', 'verification: infra/ansible/verify-endpoint-protection.yml', 'verification: infra/ansible/watch-file-integrity.yml', 'differently from onboarding'),
     'an exclusion with nothing covering it': ('baseline', "    covered_by: The management controller baseline under DI-3.2.5, on the out-of-band networks\n", '', 'what covers it'),
 }
 check = os.path.join(HERE, 'check.py')
@@ -42,10 +61,11 @@ failed = []
 for name, (which, old, new, expect) in CASES.items():
     assert ORIG[which].count(old) == 1, f'{name}: the case no longer matches its file'
     with tempfile.TemporaryDirectory(dir=HERE) as tmp:
-        base, rb = os.path.join(tmp, 'coverage.yaml'), os.path.join(tmp, 'rulebase.yaml')
-        for path, key in ((base, 'baseline'), (rb, 'rulebase')):
+        base, rb, de = os.path.join(tmp, 'coverage.yaml'), os.path.join(tmp, 'rulebase.yaml'), os.path.join(tmp, 'defender.yml')
+        for path, key in ((base, 'baseline'), (rb, 'rulebase'), (de, 'defender')):
             open(path, 'w', encoding='utf-8').write(ORIG[key].replace(old, new) if key == which else ORIG[key])
-        r = subprocess.run([sys.executable, check, base], capture_output=True, text=True, env=dict(os.environ, ENDPOINT_RULEBASE=rb))
+        env = dict(os.environ, ENDPOINT_RULEBASE=rb, ENDPOINT_DEFENDER=de)
+        r = subprocess.run([sys.executable, check, base], capture_output=True, text=True, env=env)
     ok = r.returncode != 0 and expect in r.stdout
     failed += [] if ok else [name]
     print(f"{'rejected' if ok else 'ACCEPTED'}: {name}" + ('' if ok else '\n' + r.stdout + r.stderr))

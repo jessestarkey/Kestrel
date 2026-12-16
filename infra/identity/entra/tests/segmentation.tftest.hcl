@@ -2,6 +2,15 @@
 # no tenant: tofu test, from infra/identity/entra.
 
 mock_provider "azuread" {
+  mock_resource "azuread_app_role_assignment" {
+    defaults = { id = "/servicePrincipals/99999999-9999-9999-9999-999999999999/appRoleAssignedTo/x" }
+  }
+  mock_data "azuread_service_principal" {
+    defaults = {
+      object_id    = "99999999-9999-9999-9999-999999999999"
+      app_role_ids = { "User.Read.All" = "df021288-bdef-4463-88db-98f22de89214", "GroupMember.Read.All" = "98830695-27a2-44f7-8c18-0c3ebc9698f6" }
+    }
+  }
   mock_resource "azuread_user" {
     defaults = { object_id = "88888888-8888-8888-8888-888888888888" }
   }

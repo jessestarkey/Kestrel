@@ -54,11 +54,11 @@ After a change is made, the controls its impact analysis identified will be chec
 
 ## CM-5
 
-Only approved people and pipelines will be able to change production. Each team's pipeline identity reaches only its own repositories and dev/test spoke. Only the release identity, on a separate protected runner, can deploy to production, and it is unlocked only by Certification to Field's approval. Protected branches require a second reviewer and signed commits, with no administrator bypass. Training identities write only to their own run's output.
+Only approved people and pipelines will be able to change production. Each team's pipeline identity reaches only its own repositories and dev/test spoke. Only the release identity, on a separate protected runner, can deploy to production, and it is unlocked only by Certification to Field's approval. GitLab's group approval policy requires a second reviewer on every merge to a protected branch and closes protected branches to pushes, with no bypass for any user, role, or token. The group push rule rejects unsigned commits. A daily scan checks every repository against this standard and opens an issue in any repository that has drifted. Training identities write only to their own run's output.
 
 ## CM-5(1)
 
-GitLab will enforce those restrictions and record each one. Every review, approval, dismissal, and override streams to Splunk, where Platform Team administrators cannot change it. Each approval is checked against the approver's entitlement in Entra ID Governance at the time it was given.
+GitLab enforces those restrictions at the group, through an approval policy and a push rule that no project can loosen, and records each one. Every review, approval, dismissal, and override streams to Splunk, where Platform Team administrators cannot change it. Before the release key signs a release, the release pipeline checks each approver's entitlement in Entra ID and refuses a release with an approver who lacks it.
 
 ## CM-6
 
@@ -66,7 +66,7 @@ Each class of asset will be configured to its baseline's settings. Domain contro
 
 ## CM-6(1)
 
-Settings will be applied and checked automatically. OpenTofu and Ansible apply them, Azure Policy and Conftest check infrastructure as code before it deploys, and Gatekeeper rejects non-compliant workloads at admission. Azure Machine Configuration, Defender for Cloud CSPM, and ACAS STIG audits then check running systems continuously, and results feed compliance dashboards in Splunk.
+Settings will be applied and checked automatically. OpenTofu and Ansible apply them, Azure Policy and Conftest check infrastructure as code before it deploys, and Gatekeeper rejects non-compliant workloads at admission. GitLab IaC Scanning checks every infrastructure change on each merge request, and a new Critical or High finding holds the merge, with each accepted deviation recorded and reviewed each quarter. Azure Machine Configuration, Defender for Cloud CSPM, and ACAS STIG audits then check running systems continuously, and results feed compliance dashboards in Splunk.
 
 ## CM-6(2)
 

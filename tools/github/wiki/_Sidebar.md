@@ -35,12 +35,15 @@
 - [AI Component Catalog](AI-Component-Catalog)
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
 - [Interim Authorization to Test](Interim-Authorization-to-Test)
+- [Ongoing Authorization](Ongoing-Authorization)
+- [Ports, Protocols, and Services Matrix](Ports-Protocols-and-Services-Matrix)
 - [Appointment Letter Template](Appointment-Letter-Template)
 - [AO Incident Report Template](AO-Incident-Report-Template)
 
 **Runbooks**
 
 - [Break-Glass Account Retrieval](Break-Glass-Account-Retrieval)
+- [Certificate Revocation](Certificate-Revocation)
 - [HSM Security World Ceremony](HSM-Security-World-Ceremony)
 
 **Authorization documents**
