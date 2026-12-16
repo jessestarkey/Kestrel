@@ -113,3 +113,16 @@ run "the_nsg_admits_the_cluster_and_load_balancer_before_denying_the_rest" {
     error_message = "Every vault's rules come before any other rule that could admit its address (DA-3.11.1)."
   }
 }
+
+run "defender_watches_the_vaults_and_exports_its_alerts" {
+  command = plan
+
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.key_vaults.resource_type == "KeyVaults" && azurerm_security_center_subscription_pricing.key_vaults.tier == "Standard"
+    error_message = "Defender for Key Vault is on for the subscription (DA-3.12.2)."
+  }
+  assert {
+    condition     = azurerm_security_center_automation.export.action[0].resource_id == var.log_analytics_workspace_id && azurerm_security_center_automation.export.source[0].event_source == "Alerts"
+    error_message = "Defender's alerts are exported to the security workspace, where Splunk queries them."
+  }
+}

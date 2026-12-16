@@ -1,0 +1,78 @@
+# How KESTREL watches its certificates. DA-3.9.1, under KMP Section 4.
+#
+# Four watches run, each catching what the others miss:
+#   1. Keyfactor Command's expiration alerts, for every certificate it inventories.
+#   2. The Certification Services audit events from each issuing authority, which show an
+#      issuance no approved channel requested.
+#   3. Keyfactor's discovery scans and a collection of certificates outside the baseline.
+#   4. The daily probe in tools/certs/probe.py, which checks what each endpoint presents:
+#      its chain, its name, its issuer, and its renewal window.
+# Splunk raises the findings from the first two, through detections/certificate-lifecycle.yaml.
+# check_lifecycle.py tests this file against certificate-profiles.yaml, renewal.yaml, and
+# the detections.
+
+# Keyfactor writes each alert to the Application log of the issuing authority hosts, as
+# its event logger handler allows, so one forwarder carries alerts and audit events. The
+# message body is key=value text Splunk can read without a parser of its own. The tokens
+# in braces are Keyfactor's substitutions, confirmed against the installed release.
+keyfactor:
+  release: "25.4"
+  handler: event logger
+  log_target: certificate_authorities
+  messages:
+    expiry: 'kestrel_alert=expiry profile={template} cn="{cn}" serial={serial} expires={expdate} owner="{metadata:Owner}"'
+    outside-baseline: 'kestrel_alert=outside-baseline cn="{cn}" serial={serial}'
+
+# Every certificate KESTREL issues carries the owning team in Keyfactor's Owner metadata
+# field, which the request workflow requires. An expiration alert goes to that team.
+owner_metadata: Owner
+
+# One expiration alert per profile. A profile renewed by automation alerts only once its
+# renewal is overdue, so the alert means renewal failed. A manual or maintenance-window
+# profile alerts before its renewal window opens, so the owner has time to arrange it.
+expiration_alerts:
+  - { profile: workload-tls, lead_days: 21 }
+  - { profile: device-8021x, lead_days: 21 }
+  - { profile: aircraft-station, lead_days: 120 }
+  - { profile: code-signing, lead_days: 45 }
+  - { profile: breakglass, lead_days: 45 }
+
+# The authorities' own certificates, and the external anchors the identity provider
+# trusts, renew only at a key ceremony or from their issuer, so each alerts a year or
+# more ahead.
+authority_alerts:
+  - { authority: kestrel-root-ca, lead_days: 730 }
+  - { authority: kestrel-issuing-ca-1, lead_days: 365 }
+  - { authority: kestrel-issuing-ca-2, lead_days: 365 }
+  - { authority: kestrel-breakglass-ca, lead_days: 365 }
+  - { authority: kestrel-mesh-ca, lead_days: 180 }
+external_anchor_lead_days: 180
+
+# Endpoints renewal.yaml lists as pending, whose product is not yet selected. Each one's
+# certificate is found by discovery and alerted under its profile until it is registered.
+pending:
+  access-proxy: discovery
+
+# Profiles no expiration alert needs, and why.
+not_alerted:
+  mesh-workload: Mesh identities last 24 hours and istiod renews them. The mesh authority's own certificate is alerted above.
+
+# The identities whose requests count as approved. An issuance requested by anyone else
+# means a certificate came from an authority without passing Keyfactor or autoenrollment.
+approved_requesters:
+  - { account: 'KESTREL\svc-keyfactor', for: every profile Keyfactor issues, including cert-manager's requests }
+  - { account: 'computer accounts', for: device-8021x, through autoenrollment }
+
+# Keyfactor's SSL discovery scans each site's networks weekly, and its results join the
+# inventory. A collection holds every certificate outside the baseline, and its alert goes
+# to the Security Team. The thresholds are the KMP's Section 1 baseline.
+discovery:
+  networks: [the data center segments, the alternate site segments, every spoke's address space]
+  schedule: weekly
+baseline_collection:
+  name: KESTREL outside the baseline
+  rsa_min_bits: 3072
+  ec_curves: [P-384]
+  signature_hashes: [SHA384, SHA512]
+  wildcards: false
+  alert_to: Security Team

@@ -1,0 +1,77 @@
+# When KESTREL revokes a certificate, who may ask, who authorizes, and how fast the
+# revocation reaches relying parties. DA-3.9.3, under KMP Section 4.
+#
+# check_revocation.py tests this file against certificate-profiles.yaml, the AMP's
+# break-glass rule, the adcs_authority role's settings, and the revocation detections.
+# The Certificate Revocation runbook carries out each case.
+
+# The most time allowed from an authorized revocation to an updated revocation list and
+# OCSP response, for every online issuing authority.
+publish_within_minutes: 60
+
+# Who may ask for a revocation, and who authorizes it. The authorizer is always a Tier 0
+# administrator who did not ask, and Keyfactor Command records both.
+requesters: [the owning team, the Security Team, the ISSM]
+authorizer: a Tier 0 administrator other than the requester
+
+# Each case, with its RFC 5280 reason code, how soon it must be revoked once known, and
+# what else happens. Every profile in certificate-profiles.yaml falls under at least one
+# case. A case for all applies to every profile except those under not_revoked.
+cases:
+  - id: key-compromise
+    reason: keyCompromise
+    revoke_within_hours: 1
+    applies_to: all
+    also: The Security Team opens an incident under the IRP, and the owner gets a replacement through Automated Certificate Renewal with a new key.
+
+  - id: ca-compromise
+    reason: cACompromise
+    revoke_within_hours: 1
+    applies_to: [kestrel-issuing-ca-1, kestrel-issuing-ca-2, kestrel-breakglass-ca, kestrel-mesh-ca]
+    also: The root revokes the authority at a key ceremony, every certificate it issued is reissued under a new authority, and the AO is told as a severity 1 incident.
+
+  - id: decommissioning
+    reason: cessationOfOperation
+    revoke_within_hours: 24
+    applies_to: all
+    also: Retiring a service, device, or account in Assets triggers the request, so nothing retired keeps a valid certificate.
+
+  - id: role-change
+    reason: affiliationChanged
+    revoke_within_hours: 24
+    applies_to: all
+    also: A person's role change under the AMP, or a workload moving spokes, triggers the request.
+
+  - id: superseded
+    reason: superseded
+    revoke_within_hours: 24
+    applies_to: [code-signing, breakglass, aircraft-station]
+    also: A manual replacement revokes the certificate it replaces, since these profiles do not expire within days.
+
+  - id: lost-aircraft
+    reason: keyCompromise
+    revoke_within_hours: 1
+    applies_to: [aircraft-station]
+    also: Fleet Operations supersedes every datalink key the aircraft shared, fleet-wide, from the nShield HSMs by key loader, and the Security Team opens an incident.
+
+# Profiles that revocation does not reach, and why.
+not_revoked:
+  mesh-workload: Mesh identities last 24 hours and are not revoked. A compromised workload is removed from the mesh by its authorization policy, and the mesh authority is rotated if its key is exposed.
+
+# How each online authority publishes. These mirror the adcs_authority role's defaults.
+publication:
+  base_crl_days: 7
+  base_overlap_days: 2
+  delta_crl_hours: 24
+  delta_overlap_hours: 12
+  ocsp_refresh_minutes: 15
+  # The runbook publishes a new base and delta list with certutil -crl as soon as it
+  # revokes, then confirms the responder answers revoked for the serial number.
+  publish_on_revoke: true
+
+# Relying parties that cache revocation data, and how long a revocation may take to
+# reach each one after it is published.
+relying_parties:
+  - { who: Windows hosts and servers, checks: OCSP first, then the delta list, staleness: "Up to the responder's 15-minute refresh" }
+  - { who: Entra ID certificate-based authentication, checks: The revocation list only, staleness: "Up to the list's next update, as Entra ID caches it" }
+  - { who: Ground control stations and aircraft, checks: A cached revocation list, staleness: "Refreshed daily and before each flight" }

@@ -192,6 +192,43 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # Each online issuing authority's Certification Services audit events, and the Keyfactor
+  # Command alerts its event logger handler writes to the same hosts' Application log.
+  # DA-3.9.1 and DA-3.9.3, under infra/crypto/pki/monitoring.yaml.
+  - id: certificate-authorities
+    outcome: DA-3.9
+    what: The issuing authorities' issuance, revocation, publication, and configuration events, and Keyfactor's expiry and baseline alerts
+    collected_at: data_center
+    transport: Universal forwarders on the issuing authority hosts
+    index: wineventlog
+    parser: { kind: vendor-addon, product: Microsoft Windows }
+    # Only the Certification Services events, 4868 to 4898, and Keyfactor's own entries.
+    # The rest of these hosts' logs travel with every server's, under the hosts source.
+    # Confirm the source name Keyfactor's event logger writes on the installed release.
+    forward:
+      groups: [certificate_authorities]
+      inputs:
+        "WinEventLog://Security": { renderXml: "true", whitelist: "4868-4898" }
+        "WinEventLog://Application": { renderXml: "true", whitelist: "SourceName=%^Keyfactor%" }
+    data_models: [Change]
+    # A few megabytes a day, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: configured
+
+  # Defender for Key Vault's alerts, exported continuously from each subscription to the
+  # security workspace and queried there, as platform.yaml's securityalert input does.
+  - id: vault-alerts
+    outcome: DA-3.12
+    what: Defender for Cloud's alerts, among them Defender for Key Vault's, from every subscription
+    collected_at: cloud
+    transport: Defender for Cloud's continuous export to the security workspace, and the Microsoft Cloud Services add-on's query of the workspace
+    index: alerts
+    parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
+    data_models: [Alerts]
+    # A few alerts a day, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: configured
+
   - id: secret-expiry
     outcome: ID-3.6
     what: The daily secret expiry job's finding for each vaulted secret, with its owner, rotation method, and expiry date, never its value

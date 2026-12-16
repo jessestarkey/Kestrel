@@ -1,0 +1,84 @@
+# Who administers, uses, and audits each key service. DA-3.6.1, under KMP Section 5.
+#
+# The SADD keeps three roles apart. Tier 0 administrators manage keys, workload identities
+# and Fleet Operations' key loading staff use them, and the Security Team audits them. No
+# holder appears in two roles, and no identity can both authorize a key operation and
+# perform it. check_separation.py tests this file against the vault module, the identity
+# baseline, the HSM security world, and the Azure Policy that closes the escape hatches.
+#
+# Holders are groups, role labels from the security world, or a class of identity. A
+# person may sit in two groups only where this file says how the overlap is kept apart.
+
+services:
+  - id: key-vault
+    product: Azure Key Vault Premium, each spoke's vault and its recovery vault
+    administer:
+      holders: [KESTREL Tier 0 Identity Administrators]
+      via: The KESTREL Key Administrator custom role, eligible only, activated through PIM for one hour
+      # Activation needs another Tier 0 administrator's approval. PIM never lets a
+      # requester approve their own request.
+      authorized_by: another member of KESTREL Tier 0 Identity Administrators, through PIM
+    use:
+      holders: [workload identities]
+      via: One Key Vault user role on one named key or secret, granted in OpenTofu
+      authorized_by: a reviewed merge request to the spoke's values, applied by the pipeline
+    audit:
+      holders: [KESTREL Security Readers]
+      via: Splunk, which receives every vault operation and every access change
+
+  - id: nshield
+    product: Entrust nShield 5 HSMs, under security world kestrel-world-1
+    administer:
+      holders: [administrator card set]
+      via: A quorum of two administrator cards, at the module
+      authorized_by: a dual-control checkout from the KESTREL-HSM safe, approved by KESTREL HSM Custodians
+    use:
+      holders: [operator card sets, Fleet Operations key loading staff]
+      via: A quorum of operator cards for row 13 keys, and key loaders filled under the datalink card set
+      authorized_by: the card set's own quorum, so no one holder can use a key
+    audit:
+      holders: [KESTREL Security Readers]
+      via: The modules' signed audit log, forwarded to Splunk's hsm index
+
+  - id: pki
+    product: Active Directory Certificate Services issuing authorities, with Keyfactor Command
+    administer:
+      holders: [KESTREL Tier 0 Key Custodians]
+      via: The CA Administrator role, through an account checked out of the KESTREL-PKI safe
+      authorized_by: a dual-control checkout from the KESTREL-PKI safe, approved by KESTREL PKI Officers
+    use:
+      holders: [Keyfactor Command service account]
+      via: The Certificate Manager role, which issues and revokes, for requests Keyfactor's workflow has approved
+      authorized_by: a Tier 0 administrator's approval in Keyfactor for each revocation and each manual issuance
+    audit:
+      holders: [KESTREL Security Readers]
+      via: Each authority's Certification Services audit events, forwarded to Splunk
+    # AD CS refuses every action to an account holding more than one CA role once role
+    # separation is on. The adcs_authority role turns it on.
+    role_separation: true
+
+# The Security Team members who hold HSM cards. The security world gave the ISSM an
+# administrator card and two ISSOs operator cards before this register existed, so a card
+# holder never reviews the audit records of a card set they hold. Those records go to an
+# auditor who holds no card. The CCB decides whether the next ceremony moves the cards.
+card_holding_auditors:
+  - { holder: ISSM, holds: [administrator card set], reviewed_by: ISSO 3 }
+  - { holder: ISSO 1, holds: [root-ca, kek-export], reviewed_by: ISSO 3 }
+  - { holder: ISSO 2, holds: [fleet-signing, datalink], reviewed_by: ISSO 3 }
+
+# Escrow recovery, KMP Section 3. The two who approve the recovery are never the two
+# whose administrator cards perform it.
+escrow_recovery:
+  approvers: [ISSM, a Tier 0 administrator]
+  performers: two administrator card holders other than either approver
+
+# The escape hatches the SADD names, and what closes each one.
+escape_hatches:
+  - hatch: An Owner or User Access Administrator grants a person a Key Vault role that reads secrets or uses keys
+    closed_by: kestrel-keyvault-role-separation
+  - hatch: Anyone holds Key Vault Administrator, which both manages and uses every object
+    closed_by: kestrel-keyvault-role-separation
+  - hatch: A vault switches to access policies, under which a Contributor can grant itself data access
+    closed_by: kestrel-keyvault-rbac-authorization
+  - hatch: An Owner creates a service principal and grants it a key user role
+    closed_by: The key access detections, which raise every access change on a vault for the Security Team

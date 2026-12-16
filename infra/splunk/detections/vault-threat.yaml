@@ -1,0 +1,111 @@
+# Key Vault protection and threat detections. DA-3.12.1 and DA-3.12.2, under KMP
+# Section 5.
+#
+# These watch the vaults as a system, while the secret expiry detections watch the
+# secrets in them and the key access detections watch who uses keys. Purge protection
+# makes a deletion recoverable for 90 days, so a deletion is raised at once, while the
+# vault can still be recovered. Defender for Key Vault's alerts reach the security
+# workspace by continuous export and Splunk queries them. Field names are those tables'
+# columns, confirmed against the first records.
+detections:
+  - name: Many secrets read by one identity
+    description: One identity read five or more different secrets from a vault within fifteen minutes. Each workload is granted only the few secrets it needs, so this pattern suggests a stolen identity harvesting a vault.
+    search: >-
+      index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" OperationName="SecretGet" ResultSignature="OK"
+      | eval caller=coalesce(identity_claim_upn_s, identity_claim_appid_g, identity_claim_oid_g)
+      | rex field=id_s "/secrets/(?<secret>[^/]+)"
+      | stats dc(secret) AS secrets values(secret) AS names BY caller Resource
+      | where secrets >= 5
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [caller, Resource]
+    drilldown:
+      name: The vault's secret reads over the last day
+      search: index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" Resource="$Resource$" OperationName="SecretGet" earliest=-24h
+
+  - name: Vault or vault object deleted
+    description: A Key Vault, or a key, secret, or certificate in one, was deleted. No KESTREL job deletes vault objects, so the owner confirms the deletion was intended or a Tier 0 administrator recovers it within the 90-day retention.
+    search: >-
+      (index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" OperationName IN ("KeyDelete", "SecretDelete", "CertificateDelete", "VaultDelete"))
+      OR (index=azure Type=AzureActivity ActivityStatusValue=Success OperationNameValue="MICROSOFT.KEYVAULT/VAULTS/DELETE")
+      | eval caller=coalesce(identity_claim_upn_s, identity_claim_appid_g, identity_claim_oid_g, Caller), vault=coalesce(Resource, _ResourceId)
+      | stats count values(OperationName) AS operations values(OperationNameValue) AS activity values(id_s) AS objects BY caller vault
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [caller, vault]
+    drilldown:
+      name: The caller's vault operations over the last day
+      search: index=azure (Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT") OR (Type=AzureActivity OperationNameValue="MICROSOFT.KEYVAULT/*") earliest=-24h
+
+  - name: Vault purge attempted
+    description: Someone tried to purge a deleted vault, key, secret, or certificate. Purge protection refuses it inside the retention window, so an attempt is either a mistake or an effort to destroy key material, and the Security Team treats it as an incident until shown otherwise.
+    search: >-
+      (index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" OperationName IN ("KeyPurge", "SecretPurge", "CertificatePurge"))
+      OR (index=azure Type=AzureActivity OperationNameValue="MICROSOFT.KEYVAULT/LOCATIONS/DELETEDVAULTS/PURGE/ACTION")
+      | eval caller=coalesce(identity_claim_upn_s, identity_claim_appid_g, identity_claim_oid_g, Caller)
+      | stats count values(OperationName) AS operations values(OperationNameValue) AS activity values(ResultSignature) AS results BY caller
+    severity: critical
+    security_domain: threat
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [caller]
+    drilldown:
+      name: The caller's vault operations over the last day
+      search: index=azure (Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT") OR (Type=AzureActivity OperationNameValue="MICROSOFT.KEYVAULT/*") earliest=-24h
+
+  # A vault's protection is its properties, its diagnostic setting, and the policies that
+  # hold them. Azure Policy denies weakening the first, so a change here is someone trying
+  # or a policy exemption being made.
+  - name: Vault protection or logging changed
+    description: A person changed a Key Vault's properties, changed or removed its diagnostic setting, or created a policy exemption. Each could weaken purge protection, network isolation, or the logging that every other vault detection depends on.
+    search: >-
+      index=azure Type=AzureActivity CategoryValue=Administrative Caller="*@*"
+      ((OperationNameValue="MICROSOFT.KEYVAULT/VAULTS/WRITE")
+      OR (OperationNameValue IN ("MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/WRITE", "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE") _ResourceId="*/providers/microsoft.keyvault/vaults/*")
+      OR (OperationNameValue="MICROSOFT.AUTHORIZATION/POLICYEXEMPTIONS/WRITE"))
+      | stats count values(OperationNameValue) AS operation values(ActivityStatusValue) AS status latest(_time) AS last_change BY Caller _ResourceId
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [Caller, _ResourceId]
+    drilldown:
+      name: The person's cloud changes over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" CategoryValue=Administrative earliest=-24h
+
+  - name: Defender for Key Vault alert
+    description: Defender for Key Vault raised an alert, such as access from an unusual application or location, or an unusual volume of operations. The Security Team correlates it with the key access records for the same identity.
+    search: >-
+      index=alerts Type=SecurityAlert AlertType="KV_*"
+      | stats count values(AlertName) AS alerts values(AlertSeverity) AS severity latest(_time) AS last_seen BY CompromisedEntity
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [CompromisedEntity]
+    drilldown:
+      name: Defender for Key Vault alerts over the last week
+      search: index=alerts Type=SecurityAlert AlertType="KV_*" earliest=-7d
+
+  # Every vault logs at least daily, since the daily key job reads each key from both of
+  # its vaults. A vault with no records for 26 hours has lost its logging.
+  - name: Vault logs stopped
+    description: A Key Vault that sent records in the last week has sent none for 26 hours, so its operations are no longer reaching Splunk and every other vault detection is blind to it.
+    search: >-
+      index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" earliest=-7d
+      | stats max(_time) AS last_record BY Resource
+      | eval age_hours=round((now() - last_record) / 3600, 1)
+      | where age_hours > 26
+      | table Resource last_record age_hours
+    severity: medium
+    security_domain: audit
+    schedule: "30 * * * *"
+    earliest: -7d
+    suppress_fields: [Resource]
+    drilldown:
+      name: The vault's records over the last week
+      search: index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" Resource="$Resource$" earliest=-7d

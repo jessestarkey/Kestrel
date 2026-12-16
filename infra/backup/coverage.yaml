@@ -312,6 +312,9 @@ rebuilt_from_code:
   - azurerm_monitor_scheduled_query_rules_alert_v2
   - azurerm_monitor_private_link_scoped_service
   - azurerm_eventhub_namespace_customer_managed_key
+  # Defender for Key Vault's plan and the continuous export of its alerts. DA-3.12.2.
+  - azurerm_security_center_subscription_pricing
+  - azurerm_security_center_automation
   # The firewalls and clusters are stateless. Their configuration is code, and their
   # workloads' data is in the databases and shares above.
   - azurerm_linux_virtual_machine

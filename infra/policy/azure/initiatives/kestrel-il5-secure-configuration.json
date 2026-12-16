@@ -59,6 +59,16 @@
         "parameters": {}
       },
       {
+        "policyDefinitionReferenceId": "kestrel-keyvault-rbac-authorization",
+        "policyDefinitionName": "kestrel-keyvault-rbac-authorization",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-keyvault-role-separation",
+        "policyDefinitionName": "kestrel-keyvault-role-separation",
+        "parameters": {}
+      },
+      {
         "policyDefinitionReferenceId": "kestrel-ai-local-auth-disabled",
         "policyDefinitionName": "kestrel-ai-local-auth-disabled",
         "parameters": {}

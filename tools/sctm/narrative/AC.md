@@ -58,7 +58,7 @@ Both hubs will decrypt outbound TLS so its content can be inspected. Mutual TLS 
 
 ## AC-5
 
-Duties will be separated where combining them would let one person cause harm alone. No merge is approved by its own author. Key administration, key use, and key auditing are held by different roles. IT Operations provisions access, but the requester's team lead approves it.
+Duties will be separated where combining them would let one person cause harm alone. No merge is approved by its own author. Key administration, key use, and key auditing are held by different roles for Key Vault, the HSMs, and the certificate authorities, and Azure Policy denies any Key Vault role that would let a person both manage and use a key. IT Operations provisions access, but the requester's team lead approves it.
 
 ## AC-6
 
@@ -86,7 +86,7 @@ Privileges will be reviewed on the AMP's cadence, with operator, platform admini
 
 ## AC-6(9)
 
-Every use of a privileged function will be logged, including every key operation, and CyberArk records every privileged session.
+Every use of a privileged function will be logged, and CyberArk records every privileged session. Every Key Vault and HSM key operation is logged to Splunk with its identity and result, and Splunk raises refused operations, bulk decryption, key exports, and access changes.
 
 ## AC-6(10)
 
