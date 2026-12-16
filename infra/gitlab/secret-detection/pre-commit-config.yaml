@@ -1,0 +1,16 @@
+# The pre-commit hook every program repository carries as .pre-commit-config.yaml.
+# AP-2.4.3, under ASP Section 3.
+#
+# The hook scans only the staged change, before the commit is made, with the rules in
+# .gitleaks.toml (gitleaks.toml here). It runs the gitleaks binary already installed on
+# the laptop, from Artifactory's mirror of the pinned release, so pre-commit fetches
+# nothing from outside the boundary. A developer can skip it with SKIP=gitleaks, so it
+# is a convenience. GitLab's push protection is the control that enforces.
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Detect secrets in the staged change (Gitleaks v8.24.2)
+        entry: gitleaks git --pre-commit --redact --staged --verbose --config .gitleaks.toml
+        language: system
+        pass_filenames: false

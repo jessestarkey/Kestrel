@@ -1,0 +1,99 @@
+---
+- name: Read the non-person entity inventory
+  ansible.builtin.include_vars:
+    file: "{{ service_accounts_register_file }}"
+    name: service_accounts_inventory
+
+- name: Name each account's OU
+  ansible.builtin.set_fact:
+    service_accounts_list: "{{ service_accounts_inventory.service_accounts.accounts }}"
+    service_accounts_ou:
+      tier0: "OU=Service Accounts,OU=Tier 0,OU={{ service_accounts_root }},{{ service_accounts_domain_dn }}"
+      team: "OU=Service Accounts,OU={owner},OU=Teams,OU={{ service_accounts_root }},{{ service_accounts_domain_dn }}"
+    service_accounts_groups_ou:
+      tier0: "OU=Groups,OU=Tier 0,OU={{ service_accounts_root }},{{ service_accounts_domain_dn }}"
+      team: "OU=Groups,OU={owner},OU=Teams,OU={{ service_accounts_root }},{{ service_accounts_domain_dn }}"
+
+# The domain controllers wait up to 10 hours after the key is made before any gMSA can
+# use it, so the first gMSA build after this task may need a second run.
+- name: Make the Key Distribution Service root key, once per forest
+  ansible.windows.win_powershell:
+    script: |
+      if (Get-KdsRootKey) {
+        $Ansible.Changed = $false
+        return
+      }
+      Add-KdsRootKey -EffectiveImmediately | Out-Null
+
+- name: Create each gMSA's retrievers group, holding only its hosts
+  microsoft.ad.group:
+    name: "{{ item.retrievers.group }}"
+    scope: global
+    category: security
+    path: "{{ service_accounts_groups_ou[item.tier if item.tier == 'tier0' else 'team'] | replace('{owner}', item.owner) }}"
+    description: "Hosts that may read {{ item.name }}'s managed password. ID-3.2.1."
+    members:
+      set: "{{ groups[item.retrievers.hosts] | map('regex_replace', '^([^.]+)\\..*$', '\\1$') | list }}"
+    state: present
+  loop: "{{ service_accounts_list | selectattr('kind', 'equalto', 'gmsa') | list }}"
+  loop_control:
+    label: "{{ item.retrievers.group }}"
+
+- name: Create each group Managed Service Account
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$DnsName, [string]$Path, [string]$Retrievers, [int]$Days, [string]$Encryption, [string]$Description)
+      $existing = Get-ADServiceAccount -Filter "Name -eq '$Name'" -Properties PrincipalsAllowedToRetrieveManagedPassword
+      $group = (Get-ADGroup -Identity $Retrievers).DistinguishedName
+      if ($existing) {
+        if (@($existing.PrincipalsAllowedToRetrieveManagedPassword) -eq $group -and $existing.PrincipalsAllowedToRetrieveManagedPassword.Count -eq 1) {
+          $Ansible.Changed = $false
+          return
+        }
+        Set-ADServiceAccount -Identity $Name -PrincipalsAllowedToRetrieveManagedPassword $Retrievers
+        return
+      }
+      New-ADServiceAccount -Name $Name -DNSHostName $DnsName -Path $Path -Description $Description `
+        -PrincipalsAllowedToRetrieveManagedPassword $Retrievers -ManagedPasswordIntervalInDays $Days `
+        -KerberosEncryptionType $Encryption
+    parameters:
+      Name: "{{ item.name }}"
+      DnsName: "{{ item.name }}.{{ service_accounts_dns_domain }}"
+      Path: "{{ service_accounts_ou[item.tier if item.tier == 'tier0' else 'team'] | replace('{owner}', item.owner) }}"
+      Retrievers: "{{ item.retrievers.group }}"
+      Days: "{{ service_accounts_inventory.service_accounts.password_interval_days }}"
+      Encryption: "{{ service_accounts_gmsa_encryption }}"
+      Description: "{{ item.purpose }}. {{ item.request }}."
+  loop: "{{ service_accounts_list | selectattr('kind', 'equalto', 'gmsa') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create the group the Windows baseline denies interactive sign-in
+  microsoft.ad.group:
+    name: "{{ service_accounts_deny_group }}"
+    scope: global
+    category: security
+    path: "{{ service_accounts_groups_ou.tier0 }}"
+    description: Every directory service account that is not a gMSA. Denied interactive, remote desktop, and batch sign-in. ID-3.2.1.
+    state: present
+
+# A certificate account never signs in with its password, and a secret account's
+# password is replaced by the CPM as soon as the account is onboarded, so the value set
+# here is random and never recorded.
+- name: Create each certificate and secret account
+  microsoft.ad.user:
+    name: "{{ item.name }}"
+    sam_account_name: "{{ item.name }}"
+    upn: "{{ item.name }}@{{ service_accounts_dns_domain }}"
+    path: "{{ service_accounts_ou[item.tier if item.tier == 'tier0' else 'team'] | replace('{owner}', item.owner) }}"
+    description: "{{ item.purpose }}. {{ item.request }}."
+    password: "{{ lookup('ansible.builtin.password', '/dev/null', length=64) }}"
+    update_password: on_create
+    enabled: true
+    groups:
+      add: ["{{ service_accounts_deny_group }}"]
+    state: present
+  loop: "{{ service_accounts_list | rejectattr('kind', 'equalto', 'gmsa') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true

@@ -36,6 +36,14 @@
           - policy.cyberark.safes | selectattr('retrieve', 'defined') | selectattr('retrieve') | rejectattr('dual_control') | list | length == 0
           - policy.cyberark.safes | selectattr('cpm', 'defined') | rejectattr('cpm') | map(attribute='name') | list == ['KESTREL-Tier0State']
 
+    - name: The automation account signs in with its certificate, never a password (ID-3.2.3)
+      ansible.builtin.assert:
+        that:
+          - "'/PasswordVault/API/auth/PKI/Logon' in tasks_text"
+          - "'password:' not in tasks_text"
+      vars:
+        tasks_text: "{{ lookup('ansible.builtin.file', '../roles/cyberark_safes/tasks/main.yml') }}"
+
     - name: The vault-wide rules record every session and require approval for dual control safes
       ansible.builtin.assert:
         that:

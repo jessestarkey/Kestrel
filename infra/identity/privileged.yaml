@@ -126,6 +126,14 @@ cyberark:
     # application identity may read the Tier 0 safe. The users below maintain the accounts.
     - { name: KESTREL-ScanTier0, holds: "Tier 0 vulnerability scan accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: false }
     - { name: KESTREL-Scanning, holds: "Vulnerability scan accounts for every host outside Tier 0", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL ISSOs, dual_control: false }
+    # Directory service account passwords, for the accounts that can be neither a group
+    # Managed Service Account nor certificate-authenticated. ID-3.2.4, under the service
+    # accounts in infra/identity/workloads.yaml. The CPM changes each password and pushes
+    # it to the service that runs under it, and automation retrieves it at run time
+    # through the Central Credential Provider. The users below maintain the accounts and
+    # never retrieve a password.
+    - { name: KESTREL-ServiceAccountsT0, holds: "Tier 0 directory service account passwords", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: false }
+    - { name: KESTREL-ServiceAccounts, holds: "Directory service account passwords for services outside Tier 0", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL Platform Team Leads, dual_control: false }
     - { name: KESTREL-GroundSegment, holds: "Ground control station and launch equipment local accounts", tier: tier1, users: KESTREL Fleet Operations Maintainers, approvers: KESTREL Fleet Operations Leads, dual_control: false }
     # Vendor support, ID-4.7.2 under infra/identity/vendor-support.yaml. Each safe holds the
     # vendor support accounts on one team's systems, never that team's own administrator

@@ -71,7 +71,7 @@ policies:
   - { id: MS.AAD.4.1v1, level: SHALL, status: met, by: infra/landing-zone/logging/main.tf, setting: azurerm_monitor_aad_diagnostic_setting }
 
   # 5. Application registration and consent
-  - { id: MS.AAD.5.1v1, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: allowedToCreateApps }
+  - { id: MS.AAD.5.1v1, level: SHALL, status: met, by: infra/identity/non-privileged.yaml, setting: allowedToCreateApps }
   - { id: MS.AAD.5.2v1, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: permissionGrantPoliciesAssigned }
   - { id: MS.AAD.5.3v1, level: SHALL, status: met, by: infra/identity/entra/tenant.tf, setting: admin_consent_workflow }
   - { id: MS.AAD.5.5v1, level: SHOULD, status: met, by: infra/identity/entra/tenant.tf, setting: passwordAddition }

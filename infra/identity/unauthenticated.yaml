@@ -1,0 +1,69 @@
+# Every action a person or system can take on KESTREL without identifying or
+# authenticating. ID-2.4.5, under AMP Section 5.
+#
+# An action belongs here when anyone who can reach the address can perform it with no
+# credential. Each entry names what can be done, where, what it returns, and why it has
+# to be open. An action with no justification is removed instead. removed lists the
+# anonymous paths the platforms ship and KESTREL turned off, with the setting that holds
+# each one off. check_non_privileged.py tests this file against the edge, the PKI, the
+# AD FS farm, and the AMP. The ISSM reviews it each year, and whenever an application
+# reaches the edge.
+
+actions:
+  - id: banner
+    action: Read the DoD notice and consent banner
+    where: Every sign-in page and console, before any credential is asked for
+    returns: The banner text in infra/identity/banner, and nothing else
+    justification: AC-8 requires the banner before sign-in, so it must be readable without a credential.
+
+  - id: entra-sign-in
+    action: Start a sign-in at Entra ID and present a certificate
+    where: login.microsoftonline.us, reached from KESTREL's applications and the access proxy
+    returns: Microsoft's sign-in pages, with KESTREL's banner as company branding
+    justification: A user cannot authenticate without first reaching the page that authenticates them.
+
+  - id: adfs-sign-in
+    action: Start a sign-in at AD FS and present a certificate
+    where: sts.kestrel.mil/adfs/ls, inside the data center
+    returns: The AD FS sign-in page, for a relying party that sent the user there
+    justification: The data center applications authenticate users here, so the page must open before a credential is presented.
+
+  - id: access-proxy-redirect
+    action: Request a protected route at the access proxy
+    where: access.kestrel.mil, at the edge
+    returns: A redirect to Entra ID sign-in, and no application content
+    justification: The proxy must answer an unauthenticated request in order to send the user to sign in.
+
+  - id: identity-metadata
+    action: Read the identity providers' published metadata and signing keys
+    where: sts.kestrel.mil/FederationMetadata/2007-06/FederationMetadata.xml, sts.kestrel.mil/adfs/.well-known/openid-configuration, and each AKS cluster's OIDC issuer
+    returns: Public signing keys and endpoint addresses, which hold no secret
+    justification: Relying parties and Entra ID validate tokens against these keys, and the protocols require them to be public.
+
+  - id: certificate-revocation
+    action: Fetch a revocation list or ask the responder for a certificate's status
+    where: pki.kestrel.mil/crl and ocsp.kestrel.mil
+    returns: Signed revocation data for KESTREL's authorities
+    justification: Revocation checking happens before the relying party trusts the presenter, so it cannot require a credential (RFC 5280 and RFC 6960).
+    covers: [crl_url, ocsp_url]
+
+  - id: health-probes
+    action: Request an edge application's health path
+    where: The health_path of each application in infra/landing-zone/edge/kestrel.auto.tfvars
+    returns: A status code and a fixed string, with no data, version, or host name
+    justification: The Application Gateway probes each backend without a credential, and the same path answers through the edge.
+    covers: [health_path]
+
+# KESTREL has no unauthenticated emergency function. A ground control station keeps its
+# operator signed in while its aircraft is airborne, under CCSD tailoring action 2, so no
+# action at a station is taken without an identified operator.
+emergency_functions: none
+
+# Anonymous paths the platforms ship, held off.
+removed:
+  - { path: AD FS IdP-initiated sign-on page, held_off_by: infra/ansible/roles/adfs_federation/defaults/main.yml, setting: "EnableIdPInitiatedSignonPage: false" }
+  - { path: Artifactory anonymous access, held_off_by: infra/inventory/hosting-baselines.yaml, setting: Anonymous access }
+  - { path: Container registry anonymous pull, held_off_by: infra/policy/azure/platform-baselines.yaml, setting: kestrel-acr-anonymous-pull-disabled }
+  - { path: GitLab self-service sign-up, held_off_by: infra/identity/non-privileged.yaml, setting: "signup_enabled: false" }
+  - { path: GitLab public projects, held_off_by: infra/identity/non-privileged.yaml, setting: "restricted_visibility_levels: [public]" }
+  - { path: Entra ID self-service sign-up, held_off_by: infra/identity/non-privileged.yaml, setting: "allowedToSignUpEmailBasedSubscriptions: false" }

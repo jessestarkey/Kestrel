@@ -36,3 +36,17 @@
   loop: "{{ ad_structure_teams | product(ad_structure_team_children) | list }}"
   loop_control:
     label: "{{ item.0 }}/{{ item.1 }}"
+
+- name: Let no user join a computer to the domain
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Domain, [int]$Quota)
+      $current = (Get-ADObject -Identity $Domain -Properties 'ms-DS-MachineAccountQuota').'ms-DS-MachineAccountQuota'
+      if ($current -eq $Quota) {
+        $Ansible.Changed = $false
+        return
+      }
+      Set-ADObject -Identity $Domain -Replace @{ 'ms-DS-MachineAccountQuota' = $Quota }
+    parameters:
+      Domain: "{{ ad_structure_domain_dn }}"
+      Quota: "{{ ad_structure_machine_account_quota }}"

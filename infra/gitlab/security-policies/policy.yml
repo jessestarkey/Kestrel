@@ -21,6 +21,24 @@ approval_policy:
         approvals_required: 1
         group_approvers: [kestrel/pmo-isse]
 
+  # A new secret in a merge request, from pipeline secret detection, cannot merge until
+  # the Security Team approves it as a false positive. A dismissed finding still counts.
+  # AP-2.4.1. A real secret is rotated under the AMP, not approved.
+  - name: Secret detection findings need the Security Team
+    description: Any new secret detection finding blocks the merge until the Security Team adjudicates it a false positive.
+    enabled: true
+    rules:
+      - type: scan_finding
+        branch_type: protected
+        scanners: [secret_detection]
+        vulnerabilities_allowed: 0
+        severity_levels: [critical, high, medium, low, info, unknown]
+        vulnerability_states: [new_needs_triage, new_dismissed]
+    actions:
+      - type: require_approval
+        approvals_required: 1
+        group_approvers: [kestrel/security-team]
+
   # A second reviewer on every merge to a protected branch, for every project in the
   # group. AP-4.1.2 and AP-4.3.2. The approval settings override each project's own, so
   # no project lets an author or a committer approve, keeps approvals across a new
@@ -69,3 +87,38 @@ pipeline_execution_policy:
       allowed: false
     variables_override:
       allowed: false
+
+# Pipeline secret detection in every pipeline in the group, and a weekly scan of each
+# project's full history. AP-2.4.1 and AP-2.4.2.
+#
+# A project cannot remove a policy job. Each job reads KESTREL's ruleset from the
+# templates project, which extends GitLab's packaged rules with the program's own
+# formats (infra/gitlab/secret-detection/secret-detection-ruleset.toml). A scheduled
+# policy scans history in full only on its first run, so the weekly scan sets the
+# historic flag itself, and every run covers every commit.
+scan_execution_policy:
+  - name: Secret detection in every pipeline
+    description: Runs pipeline secret detection with KESTREL's ruleset in every pipeline on every branch.
+    enabled: true
+    rules:
+      - type: pipeline
+        branch_type: all
+    actions:
+      - scan: secret_detection
+        variables:
+          SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
+          SECRET_DETECTION_RULESET_GIT_REFERENCE: gitlab-ci-token:$CI_JOB_TOKEN@gitlab.kestrel.mil/platform/pipeline-templates@v1.0.0
+
+  - name: Weekly full-history secret scan
+    description: Scans every commit in each project's history with KESTREL's ruleset each Sunday.
+    enabled: true
+    rules:
+      - type: schedule
+        branch_type: default
+        cadence: "0 2 * * 0"
+    actions:
+      - scan: secret_detection
+        variables:
+          SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
+          SECRET_DETECTION_RULESET_GIT_REFERENCE: gitlab-ci-token:$CI_JOB_TOKEN@gitlab.kestrel.mil/platform/pipeline-templates@v1.0.0
+          SECRET_DETECTION_HISTORIC_SCAN: "true"

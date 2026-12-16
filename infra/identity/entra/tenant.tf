@@ -13,24 +13,27 @@ provider "msgraph" {
 locals {
   baseline = yamldecode(file("${path.module}/../tenant-baseline.yaml"))
   tier0    = yamldecode(file("${path.module}/../tier0.yaml"))
+  # What a member holds before any role, ID-2.4.1 under ../non-privileged.yaml.
+  default_permissions = yamldecode(file("${path.module}/../non-privileged.yaml")).default_permissions.entra
   # Restricted Guest User, the most limited guest role Entra ID has.
   restricted_guest_role = "2af84b1e-32c8-42b7-82bc-daa82404023b"
 }
 
 # Only administrators register applications, and guests see only their own directory
 # objects and are invited only by administrators and Guest Inviters. MS.AAD.5.1, 8.1, 8.2.
-# No user, group owner, or team owner may consent to an application, since an empty
-# list assigns no permission grant policy. MS.AAD.5.2 and ID-1.6.1.
+# A member may otherwise create no group, tenant, or subscription, read no BitLocker key,
+# and use no self-service password reset, under ID-2.4.1's default permissions. No user,
+# group owner, or team owner may consent to an application, since an empty list assigns
+# no permission grant policy. MS.AAD.5.2 and ID-1.6.1.
 resource "msgraph_update_resource" "authorization_policy" {
   url = "policies/authorizationPolicy"
-  body = {
+  body = merge(local.default_permissions.tenant, {
     allowInvitesFrom = "adminsAndGuestInviters"
     guestUserRoleId  = local.restricted_guest_role
-    defaultUserRolePermissions = {
-      allowedToCreateApps             = false
+    defaultUserRolePermissions = merge(local.default_permissions.default_user_role, {
       permissionGrantPoliciesAssigned = local.baseline.consent.user_consent_policies
-    }
-  }
+    })
+  })
 }
 
 # A user who needs an application asks through the admin consent workflow, and the Tier 0

@@ -117,6 +117,22 @@ profiles:
     wildcards: false
     renewal: loaded in a maintenance window
 
+  # A directory service account that cannot be a group Managed Service Account proves
+  # itself with this certificate instead of a password. The User template builds the
+  # subject from the account's directory entry, so the certificate carries the account's
+  # SID and maps to it strongly. ID-3.2.3, under infra/identity/workloads.yaml.
+  - id: service-account
+    purpose: Service account authentication
+    issuer: kestrel-issuing-ca-1
+    template: { name: KESTRELServiceAccount, display_name: KESTREL Service Account, source: User }
+    key: { algorithm: RSA, size: 3072 }
+    validity_days: 365
+    renewal_days: 42
+    eku: [client_auth]
+    san: The service account's user principal name only
+    wildcards: false
+    renewal: Keyfactor's renewal handler, in the certificate store of the host that runs the service
+
   - id: code-signing
     purpose: Code signing
     issuer: kestrel-issuing-ca-1
