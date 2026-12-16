@@ -22,7 +22,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -107,7 +107,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -138,7 +138,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C28](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -266,7 +266,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C25](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -296,7 +296,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -359,7 +359,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -587,7 +587,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -739,7 +739,7 @@
 
 **Contracting / Procurement Reference:** [C12](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 

@@ -2,7 +2,7 @@
 
 ## CM-1
 
-The program manager will issue the configuration management policy as part of KESTREL's system security policy. The Configuration Management Plan (CMP) will hold the procedures that carry it out. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager will issue the configuration management policy as part of KESTREL's system security policy. The Configuration Management Plan (CMP) holds the procedures that carry it out, and the Configuration Control Board approved it on DATE-PENDING. Both are reviewed at least once a year.
 
 ## CM-2
 
@@ -110,7 +110,7 @@ Every asset will carry tags naming its owning team, segment, environment, data c
 
 ## CM-9
 
-The Platform Team will write the Configuration Management Plan, with Fleet Operations writing the OT and legacy sections and IT Operations the maintenance sections. The Security Team reviews it, and the Configuration Control Board approves it. It is revised each year and after any significant change, such as a new spoke or interconnection.
+The Platform Team writes the Configuration Management Plan, with Fleet Operations writing the OT and legacy sections and IT Operations the maintenance sections. The Security Team reviewed it, and the Configuration Control Board approved it on DATE-PENDING. It names the configuration management roles, defines eight configuration item classes with how each item is identified, and lists every baseline under configuration control with its owner and its check. It is CUI, stored in Confluence, distributed only to the roles it names, the CSSP, the SCA, and the AO, and changed only by its section authors. It is revised each year and after any significant change, such as a new spoke or interconnection.
 
 ## CM-10
 
