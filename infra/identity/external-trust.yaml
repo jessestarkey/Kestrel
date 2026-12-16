@@ -58,6 +58,9 @@ external_users:
     ou: "OU=Support,OU=External"
     sign_in_group: vendor_users
     ad_group: KESTREL-EXT-Vendor-Users
+    # The group whose members may request the vendor support safes, ID-4.7.2. Membership
+    # ends with the account, through end-vendor-engagement.yml.
+    safe_group: KESTREL Vendor Support Engineers
     sponsor: Fleet Operations' operations lead
     # The sponsor is the account's manager, and the account expires with its support case.
     sponsor_attribute: manager

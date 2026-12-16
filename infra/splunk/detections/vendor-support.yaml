@@ -1,0 +1,67 @@
+# Vendor support sessions. ID-4.7.3, under AMP Section 12 and
+# infra/identity/vendor-support.yaml.
+#
+# Every vendor account is named kv-, so each search finds vendors by that prefix. PSM
+# records every session for review, and these searches raise a finding when a vendor
+# reaches anything outside the approved path or keeps access past its approval. Field
+# names are the SigninLogs table's, the Windows Security log's, and the CyberArk add-on's
+# CEF fields, and are confirmed against the first records each delivers.
+detections:
+  - name: Vendor sign-in outside the vendor desktop
+    description: A vendor account signed in to a cloud resource other than the vendor VDI pool's apps. Conditional Access should block this, so a success means the policy changed or a vendor account escaped it. The analyst confirms the policy and ends the account's sessions.
+    search: >-
+      index=azure Type=SigninLogs UserPrincipalName="kv-*" ResultType=0
+      NOT AppId IN ("9cdead84-a844-4324-93f2-b2e6bb768d07", "270efc09-cd0d-444b-a71f-39af4910ec45", "0af06dc6-e4b5-4f28-818e-e78e62d137a5", "50e95039-b200-4007-bc97-8d5790743a63")
+      | stats count latest(_time) AS last_seen values(AppDisplayName) AS app values(IPAddress) AS ip BY UserPrincipalName
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's sign-ins over the last day
+      search: index=azure Type=SigninLogs UserPrincipalName="$UserPrincipalName$" earliest=-24h
+
+  - name: Vendor session without an approval
+    description: A vendor engineer connected through PSM with no approval of a dual control request for that account in the eight hours before. Every vendor support safe needs the owning team lead's approval, so the analyst checks the safe's members and the vault's Master Policy.
+    search: >-
+      index=pam sourcetype="cyberark:epv:cef" suser="kv-*" (act="PSM Connect" OR act="Confirm Request") earliest=-8h
+      | stats min(eval(if(act="Confirm Request", _time, null()))) AS approved min(eval(if(act="PSM Connect", _time, null()))) AS connected values(cs2) AS safe BY suser
+      | where isnotnull(connected) AND (isnull(approved) OR approved > connected)
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -8h
+    suppress_fields: [suser]
+    drilldown:
+      name: The engineer's vault records over the last day
+      search: index=pam sourcetype="cyberark:epv:cef" (suser="$suser$" OR duser="$suser$") earliest=-24h
+
+  - name: Vendor session longer than its approved window
+    description: A vendor engineer's PSM session has stayed connected for more than the eight hours any approval allows. The analyst ends the session from the PVWA unless the owning team lead and an ISSO have extended it.
+    search: >-
+      index=pam sourcetype="cyberark:epv:cef" suser="kv-*" (act="PSM Connect" OR act="PSM Disconnect") earliest=-24h
+      | stats latest(act) AS last_action min(eval(if(act="PSM Connect", _time, null()))) AS connected values(cs2) AS safe BY suser
+      | where last_action="PSM Connect" AND now() - connected > 8 * 3600
+    severity: medium
+    security_domain: access
+    schedule: "*/30 * * * *"
+    earliest: -24h
+    suppress_fields: [suser]
+    drilldown:
+      name: The engineer's sessions over the last day
+      search: index=pam sourcetype="cyberark:epv:cef" suser="$suser$" earliest=-24h
+
+  - name: Ended vendor account enabled again
+    description: A vendor account was enabled in Active Directory. Vendor accounts are created enabled for one case and never re-enabled, so a returning engineer gets a new request and a new account. The analyst confirms who enabled it and disables it again.
+    search: >-
+      index=wineventlog EventCode=4722 TargetUserName="kv-*"
+      | stats count latest(_time) AS last_seen values(SubjectUserName) AS enabled_by BY TargetUserName host
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [TargetUserName]
+    drilldown:
+      name: Changes to the account over the last day
+      search: index=wineventlog TargetUserName="$TargetUserName$" earliest=-24h

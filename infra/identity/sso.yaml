@@ -1,0 +1,178 @@
+# KESTREL's single sign-on register. ID-2.3.1, ID-2.3.2, and ID-2.3.3, under AMP Section 8.
+#
+# Every application a person signs in to is federated with one identity provider, and
+# this file is where each federation is planned before the application is first fielded.
+# Cloud applications federate with Entra ID, and data center applications with AD FS on
+# the on-premises directory, so they keep working if the circuits fail. Each entry names
+# its application by its key in infra/inventory/applications.yaml.
+#
+# The Entra root builds an application and service principal for each Entra entry, and
+# the adfs_federation Ansible role builds a relying party trust or application group for
+# each AD FS entry. check_sso.py holds this file to the application inventory, the
+# entitlement catalog, the privileged role baseline, the Entra root, the role, and the AMP.
+#
+# NOTIONAL: hostnames, callback paths, and client IDs are placeholders. Each product's
+# callback path is confirmed against its own documentation when the product is onboarded.
+
+# The identity providers. A KESTREL application trusts exactly one issuer.
+identity_providers:
+  entra:
+    where: cloud
+    issuer: https://login.microsoftonline.us/{tenant}/v2.0
+    # Single tenant, so an application accepts tokens only from KESTREL's tenant.
+    sign_in_audience: AzureADMyOrg
+  adfs:
+    where: datacenter
+    issuer: https://sts.kestrel.mil/adfs
+    # The alternate site's farm member takes over if the data center's are lost.
+    farm: [dc-adfs-01.kestrel.mil, dc-adfs-02.kestrel.mil, alt-adfs-01.kestrel.mil]
+
+# The session each class of application gets. Mission and user applications share one
+# sign-on for up to eight hours, AMP Section 7. Administrative consoles never share it:
+# every visit asks for a fresh certificate sign-in.
+session_classes:
+  mission: { shared_session: true, max_hours: 8 }
+  user: { shared_session: true, max_hours: 8 }
+  admin: { shared_session: false, fresh_authentication: true }
+
+# The hardened protocol profile, ID-2.3.3. Every entry's relying side must validate each
+# of these on every response, and each consuming library is recorded against it.
+protocol_profile:
+  oidc:
+    flow: authorization_code
+    pkce: S256
+    implicit_grant: false
+    redirect_uris: exact https only, no wildcards, no localhost
+    validate: [signature, issuer, audience, nonce, expiry]
+    signing_algorithms: [RS256]
+    max_clock_skew_seconds: 300
+  saml:
+    signature_algorithm: http://www.w3.org/2001/04/xmldsig-more#rsa-sha256
+    signed: MessageAndAssertion
+    validate: [signature, audience, recipient, in_response_to, validity_window]
+    idp_initiated: false
+    max_clock_skew_seconds: 300
+
+# Applications in the inventory with no sign-in of their own, and why.
+not_federated:
+  coding-agent: It has no sign-in. Developers reach it through GitLab from the developer VDI pool, and GitLab is federated.
+  cloud-detection: A model served to other applications, with no user interface.
+  onboard-detection: A model on the aircraft, with no user interface.
+  imagery-sanitizing: A data lake pipeline with no user interface.
+
+# Applications reached through another federated application, which carries the sign-on.
+reached_through:
+  analyst-assistant: { via: pomerium, why: Mission applications sit behind the identity-aware proxy, which signs the user in once }
+  mission-planning-agent: { via: pomerium, why: Operators review its drafts in the approval queue behind the identity-aware proxy }
+  alert-triage: { via: splunk, why: Analysts see its results inside Splunk Enterprise Security }
+
+applications:
+  # Cloud, Entra ID.
+  pomerium:
+    idp: entra
+    protocol: oidc
+    client: confidential
+    session: mission
+    redirect_uris: [https://authenticate.plat-prod.az.kestrel.mil/oauth2/callback]
+    library: Pomerium's built-in OIDC client
+    bundles: [imagery-analyst, signals-analyst, uas-operator, developer, data-scientist, data-engineer, program-office]
+    status: configured
+  gitlab:
+    idp: entra
+    protocol: oidc
+    client: confidential
+    session: user
+    redirect_uris: [https://gitlab.kestrel.mil/users/auth/openid_connect/callback]
+    library: GitLab's OmniAuth OpenID Connect provider
+    bundles: [developer, platform-operator, security-analyst, program-office]
+    status: configured
+  jira:
+    idp: entra
+    protocol: oidc
+    client: confidential
+    session: user
+    redirect_uris: [https://servicedesk.plat-prod.az.kestrel.mil/plugins/servlet/oidc/callback]
+    library: Atlassian Data Center SSO for Jira
+    bundles: [developer, platform-operator, security-analyst, it-operations, data-engineer, program-office, data-scientist, uas-operator]
+    status: configured
+  confluence:
+    idp: entra
+    protocol: oidc
+    client: confidential
+    session: user
+    redirect_uris: [https://wiki.plat-prod.az.kestrel.mil/plugins/servlet/oidc/callback]
+    library: Atlassian Data Center SSO for Confluence
+    bundles: [developer, platform-operator, security-analyst, it-operations, data-engineer, program-office, data-scientist, uas-operator]
+    status: configured
+  artifactory:
+    idp: entra
+    protocol: oidc
+    client: confidential
+    session: user
+    redirect_uris: [https://artifactory.kestrel.mil/access/api/v1/oauth2/callback]
+    library: The JFrog Platform's OpenID Connect integration
+    bundles: [developer, platform-operator, data-scientist, security-analyst]
+    status: configured
+  dependency-track:
+    idp: entra
+    protocol: oidc
+    # A browser application, so Entra ID itself refuses its code exchange without PKCE.
+    client: spa
+    client_id: 00000000-0000-0000-0000-000000000732
+    session: user
+    redirect_uris: [https://dtrack.plat-prod.az.kestrel.mil/static/oidc-callback.html]
+    library: Dependency-Track's frontend OIDC client
+    bundles: [security-analyst, developer]
+    status: configured
+
+  # Data center, AD FS. Every one is an administrative console apart from Splunk.
+  splunk:
+    idp: adfs
+    protocol: saml
+    saml_only: Splunk Enterprise's web sign-in federates through SAML, and has no OIDC option
+    session: user
+    identifier: https://splunk-es.kestrel.mil
+    acs: https://splunk-es.kestrel.mil/saml/acs
+    library: Splunk Enterprise's SAML service provider
+    bundles: [security-analyst, cssp-analyst]
+    status: configured
+  cyberark:
+    idp: adfs
+    protocol: saml
+    saml_only: The PVWA federates through SAML, and has no OIDC option
+    session: admin
+    identifier: https://pvwa.kestrel.mil/PasswordVault
+    acs: https://pvwa.kestrel.mil/PasswordVault/api/auth/saml/logon
+    library: The PVWA's SAML service provider
+    privileged_groups: [KESTREL Platform Server Administrators, KESTREL Platform Network Administrators, KESTREL Platform Database Administrators, KESTREL Fleet Operations Maintainers, KESTREL Logging Administrators, KESTREL Tier 0 Key Custodians, KESTREL Tier 0 Backup Operators, KESTREL Platform Team Leads, KESTREL ISSOs, KESTREL Fleet Operations Leads, KESTREL HSM Custodians, KESTREL PKI Officers, KESTREL Security Readers, KESTREL Vendor Support Engineers]
+    status: configured
+  panorama:
+    idp: adfs
+    protocol: saml
+    saml_only: PAN-OS administrator sign-in federates through SAML, and has no OIDC option
+    session: admin
+    identifier: https://panorama.kestrel.mil/SAML20/SP
+    acs: https://panorama.kestrel.mil/SAML20/SP/ACS
+    library: PAN-OS SAML authentication profile
+    privileged_groups: [KESTREL Platform Network Administrators, KESTREL Security Readers]
+    status: configured
+  aap:
+    idp: adfs
+    protocol: oidc
+    client: confidential
+    client_id: 9b1c4e2a-5d7f-4a3b-8c6e-0f2d1a7b3c41
+    session: admin
+    redirect_uris: [https://aap.kestrel.mil/api/gateway/social/complete/kestrel-adfs/]
+    library: The Ansible Automation Platform gateway's generic OIDC authenticator
+    privileged_groups: [KESTREL Platform Server Administrators, KESTREL Platform Network Administrators, KESTREL Platform Database Administrators]
+    status: configured
+  keyfactor:
+    idp: adfs
+    protocol: oidc
+    client: confidential
+    client_id: 4e8a2f6c-1b3d-4c5e-9a7f-2d6b8c0e1f53
+    session: admin
+    redirect_uris: [https://keyfactor.kestrel.mil/KeyfactorPortal/signin-oidc]
+    library: Keyfactor Command's OAuth identity provider
+    privileged_groups: [KESTREL Tier 0 Key Custodians, KESTREL PKI Officers, KESTREL Security Readers]
+    status: configured

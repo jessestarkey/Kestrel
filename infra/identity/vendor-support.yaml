@@ -1,0 +1,92 @@
+# KESTREL's vendor support engagements. ID-4.7.1 to ID-4.7.4, under AMP Section 12.
+#
+# A vendor engineer reaches KESTREL only for one open support case, approved by the lead
+# of the team that owns the system, through one path: the vendor VDI host pool, then a
+# CyberArk session brokered and recorded by PSM. The account behind it is the sponsored
+# vendor account in external-trust.yaml, and it ends with the case. check_vendor_support.py
+# holds this file to that register, the privileged access policy, the role baseline, the
+# Entra root, the end-of-engagement playbook, the detections, and the AMP.
+
+# The request, ID-4.7.1. A Vendor Support Access request in Jira Service Management, linked
+# to the vendor's open support case. No case, no request.
+request:
+  service_desk: KESTREL Service Desk
+  request_type: Vendor Support Access
+  record_id: 'VSA-\d{4}-\d{4}'
+  requires_open_case: true
+  # NOTIONAL: the Window end field's ID in the service desk, read by end-vendor-engagement.yml.
+  window_end_field: customfield_10412
+  fields: [Support case, Vendor, Vendor engineer, System, Owning team, Work, Window start, Window end, Justification, Approver]
+  # The owning team's lead approves the request and decides three things: whether this
+  # engineer is eligible, which systems are in scope, and when access ends.
+  decides: [eligibility, systems in scope, time bound]
+
+# Who may approve what, ID-4.7.2. A level may grant no more than its limits. A request
+# beyond the team lead's limits goes on to the ISSM, and one beyond the ISSM's is refused.
+approval_levels:
+  - id: team-lead
+    approver: The lead of the team that owns the system
+    max_engagement_days: 14
+    max_session_hours: 8
+    systems: one team's systems
+  - id: issm
+    approver: The ISSM, after the owning team's lead
+    max_engagement_days: 30
+    max_session_hours: 8
+    systems: more than one team's systems, or an engagement longer than 14 days
+
+# A request no one decides within one business day goes to the ISSO on call, who may
+# approve it at the team lead's level when the lead is away and a mission service is down.
+# The lead reviews that approval within one business day.
+escalation:
+  undecided_after_business_days: 1
+  to: The ISSO on call
+  may_grant: team-lead
+  reviewed_by_owner_within_business_days: 1
+
+# Which teams' systems a vendor may support, and the safe each uses. Tier 0 systems get no
+# vendor access at all: a Tier 0 administrator works the session while the vendor advises
+# over a screen share from the vendor pool, so no vendor holds a Tier 0 credential.
+systems:
+  - { team: Platform Team, scope: Data center and alternate site servers and appliances outside Tier 0 and the security monitoring platform, safe: KESTREL-VendorPlatform, approver_group: KESTREL Platform Team Leads }
+  - { team: Fleet Operations, scope: Ground control stations and launch equipment, safe: KESTREL-VendorFleet, approver_group: KESTREL Fleet Operations Leads, maintenance_window: true }
+tier0: over-the-shoulder only
+
+# The path, ID-4.7.2. The vendor's own device only displays the desktop. Every session
+# starts on a program-built session host in the vendor pool, and Conditional Access lets a
+# vendor account reach nothing else in the cloud.
+path:
+  host_pool: vendor
+  vendor_apps_allowed:
+    - { name: Azure Virtual Desktop, app_id: 9cdead84-a844-4324-93f2-b2e6bb768d07 }
+    - { name: Windows Cloud Login, app_id: 270efc09-cd0d-444b-a71f-39af4910ec45 }
+    - { name: Windows 365, app_id: 0af06dc6-e4b5-4f28-818e-e78e62d137a5 }
+    - { name: Azure Virtual Desktop Azure Resource Manager Provider, app_id: 50e95039-b200-4007-bc97-8d5790743a63 }
+  broker: CyberArk PSM
+  pvwa_sign_in: AD FS, as sso.yaml's cyberark entry
+  max_session_hours: 8
+
+# What is watched, ID-4.7.3. Every session is recorded, ISSOs may watch any session live,
+# and each detection below raises a finding in Splunk.
+monitoring:
+  recorded: true
+  live_monitoring: ISSOs, from the PVWA, with the power to end a session
+  detections:
+    - Vendor sign-in outside the vendor desktop
+    - Vendor session without an approval
+    - Vendor session longer than its approved window
+    - Ended vendor account enabled again
+
+# The end of an engagement, ID-4.7.4. Any one trigger ends it with no one having to
+# remember. The service desk runs the playbook when a case closes, and Ansible Automation
+# Platform runs it every hour against every vendor account as a backstop.
+deactivation:
+  triggers: [the support case closes, the request's window ends, the account expires]
+  playbook: infra/ansible/end-vendor-engagement.yml
+  backstop_schedule: hourly
+  steps:
+    - disable the vendor account in Active Directory
+    - remove it from the vendor sign-in and vendor support safe groups
+    - remove its vendor access package assignment
+    - revoke its Entra ID sessions and refresh tokens
+    - end its live PSM sessions

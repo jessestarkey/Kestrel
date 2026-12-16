@@ -124,6 +124,12 @@ cyberark:
     - { name: KESTREL-ScanTier0, holds: "Tier 0 vulnerability scan accounts", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: false }
     - { name: KESTREL-Scanning, holds: "Vulnerability scan accounts for every host outside Tier 0", tier: tier1, users: KESTREL Platform Server Administrators, approvers: KESTREL ISSOs, dual_control: false }
     - { name: KESTREL-GroundSegment, holds: "Ground control station and launch equipment local accounts", tier: tier1, users: KESTREL Fleet Operations Maintainers, approvers: KESTREL Fleet Operations Leads, dual_control: false }
+    # Vendor support, ID-4.7.2 under infra/identity/vendor-support.yaml. Each safe holds the
+    # vendor support accounts on one team's systems, never that team's own administrator
+    # accounts. Every request waits for the owning team's lead, who checks it against the
+    # open support case and its approved window.
+    - { name: KESTREL-VendorPlatform, holds: "Vendor support accounts on Platform Team servers and appliances", tier: tier1, users: KESTREL Vendor Support Engineers, approvers: KESTREL Platform Team Leads, dual_control: true }
+    - { name: KESTREL-VendorFleet, holds: "Vendor support accounts on ground control stations and launch equipment", tier: tier1, users: KESTREL Vendor Support Engineers, approvers: KESTREL Fleet Operations Leads, dual_control: true }
 
   # Vault-wide rules in CyberArk's Master Policy. The PAM REST API does not expose the
   # Master Policy, so a Tier 0 administrator sets these in the console under a change
