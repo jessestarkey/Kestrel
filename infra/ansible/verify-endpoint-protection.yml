@@ -1,0 +1,27 @@
+---
+# Confirms every onboarded host still runs the behavioral engine with current signatures
+# and tamper protection. DI-5.2.1 and DI-5.3.2. Ansible Automation Platform runs it daily
+# against the hosts onboard-defender.yml reaches, and a failed host fails the job, which
+# notifies the Platform Team. The Security Team reviews the job's history each quarter
+# with the tamper protection policy in infra/endpoint/coverage.yaml.
+- name: Verify the endpoint protection settings
+  hosts:
+    - rhel9
+    - domain_controllers
+    - hsm_clients
+    - privileged_access_workstations
+    - configmgr_site_servers
+    - cyberark_pvwa
+    - cyberark_vaults
+    - veeam_backup_servers
+    - splunk_search_heads
+    - splunk_cluster_manager
+    - splunk_indexers
+    - splunk_deployment_server
+    - splunk_heavy_forwarders
+  become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
+  tasks:
+    - name: Verify the sensor
+      ansible.builtin.include_role:
+        name: defender_endpoint
+        tasks_from: verify

@@ -1,5 +1,5 @@
-# KESTREL's endpoint coverage baseline. DI-5.4.1, DI-5.4.2, DI-5.4.7, DI-5.4.8, and
-# DI-5.4.10, under CCB-2027-075.
+# KESTREL's endpoint coverage baseline. DI-5.2.1, DI-5.3.2, DI-5.4.1, DI-5.4.2, DI-5.4.7,
+# DI-5.4.8, and DI-5.4.10, under CCB-2027-075.
 #
 # Every class of compute KESTREL runs is here once, with how its sensor gets there and
 # runs, which scanner reaches it with which credential, whether file integrity
@@ -19,6 +19,27 @@ tenant:
   portal: https://security.apps.mil
   edr_in_block_mode: false   # Turned on in Phase 2, DI-5.4.6.
   onboarding: direct          # Onboarding packages, no Arc or Defender for Cloud.
+  # Tamper protection, DI-5.3.2. The tenant-wide setting turns it on for every onboarded
+  # Windows host, and Microsoft offers Linux only an audit mode, on by default. The Tier 0
+  # administrators own the setting through Security Administrator, and a change needs a
+  # change record the Security Team approves (CMP Sections 2 and 7). Any other group whose
+  # role can change it is listed with the reason it still can.
+  tamper_protection:
+    windows: on
+    linux: audit
+    owner: KESTREL Tier 0 Identity Administrators
+    change_approval: Security Team
+    interim_holders:
+      - group: KESTREL EDR Responders
+        role: entra/Security Operator
+        reason: >-
+          Microsoft grants Security Operator the core security settings permission that
+          changes tamper protection. A Defender unified RBAC role for the responders,
+          without that permission, replaces it under ID-4.1.2. Until then the tamper
+          protection detection in Splunk raises a finding on any change.
+
+# The playbook that confirms each host's engine and tamper protection daily. DI-5.2.1.
+verification: infra/ansible/verify-endpoint-protection.yml
 
 # The two scanners. Each scan checks its credential out of its own CyberArk safe.
 scanners:
@@ -42,6 +63,8 @@ classes:
   - name: Tier 0 Windows servers and workstations
     groups: [domain_controllers, privileged_access_workstations, configmgr_site_servers, cyberark_pvwa, cyberark_vaults, veeam_backup_servers]
     tier: tier0
+    os: windows
+    antimalware: { engine: real_time, tamper: block }
     sensor: { method: onboarding script at provisioning, mode: audit }
     integrity: audited writes to the watched paths
     scanner: tier0
@@ -50,6 +73,8 @@ classes:
   - name: Tier 0 RHEL servers
     groups: [hsm_clients, key_import]
     tier: tier0
+    os: rhel
+    antimalware: { engine: real_time, tamper: audit }
     sensor: { method: image, then onboarding script at provisioning, mode: audit }
     integrity: AIDE
     scanner: tier0
@@ -58,6 +83,8 @@ classes:
   - name: RHEL servers
     groups: [rhel9, splunk_search_heads, splunk_cluster_manager, splunk_indexers, splunk_deployment_server, splunk_heavy_forwarders]
     tier: tier1
+    os: rhel
+    antimalware: { engine: real_time, tamper: audit }
     sensor: { method: image, then onboarding script at provisioning, mode: audit }
     scanner: general
     boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
@@ -65,6 +92,8 @@ classes:
   - name: Payload vendor hosts
     groups: [app_hosts]
     tier: tier1
+    os: rhel
+    antimalware: { engine: real_time, tamper: audit, note: A host with kestrel_payload_vendor runs passive, with no behavior monitoring, until its software is profiled }
     sensor: { method: image, then onboarding script at provisioning, mode: passive }
     scanner: general
     boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
@@ -73,18 +102,24 @@ classes:
   - name: KVM hosts
     groups: [kvm_hosts, image_builders]
     tier: tier1
+    os: rhel
+    antimalware: { engine: real_time, tamper: audit }
     sensor: { method: image, then onboarding script at provisioning, mode: audit }
     scanner: general
     boot: { method: Secure Boot and TPM 2.0 confirmed through Redfish, status: in-place, verify: { file: infra/ansible/roles/bmc_hardening/tasks/main.yml, text: "SecureBootCurrentBoot" } }
 
   - name: VDI session hosts
     tier: tier2
+    os: windows
+    antimalware: { engine: real_time, tamper: block, status: planned, note: The image carries the Defender Antivirus STIG, and the engine starts with the first host pool }
     sensor: { method: onboarding script in the session host build, mode: audit, status: planned, note: The host pools are not built yet }
     scanner: general
     boot: { method: Trusted Launch, status: pilot, verify: { file: infra/landing-zone/vdi-images/main.tf, text: "trusted_launch_enabled = true" }, note: Microsoft does not document Trusted Launch on Azure Dedicated Host, so a pilot session host on the VDI spoke's hosts confirms it before the first pool }
 
   - name: AKS nodes
     tier: tier1
+    os: linux
+    antimalware: { engine: none, note: Defender for Endpoint does not run on AKS nodes. Runtime protection comes from DI-5.2.5 in Phase 2, and Microsoft maintains the node images }
     sensor: { method: Defender for Containers sensor, mode: audit, status: waits on DE-2.3, note: Defender for Endpoint does not run on AKS nodes, and DE-2.3 decides the container runtime sensor }
     scanner: none
     scanner_reason: Microsoft builds and patches the node images, which AKS upgrades on the cluster's schedule, and the container images are scanned in the pipeline
@@ -105,6 +140,11 @@ excluded:
     groups: [bmcs]
     reason: Embedded firmware that takes no agent
     covered_by: The management controller baseline under DI-3.2.5, on the out-of-band networks
+
+  - name: Backup key manager
+    groups: [keycontrol_vaults]
+    reason: Entrust KeyControl appliances that take no third-party agent
+    covered_by: Entrust's signed appliance updates, the nShield security world that roots its keys, its place in each site's Tier 0 segment, and vendor advisories under the VPMP
 
   - name: Infoblox appliances
     groups: [infoblox_grid_master]

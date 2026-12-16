@@ -126,7 +126,7 @@ Backup copies will be transferred to the alternate site and to the second IL5 re
 
 ## CP-9(8)
 
-Each Veeam backup set will be encrypted under its own key rooted in the nShield HSMs, and Azure Backup vaults use customer-managed keys in Key Vault Premium.
+Each Veeam backup job is encrypted under its own key pair in Entrust KeyControl, which is rooted in the nShield HSMs, and its traffic is encrypted. Cloud copies use customer-managed keys in Key Vault Premium, and Azure Backup vaults will do the same.
 
 ## CP-10
 

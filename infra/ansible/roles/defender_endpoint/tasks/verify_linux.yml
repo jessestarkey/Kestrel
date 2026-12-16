@@ -1,0 +1,22 @@
+---
+# A passive host runs no real-time engine, so behavior monitoring cannot run there.
+- name: Read each health field the baseline requires
+  ansible.builtin.command:
+    cmd: "mdatp health --field {{ item.key }}"
+  loop: "{{ defender_endpoint_linux_health | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: defender_endpoint_fields
+  changed_when: false
+
+- name: Fail a host whose engine, signatures, or tamper protection differ
+  ansible.builtin.assert:
+    that: >-
+      item.stdout | trim == item.item.value
+      or ((kestrel_payload_vendor | default(false))
+          and item.item.key in ['real_time_protection_enabled', 'behavior_monitoring'])
+    fail_msg: "{{ inventory_hostname }}: {{ item.item.key }} is {{ item.stdout | trim }}, not {{ item.item.value }}"
+    quiet: true
+  loop: "{{ defender_endpoint_fields.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"

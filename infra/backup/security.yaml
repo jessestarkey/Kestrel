@@ -1,0 +1,130 @@
+# Who may operate KESTREL's backups, and how every copy is encrypted. RC-2.1.1, RC-2.2.1,
+# and RC-2.2.2, under the Contingency Plan's Section 4 and KMP Sections 2 and 3.
+#
+# check_security.py holds this file to the jobs in jobs.yaml, the CyberArk safes and role
+# catalog in infra/identity, the immutable store's OpenTofu, the key register, and the
+# veeam_security Ansible role that applies it. Settings Veeam exposes only in its console
+# are listed under console, and the quarterly backup access review confirms each one.
+
+access:
+  veeam:
+    server: { group: veeam_backup_servers, tier: tier0 }
+    # Each role binds to an Active Directory group that holds only vaulted Veeam accounts.
+    # The accounts are checked out of CyberArk and used through PSM, so no personal or
+    # directory administrator account holds a Veeam role. The role that runs jobs and the
+    # role that can delete copies or shorten retention sit in different safes, and only
+    # the second needs an ISSO's approval for each checkout.
+    roles:
+      - role: Veeam Backup Administrator
+        cmdlet_role: BackupAdmin
+        principal: KESTREL\KESTREL-T0-Veeam-Administrators
+        safe: KESTREL-Backup
+        duties: Edit jobs, policies, repositories, and stored credentials, delete copies, and change retention
+        destructive: true
+      - role: Veeam Backup Operator
+        cmdlet_role: BackupOperator
+        principal: KESTREL\KESTREL-T0-Veeam-Operators
+        safe: KESTREL-BackupOps
+        duties: Start, stop, and retry existing jobs, and read their sessions
+        destructive: false
+      - role: Veeam Restore Operator
+        cmdlet_role: RestoreOperator
+        principal: KESTREL\KESTREL-T0-Veeam-Restore
+        safe: KESTREL-BackupOps
+        duties: Restore a system from its copies during a recovery or a restore test
+        destructive: false
+    # Principals that must hold no Veeam role. Veeam gives the local Administrators group
+    # the Backup Administrator role at installation. Removing it and requiring MFA is
+    # what keeps a domain or local administrator out of the console.
+    removed: [BUILTIN\Administrators, KESTREL\Domain Admins, KESTREL\Enterprise Admins]
+    # Settings with no PowerShell cmdlet, set in the console under a change record.
+    console:
+      mfa: true
+      auto_logoff_minutes: 15
+      fips_mode: true
+      service_account: LocalSystem
+    # Veeam's MFA does not cover PowerShell, so Ansible signs in as a service account that
+    # Veeam exempts from MFA. Its password sits in the dual control safe, Ansible
+    # Automation Platform reads it for each run, and the run is the change record's.
+    automation_account:
+      name: KESTREL\svc-veeam-ansible
+      role: Veeam Backup Administrator
+      safe: KESTREL-Backup
+      reason: Veeam's MFA does not apply to PowerShell, so the account that applies jobs.yaml and this file must be marked as a service account
+
+  # The hardened repositories keep no SSH after deployment, and the backup server reaches
+  # them only with Veeam's single-use credential. Root on a repository could read every
+  # copy, so its account sits in the dual control safe with the Backup Administrator.
+  repositories:
+    group: veeam_hardened_repositories
+    root_safe: KESTREL-Backup
+    ssh_after_deployment: false
+    single_use_credentials: true
+
+  # The immutable store's data roles, in infra/landing-zone/backup. Only Veeam's
+  # application manages its own container, the registered jobs write without delete, and
+  # no person holds a data role on the account.
+  immutable_store:
+    root: infra/landing-zone/backup/main.tf
+    data_roles: [Storage Blob Data Contributor, KESTREL Backup Writer]
+
+  # Azure Backup vaults arrive in Phase 2 with RC-1.2, and their Resource Guard, held by
+  # the Tier 0 administrators, with RC-2.1.2.
+  azure_backup: { status: planned, phase: 2 }
+
+encryption:
+  # In transit. Veeam's global traffic rule encrypts every data path, including inside
+  # one network, where Veeam does not encrypt by default. Copies to the immutable store
+  # and the Confluence job's sync use HTTPS to its private endpoint.
+  in_transit:
+    veeam_traffic_rule: { name: KESTREL all traffic, source: 0.0.0.0-255.255.255.255, target: 0.0.0.0-255.255.255.255, encrypt: true }
+    store_min_tls: TLS1_2
+
+  # At rest. Each Veeam job is encrypted under its own key pair in the key manager, so a
+  # job's copies are one backup set, and destroying its key sanitizes that set alone. A
+  # copy job keeps each source job's key, so the copies at the alternate site and in
+  # Arizona are the same set. Veeam writes AES-256 data under per-session storage keys
+  # wrapped by the job's public key, and only the key manager holds the private key.
+  key_manager:
+    product: Entrust KeyControl Vault for KMIP
+    group: keycontrol_vaults
+    nodes: [dc-kc-01.kestrel.mil, alt-kc-01.kestrel.mil]
+    root_of_trust: nShield security world
+    kmip_port: 5696
+    # Veeam needs KMIP profile 1.4 or earlier, and RSA-OAEP with SHA-1 for decryption,
+    # which the cryptographic inventory records as below CNSA 1.0 under mitigation M11.
+    kmip_profile: "1.4"
+
+  # Exports the backup server stages before its file jobs copy them. They sit on the
+  # Tier 0 backup server's disk, which its KVM host encrypts at rest under the
+  # kvm_storage_encryption role, and only the backup server's administrators read them.
+  staging:
+    host_group: veeam_backup_servers
+    paths: [D:\Exports\panorama, D:\Exports\infoblox]
+    at_rest: infra/ansible/roles/kvm_storage_encryption
+
+  # Copies taken before this file applied are unencrypted by Veeam. They stay locked
+  # until their immutable period ends and are protected meanwhile by each store's own
+  # encryption, the KVM hosts' LUKS2 volumes and the immutable store's customer-managed
+  # key. The role's verification lists each such backup until the last one ages out.
+  before_encryption: { last_expires_by: 2029-03-31, protected_by: storage encryption at each store }
+
+# Keys protecting backup data. RC-2.2.2, under KMP Section 3.
+keys:
+  # One key pair per Veeam backup job, named for it. Rotation gives each new restore point
+  # a new key, and a retired key stays able to decrypt until the last copy under it has
+  # passed its longest retention and immutable period.
+  veeam:
+    name: kestrel-backup-{job}
+    algorithm: RSA-3072
+    rotate_days: 365
+    retired_kept_days: 400
+    escrow: The alternate site's KeyControl node holds every key, and KeyControl's own encrypted backup, sealed under the nShield security world, is kept at the alternate site and never written to Veeam
+    recovery_test: Each year, a restore at the alternate site decrypts one copy of each job using only the alternate site's node, with the data center's node off
+  # Customer-managed keys protecting cloud backup copies. Azure Storage rewraps its
+  # account key on each new version, so an older version is never needed to read a copy.
+  azure:
+    - { spoke: plat-prod, name: backup }
+    - { spoke: plat-prod, name: confluence-db }
+    - { spoke: plat-prod, name: confluence-home }
+    - { spoke: plat-prod, name: dtrack-db }

@@ -23,6 +23,7 @@ surfaces:
   alternate-site: The same systems at the alternate site
   pki-hsm: The certificate authorities and the nShield HSMs
   vault: CyberArk, which holds the credentials of every other surface
+  backup: The Veeam backup server and its hardened repositories, which hold a copy of every Tier 0 system
   security-platform: Splunk, the operating systems of the servers it runs on, and the detection content it runs
   ground-segment: Ground control stations and launch equipment
 
@@ -74,6 +75,17 @@ platform_roles:
     - { role: can_delete, adopted: false, reason: "Deleting audit records needs Configuration Control Board approval, AMP Section 10, so no standing role carries it" }
   gitlab:
     - { role: Developer, adopted: true, tier: tier1, access: admin }
+  # Veeam's console roles. The backup server holds every domain controller's image, so
+  # each role that can read, restore, or delete a copy is Tier 0. RC-2.1.1, under
+  # infra/backup/security.yaml.
+  veeam:
+    - { role: Veeam Backup Administrator, adopted: true, tier: tier0, access: admin }
+    - { role: Veeam Backup Operator, adopted: true, tier: tier0, access: admin }
+    - { role: Veeam Restore Operator, adopted: true, tier: tier0, access: admin }
+    - { role: Veeam Security Administrator, adopted: false, reason: "It approves four-eyes requests, which start with RC-2.1.2 in Phase 2, and it manages every stored credential, which stays with the Backup Administrator account until then" }
+    - { role: Veeam Backup Viewer, adopted: false, reason: "The Security Team audits backups from Splunk, so no Tier 1 account signs in to the Tier 0 backup server" }
+    - { role: Veeam Tape Operator, adopted: false, reason: "KESTREL runs no tape" }
+    - { role: Incident API Operator, adopted: false, reason: "No tool reports malware events to Veeam's API in Phase 1" }
 
 # Directory roles granted only within administrative units, never tenant-wide. Each
 # unit's administering group holds them over that unit alone, so IT Operations reaches
@@ -109,6 +121,11 @@ groups:
       roles: [cyberark/Safe user, cyberark/Vault Admins] }
   - { group: KESTREL HSM Custodians, object_id: 00000000-0000-0000-0000-00000000a202, tier: tier0, team: Approvers, jit: standing, surfaces: [pki-hsm], roles: [cyberark/Safe approver] }
   - { group: KESTREL PKI Officers, object_id: 00000000-0000-0000-0000-00000000a203, tier: tier0, team: Approvers, jit: standing, surfaces: [pki-hsm], roles: [cyberark/Safe approver] }
+  # The Veeam roles reach a person only through the vaulted Veeam accounts in KESTREL-Backup
+  # and KESTREL-BackupOps, never through a personal or directory administrator account.
+  # RC-2.1.1.
+  - { group: KESTREL Tier 0 Backup Operators, object_id: 00000000-0000-0000-0000-00000000a223, tier: tier0, team: Tier 0, jit: cyberark, surfaces: [backup],
+      roles: [cyberark/Safe user, veeam/Veeam Backup Administrator, veeam/Veeam Backup Operator, veeam/Veeam Restore Operator] }
 
   # Tier 1, cloud. Each team administers only spokes it owns.
   - { group: KESTREL Platform Cloud Administrators, object_id: 00000000-0000-0000-0000-00000000a210, tier: tier1, team: Platform, jit: pim-azure, surfaces: [hub, "spoke:plat-prod", "spoke:plat-devtest", "spoke:dmz", "spoke:vdi"], roles: [azure/Contributor] }
@@ -126,7 +143,6 @@ groups:
   - { group: KESTREL Platform Server Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a220, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
   - { group: KESTREL Platform Network Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a221, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
   - { group: KESTREL Platform Database Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a222, tier: tier1, team: Platform, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
-  - { group: KESTREL IT Operations Backup Administrators, excludes: [security-platform], object_id: 00000000-0000-0000-0000-00000000a223, tier: tier1, team: IT Operations, jit: cyberark, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe user] }
   - { group: KESTREL Fleet Operations Maintainers, object_id: 00000000-0000-0000-0000-00000000a224, tier: tier1, team: Fleet Operations, jit: cyberark, surfaces: [ground-segment], roles: [cyberark/Safe user] }
   - { group: KESTREL Platform Team Leads, object_id: 00000000-0000-0000-0000-00000000a225, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }
   - { group: KESTREL ISSOs, object_id: 00000000-0000-0000-0000-00000000a226, tier: tier1, team: Approvers, jit: standing, surfaces: [datacenter, alternate-site], roles: [cyberark/Safe approver] }

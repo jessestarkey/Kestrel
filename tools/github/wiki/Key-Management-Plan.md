@@ -41,7 +41,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.12 | 2028-01-14 | KESTREL Tier 0 administrators, with the Platform Team | Added the evidence repository's key, and recorded the security workspace's Microsoft-managed keys as an open item, in Section 2 |
 | 0.13 | 2028-01-30 | KESTREL Tier 0 administrators, with the Platform Team | Linked each cryptographic inventory entry to its module in Section 1, for SABER v2.0's change to DA-3.1.1 and DA-3.2.1 |
 | 0.14 | 2028-02-01 | KESTREL Tier 0 administrators, with the Platform Team | Fixed each vault's endpoint address and limited it to the vault's own users in Section 2, added the daily network verification, and corrected Section 5's administrative path to the PAWs, for DA-3.11 |
-| 1.0 | DATE-PENDING | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5, for DA-3.6, DA-3.9, DA-3.12, and DA-3.13 |
+| 1.0 | DATE-PENDING | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5. Added the backup key manager to Section 2, and a key pair per Veeam job to Section 3, rotated yearly and kept as long as its copies. For DA-3.6, DA-3.9, DA-3.12, DA-3.13, RC-2.2.1, and RC-2.2.2 |
 
 ---
 
@@ -126,7 +126,7 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, and DA-3.12.1.*
+*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
 
 **Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups.
 
@@ -147,7 +147,7 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 - In the cloud, the [encryption at rest initiative](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/initiatives/kestrel-encryption-at-rest.json) at the KESTREL management group denies a virtual machine or node pool without encryption at the host. It also denies any disk, storage account, SQL server, AI Search service, AI services account, or container group without a customer-managed key. Machine Learning workspaces without one are reported. [Conftest rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/opa/encryption.rego) stop the same gaps in each OpenTofu plan.
 - Policy cannot tell whether a key is the right one. A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/encryption-at-rest.kql) reports each resource's key, and a [comparison](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/encryption_compliance.py) with the key register finds any resource under another spoke's key or another purpose's key. A wrong key is a finding just as missing encryption is.
 - On premises, each KVM host keeps its guests' disks on one LUKS2 volume, AES-XTS with a 512-bit key, bound through Clevis to the host's TPM 2.0. The [`kvm_storage_encryption`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/kvm_storage_encryption) role checks it. Guests therefore do not encrypt their own partitions, under the deviation from RHEL-09-231190 that decision CCB-2027-018 approved.
-- StorageGRID and Veeam encrypt under keys from the HSMs when they are built.
+- Veeam encrypts each backup job under its own key pair in the backup key manager, rooted in the HSMs, as [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml) sets out. StorageGRID encrypts under a key from the HSMs when it is built.
 
 **Open item: the security workspace.** The Log Analytics workspace holds every cloud security log, encrypted under Microsoft-managed keys. A customer-managed key needs a dedicated cluster, which bills a commitment tier of at least 100 GB a day, held for 31 days before it can drop. The 2028-Q1 internal connection review found the gap. The Configuration Control Board decides between a dedicated cluster under a `security-workspace` key and a recorded exemption with its reasoning. Until then, the key register exempts only the private link scope in front of the workspace, which holds no data.
 
@@ -159,6 +159,7 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 | Cloud keys | Azure Key Vault Premium, one per spoke | Customer-managed keys, the pipeline's release and dev/test signing keys, and each spoke's secrets | HSM-backed keys validated at FIPS 140-3 Level 3, inside each spoke's own boundary |
 | Root keys | nShield HSMs in the data center | The root certificate authority, the issuing authorities, the fleet signing key, and the datalink key material | FIPS 140-3 Level 3, under KESTREL's own security world |
 | Standby | nShield HSM at the alternate site | Backups of the root keys and escrowed keys | Survives the loss of the data center |
+| Backup keys | Entrust KeyControl Vault for KMIP, a node in each site's Tier 0 segment, rooted in the nShield security world | One key pair per Veeam backup job | Veeam needs a KMIP key manager, which the HSMs alone do not provide, and the security world keeps the keys under the same root |
 
 Key Vault Premium's throughput covers KESTREL's peak, which is training runs unwrapping data keys. The Platform Team checks throttling in Splunk each quarter. The HSMs run as a pair in the data center, so one can fail without stopping signing or issuance. The tier selection is reviewed each year against the required validation level, throughput, and availability.
 
@@ -182,7 +183,7 @@ The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree
 
 ## 3. Key Lifecycle Management
 
-*Traces to DA-3.5.1 to DA-3.5.4, and AP-2.13.1.*
+*Traces to DA-3.5.1 to DA-3.5.4, AP-2.13.1, and RC-2.2.2.*
 
 **Rotation.** Key Vault rotates the keys it generates on this cadence. Imported keys cannot rotate in place, so a [daily job](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/rotate-cmk.yml) on the key import host reads each key from both of its vaults. A key within 30 days of expiry gets a new version, generated in the HSMs and imported into both vaults. A key missing from either vault is imported there. Two vaults holding different material stop the job and page the Security Team, and the job never overwrites either one. A new etcd key version also needs a merge request, since each cluster's KMS setting names the version.
 
@@ -194,9 +195,11 @@ The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree
 | Fleet signing key | 2 years | Aircraft take the new key's certificate in a maintenance window first |
 | Datalink traffic keys | 30 days, on Fleet Operations' schedule | Superseded fleet-wide at once when an aircraft is lost |
 | Datalink key-encryption keys | 1 year | Loaded by key loader in a maintenance window |
-| Backup set keys | With each backup set | Escrowed, never rotated in place |
+| Veeam backup job keys | 1 year, in KeyControl | A retired key stays able to decrypt for 400 days, longer than any copy's retention or lock, and is then destroyed |
 | Root certificate authority | 20-year certificate, rekeyed at 10 years | Only in the nShield HSMs |
 | Issuing authorities | 5-year certificate, rekeyed at 2.5 years | Only in the nShield HSMs |
+
+**Backup keys.** Each Veeam backup job has its own key pair in KeyControl, named for the job, so one job's copies form one backup set wherever they are copied. Veeam encrypts each session's data with AES-256 under a new storage key and wraps that key with the job's public key. Only KeyControl holds the private key. A yearly rotation gives new restore points a new key pair. The retired key stays able to decrypt for 400 days, since the longest copy lives 372 days, so no rotation strands a copy. Cloud copies sit under the customer-managed keys in the key register, which Azure Storage rewraps on each new version, so an older version is never needed. The keys and their cadence are recorded in [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml), and a check in the Validate infrastructure workflow holds them to the backup policies and the key register.
 
 **Image signing.** The pipeline's two signing keys are EC P-384 keys generated non-exportable in Key Vault's HSMs, release-signing in Platform Prod and devtest-signing in Platform Dev/Test. Cosign signs each image by digest through Key Vault, as the [signing template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/image-signing.gitlab-ci.yml) sets out, using the runner's workload identity, so no job holds a key. Only the protected release runner's identity may use the release key. Signatures are stored beside each image in Artifactory and never sent to the public Sigstore transparency log, which KESTREL cannot reach. Each cluster's admission trusts only the public halves, kept in [the trust files](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/admission).
 
@@ -225,7 +228,7 @@ A check in the Validate infrastructure workflow tests the file against each rule
 
 **HSM audit.** Each client's hardserver sends the modules' audit records as UDP syslog, set in its `[auditlog_settings]`, and the [`hsm_audit`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/hsm_audit) Ansible role forwards them to Splunk's `hsm` index. Splunk alerts when an HSM client host sends no audit records for an hour. UDP gives no delivery guarantee, so the nShield Audit Log Service also keeps each module's signed logs in a local database on the client. The Security Team exports from it with `nshieldaudit` during an investigation.
 
-**Escrow and recovery.** Keys whose loss would destroy data are escrowed in the alternate site's HSM under split knowledge. Backup set keys are the main case. Recovering one needs a quorum of two of the four administrator cards. The ISSM and a Tier 0 administrator must both approve it first, on a Jira Service Management record. A recovery is allowed only when the operational key is lost, destroyed, or unusable, and the Security Team is told at once. Destroying a backup set's key sanitizes the set, as the IRP's spill procedure uses.
+**Escrow and recovery.** Keys whose loss would destroy data are escrowed in the alternate site's HSM under split knowledge. Backup keys are the main case: the alternate site's KeyControl node holds every one, and KeyControl's own backup, sealed under the security world, is kept at the alternate site and never written to Veeam. Each year a restore at the alternate site decrypts one copy of each job with the data center's node switched off. Recovering an escrowed key needs a quorum of two of the four administrator cards. The ISSM and a Tier 0 administrator must both approve it first, on a Jira Service Management record. A recovery is allowed only when the operational key is lost, destroyed, or unusable, and the Security Team is told at once. Destroying a backup job's key pair at both KeyControl nodes sanitizes that job's copies, as the IRP's spill procedure uses.
 
 ---
 

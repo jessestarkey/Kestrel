@@ -58,6 +58,16 @@ systems:
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
     verify: { file: infra/backup/jobs.yaml, has: ['id: dc-pki'] }
+  - name: Backup key manager
+    segment: dc-tier0
+    recovery_objective: 4h
+    why_objective: No encrypted copy can be restored without the job keys it holds, so it returns before any restore. RC-2.2.2.
+    mechanism: The KeyControl cluster replicates continuously to its node at the alternate site. Its own backup, sealed under the nShield security world, is kept at the alternate site and never written into Veeam, since Veeam cannot restore the keys its copies need.
+    frequency: continuous
+    full: daily
+    retention: Every retired job key for 400 days, longer than any copy
+    status: in-place
+    verify: { file: infra/backup/security.yaml, has: ['alt-kc-01.kestrel.mil', 'retired_kept_days: 400'] }
   - name: Privileged access platform
     segment: dc-tier0
     recovery_objective: 4h

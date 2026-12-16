@@ -1,0 +1,51 @@
+---
+# Renders the Defender for Endpoint settings for RHEL without a host, and checks the
+# behavioral engine and the verification. DI-5.2.1 and DI-5.3.2.
+# Run from infra/ansible: ansible-playbook tests/defender-endpoint-settings.yml
+- name: Check the Defender for Endpoint settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/defender_endpoint/defaults/main.yml
+  vars:
+    template: ../roles/defender_endpoint/templates/mdatp_managed.json.j2
+    server: "{{ lookup('ansible.builtin.template', template) | from_json }}"
+    vendor: "{{ lookup('ansible.builtin.template', template, template_vars={'kestrel_payload_vendor': true}) | from_json }}"
+  tasks:
+    - name: A server runs the engine in real time with behavior monitoring
+      ansible.builtin.assert:
+        that:
+          - server.antivirusEngine.enforcementLevel == 'real_time'
+          - server.antivirusEngine.behaviorMonitoring == 'enabled'
+          - server.antivirusEngine.scheduledScan == 'enabled'
+          - server.scheduledScan.weeklyConfiguration.scanType == 'full'
+
+    - name: A payload vendor host runs passive, where behavior monitoring cannot run
+      ansible.builtin.assert:
+        that:
+          - vendor.antivirusEngine.enforcementLevel == 'passive'
+          - vendor.antivirusEngine.behaviorMonitoring == 'disabled'
+
+    - name: Unwanted applications are blocked, and no one may allow or restore a threat
+      ansible.builtin.assert:
+        that:
+          - (server.antivirusEngine.threatTypeSettings | selectattr('key', 'equalto', 'potentially_unwanted_application')
+             | map(attribute='value') | list) == ['block']
+          - server.antivirusEngine.disallowedThreatActions | sort == ['allow', 'restore']
+
+    - name: Cloud protection and signature updates are on, and only safe samples leave
+      ansible.builtin.assert:
+        that:
+          - server.cloudService.enabled
+          - server.cloudService.automaticDefinitionUpdateEnabled
+          - server.cloudService.automaticSampleSubmissionConsent in ['none', 'safe']
+
+    - name: Verification checks the engine, signatures, and tamper protection on both systems
+      ansible.builtin.assert:
+        that:
+          - defender_endpoint_linux_health.tamper_protection == '"audit"'
+          - defender_endpoint_linux_health.definitions_status == '"up_to_date"'
+          - "'IsTamperProtected' in defender_endpoint_windows_health"
+          - "'BehaviorMonitorEnabled' in defender_endpoint_windows_health"
+          - defender_endpoint_max_signature_age_days | int <= 1

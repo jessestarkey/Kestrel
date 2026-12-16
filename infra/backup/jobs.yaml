@@ -14,6 +14,10 @@
 # immutable for the policy's period, so an attacker holding the backup server still
 # cannot delete a copy.
 
+# Each job's encryption, RC-2.2.1 under security.yaml. job-key encrypts the job under its
+# own key pair in the key manager, source keeps each source job's key on its copies, and
+# store relies on the immutable store's customer-managed key.
+
 # Who owns every job's alerts: the Platform Team's backup operators, unless a job names its
 # own owner_queue. A failed, stale, or slow job raises a finding in this queue, routed
 # through infra/splunk's kestrel_backup_jobs lookup. RC-1.6.2.
@@ -32,6 +36,7 @@ jobs:
   - id: dc-directory
     system: Identity provider and directory
     platform: veeam
+    encryption: job-key
     group: domain_controllers
     kind: agent-windows
     application_aware: true
@@ -43,6 +48,7 @@ jobs:
   - id: dc-pki
     system: PKI and HSMs
     platform: veeam
+    encryption: job-key
     group: hsm_clients
     kind: agent-windows
     application_aware: true
@@ -55,6 +61,7 @@ jobs:
   - id: dc-cyberark-vault
     system: Privileged access platform
     platform: veeam
+    encryption: job-key
     group: cyberark_vaults
     kind: agent-windows
     application_aware: true
@@ -66,6 +73,7 @@ jobs:
   - id: dc-config-exports
     system: Firewall rule base
     platform: veeam
+    encryption: job-key
     group: veeam_backup_servers
     kind: file
     paths: [D:\Exports\panorama]
@@ -77,6 +85,7 @@ jobs:
   - id: dc-dns-exports
     system: Data center DNS
     platform: veeam
+    encryption: job-key
     group: veeam_backup_servers
     kind: file
     paths: [D:\Exports\infoblox]
@@ -94,6 +103,7 @@ jobs:
     schedule_minutes: 0
     full: daily
     targets: [alt-hardened, azure-arizona]
+    encryption: source
     note: Each restore point is copied as soon as its job completes, over F19 to the alternate site and over F20 to US Gov Arizona, so no single site or region holds every copy.
 
   - id: confluence-shared-home
@@ -103,4 +113,5 @@ jobs:
     schedule_minutes: 15
     full: daily
     store: { storage_account: stkestrelbackupaz, container: confluence-shared-home }
+    encryption: store
     note: An azcopy sync of the NFS share, read-only, into a container whose versions are locked for a year. Each change is a new version, and no earlier version can be changed or deleted.
