@@ -138,3 +138,12 @@ run "an_alert_missing_the_cssp_is_refused" {
 
   expect_failures = [var.break_glass_alert_recipients]
 }
+
+run "the_export_namespace_firewall_denies_by_default" {
+  command = plan
+
+  assert {
+    condition     = azurerm_eventhub_namespace.export.network_rulesets[0].default_action == "Deny" && !azurerm_eventhub_namespace.export.network_rulesets[0].trusted_service_access_enabled && length(azurerm_eventhub_namespace.export.network_rulesets[0].ip_rule) == 0
+    error_message = "The export namespace's firewall denies every source, with no trusted service exception (NE-2.3.1)."
+  }
+}

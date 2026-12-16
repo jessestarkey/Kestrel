@@ -16,32 +16,36 @@ good_tags := {
 	"end-of-support": "service-managed",
 }
 
+storage_firewall := [{"default_action": "Deny", "bypass": ["None"]}]
+
+vault_firewall := [{"default_action": "Deny", "bypass": "None"}]
+
 test_public_ip_denied if {
 	count(deny) > 0 with input as plan("azurerm_public_ip", {})
 }
 
 test_private_storage_allowed if {
-	count(deny) == 0 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+	count(deny) == 0 with input as plan("azurerm_storage_account", {"network_rules": storage_firewall, "public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_public_storage_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": true, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"network_rules": storage_firewall, "public_network_access_enabled": true, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_plain_http_storage_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "https_traffic_only_enabled": false, "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"network_rules": storage_firewall, "public_network_access_enabled": false, "min_tls_version": "TLS1_2", "https_traffic_only_enabled": false, "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_old_storage_tls_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_0", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"network_rules": storage_firewall, "public_network_access_enabled": false, "min_tls_version": "TLS1_0", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_vault_needs_purge_protection if {
-	count(deny) == 1 with input as plan("azurerm_key_vault", {"public_network_access_enabled": false, "purge_protection_enabled": false})
+	count(deny) == 1 with input as plan("azurerm_key_vault", {"network_acls": vault_firewall, "public_network_access_enabled": false, "purge_protection_enabled": false})
 }
 
 test_vault_compliant if {
-	count(deny) == 0 with input as plan("azurerm_key_vault", {"public_network_access_enabled": false, "purge_protection_enabled": true})
+	count(deny) == 0 with input as plan("azurerm_key_vault", {"network_acls": vault_firewall, "public_network_access_enabled": false, "purge_protection_enabled": true})
 }
 
 test_ai_key_auth_denied if {
@@ -93,11 +97,11 @@ test_private_registry_allowed if {
 }
 
 test_public_search_denied if {
-	count(deny) == 1 with input as plan("azurerm_search_service", {"public_network_access_enabled": true})
+	count(deny) == 1 with input as plan("azurerm_search_service", {"public_network_access_enabled": true, "local_authentication_enabled": false})
 }
 
 test_omitted_public_access_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"network_rules": storage_firewall, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 good_vm := {"encryption_at_host_enabled": true, "os_disk": [{"disk_encryption_set_id": "des"}]}
@@ -123,11 +127,11 @@ test_node_pool_without_host_encryption_denied if {
 }
 
 test_storage_on_platform_keys_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"network_rules": storage_firewall, "public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true})
 }
 
 test_storage_without_infrastructure_encryption_denied if {
-	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "customer_managed_key": [{"key_vault_key_id": "k"}]})
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"network_rules": storage_firewall, "public_network_access_enabled": false, "min_tls_version": "TLS1_2", "customer_managed_key": [{"key_vault_key_id": "k"}]})
 }
 
 test_sql_on_platform_keys_denied if {
@@ -180,4 +184,77 @@ test_postgres_tls_settings_allowed if {
 		{"address": "a", "type": "azurerm_postgresql_flexible_server_configuration", "change": {"actions": ["create"], "after": {"name": "ssl_min_protocol_version", "value": "TLSv1.2"}}},
 		{"address": "b", "type": "azurerm_postgresql_flexible_server_configuration", "change": {"actions": ["create"], "after": {"name": "require_secure_transport", "value": "ON"}}},
 	]}
+}
+
+test_storage_without_its_firewall_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+}
+
+test_storage_firewall_allowing_by_default_denied if {
+	count(deny) == 1 with input as plan("azurerm_storage_account", {"network_rules": [{"default_action": "Allow"}], "public_network_access_enabled": false, "min_tls_version": "TLS1_2", "infrastructure_encryption_enabled": true, "customer_managed_key": [{"key_vault_key_id": "k"}]})
+}
+
+test_vault_without_its_firewall_denied if {
+	count(deny) == 1 with input as plan("azurerm_key_vault", {"public_network_access_enabled": false, "purge_protection_enabled": true})
+}
+
+good_namespace := {"public_network_access_enabled": false, "local_authentication_enabled": false, "network_rulesets": [{"default_action": "Deny", "trusted_service_access_enabled": false}]}
+
+test_private_namespace_allowed if {
+	count(deny) == 0 with input as plan("azurerm_eventhub_namespace", good_namespace)
+}
+
+test_public_namespace_denied if {
+	count(deny) == 1 with input as plan("azurerm_eventhub_namespace", object.union(good_namespace, {"public_network_access_enabled": true}))
+}
+
+test_namespace_firewall_allowing_by_default_denied if {
+	count(deny) == 1 with input as plan("azurerm_eventhub_namespace", object.union(good_namespace, {"network_rulesets": [{"default_action": "Allow"}]}))
+}
+
+# Platform service baselines, DI-3.4.1.
+good_function_app := {"public_network_access_enabled": false, "https_only": true, "site_config": [{"ftps_state": "Disabled", "remote_debugging_enabled": false}]}
+
+test_baselined_function_app_allowed if {
+	count(deny) == 0 with input as plan("azurerm_linux_function_app", good_function_app)
+}
+
+test_function_app_with_ftps_denied if {
+	count(deny) == 1 with input as plan("azurerm_linux_function_app", object.union(good_function_app, {"site_config": [{"ftps_state": "FtpsOnly"}]}))
+}
+
+test_function_app_over_http_denied if {
+	count(deny) == 1 with input as plan("azurerm_windows_function_app", object.union(good_function_app, {"https_only": false}))
+}
+
+test_web_app_with_remote_debugging_denied if {
+	count(deny) == 1 with input as plan("azurerm_linux_web_app", object.union(good_function_app, {"site_config": [{"remote_debugging_enabled": true}]}))
+}
+
+test_public_function_app_denied if {
+	count(deny) == 1 with input as plan("azurerm_linux_function_app", object.union(good_function_app, {"public_network_access_enabled": true}))
+}
+
+test_private_queue_without_keys_allowed if {
+	count(deny) == 0 with input as plan("azurerm_servicebus_namespace", {"public_network_access_enabled": false, "local_auth_enabled": false})
+}
+
+test_queue_with_shared_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_servicebus_namespace", {"public_network_access_enabled": false})
+}
+
+test_event_hub_with_shared_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_eventhub_namespace", object.union(good_namespace, {"local_authentication_enabled": true}))
+}
+
+test_search_with_api_keys_denied if {
+	count(deny) == 1 with input as plan("azurerm_search_service", {"public_network_access_enabled": false})
+}
+
+test_registry_admin_account_denied if {
+	count(deny) == 1 with input as plan("azurerm_container_registry", {"public_network_access_enabled": false, "admin_enabled": true})
+}
+
+test_public_ml_workspace_denied if {
+	count(deny) == 1 with input as plan("azurerm_machine_learning_workspace", {"public_network_access_enabled": true})
 }

@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.11 |
-| Date | 2028-03-01 |
+| ASP Version | 1.12 |
+| Date | 2028-03-27 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -41,6 +41,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.9 | 2028-01-10 | PMO ISSE | Stated in Section 5 that an application's mission criticality can differ from where it runs, and that AI records take the AI/ML Security Plan's rating |
 | 1.10 | 2028-01-30 | PMO ISSE | Took add-ons into intake in Section 1, with a field naming the product each extends, for SABER v2.0's change to AP-1.2.1 |
 | 1.11 | 2028-03-01 | PMO ISSE, with the Platform Team | Added install script suppression, malware scanning and quarantine, base image lineage, IaC scanning with its misconfiguration baseline, and the network policy gate to Section 3, and the network policy setting to the appendix. Added pipeline credentials to Section 3, and the branch protection standard, the approval record, separation of duties, and release bundle integrity to Section 5 |
+| 1.12 | 2028-03-27 | PMO ISSE, with the Platform Team | Recorded the secure coding standard as a checked file, added the unbounded C string functions to the prohibited list. Added error handling, build hardening with its binary check, container hardening, and the hardening waiver register to Section 3 |
 
 ---
 
@@ -144,7 +145,9 @@ An accepted risk joins the Architecture Risk Tracking register (`AP-5.1`). A cha
 
 ## 3. Secure Coding and Dependency Standards
 
-*Traces to AP-2.2.1, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, AP-2.11.4, AP-2.25.1, and AP-2.25.2.*
+*Traces to AP-2.2.1, AP-2.2.3, AP-2.2.4, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, AP-2.11.4, AP-2.16.1, AP-2.16.2, AP-2.25.1, and AP-2.25.2.*
+
+**The coding standard.** The [secure coding standard](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/standard.yaml) holds this section's languages, prohibited patterns, required patterns, error handling rules, and build hardening as data a tool or reviewer can judge. Its pattern rules run in GitLab SAST beside GitLab's own, as High findings that hold a merge until the PMO ISSE approves it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/check.py) in the Validate infrastructure workflow holds the standard to this section, the rules, and the build template. The PMO ISSE reviews it each year against the flaw classes SAST and the penetration tests report.
 
 **Approved languages.**
 
@@ -167,11 +170,18 @@ New services use a memory-safe language. A new service in C or C++ needs the PMO
 - Turning off certificate or hostname checking
 - MD5 or SHA-1 for any security purpose
 - Secrets in code, configuration, or pipeline variables
-- Rust `unsafe` blocks without a comment giving the reason and a Section 4 review
+- Rust `unsafe` blocks without a `SAFETY:` comment giving the reason and a Section 4 review
+- In C and C++, the unbounded string functions `gets`, `strcpy`, `strcat`, `sprintf`, and `vsprintf`
 
-**Required patterns.** The first version takes its patterns from ASVS and the Application Security and Development STIG. Each annual review adds the flaw classes SAST and the penetration tests find most often in KESTREL's code.
+**Required patterns.** The first version takes its patterns from ASVS and the Application Security and Development STIG, one for each flaw class KESTREL's stack produces, such as binding every query value as a parameter. Each annual review adds the flaw classes SAST and the penetration tests find most often in KESTREL's code.
 
-**Build hardening.** The pipeline templates apply the compiler and packaging settings, such as position-independent executables and stack protection for C and C++. A build that drops them fails.
+**Error handling.** A user who meets an error sees a generic message and a correlation ID, never a stack trace, exception text, query fragment, file path, or internal host name. Sign-in and account recovery answer the same way whether or not the account exists. Each service catches every error at its boundary, denies the request, and sends the detail to Splunk under the correlation ID, where only the owning team and the Security Team read it. Debug modes are off in every release build. SAST rules, the security tests in Section 2, and code review check these rules.
+
+**Build hardening.** Every build that produces native code extends the [native build template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/native-hardening.gitlab-ci.yml) for its language. C and C++ build with GCC Toolset 14 and the OpenSSF hardening guide's flags, including stack protection, fortified functions, full relocation read-only, position-independent executables, and control-flow protection. Go builds position-independent executables, and Rust's defaults already do so with relocations read-only. A job then reads each binary the build produced and fails the build when one lacks a property its language's profile requires, since a toolchain upgrade or vendored code can drop a flag silently. A target that cannot carry a property needs a hardening waiver.
+
+**Container hardening.** Trivy checks every pushed image's configuration and its release's Kubernetes manifests against the [container hardening benchmark](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening/benchmark.yaml) before signing. The benchmark is the restricted Pod Security Standard plus the runtime baseline's privilege, filesystem, and resource settings. A failed required check stops the image before it is signed, so it cannot reach production.
+
+**Hardening waivers.** A deviation from either benchmark needs an entry in the [hardening waiver register](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening/waivers.yaml). Each entry names the project, the subject, and the rules waived, with its justification, compensating control, residual risk, the board decision that approved it, and an expiry no more than a year away. A waiver whose residual risk is above Very Low also needs an acceptance under Risk Acceptance Process (`RK-1.4`). The gate stops honoring a waiver on its expiry date, and the Security Team reviews the register each quarter.
 
 **Licenses.** Program counsel settled this policy, and reviews it each year. The dependency review gate (`AP-2.8`) checks every component's license against it, from the SPDX identifiers in the [dependency criteria](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/dependencies/criteria.yaml). Only accepted licenses pass. A license counsel reviews fails until counsel decides, and then passes only under an exception for that component and version.
 
@@ -366,7 +376,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 **Review Cadence:** Annually, as a floor. The first review falls in Phase 2, due 2028-11-06.
 
 **Revision Triggers:**
-- A change to the coding standard, the approved languages, or the component catalog
+- A change to the coding standard, the approved languages, the hardening benchmarks, or the component catalog
 - A change to a release threshold or the scoring model
 - A new kind of application, such as the first agent with tools that reach the fleet
 - A change to the application threat landscape, such as a new class of attack on agents

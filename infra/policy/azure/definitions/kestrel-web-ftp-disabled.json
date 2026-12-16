@@ -1,0 +1,54 @@
+{
+  "name": "kestrel-web-ftp-disabled",
+  "properties": {
+    "displayName": "KESTREL: FTP and FTPS disabled on App Service and function apps",
+    "description": "Report an App Service or function app whose FTP endpoint is not disabled. Code deploys through the pipeline, so neither FTP nor FTPS is needed. Mirrors 399b2637-a50f-4f95-96f8-3a145476eb15 and 4d24b6d4-5e53-4a4f-a7f4-618fa573ee4b, which also accept FtpsOnly.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "SC-8"
+      ],
+      "mirrorsBuiltIn": "399b2637-a50f-4f95-96f8-3a145476eb15"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "AuditIfNotExists",
+        "allowedValues": [
+          "AuditIfNotExists",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Report each resource outside the baseline."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Web/sites"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.Web/sites/config",
+          "name": "web",
+          "existenceCondition": {
+            "field": "Microsoft.Web/sites/config/ftpsState",
+            "equals": "Disabled"
+          }
+        }
+      }
+    }
+  }
+}

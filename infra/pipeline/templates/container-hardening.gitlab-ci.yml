@@ -1,0 +1,51 @@
+# Container hardening checks on every image and its runtime configuration, before it is
+# signed. AP-2.16.1 and AP-2.16.2.
+#
+# The scan job runs Trivy from its pinned image in Artifactory, with only its embedded
+# misconfiguration checks, so it needs no vulnerability database and no route outside
+# KESTREL. GitLab Container Scanning already covers vulnerabilities. It writes two reports:
+#   - the pushed image's configuration, by digest, where its user is set
+#   - the release's Kubernetes manifests, rendered into MANIFESTS, where privilege,
+#     host access, capabilities, seccomp, and limits are set
+# The gate job then applies infra/policy/hardening/benchmark.yaml, and refuses the image
+# when a required check fails and no unexpired waiver covers it. The signing job needs the
+# gate, so a failing image is never signed, and admission refuses an unsigned image.
+#
+# The build job pushes the image and passes it on as IMAGE, by digest, in a dotenv report.
+# A release that deploys through a Helm chart renders it into MANIFESTS first, with
+# helm template, so the check reads what will run.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [container-hardening.gitlab-ci.yml, image-signing.gitlab-ci.yml]
+#   container-hardening-scan: { needs: [build], variables: { MANIFESTS: deploy/ } }
+#   container-hardening-gate: { needs: [container-hardening-scan], variables: { MANIFESTS: deploy/ } }
+#   sign:                     { extends: .sign-image, needs: [build, container-gate, container-hardening-gate] }
+
+variables:
+  TRIVY_IMAGE: artifactory.kestrel.mil/dockerhub/aquasec/trivy:0.77.0
+
+container-hardening-scan:
+  stage: test
+  image:
+    name: $TRIVY_IMAGE
+    entrypoint: [""]
+  variables:
+    TRIVY_NO_PROGRESS: "true"
+    TRIVY_CACHE_DIR: .trivycache
+  script:
+    - test -n "$IMAGE" && test -n "$MANIFESTS"
+    - 'case "$IMAGE" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "check only an image in Artifactory, by digest: $IMAGE"; exit 1;; esac'
+    - trivy image --skip-check-update --scanners misconfig --image-config-scanners misconfig --format json --output hardening-image.json "$IMAGE"
+    - trivy config --skip-check-update --format json --output hardening-manifests.json "$MANIFESTS"
+  artifacts:
+    when: always
+    paths: [hardening-image.json, hardening-manifests.json]
+    expire_in: 90 days
+
+container-hardening-gate:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - python3.12 infra/pipeline/scripts/hardening_gate.py --project "$CI_PROJECT_PATH" --manifest-root "$MANIFESTS" hardening-image.json hardening-manifests.json

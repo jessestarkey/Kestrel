@@ -1,0 +1,80 @@
+# KESTREL's intrusion prevention on the shared firewalls. NE-3.2.1, NE-3.2.3, and NE-3.2.4.
+#
+# Threat Prevention runs on every firewall in the kestrel-hubs device group: the cloud
+# hub's VM-Series pair, the data center hub's PA-Series pair, and the alternate site
+# firewall. The panorama root builds the profiles, the profile groups, and the content
+# update schedule from this file, and gives each allow rule the group its path calls
+# for. check_threat_prevention.py tests the file against the rule base.
+#
+# Each firewall's matches go to Splunk in its threat log, through the kestrel-splunk log
+# forwarding profile every rule already carries (DE-2.7.2), so one search covers every
+# boundary.
+
+# The subscription, under contract C08 in infra/inventory/licenses.yaml.
+license:
+  contract: C08
+  subscription: Threat Prevention
+  firewalls: [cloud hub VM-Series pair, data center hub PA-Series pair, alternate site firewall]
+
+# Applications and threats content. Palo Alto's security-first guidance installs new
+# content after a six to twelve hour threshold, so a faulty release is usually withdrawn
+# before it lands. Panorama pushes the schedule through the hubs' template, and each
+# pair's peer takes the same content.
+content:
+  check: hourly
+  at_minute: 15
+  action: download-and-install
+  threshold_hours: 6
+  sync_to_peer: true
+
+# The exposure KESTREL actually has. Every application an allow rule names belongs to one
+# class, so a new protocol in the rule base fails the check until the Security Team
+# decides which rule sets cover it (NE-3.2.3, event-driven).
+exposure:
+  - class: web applications, the partner API, and service endpoints over TLS
+    applications: [ssl, web-browsing, ocsp]
+  - class: identity and directory services
+    applications: [ldap, kerberos, msrpc, msrpc-base, ms-ds-smb, ms-wmi]
+  - class: infrastructure services
+    applications: [dns, ntp, syslog, ping]
+  - class: administration and release over SSH
+    applications: [ssh]
+
+# The rule sets. Each blocking rule set resets critical, high, and medium matches on both
+# ends and leaves low and informational matches to the vendor's default action, as Palo
+# Alto's best practice for a cloned strict profile does. Each alert rule set matches the
+# same signatures and only logs them, so promoting a path changes the action and nothing
+# else.
+rule_sets:
+  block:
+    vulnerability: kestrel-vulnerability-block
+    spyware: kestrel-spyware-block
+    group: kestrel-strict
+    rules:
+      - { name: critical-high-medium, severity: [critical, high, medium], action: reset-both }
+      - { name: low-informational, severity: [low, informational], action: default }
+  alert:
+    vulnerability: kestrel-vulnerability-alert
+    spyware: kestrel-spyware-alert
+    group: kestrel-east-west-alert
+    rules:
+      - { name: critical-high-medium, severity: [critical, high, medium], action: alert }
+      - { name: low-informational, severity: [low, informational], action: default }
+
+# The mode for each kind of path an allow rule carries (NE-3.2.4). Inbound means a rule
+# from outside or from the DMZ. A circuit rule crosses between the cloud and a site.
+# East-west means between two spokes other than the DMZ. Outbound means a rule to outside.
+#
+# An alert path moves to blocking after 30 days without an unexplained false positive,
+# with the Security Team's approval (CMP Section 11). The check fails once a path has sat
+# in alert past its 30 days, unless the board has extended it.
+modes:
+  inbound: { mode: block }
+  circuit: { mode: block }
+  outbound: { mode: block }
+  east-west:
+    mode: alert
+    alert_since: 2028-03-27
+    promote_after_days: 30
+    approver: Security Team (ISSO, Kendra Voss)
+    extension: null

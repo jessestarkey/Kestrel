@@ -3,7 +3,8 @@
 # Confluence
 # The design gate under ASP Section 2, reviewed by the PMO ISSE on 2027-12-23.
 # One finding per resource the code declares. Critical and High findings are mitigated
-# in the design, inherited, false positives, or open (in-discussion) awaiting a decision. Elevated findings carry an owner, a due
+# in the design, inherited, false positives, accepted under the Risk Acceptance Process with an
+# expiration, or open (in-discussion) awaiting a decision. Elevated findings carry an owner, a due
 # date, and a Jira ticket (Notional keys).
 # ==============================================================================
 
@@ -148,15 +149,15 @@ risk_tracking:
     checked_by: Jordan Ellery
 
   missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva:
-    status: in-discussion
+    status: accepted
     justification: >
-      Open. NFS on Azure Files authenticates no client, so any host that reaches the share's
-      private endpoint can mount it. The namespace egress policy and the storage network rules
-      limit who can reach it. The program will request acceptance under RK-1.4 once that
-      process exists, with those as the compensating measures, since Azure Files NFS offers no
-      client authentication.
-    ticket: CCB-2027-064
-    date: 2027-12-23
+      Accepted by the PMO ISSE under the AO's delegation, as ACC-2028-001 in the risk
+      acceptance register, rated Low (2 x 3). NFS on Azure Files authenticates no client, so
+      any host that reaches the share's private endpoint can mount it. The storage network
+      rules, the namespace egress policy, encryption in transit, and the storage logs are the
+      compensating measures. Expiration: 2029-02-28.
+    ticket: ACC-2028-001
+    date: 2028-03-27
     checked_by: Jordan Ellery
 
   unencrypted-communication@confluence-plat-prod>shared-home@confluence-plat-prod@pe-stkestrelconfhomeva:
@@ -440,15 +441,15 @@ risk_tracking:
     checked_by: Jordan Ellery
 
   missing-token-binding@entra-id:
-    status: in-discussion
+    status: accepted
     justification: >
-      Open. Confluence's session cookie is not bound to the device that signed in, so a stolen
-      cookie works from another host until the session ends. The program will request
-      acceptance under RK-1.4 once that process exists, with the 15-minute idle limit as the
-      compensating measure and ID-2.6.6's token binding in Phase 2 as the end of the
-      acceptance.
-    ticket: CCB-2027-064
-    date: 2027-12-23
+      Accepted by the PMO ISSE under the AO's delegation, as ACC-2028-002 in the risk
+      acceptance register, rated Low (2 x 3). Confluence's session cookie is not bound to the
+      device that signed in, so a stolen cookie works from another host until the session
+      ends. The AMP's 15-minute idle limit and CAC sign-in are the compensating measures, and
+      ID-2.6.6's token binding in Phase 2 ends the acceptance. Expiration: 2028-12-31.
+    ticket: ACC-2028-002
+    date: 2028-03-27
     checked_by: Jordan Ellery
 
   search-index-abuse@confluence-plat-prod:
@@ -803,6 +804,18 @@ risk_tracking:
       firewall rule base, and the vault access policy, and the alert on each change.
     ticket: PLAT-1215
     date: 2027-12-23
+    checked_by: Jordan Ellery
+
+  undocumented-containment-disposition@agw-dmz-edge:
+    status: accepted
+    justification: >
+      Accepted by the AO as ACC-2028-003 in the risk acceptance register, rated Moderate
+      (2 x 4), since quarantining the gateway would stop every application behind it. IRP
+      Section 5 holds every cloud workload quarantine for Security Team approval, so Splunk
+      SOAR never isolates the gateway unattended. PLAT-1219 records its disposition and ends
+      the acceptance. Expiration: 2028-06-30.
+    ticket: ACC-2028-003
+    date: 2028-03-27
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@*:

@@ -11,8 +11,8 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SIP Version | 0.29 |
-| Date | 2028-03-01 |
+| SIP Version | 1.0 |
+| Date | 2028-03-27 |
 | Prepared By | KESTREL PMO ISSE, with the performer's team leads |
 | Approving Authority | KESTREL program manager, who controls the program's engineering staff, contracts, and budget |
 | Source SADD Version | 1.0, approved by the AO on 2027-10-16 |
@@ -51,12 +51,13 @@ This plan carries KESTREL's SADD into RMF Step 3. It names the products that imp
 | 0.27 | 2028-01-30 | KESTREL PMO ISSE | Took up SABER v2.0's Browser and Development Tool Extension Control under DI-5.1, scheduled with its other activities, CCB-2027-084 |
 | 0.28 | 2028-01-30 | KESTREL PMO ISSE | Recorded in RC-3.3 the three rebuild prerequisites not yet built in US Gov Arizona: GitLab and Artifactory backups, a circuit path to an Arizona hub, and a copy of the OpenTofu state |
 | 0.29 | 2028-03-01 | KESTREL PMO ISSE | Selected Entrust KeyControl Vault as the KMIP key manager for backup encryption, aligned the DI-5.2 and DI-5.3 tailoring with direct Defender for Endpoint onboarding, and corrected the categorization wording, CCB-2027-093 and CCB-2027-094 |
+| 1.0 | 2028-03-27 | KESTREL PMO ISSE | Approved by the program manager after review by the chief engineer, the team leads, the contracting officer, and the budget lead. Each record now carries its story's status from the board, and the quarterly review's steps are set out. Corrected Section 1, which still said the SADD awaited approval |
 
 ---
 
 ## 1. Purpose and Source
 
-This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the products and services chosen for each of the SADD's {{NREC}} in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The SADD is still awaiting AO approval, so this plan is drafted against version 0.9 and is re-baselined when the SADD is approved as 1.0.
+This plan carries KESTREL's SADD, version 1.0, into RMF Step 3. It records the products and services chosen for each of the SADD's {{NREC}} in-scope outcomes and the tailoring each choice needs across the cloud, the data center, the alternate site, and the fleet. It also names the team accountable for delivering each one and places it in a four-phase rollout built around KESTREL's funding, dependencies, and schedule. The AO approved the SADD as version 1.0 on 2027-10-16, and this plan was rebased on it in version 0.15.
 
 **Approving authority note:** the AO approves the SADD, but only the program manager commits the staff, contracts, and budget this plan assumes. The program manager therefore approves this plan.
 
@@ -82,7 +83,7 @@ An interim authorization to test (`GV-5.7`) covers Phases 1 to 3. Integration du
 
 Each record in Section 4 follows the template's record pattern. Every record cites its SADD outcome by ID rather than restating the design intent or control mapping, which stay in the SADD. Each record also carries a table giving every activity under its outcome its phase and the seven activity-level metadata fields. The metadata is carried from the SABER. It is re-rated only where a governing plan sets a different cadence or a product decision changes the effort, cost, or timing the SABER assumed, and the record marks each re-rated value with its source. An activity that does not apply to KESTREL is marked not applicable with its reason, and the SADD lists the same activities.
 
-Every record's status is Not Started, since the plan precedes Phase 1.
+Each record's status is its story's status on the board, from the board snapshot taken on {{TAKEN}}. A story in the backlog or ready to start is Not Started, and a story in progress is In Progress. A Done story is Delivered, and a blocked story is Blocked. The status is refreshed from each snapshot without a new version, since it reports progress rather than changing the plan.
 
 ---
 
@@ -125,19 +126,35 @@ Each contract below groups the products bought under one vehicle. The Records co
 
 ## Approval
 
-**Approved By:** Pending. With the SADD approved on 2027-10-16, the KESTREL program manager approves this plan under Security Implementation Plan (`GV-5.2`).
+**Approved By:** Dana Whitfield, the KESTREL program manager, under Security Implementation Plan (`GV-5.2`). The program manager commits the engineering staff, contracts, and budget this plan assumes, so the approval rests there rather than with the AO or the Configuration Control Board. The Governance Program Charter gives the board the governing plans and the changes that shape the system, and this plan is neither.
+
+**Reviewed By:** Before approval, each party whose commitments the plan assumes reviewed the part that binds it:
+
+- The chief engineer and the performer's team leads reviewed each record's team, phase, and dependencies against their staffing.
+- The contracting officer reviewed Section 6's contract vehicles, including the four contracts that need a new clause before award.
+- The program's budget lead reviewed each funding line and each phase's funding status.
+- The ISSM reviewed the Phase 1 work the interim authorization to test depends on.
 
 **Circulated To:** the performer's team leads, the contracting officer, the program's budget lead, the ISSM, and the CSSP for its containment role.
 
-**Approval Date:** Pending.
+**Approval Date:** 2028-03-27.
 
-**Published To:** Confluence, with the stories and sub-tasks imported into Jira.
+**Published To:** Confluence, with the stories and sub-tasks imported into Jira from this plan's records, so the approved sequence is the board's sequence.
+
+**Approving a revision.** The PMO ISSE drafts each revision and the team leads review it. The program manager approves any revision that moves a phase, a team, a funding line, or a product. A product substitution that changes how a control is implemented also goes through Security Impact Analysis (`GV-5.11`) and the Configuration Control Board before the revision is approved. A refresh of record status from the board needs no approval, since it changes nothing the plan commits to.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** quarterly, by the PMO ISSE and the team leads, with each revision approved by the program manager.
+**Review Cadence:** quarterly, by the PMO ISSE and the team leads, with each revision approved by the program manager. Each review is a recurring issue on the board, and it has four steps:
+
+1. Compare each record's status with its story, and each phase's progress with its end date.
+2. Confirm each phase's funding status with the budget lead, and each contract's status with the contracting officer.
+3. List each dependency that slipped, and re-run the build's dependency order check.
+4. List each product substituted or still awaiting its authorization check, and carry any change to a control's implementation into the SSP and the SCTM.
+
+The review ends with a revision when any step changes the plan. When none does, the PMO ISSE records the review on its issue, so the plan's currency is shown either way.
 
 **Revision Triggers:**
 - A selected product is substituted, including after a failed authorization check

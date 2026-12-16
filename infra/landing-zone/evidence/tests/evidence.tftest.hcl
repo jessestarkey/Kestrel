@@ -89,3 +89,12 @@ run "a_delete_role_is_refused" {
 
   expect_failures = [var.access]
 }
+
+run "the_account_firewall_denies_by_default" {
+  command = plan
+
+  assert {
+    condition     = azurerm_storage_account.evidence.network_rules[0].default_action == "Deny" && azurerm_storage_account.evidence.network_rules[0].bypass == toset(["None"])
+    error_message = "The account's firewall denies every source, with no trusted service exception (NE-2.3.1)."
+  }
+}

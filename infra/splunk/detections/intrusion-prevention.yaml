@@ -1,0 +1,39 @@
+# Intrusion prevention on the shared firewalls. NE-3.2.1 and NE-3.2.4.
+#
+# Every firewall's Threat Prevention matches arrive in the pan index as threat logs,
+# through the kestrel-splunk log forwarding profile, so one search covers the cloud hub,
+# the data center hub, and the alternate site firewall. The rule sets are declared in
+# infra/network/threat-prevention.yaml.
+detections:
+  - name: Serious intrusion signature at a KESTREL firewall
+    description: A firewall matched a critical or high severity vulnerability or spyware signature. On a blocking path the session was reset, and the finding shows who was targeted and from where. On an east-west path still in alert mode the session was only logged, so treat the match as a possible live intrusion between spokes until it is explained.
+    search: >-
+      index=pan sourcetype="pan:threat" log_subtype IN ("vulnerability", "spyware") severity IN ("critical", "high")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(action) AS action values(rule) AS rule values(dvc_name) AS firewall
+      BY src_ip dest_ip threat_name severity
+      | table first_seen last_seen firewall rule src_ip dest_ip threat_name severity action count
+    severity: high
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_ip, dest_ip, threat_name]
+    drilldown:
+      name: Every threat log between the two hosts
+      search: index=pan sourcetype="pan:threat" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
+
+  - name: Threat logs stopped from a firewall
+    description: A firewall that sent threat logs in the last week has sent none for six hours. Its Threat Prevention license, content, or log forwarding may have stopped, and that boundary is then unwatched.
+    search: >-
+      index=pan sourcetype="pan:threat" earliest=-7d
+      | stats max(_time) AS last_threat BY dvc_name
+      | eval age_hours=round((now() - last_threat) / 3600, 1)
+      | where age_hours > 6
+      | table dvc_name last_threat age_hours
+    severity: medium
+    security_domain: network
+    schedule: "20 * * * *"
+    earliest: -7d
+    suppress_fields: [dvc_name]
+    drilldown:
+      name: The firewall's system log over the last day
+      search: index=pan sourcetype="pan:system" dvc_name="$dvc_name$" earliest=-24h

@@ -28,8 +28,57 @@ run "every_allow_carries_the_strict_profiles_and_logs" {
     error_message = "Every rule logs at session end."
   }
   assert {
-    condition     = alltrue([for r in panos_security_policy.shared.rules : r.action != "allow" || r.profile_setting.group == tolist(["kestrel-strict"])])
-    error_message = "Every allow rule carries the strict security profile group."
+    condition     = alltrue([for r in panos_security_policy.shared.rules : r.action != "allow" || contains(["kestrel-strict", "kestrel-east-west-alert"], r.profile_setting.group[0])])
+    error_message = "Every allow rule carries one of the intrusion prevention profile groups."
+  }
+}
+
+run "intrusion_prevention_blocks_at_the_edge_and_the_circuits" {
+  command = plan
+
+  assert {
+    condition = alltrue([for r in panos_security_policy.shared.rules : r.profile_setting.group == tolist(["kestrel-strict"])
+    if contains(["inbound-to-the-edge", "f7-edge-to-mission-prod", "f42-key-import", "f8-mt1-to-data-lake", "f30-mirror-to-package-sources"], r.name)])
+    error_message = "Inbound, circuit, and outbound rules carry the blocking profile group."
+  }
+  assert {
+    condition = alltrue([for r in panos_security_policy.shared.rules : r.profile_setting.group == tolist([local.tp.rule_sets[local.tp.modes["east-west"].mode].group])
+    if contains(["f25-devtest-to-shared-services", "f9-f16-mission-to-models", "f24-runners-to-devtest"], r.name)])
+    error_message = "Rules between spokes carry the group the east-west mode names."
+  }
+  assert {
+    condition     = alltrue([for r in panos_vulnerability_security_profile.kestrel["block"].rules : r.action.reset_both != null if contains(r.severity, "critical")])
+    error_message = "The blocking rule set resets critical matches."
+  }
+  assert {
+    condition     = alltrue([for r in panos_anti_spyware_security_profile.kestrel["alert"].rules : r.action.alert != null if contains(r.severity, "critical")])
+    error_message = "The alert rule set only logs critical matches."
+  }
+  assert {
+    condition     = panos_security_profile_group.kestrel["block"].vulnerability == tolist(["kestrel-vulnerability-block"]) && panos_security_profile_group.kestrel["block"].spyware == tolist(["kestrel-spyware-block"])
+    error_message = "The blocking group carries the blocking rule sets."
+  }
+}
+
+run "content_updates_install_after_the_threshold" {
+  command = plan
+
+  assert {
+    condition     = panos_dynamic_updates.content.update_schedule.threats.recurring.hourly.action == "download-and-install" && panos_dynamic_updates.content.update_schedule.threats.recurring.threshold >= 6
+    error_message = "Threat content installs on a schedule, after at least a six hour threshold."
+  }
+}
+
+run "administrators_use_the_directory_with_lockout" {
+  command = plan
+
+  assert {
+    condition     = panos_ldap_profile.directory.ssl && panos_ldap_profile.directory.verify_server_certificate && length(panos_ldap_profile.directory.servers) >= 2 && alltrue([for s in panos_ldap_profile.directory.servers : s.port == 636])
+    error_message = "Administrators authenticate against at least two domain controllers over verified LDAPS."
+  }
+  assert {
+    condition     = panos_authentication_profile.administrators.lockout.failed_attempts <= 3 && panos_authentication_profile.administrators.lockout.lockout_time >= 15
+    error_message = "Three failed sign-ins lock an administrator out for at least 15 minutes."
   }
 }
 

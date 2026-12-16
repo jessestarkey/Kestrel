@@ -22,7 +22,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C04](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -35,9 +35,9 @@
 
 ### NE-1.2: Network Infrastructure Device Hardening
 
-**Selected Tool / Product / Service:** DISA SCAP Compliance Checker and STIG Viewer, STIG Manager, from NIWC Atlantic, Panorama with the PAN-OS provider for OpenTofu, Cisco ACI and APIC, CyberArk Privileged Access Manager
+**Selected Tool / Product / Service:** STIG Manager, from NIWC Atlantic, Panorama with the PAN-OS provider for OpenTofu, Cisco ACI and APIC, CyberArk Privileged Access Manager
 
-**Environment-Specific Tailoring:** DISA STIGs harden the VM-Series cloud hub, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, checked with the SCAP Compliance Checker, and every network device's checklist is kept in STIG Manager. Ground segment switches are hardened on the spares in Phase 2 and at each operating site when the fleet integrates. Management interfaces accept only CyberArk-brokered sessions from the out-of-band network. The cloud and data center run dual-stack, and the ground segment drops IPv6 at its conduit.
+**Environment-Specific Tailoring:** DISA STIGs harden the VM-Series cloud hub, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, Panorama, and the Infoblox appliances. No SCAP benchmark covers these products, so every network device is reviewed by hand and its checklist kept in STIG Manager. Ground segment switches are hardened on the spares in Phase 2 and at each operating site when the fleet integrates. Management interfaces accept only CyberArk-brokered sessions from the out-of-band network, and administrators sign in against Active Directory over LDAPS. No KESTREL service requires IPv6, so every location runs IPv4 only and the ground segment drops IPv6 at its conduit.
 
 **Accountable Team:** Platform Team
 
@@ -49,9 +49,9 @@
 
 **Target Date / Sprint:** 2029-04-30
 
-**Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C07](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
+**Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C07](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -107,7 +107,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -138,7 +138,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references), [C06](index.md#6-contracting-and-procurement-cross-references), [C28](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -266,7 +266,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C25](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -296,7 +296,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -313,7 +313,7 @@
 
 **Selected Tool / Product / Service:** Azure Policy, Azure Key Vault Premium, Azure SQL Database, Azure Private Link
 
-**Environment-Specific Tailoring:** Key Vault, Azure SQL, the feedback endpoints' queues, and each foundation model deployment have their resource firewalls on. Each admits only its own spoke's private endpoint and the workloads that need it, and Azure Policy denies any change that opens one. No platform service is public, so no public allow-list exists.
+**Environment-Specific Tailoring:** Key Vault, the PostgreSQL servers, the storage accounts, and the Event Hubs export have their resource firewalls on from Phase 1. Azure SQL, AI Search, the feedback endpoints' queues, and each foundation model deployment take the same settings when they are built. Each admits only its own spoke's private endpoint and the workloads that need it, and Azure Policy denies any change that opens one. No platform service is public, so no public allow-list exists.
 
 **Accountable Team:** Platform Team
 
@@ -327,7 +327,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -359,7 +359,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -587,7 +587,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -678,7 +678,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C14](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -739,7 +739,7 @@
 
 **Contracting / Procurement Reference:** [C12](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 

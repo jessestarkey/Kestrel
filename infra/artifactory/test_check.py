@@ -16,6 +16,7 @@ CASES = {
     'a firewall host no repository uses': ('    hosts: [index.crates.io, static.crates.io]\n', '    hosts: [index.crates.io]\n'),
     'two repositories sharing a key': ('    remote: cargo-upstream\n', '    remote: cargo-kestrel\n'),
     'an image path that does not match its upstream': ('      paths: [ironbank/]\n', '      paths: [redhat/]\n'),
+    'a manifest image from a namespace the remote does not serve': ('clamav/, aquasec/]', 'clamav/]'),
     'an upstream over plain HTTP': ('    upstream: https://proxy.golang.org\n', '    upstream: http://proxy.golang.org\n'),
     'an image repository the runners need, missing': ('    gitlab:\n      upstream: https://registry.gitlab.com\n      hosts: [registry.gitlab.com]\n      paths: [gitlab-org/, security-products/]\n      purpose: GitLab\'s runner helper, and its security scanner images under security-products\n', ''),
 }

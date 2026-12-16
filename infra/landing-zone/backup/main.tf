@@ -68,6 +68,13 @@ resource "azurerm_storage_account" "backup" {
   public_network_access_enabled     = false
   tags                              = var.tags
 
+  # The account's own firewall denies everything, with no trusted service exception, so
+  # the private endpoint is its only way in even if public access were turned on. NE-2.3.1.
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["None"]
+  }
+
   # Version-level immutability, with no account-wide default. Each container sets its own
   # default, or none where Veeam sets every version's lock itself.
   immutability_policy {

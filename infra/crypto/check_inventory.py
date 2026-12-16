@@ -96,6 +96,15 @@ if hybrid['tunnel_profile']['dh_group'] not in (20, 21) or hybrid['tunnel_profil
 splunk = yaml.safe_load(open(os.path.join(INFRA, 'splunk', 'platform.yaml'), encoding='utf-8'))
 if splunk['tls'].get('ecdh_curves') != 'secp384r1' and entries.get('splunk-forwarding', {}).get('status') == 'cnsa1':
     errors.append('splunk-forwarding: claims CNSA 1.0, but Splunk is not limited to P-384')
+# SSH may claim CNSA 1.0 only while the hardening role keeps it to AES-256, SHA-512, and
+# P-384 or 4096-bit and larger Diffie-Hellman groups. DA-2.3.2.
+ssh = yaml.safe_load(open(os.path.join(INFRA, 'ansible', 'roles', 'remote_access_hardening', 'defaults', 'main.yml'), encoding='utf-8'))
+ssh_ok = (set(ssh['remote_access_hardening_ssh_ciphers']) <= {'AES-256-GCM', 'AES-256-CTR'}
+          and set(ssh['remote_access_hardening_ssh_macs']) <= {'HMAC-SHA2-512', 'HMAC-SHA2-384'}
+          and set(ssh['remote_access_hardening_ssh_groups']) <= {'SECP384R1', 'FFDHE-4096', 'FFDHE-6144', 'FFDHE-8192'}
+          and ssh['remote_access_hardening_crypto_policy'].startswith('FIPS:'))
+if entries.get('rhel-ssh', {}).get('status') in ('cnsa1', 'cnsa2') and not ssh_ok:
+    errors.append('rhel-ssh: claims CNSA, but the remote_access_hardening role allows more than CNSA 1.0')
 edge = open(os.path.join(INFRA, 'landing-zone', 'edge', 'kestrel.auto.tfvars'), encoding='utf-8').read()
 if 'tls = "1.2"' in edge and 'edge-tls-partner' not in entries:
     errors.append('the edge holds an application at TLS 1.2, which the inventory must record')

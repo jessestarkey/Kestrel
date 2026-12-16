@@ -1,0 +1,47 @@
+# Accepted deviations from KESTREL's hardening benchmarks. AP-2.16.2, under ASP Section 3.
+#
+# One register holds both kinds of hardening deviation: a container check from
+# benchmark.yaml that an image or manifest cannot pass, and a binary property from the
+# coding standard's build profiles that a native target cannot carry (AP-2.2.3). Each
+# waiver names one project, one subject, and the rules it waives, with these fields:
+#   justification          why the subject cannot meet the rule
+#   compensating_control   what limits the exposure instead
+#   residual_risk          the PMO ISSE's rating after the compensating control, on the
+#                          risk charter's scale
+#   decision               the Configuration Control Board decision that approved it
+#   risk_acceptance        the Risk Acceptance Process (RK-1.4) record when the residual
+#                          risk is above Very Low, or "Not required"
+#   approved, expires      the decision's date, and an expiry no more than a year later
+# The gate stops honoring a waiver on its expiry date. The Security Team reviews this
+# register each quarter, and a waiver that reaches its expiry is decided again rather than
+# extended. An unfixable vulnerability is not a hardening deviation, and goes to
+# infra/policy/vulnerability-exceptions.yaml instead.
+#
+#   kind      subject
+#   image     the image repository, without a tag or digest, or the Containerfile's path
+#             when the check reads the source
+#   manifest  the manifest's path in the project
+#   binary    a glob of the binary's path in the project's build output
+
+review_cycle: Periodic (Quarterly)
+
+waivers:
+  - id: HW-001
+    kind: manifest
+    project: platform/infrastructure
+    subject: infra/kubernetes/baseline/kube-bench.yaml
+    rules: [KSV-0010, KSV-0012, KSV-0023]
+    owner: Platform Team
+    justification: >-
+      kube-bench checks each node against the CIS AKS Benchmark, which means reading the
+      kubelet's processes and its configuration files as root. It needs the host's process
+      namespace and four host directories to do so.
+    compensating_control: >-
+      The four host directories are mounted read-only, privilege escalation is off, and
+      every capability is dropped. The namespace runs nothing else, denies all network
+      traffic both ways, and mounts no service account token. The job runs once a week.
+    residual_risk: Very Low
+    decision: CCB-2027-015
+    risk_acceptance: Not required
+    approved: 2027-08-25
+    expires: 2028-08-25

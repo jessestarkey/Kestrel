@@ -1,0 +1,274 @@
+# Every path files move along in KESTREL, and how each is protected and logged.
+# DA-2.3.1 and DA-2.3.3. check.py tests it.
+#
+# A path is one data flow from the system description that carries files, as opposed to
+# sessions, queries, or telemetry. Each path names its protocol, which is HTTPS or SFTP.
+# A product that moves files over its own TLS-protected protocol, such as Veeam's data
+# mover, is recorded as TLS with the reason HTTPS or SFTP cannot replace it. Plaintext FTP,
+# Telnet, and TFTP carry nothing, and the rule base must not allow them anywhere.
+#
+# Each path also names the log sources that record its transfers, by their ids in
+# infra/splunk/sources.yaml, and where each required field comes from in those records.
+# The destination is the field most services leave out, and an exfiltration
+# investigation needs it, so every path must state it (DA-2.3.3).
+#
+# phase is the program phase in which the path first carries files. A path that waits on
+# a later phase may record log_pending in place of a source, naming what will log it.
+
+required_fields: [identity, source, destination, file, size, status]
+
+paths:
+  - id: T01
+    flow: F4
+    what: Labeled training sets and analyst corrections from the ML training zone to ML Dev/Test
+    protocol: HTTPS
+    product: StorageGRID's S3 interface read by an Azure Machine Learning datastore copy into the workspace storage
+    phase: 1
+    logs: [object-store, cloud-data-services]
+    fields:
+      identity: StorageGRID's S3 account and the copy job's workload identity in StorageBlobLogs
+      source: The bucket and object key StorageGRID records for the read
+      destination: The storage account, container, and blob StorageBlobLogs records for the write
+      file: The object key and blob name
+      size: StorageGRID's object size and StorageBlobLogs RequestBodySize
+      status: StorageGRID's result code and StorageBlobLogs StatusCode
+
+  - id: T02
+    flow: F8
+    what: Mission reports, analyst corrections, and IL6 reports received over F13, written to each team's data lake zone
+    protocol: HTTPS
+    product: StorageGRID's S3 interface, through each mission team's workload identity
+    phase: 1
+    logs: [object-store]
+    fields:
+      identity: The S3 access key's tenant account, mapped to the team's workload identity
+      source: The client address StorageGRID records for the write
+      destination: The bucket and object key
+      file: The object key
+      size: The object size
+      status: StorageGRID's result code
+
+  - id: T03
+    flow: F18
+    what: Data a zone's owner has released for training, copied into the ML training zone
+    protocol: HTTPS
+    product: StorageGRID's S3 server-side copy, run by the Data Team's curation identity
+    phase: 1
+    logs: [object-store]
+    fields:
+      identity: The Data Team curation account
+      source: The source bucket and key the copy request names
+      destination: The training zone bucket and key
+      file: The object key
+      size: The object size
+      status: StorageGRID's result code
+
+  - id: T04
+    flow: F23
+    what: Sanitized and synthetic test data from each team's zone to its dev/test spoke
+    protocol: HTTPS
+    product: StorageGRID's S3 interface read by the Data Team's copy job, written to the spoke's storage account
+    phase: 1
+    logs: [object-store, cloud-data-services]
+    fields:
+      identity: The Data Team copy job's workload identity in both records
+      source: The zone bucket and object key
+      destination: The storage account, container, and blob StorageBlobLogs records
+      file: The object key and blob name
+      size: StorageBlobLogs RequestBodySize
+      status: StorageBlobLogs StatusCode
+
+  - id: T05
+    flow: F20
+    what: Backup copies from the data center's backup repository to the immutable backup store in the second IL5 region
+    protocol: HTTPS
+    product: Veeam's object storage copy to Azure Blob through the recovery network's private endpoint
+    phase: 1
+    logs: [backup-jobs, cloud-data-services]
+    fields:
+      identity: The Veeam copy job, and the storage account's write identity in StorageBlobLogs
+      source: The Veeam repository the job session names
+      destination: The storage account and container StorageBlobLogs records
+      file: The blob names of each restore point's objects
+      size: StorageBlobLogs RequestBodySize, and the session's transferred size in Veeam's finished event
+      status: Veeam's session result and StorageBlobLogs StatusCode
+
+  - id: T06
+    flow: F49
+    what: Copies of the documentation platform's shared home to the immutable backup store
+    protocol: HTTPS
+    product: The Confluence backup job, writing new blob versions with its own workload identity
+    phase: 1
+    logs: [backup-runs, cloud-data-services]
+    fields:
+      identity: The backup job's workload identity
+      source: The shared home path the run summary names
+      destination: The storage account, container, and blob StorageBlobLogs records
+      file: The blob name
+      size: StorageBlobLogs RequestBodySize
+      status: The run summary's exit code and StorageBlobLogs StatusCode
+
+  - id: T07
+    flow: F35
+    what: Signed releases of the Data Team's code and detection content pushed to data center hosts
+    protocol: SFTP
+    product: Ansible from the Platform Prod release runners, with SFTP as its only file transfer method
+    phase: 1
+    logs: [hosts]
+    fields:
+      identity: The release identity's account in the sshd session record
+      source: The runner address in the sshd session record
+      destination: The receiving host, and the path in the SFTP open record
+      file: The path in the SFTP open and close records
+      size: The bytes written in the SFTP close record
+      status: The SFTP close record, or its error record
+
+  - id: T08
+    flow: F5
+    what: Certified application and model releases pulled into every prod spoke
+    protocol: HTTPS
+    product: Artifactory's registry, pulled by each cluster by digest
+    phase: 1
+    logs: [clusters]
+    fields:
+      identity: The cluster's pull identity in Artifactory's request event
+      source: The repository and artifact path in Artifactory's event
+      destination: The pulling cluster's address in Artifactory's event
+      file: The artifact path and digest
+      size: The response size in Artifactory's event
+      status: The HTTP status in Artifactory's event
+
+  - id: T09
+    flow: F26
+    what: The certified person-detection model pulled into each zone's sanitizing pipeline
+    protocol: HTTPS
+    product: Artifactory's registry, pulled by digest and verified before loading
+    phase: 1
+    logs: [clusters]
+    fields:
+      identity: The sanitizing pipeline's pull identity in Artifactory's request event
+      source: The repository and artifact path
+      destination: The pulling host's address
+      file: The artifact path and digest
+      size: The response size
+      status: The HTTP status
+
+  - id: T10
+    flow: F46
+    what: Generated plans and procedures published to the documentation platform
+    protocol: HTTPS
+    product: Confluence's REST API, called by the pipeline's service account
+    phase: 1
+    logs: [applications]
+    fields:
+      identity: The service account in Confluence's audit record
+      source: The runner address in Confluence's audit record
+      destination: The space and page in Confluence's audit record
+      file: The page or attachment name
+      size: The attachment size
+      status: The audit record's outcome
+
+  - id: T11
+    flow: F42
+    what: Customer-managed keys wrapped under each vault's key exchange key, imported into each spoke's vault and recovery vault
+    protocol: HTTPS
+    product: The Key Vault API, called from the key import host
+    phase: 1
+    logs: [cloud-data-services]
+    fields:
+      identity: The import identity in the vault's AuditEvent record
+      source: The key import host's address in the record
+      destination: The vault and key name in the record
+      file: The key name and version
+      size: Not recorded, since a wrapped key's size is fixed by its type
+      status: The record's result signature
+
+  - id: T12
+    flow: F19
+    what: Backup copies, and PKI and key backups as HSM-wrapped blobs, from the data center to the alternate site
+    protocol: TLS
+    why: Veeam's data mover and the nShield remote file system each move files only over their own protocol. Veeam's runs inside TLS, and the HSM blobs are encrypted by the security world before they move.
+    product: Veeam's backup copy jobs, and nShield's remote file system synchronization
+    phase: 1
+    logs: [backup-jobs, hsm-audit]
+    fields:
+      identity: The Veeam copy job, and the HSM client's module identity
+      source: The source repository, and the data center's remote file system host
+      destination: The alternate site repository, and the standby's remote file system host
+      file: The restore point, and the security world file name
+      size: The session's transferred size in Veeam's finished event
+      status: Veeam's session result, and the synchronization result in the HSM audit record
+
+  - id: T13
+    flow: F3
+    what: Full sensor recordings and federated model updates from each ground control station, staged in the IT/OT DMZ, then written to the payload's data lake zone
+    protocol: SFTP
+    product: SFTP from the station to the DMZ staging server, then StorageGRID's S3 interface from staging to the zone
+    phase: 3
+    logs: [hosts, object-store]
+    fields:
+      identity: The station's transfer account in the staging server's sshd session record, then the staging service's S3 account
+      source: The station's address in the sshd session record
+      destination: The staging path in the SFTP records, then the zone bucket and key
+      file: The recording's path and object key
+      size: The bytes written in the SFTP close record, and the object size
+      status: The SFTP close record, and StorageGRID's result code
+
+  - id: T14
+    flow: F6
+    what: Certified edge model baselines, counter-signed with the fleet key, staged in the IT/OT DMZ for loading at the stations
+    protocol: SFTP
+    product: SFTP from the data center to the DMZ staging server, then from staging to each station in a maintenance window
+    phase: 3
+    logs: [hosts]
+    fields:
+      identity: The release identity's account, then the station's loading account
+      source: The sending address in each sshd session record
+      destination: The staging path, then the station path, in the SFTP records
+      file: The package path in the SFTP records
+      size: The bytes written in each SFTP close record
+      status: Each SFTP close record
+
+  - id: T15
+    flow: F13
+    what: Analyst reports and model corrections released from the IL6 enclave to the feedback endpoints
+    protocol: HTTPS
+    product: The cross domain transfer gateway, posting each released product to the feedback endpoints
+    phase: 3
+    log_pending: The transfer gateway's transfer log and the feedback endpoints' accepted message records, added as sources when the gateway is built
+    fields:
+      identity: The gateway's workload identity
+      source: The cross domain solution's release record
+      destination: The feedback endpoint and its zone
+      file: The product identifier
+      size: The product size
+      status: The endpoint's acceptance result
+
+  - id: T16
+    flow: F12
+    what: Periodic baselines of applications, models, and reference data sent to the IL6 enclave
+    protocol: HTTPS
+    product: The cross domain transfer gateway, handing each approved baseline to the solution's low side
+    phase: 3
+    log_pending: The transfer gateway's transfer log, added as a source when the gateway is built
+    fields:
+      identity: The gateway's workload identity
+      source: The staged baseline in the gateway
+      destination: The solution's low side
+      file: The baseline identifier
+      size: The baseline size
+      status: The solution's acceptance result
+
+# Flows that carry files but are not network transfers. Media Protection governs them.
+not_network:
+  F28: Government-furnished prior collection arrives on encrypted media at the data center's media intake station
+
+# The one exception the design allows. It is inactive unless the payload processing
+# workstation's replacement slips and the government AO re-dates CCSD tailoring action 3.
+exceptions:
+  - id: TX-1
+    what: Payload Vendor A's conversion software on the payload processing workstation, if its operating system's transfer client offers neither SFTP nor HTTPS
+    ccsd_action: 3
+    active: false
+    until: 2028-12-31
+    compensating: The workstation sits alone in its OT zone and reaches the data lake only through one firewalled conduit, under DI-3.5.2's compensating control baseline

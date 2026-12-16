@@ -1,0 +1,59 @@
+{
+  "name": "kestrel-web-https-only",
+  "properties": {
+    "displayName": "KESTREL: App Service and function apps accept HTTPS only",
+    "description": "Deny an App Service or function app that still accepts plain HTTP. Mirrors the built-in for function apps, 6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab, applied to every app.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "SC-8"
+      ],
+      "mirrorsBuiltIn": "6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Web/sites"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Web/sites/httpsOnly",
+                "exists": "false"
+              },
+              {
+                "field": "Microsoft.Web/sites/httpsOnly",
+                "equals": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

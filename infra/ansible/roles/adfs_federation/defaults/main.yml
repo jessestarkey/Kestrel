@@ -1,0 +1,69 @@
+---
+# KESTREL's AD FS farm and its federations. ID-2.3.2 and ID-2.3.3, from
+# infra/identity/sso.yaml under AMP Section 8.
+#
+# AD FS on the on-premises directory federates every data center application, so those
+# applications keep working if the circuits to the cloud fail. A SAML application gets a
+# relying party trust, and an OIDC application gets an application group whose client
+# proves itself with a certificate from the program PKI rather than a shared secret.
+# Parameter names and values are from Microsoft's ADFS PowerShell module reference.
+adfs_federation_register_file: "{{ playbook_dir }}/../identity/sso.yaml"
+adfs_federation_register: "{{ lookup('ansible.builtin.file', adfs_federation_register_file) | from_yaml }}"
+adfs_federation_apps: "{{ adfs_federation_register.applications | dict2items | selectattr('value.idp', 'equalto', 'adfs') | list }}"
+adfs_federation_entitlements_file: "{{ playbook_dir }}/../identity/entitlements.yaml"
+adfs_federation_entitlements: "{{ lookup('ansible.builtin.file', adfs_federation_entitlements_file) | from_yaml }}"
+
+# The farm. Its service account is a group Managed Service Account, and its service
+# communication certificate comes from the program PKI's web server template.
+adfs_federation_service_name: sts.kestrel.mil
+adfs_federation_gmsa: KESTREL\gmsa-adfs$
+adfs_federation_primary: dc-adfs-01.kestrel.mil
+# Set by the pipeline from the certificate the program PKI issued to the farm.
+adfs_federation_certificate_thumbprint: ""
+
+# Farm-wide settings, ID-2.3.3. No AD FS sign-on page lets a user start an unsolicited
+# assertion, no persistent or keep-me-signed-in session outlives the browser, device code
+# sign-in is off as it is in Entra ID, replayed tokens are refused, and every sign-in is
+# audited for Splunk. The single sign-on session lasts AMP Section 7's eight hours.
+adfs_federation_properties:
+  EnableIdPInitiatedSignonPage: false
+  EnableRelayStateForIdpInitiatedSignOn: false
+  EnableKmsi: false
+  EnablePersistentSso: false
+  EnableOAuthDeviceFlow: false
+  PreventTokenReplays: true
+  ExtendedProtectionTokenCheck: Require
+  SsoLifetime: 480
+  AuditLevel: Verbose
+
+# Every SAML trust signs both the response and the assertion with SHA-256, and checks the
+# signing certificate's chain when a request is signed. Note the http scheme: it is the
+# algorithm's identifier, not a web address.
+adfs_federation_saml:
+  SignatureAlgorithm: http://www.w3.org/2001/04/xmldsig-more#rsa-sha256
+  SamlResponseSignature: MessageAndAssertion
+  SigningCertificateRevocationCheck: CheckChainExcludeRoot
+  ProtocolProfile: SAML
+  TokenLifetime: 60
+
+# The public certificate each OIDC client signs its token requests with, base64-encoded
+# DER by register key. The pipeline supplies them from the program PKI's issuance records.
+adfs_federation_client_certificates: {}
+
+# The rule that admits one group by its SID. {0} is the SID.
+adfs_federation_permit_rule: >-
+  c:[Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/groupsid", Value == "{0}"]
+  => issue(Type = "http://schemas.microsoft.com/authorization/claims/permit", Value = "PermitUsersWithClaim");
+
+# The claims every application receives: the user principal name as the subject, and the
+# user's groups. Groups are what each application maps to its own roles.
+adfs_federation_transform_rules: |
+  @RuleName = "User principal name and groups"
+  c:[Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/windowsaccountname", Issuer == "AD AUTHORITY"]
+   => issue(store = "Active Directory",
+      types = ("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn", "http://schemas.xmlsoap.org/claims/Group"),
+      query = ";userPrincipalName,tokenGroups;{0}", param = c.Value);
+  @RuleName = "Subject"
+  c:[Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"]
+   => issue(Type = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier", Value = c.Value,
+      Properties["http://schemas.xmlsoap.org/ws/2005/05/identity/claimproperties/format"] = "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified");

@@ -1,0 +1,51 @@
+{
+  "name": "kestrel-servicebus-public-network-disabled",
+  "properties": {
+    "displayName": "KESTREL: no public network access to Service Bus",
+    "description": "Deny a Service Bus namespace with public network access. Mirrors cbd11fd3-3002-4907-b6c8-579f0e700e13.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.4.1",
+      "nistControls": [
+        "CM-7",
+        "SC-7"
+      ],
+      "mirrorsBuiltIn": "cbd11fd3-3002-4907-b6c8-579f0e700e13"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ServiceBus/namespaces"
+          },
+          {
+            "field": "Microsoft.ServiceBus/namespaces/publicNetworkAccess",
+            "notEquals": "Disabled"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

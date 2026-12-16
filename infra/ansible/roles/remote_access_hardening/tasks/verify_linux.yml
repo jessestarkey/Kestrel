@@ -1,0 +1,32 @@
+---
+# Fails a host whose generated OpenSSH configuration or running sshd offers anything
+# outside the CNSA 1.0 lists in defaults/main.yml. DA-2.3.2.
+- name: Read the OpenSSH server back end the crypto policy generated
+  ansible.builtin.slurp:
+    src: /etc/crypto-policies/back-ends/opensshserver.config
+  register: remote_access_hardening_backend
+
+- name: Read the settings sshd is running with
+  ansible.builtin.command:
+    argv: [/usr/sbin/sshd, -T]
+  register: remote_access_hardening_effective
+  changed_when: false
+
+- name: Check the ciphers, MACs, key exchanges, and sign-in methods
+  vars:
+    backend: "{{ remote_access_hardening_backend.content | b64decode }}"
+    effective: "{{ remote_access_hardening_effective.stdout | lower }}"
+    ciphers: "{{ backend | regex_search('(?im)^Ciphers\\s+(\\S+)', '\\1') | first | split(',') }}"
+    macs: "{{ backend | regex_search('(?im)^MACs\\s+(\\S+)', '\\1') | first | split(',') }}"
+    kex: "{{ backend | regex_search('(?im)^KexAlgorithms\\s+(\\S+)', '\\1') | first | split(',') }}"
+  ansible.builtin.assert:
+    that:
+      - ciphers | sort == remote_access_hardening_expected_ciphers | sort
+      - macs | sort == remote_access_hardening_expected_macs | sort
+      - kex | difference(remote_access_hardening_allowed_kex) | length == 0
+      - "'passwordauthentication no' in effective"
+      - "'kbdinteractiveauthentication no' in effective"
+      - "'permitrootlogin no' in effective"
+      - "'hostkeyalgorithms ecdsa-sha2-nistp384' in effective"
+      - "'subsystem sftp internal-sftp -f authpriv -l info' in effective"
+    fail_msg: "{{ inventory_hostname }} offers SSH settings outside KMP Section 1 or DA-2.3.2"

@@ -122,6 +122,14 @@
   "status": "Done",
   "as_of": "2028-03-01"
  },
+ "AP-2.16.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "AP-2.16.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
  "AP-2.17.1": {
   "status": "Done",
   "as_of": "2028-03-01"
@@ -153,6 +161,18 @@
  "AP-2.19.3": {
   "status": "Done",
   "as_of": "2027-11-12"
+ },
+ "AP-2.2.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "AP-2.2.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "AP-2.2.4": {
+  "status": "Done",
+  "as_of": "2028-03-27"
  },
  "AP-2.21": {
   "status": "Done",
@@ -374,6 +394,18 @@
   "status": "Done",
   "as_of": "2027-12-07"
  },
+ "DA-2.3.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "DA-2.3.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "DA-2.3.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
  "DA-2.4": {
   "status": "In Progress",
   "as_of": "2027-09-30"
@@ -385,6 +417,14 @@
  "DA-2.4.3": {
   "status": "Done",
   "as_of": "2027-09-30"
+ },
+ "DA-2.5.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "DA-2.5.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
  },
  "DA-3.1": {
   "status": "In Progress",
@@ -766,6 +806,14 @@
   "status": "Done",
   "as_of": "2027-08-26"
  },
+ "DI-3.4.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "DI-3.4.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
  "DI-4.1": {
   "status": "Done",
   "as_of": "2028-01-25"
@@ -833,6 +881,14 @@
  "DI-5.4.8": {
   "status": "Done",
   "as_of": "2028-01-07"
+ },
+ "DI-6.1.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "DI-6.1.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
  },
  "DI-7.1": {
   "status": "Done",
@@ -1010,6 +1066,18 @@
   "status": "Done",
   "as_of": "2027-07-22"
  },
+ "GV-5.2.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "GV-5.2.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "GV-5.2.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
  "GV-5.3": {
   "status": "In Progress",
   "as_of": "2027-10-18"
@@ -1182,6 +1250,18 @@
   "status": "Done",
   "as_of": "2027-10-13"
  },
+ "ID-2.3.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "ID-2.3.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "ID-2.3.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
  "ID-3.1": {
   "status": "In Progress",
   "as_of": "2027-10-14"
@@ -1293,6 +1373,22 @@
   "status": "Done",
   "as_of": "2028-01-21"
  },
+ "ID-4.7.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "ID-4.7.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "ID-4.7.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "ID-4.7.4": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
  "ID-5.1": {
   "status": "Done",
   "as_of": "2027-03-15"
@@ -1324,6 +1420,18 @@
  "NE-1.1.3": {
   "status": "Done",
   "as_of": "2027-07-15"
+ },
+ "NE-1.2.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "NE-1.2.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "NE-1.2.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
  },
  "NE-1.4": {
   "status": "Done",
@@ -1404,6 +1512,14 @@
   "status": "Done",
   "as_of": "2027-07-29"
  },
+ "NE-2.3.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "NE-2.3.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
  "NE-2.4": {
   "status": "In Progress",
   "as_of": "2027-07-15"
@@ -1435,6 +1551,18 @@
  "NE-2.4.7": {
   "status": "Done",
   "as_of": "2027-07-15"
+ },
+ "NE-3.2.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "NE-3.2.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "NE-3.2.4": {
+  "status": "Done",
+  "as_of": "2028-03-27"
  },
  "NE-3.4": {
   "status": "In Progress",
@@ -1511,6 +1639,18 @@
  "RK-1.2.3": {
   "status": "Done",
   "as_of": "2028-03-01"
+ },
+ "RK-1.4.1": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "RK-1.4.2": {
+  "status": "Done",
+  "as_of": "2028-03-27"
+ },
+ "RK-1.4.3": {
+  "status": "Done",
+  "as_of": "2028-03-27"
  },
  "RK-1.8": {
   "status": "Done",

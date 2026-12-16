@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.4 |
-| Date | 2028-03-01 |
+| AMP Version | 2.5 |
+| Date | 2028-03-27 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -47,6 +47,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.2 | 2028-01-30 | KESTREL ISSM | Named the non-person entity inventory in Section 4, for SABER v2.0's change to ID-3.2.1 |
 | 2.3 | 2028-02-02 | KESTREL ISSM | Rewrote Section 3's Key Vault rows by secret class, since Key Vault rotation policies cover keys only, and added the secrets register, the secret rotator, owner replacement, and expiry alerts |
 | 2.4 | 2028-03-01 | KESTREL ISSM | Moved the Veeam accounts to two Tier 0 safes under the new KESTREL Tier 0 Backup Operators group, and added Veeam's roles to the Appendix (RC-2.1.1) |
+| 2.5 | 2028-03-27 | KESTREL ISSM | Built single sign-on from a register in Section 8, with AD FS for the data center and a hardened protocol profile. Rewrote Section 12 around per-case vendor approval levels, the vendor support safes, monitoring, and automatic end of engagement. Added the KESTREL Vendor Support Engineers group to the Appendix (ID-2.3, ID-4.7) |
 
 ---
 
@@ -242,9 +243,19 @@ Access tokens last one hour. Refresh tokens are bound to the device that receive
 
 ## 8. SSO and Federation
 
-*Traces to ID-2.3.1.*
+*Traces to ID-2.3.1, ID-2.3.2, and ID-2.3.3.*
 
-KESTREL federates its applications with Entra ID using OIDC, and uses SAML only for COTS products that support nothing else. Every application joins single sign-on at intake, before it is first deployed. One sign-on covers the mission applications, such as the analyst portal, the signals workbench, and the LLM analyst assistant. Administrative consoles never share that session and always require their own fresh authentication.
+KESTREL federates its applications using OIDC, and uses SAML only for COTS products that support nothing else. Cloud applications federate with Entra ID. Data center applications federate with AD FS on the on-premises directory, whose farm has a node at the alternate site, so they keep working if the circuits to the cloud fail. Every application joins single sign-on at intake, before it is first deployed, and its entry in the [single sign-on register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/sso.yaml) records its identity provider, protocol, session class, endpoints, consuming library, and the groups it admits. Partner systems never join single sign-on, since they reach only the partner API over mutual TLS (ID-3.4).
+
+**Session scope.** One sign-on covers the mission applications, such as the analyst portal, the signals workbench, and the LLM analyst assistant, which sit behind the Pomerium identity-aware proxy. It also covers the user tools, such as GitLab, Jira, Confluence, Artifactory, Dependency-Track, and Splunk. That shared session lasts at most eight hours, as Section 7 sets. Administrative consoles never share it. The CyberArk PVWA, Panorama, Ansible Automation Platform, and Keyfactor Command federate with AD FS, which asks for a fresh certificate sign-in at every visit. Microsoft's own admin portals ask for a new sign-in every hour, as Microsoft advises for them, and PIM asks again at every activation.
+
+**Onboarding.** An application is onboarded in three steps. First, the owning team adds its entry to the register at intake, and the [single sign-on check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_sso.py) refuses an inventory application with no entry. Second, the Entra root or the `adfs_federation` Ansible role builds the federation from the entry. Third, the owning team configures the application's own library against the protocol profile below and records the negative tests in the application's onboarding record.
+
+**Protocol profile.** Every federation is hardened the same way, and the identity provider and the consuming library each enforce their half:
+
+- **OIDC.** Applications use the authorization code flow with S256 PKCE and never the implicit grant. Each redirect URI is registered as an exact match, over https, with no wildcard or localhost. An Entra application trusts only KESTREL's tenant, and a browser application registers single-page redirects, so Entra ID refuses its code exchange without PKCE. An AD FS client proves itself with a program PKI certificate rather than a shared secret. The library validates the token's signature against the issuer's published keys, its issuer, audience, nonce, and expiry, and accepts only RS256.
+- **SAML.** AD FS signs both the response and the assertion with SHA-256, and no IdP-initiated sign-on page exists. The library validates the signature, audience, recipient, InResponseTo, and validity window on every assertion, and refuses an unsolicited one. A library that cannot resist signature wrapping is replaced.
+- **Both.** Clock skew is at most five minutes, and only the groups an entry names receive a token or assertion.
 
 ---
 
@@ -316,9 +327,24 @@ Each custodian has a named alternate, recorded in the privileged access platform
 
 ## 12. Third-Party and Vendor Access
 
-*Traces to ID-4.7.1.*
+*Traces to ID-4.7.1, ID-4.7.2, ID-4.7.3, and ID-4.7.4.*
 
-Vendor support access exists only for an open support case in Jira Service Management. The lead of the team that owns the system sponsors it and decides which engineer may connect, which systems are in scope, and when access ends. Access ends when the case closes, or after eight hours, whichever comes first. Fleet vendors connect only within a maintenance window. Every vendor session is brokered and recorded by CyberArk Privileged Session Manager.
+Vendor support access exists only for an open support case, recorded as a Vendor Support Access request in Jira Service Management. The lead of the team that owns the system approves the request and decides three things: whether the named engineer is eligible, which systems are in scope, and when access ends. The account behind the access is the sponsored vendor account in Section 1, which carries the case number and expires with the case. [`vendor-support.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/vendor-support.yaml) holds these rules, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_vendor_support.py) holds the register to this section and to what is built.
+
+**Approval levels.**
+
+| Level | Approver | Longest engagement | Longest session | Systems |
+|---|---|---|---|---|
+| Team lead | The lead of the team that owns the system | 14 days | 8 hours | One team's systems |
+| ISSM | The ISSM, after the owning team's lead | 30 days | 8 hours | More than one team's systems, or an engagement longer than 14 days |
+
+A request beyond the ISSM's limits is refused. A request no one decides within one business day goes to the ISSO on call. When the lead is away and a mission service is down, that ISSO may approve it at the team lead's level, and the lead reviews the approval within one business day. Tier 0 systems get no vendor access. A Tier 0 administrator works the session while the vendor advises over a screen share from the vendor pool, so no vendor ever holds a Tier 0 credential. Fleet vendors connect only within a maintenance window, under Section 10.
+
+**The path.** A vendor engineer signs in to the vendor VDI host pool with an ECA Medium Hardware certificate. The vendor's own device only displays that desktop, and Conditional Access blocks a vendor account from every other cloud resource. From the session host, the engineer requests an account in a vendor support safe in CyberArk, KESTREL-VendorPlatform or KESTREL-VendorFleet. Each safe holds vendor support accounts on one team's systems, never that team's own administrator accounts. Each request waits for the owning team's lead, who checks it against the open case and its window. PSM then brokers the session, injects the credential, and records it. A session lasts at most eight hours.
+
+**Monitoring.** PSM records every vendor session, and an ISSO may watch any session live from the PVWA and end it. Splunk raises a finding for four conditions: a vendor sign-in outside the vendor desktop, a vendor session without an approval, a vendor session longer than its approved window, and an ended vendor account enabled again.
+
+**Ending an engagement.** An engagement ends when its case closes, its approved window ends, or its account expires, whichever comes first, without anyone having to remember. The service desk runs the [end-of-engagement playbook](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/end-vendor-engagement.yml) when a case closes, and Ansible Automation Platform runs it every hour as a backstop. For each ended engagement, the playbook disables the account and removes its vendor groups in Active Directory. It also removes the vendor access package assignment, revokes the account's Entra ID sessions and refresh tokens, and ends its live PSM sessions. A returning engineer gets a new request and a new account, never a re-enabled one.
 
 ---
 
@@ -367,6 +393,7 @@ These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfac
 | KESTREL Platform Network Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
 | KESTREL Platform Database Administrators | Tier 1 | Platform | datacenter, alternate-site, except security-platform | CyberArk checkout | cyberark: Safe user |
 | KESTREL Fleet Operations Maintainers | Tier 1 | Fleet Operations | ground-segment | CyberArk checkout | cyberark: Safe user |
+| KESTREL Vendor Support Engineers | Tier 1 | External Support | datacenter, alternate-site, ground-segment, except security-platform | CyberArk checkout | cyberark: Safe user |
 | KESTREL Platform Team Leads | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |
 | KESTREL ISSOs | Tier 1 | Approvers | datacenter, alternate-site | Standing | cyberark: Safe approver |
 | KESTREL Fleet Operations Leads | Tier 1 | Approvers | ground-segment | Standing | cyberark: Safe approver |

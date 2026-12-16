@@ -182,7 +182,7 @@ CYCLES = {
         'outcome': 'DA-3.3',
         'conmon': 'Periodic (Annual)',
         'team': 'Platform Team (Tier 0 administrators)',
-        'procedure': f'{WIKI}/Key-Management-Plan#2-key-ownership-and-vault-infrastructure',
+        'procedure': f'{WIKI}/Key-Management-Plan#2-key-ownership-and-vault-infrastructure-and-vault-infrastructure',
         'scope': ('Review the vault tiers in KMP Section 2 against the required FIPS 140-3 validation level, hardware '
                   'protection, availability, and the year\'s throttling record in Splunk. Record the result, and send any '
                   'change of tier to the Configuration Control Board.'),
@@ -394,6 +394,74 @@ CYCLES = {
                   'rerun the outcomes that consume the bands. Record the AO approval of any change.'),
         'triggers': 'the annual date, or a band routinely exceeded',
         'due': [('2028', '2028-10-18', '2028-11-18')],
+    },
+    'AP-2.2.1': {
+        'title': 'Secure coding standard review',
+        'outcome': 'AP-2.2',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Program Office (PMO ISSE)',
+        'procedure': f'{WIKI}/Application-Security-Plan#3-secure-coding-and-dependency-standards',
+        'scope': ('Review infra/policy/coding-standard/standard.yaml and its Semgrep rules against the year of SAST '
+                  'findings, new CWE entries, and any language added to the approved list, and route the revision to '
+                  'the Configuration Control Board.'),
+        'triggers': 'a new approved language, a recurring finding class, or a change to the CWE Top 25',
+        'due': [('2029', '2029-02-27', '2029-03-27')],
+    },
+    'AP-2.16.2': {
+        'title': 'Hardening waiver review',
+        'outcome': 'AP-2.16',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Security Team',
+        'procedure': f'{WIKI}/Application-Security-Plan#3-secure-coding-and-dependency-standards',
+        'scope': ('Review each waiver in infra/policy/hardening/waivers.yaml for its compensating control and expiry, '
+                  'decide again any waiver expiring before the next review, and close any whose cause is fixed.'),
+        'triggers': 'a waiver within 90 days of expiry, or a fix that removes a waiver\'s cause',
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30')],
+    },
+    'RK-1.4.3': {
+        'title': 'Risk acceptance re-review',
+        'outcome': 'RK-1.4',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Risk-Acceptance-Process#3-periodic-re-review',
+        'scope': ('Re-score each acceptance in tools/risk/acceptances.yaml against the bands in force, send each to its '
+                  'deciding authority to keep, extend, or reopen, and record the review date in the register.'),
+        'triggers': 'an acceptance within 30 days of expiry, or a change to the tolerance bands',
+        'due': [('2028-Q2', '2028-06-13', '2028-06-27')],
+    },
+    'GV-5.2.3': {
+        'title': 'Security Implementation Plan review',
+        'outcome': 'GV-5.2',
+        'conmon': 'Periodic (Quarterly)',
+        'team': 'Program Office (PMO ISSE), with each owning team',
+        'procedure': 'https://github.com/jessestarkey/Kestrel/blob/main/docs/04-sip/index.md#periodic-review-and-revision',
+        'scope': ('Refresh the record statuses from the board, review each selection against product and contract '
+                  'changes, and route any substitution through a Security Impact Analysis before the program manager '
+                  'approves the revision.'),
+        'triggers': 'a product or contract change, or a record that falls behind the board',
+        'due': [('2028-Q2', '2028-06-16', '2028-06-30')],
+    },
+    'DA-2.5.1': {
+        'title': 'Customer-managed key decision review',
+        'outcome': 'DA-2.5',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Platform Team (Tier 0 administrators)',
+        'procedure': f'{WIKI}/Key-Management-Plan#2-key-ownership-and-vault-infrastructure',
+        'scope': ('Review the ownership tiers and the services where a customer-managed key does not fit in '
+                  'infra/crypto/keys/ownership.yaml against new services and vendor support, and update KMP Section 2.'),
+        'triggers': 'a new managed service, or a vendor adding customer-managed key support',
+        'due': [('2029', '2029-02-27', '2029-03-27')],
+    },
+    'DA-2.5.2': {
+        'title': 'Key ownership tier mapping review',
+        'outcome': 'DA-2.5',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Platform Team (Tier 0 administrators)',
+        'procedure': f'{WIKI}/Key-Management-Plan#2-key-ownership-and-vault-infrastructure',
+        'scope': ('Check each CCSD information type\'s tier in infra/crypto/keys/ownership.yaml and each key\'s classes '
+                  'in the CMK register, and confirm the platform tier still admits no spoke.'),
+        'triggers': 'a CCSD change, or a new data class',
+        'due': [('2029', '2029-02-27', '2029-03-27')],
     },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')

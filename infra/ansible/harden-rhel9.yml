@@ -1,6 +1,7 @@
 ---
 # Hardens KESTREL's RHEL 9 servers to the DISA STIG, in the data center and at the
-# alternate site, one node of each redundant pair at a time. DI-3.1.2.
+# alternate site, one node of each redundant pair at a time. DI-3.1.2. SSH is then
+# narrowed to CNSA 1.0 with key sign-in only, and SFTP transfers are logged. DA-2.3.2.
 - name: Apply the RHEL 9 STIG
   hosts: rhel9
   become: true
@@ -15,3 +16,4 @@
         mode: "0750"
   roles:
     - stig_rhel9
+    - remote_access_hardening

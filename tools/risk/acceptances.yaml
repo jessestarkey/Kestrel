@@ -1,0 +1,126 @@
+# KESTREL's risk acceptance register. RK-1.4.1 to RK-1.4.3.
+#
+# This file stands in for the accepted risks eMASS records. Each entry is one decision to
+# carry a residual risk rather than fix it, made under the Risk Acceptance Process wiki
+# page. A request opens in Jira Service Management, the ISSM scores it under Section 1 of
+# the Risk Management Program Charter, and the role the acceptance ladder in
+# appetite.yaml entitles decides it. check_acceptances.py holds every entry to the
+# process, and wiki.py writes the page's register table from this file. A weakness
+# KESTREL will fix goes to the POA&M instead. A finding fixed in part and carried in part
+# has an entry in each.
+#
+# An entry looks like this:
+#   - id: ACC-2028-001
+#     request: RACC-1                # the Jira Service Management request (Notional key)
+#     source:
+#       kind: Threat model           # one of the kinds the process page lists
+#       ref: TM-001                  # the source record's identifier
+#       finding: the finding's ID in that record
+#       file: the repository file that holds the finding, when there is one
+#     risk: What could happen, in one sentence
+#     owner: The team that owns the affected asset and proposes the acceptance
+#     blocks: The team whose delivery the finding blocks, which never decides it
+#     ccsd_rows: [11, 12]            # the information types at risk, which set the ladder column
+#     likelihood: 2                  # Section 1's scales
+#     impact: 3
+#     rating: Low                    # Section 1's rating of likelihood x impact
+#     scored_by: the ISSM, by name
+#     compensating: [each measure relied on while the risk is carried]
+#     ends_when: What retires the acceptance before its expiry, if anything does
+#     requested: 2028-03-01
+#     granted_by: PMO ISSE           # a role in appetite.yaml, or AO
+#     decided: 2028-03-01
+#     expires: 2029-02-28            # never more than a year after the decision
+#     status: granted                # requested, granted, refused, closed, or expired
+#     reviews: []                    # { date, by, decision: continue, close, or extend, note }
+#     extensions: []                 # { date, by, expires, reason }, the second and later by the AO
+#     reopened: null                 # for a closed or expired entry, the POA&M item or open finding that replaced it
+#
+# Names are invented. KESTREL is a notional system.
+
+acceptances:
+  - id: ACC-2028-001
+    request: RACC-1
+    source:
+      kind: Threat model
+      ref: TM-001
+      finding: missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
+      file: threat-models/models/modular-apps-repo/confluence/08-risk-tracking.yml
+    risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating, and read or alter attachments that hold plans and runbooks.
+    owner: Platform Team
+    blocks: Platform Team
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - The storage account denies every network but its private endpoint, with public access and shared keys off
+      - Confluence's namespace egress policy lets only Confluence's own pods reach the endpoint
+      - Every mount uses encryption in transit through the AZNFS mount helper, at TLS 1.2 or later
+      - The storage account's logs go to the security workspace and Splunk
+    ends_when: No planned change retires it, since Azure Files NFS supports no client or user authentication. Each re-review asks whether that has changed.
+    requested: 2028-03-27
+    granted_by: PMO ISSE
+    decided: 2028-03-27
+    expires: 2029-02-28
+    status: granted
+    reviews: []
+    extensions: []
+    reopened: null
+
+  - id: ACC-2028-002
+    request: RACC-2
+    source:
+      kind: Threat model
+      ref: TM-001
+      finding: missing-token-binding@entra-id
+      file: threat-models/models/modular-apps-repo/confluence/08-risk-tracking.yml
+    risk: Confluence's session cookie is not bound to the device that signed in, so a cookie stolen from an endpoint works from another host until the session ends.
+    owner: Platform Team
+    blocks: Platform Team
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - A session ends after 15 minutes idle and 8 hours at most, under the AMP's session lifetimes, which limits how long a stolen cookie stays useful
+      - Every sign-in needs a CAC through Entra ID, so a stolen cookie cannot start a new session
+    ends_when: Token Binding and Proof-of-Possession (ID-2.6.6), scheduled for Phase 2, binds the session to the device.
+    requested: 2028-03-27
+    granted_by: PMO ISSE
+    decided: 2028-03-27
+    expires: 2028-12-31
+    status: granted
+    reviews: []
+    extensions: []
+    reopened: null
+
+  - id: ACC-2028-003
+    request: RACC-3
+    source:
+      kind: Threat model
+      ref: TM-001
+      finding: undocumented-containment-disposition@agw-dmz-edge
+      file: threat-models/models/modular-apps-repo/confluence/08-risk-tracking.yml
+    risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it during an incident without knowing it cuts every user off from Confluence and the other applications behind it.
+    owner: Security Team
+    blocks: Platform Team
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 4
+    rating: Moderate
+    scored_by: Marcus Oyelaran
+    compensating:
+      - IRP Section 5 holds every cloud workload quarantine for Security Team approval in the playbook, so Splunk SOAR never isolates the gateway unattended
+      - The approver decides from the incident record, which names the asset and the action requested
+    ends_when: PLAT-1219 records the gateway's disposition in IRP Section 5 and on its Assets record, due 2028-06-30.
+    requested: 2028-03-27
+    granted_by: AO
+    decided: 2028-03-27
+    expires: 2028-06-30
+    status: granted
+    reviews: []
+    extensions: []
+    reopened: null

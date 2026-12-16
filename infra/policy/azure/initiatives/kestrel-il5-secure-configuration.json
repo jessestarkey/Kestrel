@@ -2,7 +2,7 @@
   "name": "kestrel-il5-secure-configuration",
   "properties": {
     "displayName": "KESTREL IL5 secure configuration",
-    "description": "The landing zone's guardrails, assigned at KESTREL's management group so every spoke inherits them. Tags audit in Phase 1 and deny from Phase 2.",
+    "description": "The landing zone's guardrails, assigned at KESTREL's management group so every spoke inherits them. Tags audit in Phase 1 and deny from Phase 2. From DI-3.4.1, it also holds each managed service's platform baseline, listed in platform-baselines.yaml.",
     "policyType": "Custom",
     "metadata": {
       "category": "KESTREL",
@@ -91,6 +91,76 @@
       {
         "policyDefinitionReferenceId": "kestrel-search-public-network-disabled",
         "policyDefinitionName": "kestrel-search-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-storage-firewall-default-deny",
+        "policyDefinitionName": "kestrel-storage-firewall-default-deny",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-keyvault-firewall-default-deny",
+        "policyDefinitionName": "kestrel-keyvault-firewall-default-deny",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-eventhub-public-network-disabled",
+        "policyDefinitionName": "kestrel-eventhub-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-web-https-only",
+        "policyDefinitionName": "kestrel-web-https-only",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-web-public-network-disabled",
+        "policyDefinitionName": "kestrel-web-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-web-ftp-disabled",
+        "policyDefinitionName": "kestrel-web-ftp-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-web-remote-debugging-off",
+        "policyDefinitionName": "kestrel-web-remote-debugging-off",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-eventhub-local-auth-disabled",
+        "policyDefinitionName": "kestrel-eventhub-local-auth-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-servicebus-local-auth-disabled",
+        "policyDefinitionName": "kestrel-servicebus-local-auth-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-servicebus-public-network-disabled",
+        "policyDefinitionName": "kestrel-servicebus-public-network-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-acr-admin-disabled",
+        "policyDefinitionName": "kestrel-acr-admin-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-acr-anonymous-pull-disabled",
+        "policyDefinitionName": "kestrel-acr-anonymous-pull-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-search-local-auth-disabled",
+        "policyDefinitionName": "kestrel-search-local-auth-disabled",
+        "parameters": {}
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-ml-public-network-disabled",
+        "policyDefinitionName": "kestrel-ml-public-network-disabled",
         "parameters": {}
       }
     ]

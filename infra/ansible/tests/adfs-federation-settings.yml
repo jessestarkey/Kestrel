@@ -1,0 +1,66 @@
+---
+# Checks the AD FS farm settings and federations without reaching a host. ID-2.3.2 and
+# ID-2.3.3.
+# Run from infra/ansible: ansible-playbook tests/adfs-federation-settings.yml
+- name: Check the AD FS settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/adfs_federation/defaults/main.yml
+  vars:
+    # Read here, since the role resolves both files from its own playbook.
+    sso_register: "{{ lookup('ansible.builtin.file', '../../identity/sso.yaml') | from_yaml }}"
+    entitlements: "{{ lookup('ansible.builtin.file', '../../identity/entitlements.yaml') | from_yaml }}"
+    adfs_apps: "{{ sso_register.applications | dict2items | selectattr('value.idp', 'equalto', 'adfs') | list }}"
+    bundle_groups: "{{ entitlements.bundles | items2dict(key_name='id', value_name='group') }}"
+  tasks:
+    - name: No unsolicited sign-on, no persistent session, no device code, and no replayed token
+      ansible.builtin.assert:
+        that:
+          - not adfs_federation_properties.EnableIdPInitiatedSignonPage
+          - not adfs_federation_properties.EnableRelayStateForIdpInitiatedSignOn
+          - not adfs_federation_properties.EnableKmsi
+          - not adfs_federation_properties.EnablePersistentSso
+          - not adfs_federation_properties.EnableOAuthDeviceFlow
+          - adfs_federation_properties.PreventTokenReplays
+          - adfs_federation_properties.SsoLifetime <= sso_register.session_classes.user.max_hours * 60
+
+    - name: Every SAML trust signs the response and the assertion with SHA-256
+      ansible.builtin.assert:
+        that:
+          - adfs_federation_saml.SignatureAlgorithm == sso_register.protocol_profile.saml.signature_algorithm
+          - adfs_federation_saml.SamlResponseSignature == sso_register.protocol_profile.saml.signed
+          - adfs_federation_saml.SigningCertificateRevocationCheck != 'None'
+
+    - name: Each AD FS application has exact https endpoints and admits only named groups
+      ansible.builtin.assert:
+        that:
+          - ((item.value.bundles | default([])) + (item.value.privileged_groups | default([]))) | length > 0
+          - (item.value.bundles | default([])) | reject('in', bundle_groups) | list | length == 0
+          - (item.value.bundles | default([])) | map('extract', bundle_groups) | select('search', '[{]') | list | length == 0
+          - ([item.value.acs | default('https://x')] + (item.value.redirect_uris | default([]))) | reject('match', '^https://[^*]+$') | list | length == 0
+        fail_msg: "{{ item.key }} must name its groups and exact https endpoints"
+      loop: "{{ adfs_apps }}"
+      loop_control:
+        label: "{{ item.key }}"
+
+    - name: An OIDC client authenticates with a certificate the pipeline supplies, never a secret
+      ansible.builtin.assert:
+        that:
+          - item.value.client_id is match('^[0-9a-f-]{36}$')
+          - "'GenerateClientSecret' not in lookup('ansible.builtin.file', '../roles/adfs_federation/tasks/main.yml')"
+      loop: "{{ adfs_apps | selectattr('value.protocol', 'equalto', 'oidc') | list }}"
+      loop_control:
+        label: "{{ item.key }}"
+
+- name: Check the AD FS farm inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: The farm has two data center nodes and one at the alternate site
+      ansible.builtin.assert:
+        that:
+          - groups['adfs_servers'] | select('match', '^dc-') | list | length >= 2
+          - groups['adfs_servers'] | select('match', '^alt-') | list | length >= 1

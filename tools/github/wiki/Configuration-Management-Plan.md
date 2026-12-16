@@ -15,12 +15,12 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 0.23 |
-| Date | 2028-03-01 |
+| CMP Version | 1.0 |
+| Date | 2028-03-27 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.26 |
+| Source SIP Version | 0.29 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -50,6 +50,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.21 | 2028-01-25 | Platform Team lead, with the Security Team | Added the device compliance register, co-management of the compliance workload with Intune, and the quarantine OU that holds a failing workstation outside the Tier 0 silo |
 | 0.22 | 2028-01-30 | Platform Team lead, with the Security Team | Added the browser and development tool extension allowlist to Section 7, from Phase 2, for SABER v2.0's DI-5.1.5 |
 | 0.23 | 2028-03-01 | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2). Pointed Section 2 to the agreed reauthorization triggers, and made the approved PPS baseline a generated, checked record in the appendix (GV-5.10.2 and NE-2.12.2) |
+| 1.0 | 2028-03-27 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Approved by the Configuration Control Board in decision CCB-2027-099, after the Security Team's review. Added the roles and configuration item classes, the register of baselines under configuration control, and where the plan is stored, who receives it, and who may change it. Sent a STIG deviation that leaves residual risk to the Risk Acceptance Process (DI-6.1.1 and DI-6.1.2) |
 
 ---
 
@@ -58,6 +59,40 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 This CMP covers every component inside KESTREL's authorization boundary. That includes the IL5 cloud's hub and spokes, the data center, the alternate site, the IT/OT DMZ, and the fleet. It also covers the retention of KESTREL's detection records. It does not cover the performer's laptops or the parent organization's devices, though it sets the conditions they must meet to connect. Remediation deadlines for flaws belong to the Vulnerability and Patch Management Plan (VPMP).
 
 Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check the running configuration against this plan. Their findings feed the compute, storage, and platform compliance dashboards in Splunk.
+
+---
+
+## Roles and Configuration Items
+
+*Traces to DI-6.1.1.*
+
+**Roles.** Configuration management on KESTREL has six roles. Each team keeps the components it runs on their baselines, and the Configuration Control Board decides what this plan routes to it.
+
+| Role | Responsibilities | Decides |
+|---|---|---|
+| Configuration Control Board | Reviews this plan and each revision, the changes Section 2 routes to it, each new or changed baseline, and each STIG deviation | Approval of this plan and of those changes. A dispute it cannot settle goes to the steering committee |
+| Platform Team | Writes this plan and keeps its baseline register. Owns the landing zone, the images, the cluster and host baselines, and the network configuration | Standard changes to its own baselines, through a reviewed merge request |
+| Fleet Operations | Writes the OT and legacy parts of this plan, such as the fleet baselines in Section 4, and owns the fleet's baselines and firmware | Fleet changes, inside an OT maintenance window |
+| IT Operations | Writes Section 14 and maintains the data center and alternate site hardware | Maintenance with the approved tools, inside the approved windows |
+| Security Team | Reviews this plan and each revision against the SADD, reviews each change's security impact note, and owns the security monitoring platform's code | Whether a security impact note is complete |
+| Owning teams | Keep each component they run on its baseline, and fix the drift Configuration Monitoring finds | Their own standard changes, under Section 2 |
+
+**Configuration items.** Every component KESTREL configures is a configuration item, and each belongs to one class. The class sets how an item is identified and which copy of it is authoritative. An item comes under configuration control when Section 1 first provisions it, and leaves when Section 3 retires it.
+
+<!-- ci-classes:start -->
+| Class | What it holds | How an item is identified | Authoritative copy |
+|---|---|---|---|
+| Infrastructure and policy code | OpenTofu roots and modules, Azure Policy definitions, plan rules, admission rules, and the Splunk apps | Repository path and commit in GitLab | GitLab. A change made outside code is reconciled back into the code, under Section 1 |
+| Golden images | Server, VDI, and container base images | Image name and version, or digest, recorded with the build that produced it | The image's build definition in GitLab, and the built image in Artifactory or the Azure Compute Gallery |
+| Host configuration | Ansible roles that apply a STIG or a component's hardened settings, and the device compliance register | Role or register path and commit in GitLab | GitLab, applied by Ansible Automation Platform or Configuration Manager |
+| Network configuration | The shared rule base, segment plan, approved flows, PPS baseline, and data center fabric policy | Repository path and commit in GitLab | GitLab, pushed through Panorama and the APIC |
+| Hardware and software assets | Every server, workstation, network device, cloud resource, and installed product | Jira Service Management Assets object key, with the eight required tags | Jira Service Management Assets, fed by discovery under Section 1 |
+| Application and model releases | Each application release's images and runtime settings, and each certified model | Signed release manifest, with every image by digest | Artifactory's release namespace, and the model registry from Phase 3 |
+| Fleet devices and firmware | Ground control stations, launch and recovery equipment, aircraft, and their firmware | Assets object key and the approved firmware version for the device model | Jira Service Management Assets and the manufacturer's hardening guide |
+| Governing plans and runbooks | This plan, the other governing plans, and the runbooks beneath them | Page name and version in its Document Control table | Confluence, with the wiki as its published copy |
+<!-- ci-classes:end -->
+
+**Baselines.** Each class's approved configurations are listed in the appendix, under Baselines Under Configuration Control, with the team that owns each and the workflow step that checks it. A new baseline, or a change to one, is a change under Section 2. A baseline whose component has not yet arrived is listed as pending, with the phase that brings it.
 
 ---
 
@@ -180,15 +215,15 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 
 **Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
-**Frameworks.** DISA STIGs and SRGs are KESTREL's hardening basis, with the Cloud Computing SRG's IL5 requirements in the cloud. Azure Policy initiatives carry them in the cloud, and Ansible roles carry them on premises. Each deviation from a STIG is recorded with its reason in the baseline's repository and approved through Section 2.
+**Frameworks.** DISA STIGs and SRGs are KESTREL's hardening basis, with the Cloud Computing SRG's IL5 requirements in the cloud. Azure Policy initiatives carry them in the cloud, and Ansible roles carry them on premises. Each deviation from a STIG is recorded with its reason in the baseline's repository and approved through Section 2. A deviation that leaves residual risk is also accepted under the [Risk Acceptance Process](Risk-Acceptance-Process), and the deviation's record cites the acceptance.
 
 **Fleet, from Phase 3.** Each manufacturer's hardening guide is the baseline for its ground control stations, launch and recovery equipment, aircraft, and operating site services. Windows-based stations also take the DISA STIG unless the manufacturer documents a conflict. Fleet Operations proves each baseline on the spare stations and the simulator in Phase 2.
 
 **Assets that cannot be hardened.** An asset that cannot reach a current baseline gets a compensating control baseline. It sits in its own segment, behind virtual patching at its only path, with tighter monitoring. The payload processing workstation would be the one case, if its replacement slips. It would then run in its own OT zone under application allow-listing.
 
-**Network devices.** DISA STIGs harden the cloud hub's VM-Series firewalls, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, checked with the SCAP Compliance Checker. Ground segment switches are hardened on the spares in Phase 2 and at each operating site from Phase 3. Management interfaces sit only on the out-of-band network and accept only CyberArk-brokered sessions.
+**Network devices.** DISA STIGs harden the cloud hub's VM-Series firewalls, the data center hub's PA-Series pair, and the alternate site firewall. They also harden the ACI switches and APIC, and Infoblox NIOS. The STIG release for each device class, the management plane settings, and any deviation are held in `infra/network/device-baselines.yaml` and reviewed by hand in STIG Manager, since DISA publishes no SCAP benchmark for these products. Ground segment switches are hardened on the spares in Phase 2 and at each operating site from Phase 3. Management interfaces sit only on the out-of-band network and accept only CyberArk-brokered sessions. Administrators sign in over LDAPS against the domain controllers, Telnet, HTTP, and SNMP are off, and each device keeps only a console-only local account.
 
-**IPv6.** The cloud and the data center run dual-stack, and every rule is written for both address families. Filtering, logging, and first-hop protections cover IPv6 the same as IPv4. The alternate site follows the data center. The ground segment disables IPv6 and drops it at each site's conduit.
+**IPv6.** Every KESTREL location runs IPv4 only, as `infra/network/device-baselines.yaml` records. IPv6 is enabled on a segment only when a service requires it, through Section 2, with filtering, logging, and first-hop protections that match IPv4. The alternate site follows the data center. The ground segment disables IPv6 and drops it at each site's conduit.
 
 **Baselines as code.** The baselines live in the repository's [`infra/`](https://github.com/jessestarkey/Kestrel/tree/main/infra) folder, and the repository is the authoritative copy. An out-of-band change is reconciled back into the code, never the other way round.
 
@@ -207,6 +242,8 @@ Tags audit in Phase 1 and deny from Phase 2. Every change passes the Validate in
 - **Clusters.** Every AKS cluster is built from the one [baseline module](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/modules/aks). It has a private API server, access through Entra ID and Azure RBAC only, FIPS-enabled nodes, customer-managed keys for etcd and disks, and egress through the hub. Each workload namespace starts from the [namespace baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/baseline/namespace.yaml), which enforces the restricted Pod Security Standard and denies all traffic until an application's flows are added. Each week, kube-bench checks every cluster's nodes against the CIS AKS Benchmark. Its namespace is the only exception to the restricted standard.
 - **Management controllers.** Each physical server's controller is configured through Redfish by the [`bmc_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/bmc_hardening) role. It keeps one KESTREL account whose password CyberArk holds, disables the vendor account, locks after three failures, and turns off every service but HTTPS. Its address is on its site's out-of-band network.
 - **VDI golden image.** One Windows 11 Enterprise multi-session image serves every host pool, and each pool adds only its own tools. Packer cannot place a cloud build VM on a dedicated host, so a [build script](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/vdi/build-vdi-image.sh) makes a short-lived VM on the VDI spoke's dedicated hosts, with no public address. Run Command hardens it through the Azure control plane, so the VM accepts no inbound connection. It applies the same STIG GPOs from Artifactory over flow F41, after checking each checksum. The build account is then removed, and the VM is generalized and captured as a new [gallery version](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/vdi-images). The VM is deleted whatever the result.
+
+**Platform services and applications.** Managed platform services follow the baselines in `infra/policy/azure/platform-baselines.yaml`, held by the Azure Policy initiatives and the plan rules. Each application follows its hosting baseline in `infra/inventory/hosting-baselines.yaml`: the runtime baseline for first-party code, and vendor guidance with a DISA STIG or SRG for each third-party product. A container or binary that departs from its hardening benchmark needs a waiver in `infra/policy/hardening/waivers.yaml`, approved by the board and expiring within a year. A waiver whose residual risk is above Very Low also needs a risk acceptance. Each managed service firewall admits only the sources `infra/network/service-firewalls.yaml` lists. These change only through Section 2.
 
 **Recording STIG results.** STIG Manager is the system of record for every asset's STIG reviews. Results from the SCAP Compliance Checker and from the Ansible role's OpenSCAP scans are imported against the DISA STIG, keyed by DISA's vulnerability IDs. The ISSOs review the checks a scanner cannot decide and accept each asset's checklist, and STIG Manager exports checklists for eMASS. It runs in Platform Prod, with Azure Database for MySQL and sign-in through Entra ID.
 
@@ -546,6 +583,44 @@ These procedures carry out the audit and accountability policy the program manag
 
 Each item below is living data that a system loads or checks, kept where its tool reads it.
 
+**Baselines Under Configuration Control** *(DI-6.1.1)*: Every approved baseline, by configuration item class, generated from the [baseline register](https://github.com/jessestarkey/Kestrel/blob/main/tools/cmp/baselines.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/cmp/check.py) in the Validate infrastructure workflow confirms each built baseline's files exist and its check runs in the workflow.
+
+<!-- baselines:start -->
+| Baseline | Class | Owner | Held in | Checked by | CMP section | Status |
+|---|---|---|---|---|---|---|
+| Landing zone modules and roots | Infrastructure and policy code | Platform Team | [`infra/landing-zone`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone) | `landing-zone/spoke` | 1 | Built |
+| Azure Policy initiatives | Infrastructure and policy code | Platform Team | [`infra/policy/azure`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure) | `infra/policy/azure/check.py` | 4 | Built |
+| OpenTofu plan rules | Infrastructure and policy code | Platform Team | [`infra/policy/opa`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/opa) | `opa test infra/policy/opa` | 4 | Built |
+| Cluster admission rules | Infrastructure and policy code | Platform Team | [`infra/kubernetes/admission`](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/admission) | `verify policies/tests` | 4 | Built |
+| Security monitoring platform as code | Infrastructure and policy code | Security Team | [`infra/splunk`](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk) | `infra/splunk/render.py --check` | 13 | Built |
+| Managed platform service baselines | Infrastructure and policy code | Platform Team | [`infra/policy/azure/platform-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/platform-baselines.yaml) | `infra/policy/azure/check_platform_baselines.py` | 4 | Built |
+| Single sign-on register and federation settings | Infrastructure and policy code | Platform Team | [`infra/identity/sso.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/sso.yaml), [`infra/ansible/roles/adfs_federation`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/adfs_federation) | `infra/identity/check_sso.py` | 4 | Built |
+| RHEL 9 and Windows Server 2022 server images | Golden images | Platform Team | [`infra/images/servers.pkr.hcl`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/servers.pkr.hcl), [`infra/images/windows`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/windows) | `packer validate` | 4 | Built |
+| Container base images | Golden images | Platform Team | [`infra/images/containers`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/containers) | `infra/images/check.py` | 4 | Built |
+| VDI golden image | Golden images | Platform Team | [`infra/images/vdi`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/vdi), [`infra/landing-zone/vdi-images`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/vdi-images) | `infra/images/check.py` | 4 | Built |
+| AKS cluster and namespace baseline | Host configuration | Platform Team | [`infra/landing-zone/modules/aks`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/modules/aks), [`infra/kubernetes/baseline`](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/baseline) | `Validate the cluster baseline manifests` | 4 | Built |
+| RHEL 9 and Windows STIG roles | Host configuration | Platform Team | [`infra/ansible/roles/stig_rhel9`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/stig_rhel9), [`infra/ansible/roles/stig_windows`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/stig_windows) | `ansible-lint --offline` | 4 | Built |
+| Management controller baseline | Host configuration | Platform Team | [`infra/ansible/roles/bmc_hardening`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/bmc_hardening) | `tests/bmc-hardening-settings.yml` | 4 | Built |
+| Privileged access workstation baseline | Host configuration | Platform Team | [`infra/ansible/roles/paw_baseline`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/paw_baseline) | `tests/paw-settings.yml` | 5 | Built |
+| Device compliance register | Host configuration | Platform Team | [`infra/endpoint/device-compliance.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/device-compliance.yaml) | `infra/endpoint/check_device_compliance.py` | 5 | Built |
+| SSH and RDP hardening and file transfer paths | Host configuration | Platform Team | [`infra/ansible/roles/remote_access_hardening`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/remote_access_hardening), [`infra/transfer/paths.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/transfer/paths.yaml) | `infra/transfer/check.py` | 4 | Built |
+| Shared firewall rule base | Network configuration | Platform Team | [`infra/network/rulebase.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml), [`infra/network/panorama`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/panorama) | `infra/network/check_rulebase.py` | 8 | Built |
+| Segment plan | Network configuration | Platform Team | [`infra/network/segments.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segments.yaml) | `infra/network/check_segments.py` | 8 | Built |
+| Approved-flow baseline | Network configuration | Platform Team | [`infra/network/flows.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/flows.yaml) | `infra/network/check_flows.py` | 8 | Built |
+| Approved PPS baseline | Network configuration | Platform Team | [`infra/network/ppsm.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ppsm.yaml) | `infra/network/check_ppsm.py` | 8 | Built |
+| Data center fabric policy | Network configuration | Platform Team | [`infra/network/aci`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/aci) | `tofu -chdir=infra/network/aci test` | 8 | Built |
+| Network device hardening baselines, management plane, and IPv6 disposition | Network configuration | Platform Team | [`infra/network/device-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/device-baselines.yaml) | `infra/network/check_device_baselines.py` | 4 | Built |
+| Intrusion prevention rule sets and modes | Network configuration | Platform Team | [`infra/network/threat-prevention.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml), [`infra/network/panorama`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/panorama) | `infra/network/check_threat_prevention.py` | 4 | Built |
+| Managed service firewalls and the sources each admits | Network configuration | Platform Team | [`infra/network/service-firewalls.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-firewalls.yaml) | `infra/network/check_service_firewalls.py` | 4 | Built |
+| Tagging framework | Hardware and software assets | Platform Team | [`infra/inventory/tagging.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/tagging.yaml) | `infra/inventory/check_tagging.py` | 1 | Built |
+| Asset inventory schema and discovery | Hardware and software assets | Platform Team | [`infra/inventory/assets-schema.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml), [`infra/inventory/queries`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries) | `infra/inventory/check.py` | 1 | Built |
+| Application hosting baselines | Hardware and software assets | Platform Team | [`infra/inventory/hosting-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/hosting-baselines.yaml) | `infra/inventory/check_hosting.py` | 4 | Built |
+| Release runtime configuration baseline | Application and model releases | Platform Team | [`infra/kubernetes/runtime-baseline`](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline) | `infra/kubernetes/runtime-baseline/check.py` | 4 | Built |
+| Container hardening benchmark, native build profiles, and their waivers | Application and model releases | Platform Team | [`infra/policy/hardening`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening), [`infra/policy/coding-standard`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard) | `infra/policy/hardening/check.py` | 4 | Built |
+| Firmware version and patch-level baseline | Fleet devices and firmware | Fleet Operations | Not yet built | None yet | 4 | Pending, from Phase 2, proved on the spares before the fleet integrates in Phase 3 |
+| Governing plans and their runbooks | Governing plans and runbooks | Program Office | [`tools/github/wiki`](https://github.com/jessestarkey/Kestrel/blob/main/tools/github/wiki) | `tools/github/check_home.py` | 2 | Built |
+<!-- baselines:end -->
+
 **Firmware Version and Patch-Level Baseline** *(DI-3.5.3)*: The approved firmware for each fleet device model, recorded in Jira Service Management Assets. Fleet Operations proves each version on the spares in Phase 2.
 
 **Host Firewall Rule Baseline** *(DI-5.3.3)*: Default-deny inbound rules per asset type, held in GitLab. Configuration Manager applies the Windows Defender Firewall rules, and Ansible applies the firewalld rules.
@@ -568,21 +643,28 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** Pending. The Configuration Control Board reviews version 0.1 in Phase 1.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** Pending.
+**Approval Date:** 2028-03-27.
+
+**Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
+
+**Distribution:** The plan is CUI, since it shows how every boundary is configured. It goes to the roles above, the CSSP, the SCA, and the AO, and leaves Confluence only as an export marked CUI.
+
+**Modification Rights:** Only the Platform Team lead and the authors of the Fleet Operations and IT Operations sections may edit the page. A revision takes effect once the Configuration Control Board approves it and its version history row is added.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor.
+**Review Cadence:** Annually, as a floor. The first review falls due within a year of the approval date, under CMP Periodic Review and Revision (DI-6.1.3).
 
 **Revision Triggers:**
 - A change to how components are provisioned, such as a new landing zone module
 - A change to a hardening baseline, such as a new STIG release
+- A new configuration item class, or a pending baseline being built
 - A change to the endpoint protection tools
 - A new spoke, interconnection, or operating site
 - The arrival of the IT/OT DMZ in Phase 2 or the fleet in Phase 3

@@ -1,0 +1,72 @@
+---
+# KESTREL's SSH and RDP hardening, beyond what the DISA STIGs already set. DA-2.3.2.
+#
+# Administrators reach a server's SSH or RDP service only through a CyberArk-brokered
+# session or a VDI desktop, so each service accepts keys, certificates, or NLA and nothing
+# weaker. The algorithms follow KMP Section 1, which takes CNSA 1.0 under CNSSP 15.
+
+# RHEL 9. The STIG's FIPS crypto policy still lets SSH use AES-128, SHA-256 MACs, and
+# curves other than P-384. This module narrows SSH to CNSA 1.0 on top of FIPS.
+remote_access_hardening_crypto_module: KESTREL-CNSA
+remote_access_hardening_crypto_policy: "FIPS:{{ remote_access_hardening_crypto_module }}"
+remote_access_hardening_ssh_ciphers: [AES-256-GCM, AES-256-CTR]
+remote_access_hardening_ssh_macs: [HMAC-SHA2-512]
+remote_access_hardening_ssh_groups: [SECP384R1, FFDHE-4096, FFDHE-8192]
+remote_access_hardening_ssh_signatures: [ECDSA-SHA2-384, RSA-SHA2-512]
+
+# What the generated OpenSSH server configuration may contain once the module applies.
+# The verification task fails a host whose back-end file lists anything else. OpenSSH
+# offers no 3072-bit group, so Diffie-Hellman uses the 4096-bit and 8192-bit groups, and
+# group exchange is left out because its moduli file includes 2048-bit groups.
+remote_access_hardening_expected_ciphers: [aes256-gcm@openssh.com, aes256-ctr]
+remote_access_hardening_expected_macs: [hmac-sha2-512-etm@openssh.com, hmac-sha2-512]
+remote_access_hardening_allowed_kex:
+  - ecdh-sha2-nistp384
+  - diffie-hellman-group16-sha512
+  - diffie-hellman-group18-sha512
+
+# The host key the server presents. RHEL generates a P-256 ECDSA key by default, which
+# CNSA 1.0 does not allow, so the role adds a P-384 key and offers only it.
+remote_access_hardening_ssh_host_key: /etc/ssh/ssh_host_ecdsa384_key
+
+# sshd settings, written to a drop-in that sorts ahead of Red Hat's own, since sshd keeps
+# the first value it reads. Password and keyboard-interactive sign-in are off, so CyberArk
+# holds an SSH key for every account it brokers (Remote Access Key Management, NE-2.7.3).
+remote_access_hardening_sshd_dropin: /etc/ssh/sshd_config.d/40-kestrel.conf
+remote_access_hardening_sshd_settings:
+  PasswordAuthentication: "no"
+  KbdInteractiveAuthentication: "no"
+  PubkeyAuthentication: "yes"
+  PermitRootLogin: "no"
+  PermitEmptyPasswords: "no"
+  HostbasedAuthentication: "no"
+  GSSAPIAuthentication: "no"
+  KerberosAuthentication: "no"
+  PermitUserEnvironment: "no"
+  AllowAgentForwarding: "no"
+  AllowTcpForwarding: "no"
+  X11Forwarding: "no"
+  LogLevel: VERBOSE
+  HostKeyAlgorithms: ecdsa-sha2-nistp384
+
+# The SFTP subsystem logs every open, read, write, and close with the file and its size
+# to the secure log, which the universal forwarder sends to Splunk. DA-2.3.3. It runs
+# in-process, so a sign-in and its transfers share one sshd log session.
+remote_access_hardening_sftp_subsystem: internal-sftp -f AUTHPRIV -l INFO
+
+# Windows Server. These values live under the Remote Desktop Services policy key. The
+# first four are WN22-CC-000350 to WN22-CC-000380, which the STIG GPOs already set, and
+# the role asserts them so a GPO package change cannot drop them silently. The rest are
+# KESTREL's: Network Level Authentication, TLS as the security layer, no clipboard or
+# printer redirection, and a certificate from the program PKI instead of a self-signed one.
+remote_access_hardening_rdp_policy_key: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
+remote_access_hardening_rdp_settings:
+  fDisableCdm: { data: 1, type: dword, source: WN22-CC-000350 }
+  fPromptForPassword: { data: 1, type: dword, source: WN22-CC-000360 }
+  fEncryptRPCTraffic: { data: 1, type: dword, source: WN22-CC-000370 }
+  MinEncryptionLevel: { data: 3, type: dword, source: WN22-CC-000380 }
+  UserAuthentication: { data: 1, type: dword, source: KESTREL Network Level Authentication }
+  SecurityLayer: { data: 2, type: dword, source: KESTREL TLS only }
+  fDisableClip: { data: 1, type: dword, source: KESTREL no clipboard redirection }
+  fDisableCpm: { data: 1, type: dword, source: KESTREL no printer redirection }
+  CertTemplateName: { data: KESTRELWorkloadTLS, type: string, source: KESTREL program PKI certificate }
