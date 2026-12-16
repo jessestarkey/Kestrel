@@ -77,7 +77,7 @@ for name, image, text in (('an image named by tag', IMAGE, DEPLOY.replace(IMAGE,
 
 # The command line exits 3 on a refusal, which the deployment job stops on.
 d = bundle()
-out = os.path.join(d, '..', os.path.basename(d) + '-manifest.json')
+out = os.path.join(os.path.dirname(d), os.path.basename(d) + '-manifest.json')
 rc1 = bm.main(['assemble', d, '--project', 'p', '--tag', 'v1.4.0', '--commit', 'c' * 40, '--image', IMAGE, '--out', out])
 write('migrate.sql', 'DROP TABLE reports;\n')(d)
 rc2 = bm.main(['verify', out, d, '--tag', 'v1.4.0'])
