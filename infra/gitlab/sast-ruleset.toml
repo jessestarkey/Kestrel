@@ -8,6 +8,33 @@
 # instead, and the quarterly review reads both. No rule is disabled yet. The first tuning
 # follows the first quarter of findings.
 
+# The secure coding standard's own rules, AP-2.2.1 and AP-2.2.4. Each project also gets
+# infra/gitlab/semgrep/coding-standard.yml as .gitlab/kestrel-coding-standard.yml. Advanced
+# SAST takes over Go, Python, Java, and TypeScript from the Semgrep analyzer, its
+# additional-languages job scans Rust, and the Semgrep analyzer still scans C and C++, so
+# each of the three gets the file. keepdefaultrules adds the rules to each analyzer's own
+# rather than replacing them.
+[gitlab-advanced-sast]
+  description = "KESTREL secure coding standard"
+  keepdefaultrules = true
+  [[gitlab-advanced-sast.passthrough]]
+    type  = "file"
+    value = ".gitlab/kestrel-coding-standard.yml"
+
+[gitlab-advanced-sast-ext]
+  description = "KESTREL secure coding standard"
+  keepdefaultrules = true
+  [[gitlab-advanced-sast-ext.passthrough]]
+    type  = "file"
+    value = ".gitlab/kestrel-coding-standard.yml"
+
+[semgrep]
+  description = "KESTREL secure coding standard"
+  keepdefaultrules = true
+  [[semgrep.passthrough]]
+    type  = "file"
+    value = ".gitlab/kestrel-coding-standard.yml"
+
 # IaC Scanning reads the same file. Each KICS rule disabled here is turned off for every
 # project, so each one needs an entry in infra/policy/iac/baseline.yaml, and
 # infra/policy/iac/check.py confirms the two match. AP-2.15.2.

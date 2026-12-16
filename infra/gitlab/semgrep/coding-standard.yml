@@ -1,0 +1,267 @@
+# The secure coding standard's pattern rules. AP-2.2.1 and AP-2.2.4.
+#
+# Each rule carries one prohibited or error handling entry from
+# infra/policy/coding-standard/standard.yaml, named in its metadata. Every project gets
+# this file as .gitlab/kestrel-coding-standard.yml beside the program ruleset, which
+# passes it to GitLab Advanced SAST, its additional-languages job for Rust, and the
+# Semgrep analyzer for C and C++, keeping each analyzer's default rules. Every rule is
+# ERROR, which GitLab reports as High, so the approval policy holds a merge request that
+# adds a finding until the PMO ISSE approves it.
+#
+# The test files beside this one mark each line a rule must and must not match. Run
+# semgrep --test on this directory to check them.
+
+rules:
+  # CS-P01
+  - id: kestrel-python-eval
+    languages: [python]
+    severity: ERROR
+    message: "CS-P01: eval and exec run whatever text they are given. Parse the input instead."
+    metadata: { kestrel_standard: CS-P01, cwe: "CWE-95" }
+    patterns:
+      - pattern-either:
+          - pattern: eval($X, ...)
+          - pattern: exec($X, ...)
+      - pattern-not: eval("...", ...)
+      - pattern-not: exec("...", ...)
+  - id: kestrel-python-shell
+    languages: [python]
+    severity: ERROR
+    message: "CS-P01: a shell command built from data runs whatever the data says. Pass an argument list without shell=True."
+    metadata: { kestrel_standard: CS-P01, cwe: "CWE-78" }
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - patterns:
+          - pattern: os.system($X)
+          - pattern-not: os.system("...")
+      - patterns:
+          - pattern: os.popen($X, ...)
+          - pattern-not: os.popen("...", ...)
+  - id: kestrel-go-shell
+    languages: [go]
+    severity: ERROR
+    message: "CS-P01: running a shell with -c hands it a command string. Run the program by path with an argument list."
+    metadata: { kestrel_standard: CS-P01, cwe: "CWE-78" }
+    pattern-either:
+      - pattern: exec.Command("$SH", "-c", ...)
+      - pattern: exec.CommandContext($CTX, "$SH", "-c", ...)
+  - id: kestrel-ts-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "CS-P01: eval and the Function constructor run whatever text they are given."
+    metadata: { kestrel_standard: CS-P01, cwe: "CWE-95" }
+    pattern-either:
+      - patterns:
+          - pattern: eval($X)
+          - pattern-not: eval("...")
+      - pattern: new Function(...)
+  - id: kestrel-ts-child-process
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "CS-P01: exec and execSync run their command through a shell. Use execFile with an argument list."
+    metadata: { kestrel_standard: CS-P01, cwe: "CWE-78" }
+    patterns:
+      - pattern-either:
+          - pattern: $CP.exec($X, ...)
+          - pattern: $CP.execSync($X, ...)
+      - pattern-not: $CP.exec("...", ...)
+      - pattern-not: $CP.execSync("...", ...)
+      - metavariable-regex:
+          metavariable: $CP
+          regex: ^(child_process|cp|childProcess)$
+
+  # CS-P02
+  - id: kestrel-python-sql-concat
+    languages: [python]
+    severity: ERROR
+    message: "CS-P02: a query built from strings can be rewritten by its input. Bind each value as a parameter."
+    metadata: { kestrel_standard: CS-P02, cwe: "CWE-89" }
+    patterns:
+      - pattern: $C.execute($Q, ...)
+      - metavariable-pattern:
+          metavariable: $Q
+          pattern-either:
+            - pattern: '"..." + $X'
+            - pattern: '"..." % $X'
+            - pattern: '"...".format(...)'
+            - pattern: f"..."
+  - id: kestrel-go-sql-concat
+    languages: [go]
+    severity: ERROR
+    message: "CS-P02: a query built from strings can be rewritten by its input. Pass each value as a query argument."
+    metadata: { kestrel_standard: CS-P02, cwe: "CWE-89" }
+    patterns:
+      - pattern: $DB.$M($Q, ...)
+      - metavariable-pattern:
+          metavariable: $Q
+          pattern-either:
+            - pattern: '"..." + $X'
+            - pattern: fmt.Sprintf(...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(Query|QueryRow|Exec|QueryContext|QueryRowContext|ExecContext|Prepare)$
+  - id: kestrel-java-sql-concat
+    languages: [java]
+    severity: ERROR
+    message: "CS-P02: a query built from strings can be rewritten by its input. Use a PreparedStatement with bound parameters."
+    metadata: { kestrel_standard: CS-P02, cwe: "CWE-89" }
+    patterns:
+      - pattern: $S.$M($Q, ...)
+      - metavariable-pattern:
+          metavariable: $Q
+          pattern-either:
+            - pattern: '"..." + $X'
+            - pattern: String.format(...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(executeQuery|executeUpdate|execute|prepareStatement|addBatch)$
+  - id: kestrel-ts-sql-template
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "CS-P02: a query built from a template string can be rewritten by its input. Pass values as parameters."
+    metadata: { kestrel_standard: CS-P02, cwe: "CWE-89" }
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.query("..." + $X, ...)
+
+  # CS-P03
+  - id: kestrel-python-pickle
+    languages: [python]
+    severity: ERROR
+    message: "CS-P03: unpickling runs code from the file. Load a model only through the ModelScan-gated loader (AI-4.7)."
+    metadata: { kestrel_standard: CS-P03, cwe: "CWE-502" }
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: joblib.load(...)
+      - pattern: dill.load(...)
+      - pattern: dill.loads(...)
+      - patterns:
+          - pattern: torch.load(...)
+          - pattern-not: torch.load(..., weights_only=True, ...)
+  - id: kestrel-java-object-stream
+    languages: [java]
+    severity: ERROR
+    message: "CS-P03: Java deserialization runs code from the stream. Parse outside data as a schema-checked format."
+    metadata: { kestrel_standard: CS-P03, cwe: "CWE-502" }
+    pattern: new ObjectInputStream(...)
+
+  # CS-P04
+  - id: kestrel-python-tls-verify
+    languages: [python]
+    severity: ERROR
+    message: "CS-P04: turning off certificate checking lets anyone on the path impersonate the server."
+    metadata: { kestrel_standard: CS-P04, cwe: "CWE-295" }
+    pattern-either:
+      - pattern: $R.$M(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+      - pattern: $CTX.check_hostname = False
+      - pattern: $CTX.verify_mode = ssl.CERT_NONE
+  - id: kestrel-go-tls-verify
+    languages: [go]
+    severity: ERROR
+    message: "CS-P04: InsecureSkipVerify turns off certificate and hostname checking."
+    metadata: { kestrel_standard: CS-P04, cwe: "CWE-295" }
+    pattern: "tls.Config{..., InsecureSkipVerify: true, ...}"
+  - id: kestrel-ts-tls-verify
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "CS-P04: rejectUnauthorized false turns off certificate checking."
+    metadata: { kestrel_standard: CS-P04, cwe: "CWE-295" }
+    pattern-either:
+      - pattern: "{..., rejectUnauthorized: false, ...}"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+  - id: kestrel-rust-tls-verify
+    languages: [rust]
+    severity: ERROR
+    message: "CS-P04: accepting invalid certificates or host names turns off the server's identity check."
+    metadata: { kestrel_standard: CS-P04, cwe: "CWE-295" }
+    pattern-either:
+      - pattern: $B.danger_accept_invalid_certs(true)
+      - pattern: $B.danger_accept_invalid_hostnames(true)
+
+  # CS-P05
+  - id: kestrel-python-weak-hash
+    languages: [python]
+    severity: ERROR
+    message: "CS-P05: MD5 and SHA-1 are broken for security use. Use the platform library's approved hash, or pass usedforsecurity=False for a non-security checksum."
+    metadata: { kestrel_standard: CS-P05, cwe: "CWE-328" }
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+          - pattern: hashlib.new("md5", ...)
+          - pattern: hashlib.new("sha1", ...)
+      - pattern-not: hashlib.$H(..., usedforsecurity=False, ...)
+  - id: kestrel-go-weak-hash
+    languages: [go]
+    severity: ERROR
+    message: "CS-P05: MD5 and SHA-1 are broken for security use. Use the platform library's approved hash."
+    metadata: { kestrel_standard: CS-P05, cwe: "CWE-328" }
+    pattern-either:
+      - pattern: md5.New()
+      - pattern: md5.Sum(...)
+      - pattern: sha1.New()
+      - pattern: sha1.Sum(...)
+  - id: kestrel-ts-weak-hash
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "CS-P05: MD5 and SHA-1 are broken for security use. Use the platform library's approved hash."
+    metadata: { kestrel_standard: CS-P05, cwe: "CWE-328" }
+    patterns:
+      - pattern: $C.createHash("$ALG")
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(md5|sha1|sha-1)$
+  - id: kestrel-java-weak-hash
+    languages: [java]
+    severity: ERROR
+    message: "CS-P05: MD5 and SHA-1 are broken for security use. Use the platform library's approved hash."
+    metadata: { kestrel_standard: CS-P05, cwe: "CWE-328" }
+    patterns:
+      - pattern: MessageDigest.getInstance("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(md5|sha1|sha-1)$
+
+  # CS-P08
+  - id: kestrel-c-unbounded-string
+    languages: [c, cpp]
+    severity: ERROR
+    message: "CS-P08: this function writes without a bound. Use snprintf, or a length-checked copy, with the destination's size."
+    metadata: { kestrel_standard: CS-P08, cwe: "CWE-120" }
+    pattern-either:
+      - pattern: gets(...)
+      - pattern: strcpy(...)
+      - pattern: strcat(...)
+      - pattern: sprintf(...)
+      - pattern: vsprintf(...)
+
+  # CS-E01 and CS-E06
+  - id: kestrel-go-error-to-client
+    languages: [go]
+    severity: ERROR
+    message: "CS-E01: the error's text goes to the user. Log it under the correlation ID and return the generic message."
+    metadata: { kestrel_standard: CS-E01, cwe: "CWE-209" }
+    pattern-either:
+      - pattern: http.Error($W, $E.Error(), ...)
+      - pattern: http.Error($W, fmt.Sprintf($FMT, ..., $E.Error(), ...), ...)
+      - pattern: http.Error($W, fmt.Sprint(..., $E, ...), ...)
+  - id: kestrel-python-flask-debug
+    languages: [python]
+    severity: ERROR
+    message: "CS-E06: debug mode shows tracebacks and an interactive console to anyone who triggers an error."
+    metadata: { kestrel_standard: CS-E06, cwe: "CWE-489" }
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: FastAPI(..., debug=True, ...)
+  - id: kestrel-ts-error-stack
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "CS-E01: the stack trace goes to the user. Log it under the correlation ID and return the generic message."
+    metadata: { kestrel_standard: CS-E01, cwe: "CWE-209" }
+    pattern-either:
+      - pattern: $RES.send($E.stack)
+      - pattern: '$RES.json({..., stack: $E.stack, ...})'
+      - pattern: $RES.status($N).send($E.stack)
+      - pattern: '$RES.status($N).json({..., stack: $E.stack, ...})'

@@ -100,8 +100,8 @@ images:
     dockerhub:
       upstream: https://registry-1.docker.io
       hosts: [registry-1.docker.io, auth.docker.io, production.cloudflare.docker.com]
-      paths: [openpolicyagent/, curlimages/, atlassian/, clamav/]
-      purpose: Gatekeeper, its CRD image, the curl image its install hook probes with, Confluence, and ClamAV
+      paths: [openpolicyagent/, curlimages/, atlassian/, clamav/, aquasec/]
+      purpose: Gatekeeper, its CRD image, the curl image its install hook probes with, Confluence, ClamAV, and Aqua Security's kube-bench and Trivy
     ghcr:
       upstream: https://ghcr.io
       hosts: [ghcr.io, pkg-containers.githubusercontent.com]

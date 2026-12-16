@@ -8,7 +8,8 @@ The rules:
       against vendor SDKs.
   (3) The firewall's F30 package sources are exactly the hosts the repositories reach.
   (4) No two repositories share a key.
-  (5) Every image the runners, Containerfiles, and admission charts use comes from an Artifactory image
+  (5) Every image the runners, Containerfiles, admission charts, Kubernetes manifests, and
+      pipeline templates use comes from an Artifactory image
       repository listed here, and an image from a remote carries the upstream path of one
       of that remote's namespaces.
   (6) The OpenTofu root builds every ecosystem's repositories.
@@ -88,6 +89,13 @@ def repositories(node):
             yield from repositories(v)
 for values in glob.glob(os.path.join(INFRA, 'kubernetes', 'admission', '*-values.yaml')):
     refs += list(repositories(yaml.safe_load(open(values, encoding='utf-8'))))
+# Every image a Kubernetes manifest or pipeline template names directly, outside the test
+# samples that break the rules on purpose.
+IMAGE_REF = re.compile(r'^\s*-?\s*(?:image|[A-Z_]*_IMAGE):\s+["\']?([\w.-]+\.[\w.-]+/[^\s"\']+)', re.M)
+for f in glob.glob(os.path.join(INFRA, 'kubernetes', '**', '*.yaml'), recursive=True) + \
+        glob.glob(os.path.join(INFRA, 'pipeline', 'templates', '*.yml')):
+    if os.sep + 'tests' + os.sep not in f:
+        refs += IMAGE_REF.findall(open(f, encoding='utf-8').read())
 for ref in refs:
     host, _, path = ref.partition('/')
     if host != HOST:
