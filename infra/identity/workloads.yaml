@@ -43,7 +43,9 @@ entra_hosts: [login.microsoftonline.us]
 identities:
   # The pipeline runners' job pods, one identity per runner, from pipeline/runners.yaml.
   # Every team's dev/test builds are signed with Platform Dev/Test's signing key, and
-  # only the release pipeline signs with the release key.
+  # only the release pipeline signs with the release key. Every runner reads the guard's
+  # GitLab token, since the pipeline integrity guard runs in every pipeline, and only the
+  # Platform Team's runner reads the governance scans' two tokens. AP-2.25.2.
   - name: runner-platform
     spoke: plat-prod
     cluster: prod
@@ -55,6 +57,9 @@ identities:
     vault_grants:
       - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
       - { spoke: plat-prod, kind: secret, name: confluence-publisher-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-governance-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-drift-ticket-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: plat-devtest, role: Contributor }]
     evidence_grants: [append]
   - name: runner-data
@@ -65,7 +70,9 @@ identities:
     service_account: job-data
     owner: Data Team
     purpose: Data Team pipeline jobs, which build and test only, since the Data Team has no dev/test spoke and its releases go through the release pipeline
-    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    vault_grants:
+      - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
     azure_roles: []
   - name: runner-ml
     spoke: plat-prod
@@ -75,7 +82,9 @@ identities:
     service_account: job-ml
     owner: ML Team
     purpose: ML Team pipeline jobs
-    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    vault_grants:
+      - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: ml-devtest, role: Contributor }]
   - name: runner-mt1
     spoke: plat-prod
@@ -85,7 +94,9 @@ identities:
     service_account: job-mt1
     owner: Mission Team 1
     purpose: Mission Team 1 pipeline jobs
-    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    vault_grants:
+      - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: mt1-devtest, role: Contributor }]
   - name: runner-mt2
     spoke: plat-prod
@@ -95,7 +106,9 @@ identities:
     service_account: job-mt2
     owner: Mission Team 2
     purpose: Mission Team 2 pipeline jobs
-    vault_grants: [{ spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }]
+    vault_grants:
+      - { spoke: plat-devtest, kind: key, name: devtest-signing, role: Key Vault Crypto User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: mt2-devtest, role: Contributor }]
   - name: runner-release
     spoke: plat-prod
@@ -108,17 +121,21 @@ identities:
     vault_grants:
       - { spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }
       - { spoke: plat-prod, kind: secret, name: jira-assets-release, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
     azure_roles:
       - { spoke: dmz, role: Contributor }
       - { spoke: plat-prod, role: Contributor }
       - { spoke: ml-prod, role: Contributor }
       - { spoke: mt1-prod, role: Contributor }
       - { spoke: mt2-prod, role: Contributor }
+    # AP-4.3.2. The release gate resolves each merge's approvers and authors to a person,
+    # and checks each approver's entitlement, through Graph. The Entra root grants these.
+    graph_roles: [User.Read.All, GroupMember.Read.All]
   # The landing zone pipeline's jobs, DI-2.1.1. The management root gives this identity
   # Contributor at the KESTREL management group, and Role Based Access Control
   # Administrator there limited to infra/landing-zone/deploy.yaml's delegate roles, so it
   # can build the pipeline roots but cannot widen anyone's access. It reads each pipeline
-  # root's state passphrase and nothing else.
+  # root's state passphrase and the guard's token, and nothing else.
   - name: runner-landing-zone
     spoke: plat-prod
     cluster: prod
@@ -135,6 +152,7 @@ identities:
       - { spoke: plat-prod, kind: secret, name: tofu-state-private-dns, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-recovery-keys, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: tofu-state-vdi-images, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
     azure_roles: []
     management_group_roles: [Contributor, Role Based Access Control Administrator]
   # Dependency-Track, which reads its database credentials and its keyset from Platform

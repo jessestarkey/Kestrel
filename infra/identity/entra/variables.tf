@@ -82,3 +82,8 @@ variable "vdi_access" {
     error_message = "A pool's approvers are never among the groups that request it."
   }
 }
+
+variable "workload_principal_ids" {
+  description = "The principal ID of each workload identity with Graph roles in ../workloads.yaml, from Platform Prod's spoke output workload_principal_ids. AP-4.3.2."
+  type        = map(string)
+}

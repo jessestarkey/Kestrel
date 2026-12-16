@@ -47,5 +47,6 @@
   script:
     - IMAGE=$(cat image-ref.txt)
     - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type slsaprovenance1 "$IMAGE" | head -n 1 | jq -r '.payload' | base64 -d > statement.json
-    - jq -n --arg s "$CI_PROJECT_URL" --arg c "$CI_COMMIT_SHA" '{expected: {source: $s, commit: $c}}' > expected.json
+    - >-
+      jq -n --arg s "$CI_PROJECT_URL" --arg c "$CI_COMMIT_SHA" '{expected: {source: $s, commit: $c}}' > expected.json
     - conftest test statement.json --policy infra/policy/provenance --namespace provenance --data infra/policy/provenance/builders.json --data expected.json

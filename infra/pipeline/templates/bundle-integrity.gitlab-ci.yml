@@ -1,0 +1,65 @@
+# Release bundle integrity, from assembly to each deployment. AP-4.2.1 and AP-4.2.2.
+#
+# Assembly. On the protected release runner, .assemble-bundle records the digest of every
+# file in BUNDLE_DIR, such as manifests, charts, configuration, and migration scripts, and
+# the release image by digest, in release-manifest.json. The release key then signs the
+# manifest in Key Vault with the runner's workload identity, kept off the public
+# transparency log. The deployment path holds only the public key, so it cannot rewrite
+# the manifest.
+#
+# Deployment. Each target gets its own verify-bundle-<target> job, which checks the
+# manifest's signature against infra/crypto/signing/release-signing.pub and then every
+# member against the manifest. Its deployment job needs it and repeats the check in its
+# own workspace before it applies anything, so what is applied is what was checked. A
+# refusal stops the deployment unconditionally, with no manual override, and Splunk
+# raises the failed verify job as a critical finding for incident response.
+#
+# Phase 1 covers the production spokes and the on-premises targets behind F35. The
+# ground control stations and the IL6 staging step use the same manifest and public key,
+# placed in advance by a separate path, and join in Phases 2 and 3.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [image-signing.gitlab-ci.yml, bundle-integrity.gitlab-ci.yml]
+#   assemble-bundle:        { extends: .assemble-bundle, needs: [build, release-sign] }
+#   verify-bundle-mt1-prod: { extends: .verify-bundle, needs: [assemble-bundle] }
+#   deploy-mt1-prod:
+#     extends: .verify-bundle
+#     needs: [assemble-bundle, verify-bundle-mt1-prod]
+#     script:
+#       - !reference [.verify-bundle, script]
+#       - kubectl apply -f "$BUNDLE_DIR/k8s"
+
+variables:
+  BUNDLE_DIR: release-bundle
+  RELEASE_SIGNING_PUBLIC_KEY: infra/crypto/signing/release-signing.pub
+
+.assemble-bundle:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+    COSIGN_YES: "true"
+  script:
+    - test -n "$AZURE_CLIENT_ID" && test -r "$AZURE_FEDERATED_TOKEN_FILE"
+    - test -d "$BUNDLE_DIR" || { echo "build the release bundle into $BUNDLE_DIR first"; exit 1; }
+    - python3.12 infra/pipeline/scripts/bundle_manifest.py assemble "$BUNDLE_DIR" --project "$CI_PROJECT_PATH" --tag "$CI_COMMIT_TAG" --commit "$CI_COMMIT_SHA" --image "$(cat image-ref.txt)" --out release-manifest.json
+    - cosign sign-blob --key "$RELEASE_SIGNING_KEY" --tlog-upload=false --bundle release-manifest.sigstore.json release-manifest.json
+  artifacts:
+    paths: [release-manifest.json, release-manifest.sigstore.json, "$BUNDLE_DIR/"]
+    expire_in: 1 year
+
+.verify-bundle:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  allow_failure: false
+  script:
+    - cosign verify-blob --key "$RELEASE_SIGNING_PUBLIC_KEY" --insecure-ignore-tlog --bundle release-manifest.sigstore.json release-manifest.json
+    - python3.12 infra/pipeline/scripts/bundle_manifest.py verify release-manifest.json "$BUNDLE_DIR" --tag "$CI_COMMIT_TAG"

@@ -21,6 +21,34 @@ approval_policy:
         approvals_required: 1
         group_approvers: [kestrel/pmo-isse]
 
+  # A second reviewer on every merge to a protected branch, for every project in the
+  # group. AP-4.1.2 and AP-4.3.2. The approval settings override each project's own, so
+  # no project lets an author or a committer approve, keeps approvals across a new
+  # commit, or opens its protected branches to a push. The policy has no bypass_settings,
+  # so no user, role, token, or service account is exempt, and an unenforceable rule
+  # fails closed. infra/gitlab/branch-protection.yaml records the standard it enforces.
+  - name: Every merge to a protected branch needs a second reviewer
+    description: One approval from a developer or maintainer who neither wrote nor committed to the change, on every merge to a protected branch, with protected branches closed to pushes.
+    enabled: true
+    rules:
+      - type: any_merge_request
+        branch_type: protected
+        commits: any
+    actions:
+      - type: require_approval
+        approvals_required: 1
+        role_approvers: [developer, maintainer]
+    approval_settings:
+      block_branch_modification: true
+      block_group_branch_modification: true
+      prevent_pushing_and_force_pushing: true
+      prevent_approval_by_author: true
+      prevent_approval_by_commit_author: true
+      remove_approvals_with_new_commit: true
+      require_password_to_approve: true
+    fallback_behavior:
+      fail: closed
+
 # The pipeline integrity guard, in every pipeline in the group. AP-2.23.2.
 #
 # inject_policy adds the guard job beside the project's own jobs, in the reserved

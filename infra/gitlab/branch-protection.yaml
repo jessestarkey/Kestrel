@@ -1,0 +1,92 @@
+# The branch protection every KESTREL repository holds, and how drift from it is handled.
+# AP-4.1.1 and AP-4.1.2, under ASP Section 5.
+#
+# Every protected branch needs a second reviewer, passing checks, and signed commits, and
+# nobody bypasses that, administrators included. GitLab enforces what it can centrally,
+# at the KESTREL group, so a project cannot loosen it:
+#   - The merge request approval policy in security-policies/policy.yml requires one
+#     approval on every merge to a protected branch, refuses approval by the author or any
+#     committer, removes approvals on a new commit, and blocks pushes, force pushes, and
+#     unprotecting the branch. It has no bypass_settings, so no user, role, token, or
+#     service account is exempt.
+#   - The group push rule rejects unsigned commits. GitLab copies a group push rule into a
+#     project only when the project is created, so the scan still checks each project.
+#   - Since GitLab 16.0, an administrator pushes to a protected branch only where the
+#     branch allows that administrator to push, and push is closed to everyone.
+# The rest is set per project by the Platform Team's settings automation, and
+# branch_protection_scan.py checks every project every day against the rules below.
+version: 1.0
+
+group: kestrel
+
+central:
+  approval_policy: Every merge to a protected branch needs a second reviewer
+  group_push_rule: { reject_unsigned_commits: true, commit_committer_check: true }
+
+# The rules, each with what the scan reads and what it must find. The scan evaluates
+# each rule by its id, and check_branch_protection.py confirms every rule has an
+# evaluator and every design requirement has a rule.
+rules:
+  - id: no-direct-push
+    requirement: no administrator bypass
+    reads: GET /projects/:id/protected_branches, push_access_levels
+    expect: Every protected branch allows push to no one, with no user, group, or deploy key named
+  - id: no-force-push
+    requirement: no administrator bypass
+    reads: GET /projects/:id/protected_branches, allow_force_push
+    expect: false on every protected branch
+  - id: no-named-merger
+    requirement: no administrator bypass
+    reads: GET /projects/:id/protected_branches, merge_access_levels
+    expect: Merge allowed by role only, with no user or deploy key named
+  - id: code-owner-approval
+    requirement: second reviewer
+    reads: GET /projects/:id/protected_branches, code_owner_approval_required
+    expect: true on the default branch
+  - id: second-reviewer
+    requirement: second reviewer
+    reads: GET /projects/:id/approval_rules, approvals_required
+    expect: At least one approval required on protected branches, by a project rule or the group's approval policy
+  - id: no-self-approval
+    requirement: second reviewer
+    reads: GET /projects/:id/approvals
+    expect: merge_requests_author_approval false, merge_requests_disable_committers_approval true, reset_approvals_on_push true, and disable_overriding_approvers_per_merge_request true
+  - id: pipeline-must-succeed
+    requirement: passing checks
+    reads: GET /projects/:id, only_allow_merge_if_pipeline_succeeds and allow_merge_on_skipped_pipeline
+    expect: true and false
+  - id: signed-commits
+    requirement: signed commits
+    reads: GET /projects/:id/push_rule, reject_unsigned_commits
+    expect: true
+
+# Each team's subgroup, so a drift issue reaches its owner. A project outside every
+# subgroup has no owner, which is itself a finding.
+owners:
+  platform: Platform Team
+  data: Data Team
+  ml: ML Team
+  mt1: Mission Team 1
+  mt2: Mission Team 2
+  fleet: Fleet Operations
+  security: Security Team
+
+# How drift reaches its owner. The scan opens one issue in the drifted project, labeled
+# below, listing each setting to restore. It updates that issue while the drift lasts and
+# closes it the day the project conforms, so the issue's age is the deviation's age.
+tickets:
+  label: branch-protection-drift
+  where: the drifted project's own issues
+  restore_within_days: 5
+
+# Repositories that cannot conform. An exception names the rules it excuses, why, and
+# what stands in for them. The ISSM approves it for at most 90 days, and the scan treats
+# an expired exception as drift. Notional.
+exceptions:
+  - project: kestrel/fleet/payload-vendor-a-sdk
+    rules: [signed-commits]
+    reason: A pull mirror of Payload Vendor A's SDK, whose commits the vendor signs with a key GitLab cannot verify
+    compensating: Nobody merges into the mirror, and Fleet Operations verifies each vendor release's signed archive at intake before building from it
+    approved_by: ISSM
+    approved: 2028-02-04
+    expires: 2028-05-04

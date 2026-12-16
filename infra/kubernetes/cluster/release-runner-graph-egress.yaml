@@ -1,0 +1,24 @@
+# Lets the release runner's job pods reach Microsoft Graph, and no other pod. AP-4.3.2.
+#
+# The release pipeline's merge-separation job resolves each approver and author to a
+# person through Entra ID, so its pods need the DoD tenant's Graph host on 443. Only pods
+# in the gitlab-runner-release namespace labeled for workload identity are selected, and
+# the cluster's DNS policy already lets them resolve the host. Cilium learns its addresses
+# from those answers. The hub firewalls allow the host from Platform Prod only under F29,
+# in the m365-dod-endpoints list. It is cluster-wide so the pipeline can apply it to every
+# cluster, and it selects nothing where the namespace does not exist.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: release-runner-graph-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: gitlab-runner-release
+      azure.workload.identity/use: "true"
+  egress:
+    - toFQDNs:
+        - matchName: dod-graph.microsoft.us
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

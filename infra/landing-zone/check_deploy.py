@@ -19,7 +19,8 @@ The rules, from the DI-2.1 design and CMP Section 1:
       gate before any apply, and applies the reviewed plan file in a protected
       environment.
   (6) The landing-zone runner is protected, and its identity reads exactly the pipeline
-      roots' state passphrases.
+      roots' state passphrases and the GitLab token of the pipeline integrity guard, which
+      runs first in every pipeline on whichever runner takes it.
 
 Run from the repository root: python infra/landing-zone/check_deploy.py [deploy.yaml] [template]
 """
@@ -143,10 +144,10 @@ lz = [r for r in runners['runners'] if r['id'] == 'landing-zone']
 if not lz or not lz[0].get('protected'):
     errors.append('the landing-zone runner is missing or unprotected')
 ident = next((w for w in workloads['identities'] if w['name'] == 'runner-landing-zone'), None)
-want = {f"tofu-state-{p.rsplit('/', 1)[-1]}" for p in pipeline_roots}
+want = {f"tofu-state-{p.rsplit('/', 1)[-1]}" for p in pipeline_roots} | {'gitlab-guard-token'}
 have = {g['name'] for g in (ident or {}).get('vault_grants', []) if g.get('role') == 'Key Vault Secrets User'}
 if have != want:
-    errors.append(f'the runner identity reads {sorted(have)}, not exactly the pipeline roots\' passphrases {sorted(want)}')
+    errors.append(f'the runner identity reads {sorted(have)}, not exactly the pipeline roots\' passphrases and the guard\'s token {sorted(want)}')
 
 if errors:
     print('\n'.join(errors))

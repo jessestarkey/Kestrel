@@ -58,7 +58,7 @@ Both hubs will decrypt outbound TLS so its content can be inspected. Mutual TLS 
 
 ## AC-5
 
-Duties will be separated where combining them would let one person cause harm alone. No merge is approved by its own author. Key administration, key use, and key auditing are held by different roles. IT Operations provisions access, but the requester's team lead approves it.
+Duties will be separated where combining them would let one person cause harm alone. GitLab refuses an approval from a merge request's author or from anyone who committed to it. Before each release, the release pipeline resolves every approver and author to a person through Entra ID, and refuses a release whose approver is an author under another account. Key administration, key use, and key auditing are held by different roles. IT Operations provisions access, but the requester's team lead approves it.
 
 ## AC-6
 

@@ -1,0 +1,53 @@
+# The daily governance scans, on the infrastructure project's nightly schedule. AP-4.1.1,
+# AP-4.1.2, and AP-2.25.2.
+#
+# branch-protection-scan checks every project's branch protection against
+# infra/gitlab/branch-protection.yaml and opens or closes a drift issue in each project.
+# Its report is kept for a year, as Certification to Field's evidence that the protection
+# held. ci-variable-audit fails on any CI/CD variable infra/pipeline/credentials.yaml does
+# not allow. Splunk keeps both jobs' events from the group's job webhook, raises a finding
+# when either fails, and raises another when a day passes without a successful run.
+#
+# Both run on the Platform Team's runner, whose identity alone may read the two tokens:
+# GOVERNANCE_TOKEN, read_api at the Maintainer role, and DRIFT_TICKET_TOKEN, api at the
+# Reporter role. Neither can change a setting, so the scan reports drift and never fixes
+# it. The schedule is created once in the project's settings, daily at 05:00 UTC.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: governance-scans.gitlab-ci.yml
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
+
+.governance-scan:
+  extends: .azure-workload-identity
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [platform]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+branch-protection-scan:
+  extends: .governance-scan
+  script:
+    - export GOVERNANCE_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-governance-token)"
+    - export DRIFT_TICKET_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-drift-ticket-token)"
+    - python3.12 infra/pipeline/scripts/branch_protection_scan.py infra/gitlab/branch-protection.yaml
+  artifacts:
+    when: always
+    paths: [branch-protection-report.json]
+    expire_in: 1 year
+
+ci-variable-audit:
+  extends: .governance-scan
+  script:
+    - export GOVERNANCE_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-governance-token)"
+    - python3.12 infra/pipeline/scripts/ci_variable_audit.py infra/pipeline/credentials.yaml
+  artifacts:
+    when: always
+    paths: [ci-variable-audit.json]
+    expire_in: 1 year
