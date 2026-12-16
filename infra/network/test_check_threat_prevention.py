@@ -1,0 +1,47 @@
+"""Prove check_threat_prevention.py rejects a register that breaks one of its rules.
+
+Each case edits a copy of threat-prevention.yaml and runs the check on the copy. The
+copy's alert path starts on the demo clock's date, so only the case that moves it back
+is past its window.
+Run from the repository root: python infra/network/test_check_threat_prevention.py
+"""
+import json, os, re, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+CHECK = os.path.join(HERE, 'check_threat_prevention.py')
+CLOCK = json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']
+ORIG = re.sub(r'alert_since: \S+', f'alert_since: {CLOCK}', open(os.path.join(HERE, 'threat-prevention.yaml'), encoding='utf-8').read())
+CASES = {
+    'a contract the license register lacks': ('  contract: C08\n', '  contract: C99\n'),
+    'content installed with no threshold': ('  threshold_hours: 6\n', '  threshold_hours: 0\n'),
+    'content only downloaded': ('  action: download-and-install\n', '  action: download-only\n'),
+    'a rule base application in no class': ('    applications: [ssh]\n', '    applications: []\n'),
+    'an application in two classes': ('    applications: [dns, ntp, syslog, ping]\n', '    applications: [dns, ntp, syslog, ping, ssh]\n'),
+    'a blocking set that only alerts': ('severity: [critical, high, medium], action: reset-both', 'severity: [critical, high, medium], action: alert'),
+    'an alert set that drops': ('severity: [critical, high, medium], action: alert', 'severity: [critical, high, medium], action: drop'),
+    'a severity left uncovered': ('      - { name: low-informational, severity: [low, informational], action: default }\n  alert:',
+                                  '      - { name: low-informational, severity: [low], action: default }\n  alert:'),
+    'circuits left in alert': ('  circuit: { mode: block }\n', '  circuit: { mode: alert }\n'),
+    'an alert path with no start date': (f'    alert_since: {CLOCK}\n', '    alert_since: null\n'),
+    'an alert window past 30 days': ('    promote_after_days: 30\n', '    promote_after_days: 90\n'),
+    'an alert path past its window': (f'    alert_since: {CLOCK}\n', '    alert_since: 2020-01-01\n'),
+    'a path with no mode': ('  outbound: { mode: block }\n', ''),
+}
+
+failed = []
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, 'threat-prevention.yaml')
+    open(path, 'w', encoding='utf-8').write(ORIG)
+    if subprocess.run([sys.executable, CHECK, path], capture_output=True).returncode:
+        sys.exit('the unbroken register fails the check')
+    for name, (old, new) in CASES.items():
+        assert ORIG.count(old) == 1, f'{name}: the case no longer matches threat-prevention.yaml'
+        open(path, 'w', encoding='utf-8').write(ORIG.replace(old, new))
+        r = subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True)
+        if r.returncode == 0:
+            failed.append(name)
+        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+if failed:
+    sys.exit(f'{len(failed)} broken registers passed the check')
+print(f'{len(CASES)} broken registers rejected')

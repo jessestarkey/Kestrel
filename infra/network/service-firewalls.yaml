@@ -1,0 +1,110 @@
+# KESTREL's service native firewalls. NE-2.3.1 and NE-2.3.2, under CMP Section 10.
+#
+# Every platform service sits behind two layers. Private connectivity (NE-2.1) removes
+# its public endpoint, and the service's own firewall denies every source by default
+# behind it. Each entry names the OpenTofu resource that builds the service, or marks it
+# planned with the phase it arrives in, and lists the sources its firewall admits.
+# check_service_firewalls.py tests the file against the code, the service integration
+# register, the spokes, and the rule base.
+#
+# A source is admitted in one of two ways. A subnet in the service's own spoke reaches
+# the private endpoint inside the spoke, under the spoke's NSG. A source outside the
+# spoke reaches it only where a rule base allow rule carries it, for the flows named.
+# No service admits a public IP range or a subnet through a service endpoint, so no
+# public allow-list exists (NE-2.3.3 has nothing to pin).
+
+services:
+  - id: spoke-vaults
+    integration: spoke-vaults
+    resource: { root: infra/landing-zone/modules/key-vault, type: azurerm_key_vault, name: this }
+    spoke: each
+    admits:
+      - { from: own-spoke, subnets: [all] }
+      - { from: dc-key-import, flows: [F42] }
+      - { from: dc-paws, flows: [F50] }
+      - { from: alt-paws, flows: [F50] }
+
+  - id: security-export
+    integration: security-export
+    resource: { root: infra/landing-zone/logging, type: azurerm_eventhub_namespace, name: export }
+    spoke: plat-prod
+    admits:
+      - { from: dc-security-monitoring, flows: [F47] }
+
+  - id: security-workspace
+    integration: security-workspace
+    resource: { root: infra/landing-zone/logging, type: azurerm_log_analytics_workspace, name: security }
+    spoke: plat-prod
+    admits:
+      - { from: dc-security-monitoring, flows: [F47] }
+
+  - id: postgres-servers
+    integration: [vuln-database, confluence-database]
+    resource: { root: infra/landing-zone/databases, type: azurerm_postgresql_flexible_server, name: this }
+    spoke: plat-prod
+    admits:
+      - { from: own-spoke, subnets: [aks] }
+
+  - id: confluence-shared-home
+    integration: confluence-shared-home
+    resource: { root: infra/landing-zone/file-shares, type: azurerm_storage_account, name: share }
+    spoke: plat-prod
+    admits:
+      - { from: own-spoke, subnets: [aks] }
+
+  - id: evidence-repository
+    integration: evidence-repository
+    resource: { root: infra/landing-zone/evidence, type: azurerm_storage_account, name: evidence }
+    spoke: plat-prod
+    admits:
+      - { from: own-spoke, subnets: [aks, workloads] }
+
+  - id: backup-store
+    integration: backup-store
+    resource: { root: infra/landing-zone/backup, type: azurerm_storage_account, name: backup }
+    spoke: recovery-keys
+    admits:
+      - { from: dc-backup, flows: [F20] }
+      - { from: plat-prod-runners, flows: [F49] }
+
+  # Network Watcher writes flow logs only through the trusted service exception, so this
+  # account keeps public access on with every network denied (CCB-2027-022). It is the one
+  # service whose firewall admits a trusted Azure service.
+  - id: flow-log-storage
+    integration: null
+    resource: { root: infra/landing-zone/logging, type: azurerm_storage_account, name: flow_logs }
+    spoke: plat-prod
+    exception: CCB-2027-022
+    trusted_services: [Network Watcher flow logs]
+    admits: []
+
+  # Services the SADD names that are not built yet. Each takes the same settings when its
+  # root is written, and the check then holds it to them.
+  - id: foundation-model
+    integration: foundation-model
+    planned: { phase: 2, type: azurerm_cognitive_account }
+    spoke: ml-prod
+    admits:
+      - { from: mt1-prod, flows: [F9, F16] }
+      - { from: mt2-prod, flows: [F9, F16] }
+      - { from: dc-security-monitoring, flows: [F32] }
+
+  - id: report-index
+    integration: report-index
+    planned: { phase: 2, type: azurerm_search_service }
+    spoke: mt1-prod
+    admits:
+      - { from: own-spoke, subnets: [aks] }
+
+  - id: portal-database
+    integration: portal-database
+    planned: { phase: 2, type: azurerm_mssql_server }
+    spoke: mt1-prod
+    admits:
+      - { from: own-spoke, subnets: [aks] }
+
+  - id: feedback-queues
+    integration: null
+    planned: { phase: 2, type: azurerm_servicebus_namespace }
+    spoke: [mt1-prod, mt2-prod]
+    admits: []

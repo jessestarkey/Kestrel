@@ -78,3 +78,12 @@ run "only_registered_jobs_write" {
     error_message = "Veeam manages its own container's versions, which their locks still protect."
   }
 }
+
+run "the_account_firewall_denies_by_default" {
+  command = plan
+
+  assert {
+    condition     = azurerm_storage_account.backup.network_rules[0].default_action == "Deny" && azurerm_storage_account.backup.network_rules[0].bypass == toset(["None"])
+    error_message = "The account's firewall denies every source, with no trusted service exception (NE-2.3.1)."
+  }
+}

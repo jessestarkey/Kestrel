@@ -17,7 +17,7 @@ deny contains msg if {
 	r.type in {
 		"azurerm_storage_account", "azurerm_key_vault", "azurerm_mssql_server",
 		"azurerm_cognitive_account", "azurerm_container_registry", "azurerm_search_service",
-		"azurerm_postgresql_flexible_server",
+		"azurerm_postgresql_flexible_server", "azurerm_eventhub_namespace",
 	}
 
 	# Azure defaults these services to public access, so a plan that omits the setting is public.
@@ -36,6 +36,27 @@ exempt_storage(r) if {
 	rules.bypass == ["AzureServices"]
 	count(object.get(rules, "ip_rules", [])) == 0
 	count(object.get(rules, "virtual_network_subnet_ids", [])) == 0
+}
+
+# Each service's own firewall denies by default, as a second layer behind private access.
+# Azure opens these firewalls when the block is omitted, so an omitted block is refused.
+# NE-2.3.1.
+firewall_blocks := {
+	"azurerm_storage_account": "network_rules",
+	"azurerm_key_vault": "network_acls",
+	"azurerm_eventhub_namespace": "network_rulesets",
+}
+
+deny contains msg if {
+	some r in changed
+	block := firewall_blocks[r.type]
+	not default_deny(object.get(after(r), block, []))
+	msg := sprintf("%s: the service firewall must deny by default", [r.address])
+}
+
+default_deny(rules) if {
+	count(rules) == 1
+	rules[0].default_action == "Deny"
 }
 
 deny contains msg if {

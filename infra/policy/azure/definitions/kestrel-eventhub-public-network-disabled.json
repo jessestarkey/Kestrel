@@ -1,0 +1,65 @@
+{
+  "name": "kestrel-eventhub-public-network-disabled",
+  "properties": {
+    "displayName": "KESTREL: Event Hubs namespaces reached only privately",
+    "description": "Deny any of KESTREL's Event Hubs namespaces, or their network rule sets, whose public network access is not disabled, so the private endpoint is the only way in.",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "NE-2.3.1",
+      "nistControls": [
+        "SC-7"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.EventHub/namespaces"
+              },
+              {
+                "field": "Microsoft.EventHub/namespaces/publicNetworkAccess",
+                "notEquals": "Disabled"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.EventHub/namespaces/networkRuleSets"
+              },
+              {
+                "field": "Microsoft.EventHub/namespaces/networkRuleSets/publicNetworkAccess",
+                "notEquals": "Disabled"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

@@ -54,6 +54,13 @@ resource "azurerm_storage_account" "evidence" {
   public_network_access_enabled     = false
   tags                              = var.tags
 
+  # The account's own firewall denies everything, with no trusted service exception, so
+  # the private endpoint is its only way in even if public access were turned on. NE-2.3.1.
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["None"]
+  }
+
   # Versioning keeps every prior version of a record that changes. Soft delete is a
   # second guard Microsoft recommends before an immutability policy is applied.
   blob_properties {
