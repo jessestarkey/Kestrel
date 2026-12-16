@@ -1,0 +1,46 @@
+# The base image lineage of every image a pipeline builds, attached to the image by its
+# digest. AP-2.14.1.
+#
+# After the build pushes its image, the job reads the Containerfile that built it and
+# records the final stage's base, every image a stage started from, and every image it
+# copied files from. Each entry carries its digest, the Artifactory repository it came
+# through, and the upstream registry behind that repository. Cosign attaches the record
+# to the pushed image as a signed attestation, keyed to its digest, so the base of any
+# fielded image can be resolved later without rebuilding it. Each KESTREL base carries
+# its own record, so the chain runs back to Iron Bank one link at a time.
+#
+# A base that is not pinned by digest, or is not one of the golden images in
+# infra/images/containers/base-images.yaml, is a finding, and the job fails after
+# attaching the record. Signing needs this job, so an image built on an unapproved base
+# is never signed. The lineage report and staleness alerts that read these records
+# follow in Phase 2 (AP-2.14.2).
+#
+# The build job pushes the image and writes it to image-ref.txt by digest, as the SBOM
+# template does. Set CONTAINERFILE when the file is not at the project root, and
+# LINEAGE_BUILD_ARGS to the build's --build-arg NAME=VALUE pairs when a FROM line uses one:
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [image-signing.gitlab-ci.yml, base-image-lineage.gitlab-ci.yml]
+#   lineage: { extends: .record-lineage, needs: [build], variables: { CONTAINERFILE: Containerfile } }
+#   sign:    { extends: .sign-image, needs: [build, container-gate, lineage] }
+
+.record-lineage:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  variables:
+    AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+    COSIGN_YES: "true"
+    CONTAINERFILE: Containerfile
+  script:
+    - IMAGE=$(cat image-ref.txt)
+    - 'case "$IMAGE" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "record only an image in Artifactory, by digest: $IMAGE"; exit 1;; esac'
+    - FINDING=0; python3.12 infra/pipeline/scripts/base_lineage.py "$CONTAINERFILE" "$IMAGE" $LINEAGE_BUILD_ARGS > lineage.json || FINDING=$?
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type https://kestrel.mil/attestations/base-image-lineage/v1 --predicate lineage.json --tlog-upload=false "$IMAGE"
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type https://kestrel.mil/attestations/base-image-lineage/v1 "$IMAGE" > /dev/null
+    - exit $FINDING
+  artifacts:
+    when: always
+    paths: [lineage.json]
+    expire_in: 90 days

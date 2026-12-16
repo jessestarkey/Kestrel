@@ -22,6 +22,10 @@ defaults:
   registry: artifactory.kestrel.mil
   resolvers: [10.20.74.4/32, 10.20.74.5/32]
   egress: [10.20.0.0/16]
+  # Every job's environment, whatever image it runs. Package install scripts never run, so
+  # npm and Yarn skip them and pip installs wheels only, never building a source package.
+  # AP-2.6.1, under infra/policy/malware/scanning.yaml.
+  job_environment: [npm_config_ignore_scripts=true, YARN_ENABLE_SCRIPTS=false, "PIP_ONLY_BINARY=:all:"]
 
 runners:
   - id: platform

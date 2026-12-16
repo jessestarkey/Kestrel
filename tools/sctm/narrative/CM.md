@@ -66,7 +66,7 @@ Each class of asset will be configured to its baseline's settings. Domain contro
 
 ## CM-6(1)
 
-Settings will be applied and checked automatically. OpenTofu and Ansible apply them, Azure Policy and Conftest check infrastructure as code before it deploys, and Gatekeeper rejects non-compliant workloads at admission. Azure Machine Configuration, Defender for Cloud CSPM, and ACAS STIG audits then check running systems continuously, and results feed compliance dashboards in Splunk.
+Settings will be applied and checked automatically. OpenTofu and Ansible apply them, Azure Policy and Conftest check infrastructure as code before it deploys, and Gatekeeper rejects non-compliant workloads at admission. GitLab IaC Scanning checks every infrastructure change on each merge request, and a new Critical or High finding holds the merge, with each accepted deviation recorded and reviewed each quarter. Azure Machine Configuration, Defender for Cloud CSPM, and ACAS STIG audits then check running systems continuously, and results feed compliance dashboards in Splunk.
 
 ## CM-6(2)
 

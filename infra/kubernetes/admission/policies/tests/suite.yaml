@@ -41,3 +41,11 @@ tests:
       - { name: a read-only root, object: samples/good.yaml, assertions: [{ violations: no }] }
       - { name: a writable root, object: samples/writable-root.yaml, assertions: [{ violations: yes }] }
       - { name: no security context, object: samples/no-security-context.yaml, assertions: [{ violations: yes }] }
+  - name: default-deny
+    template: ../templates/default-deny.yaml
+    constraint: ../constraints/default-deny.yaml
+    cases:
+      - { name: a namespace with its default-deny policy, object: samples/portal-pod.yaml, inventory: [inventory/default-deny.yaml], assertions: [{ violations: no }] }
+      - { name: a namespace that lost its default-deny policy, object: samples/portal-pod.yaml, inventory: [inventory/no-default-deny.yaml], assertions: [{ violations: 1 }] }
+      - { name: a default-deny policy loosened to admit any caller, object: samples/portal-pod.yaml, inventory: [inventory/loosened-default-deny.yaml], assertions: [{ violations: 1 }] }
+      - { name: a namespace outside the workload namespaces, object: samples/portal-pod.yaml, inventory: [inventory/not-a-workload-namespace.yaml], assertions: [{ violations: no }] }

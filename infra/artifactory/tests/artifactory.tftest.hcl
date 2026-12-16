@@ -92,3 +92,21 @@ run "maven_refuses_bad_checksums_and_everything_is_scanned" {
     error_message = "Xray indexes every repository."
   }
 }
+
+run "the_quarantine_is_out_of_every_build_path" {
+  command = plan
+
+  assert {
+    condition = alltrue([for v in [
+      artifactory_virtual_go_repository.builds.repositories,
+      artifactory_virtual_pypi_repository.builds.repositories,
+      artifactory_virtual_npm_repository.builds.repositories,
+      artifactory_virtual_maven_repository.builds.repositories,
+    ] : !contains(v, artifactory_local_generic_repository.quarantine.key)])
+    error_message = "No virtual repository resolves from the malware quarantine."
+  }
+  assert {
+    condition     = artifactory_local_generic_repository.quarantine.archive_browsing_enabled == false && artifactory_local_generic_repository.quarantine.xray_index == false
+    error_message = "Quarantined samples are neither browsable nor indexed."
+  }
+}

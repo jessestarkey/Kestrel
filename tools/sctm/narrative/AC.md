@@ -50,7 +50,7 @@ Individuals will be able to request access to the personal information KESTREL h
 
 ## AC-4
 
-Information flows will be enforced at every boundary. Workload security groups, ACI contracts, and Cilium network policies allow only each team's mapped flows, and the ground segment's conduits allow only approved traffic. Data loss prevention sits on every outbound path, and the partner API and the cross domain gateway check every release against its markings. Each agent tool call is checked against what its task authorized.
+Information flows will be enforced at every boundary. Workload security groups, ACI contracts, and Cilium network policies allow only each team's mapped flows, and the ground segment's conduits allow only approved traffic. Before deployment, the pipeline refuses a release whose network policies differ from the approved flow map. Data loss prevention sits on every outbound path, and the partner API and the cross domain gateway check every release against its markings. Each agent tool call is checked against what its task authorized.
 
 ## AC-4(4)
 

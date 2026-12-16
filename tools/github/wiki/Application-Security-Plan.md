@@ -15,7 +15,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.10 |
+| ASP Version | 1.11 |
 | Date | 2028-01-30 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -40,6 +40,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.8 | 2028-01-10 | PMO ISSE | Opened each application record at intake, completed it at release, and set its values from the tagging framework, in Sections 1 and 5 |
 | 1.9 | 2028-01-10 | PMO ISSE | Stated in Section 5 that an application's mission criticality can differ from where it runs, and that AI records take the AI/ML Security Plan's rating |
 | 1.10 | 2028-01-30 | PMO ISSE | Took add-ons into intake in Section 1, with a field naming the product each extends, for SABER v2.0's change to AP-1.2.1 |
+| 1.11 | DATE-PENDING | PMO ISSE, with the Platform Team | Added install script suppression, malware scanning and quarantine, base image lineage, IaC scanning with its misconfiguration baseline, and the network policy gate to Section 3, and the network policy setting to the appendix |
 
 ---
 
@@ -207,6 +208,25 @@ Xray and GitLab Dependency Scanning check these at every merge request. A compon
 
 **Distribution.** Anyone with read access to Artifactory retrieves an image's SBOM by its digest with `cosign verify-attestation`, which also proves the SBOM came from KESTREL's pipeline. The Government customer, the SCA, and other consumers without that access ask the PMO ISSE, and the Platform Team sends the verified SBOM over the approved HTTPS or SFTP transfer within five business days. The [pipeline template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/sbom.gitlab-ci.yml) does the work, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/check_sbom.py) in the Validate infrastructure workflow tests it. Packages other than images, such as the Python and Go packages KESTREL publishes, get no SBOM yet. Matching SBOMs against new vulnerability data in Dependency-Track starts in Phase 2.
 
+**Install scripts.** No package's install script runs in a build. Every runner sets each job to skip npm and Yarn package scripts and to install Python packages from wheels only, so no setup.py runs. A Python package published only as source needs the Security Team's approval at dependency review. The Platform Team then builds its wheel once, in an isolated job with no credential, scans it, and publishes it to the local repository. Cargo build scripts and Maven plugins cannot be turned off, since the build needs them, so the dependency scan reads them first.
+
+**Malware scanning.** ClamAV scans at four points, under the [scanning register](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/malware/scanning.yaml):
+
+- The dependencies a build resolved, before the build uses them
+- The build's outputs, before anything is published, and each vendor delivery at intake
+- Each pushed image, layer by layer, before it is signed
+- Everything the package mirror cached in the previous 26 hours, each day
+
+A scan refuses signatures more than seven days old, and flags any archive it cannot open or any file too large to scan. Xray blocks the download of any package version it knows is malicious.
+
+**Quarantine.** A flagged file fails its build. The pipeline uploads the sample to the quarantine repository, which no build resolves from, with its signature and source as properties. It then removes the pushed image or the mirror's cached copy. Splunk raises a high-severity finding for the on-call analyst, and the Security Team handles it as an incident under the IRP, not as a failed test.
+
+**Base images.** Every image starts from one of the Platform Team's golden images, built on Iron Bank and pinned by digest. Each build records its image's base, every stage's base, and every image it copies tools from, each by digest, with the repository and upstream registry it came through. Cosign attaches that record to the image as a signed attestation. A base not pinned by digest, or not a golden image, fails the build, and the image is never signed.
+
+**Infrastructure as code.** GitLab IaC Scanning checks every OpenTofu file, Kubernetes manifest, Containerfile, and Ansible playbook on each commit and merge request. A new Critical or High finding holds the merge until the PMO ISSE approves it, the same threshold as SAST, and Conftest checks each rendered plan before it applies. The scanner's rules follow the baselines Baseline Configuration Standards publishes. Every disabled rule, per-file suppression, and dismissed finding needs an entry in the [IaC baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/iac/baseline.yaml) with its reason, an ISSO's approval, and a review date. The Security Team reviews the baseline each quarter, and a check fails on any suppression the baseline does not record.
+
+**Network policy.** Every workload runs in a namespace generated from the approved flow map, which denies all traffic both ways and allows only the team's mapped flows. A release may carry a network policy only when it matches an approved one word for word, and may carry no namespace or Cilium policy of its own. The pipeline's manifest gate refuses anything else, and admission refuses a pod whose namespace has lost its default-deny policy. A new flow is added to the flow map first, through Communication Requirements Mapping (`NE-1.5`).
+
 ---
 
 ## 4. Adversarial Code Review
@@ -302,11 +322,12 @@ Each item below is living data that the pipeline or a team consults, kept where 
 - **Products.** The open-source and source-available products the Security Implementation Plan selects, such as PyRIT, promptfoo, and Threagile. The Security Team admits each one after checking its license, provenance, and maintenance. It also checks for any call outside the boundary. Remote features and telemetry must be turned off, as with promptfoo and SonarQube for IDE. Each product is mirrored through Artifactory. Program counsel confirms a source-available license first. The supply chain risk management plan's review applies too.
 - **Libraries and templates.** The vetted libraries for each approved language, plus one service template per language. Each template comes with Entra ID sign-in, the platform cryptography libraries, schema input validation, and Splunk logging already wired in. Every new service starts from one.
 
-**Runtime Configuration Baseline** *(AP-4.4.1)*: The [runtime baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline/baseline.yaml) states each setting as a required value and names what enforces it. Each release keeps a versioned copy and records its own interfaces, allowed origins, and workload identities. Admission refuses a pod that breaks the image, privilege, filesystem, or resource settings. The other settings are checked against the running release in stage from Phase 2, and the owning team confirms them at Certification to Field until then. Its defaults are these:
+**Runtime Configuration Baseline** *(AP-4.4.1)*: The [runtime baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline/baseline.yaml) states each setting as a required value and names what enforces it. Each release keeps a versioned copy and records its own interfaces, allowed origins, and workload identities. Admission refuses a pod that breaks the image, privilege, filesystem, resource, or network policy settings. The other settings are checked against the running release in stage from Phase 2, and the owning team confirms them at Certification to Field until then. Its defaults are these:
 
 - **Identity:** a workload identity per service, with no shared or long-lived credential
 - **Privileges:** a non-root user, dropped capabilities, and a read-only filesystem
 - **Limits:** resource limits set
+- **Network policy:** a namespace that denies all traffic both ways, allowing only the flow map's approved flows
 - **Interfaces:** only the interfaces the threat model lists exposed
 - **Transport:** TLS 1.3, or TLS 1.2 with the CNSA suites only where KMP Section 1 allows it
 - **Response headers:** CSP `default-src 'self'` with no third-party sources, HSTS, `X-Content-Type-Options: nosniff`, and `frame-ancestors 'none'`

@@ -7,6 +7,10 @@
 # the restricted Pod Security Standard. Nothing else runs in it, and the job reaches
 # nothing on the network. Its results go to the container log, which Container Insights
 # forwards to Splunk with the rest of the cluster's logs.
+#
+# The same needs are accepted deviations from the IaC scanner's rules, recorded in
+# infra/policy/iac/baseline.yaml. AP-2.15.2.
+# kics-scan disable=302736f4-b16c-41b8-befe-c0baffa0bd9d,5308a7a8-06f8-45ac-bf10-791fe21de46e,b7652612-de4e-4466-a0bf-1cd81f0c6063,cf34805e-3872-4c08-bf92-6ff7bb0cfadb,02323c00-cdc3-4fdc-a310-4f2b3e7a1660
 apiVersion: v1
 kind: Namespace
 metadata:

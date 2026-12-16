@@ -37,6 +37,7 @@ for r in spec['runners']:
   executor = "kubernetes"
   limit = {r['limit']}
   request_concurrency = 2
+  environment = {toml_list(d['job_environment'])}
   [runners.kubernetes]
     namespace = "{ns}"
     image = "{d['image']}"

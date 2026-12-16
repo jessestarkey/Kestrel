@@ -34,7 +34,7 @@ Each external telecommunications service will have a managed interface. The thre
 
 ## SC-7(5)
 
-Every boundary will deny traffic by default and allow it by exception. Workload security groups, ACI contracts, Cilium network policies, and the ground segment conduits each allow only mapped flows. Training compute reaches only the model registry, the package mirror, and the training data zone.
+Every boundary will deny traffic by default and allow it by exception. Workload security groups, ACI contracts, Cilium network policies, and the ground segment conduits each allow only mapped flows. Admission refuses a pod in a namespace that no longer denies all traffic by default. Training compute reaches only the model registry, the package mirror, and the training data zone.
 
 ## SC-7(7)
 

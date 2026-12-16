@@ -7,3 +7,13 @@
 # project is dismissed in GitLab's vulnerability report with the False positive reason
 # instead, and the quarterly review reads both. No rule is disabled yet. The first tuning
 # follows the first quarter of findings.
+
+# IaC Scanning reads the same file. Each KICS rule disabled here is turned off for every
+# project, so each one needs an entry in infra/policy/iac/baseline.yaml, and
+# infra/policy/iac/check.py confirms the two match. AP-2.15.2.
+[kics]
+  [[kics.ruleset]]
+    disable = true
+    [kics.ruleset.identifier]
+      type = "kics_id"
+      value = "5400f379-a347-4bdd-a032-446465fdcc6f"
