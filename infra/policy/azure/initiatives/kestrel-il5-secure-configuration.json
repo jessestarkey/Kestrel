@@ -154,6 +154,11 @@
         "parameters": {}
       },
       {
+        "policyDefinitionReferenceId": "kestrel-storage-shared-key-disabled",
+        "policyDefinitionName": "kestrel-storage-shared-key-disabled",
+        "parameters": {}
+      },
+      {
         "policyDefinitionReferenceId": "kestrel-acr-anonymous-pull-disabled",
         "policyDefinitionName": "kestrel-acr-anonymous-pull-disabled",
         "parameters": {}

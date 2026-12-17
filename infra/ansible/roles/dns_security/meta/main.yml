@@ -3,7 +3,9 @@ galaxy_info:
   role_name: dns_security
   namespace: kestrel
   author: KESTREL Platform Team
-  description: Sets DNSSEC validation, the recursion list, the outside forward zones, the local policy zone, and the signed public zone on the Infoblox Grid.
+  description: >-
+    Sets DNSSEC validation, the recursion list, the outside forward zones, the local policy zone,
+    the signed public zone, and the operating sites' restricted resolvers on the Infoblox Grid.
   license: Apache-2.0
   min_ansible_version: "2.15"
   platforms:

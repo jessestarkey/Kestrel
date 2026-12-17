@@ -1,0 +1,36 @@
+# Bot management and request limits at the edge. NE-2.6.6, under CMP Section 10.
+#
+# Every WAF policy runs the Bot Manager rule set and a per-client limit on sign-in paths.
+# Application Gateway writes each block to AGWFirewallLogs, which the workspace exports to
+# Splunk. A custom rule's block names the rule in RuleId, and a managed rule's block names
+# its rule set in RuleSetType. The column names are Microsoft's for the resource-specific
+# table, confirmed against the first records.
+detections:
+  - name: Sign-in limit tripped at the edge
+    description: A client passed the per-client limit on an application's sign-in paths. A burst of sign-in requests from one address is the pattern of password spraying or token guessing, so the Security Team checks the address and the accounts it tried.
+    search: >-
+      index=edge Type=AGWFirewallLogs RuleId="signinlimit" Action="Blocked"
+      | stats count AS blocked earliest(_time) AS first latest(_time) AS last values(RequestUri) AS paths BY ClientIp Hostname
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [ClientIp, Hostname]
+    drilldown:
+      name: Everything the client sent to the edge over the last day
+      search: index=edge Type IN (AGWFirewallLogs, AGWAccessLogs) ClientIp="$ClientIp$" earliest=-24h
+
+  - name: Bad bot blocked repeatedly at the edge
+    description: The Bot Manager rule set blocked one client many times in an hour, so a known malicious crawler or scanner is working through a KESTREL application. Blocks are expected, and only a sustained run is raised for the Security Team to add the address to the hub's block list.
+    search: >-
+      index=edge Type=AGWFirewallLogs RuleSetType="Microsoft_BotManagerRuleSet" Action="Blocked"
+      | stats count AS blocked dc(RequestUri) AS paths values(RuleId) AS rules BY ClientIp Hostname
+      | where blocked >= 50
+    severity: low
+    security_domain: network
+    schedule: "5 * * * *"
+    earliest: -60m
+    suppress_fields: [ClientIp]
+    drilldown:
+      name: The client's blocked requests over the last day
+      search: index=edge Type=AGWFirewallLogs ClientIp="$ClientIp$" earliest=-24h

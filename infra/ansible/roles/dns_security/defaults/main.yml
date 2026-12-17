@@ -1,10 +1,11 @@
 ---
-# The trusted DNS service on the Infoblox Grid. NE-3.3.1 to NE-3.3.4.
+# The trusted DNS service on the Infoblox Grid. NE-3.3.1 to NE-3.3.4 and NE-3.4.3.
 #
 # Every value comes from infra/network/dns.yaml, which the playbook reads into
 # dns_security_register. These defaults turn it into the WAPI's own structures. Field
-# names are from the WAPI 2.13.7 reference: grid:dns, zone_forward, zone_rp,
-# record:rpz:cname, zone_auth, and the dnsseckeyparams struct.
+# names are from the WAPI 2.13.7 reference: grid:dns, member:dns, zone_forward, zone_rp,
+# record:rpz:cname, zone_auth, and the dnsseckeyparams, addressac, extserver, and
+# memberserver structs.
 
 dns_security_wapi_version: "2.13.7"
 dns_security_register: {}
@@ -54,3 +55,21 @@ dns_security_key_params:
   zsk_rollover_mechanism: "{{ dns_security_register.public_zone.signing.zsk.mechanism }}"
   next_secure_type: "{{ dns_security_register.public_zone.signing.next_secure }}"
   signature_expiration: "{{ dns_security_register.public_zone.signing.signature_expiration_hours * 3600 }}"
+
+# member:dns for each operating site resolver, NE-3.4.3. Each pair answers only its own
+# zones: recursion is off, no forwarders are set, and the root hints name only the pair,
+# so an outside name has nowhere to go. Only the site's own clients may query it.
+dns_security_site_members: >-
+  {{ dns_security_register.restricted_resolution.sites | default([]) | subelements('members') }}
+dns_security_site_dns:
+  use_recursive_query_setting: true
+  allow_recursive_query: false
+  use_forwarders: true
+  forwarders: []
+  forward_only: false
+  use_root_name_server: true
+  root_name_server_type: CUSTOM
+  custom_root_name_servers: "{{ dns_security_site.members }}"
+  use_allow_query: true
+  allow_query: >-
+    {{ dns_security_site.clients | map('community.general.dict_kv', 'address') | map('combine', {'permission': 'ALLOW'}) | list }}

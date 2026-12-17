@@ -25,6 +25,13 @@ CASES = {
     'a credential the KMP does not cover': ('  - { kind: SSH host keys,', '  - { kind: Shared SSH keys,'),
     'a proxy session longer than the sign-in frequency': ('  cookie_expire: 8h', '  cookie_expire: 14h'),
     'a root that builds a refused tunnel resource': ('refused_resources: [azurerm_point_to_site_vpn_gateway, ', 'refused_resources: [azurerm_linux_virtual_machine, azurerm_point_to_site_vpn_gateway, '),
+    'a host pool category the root does not send': ('  host_pool_categories: [Checkpoint,', '  host_pool_categories: [AgentHealthStatus, Checkpoint,'),
+    'a workspace category left out': ('  workspace_categories: [Checkpoint, Error, Management, Feed]', '  workspace_categories: [Checkpoint, Error, Management]'),
+    'a failed connection threshold the detection does not use': ('  failed_connections_per_user: 5', '  failed_connections_per_user: 3'),
+    'a host name pattern the hosts do not match': ("  host_name_pattern: '^avd-[a-z]{2,4}-[0-9]{2}$'", "  host_name_pattern: '^vdi-[a-z]{2,4}-[0-9]{2}$'"),
+    'sessions ended by a group with no role on the spoke': ('  performed_by: KESTREL Platform Cloud Administrators', '  performed_by: KESTREL Platform Team Leads'),
+    'sessions ended without the ISSO or ISSM': ('  approved_by: [ISSO on call, ISSM]', '  approved_by: [Platform Team lead]'),
+    'a time limit the IRP does not state': ('  within_minutes: 15', '  within_minutes: 60'),
     'an idle limit past 15 minutes': ('  - { point: VDI session hosts, minutes: 15,', '  - { point: VDI session hosts, minutes: 30,'),
     'an idle limit that differs from what sets it': ('  - { point: Network device management sessions, minutes: 10,', '  - { point: Network device management sessions, minutes: 5,'),
 }

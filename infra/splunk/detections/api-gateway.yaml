@@ -1,0 +1,67 @@
+# API Management's refusals. NE-2.6.7 and NE-2.6.8, under CMP Section 10 and
+# infra/network/api-protection.yaml.
+#
+# API Management writes each call to ApiManagementGatewayLogs, which the workspace exports
+# to Splunk. The edge sits in front, so the caller address is the edge's, and the URL and
+# operation identify what was tried. The column names and the reason API Management
+# records for a call matching no operation are Microsoft's, confirmed against the first
+# records.
+detections:
+  - name: API called on routes it does not declare
+    description: Calls reached API Management on routes no API's schema declares. A partner system with a stale client, or someone enumerating the API, produces this pattern, so the Security Team checks the paths before the owning team treats it as a missing route.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ResponseCode=404 (LastErrorReason="OperationNotFound" OR LastErrorReason="ApiNotFound")
+      | stats count AS calls dc(Url) AS routes values(Method) AS methods values(Url) AS urls
+      | where calls >= 20
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [routes]
+    drilldown:
+      name: Unrouted calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ResponseCode=404 earliest=-24h
+
+  - name: API calls refused by schema validation
+    description: API Management refused calls whose parameters or bodies fall outside the API's schema, which is how injection and mass assignment are attempted. A burst on one operation after a release can also mean the schema and the backend drifted apart, which the owning team fixes in the schema.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ResponseCode=400 LastErrorSource IN ("validate-content", "validate-parameters")
+      | stats count AS refused values(LastErrorMessage) AS reasons BY ApiId OperationId
+      | where refused >= 10
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [ApiId, OperationId]
+    drilldown:
+      name: The operation's refusals over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ApiId="$ApiId$" OperationId="$OperationId$" ResponseCode=400 earliest=-24h
+
+  - name: API reached without a registered client certificate
+    description: Calls reached API Management without a client certificate the edge verified, or with one no partner registration names. Until a partner nation onboards, every call is refused this way, so any such call is someone trying the API without credentials.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ResponseCode IN (401, 403)
+      | stats count AS refused values(ResponseCode) AS codes values(Url) AS urls BY ApiId
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [ApiId]
+    drilldown:
+      name: Refused calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ResponseCode IN (401, 403) earliest=-24h
+
+  - name: Partner system throttled at API Management
+    description: A partner system passed its per-client call limit. Sustained throttling means its client is misbehaving or its certificate is being used by someone else, so the owning team contacts the nation's sponsor.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ResponseCode=429
+      | stats count AS throttled BY ApiId
+      | where throttled >= 20
+    severity: low
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [ApiId]
+    drilldown:
+      name: Throttled calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ResponseCode=429 earliest=-24h

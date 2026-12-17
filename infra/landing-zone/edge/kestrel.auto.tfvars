@@ -3,6 +3,8 @@
 subscription_id            = "00000000-0000-0000-0000-000000000001"
 edge_subnet_id             = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-dmz-network/providers/Microsoft.Network/virtualNetworks/vnet-dmz/subnets/snet-edge"
 frontend_ip                = "10.20.16.10"
+apim_subnet_id             = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-dmz-network/providers/Microsoft.Network/virtualNetworks/vnet-dmz/subnets/snet-apim"
+apim_publisher_email       = "platform-team@kestrel.mil"
 certificate_secret_id      = "https://kv-kestrel-dmz.vault.usgovcloudapi.net/secrets/edge-tls"
 trusted_root_secret_id     = "https://kv-kestrel-dmz.vault.usgovcloudapi.net/secrets/kestrel-root-ca"
 log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"

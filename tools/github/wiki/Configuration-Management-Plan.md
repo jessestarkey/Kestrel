@@ -101,7 +101,7 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 
 ## 1. Provisioning and Secure Defaults
 
-*Traces to DI-1.1.1 to DI-1.1.3, DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
+*Traces to DI-1.1.1 to DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
 
 **Cloud.** Every cloud resource is created by OpenTofu from code in GitLab, using the Platform Team's landing zone modules. The modules apply secure settings at creation. The pipeline's Conftest gate and Azure Policy block any resource that departs from them or lacks its required tags. The [deploy register](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/deploy.yaml) names how each OpenTofu root is applied, by one of two paths:
 
@@ -148,6 +148,15 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/chec
 The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/reconcile.py) compares each discovery run with the inventory. It adds new assets, updates changed ones, and marks as retired any asset discovery no longer finds. An asset missing a required tag opens a ticket to its owning team.
 
 **Subscriptions outside the landing zone.** A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/unsanctioned-subscriptions.kql) finds any subscription in KESTREL's tenant outside the KESTREL management group. Each one opens a ticket, and the Platform Team either enrolls it under the landing zone or decommissions it.
+
+**Inventory dashboard.** The [inventory dashboard](https://jessestarkey.github.io/Kestrel/asset-inventory/) shows how complete the inventory is after each hourly sync. Its figures come from the reconciler's own decisions, so the dashboard and the sync never disagree:
+
+- Coverage, the share of discovered assets the inventory records, overall and by owning team.
+- The share of discovered assets carrying every required tag.
+- Drift awaiting the next sync: assets discovered but not recorded, recorded with a stale attribute, and recorded but no longer discovered.
+- Each unmanaged asset with its owning team and missing tags, and each subscription outside the landing zone.
+
+The Platform Team reviews it each working day, and the Security Team reads it before each ConMon report.
 
 **Licenses.** The [license register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/licenses.yaml) records each contract's license metric, quantity, and how usage is measured against it. Open source products take their license from their SBOMs, and source-available products record their terms. The register is reviewed each quarter, and any usage outside its terms is licensed or removed. Peer-to-peer file sharing software is prohibited, enforced by application allow-listing on every host, the shared firewall rule base, and Defender for Endpoint.
 
@@ -374,9 +383,9 @@ Hosts running payload vendor software stay in audit mode until the Security Team
 
 ## 8. Network Architecture and Segmentation
 
-*Traces to NE-1.1.1 to NE-1.1.3, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
+*Traces to NE-1.1.1 to NE-1.1.4, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
 
-**Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. The pipeline compares every firewall's running policy with its repository and alerts the Platform Team and the Security Team on any difference. An unapproved difference is reverted within one business day.
+**Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. Every night the [`network-drift`](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/network-drift.gitlab-ci.yml) job plans the Panorama root and the ACI root against the live devices with the committed code. Any change the plan would make, or any resource changed outside OpenTofu since the last apply, fails the job, and its report names each drifted resource. Splunk raises the failure to the Platform Team and the Security Team, and raises a second finding when a day passes without a successful scan of both roots. The job runs on the release runner, which F35 admits to the management interfaces, with a Panorama administrator role that commits nothing and a read-only APIC user, so the scan cannot change what it reads. An unapproved difference is reverted within one business day through the change process, and an approved one is merged. Fleet Operations' ground segment firewalls keep their own rule sets and are outside this scan.
 
 **The rule base as code.** The shared rule base is declared in [`rulebase.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml), and the [Panorama root](https://github.com/jessestarkey/Kestrel/tree/main/infra/network/panorama) builds it in the `kestrel-hubs` device group. The baseline has the following properties:
 
@@ -449,9 +458,17 @@ Stations and launch equipment that cannot run a supplicant are admitted by regis
 
 ## 10. Boundary and API Protection
 
-*Traces to NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.7, NE-2.7.1, NE-2.7.2, NE-2.7.4, NE-2.7.5, NE-2.7.7, NE-2.7.9, and NE-2.13.1 to NE-2.13.4.*
+*Traces to NE-2.1.3, NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.6 to NE-2.6.8, NE-2.7.1, NE-2.7.2, NE-2.7.4 to NE-2.7.9, and NE-2.13.1 to NE-2.13.4.*
 
-**API schemas.** API Management loads each partner API's published schema as its protection policy. It rejects any call outside the schema and admits only registered partner clients. It also admits only routes in the runtime API inventory (`AP-5.7`). The schema rules catch broken object-level authorization and mass assignment by rejecting unknown fields and checking object ownership. Application Gateway WAF v2 adds managed and custom rules in front.
+**API schemas.** API Management, injected into the DMZ's apim subnet in internal mode, sits behind the edge's WAF. The [API register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/api-protection.yaml) names each API and its published schema, and the edge root imports each schema as the API's operations. The protection policy follows these rules:
+
+- A route the schema does not declare does not exist at the gateway, so it is refused. The register stands in for the runtime API inventory until `AP-5.7` builds it.
+- Every parameter and body is validated against the schema in prevent mode. A field the schema does not list is refused, which stops mass assignment.
+- The edge sets the client certificate's fingerprint and verification result in headers on every request, overwriting anything the client sent. The gateway policy admits only a verified certificate that a partner registration names.
+- Each API's policy refuses a call whose nation in the path is not the caller's own, so one partner cannot read another's objects. The backend checks ownership again.
+- Each partner system is limited to 60 calls a minute by its certificate, below the edge's limit for the whole API.
+
+Every API's policy runs the gateway policy first, so no API can skip these steps. KESTREL's only API is new and built from its own schema, so it enforces from the start instead of in report mode. Partner nations onboard in Phase 3, so until then every call is refused. A check in the Validate infrastructure workflow ties the register to the schemas, the policies, the edge, and the external trust register, and Splunk raises unrouted calls, validation refusals, unregistered clients, and throttling.
 
 **Edge listeners.** Application Gateway WAF v2 is a private deployment in the DMZ's edge subnet, with no public IP, and is built by the [`edge` root](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/edge). Its configuration follows four rules:
 
@@ -471,7 +488,17 @@ The root's tests check each rule, and reject a non-CNSA suite or a public backen
 
 A gateway-level policy in Prevention mode covers any listener added without its own. A check in the Validate infrastructure workflow ties the register to the edge's applications and the demo clock, and fails on a policy left in Detection past its 30 days without a board extension. Microsoft recommends Default Rule Set 2.2, which the Platform Team adopts after a tuning pass once the provider and Azure Government both offer it.
 
+**Bots and request limits.** Every policy also runs Microsoft's Bot Manager rule set 1.1, which blocks known bad bots, allows verified good bots, and logs unknown ones. No KESTREL automation is exempted, since the partner systems are the only machine clients outside the boundary, and API Management limits each one by its certificate. Each application carries two per-client limits counted over one minute. The whole-application limit is set with the application in the edge root. A far lower limit of 20 requests covers the paths where the application takes a credential or a sign-in response, so password spraying is throttled first. Splunk raises a client that trips the sign-in limit, and a client the bot rule set blocks 50 times in an hour.
+
 **Managed service integration.** Each managed service is injected into a dedicated subnet, delegated a subnet, or reached only through a private endpoint, as [`service-integration.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-integration.yaml) records. Each entry states the service's interface and every connection it makes out of its spoke, with the ports and the data flows each carries. A check confirms every such connection is allowed by the shared rule base for those flows, so a service cannot depend on a path the firewalls would refuse.
+
+**Private endpoint monitoring.** The [endpoint register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/private-endpoints.yaml) lists every service reached through a private endpoint, and Splunk watches each one in three ways:
+
+- A daily job on the key import host resolves each service's name through KESTREL's resolvers. A public address, an address outside the spoke's endpoint subnet, or no answer raises a high finding. The Key Vaults are resolved by the vault network job instead.
+- Each attempt Azure Policy denies to turn public access back on, and each deleted endpoint or endpoint connection, raises a high finding. Any policy exemption already raises its own.
+- Flows to an endpoint subnet that the hub denies raise a medium finding, naming the client and the endpoint.
+
+A stale job raises its own finding after 26 hours. A check in the Validate infrastructure workflow ties the register to the service register, the private DNS zones, the IL5 initiative, and the detections.
 
 **Internal connection review.** Each service's owner reviews its connections every quarter and ends any that no longer match a documented flow. The register records the date of each review, and each ended connection with its date and reason. The check fails once a service goes a quarter without review.
 
@@ -485,6 +512,15 @@ KESTREL authorizes two types of remote access, each with its own restrictions:
 - **Virtual desktops.** Every other remote task runs in a VDI host pool, one per team or party, each in its own subnet with only its own firewall rules. The desktops pass the display, keyboard, mouse, and the sign-in smart card or security key, and nothing else. Drive, clipboard, printer, USB, serial, camera, and microphone redirection are off. The host pools and their workspace refuse public network access, so the brokers are reached only through their private endpoints in the DMZ.
 
 A new use outside these two types needs a CCB decision before any connection is allowed.
+
+**Watching remote sessions.** Every host pool and the VDI workspace send their connection, error, checkpoint, management, host registration, network, and feed diagnostics to the security workspace, which exports them to Splunk. Splunk raises four patterns:
+
+- An account failing to connect five times in 15 minutes.
+- An account holding desktop sessions from two client addresses within an hour.
+- A session host registering under a name the VDI root never gives, which points to a stolen registration token.
+- No desktop checkpoint for 26 hours, which means nothing is watching.
+
+Ending a session during an incident follows IRP Section 5.
 
 **Idle connections.** Each server or gateway ends a remote session's connection itself, rather than waiting for the client. VDI sessions end after 15 idle minutes, and Windows servers end idle and disconnected RDP sessions after 15 minutes. RHEL 9 servers end SSH connections idle for 10 minutes under the STIG, and network devices end management sessions after 10 minutes.
 
@@ -537,7 +573,14 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 **Secure DNS.** Every resolver validates DNSSEC, and no zone is exempt. Resolver traffic across the circuits stays inside their IPsec tunnels, since the resolvers do not support encrypted transport between themselves. The resolvers' lookups to DoD's resolvers are cleartext DNS, protected by validation, and recorded as permitted cleartext in the insecure protocol register.
 
-**Operating sites, from Phase 3.** Each site runs its own resolver pair, answering only its own names and the IT/OT DMZ. It has no upstream path beyond them, so a lost conduit leaves resolution working.
+**Operating sites.** Each site runs its own pair of Grid members, which answer only the two zones they hold: the site's own names and the IT/OT DMZ's. The [DNS register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml) sets each pair, and the `dns_security` role applies it with these settings:
+
+- Recursion is off, and no forwarders are set, so the pair never asks anyone else.
+- The root hints name only the pair itself, so an outside name has nowhere to go even if recursion were turned on by mistake.
+- Only the site's own clients may query the pair.
+- The Grid replicates both zones to the pair, which keeps answering while the conduit is down.
+
+The pair is built and tested on the spare stations' bench in Phase 2, and at each operating site when the fleet integrates. A check in the Validate infrastructure workflow confirms each site has a pair, serves only its own clients, and holds only private names.
 
 **Releasing a blocked domain.** Infoblox Threat Defense blocks known-malicious, newly registered, and algorithmically generated domains. A team requests a release in Jira Service Management with the business reason. The Security Team checks the domain and adds a passthru rule that expires after 30 days. A release on a Tier 0 or DMZ asset needs the ISSM's approval. The request tickets are the record of each release.
 

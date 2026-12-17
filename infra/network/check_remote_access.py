@@ -1,4 +1,4 @@
-"""Check KESTREL's remote access register. NE-2.7.1 to NE-2.7.5, NE-2.7.7, and NE-2.7.9.
+"""Check KESTREL's remote access register. NE-2.7.1 to NE-2.7.9.
 
 The rules, from the NE-2.7 design and CMP Section 10:
   (1) Every path names a flow in the system description, and a pool path names a host
@@ -17,6 +17,13 @@ The rules, from the NE-2.7 design and CMP Section 10:
   (7) Each remote access credential kind appears in KMP Section 6.
   (8) Each idle limit is at most AMP Section 7's 15 minutes and matches what sets it,
       and the proxy's session lasts no longer than Entra ID's sign-in frequency.
+  (9) Every host pool and the workspace send exactly the register's diagnostic
+      categories, and the VDI root's host names match the pattern the detections expect.
+      The detections cover failed connections, two client addresses, an unknown session
+      host, and silence.
+  (10) Ending sessions is approved by the ISSO on call or the ISSM, performed by a group
+      that holds the named role on the VDI spoke, recorded against an incident, and
+      described in IRP Section 5 with its time limit and script.
 
 Run from the repository root: python infra/network/check_remote_access.py [remote-access.yaml]
 """
@@ -162,6 +169,39 @@ for i in reg['idle_termination']:
         errors.append(f"{i['point']}: register says {i['minutes']} minutes, {i['set_in']} sets {actual[i['point']]}")
     if i.get('rule') and i['rule'] in [d['rule'] for d in stig['stig_rhel9_common_deviations'] + stig['stig_rhel9_deviations']]:
         errors.append(f"{i['point']}: the STIG rule {i['rule']} that sets it is a deviation")
+
+# (9) Monitoring.
+mon = reg['monitoring']
+vdi_tf = read('infra', 'landing-zone', 'vdi', 'main.tf')
+for res, key in (('pool', 'host_pool_categories'), ('workspace', 'workspace_categories')):
+    block = re.search(r'resource "azurerm_monitor_diagnostic_setting" "' + res + r'" \{(.*?)\n\}', vdi_tf, re.S)
+    cats = re.findall(r'\bcategory\s*=\s*"([^"]+)"', block.group(1)) if block else []
+    if sorted(cats) != sorted(mon[key]):
+        errors.append(f'monitoring: the VDI root sends {sorted(cats)} for the {res}, the register says {sorted(mon[key])}')
+for p in pools:
+    name = 'avd-%s-01' % p[:4]
+    if not re.fullmatch(mon['host_name_pattern'], name):
+        errors.append(f'monitoring: pool {p} names its hosts like {name}, outside the pattern the detections expect')
+det = read(*mon['detections'].split('/'))
+for need in ('Type=WVDErrors', f"failures >= {mon['failed_connections_per_user']}", 'dc(ClientSideIPAddress)',
+             mon['host_name_pattern'].strip('^$'), 'Type=WVDCheckpoints'):
+    if need not in det:
+        errors.append(f'monitoring: the VDI detections must cover {need}')
+
+# (10) Ending sessions.
+dis = reg['disconnect']
+roles = yaml.safe_load(read('infra', 'identity', 'roles.yaml'))
+grp = next((g for g in roles['groups'] if g['group'] == dis['performed_by']), None)
+if not grp or dis['surface'] not in grp['surfaces'] or f"azure/{dis['role']}" not in grp['roles']:
+    errors.append(f"disconnect: {dis['performed_by']} must hold {dis['role']} on {dis['surface']}")
+if sorted(dis['approved_by']) != ['ISSM', 'ISSO on call']:
+    errors.append('disconnect: the ISSO on call or the ISSM approves ending sessions')
+if not os.path.exists(os.path.join(ROOT, dis['script'])) or not re.fullmatch(dis['record_id'], 'INC-2028-0042'):
+    errors.append('disconnect: the script must exist and runs must be recorded against an incident')
+irp = read('tools', 'github', 'wiki', 'Incident-Response-Plan.md')
+sec5 = irp.split('## 5. ', 1)[-1].split('\n## ', 1)[0]
+if os.path.basename(dis['script']) not in sec5 or f"{dis['within_minutes']} minutes" not in sec5:
+    errors.append('disconnect: IRP Section 5 must name the script and the time limit')
 
 if errors:
     print('\n'.join(errors))

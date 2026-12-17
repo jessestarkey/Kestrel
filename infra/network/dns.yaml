@@ -1,4 +1,4 @@
-# KESTREL's trusted DNS service. NE-3.3.1 to NE-3.3.4, under CMP Section 12.
+# KESTREL's trusted DNS service. NE-3.3.1 to NE-3.3.4 and NE-3.4.3, under CMP Section 12.
 #
 # The Infoblox Grid resolves for every KESTREL host. The dns_security Ansible role sets
 # the Grid from this file through the Grid Master's WAPI, and check_dns.py tests the file
@@ -102,3 +102,23 @@ public_zone:
   publication:
     status: pending
     waits_on: NE-2.13
+
+# Restricted resolution at the operating sites (NE-3.4.3). Each site runs its own pair of
+# Grid members, which answer only the zones they hold: the site's own names and the IT/OT
+# DMZ's. They take no recursive query, forward nothing, and their root hints point only at
+# each other, so no outside name can resolve there even if recursion were turned on by
+# mistake. They answer only the site's own clients. The Grid replicates each zone to the
+# pair, which keeps answering while the conduit is down. The pair is built and tested on
+# the spare stations' bench in Phase 2, and at each operating site when the fleet
+# integrates. The dns_security role sets each member through member:dns. NOTIONAL: the
+# bench's range and the zone names are illustrative, pending the IT/OT zones NE-1.6 sets.
+restricted_resolution:
+  dmz_zone: itot.kestrel.mil
+  sites:
+    - id: spares-bench
+      phase: 2
+      clients: [10.50.0.0/24]
+      zone: spares.ot.kestrel.mil
+      members:
+        - { name: gs-spares-nios-01.kestrel.mil, address: 10.50.0.53 }
+        - { name: gs-spares-nios-02.kestrel.mil, address: 10.50.0.54 }

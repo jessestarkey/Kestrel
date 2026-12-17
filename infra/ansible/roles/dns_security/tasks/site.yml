@@ -1,0 +1,97 @@
+---
+# One operating site's resolver pair and zones, NE-3.4.3. Each member's DNS settings and
+# each zone are read first and written only when they differ from infra/network/dns.yaml.
+
+- name: Read each site resolver's DNS settings
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/member:dns?host_name={{ item.name }}&_return_fields={{ dns_security_site_dns.keys() | join(',') }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  loop: "{{ dns_security_site.members }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: dns_security_site_current
+  delegate_to: localhost
+  no_log: true
+
+- name: Turn recursion and forwarding off, and answer only the site's clients
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ item.json[0]._ref }}"
+    method: PUT
+    body_format: json
+    body: "{{ dns_security_site_dns }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  loop: "{{ dns_security_site_current.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: item.json[0] | combine(dns_security_site_dns) != item.json[0]
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+# The site's own zone and the IT/OT DMZ's, each primary on the Grid Master and served by
+# the pair as Grid secondaries, so the Grid replicates them across the conduit.
+- name: Read the zones the site serves
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_auth?fqdn={{ item }}&_return_fields=fqdn,grid_secondaries"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  loop:
+    - "{{ dns_security_site.zone }}"
+    - "{{ dns_security_register.restricted_resolution.dmz_zone }}"
+  register: dns_security_site_zones
+  delegate_to: localhost
+  no_log: true
+
+- name: Create a missing zone with the Grid Master as primary and the pair as secondaries
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_auth"
+    method: POST
+    body_format: json
+    body:
+      fqdn: "{{ item.item }}"
+      grid_primary: [{ name: "{{ dns_security_register.grid.master }}" }]
+      grid_secondaries: "{{ dns_security_site.members | map(attribute='name') | map('community.general.dict_kv', 'name') | list }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  loop: "{{ dns_security_site_zones.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.json | length == 0
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Add the pair to an existing zone's secondaries
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ item.json[0]._ref }}"
+    method: PUT
+    body_format: json
+    body:
+      grid_secondaries: >-
+        {{ (item.json[0].grid_secondaries | default([]) | map(attribute='name') | list
+            + dns_security_site.members | map(attribute='name') | list) | unique
+           | map('community.general.dict_kv', 'name') | list }}
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  loop: "{{ dns_security_site_zones.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when:
+    - item.json | length > 0
+    - dns_security_site.members | map(attribute='name') | difference(item.json[0].grid_secondaries | default([]) | map(attribute='name')) | length > 0
+  changed_when: true
+  delegate_to: localhost
+  no_log: true

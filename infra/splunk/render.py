@@ -20,8 +20,9 @@ CERT = '$SPLUNK_HOME/etc/auth/kestrel/server.pem'
 # The only GitLab job events kept, each a job whose failure is a security event: the
 # pipeline integrity guard, AP-2.23.2, the governance scans, AP-4.1.1 and AP-2.25.2, the
 # release gate's merge separation check, AP-4.3.2, the malware quarantine, AP-2.6.2, and
-# each bundle verification before a deployment, AP-4.2.2, named verify-bundle-<target>.
-KEPT_JOBS = ['pipeline-integrity', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+']
+# each bundle verification before a deployment, AP-4.2.2, named verify-bundle-<target>, and
+# the network drift scan, NE-1.1.4, whose matrix names each job network-drift: [<root>].
+KEPT_JOBS = ['pipeline-integrity', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*']
 GUARD_JOB_REGEX = r'"build_name"\s*:\s*"(?:' + '|'.join(KEPT_JOBS) + ')"'
 
 
@@ -93,6 +94,36 @@ def backup_jobs():
             rows.append({'job': n, 'system': j['system'], 'objective': obj,
                          'max_age_minutes': 2 * pol[obj]['schedule_minutes'],
                          'severity': BACKUP_SEVERITY[obj], 'owner_queue': j.get('owner_queue', owner)})
+    return rows
+
+
+IDENTITY = os.path.join(HERE, '..', 'identity')
+
+
+def npe_grants():
+    """One row per grant a non-person entity holds, for the idle grant detection. ID-3.1.2
+    and ID-3.2.2.
+
+    A workload identity is matched by its principal ID from the spokes' common values, and
+    a service account by its account name. Only vault and directory grants are matched in
+    Splunk, so the other kinds are listed for the record with match=review.
+    """
+    import fnmatch, re, sys
+    sys.path.insert(0, IDENTITY)
+    from rightsize import grants
+    inv = yaml.safe_load(open(os.path.join(IDENTITY, 'workloads.yaml'), encoding='utf-8'))
+    gov = yaml.safe_load(open(os.path.join(IDENTITY, 'npe-governance.yaml'), encoding='utf-8'))
+    common = open(os.path.join(LZ, 'spokes', 'common.tfvars'), encoding='utf-8').read()
+    ids = dict(re.findall(r'^  ([a-z0-9-]+)\s*=\s*"([0-9a-f-]{36})"', common.split('workload_principal_ids')[-1], re.M))
+    infrequent = [(x['identity'], x['grant']) for x in gov['rightsizing'].get('infrequent', [])]
+    rows = []
+    for name, (owner, keys) in sorted(grants(inv, gov).items()):
+        for key in keys:
+            kind, _, obj = key.partition(':')
+            rows.append({'entity': name, 'principal': ids.get(name, name), 'owner': owner, 'kind': kind,
+                         'object': obj.rsplit('/', 1)[-1] if kind == 'vault' else obj,
+                         'match': 'splunk' if kind in ('vault', 'directory') else 'review',
+                         'infrequent': int(any(i == name and fnmatch.fnmatchcase(key, g) for i, g in infrequent))})
     return rows
 
 
@@ -265,6 +296,7 @@ def render():
     props = {'kestrel:app': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3N%z'},
              'kestrel:backup:run': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:vault:network': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
+             'kestrel:endpoint:posture': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:secret:expiry': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:mdatp:health': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
@@ -321,7 +353,24 @@ def render():
     cols = ['job', 'system', 'objective', 'max_age_minutes', 'severity', 'owner_queue']
     files['kestrel_detections/lookups/kestrel_backup_jobs.csv'] = ','.join(cols) + '\n' + ''.join(
         ','.join(f'"{row[c]}"' if ',' in str(row[c]) else str(row[c]) for c in cols) + '\n' for row in backup_jobs())
-    files['kestrel_detections/default/transforms.conf'] = HEAD + stanza('kestrel_backup_jobs', {'filename': 'kestrel_backup_jobs.csv'})
+    # The non-person entities' grants the idle grant detection reads. ID-3.1.2 and ID-3.2.2.
+    cols = ['entity', 'principal', 'owner', 'kind', 'object', 'match', 'infrequent']
+    files['kestrel_detections/lookups/kestrel_npe_grants.csv'] = ','.join(cols) + '\n' + ''.join(
+        ','.join(f'"{row[c]}"' if ',' in str(row[c]) else str(row[c]) for c in cols) + '\n' for row in npe_grants())
+    # Each spoke's private endpoint subnet, which the denied endpoint flow detection reads.
+    # NE-2.1.3, from the spokes' tfvars.
+    import re
+    rows = []
+    for f in sorted(glob.glob(os.path.join(LZ, 'spokes', '*.tfvars'))):
+        m = re.search(r'^\s*private-endpoints\s*=\s*"([^"]+)"', open(f, encoding='utf-8').read(), re.M)
+        if m:
+            rows.append(f"{m.group(1)},{os.path.basename(f)[:-7]}\n")
+    m = re.search(r'^\s*private_endpoint_prefix\s*=\s*"([^"]+)"', open(os.path.join(LZ, 'recovery-keys', 'kestrel.auto.tfvars'), encoding='utf-8').read(), re.M)
+    rows.append(f"{m.group(1)},recovery-keys\n")
+    files['kestrel_detections/lookups/kestrel_endpoint_subnets.csv'] = 'cidr,spoke\n' + ''.join(rows)
+    files['kestrel_detections/default/transforms.conf'] = HEAD + stanza('kestrel_backup_jobs', {'filename': 'kestrel_backup_jobs.csv'}) + stanza(
+        'kestrel_npe_grants', {'filename': 'kestrel_npe_grants.csv'}) + stanza(
+        'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'})
 
     # Universal forwarder inputs, one app per source that names inventory groups. DE-2.1.
     for x in s['sources']:

@@ -77,3 +77,13 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "apim_subnet_id" {
+  description = "The DMZ's apim subnet, which API Management is injected into in internal mode."
+  type        = string
+}
+
+variable "apim_publisher_email" {
+  description = "The Platform Team's address API Management shows as its publisher. KESTREL runs no mail service, so nothing is sent to it."
+  type        = string
+}

@@ -1,4 +1,4 @@
-"""Check KESTREL's trusted DNS service. NE-3.3.1 to NE-3.3.4.
+"""Check KESTREL's trusted DNS service. NE-3.3.1 to NE-3.3.4 and NE-3.4.3.
 
 The rules:
   (1) Every location has a recursive member, the cloud has two in separate availability
@@ -14,6 +14,12 @@ The rules:
       signing key rollover, and rollover periods of at most a year and 90 days. Its
       records point only at the access point's published addresses, never at a private
       address, and they name only hosts the edge fronts.
+  (6) Each operating site has a pair of resolvers, which are not Grid members elsewhere,
+      answer only that site's clients outside KESTREL's IT ranges, and hold only the
+      site's own zone and the IT/OT DMZ's, both private names under kestrel.mil and
+      never the public zone or a forwarded one. The dns_security role turns their
+      recursion off, gives them no forwarders, and points their root hints only at the
+      pair, and no site member is a forwarder.
 
 Run from the repository root: python infra/network/check_dns.py [register]
 """
@@ -114,8 +120,46 @@ for rec in pz['records']:
     if not under(rec['name'], pz['name']):
         errors.append(f"{rec['name']}: outside the public zone")
 
+# (6) Restricted resolution at the operating sites.
+rr = reg.get('restricted_resolution') or {}
+role = open(os.path.join(ROOT, 'infra', 'ansible', 'roles', 'dns_security', 'defaults', 'main.yml'), encoding='utf-8').read()
+grid_names = {m['name'] for m in members}
+forwarded = {z['zone'] for z in zones}
+dmz = rr.get('dmz_zone', '')
+site_zones = []
+for site in rr.get('sites') or []:
+    sid = site.get('id')
+    ms = site.get('members') or []
+    if len(ms) != 2 or len({m['address'] for m in ms}) != 2:
+        errors.append(f'{sid}: an operating site needs a pair of resolvers')
+    for m in ms:
+        if m['name'] in grid_names:
+            errors.append(f"{sid}: {m['name']} is already a resolver for KESTREL's IT ranges")
+    for c in site.get('clients') or []:
+        net = ipaddress.ip_network(c)
+        if any(net.overlaps(k) for k in KESTREL) or not any(net.subnet_of(k) for k in RFC1918):
+            errors.append(f'{sid}: client range {c} must be a private range outside the IT ranges')
+    if not site.get('clients'):
+        errors.append(f'{sid}: names no clients')
+    site_zones.append(site.get('zone', ''))
+    if site.get('phase') not in (2, 3):
+        errors.append(f'{sid}: the bench is built in Phase 2 and the sites in Phase 3')
+for z in site_zones + [dmz]:
+    if not under(z, 'kestrel.mil') or z == pz['name'] or z in forwarded or any(under(z, f) for f in forwarded):
+        errors.append(f'{z}: a site resolver holds only private names under kestrel.mil, never the public or a forwarded zone')
+if len(set(site_zones)) != len(site_zones):
+    errors.append('two sites hold the same zone')
+if rr.get('sites'):
+    for need in ('allow_recursive_query: false', 'use_recursive_query_setting: true', 'forwarders: []',
+                 'root_name_server_type: CUSTOM', 'custom_root_name_servers:', 'use_allow_query: true'):
+        if need not in role:
+            errors.append(f'the dns_security role must set {need} on every site resolver')
+    if "selectattr('role', 'equalto', 'recursive')" not in role:
+        errors.append('only the IT resolvers may forward, never a site resolver')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 print(f"{len(recursive)} validating resolvers, recursion only for KESTREL, {len(zones)} outside zones forwarded for "
-      f"{len(names)} named destinations, {len(pz['records'])} signed public records at the access point")
+      f"{len(names)} named destinations, {len(pz['records'])} signed public records at the access point, "
+      f"and {len(rr.get('sites') or [])} operating site resolver pair(s) answering only their own names")

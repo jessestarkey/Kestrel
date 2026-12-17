@@ -1,0 +1,119 @@
+# Governance of KESTREL's non-person entities after they are built. ID-3.1.2, ID-3.1.4,
+# ID-3.2.2, and ID-3.2.6, under AMP Sections 4 and 6.
+#
+# The non-person entity inventory, workloads.yaml, says what each workload identity and
+# service account holds. This file says how those holdings are kept small and how each
+# entity's existence is re-attested. It has four parts:
+#   - rightsizing: the scheduled job that finds grants an entity has not used within the
+#     window, for workload identities (ID-3.1.2) and service accounts (ID-3.2.2)
+#   - service_account_entitlements: what each directory service account may do beyond
+#     signing in, and why, since the directory gives no single place to read it (ID-3.2.2)
+#   - recertification: the semiannual owner and purpose test of every entity (ID-3.2.6)
+#   - static_credentials: every stored credential found in a cloud spoke, and whether
+#     native identity has replaced it (ID-3.1.4)
+# check_npe_governance.py tests this file against workloads.yaml and secrets.yaml, and
+# rightsize.py makes the job's decisions.
+
+rightsizing:
+  # A grant unused for this long is proposed for removal to its owning team, which removes
+  # it through a reviewed merge request to workloads.yaml or lists it as infrequent below.
+  # Splunk's idle grant detection runs daily against the kestrel_npe_grants lookup, which
+  # infra/splunk/render.py builds from the inventory and this file, and routes each finding
+  # to the owning team's queue. A finding left open past finding_due_days escalates to the
+  # ISSO. Azure, Graph, and management group roles are reviewed in the semiannual
+  # Workloads and agents campaign (AMP Section 6), since their use is read per subscription
+  # and the campaign shows each reviewer the role's last use.
+  unused_after_days: 90
+  finding_due_days: 30
+  # Where each kind of grant's use is read from.
+  usage_sources:
+    vault: Key Vault AuditEvent records in the azure index, by identity_claim_oid_g and object
+    azure: AzureActivity records by caller, per subscription, shown in the access review
+    graph: AADServicePrincipalSignInLogs for the release runner, shown in the access review
+    management_group: AzureActivity records by caller at the KESTREL management group, shown in the access review
+    backup: StorageBlobLogs writes by the principal to its container, shown in the access review
+    evidence: StorageBlobLogs writes by the principal to the evidence container, shown in the access review
+    directory: Domain controller security events 4624 and 4769 for the account, in the wineventlog index
+  # Grants used less often than the window, which the job never proposes for removal.
+  # Each says when it is used, so a reviewer can tell it is still needed.
+  infrequent:
+    - { identity: runner-landing-zone, grant: "vault:plat-prod/tofu-state-*", reason: "Read only when its root is applied, which can be months apart" }
+    - { identity: runner-landing-zone, grant: "management_group:Role Based Access Control Administrator", reason: "Used only when a pipeline root wires a resource's data-plane access" }
+    - { identity: runner-release, grant: "azure:dmz/Contributor", reason: "The DMZ changes only when an edge application is released" }
+    - { identity: secret-rotator, grant: "vault:plat-prod/*", reason: "Each pair rotates only once fewer than 7 days remain, so a secret is written about monthly" }
+    - { identity: dependency-track, grant: "vault:plat-prod/dtrack-kek", reason: "Read at start-up only, which a stable deployment may not repeat for months" }
+    - { identity: confluence, grant: "vault:plat-prod/confluence-license", reason: "Read at start-up only" }
+    - { identity: svc-panos-ldap, grant: "directory:read-administrators", reason: "Binds only when an administrator signs in to a firewall, which the out-of-band path makes rare" }
+
+# What each directory service account may do, beyond its own sign-in. Each entitlement
+# says what grants it and what it is needed for. No service account holds a built-in
+# privileged group, apart from what its own tier's function needs and says why.
+service_account_entitlements:
+  privileged_groups: [Domain Admins, Enterprise Admins, Schema Admins, Administrators, Account Operators, Backup Operators, Server Operators, Print Operators, DnsAdmins, Group Policy Creator Owners]
+  accounts:
+    gmsa-adfs:
+      - { right: Log on as a service on the AD FS farm nodes, granted_by: "The adfs_federation role's service configuration", needed_for: "Runs the AD FS service" }
+      - { right: Read the AD FS configuration container, granted_by: "AD FS farm creation", needed_for: "Reads the farm's shared configuration and key material" }
+    svc-ansible-pam:
+      - { right: Vault Admin on the KESTREL safes only, granted_by: "CyberArk safe membership set by the cyberark_safes role", needed_for: "Builds the safes and their members" }
+    svc-keyfactor:
+      - { right: Request and Manage Certificates on the issuing authorities, granted_by: "Each authority's security settings", needed_for: "Issues and revokes program PKI certificates" }
+      - { right: Log on as a service on the Keyfactor servers, granted_by: "The Keyfactor service configuration", needed_for: "Runs Keyfactor Command's services" }
+    svc-adsync-connector:
+      - { right: Replicate Directory Changes and Replicate Directory Changes All, granted_by: "Delegation on the domain root, the minimum Entra Connect Sync documents for password hash synchronization", needed_for: "Reads the directory for synchronization" }
+    svc-veeam-ansible:
+      - { right: Veeam Backup Administrator on the backup server, granted_by: "Veeam's role assignment", needed_for: "Applies the Veeam jobs and security settings", privileged_reason: "Veeam's PowerShell module has no narrower role that may change job and security settings" }
+    svc-ansible-wapi:
+      - { right: DNS Admin on the Grid through WAPI, granted_by: "An Infoblox admin group holding DNS permissions only", needed_for: "Sets the Grid's DNS settings" }
+    svc-apic-ldap:
+      - { right: read-administrators, granted_by: "Authenticated Users' default read of user and group objects", needed_for: "Looks up administrators at sign-in" }
+    svc-panos-ldap:
+      - { right: read-administrators, granted_by: "Authenticated Users' default read of user and group objects", needed_for: "Looks up administrators at sign-in" }
+
+# The semiannual re-attestation of every non-person entity. ID-3.2.6, in the AMP Section 6
+# Workloads and agents campaign. Each entity's owning team lead attests two things: the
+# entity still has a named owner in that team, and its purpose is still valid. An entity
+# failing either is disabled within 14 days of the campaign's close, and so is any account
+# found in a system that the inventory does not hold.
+recertification:
+  cadence_days: 182
+  first_due: 2028-09-30
+  records: infra/identity/recertification
+  close_within_days: 14
+  # NOTIONAL: the owning teams' leads, who attest for their teams' entities. A lead who
+  # leaves is replaced here before the next campaign.
+  attesters:
+    Platform Team: Owen Pritchard
+    Data Team: Hannah Okafor
+    ML Team: Ingrid Solberg
+    Mission Team 1: Daniel Reyes
+    Mission Team 2: Simone Achterberg
+    Security Team: Marcus Oyelaran
+  # The systems swept for accounts the inventory does not hold, each by a read-only query.
+  sweeps:
+    - { system: Entra ID, query: "Service principals and managed identities in the tenant, less Microsoft's first-party applications" }
+    - { system: Active Directory, query: "Accounts under every Service Accounts OU, and any account with servicePrincipalName set outside it" }
+    - { system: CyberArk, query: "Accounts in the service account safes" }
+    - { system: GitLab, query: "Project and group access tokens, and bot users" }
+    - { system: Jira Service Management, query: "Users in the kestrel-automation group" }
+
+# Stored credentials in the cloud spokes. ID-3.1.4. Each kind is in one of three states:
+#   - eliminated: the resource exists and its local credential is turned off in code,
+#     with the native identity that replaced it
+#   - denied: no such resource exists yet, and the IL5 initiative denies one that would
+#     accept its local credential, so native identity is the only path when it is built
+#   - vaulted: the consumer cannot use native identity, so the credential stays in its
+#     spoke's vault under rotation, with the reason
+# check_npe_governance.py confirms each eliminated setting in its root, each named policy
+# in the initiative, and each vaulted secret in the secrets register.
+static_credentials:
+  - { credential: Log Analytics workspace shared keys, status: eliminated, file: infra/landing-zone/logging/main.tf, setting: "local_authentication_enabled = false", replaced_by: "Entra authorization for agents, the export, and Splunk's query" }
+  - { credential: Event Hub shared access keys on the Splunk export, status: eliminated, file: infra/landing-zone/logging/main.tf, setting: "local_authentication_enabled  = false", replaced_by: "Splunk's Entra application, as Azure Event Hubs Data Receiver" }
+  - { credential: Storage account keys and shared access signatures, status: eliminated, file: infra/landing-zone/backup/main.tf, setting: "shared_access_key_enabled         = false", replaced_by: "Entra authorization on every storage account", policy: kestrel-storage-shared-key-disabled }
+  - { credential: Azure AI services and Azure OpenAI API keys, status: denied, policy: kestrel-ai-local-auth-disabled, replaced_by: "Each calling workload's identity" }
+  - { credential: Azure AI Search admin and query keys, status: denied, policy: kestrel-search-local-auth-disabled, replaced_by: "Each calling workload's identity" }
+  - { credential: Service Bus shared access keys, status: denied, policy: kestrel-servicebus-local-auth-disabled, replaced_by: "Each calling workload's identity" }
+  - { credential: Container registry admin user, status: denied, policy: kestrel-acr-admin-disabled, replaced_by: "AKS kubelet identity, as AcrPull" }
+  - { credential: Azure SQL administrator password, status: denied, policy: kestrel-sql-entra-only, replaced_by: "Entra-only authentication" }
+  - { credential: Dependency-Track database password, status: vaulted, secret: dtrack-db-password, reason: "Dependency-Track connects through JDBC with a fixed password and cannot refresh an hourly Entra token" }
+  - { credential: Confluence database password, status: vaulted, secret: confluence-db-password, reason: "Confluence Data Center connects through JDBC with a fixed password and cannot refresh an hourly Entra token" }

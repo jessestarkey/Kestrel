@@ -1,0 +1,12 @@
+cidr,spoke
+10.20.19.0/24,dmz
+10.20.92.0/24,ml-devtest
+10.20.104.0/24,ml-prod
+10.20.120.0/24,mt1-devtest
+10.20.138.0/24,mt1-prod
+10.20.152.0/24,mt2-devtest
+10.20.169.0/24,mt2-prod
+10.20.58.0/24,plat-devtest
+10.20.75.0/24,plat-prod
+10.20.40.0/24,vdi
+10.20.176.0/25,recovery-keys

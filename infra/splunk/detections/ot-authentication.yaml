@@ -1,0 +1,36 @@
+# OT and legacy credential use. ID-2.1.6, under AMP Section 2 and
+# infra/identity/ot-authentication.yaml.
+#
+# Every shared or local credential on fleet equipment sits in CyberArk's
+# KESTREL-GroundSegment safe. Each checkout is a weak sign-in about to happen, so each one
+# is raised for review against its maintenance window, and one taken without a reason is
+# raised at once. cs2 carries the safe name and msg the reason in CyberArk's CEF records,
+# which the Splunk add-on maps, confirmed against the first records.
+detections:
+  - name: Ground segment credential checked out
+    description: A ground segment local or shared credential was checked out from CyberArk. The Security Team matches it with the maintenance window's change record in the weekly review.
+    search: >-
+      index=pam sourcetype="cyberark:epv:cef" cs2="KESTREL-GroundSegment" act IN ("Retrieve password", "PSM Connect")
+      | stats count AS uses values(act) AS actions values(msg) AS reasons BY suser duser
+    severity: low
+    security_domain: access
+    schedule: "0 6 * * *"
+    earliest: -24h
+    suppress_fields: [suser, duser]
+    drilldown:
+      name: The person's ground segment checkouts over the last week
+      search: index=pam sourcetype="cyberark:epv:cef" cs2="KESTREL-GroundSegment" suser="$suser$" earliest=-7d
+
+  - name: Ground segment credential checked out with no reason
+    description: A ground segment credential was checked out without the reason the Master Policy requires, which should not be possible, so the Master Policy may have changed.
+    search: >-
+      index=pam sourcetype="cyberark:epv:cef" cs2="KESTREL-GroundSegment" act="Retrieve password" (NOT msg=* OR msg="")
+      | stats count AS uses BY suser duser
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [suser, duser]
+    drilldown:
+      name: The person's ground segment checkouts over the last day
+      search: index=pam sourcetype="cyberark:epv:cef" cs2="KESTREL-GroundSegment" suser="$suser$" earliest=-24h

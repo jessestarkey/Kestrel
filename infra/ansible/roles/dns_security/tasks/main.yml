@@ -252,6 +252,14 @@
   delegate_to: localhost
   no_log: true
 
+# NE-3.4.3. Each operating site's resolver pair, its own zone, and the IT/OT DMZ's zone.
+- name: Set each operating site's resolvers and zones
+  ansible.builtin.include_tasks: site.yml
+  loop: "{{ dns_security_register.restricted_resolution.sites | default([]) }}"
+  loop_control:
+    loop_var: dns_security_site
+    label: "{{ dns_security_site.id }}"
+
 - name: Read the Grid object
   ansible.builtin.uri:
     url: "{{ dns_security_base }}/grid"

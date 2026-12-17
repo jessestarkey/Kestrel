@@ -1,0 +1,34 @@
+<!--
+  The gateway policy, applied to every API. NE-2.6.8, under infra/network/api-protection.yaml.
+  It admits only a call whose client certificate the edge verified, from a registered
+  partner system, and records the caller's nation for the API's own policy. Every API's
+  own policy begins with base, so none can skip these steps.
+-->
+<policies>
+  <inbound>
+    <check-header name="${verification_header}" failed-check-httpcode="401" failed-check-error-message="A verified client certificate is required" ignore-case="true">
+      <value>SUCCESS</value>
+    </check-header>
+    <set-variable name="partnerNation" value="@{
+      var partners = new Dictionary&lt;string, string&gt;(StringComparer.OrdinalIgnoreCase) { ${partner_map} };
+      var fingerprint = context.Request.Headers.GetValueOrDefault(&quot;${fingerprint_header}&quot;, &quot;&quot;);
+      return partners.ContainsKey(fingerprint) ? partners[fingerprint] : &quot;&quot;;
+    }" />
+    <choose>
+      <when condition="@(string.IsNullOrEmpty((string)context.Variables[&quot;partnerNation&quot;]))">
+        <return-response>
+          <set-status code="403" reason="Client not registered" />
+        </return-response>
+      </when>
+    </choose>
+  </inbound>
+  <backend>
+    <forward-request />
+  </backend>
+  <outbound>
+    <set-header name="X-Powered-By" exists-action="delete" />
+    <set-header name="X-AspNet-Version" exists-action="delete" />
+    <set-header name="Server" exists-action="delete" />
+  </outbound>
+  <on-error />
+</policies>

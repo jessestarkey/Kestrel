@@ -1,5 +1,5 @@
-# KESTREL's remote access as data. NE-2.7.1 to NE-2.7.5, NE-2.7.7, and NE-2.7.9, under
-# CMP Section 10.
+# KESTREL's remote access as data. NE-2.7.1 to NE-2.7.9, under CMP Section 10 and IRP
+# Section 5.
 #
 # Every remote population reaches KESTREL through one named path, and no path offers a
 # network tunnel. Web tools sit behind the identity-aware proxy, and everything else runs
@@ -161,3 +161,34 @@ idle_termination:
   - { point: RHEL 9 sshd, minutes: 10, set_in: infra/ansible/roles/stig_rhel9/defaults/main.yml, rule: sshd_set_idle_timeout }
   - { point: Windows Server RDP, minutes: 15, set_in: infra/ansible/roles/remote_access_hardening/defaults/main.yml }
   - { point: Network device management sessions, minutes: 10, set_in: infra/network/device-baselines.yaml }
+
+# Watching the virtual desktops, NE-2.7.6. Every host pool and the workspace send these
+# diagnostic categories to the security workspace, which exports their tables to Splunk.
+# The Splunk detections in infra/splunk/detections/vdi-sessions.yaml raise repeated failed
+# connections, one account connected from two client addresses at once, a session host
+# the VDI root does not build, and silence.
+monitoring:
+  host_pool_categories: [Checkpoint, Error, Management, Connection, HostRegistration, NetworkData, SessionHostManagement]
+  workspace_categories: [Checkpoint, Error, Management, Feed]
+  detections: infra/splunk/detections/vdi-sessions.yaml
+  # Failed connections from one account in 15 minutes before Splunk raises it.
+  failed_connections_per_user: 5
+  # Session hosts are named avd-<first four letters of the pool>-NN by the VDI root.
+  host_name_pattern: '^avd-[a-z]{2,4}-[0-9]{2}$'
+
+# Ending remote sessions, NE-2.7.8, under IRP Section 5. The ISSO on call or the ISSM
+# approves, and a Platform Cloud Administrator runs end_sessions.py from a privileged
+# access workstation with Contributor on the VDI spoke, activated through PIM. It logs off
+# a user's desktop sessions in every pool, or drains a whole pool and logs off everyone on
+# it. The proxy path ends when the account's sessions are revoked in Entra ID, which the
+# existing playbook does. The capability is exercised once a year, on a test account and
+# the developer pool outside working hours, and the record kept as evidence.
+disconnect:
+  approved_by: [ISSO on call, ISSM]
+  performed_by: KESTREL Platform Cloud Administrators
+  role: Contributor
+  surface: "spoke:vdi"
+  script: infra/network/end_sessions.py
+  record_id: 'INC-\d{4}-\d{4}'
+  within_minutes: 15
+  exercise: { cadence: annual, team: Platform Team, with: Security Team }
