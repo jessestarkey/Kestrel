@@ -1,0 +1,298 @@
+# KESTREL's policy framework. GV-1.1.1 to GV-1.1.3.
+#
+# One file holds the tier structure (GV-1.1.1), the policy statements and the documents
+# that carry each one out (GV-1.1.2), and the taxonomy and scope of every document
+# (GV-1.1.3). tools/policy/wiki.py writes the System Security Policy page and the
+# Governance Program Charter's mapping table from it. tools/policy/check.py traces each
+# statement to the SCTM's policy and procedures row for its family, so the mapping cites
+# the SCTM rather than restating its control set.
+#
+# NOTIONAL: KESTREL is fictional. The enterprise policy, its issue date, and the policy's
+# signature are invented.
+
+# The tier above KESTREL's policy. Its delivery record is
+# evidence/GV-1.1.1/delivery-enterprise-policy.md.
+parent:
+  name: The parent organization's enterprise cybersecurity policy, notional
+  received: 2028-05-12
+  received_by: Program manager, Dana Whitfield
+
+policy:
+  name: KESTREL System Security Policy
+  page: System-Security-Policy
+  version: '1.0'
+  issued: 2028-05-12
+  signed_by: Program manager, Dana Whitfield
+  review: Each year, and on a boundary change, a re-categorization, the AO's retailoring of the control set, or a serious incident
+
+# GV-1.1.1: what each tier is, who approves it, and what it cites. A document cites the
+# tier directly above it by name and version.
+tiers:
+  policy:
+    rank: 1
+    is: A statement of what KESTREL requires and who is accountable for it, with no values or steps
+    approved_by: The program manager
+    cites: The parent organization's enterprise policy and DoD issuances
+  standard:
+    rank: 2
+    is: A governing plan or charter that sets assessable mandatory values, such as cadences, thresholds, and approved configurations
+    approved_by: The Configuration Control Board, or the AO where the AO reserves approval
+    cites: The KESTREL System Security Policy
+  procedure:
+    rank: 3
+    is: A runbook or work instruction that states the steps to meet a standard
+    approved_by: The ISSM
+    cites: The standard it carries out
+
+# GV-1.1.3: the scope values a document may bind. The policy binds every value here. A
+# document may narrow its scope but never widen it beyond the policy's.
+scope:
+  locations:
+    il5-cloud: The IL5 cloud's hub, ten spokes, and recovery network
+    data-center: The mission data center
+    alternate-site: The alternate site, in a parent organization facility
+    it-ot-dmz: The IT/OT DMZ between the data center and the ground segment
+    ground-segment: The ground segment control-system enclave, namely the ground control stations, launch and recovery equipment, and ground segment network
+    fleet: The UAS fleet, including aircraft operating disconnected in flight
+    performer-laptops: The performer laptops that hold source code and reach the VDI
+  populations:
+    government: Government staff with a KESTREL account
+    performer: Performer and subcontractor staff
+    partner: Partner nation users
+    vendor: Vendor support staff
+    cssp: CSSP analysts
+  # The SADD requires the control-system and air-gapped enclaves to be named, so a
+  # statement written around enterprise IT does not leave them ungoverned.
+  enclaves:
+    control-system: ground-segment
+    air-gapped: KESTREL has no air-gapped enclave. Aircraft that operate disconnected in flight are bound as part of the fleet.
+  excluded:
+    - The IL6 enclave, a separate system beyond flows F12 and F13, under its own authorization
+    - Parent organization facilities and personnel security, held by the PSO under the enterprise policy
+
+# GV-1.1.3: every document in the framework, its tier, and its scope. "all" binds every
+# value of that scope list. names are the phrases the SCTM uses for the document. supports
+# lists families a standard sets values for without holding the family's procedures.
+documents:
+  policy:
+    title: KESTREL System Security Policy
+    tier: policy
+    page: System-Security-Policy
+    names: [system security policy]
+    locations: all
+    populations: all
+  charter:
+    title: Governance Program Charter
+    tier: standard
+    page: Governance-Program-Charter
+    names: [Governance Program Charter]
+    owner: PMO ISSE
+    locations: all
+    populations: all
+  amp:
+    title: Account Management Plan (AMP)
+    tier: standard
+    page: Account-Management-Plan
+    names: [Account Management Plan]
+    owner: IT Operations
+    locations: all
+    populations: all
+  cmp:
+    title: Configuration Management Plan (CMP)
+    tier: standard
+    page: Configuration-Management-Plan
+    names: [Configuration Management Plan, CMP]
+    owner: Platform Team
+    locations: all
+    populations: [government, performer, vendor]
+  vpmp:
+    title: Vulnerability and Patch Management Plan (VPMP)
+    tier: standard
+    page: Vulnerability-and-Patch-Management-Plan
+    names: [Vulnerability and Patch Management Plan]
+    owner: Security Team
+    locations: all
+    populations: [government, performer, vendor, cssp]
+  rmpc:
+    title: Risk Management Program Charter
+    tier: standard
+    page: Risk-Management-Program-Charter
+    names: [Risk Management Program Charter]
+    owner: ISSM
+    locations: all
+    populations: [government, performer]
+  asp:
+    title: Application Security Plan (ASP)
+    tier: standard
+    page: Application-Security-Plan
+    names: [Application Security Plan]
+    supports: [SA, SI]
+    owner: PMO ISSE
+    locations: [il5-cloud, data-center, it-ot-dmz, ground-segment, fleet, performer-laptops]
+    populations: [government, performer, vendor]
+  aisp:
+    title: AI/ML Security Plan (AISP)
+    tier: standard
+    page: AI-ML-Security-Plan
+    names: [AI/ML Security Plan]
+    supports: [SA, SI, RA]
+    owner: ML lead
+    locations: [il5-cloud, data-center, it-ot-dmz, fleet, performer-laptops]
+    populations: [government, performer, vendor]
+  dmp:
+    title: Data Management Plan (DMP)
+    tier: standard
+    page: Data-Management-Plan
+    names: [Data Management Plan]
+    supports: [MP, SC]
+    owner: Data Team
+    locations: all
+    populations: all
+  kmp:
+    title: Key Management Plan (KMP)
+    tier: standard
+    page: Key-Management-Plan
+    names: [Key Management Plan]
+    owner: Platform Team (Tier 0 administrators)
+    locations: all
+    populations: [government, performer]
+  irp:
+    title: Incident Response Plan (IRP)
+    tier: standard
+    page: Incident-Response-Plan
+    names: [Incident Response Plan]
+    owner: ISSM
+    locations: all
+    populations: all
+  cp:
+    title: Contingency Plan (CP)
+    tier: standard
+    page: Contingency-Plan
+    names: [Contingency Plan]
+    owner: IT Operations
+    locations: all
+    populations: [government, performer, cssp]
+  scrm:
+    title: Supply Chain Risk Management Plan (SCRM)
+    tier: standard
+    page: Supply-Chain-Risk-Management-Plan
+    names: [Supply Chain Risk Management Plan]
+    owner: Supply chain lead
+    locations: all
+    populations: [government, performer, vendor]
+  conmon:
+    title: Continuous Monitoring Plan (ConMon)
+    tier: standard
+    page: Continuous-Monitoring-Plan
+    names: [Continuous Monitoring Plan]
+    owner: ISSM
+    approved_by_ao: true
+    locations: all
+    populations: [government, performer, cssp]
+  privacy:
+    title: Privacy Program Charter and Policy
+    tier: standard
+    page: Privacy-Program-Charter-and-Policy
+    names: [Privacy Program Charter and Policy]
+    owner: Privacy officer
+    locations: all
+    populations: all
+  aigov:
+    title: AI/ML Governance Charter, including the responsible AI policy
+    tier: standard
+    page: AI-ML-Governance-Charter
+    names: [AI/ML Governance Charter]
+    supports: []
+    note: No 800-53 family. It sets the AI/ML Governance Review Board's criteria.
+    owner: Chief engineer
+    locations: [il5-cloud, data-center, it-ot-dmz, fleet]
+    populations: [government, performer, vendor]
+  media:
+    title: Media Protection Procedures
+    tier: standard
+    page: Media-Protection-Procedures
+    names: [media protection procedures]
+    owner: Fleet Operations and IT Operations
+    locations: all
+    populations: [government, performer, vendor]
+  training:
+    title: The ISSM's training procedures
+    tier: procedure
+    names: [training procedures]
+    owner: ISSM
+    under: charter
+    locations: all
+    populations: all
+  logging:
+    title: The Security Team's logging procedures
+    tier: procedure
+    names: [logging procedures]
+    owner: Security Team
+    under: conmon
+    locations: all
+    populations: [government, performer, cssp]
+
+# GV-1.1.2: one statement per control family. procedures names the documents that hold
+# the family's procedures, each of which the SCTM's policy and procedures row for that
+# family must name. A family held outside KESTREL names its holder instead, and the SCTM
+# must show that row as inherited. A new family in the SCTM with no statement fails the
+# check, which is how a retailoring finds the policy that must change.
+statements:
+  AC:
+    statement: Access to KESTREL is granted by role, for the least privilege the role needs, to identities that are proofed, sponsored, and reviewed on a fixed cadence.
+    procedures: [amp]
+  AT:
+    statement: Every user is trained before receiving access and each year after, and every person in a security role completes the training that role requires.
+    procedures: [training]
+  AU:
+    statement: KESTREL records security-relevant events from every component, protects the records from change, and keeps them for the periods the standards set.
+    procedures: [logging]
+  CA:
+    statement: KESTREL's controls are assessed before authorization and monitored continuously after it, on the cadence the AO approves.
+    procedures: [conmon]
+  CM:
+    statement: Every component is built from an approved baseline and changed only through controlled change, with security impact weighed before approval.
+    procedures: [cmp]
+  CP:
+    statement: KESTREL plans, tests, and keeps the means to restore its mission functions within the recovery objectives the business impact analysis sets.
+    procedures: [cp]
+  IA:
+    statement: Every person, device, and workload is uniquely identified and authenticated, with phishing-resistant authentication for people.
+    procedures: [amp]
+  IR:
+    statement: KESTREL detects, reports, contains, and recovers from incidents, and reports them to the AO and the CSSP within the times the standards set.
+    procedures: [irp]
+  MA:
+    statement: Maintenance is scheduled, approved, recorded, and performed only by authorized staff with approved tools.
+    procedures: [cmp]
+  MP:
+    statement: Media holding KESTREL information is marked, protected, transported, and sanitized according to the information it holds.
+    procedures: [media]
+  PE:
+    holder: The parent organization's enterprise policy, through the PSO, and Azure Government for the cloud regions
+  PL:
+    statement: KESTREL's security is planned and documented in the SSP and the governing plans, and every user agrees to the rules of behavior before access.
+    procedures: [charter]
+  PM:
+    statement: The program manager runs KESTREL's security program through the roles, boards, and plans the Governance Program Charter sets.
+    procedures: [charter]
+  PS:
+    holder: The parent organization's enterprise policy, through the PSO
+  PT:
+    statement: Personal information is processed only for an authorized purpose, minimized, and handled under the Privacy Program Charter and Policy.
+    procedures: [privacy]
+  RA:
+    statement: KESTREL assesses risk continuously, scans for vulnerabilities, and remediates them within the times the standards set.
+    procedures: [rmpc, vpmp]
+  SA:
+    statement: Every acquisition states its security requirements, and every contract carries the security clauses its supplier's risk requires.
+    procedures: [scrm]
+  SC:
+    statement: KESTREL protects information in transit and at rest with approved cryptography, and separates its networks by trust zone with deny-by-default boundaries.
+    procedures: [kmp, cmp]
+  SI:
+    statement: KESTREL remediates flaws, protects against malicious code, and verifies the integrity of its software, firmware, and information.
+    procedures: [vpmp]
+  SR:
+    statement: KESTREL buys only from assessed suppliers and authorized sources, inspects what it receives, and manages supply chain risk across each component's life.
+    procedures: [scrm]

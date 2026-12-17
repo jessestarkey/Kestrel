@@ -2,7 +2,7 @@
 
 ## AT-1
 
-The program manager will issue the awareness and training policy as part of KESTREL's system security policy. The ISSM's training procedures will carry it out. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the awareness and training policy as part of KESTREL's system security policy, version 1.0. The ISSM's training procedures will carry it out, and the ISSM approves them. The policy and the procedures are each reviewed at least once a year.
 
 ## AT-2
 

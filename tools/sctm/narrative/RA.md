@@ -2,7 +2,7 @@
 
 ## RA-1
 
-The program manager will issue the risk assessment policy as part of KESTREL's system security policy. The Risk Management Program Charter and the Vulnerability and Patch Management Plan will hold the procedures. The Configuration Control Board will approve them, and each will be reviewed at least once a year.
+The program manager has issued the risk assessment policy as part of KESTREL's system security policy, version 1.0. The Risk Management Program Charter and the Vulnerability and Patch Management Plan will hold the procedures. The Configuration Control Board approves them, and the policy and each document are reviewed at least once a year.
 
 ## RA-2
 

@@ -2,7 +2,7 @@
 
 ## IR-1
 
-The program manager will issue the incident response policy as part of KESTREL's system security policy. The Incident Response Plan holds the procedures, and the Configuration Control Board approved its interim version on 2028-02-03. The board will approve the policy and the full IRP, and each will be reviewed at least once a year.
+The program manager has issued the incident response policy as part of KESTREL's system security policy, version 1.0. The Incident Response Plan holds the procedures, and the Configuration Control Board approved its interim version on 2028-02-03. The board will approve the full IRP, and the policy and the plan are each reviewed at least once a year.
 
 ## IR-2
 
