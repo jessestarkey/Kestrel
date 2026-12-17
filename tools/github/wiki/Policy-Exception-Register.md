@@ -1,0 +1,74 @@
+> **Notional system.** KESTREL is fictional. This page stands in for the exception register in KESTREL's self-hosted Jira Service Management. The exceptions it lists are notional.
+
+# Policy Exception Register
+
+This page lists every exception to a KESTREL policy, standard, or procedure, wherever it is held. An exception a gate or scan reads stays in that tool's own register, beside the rule it relaxes. Every other exception is held in the policy register. The [Governance Program Charter](Governance-Program-Charter), Section 5, sets how an exception is requested, approved, and ended.
+
+**NIST Control Mapping:** None. The SABER leaves Policy Exception Management unmapped.
+
+*Traces to GV-2.2.1 and GV-2.2.2.*
+
+**How it is kept.** This page is generated from [`register.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/register.yaml) and the registers it indexes. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/check.py) in the Validate infrastructure workflow fails when an exception passes its end date, runs longer than 1 year from its approval, or lacks its owner, approver, or compensating measures. It reports each exception that ends within 30 days, so the owner can remediate, re-justify, or escalate it in time. It also fails when an exception-shaped list appears anywhere in the repository outside this index.
+
+---
+
+## Requesting an Exception
+
+Every exception starts as a Policy Exception request in the KESTREL Service Desk. It records these fields: Requirement, Reason, Scope, Compensating measures, End date, Owner, Team the requirement blocks. A request missing its requirement or its end date is refused. The ISSM scores the risk, and approval follows Risk Acceptance Process (`RK-1.4`) through an acceptance of source kind Policy exception.
+
+---
+
+## Current Exceptions
+
+Every exception in force, from every register. An exception that is recorded but not active, such as one waiting on the AO, is listed under its register below.
+
+| Register | Exception | Owner | Approved by | Approved | Ends | Renewals |
+|---|---|---|---|---|---|---|
+| Branch protection exceptions | kestrel/fleet/payload-vendor-a-sdk | Platform Team | ISSM | 2028-05-01 | 2028-07-30 | 1 |
+| Threat prevention promotion extensions | CCB-2027-097 | Security Team | Security Team (ISSO, Kendra Voss) | 2028-04-24 | 2028-07-31 | 0 |
+| Hardening waivers | HW-001 | Platform Team | CCB-2027-015 | 2027-08-25 | 2028-08-25 | 0 |
+
+---
+
+## Registers
+
+Each tool register stays where its tool reads it. The outcome named beside it sets its own rules, and this page holds it to the common ones too.
+
+| Register | Outcome | File | Active | Inactive | Own term limit |
+|---|---|---|---|---|---|
+| Branch protection exceptions | AP-4.1 | [`infra/gitlab/branch-protection.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/branch-protection.yaml) | 1 | 0 | 90 days |
+| Hardening waivers | AP-2.16 | [`infra/policy/hardening/waivers.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening/waivers.yaml) | 1 | 0 | None |
+| Accepted container image vulnerabilities | AP-2.5 | [`infra/policy/vulnerability-exceptions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/vulnerability-exceptions.yaml) | 0 | 0 | None |
+| Admission control exemptions | AP-2.19 | [`infra/policy/exemptions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/exemptions.yaml) | 0 | 0 | None |
+| Release threshold overrides | AP-4.5 | [`infra/policy/release-risk/overrides.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/release-risk/overrides.yaml) | 0 | 0 | None |
+| Remediation deadline exceptions | DI-4.8 | [`infra/vpmp/exceptions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/vpmp/exceptions.yaml) | 0 | 0 | None |
+| Retained insecure protocols | NE-1.3 | [`infra/network/insecure-protocols.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/insecure-protocols.yaml) | 0 | 0 | None |
+| File transfer exception | DA-2.3 | [`infra/transfer/paths.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/transfer/paths.yaml) | 0 | 1 | None |
+| Hardware sourcing exceptions | GV-3.4 | [`tools/provenance/sources.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/sources.yaml) | 0 | 0 | None |
+| Threat prevention promotion extensions | NE-3.2 | [`infra/network/threat-prevention.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml) | 1 | 0 | None |
+| Policy exceptions | GV-2.2 | [`tools/exceptions/register.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/register.yaml) | 0 | 0 | None |
+
+---
+
+## Not Exceptions
+
+These lists look like exception registers but hold something else, so the common rules do not apply to them.
+
+| File | Key | Why it is not an exception |
+|---|---|---|
+| `infra/policy/exemptions.yaml` | `exemptions` | Azure Policy exemptions the board approved as permanent design, each with conditions the plan rules enforce |
+| `infra/ansible/roles/stig_rhel9/defaults/main.yml` | `stig_rhel9_common_deviations` | Board-approved STIG tailoring |
+| `infra/ansible/roles/stig_rhel9/defaults/main.yml` | `stig_rhel9_deviations` | Board-approved STIG tailoring for one image |
+| `infra/ansible/roles/stig_windows/defaults/main.yml` | `stig_windows_deviations` | Board-approved STIG tailoring for one image |
+| `infra/ansible/image-rhel9.yml` | `[].roles[].vars.stig_rhel9_deviations` | The image's use of the STIG tailoring above |
+| `infra/network/device-baselines.yaml` | `classes[].deviations` | Board-approved tailoring of each network device class's baseline |
+| `infra/identity/roles.yaml` | `security_exceptions` | Named write roles in the role design, held to the role catalog's rules |
+| `infra/policy/iac/baseline.yaml` | `disabled_rules` | Scanner tuning, reviewed each quarter under the IaC scanning baseline |
+| `infra/policy/iac/baseline.yaml` | `file_suppressions` | Scanner tuning, reviewed each quarter under the IaC scanning baseline |
+| `infra/policy/iac/baseline.yaml` | `dismissed` | False positives, reviewed each quarter under the IaC scanning baseline |
+| `infra/policy/sast/baseline.yaml` | `disabled_rules` | Scanner tuning, reviewed under the SAST false-positive baseline |
+| `infra/gitlab/secret-detection/settings.yaml` | `push_protection.overrides` | Who may adjudicate a skipped push, not a standing permission |
+| `infra/policy/dependencies/criteria.yaml` | `licenses.accepted` | The licenses the standard allows |
+| `tools/risk/acceptances.yaml` | `acceptances[].extensions` | Risk acceptance extensions, held to the Risk Acceptance Process by its own check |
+| `infra/kubernetes/admission/policies/constraints/*` | `spec.parameters.exemptions` | The admission register's entries, mirrored into each constraint and compared by the admission check |
+| `infra/kubernetes/admission/policies/templates/*` | `spec.crd.spec.validation.openAPIV3Schema.properties.exemptions` | The schema of the mirrored entries |

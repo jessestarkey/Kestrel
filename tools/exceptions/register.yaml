@@ -1,0 +1,158 @@
+# KESTREL's policy exception register. GV-2.2.1 and GV-2.2.2, under Governance Program
+# Charter Section 5.
+#
+# A policy exception is a time-bound permission to depart from a requirement that a
+# policy, standard, or procedure sets. KESTREL holds exceptions in two places. An
+# exception that a gate or scan reads stays in that tool's own register, beside the rule
+# it relaxes, so the tool keeps enforcing its end date. Every other exception is held in
+# this file. Thus this file does three things:
+#   request     the Policy Exception request type every exception starts from
+#   registers   the tool registers, each read in place with its field names
+#   exceptions  the exceptions no tool register holds
+# tools/exceptions/check.py reads every entry from all of them, holds each to the common
+# rules below, and reports each one that ends within the notice period.
+# tools/exceptions/wiki.py writes the Policy Exception Register page from the same reads.
+# check.py also scans infra/ and tools/ for exception-shaped keys, so a new tool register
+# cannot start outside this index.
+
+# GV-2.2.1. The request. The ISSM scores the risk the exception creates, and approval
+# follows Risk Acceptance Process (RK-1.4) through an acceptance of source kind Policy
+# exception, so the acceptance ladder sets who may approve it.
+request:
+  service_desk: KESTREL Service Desk
+  request_type: Policy Exception
+  fields: [Requirement, Reason, Scope, Compensating measures, End date, Owner, Team the requirement blocks]
+  # A request missing either of these is refused at intake, since an exception with no
+  # requirement or no end is a policy change made through the wrong channel.
+  refuse_without: [Requirement, End date]
+  scored_by: ISSM
+  acceptance_kind: Policy exception
+
+# GV-2.2.2. The common rules. No exception runs longer than max_days from its approval.
+# The owner and the approver are notified notice_days before the end, and choose to
+# remediate, re-justify, or escalate. An exception renewed more than
+# renewals_before_committee times goes to the steering committee before it is renewed again.
+max_days: 365
+notice_days: 30
+renewals_before_committee: 1
+
+# The tool registers. fields maps the common names to the register's own: id, reason,
+# compensating, approver, approved, ends, owner, and renewals. A value starting with "="
+# is a fixed value for every entry. Where a register keeps no reason or compensating
+# measures, its approver field must cite the board decision or risk acceptance that holds
+# them. A register whose entries carry no owner names the team that owns them. ends_from
+# names a field citing a risk acceptance whose expiry is the entry's end. max_days is the
+# register's own limit where it is tighter than the common one.
+registers:
+  - id: branch-protection
+    title: Branch protection exceptions
+    outcome: AP-4.1
+    file: infra/gitlab/branch-protection.yaml
+    path: exceptions
+    owner: Platform Team
+    max_days: 90
+    fields: { id: project, reason: reason, compensating: compensating, approver: approved_by, approved: approved, ends: expires, renewals: renewals }
+  - id: hardening-waivers
+    title: Hardening waivers
+    outcome: AP-2.16
+    file: infra/policy/hardening/waivers.yaml
+    path: waivers
+    fields: { id: id, reason: justification, compensating: compensating_control, approver: decision, approved: approved, ends: expires, owner: owner }
+  - id: container-vulnerabilities
+    title: Accepted container image vulnerabilities
+    outcome: AP-2.5
+    file: infra/policy/vulnerability-exceptions.yaml
+    path: accepted
+    owner: Owning team of the image
+    fields: { id: cve, approver: decision, ends: expires }
+  - id: admission-exemptions
+    title: Admission control exemptions
+    outcome: AP-2.19
+    file: infra/policy/exemptions.yaml
+    path: admission
+    owner: Platform Team
+    fields: { id: image, approver: decision, ends: expires }
+  - id: release-overrides
+    title: Release threshold overrides
+    outcome: AP-4.5
+    file: infra/policy/release-risk/overrides.yaml
+    path: overrides
+    owner: Owning team of the release
+    fields: { id: id, approver: acceptance }
+    ends_from: acceptance
+  - id: remediation-deadlines
+    title: Remediation deadline exceptions
+    outcome: DI-4.8
+    file: infra/vpmp/exceptions.yaml
+    path: exceptions
+    owner: Owning team of the asset
+    fields: { id: id, approver: acceptance, approved: requested }
+    ends_from: acceptance
+  - id: insecure-protocols
+    title: Retained insecure protocols
+    outcome: NE-1.3
+    file: infra/network/insecure-protocols.yaml
+    path: exceptions
+    owner: Platform Team
+    fields: { id: id, compensating: monitoring, approver: decision, ends: review_by }
+  - id: transfer
+    title: File transfer exception
+    outcome: DA-2.3
+    file: infra/transfer/paths.yaml
+    path: exceptions
+    owner: Fleet Operations
+    # TX-1 stays inactive unless the AO re-dates CCSD tailoring action 3, so it counts only once active.
+    active_field: active
+    fields: { id: id, reason: what, compensating: compensating, approver: "=The AO, through CCSD tailoring action 3", ends: until }
+  - id: hardware-sourcing
+    title: Hardware sourcing exceptions
+    outcome: GV-3.4
+    file: tools/provenance/sources.yaml
+    path: exceptions
+    owner: Supply chain lead
+    fields: { id: what, reason: what, compensating: "=Heightened inspection of every part received", approver: acceptance, approved: approved, ends: ends }
+  - id: threat-prevention
+    title: Threat prevention promotion extensions
+    outcome: NE-3.2
+    file: infra/network/threat-prevention.yaml
+    path: modes.*.extension
+    owner: Security Team
+    fields: { id: decision, reason: reason, compensating: "=The paths stay in alert mode, so every critical, high, and medium threat is still raised", approver: by, approved: recorded, ends: until }
+
+# Keys that look like exceptions but are not, with the reason for each. A permanent
+# departure approved by the board is a change to the standard, recorded where the standard
+# is, and reviewed on that standard's cycle. A tuning entry adjudicates a scanner's false
+# positive. Neither has an end date to enforce, so neither is a policy exception.
+not_exceptions:
+  - { file: infra/policy/exemptions.yaml, path: exemptions, why: "Azure Policy exemptions the board approved as permanent design, each with conditions the plan rules enforce" }
+  - { file: infra/ansible/roles/stig_rhel9/defaults/main.yml, path: stig_rhel9_common_deviations, why: Board-approved STIG tailoring, stricter than the rule it replaces }
+  - { file: infra/ansible/roles/stig_rhel9/defaults/main.yml, path: stig_rhel9_deviations, why: Board-approved STIG tailoring for one image }
+  - { file: infra/ansible/roles/stig_windows/defaults/main.yml, path: stig_windows_deviations, why: Board-approved STIG tailoring for one image }
+  - { file: infra/ansible/image-rhel9.yml, path: "[].roles[].vars.stig_rhel9_deviations", why: "The image's use of the STIG tailoring above" }
+  - { file: infra/network/device-baselines.yaml, path: "classes[].deviations", why: Board-approved tailoring of each network device class's baseline }
+  - { file: infra/identity/roles.yaml, path: security_exceptions, why: "Named write roles in the role design, held to the role catalog's rules" }
+  - { file: infra/policy/iac/baseline.yaml, path: disabled_rules, why: "Scanner tuning, reviewed each quarter under the IaC scanning baseline" }
+  - { file: infra/policy/iac/baseline.yaml, path: file_suppressions, why: "Scanner tuning, reviewed each quarter under the IaC scanning baseline" }
+  - { file: infra/policy/iac/baseline.yaml, path: dismissed, why: "False positives, reviewed each quarter under the IaC scanning baseline" }
+  - { file: infra/policy/sast/baseline.yaml, path: disabled_rules, why: "Scanner tuning, reviewed under the SAST false-positive baseline" }
+  - { file: infra/gitlab/secret-detection/settings.yaml, path: push_protection.overrides, why: "Who may adjudicate a skipped push, not a standing permission" }
+  - { file: infra/policy/dependencies/criteria.yaml, path: licenses.accepted, why: The licenses the standard allows }
+  - { file: tools/risk/acceptances.yaml, path: "acceptances[].extensions", why: "Risk acceptance extensions, held to the Risk Acceptance Process by its own check" }
+  - { file: "infra/kubernetes/admission/policies/constraints/*", path: spec.parameters.exemptions, why: "The admission register's entries, mirrored into each constraint and compared by the admission check" }
+  - { file: "infra/kubernetes/admission/policies/templates/*", path: spec.crd.spec.validation.openAPIV3Schema.properties.exemptions, why: The schema of the mirrored entries }
+
+# The exceptions no tool register holds. Each entry:
+#   id            PEX-YYYY-NNN
+#   request       the Policy Exception request's key
+#   requirement   the document key in tools/policy/framework.yaml and the section or
+#                 statement departed from
+#   scope         what the exception covers
+#   reason, compensating, owner, blocks
+#   acceptance    the ACC entry in tools/risk/acceptances.yaml, of kind Policy exception
+#   approved, ends   the acceptance's decision date, and an end no later than its expiry
+#   renewals      how many times it has been renewed
+#   status        granted, remediated, re-justified, escalated, or expired
+#   outcome       at the end, what was done and where, such as the POA&M item an expired
+#                 exception became
+# None has been needed yet.
+exceptions: []

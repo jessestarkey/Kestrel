@@ -11674,6 +11674,23 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-2.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-2.4.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-2.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-2.4.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-2.4.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-2.4.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -11703,6 +11720,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "full"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-2.4.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-2.4.1"
             }
           ],
           "by-components": [

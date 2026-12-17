@@ -92,3 +92,5 @@ exceptions:
     # a key GitLab cannot verify. First approved 2028-02-04.
     approved: 2028-05-01
     expires: 2028-07-30
+    # Terms renewed after the first, read by the policy exception register (GV-2.2.2).
+    renewals: 1

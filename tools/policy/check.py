@@ -16,6 +16,15 @@ The rules:
       control-system enclave as a location and states the air-gapped case.
   (5) Pages. Every document with a page has one in the wiki, and the policy page is the
       one wiki.py writes.
+  (6) Lifecycle (GV-2.1.1 and GV-2.1.2). Drafting names an author, a template for every
+      tier, and the coordination a draft completes. Every document is reviewed at least
+      each year, on named triggers, and the charter's Section 1 states the cadence, the
+      notice, and every trigger. A page past its review date fails, unless the register
+      schedules its first review, and one due within the notice period is reported.
+  (7) Publication (GV-2.1.4). Every page carries its version, date, and approving
+      authority, and a version history whose last row is that version and date, never
+      after the clock. The approving authority is the one its tier names. The
+      control-system enclave's copy is provided for.
 
 Run from the repository root: python tools/policy/check.py [framework.yaml] [sctm.md]
 """
@@ -32,6 +41,10 @@ errors = []
 
 
 def day(v):
+    # DATE-PENDING is a lane's placeholder for an approval the coordinator dates. Until
+    # it is filled it reads as the clock's date.
+    if str(v).strip() == 'DATE-PENDING':
+        return clock
     return v if isinstance(v, dt.date) else dt.date.fromisoformat(str(v))
 
 
@@ -125,9 +138,71 @@ for k, d in docs.items():
     if d.get('page') and not os.path.exists(os.path.join(WIKI, d['page'] + '.md')):
         errors.append(f'{k}: names wiki page {d["page"]}, which does not exist')
 
+# (6) Lifecycle.
+lc = fw.get('lifecycle') or {}
+dr, rv, pub = lc.get('drafting') or {}, lc.get('review') or {}, lc.get('publication') or {}
+if not dr.get('author') or set(dr.get('templates') or {}) != set(tiers) or not dr.get('coordination') or not dr.get('contributors'):
+    errors.append('lifecycle: drafting needs an author, contributors, a template for every tier, and the coordination a draft completes')
+every, notice = rv.get('every_days') or 0, rv.get('notice_days') or 0
+if not 0 < every <= 365 or not 0 < notice < every or not rv.get('triggers'):
+    errors.append('lifecycle: every document is reviewed at least each year, with a notice period and named triggers')
+charter_text = open(os.path.join(WIKI, 'Governance-Program-Charter.md'), encoding='utf-8').read().replace('\r\n', '\n')
+sec1 = ' '.join(charter_text.split('\n## 1. ', 1)[-1].split('\n## 2. ', 1)[0].split())
+for t in rv.get('triggers') or []:
+    if t not in sec1:
+        errors.append(f'the charter\'s Section 1 does not name the review trigger "{t}"')
+for phrase in ('every year', f'{notice} days'):
+    if phrase not in sec1:
+        errors.append(f'the charter\'s Section 1 does not state "{phrase}"')
+for step in dr.get('coordination') or []:
+    if step not in sec1:
+        errors.append(f'the charter\'s Section 1 does not state the coordination step "{step}"')
+
+# (7) Publication, and the review dates it shows.
+if {'version', 'date', 'approving authority', 'version history'} - set(pub.get('carries') or []) or not pub.get('publishers'):
+    errors.append('lifecycle: publication must name its publishers and carry the version, date, approving authority, and history')
+if pub.get('enclave_copy') != scope['enclaves']['control-system']:
+    errors.append('lifecycle: publication must provide for the control-system enclave\'s copy')
+notices = []
+
+
+def review(k, when, due_override):
+    due = day(due_override) if due_override else when + dt.timedelta(days=every)
+    if due < clock:
+        errors.append(f'{k}: its review was due {due}, a year after its {when} version')
+    elif (due - clock).days <= notice:
+        notices.append(f'{k}: review due {due}')
+
+
+review('policy', issued, fw['policy'].get('review_due'))
+for k, d in docs.items():
+    if k == 'policy' or not d.get('page') or not os.path.exists(os.path.join(WIKI, d['page'] + '.md')):
+        continue
+    t = open(os.path.join(WIKI, d['page'] + '.md'), encoding='utf-8').read().replace('\r\n', '\n')
+    ver = re.search(r'^\| [^|\n]*Version \| ([^|\n]+) \|$', t, re.M)
+    date = re.search(r'^\| Date \| ([^|\n]+) \|$', t, re.M)
+    appr = re.search(r'^\| Approved By \| ([^|\n]+) \|$', t, re.M)
+    hist = re.findall(r'^\| ([0-9][^|\n]*?) \| (\d{4}-\d{2}-\d{2}|DATE-PENDING) \|', t.split('### Version History', 1)[-1], re.M) \
+        if '### Version History' in t else []
+    if not (ver and date and appr and hist):
+        errors.append(f'{k}: its page must carry its version, date, approving authority, and version history')
+        continue
+    v, when = ver.group(1).split(',')[0].strip(), date.group(1).strip()
+    if hist[-1] != (v, when):
+        errors.append(f'{k}: version {v} of {when} is not the last row of its history, {hist[-1][0]} of {hist[-1][1]}')
+    if day(when) > clock:
+        errors.append(f'{k}: is dated after the clock')
+    a = appr.group(1)
+    want = ('AO',) if d.get('approved_by_ao') else ('Configuration Control Board', "Each section's own authority")
+    if d['tier'] == 'standard' and not any(w in a for w in want):
+        errors.append(f'{k}: is approved by "{a}", not the authority its tier names')
+    review(k, day(when), d.get('review_due'))
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
+for n in notices:
+    print(f'notice: {n}')
 held = sum(1 for s in stmts.values() if not s.get('holder'))
 print(f'{len(stmts)} families mapped, {held} by KESTREL statements and {len(stmts) - held} held outside KESTREL, '
-      f'across {len(docs)} documents in three tiers')
+      f'across {len(docs)} documents in three tiers, each published with its version and reviewed within {every} days')

@@ -40,7 +40,7 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 
 ## 1. Purpose, Scope, and Policy Framework
 
-*Traces to GV-1.1.1, GV-1.1.2, GV-1.1.3, GV-2.1.1, GV-2.1.2, and GV-2.1.3.*
+*Traces to GV-1.1.1, GV-1.1.2, GV-1.1.3, GV-2.1.1, GV-2.1.2, GV-2.1.3, and GV-2.1.4.*
 
 **NIST Control Mapping:** PM-1 (partial).
 
@@ -76,13 +76,20 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 | [Media Protection Procedures](Media-Protection-Procedures) | Standard | MP |
 | The ISSM's training procedures | Procedure | AT |
 | The Security Team's logging procedures | Procedure | AU |
+| [KESTREL Rules of Behavior](Rules-of-Behavior) | Standard | PL (supporting) |
 <!-- policy-map:end -->
 
 **Scope statements.** Each document names the locations and populations it binds, from the values the policy defines in its Section 2. The policy names the ground segment as KESTREL's control-system enclave and records that KESTREL has no air-gapped enclave. A standard may narrow its own scope but never widen it.
 
-**Drafting.** The document's owner drafts it from its SABER template in Confluence. The owner is named in the SADD, such as the ISSM for the IRP or the Platform Team for the CMP. The owner coordinates with every team the document names, and the ISSM reviews it before it goes for approval.
+**Drafting.** The document's owner, named in the System Security Policy's document register, drafts it in Confluence from its tier's template. A standard starts from the SABER template for its plan type, such as the AMP template for the AMP. A procedure follows the step, owner, and evidence form of the standard it carries out. Every team the document names as performing a step contributes to the draft. A draft then completes three coordination steps, in order:
 
-**Review.** Every document is reviewed each year. It is reviewed earlier when an incident, an assessment, or a significant change calls for it. A boundary change, a re-categorization, or the AO's retailoring of the control set also triggers a review. It covers the system security policy and every standard the change touches.
+1. Each contributing team's lead concurs in the draft.
+2. The PMO ISSE confirms the control mapping against the SCTM.
+3. The ISSM reviews the draft before it goes for approval.
+
+**Review and approval.** Every document is reviewed every year, within 365 days of the date of its current version. It is reviewed earlier on any of six triggers: a boundary change, a re-categorization, the AO's retailoring of the control set, a serious incident, an assessment finding against the document, or a significant change. A trigger covers the system security policy and every standard the change touches. The policy framework check reports each review that falls due within 30 days, and the ISSM sends that notice to the owner. A review that changes nothing still adds a row to the version history, so the page's date shows the review. The authority the tier table names approves each new version before it takes effect. The AO approves the ConMon plan and the rules of behavior.
+
+**Publication.** An approved document is published in Confluence, whose page history is its version control. Every population the document binds reads it through a KESTREL account. Only the document's owner and the ISSM may publish a page, under the space's page restrictions. A generated page, such as the System Security Policy, is published only by the pipeline's service account from the reviewed main branch, over transfer path T10. Every page carries its version, date, and approving authority in its Document Control table, and a version history whose last row matches them. No path carries documents into the ground segment, so its stations hold printed copies of the documents that bind them. Each copy shows its version and date, and Fleet Operations' operations lead replaces it within 5 business days of a new version.
 
 **Retirement.** A new version names the version it supersedes. The old version is withdrawn from Confluence's working space and archived read-only for 6 years. Policies a machine can enforce are also written as code in GitLab, such as the admission and OPA policies. The code cites the document it enforces.
 
@@ -191,13 +198,13 @@ Every letter follows the [Appointment Letter Template](Appointment-Letter-Templa
 
 ## 5. Policy Exception Authority
 
-*Traces to GV-2.2.1.*
+*Traces to GV-2.2.1 and GV-2.2.2.*
 
 **NIST Control Mapping:** None. The SABER leaves this outcome unmapped, since the exception path serves every policy rather than one control.
 
-**Requesting an exception.** A team requests an exception through Jira Service Management. The request names the requirement it departs from, the reason, the scope, the compensating measures, and an end date. A request without an end date is refused, since it would change policy through the wrong channel.
+**Requesting an exception.** A team requests an exception through the Policy Exception request in Jira Service Management. The request names the requirement it departs from, the reason, the scope, the compensating measures, the owner, the team the requirement blocks, and an end date. A request without an end date is refused, and so is one that names no requirement, since either would change policy through the wrong channel.
 
-**Approval.** The ISSM scores the risk the exception creates, and approval follows Risk Acceptance Process (`RK-1.4`).
+**Approval.** The ISSM scores the risk the exception creates, and approval follows Risk Acceptance Process (`RK-1.4`) through an acceptance of source kind Policy exception.
 
 | Risk | Approved by |
 |---|---|
@@ -205,9 +212,11 @@ Every letter follows the [Appointment Letter Template](Appointment-Letter-Templa
 | Low, outside CCSD rows 6, 8, 10, and 13 | The PMO ISSE, under the AO's delegation |
 | Low in those rows, or anything higher | The AO |
 
-The approver is never the team whose delivery the requirement blocks. No exception runs longer than one year.
+The approver is never the team whose delivery the requirement blocks. No exception runs longer than one year from its approval, and a tool register may set a shorter term, such as the 90 days for branch protection.
 
-**At expiry.** An exception is remediated, re-justified, or escalated before its end date. One that expires becomes an open finding.
+**Where exceptions are held.** An exception a gate or scan reads stays in that tool's own register, beside the rule it relaxes, so the tool keeps enforcing its end date. Examples are the hardening waivers and the branch protection exceptions. Every other exception is held in the policy register. The [Policy Exception Register](Policy-Exception-Register) lists every exception from every register on one page, and a check holds them all to this section. A new tool register fails that check until it joins the index.
+
+**At expiry.** The owner and the approver are notified 30 days before an exception ends. Before the end date, the owner remediates the departure, re-justifies the exception through a new request, or escalates it. An exception already renewed once goes to the steering committee before it is renewed again. An exception that reaches its end date unresolved fails the check, and one left to expire becomes an open finding.
 
 ---
 
@@ -237,27 +246,19 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 ## 7. Rules of Behavior and Acceptable Use
 
-*Traces to GV-2.4.1 and GV-2.4.3.*
+*Traces to GV-2.4.1, GV-2.4.2, and GV-2.4.3.*
 
 **NIST Control Mapping:** PL-4 (full) and PL-4(1) (full).
 
-**The rules.** Every KESTREL user agrees to these rules:
+**The rules.** The [KESTREL Rules of Behavior](Rules-of-Behavior) are the one copy of the rules every user signs. They cover use for the role's work, CUI handling, incident reporting, authenticators, privacy, and monitoring. They also restrict social media, public posting, and outside sites, and forbid reusing a KESTREL identifier or authenticator elsewhere, as PL-4(1) requires. The ISSM owns them, and the AO approves each version.
 
-- Use KESTREL only for the work the role requires.
-- Handle CUI under its markings, and never move it outside KESTREL except through an approved path.
-- Never paste classified content into KESTREL, including into a language model prompt.
-- Report a suspected incident or spill to the on-call security analyst at once.
-- Never share a CAC, PIN, or session, and never leave a session unlocked and unattended.
-- Never reuse a KESTREL identifier or authenticator on another system or site.
-- Post nothing about KESTREL's missions, people, or design on social media or a public site.
-- Never install software, connect a device, or change a setting outside the approved path.
-- Never use an AI agent to do what the user could not do directly.
+**Signing before access.** Every person signs the current version before their account is enabled. A CAC holder signs with their CAC, a vendor engineer with their ECA certificate, and a partner user with their nation's PKI credential. The signed form is attached to the Account Enrollment request, or to the vendor's request, and an ISSO validates the signature before the request is approved. The enrollment and vendor account playbooks refuse to enable an account without that record. They write it to the account as the version signed, the date, and the request.
 
-**Where they are published.** The rules are published in Confluence. Each user signs them through a Jira Service Management form.
+**Signing again.** Every user signs again every year, and within 30 days of a new version taking effect, through the Rules of Behavior Acknowledgment request in the service desk. Reminders go to the user and their team lead 30, 14, and 7 days before the due date. An account whose acknowledgment lapses is held and disabled in Active Directory through Ansible the next day, with every other account the person holds. A Tier 0 account is disabled by the Tier 0 administrators from a task the sweep opens. The account returns once the person signs the current version and no other hold keeps it out.
 
-**Acknowledgment and lapse.** Every user signs before their account is created and again each year. When the rules change, every user signs again within 30 days. An account whose acknowledgment lapses is disabled in Active Directory through Ansible until the user signs.
+**Non-acknowledgment.** A lapse opens a task for the person's ISSO. A held person cannot sign in, so they sign the form and their team lead attaches it to the request on their behalf. If an account stays held for 30 days, the ISSO refers it to the team lead and the PSO, who decide whether the person still needs access.
 
-**Violations.** The ISSM records each violation and may suspend the account at once. The ISSM refers every violation to the PSO. The PSO decides whether to hand it to the insider threat program, the person's government supervisor or performer management, or law enforcement.
+**Violations.** The ISSM records each breach as a Rules of Behavior Violation in the service desk and may hold every account the person holds at once. A breach that looks deliberate also goes to insider threat analytics, and to incident response if information was exposed. The ISSM refers every violation to the PSO. The PSO decides any sanction with the person's government supervisor or performer management, which is where the matter leaves the security organization. Only the ISSM lifts a violation hold, after the PSO's decision.
 
 ---
 
@@ -269,9 +270,9 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 **Board Decision and Escalation Log** *(GV-1.5.3)*: Every change the Configuration Control Board approved, rejected, or escalated, held in Jira with its rationale and source process. It runs from Phase 1, since the board approves the first rule base and plans. The log is kept at [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log).
 
-**Policy Exception Register and Trend Report** *(GV-2.2.2 and GV-2.2.3)*: Every granted exception with its scope, compensating measures, and end date, held in Jira Service Management. The ISSM reports exception trends to the steering committee each quarter.
+**Policy Exception Register and Trend Report** *(GV-2.2.2 and GV-2.2.3)*: Every granted exception with its owner, approver, compensating measures, and end date, gathered from every register on the [Policy Exception Register](Policy-Exception-Register) page. Requests are held in Jira Service Management. From Phase 3, the ISSM reports exception trends to the steering committee each quarter.
 
-**User Acknowledgment Record** *(GV-2.4.2)*: Each user's signed acknowledgment of the rules of behavior and the version they signed, held in Jira Service Management.
+**User Acknowledgment Record** *(GV-2.4.2)*: Each user's signed acknowledgment of the rules of behavior, held in Jira Service Management with the signed form. The version, date, and request of the latest signature are also written to the person's account, where the daily sweep reads them, under [`prerequisites.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/prerequisites.yaml).
 
 ---
 
@@ -283,9 +284,9 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 | 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Approved 2027-02-10 |
 | 3. Steering Committee | The program manager, with the AO's concurrence | Pending |
 | 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06. Ratification is due when the steering committee first meets, in Phase 2. |
-| 5. Policy Exception Authority | The AO, who sets the delegation | Pending |
+| 5. Policy Exception Authority | The AO, who sets the delegation | Approved DATE-PENDING, under CCB-PENDING |
 | 6. Zero Trust Maturity and Roadmap | The PMO ISSE, reported to the steering committee | Pending |
-| 7. Rules of Behavior and Acceptable Use | The AO | Pending |
+| 7. Rules of Behavior and Acceptable Use | The AO | Approved DATE-PENDING, with the KESTREL Rules of Behavior 1.0, under CCB-PENDING |
 
 **Circulated To:** the steering committee, the Configuration Control Board, the AI/ML Governance Review Board, the ISSOs, and every team lead.
 
@@ -300,4 +301,4 @@ Each section revises on its own trigger:
 - **Steering committee and board:** when membership, scope, or a decision threshold changes
 - **Exception authority:** when the AO changes the delegation or the risk tolerance bands
 - **Zero trust roadmap:** each yearly assessment, and when the department revises its target
-- **Rules of behavior:** whenever the rules change
+- **Rules of behavior:** each year with the yearly review, and whenever the rules change

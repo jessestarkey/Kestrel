@@ -1,0 +1,85 @@
+# KESTREL's rules of behavior. GV-2.4.1, under Governance Program Charter Section 7.
+#
+# This file is the one copy of the rules. tools/policy/wiki.py writes the Rules of
+# Behavior page every user signs from it, and check_rules.py holds it to PL-4 and PL-4(1)
+# and to the populations the System Security Policy binds. Every acknowledgment names the
+# version it signs, so a new version here is signed again by every user within the
+# revision window infra/identity/prerequisites.yaml sets.
+#
+# NOTIONAL: KESTREL is fictional. The approval is invented.
+
+name: KESTREL Rules of Behavior
+page: Rules-of-Behavior
+version: '1.0'
+# The AO approves the rules, as the charter's Approval table records.
+approved_by: the government AO
+approved: DATE-PENDING
+decision: CCB-PENDING
+effective: DATE-PENDING
+owner: ISSM
+
+# Each rule carries the topics it covers. check_rules.py requires every topic PL-4 and
+# PL-4(1) name: usage, security, and privacy responsibilities for PL-4, and social media,
+# external sites, public posting, and identifier reuse for PL-4(1).
+rules:
+  - id: RB-01
+    topics: [usage]
+    text: Use KESTREL only for the work your role requires, and reach only the information your role grants.
+  - id: RB-02
+    topics: [security]
+    text: Handle CUI under its markings, and move it outside KESTREL only through an approved transfer path.
+  - id: RB-03
+    topics: [security]
+    text: Never enter classified information into KESTREL, including into a language model prompt or an agent's task.
+  - id: RB-04
+    topics: [security, incident-reporting]
+    text: Report a suspected incident, spill, or lost CAC to the on-call security analyst at once, and leave the affected system as it is.
+  - id: RB-05
+    topics: [security, authenticators]
+    text: Never share your CAC, PIN, token, or session, and lock your session whenever you leave it.
+  - id: RB-06
+    topics: [identifier-reuse, authenticators]
+    text: Never use your KESTREL account name, KESTREL email address, or any KESTREL authenticator to create or sign in to an account on another system or site.
+  - id: RB-07
+    topics: [social-media, public-posting]
+    text: Post nothing about KESTREL's missions, people, locations, or design on social media, a networking site, or any public site, including in a profile or job listing.
+  - id: RB-08
+    topics: [external-sites]
+    text: Never upload, paste, or sync KESTREL information to an outside site, application, or AI service, and reach outside sites from KESTREL only through its approved web path.
+  - id: RB-09
+    topics: [security]
+    text: Never install software, connect a device or media, or change a security setting outside the approved change path.
+  - id: RB-10
+    topics: [usage]
+    text: Never use an AI agent or automation to do what you could not do directly yourself.
+  - id: RB-11
+    topics: [privacy]
+    text: Use personal information only for the purpose it was collected for, and share it only as the Privacy Program Charter and Policy allows.
+  - id: RB-12
+    topics: [monitoring]
+    text: Expect your use of KESTREL to be monitored and recorded, and expect no privacy in anything you do or store on it.
+
+# What a user agrees to by signing, and what follows a breach. The consequence names the
+# path GV-2.4.3 sets, so a user signs knowing it.
+acknowledgment: >-
+  I have read and understood the KESTREL Rules of Behavior, version {version}, and I
+  agree to abide by them. I understand that my access depends on signing them before my
+  account is enabled, each year after, and within 30 days of each new version.
+consequence: >-
+  A breach of these rules can lead to the immediate suspension of your KESTREL access and
+  referral to the PSO, who decides any further action with your supervisor or employer.
+
+# Who signs, and how each signature reaches KESTREL before access. Every status in
+# infra/identity/enrollment.yaml's marking taxonomy has a path, and check_rules.py
+# confirms it, so no population is onboarded around the rules.
+signing:
+  government: The person signs the current version with their CAC, and their team lead attaches it to the Account Enrollment request
+  performer: The person signs the current version with their CAC, and their team lead attaches it to the Account Enrollment request
+  cssp: The analyst signs the current version with their CAC, and it is attached to the Account Enrollment request the CSSP's roster supports
+  penetration-tester: The tester signs the current version with their CAC, and it is attached to the Account Enrollment request the engagement's roster supports
+  vendor: The engineer signs the current version with their ECA certificate, and the sponsor attaches it to the vendor's request
+  partner: The partner user signs the current version with their nation's PKI credential, and the sponsor named in the memorandum of agreement attaches it, from Phase 3
+
+# The page's version history. A new version adds a row and never edits an earlier one.
+history:
+  - { version: '1.0', date: DATE-PENDING, author: KESTREL ISSM, change: "First issue, drawn from the charter's Section 7 and approved by the government AO" }

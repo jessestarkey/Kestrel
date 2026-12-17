@@ -1,6 +1,7 @@
 ---
-# Creates one sponsored vendor engineer's account for one support case. ID-1.2.4 and
-# ID-1.2.5, under AMP Section 1 and infra/identity/external-trust.yaml.
+# Creates one sponsored vendor engineer's account for one support case. ID-1.2.4,
+# ID-1.2.5, and GV-2.4.2, under AMP Section 1, infra/identity/external-trust.yaml, and
+# infra/identity/prerequisites.yaml.
 #
 # Ansible Automation Platform runs it when the sponsor approves the vendor's request in
 # Jira, passing the request's values. The account goes in the Support OU, names its
@@ -9,7 +10,9 @@
 # binding to certificateUserIds, which is confirmed in the first vendor's pilot. IT
 # Operations then assigns the vendor access package in Entra ID. The account is marked as
 # enrollment.yaml sets, so a vendor is a non-organizational user wherever roles look
-# (ID-1.1.4).
+# (ID-1.1.4). A vendor is onboarded outside the enrollment workflow, so this play refuses
+# a request without the engineer's signed record for every access prerequisite, as
+# enroll-person.yml does, and writes the records to the account.
 # Run from infra/ansible: ansible-playbook create-vendor-account.yml -e @request.yml
 - name: Create a sponsored vendor account
   hosts: domain_controllers[0]
@@ -19,8 +22,10 @@
     vendors: "{{ register_file.external_users.vendors }}"
     enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
     vendor_prefix: "{{ (enrollment.marking.statuses | selectattr('id', 'equalto', 'vendor') | first).prefix }}"
-    # From the Jira request: vendor_sam, vendor_name, sponsor_sam, case, expires, and the
-    # certificate's subject key identifier, ski, and the engineer's citizenship code.
+    prerequisites: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/prerequisites.yaml') | from_yaml }}"
+    # From the Jira request: vendor_sam, vendor_name, sponsor_sam, case, expires, the
+    # certificate's subject key identifier, ski, the engineer's citizenship code, and
+    # records, the ISSO-validated record for each access prerequisite.
   tasks:
     - name: Refuse a request that breaks the AMP's terms
       ansible.builtin.assert:
@@ -31,6 +36,16 @@
           - case is match('^VSA-[0-9]{4}-[0-9]{4}$')
           - citizenship | default('') is match(enrollment.marking.citizenship_pattern)
         fail_msg: A vendor account needs a kv- name, one case, an expiry within the case limit, one certificate, and a citizenship code
+
+    - name: Refuse a request without a current record for every access prerequisite
+      ansible.builtin.assert:
+        that:
+          - (records | default({}))[item.id] | default('') is match('^[^;]+;[0-9]{4}-[0-9]{2}-[0-9]{2};[A-Z]+-[0-9]+$')
+          - records[item.id].split(';')[0] == (lookup('ansible.builtin.file', playbook_dir ~ '/../../' ~ item.version_file) | from_yaml).version | string
+        fail_msg: "The request lacks the engineer's signed record of the current version for {{ item.title }}"
+      loop: "{{ prerequisites.prerequisites }}"
+      loop_control:
+        label: "{{ item.id }}"
 
     - name: Create the account, bound to its certificate and sponsor, and expiring with its case
       ansible.windows.win_powershell:
@@ -47,8 +62,11 @@
           Marks: "{{ enrollment.marking.attributes }}"
           Citizenship: "{{ citizenship }}"
           Prefix: "{{ vendor_prefix ~ ('' if citizenship == enrollment.marking.domestic else ' ' ~ citizenship) }}"
+          Records: >-
+            {{ dict(prerequisites.prerequisites | map(attribute='attribute')
+               | zip(prerequisites.prerequisites | map(attribute='id') | map('extract', records))) }}
         script: |
-          param($Sam, $Name, $Sponsor, $Case, $Expires, $Ski, $Ou, $Group, $SafeGroup, $Marks, $Citizenship, $Prefix)
+          param($Sam, $Name, $Sponsor, $Case, $Expires, $Ski, $Ou, $Group, $SafeGroup, $Marks, $Citizenship, $Prefix, $Records)
           $Ansible.Changed = $false
           $domain = (Get-ADDomain).DistinguishedName
           $sponsorDn = (Get-ADUser -Identity $Sponsor).DistinguishedName
@@ -63,6 +81,7 @@
                 ($Marks.citizenship) = $Citizenship; ($Marks.source) = $Case
               }
             }
+            foreach ($k in $Records.Keys) { $user.OtherAttributes[$k] = $Records[$k] }
             New-ADUser @user
             Add-ADGroupMember -Identity $Group -Members $Sam
             Add-ADGroupMember -Identity $SafeGroup -Members $Sam
