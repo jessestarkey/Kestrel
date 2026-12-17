@@ -1,0 +1,18 @@
+---
+- name: Set each audit subcategory the STIGs require on a Windows host
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ item.key }}"
+    audit_type: "{{ item.value }}"
+  loop: "{{ windows_audit_policy_subcategories | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Record command lines and script blocks, and let subcategories override categories
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop: "{{ windows_audit_policy_registry }}"
+  loop_control:
+    label: "{{ item.name }}"

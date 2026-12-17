@@ -35,6 +35,13 @@
     - role: defender_endpoint
       vars:
         defender_endpoint_onboard: false
+    # The forwarder likewise, with its identity cleared, so each server enrolls under its
+    # own name when it is provisioned. DE-2.5.1.
+    - role: splunk_forwarder
+      vars:
+        splunk_forwarder_enroll: false
+    # KESTREL's audit rules on top of the STIG's, so a server starts with them. DE-2.5.3.
+    - linux_audit_rules
   post_tasks:
     - name: Remove services no server runs from the image
       ansible.builtin.dnf:

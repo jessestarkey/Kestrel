@@ -1,0 +1,28 @@
+# The network telemetry platform's own coverage. NE-3.1.1.
+#
+# Log source gone silent watches each sender. This watches each part of the network: a
+# segment the register expects traffic from that has produced no flow record, from any of
+# its sources, for the register's silent_minutes. A segment can go quiet while every
+# firewall still logs, for example when a flow log is turned off or a span port is
+# moved, so the two detections see different failures.
+detections:
+  - name: Network segment with no telemetry
+    description: A network segment that should always carry traffic has produced no flow record in its firewall logs, sensor records, or cloud flow analytics for an hour. Its telemetry path has likely broken. The Platform Team checks the segment's sources in infra/splunk/network.yaml, and the CSSP is told the segment is unwatched until it returns. NE-3.1.1.
+    search: >-
+      | tstats latest(_time) AS last FROM datamodel=Network_Traffic WHERE earliest=-24h BY All_Traffic.src
+      | rename All_Traffic.src AS ip
+      | append [ search index=network sourcetype="mscs:azure:eventhub" Type="NTANetAnalytics" earliest=-24h | stats latest(_time) AS last BY SrcIp | rename SrcIp AS ip ]
+      | lookup kestrel_network_segments cidr AS ip OUTPUT segment
+      | stats max(last) AS last BY segment
+      | append [ | inputlookup kestrel_network_segments where expect_traffic="true" | fields segment telemetry ]
+      | stats max(last) AS last values(telemetry) AS telemetry BY segment
+      | where isnotnull(telemetry) AND (isnull(last) OR last < relative_time(now(), "-60m"))
+      | eval silent_minutes=if(isnull(last), "over 1440", round((now() - last) / 60, 0))
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -24h
+    suppress_fields: [segment]
+    drilldown:
+      name: The segment's sources and their last records
+      search: "| inputlookup kestrel_network_segments where segment=\"$segment$\""

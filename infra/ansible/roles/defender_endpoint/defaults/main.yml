@@ -84,3 +84,6 @@ defender_endpoint_max_signature_age_days: 1
 # verification, so it surfaces for reconciliation like any other drift.
 defender_endpoint_require_boot_integrity: true
 defender_endpoint_tpm_major_version: 2
+# How often each RHEL host reports the sensor's health to Splunk, in minutes. DE-2.5.4.
+# The host detection raises a finding when a host misses two reports in a row.
+defender_endpoint_health_report_minutes: 15

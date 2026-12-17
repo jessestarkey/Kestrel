@@ -38,15 +38,27 @@ The rules:
   (11) Every index goes from the indexers to the CSSP's receiver outside KESTREL, over
       verified TLS with acknowledgment, and the stall detection names every indexer.
       The CSSP's copy is not counted toward AU-11. RS-1.7.2 and DE-3.2.3.
+  (12) Every host the endpoint sensor reaches has its logs collected by a host source, by
+      its own Splunk instance, or is pending with a reason. Windows and Linux inputs go
+      only to their own hosts, every forwarded host is enrolled and has its audit policy
+      set, and every RHEL host sends its sensor health. Inputs two apps give one host
+      agree. The Windows policy records process command lines and script blocks, the
+      domain controllers' policy never narrows it, and every audit key a detection reads
+      is written by a rule. DE-2.5.1 to DE-2.5.4.
+  (13) Every part of the network, the cloud hub, each spoke, and each segment, is watched
+      by network traffic sources that exist, configured unless it waits with a reason.
+      Every source carrying network traffic is mapped to a part of the network, and the
+      silent segment detection reads the lookup and waits the register's interval.
+      NE-3.1.1.
 
-Run from the repository root: python infra/splunk/check.py [platform] [sources] [routing] [detections-dir]
+Run from the repository root: python infra/splunk/check.py [platform] [sources] [routing] [detections-dir] [network]
 """
 import glob, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-args = sys.argv[1:] + [None] * 4
+args = sys.argv[1:] + [None] * 5
 load = lambda given, name: yaml.safe_load(open(given or os.path.join(HERE, name), encoding='utf-8'))
 p, s, r = load(args[0], 'platform.yaml'), load(args[1], 'sources.yaml'), load(args[2], 'routing.yaml')
 deps = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))
@@ -151,13 +163,13 @@ for row in backup_jobs():
     if row['owner_queue'] not in r['queues']:
         errors.append(f"backup job {row['job']}: its owner queue {row['owner_queue']} is not a queue")
 
-# (7) Every configured DE-2.1 source has its path in code.
+# (7) Every configured DE-2.1 and DE-2.5 source has its path in code.
 from render import group_hosts
 lz = open(os.path.join(ROOT, 'infra', 'landing-zone', 'logging', 'kestrel.auto.tfvars'), encoding='utf-8').read()
 exported = set(re.findall(r'"(\w+)"', re.search(r'exported_tables\s*=\s*\[(.*?)\]', lz, re.S).group(1)))
 by_id = {x['id']: x for x in sources}
 for x in sources:
-    if x['outcome'] != 'DE-2.1' or x['status'] != 'configured':
+    if x['outcome'] not in ('DE-2.1', 'DE-2.5') or x['status'] != 'configured':
         continue
     paths = [k for k in ('forward', 'listen', 'role', 'cloud', 'covered_by') if x.get(k)]
     if not paths:
@@ -250,6 +262,131 @@ if not stall or any(h not in stall.get('search', '') for h in peers):
     errors.append('the CSSP telemetry feed stalled detection must name every indexer')
 elif stall.get('earliest') != f"-{ct.get('stall_minutes')}m":
     errors.append('the stall detection must look back the stall_minutes platform.yaml sets')
+
+# (12) Host and endpoint logging. DE-2.5.1 to DE-2.5.4.
+from render import forward_hosts, find_group, INVENTORY
+ANS = os.path.join(ROOT, 'infra', 'ansible')
+inv = yaml.safe_load(open(INVENTORY, encoding='utf-8'))
+play_hosts = lambda f, i=0: {h for g in yaml.safe_load(open(os.path.join(ANS, f), encoding='utf-8'))[i]['hosts'] if not g.startswith('!') for h in (group_hosts(g) or [])}
+psrp = {h for g in ('domain_controllers', 'adfs_servers', 'directory_sync_servers', 'certificate_authorities', 'privileged_access_workstations',
+                    'configmgr_site_servers', 'cyberark_vaults', 'veeam_backup_servers')
+        if ((find_group(inv, g) or {}).get('vars') or {}).get('ansible_connection') == 'psrp' for h in (group_hosts(g) or [])}
+host_src = [x for x in sources if x['outcome'] == 'DE-2.5' and x.get('forward')]
+by_os = {'windows': set(), 'linux': set()}
+self_col, pend = set(), set()
+for x in host_src:
+    f = x['forward']
+    if f.get('os') not in by_os:
+        errors.append(f"{x['id']}: a host source must say whether it forwards from windows or linux hosts")
+        continue
+    hs = set(forward_hosts(x))
+    by_os[f['os']] |= hs
+    if f['os'] == 'linux' and hs & psrp:
+        errors.append(f"{x['id']}: sends Linux inputs to Windows hosts {sorted(hs & psrp)}")
+    if f['os'] == 'windows' and not hs <= psrp | set(group_hosts('cyberark_pvwa') or []):
+        errors.append(f"{x['id']}: sends Windows inputs to hosts that are not Windows: {sorted(hs - psrp)}")
+    for g in f.get('self_collected', []):
+        self_col |= set(group_hosts(g) or [])
+    p_ = x.get('pending') or {}
+    if p_.get('groups') and not str(p_.get('reason') or '').strip():
+        errors.append(f"{x['id']}: hosts left pending need the reason")
+    for g in p_.get('groups', []):
+        pend |= set(group_hosts(g) or [])
+    for g in f.get('except', []):
+        if not group_hosts(g):
+            errors.append(f"{x['id']}: excepts inventory group {g}, which is missing or empty")
+for h in sorted(by_os['windows'] & by_os['linux']):
+    errors.append(f'{h}: takes both Windows and Linux host inputs')
+sensor = play_hosts('onboard-defender.yml')
+for h in sorted(sensor - by_os['windows'] - by_os['linux'] - self_col - pend):
+    errors.append(f'{h}: runs the endpoint sensor but no host source collects its logs')
+enrolled = play_hosts('enroll-forwarder.yml')
+for h in sorted((by_os['windows'] | by_os['linux']) - enrolled):
+    errors.append(f'{h}: a host source forwards from it, but enroll-forwarder.yml never enrolls its forwarder')
+deploy = open(os.path.join(ANS, 'deploy-splunk.yml'), encoding='utf-8').read()
+for x in host_src:
+    if 'splunk_indexers' in x['forward'].get('self_collected', []) and f"kestrel_uf_{x['id']}" not in deploy:
+        errors.append(f"{x['id']}: the indexers collect it themselves, but deploy-splunk.yml never stages its app")
+# Every channel and file the host detections read is collected.
+want = {'windows': ['WinEventLog://Security', 'WinEventLog://System', 'WinEventLog://Application',
+                    'WinEventLog://Microsoft-Windows-PowerShell/Operational', 'WinEventLog://Microsoft-Windows-Windows Defender/Operational'],
+        'linux': ['monitor:///var/log/audit/audit.log', 'monitor:///var/log/secure', 'monitor:///var/log/messages']}
+for os_, need in want.items():
+    have = {k for x in host_src if x['forward'].get('os') == os_ for k in x['forward'].get('inputs', {})}
+    for n in need:
+        if n not in have:
+            errors.append(f'no host source collects {n} from {os_} hosts')
+health = {k for x in host_src for k in x['forward'].get('inputs', {}) if 'mdatp-health' in k}
+health_hosts = {h for x in host_src if any('mdatp-health' in k for k in x['forward'].get('inputs', {})) for h in forward_hosts(x)}
+if not health:
+    errors.append('no source forwards the RHEL sensor health report')
+elif health_hosts != {h for x in host_src if x['forward'].get('os') == 'linux' and not any('mdatp-health' in k for k in x['forward']['inputs']) for h in forward_hosts(x)}:
+    errors.append('the sensor health report must come from exactly the RHEL hosts that forward their logs')
+# Two apps on one host that define the same input must agree, since Splunk merges them.
+seen = {}
+for x in sources:
+    if not x.get('forward'):
+        continue
+    for h in forward_hosts(x):
+        for name, settings in x['forward']['inputs'].items():
+            full = {'index': x['index'], **settings}
+            prior = seen.setdefault((h, name), (x['id'], full))
+            if prior[1] != full:
+                errors.append(f'{h}: {prior[0]} and {x["id"]} define {name} differently, and Splunk would merge them')
+# The audit policy behind the Windows inputs, and the audit keys the detections read.
+wap = yaml.safe_load(open(os.path.join(ANS, 'roles', 'windows_audit_policy', 'defaults', 'main.yml'), encoding='utf-8'))
+dap = yaml.safe_load(open(os.path.join(ANS, 'roles', 'dc_audit_policy', 'defaults', 'main.yml'), encoding='utf-8'))['dc_audit_policy_subcategories']
+sub = wap.get('windows_audit_policy_subcategories') or {}
+if 'success' not in sub.get('Process Creation', '') or 'failure' not in sub.get('Logon', ''):
+    errors.append('the Windows audit policy must record process creation and failed logons')
+reg = {r['name']: r['data'] for r in wap.get('windows_audit_policy_registry') or []}
+if reg.get('ProcessCreationIncludeCmdLine_Enabled') != 1 or reg.get('EnableScriptBlockLogging') != 1:
+    errors.append('the Windows audit policy must record process command lines and PowerShell script blocks')
+for k, v in sub.items():
+    if k in dap and not set(v.split(', ')) <= set(dap[k].split(', ')):
+        errors.append(f'{k}: dc_audit_policy records less than windows_audit_policy, and would narrow it on the domain controllers')
+for h in sorted(by_os['windows'] - play_hosts('set-host-audit.yml', 0)):
+    errors.append(f'{h}: forwards Windows logs, but set-host-audit.yml never sets its audit policy')
+for h in sorted(by_os['linux'] - play_hosts('set-host-audit.yml', 1)):
+    errors.append(f'{h}: forwards Linux logs, but set-host-audit.yml never sets its audit rules')
+lar = yaml.safe_load(open(os.path.join(ANS, 'roles', 'linux_audit_rules', 'defaults', 'main.yml'), encoding='utf-8'))
+keys = set(lar.get('linux_audit_rules_required_keys') or []) | {r['key'] for r in lar.get('linux_audit_rules_kestrel') or []}
+for n, d in names.items():
+    if 'linux_audit' in d.get('search', ''):
+        for k in re.findall(r'"(kestrel_[a-z_]+)"', d['search']):
+            if k not in keys:
+                errors.append(f'{n}: searches audit key {k}, which no audit rule writes')
+
+# (13) Network telemetry. NE-3.1.1.
+from render import network_places
+net = yaml.safe_load(open(args[4] or os.path.join(HERE, 'network.yaml'), encoding='utf-8'))
+places = network_places(net)
+known_places = {pl['segment'] for pl in places}
+for e in sorted(set(net.get('exceptions') or {}) - known_places):
+    errors.append(f'{e}: an exception for a place the hub and the segment plan do not have')
+for pl in places:
+    srcs = pl.get('sources') or []
+    if not srcs:
+        errors.append(f"{pl['segment']}: no telemetry source watches it")
+    for sid in srcs:
+        sx = by_id.get(sid)
+        if not sx or not {'Network_Traffic', 'Intrusion_Detection'} & set(sx.get('data_models', [])):
+            errors.append(f"{pl['segment']}: names {sid}, which is not a network traffic source")
+        elif pl.get('status') == 'configured' and sx['status'] != 'configured':
+            errors.append(f"{pl['segment']}: configured, but its source {sid} is not")
+    if pl.get('status') not in ('configured', 'waits'):
+        errors.append(f"{pl['segment']}: its status must be configured or waits")
+    if (pl.get('status') == 'waits' or pl['segment'] in (net.get('exceptions') or {}) and 'sources' in net['exceptions'][pl['segment']]) and not pl.get('reason'):
+        errors.append(f"{pl['segment']}: waits or takes other sources than its kind, and needs the reason")
+    if pl.get('expect_traffic') and pl.get('status') != 'configured':
+        errors.append(f"{pl['segment']}: expects traffic from telemetry that is not configured")
+mapped = {sid for k in net['kinds'].values() for sid in k['sources']}
+for x in sources:
+    if 'Network_Traffic' in x.get('data_models', []) and x['id'] not in mapped and not x.get('covered_by'):
+        errors.append(f"{x['id']}: carries network traffic, but network.yaml maps it to no part of the network")
+seg = names.get('Network segment with no telemetry', {}).get('search', '')
+if 'kestrel_network_segments' not in seg or f'"-{net.get("silent_minutes")}m"' not in seg:
+    errors.append('the silent segment detection must read the segment lookup and wait the silent_minutes network.yaml sets')
 
 if errors:
     print('\n'.join(errors))

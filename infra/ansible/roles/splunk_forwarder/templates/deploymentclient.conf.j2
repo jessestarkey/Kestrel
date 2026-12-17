@@ -1,0 +1,8 @@
+# Managed by Ansible (splunk_forwarder). DE-2.5.1.
+# No clientName is set, so the deployment server matches each host by its own name and a
+# host built from an image never carries the image's.
+[deployment-client]
+phoneHomeIntervalInSecs = {{ splunk_forwarder_phone_home_seconds }}
+
+[target-broker:deploymentServer]
+targetUri = {{ splunk_forwarder_deployment_server }}

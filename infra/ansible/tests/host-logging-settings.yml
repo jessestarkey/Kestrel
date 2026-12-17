@@ -1,0 +1,69 @@
+---
+# Checks the forwarder, the Windows audit policy, and the RHEL audit rules without a host.
+# DE-2.5.1 to DE-2.5.3.
+# Run from infra/ansible: ansible-playbook tests/host-logging-settings.yml
+- name: Check the host logging settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/splunk_forwarder/defaults/main.yml
+    - ../roles/windows_audit_policy/defaults/main.yml
+    - ../roles/linux_audit_rules/defaults/main.yml
+  vars:
+    client: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/splunk_forwarder/templates/deploymentclient.conf.j2') }}"
+    rules: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/linux_audit_rules/templates/90-kestrel.rules.j2').splitlines() }}"
+    dc: "{{ (lookup('ansible.builtin.file', playbook_dir + '/../roles/dc_audit_policy/defaults/main.yml') | from_yaml).dc_audit_policy_subcategories }}"
+    images:
+      - "{{ lookup('ansible.builtin.file', playbook_dir + '/../image-rhel9.yml') | from_yaml }}"
+      - "{{ lookup('ansible.builtin.file', playbook_dir + '/../image-windows-server.yml') | from_yaml }}"
+    both: [Credential Validation, Logon, User Account Management, Sensitive Privilege Use, Audit Policy Change, Removable Storage]
+  tasks:
+    - name: The forwarder phones home to the deployment server under its own name, in FIPS mode
+      ansible.builtin.assert:
+        that:
+          - "'targetUri = dc-splunk-ds-01.kestrel.mil:8089' in client"
+          - "'clientName' not in (client | regex_replace('(?m)^#.*$', ''))"
+          - splunk_forwarder_fips
+          - splunk_forwarder_linux_user == 'splunkfwd'
+          - "'Event Log Readers' in splunk_forwarder_windows_groups"
+
+    - name: Both server images install the forwarder without enrolling it
+      ansible.builtin.assert:
+        that: >-
+          item[0].roles | select('mapping') | selectattr('role', 'equalto', 'splunk_forwarder')
+          | map(attribute='vars.splunk_forwarder_enroll') | list == [false]
+      loop: "{{ images }}"
+      loop_control:
+        label: "{{ item[0].name }}"
+
+    - name: Sign-ins, account changes, privilege use, and removable media record success and failure
+      ansible.builtin.assert:
+        that: windows_audit_policy_subcategories[item] | default('') == 'success, failure'
+        fail_msg: "{{ item }} must record success and failure"
+      loop: "{{ both }}"
+
+    - name: Process creation is recorded with its command line, and script blocks are logged
+      ansible.builtin.assert:
+        that:
+          - "'success' in windows_audit_policy_subcategories['Process Creation']"
+          - windows_audit_policy_registry | selectattr('name', 'equalto', 'ProcessCreationIncludeCmdLine_Enabled') | map(attribute='data') | list == [1]
+          - windows_audit_policy_registry | selectattr('name', 'equalto', 'EnableScriptBlockLogging') | map(attribute='data') | list == [1]
+
+    - name: Every value is one the module accepts, and the domain controllers never record less
+      ansible.builtin.assert:
+        that:
+          - item.value | split(', ') | difference(['success', 'failure']) | length == 0
+          - item.key not in dc or (item.value | split(', ') | difference(dc[item.key] | split(', ')) | length == 0)
+        fail_msg: "{{ item.key }}: an unknown audit type, or the domain controllers record less"
+      loop: "{{ windows_audit_policy_subcategories | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+
+    - name: Each KESTREL rule writes its own key, never one the STIG uses
+      ansible.builtin.assert:
+        that:
+          - rules | select('match', '^-w ') | list | length == linux_audit_rules_kestrel | length
+          - linux_audit_rules_kestrel | map(attribute='key') | select('match', '^kestrel_') | list | length == linux_audit_rules_kestrel | length
+          - linux_audit_rules_kestrel | map(attribute='key') | intersect(linux_audit_rules_required_keys) | length == 0
+          - "'-w /etc/opt/microsoft/mdatp -p wa -k kestrel_edr_config' in rules"

@@ -1,0 +1,51 @@
+# Detections that keep host and endpoint logging honest. DE-2.5.1 to DE-2.5.4.
+#
+# A silent agent looks like a quiet host. The platform's Log source gone silent detection
+# raises any host whose forwarder stops. These add the failures a running forwarder still
+# hides: a sensor reporting itself unhealthy or not reporting at all, an audit log cleared
+# on the host, and the audit policy or the forwarder's own settings changed outside the CMP.
+detections:
+  - name: Endpoint sensor unhealthy on a RHEL host
+    description: A RHEL host's Defender for Endpoint health report says the sensor is unhealthy, or a protection the baseline requires is off. The Platform Team restores the sensor, and the Security Team treats the gap as possible tampering until the cause is known. DE-2.5.4.
+    search: >-
+      index=os sourcetype="kestrel:mdatp:health" (healthy=false OR real_time_protection_enabled=false)
+      | stats latest(_time) AS last values(health_issues{}) AS issues values(error) AS errors values(tamper_protection) AS tamper BY host
+    severity: medium
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's health reports over the last day
+      search: index=os sourcetype="kestrel:mdatp:health" host="$host$" earliest=-24h
+
+  - name: Endpoint sensor health report missing
+    description: A RHEL host that reported its sensor's health in the last week has missed two 15-minute reports, so its sensor, its report timer, or its forwarder's file input has stopped. DE-2.5.4.
+    search: >-
+      | tstats latest(_time) AS last WHERE index=os sourcetype="kestrel:mdatp:health" earliest=-7d BY host
+      | where last < relative_time(now(), "-30m")
+      | eval silent_minutes=round((now() - last) / 60, 0)
+    severity: medium
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -7d
+    suppress_fields: [host]
+    drilldown:
+      name: The host's last health reports
+      search: index=os sourcetype="kestrel:mdatp:health" host="$host$" earliest=-7d
+
+  - name: Host audit log cleared
+    description: A Windows host's Security log was cleared, or its audit policy changed, or a RHEL host's forwarder settings were written. Each removes evidence or narrows collection. RHEL audit rules are immutable once loaded, so changing them takes a reboot the patch cycle records. The analyst confirms an approved change record or opens an incident under the IRP. DE-2.5.2 and DE-2.5.3.
+    search: >-
+      (index=wineventlog EventCode IN (1102, 4719))
+      OR (index=os sourcetype=linux_audit key="kestrel_forwarder_config")
+      | eval host=coalesce(Computer, host)
+      | stats count min(_time) AS first max(_time) AS last values(EventCode) AS events values(key) AS audit_keys BY host
+    severity: high
+    security_domain: audit
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's audit changes over the last day
+      search: (index=wineventlog host="$host$" EventCode IN (1102, 4719)) OR (index=os sourcetype=linux_audit host="$host$") earliest=-24h

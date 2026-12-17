@@ -22,7 +22,7 @@ CASES = {
     'a pending endpoint nobody watches': (MON, '  access-proxy: discovery\n', '  {}\n'),
     'a baseline that admits RSA-2048': (MON, '  rsa_min_bits: 3072', '  rsa_min_bits: 2048'),
     'a baseline that admits SHA-256': (MON, '  signature_hashes: [SHA384, SHA512]', '  signature_hashes: [SHA384, SHA512, SHA256]'),
-    'Keyfactor writing where nothing forwards': (MON, '  log_target: certificate_authorities', '  log_target: domain_controllers'),
+    'Keyfactor writing where nothing forwards': (MON, '  log_target: certificate_authorities', '  log_target: keycontrol_vaults'),
     'an expiry message the detection cannot read': (MON, "    expiry: 'kestrel_alert=expiry ", "    expiry: 'alert=expiry "),
     'an expiry alert to the wrong queue': (DET, '    queue: certificate-owners\n', ''),
     'an issuance detection that trusts every requester': (DET, '      NOT Requester="KESTREL\\\\svc-keyfactor" NOT Requester="*$"\n', ''),

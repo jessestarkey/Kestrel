@@ -1,0 +1,62 @@
+{
+  "Statement": [
+    {
+      "Sid": "ingest-gate",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-ingest-gate"
+      },
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-provenance-ledger/*"
+      ]
+    },
+    {
+      "Sid": "processing-pipelines",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-processing-pipelines"
+      },
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-provenance-ledger/*"
+      ]
+    },
+    {
+      "Sid": "provenance-verifiers",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-provenance-verifiers"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-provenance-ledger/*",
+        "arn:aws:s3:::kestrel-provenance-ledger"
+      ]
+    },
+    {
+      "Sid": "catalog-scan",
+      "Effect": "Allow",
+      "Principal": {
+        "SGWS": "urn:sgws:identity::10000000000000000001:group/kestrel-catalog-scan"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kestrel-provenance-ledger/*",
+        "arn:aws:s3:::kestrel-provenance-ledger"
+      ]
+    }
+  ]
+}

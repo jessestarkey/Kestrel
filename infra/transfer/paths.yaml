@@ -114,7 +114,7 @@ paths:
     protocol: SFTP
     product: Ansible from the Platform Prod release runners, with SFTP as its only file transfer method
     phase: 1
-    logs: [hosts]
+    logs: [linux-hosts]
     fields:
       identity: The release identity's account in the sshd session record
       source: The runner address in the sshd session record
@@ -205,7 +205,7 @@ paths:
     protocol: SFTP
     product: SFTP from the station to the DMZ staging server, then StorageGRID's S3 interface from staging to the zone
     phase: 3
-    logs: [hosts, object-store]
+    logs: [linux-hosts, object-store]
     fields:
       identity: The station's transfer account in the staging server's sshd session record, then the staging service's S3 account
       source: The station's address in the sshd session record
@@ -220,7 +220,7 @@ paths:
     protocol: SFTP
     product: SFTP from the data center to the DMZ staging server, then from staging to each station in a maintenance window
     phase: 3
-    logs: [hosts]
+    logs: [linux-hosts]
     fields:
       identity: The release identity's account, then the station's loading account
       source: The sending address in each sshd session record

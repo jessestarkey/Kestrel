@@ -1,0 +1,37 @@
+---
+# Sets the host audit policy on every server and privileged access workstation, at both
+# sites. DE-2.5.2 and DE-2.5.3. Windows hosts take the STIG's advanced audit policy with
+# process command lines and script block logging, and the domain controllers then add
+# their own through dc-audit-policy.yml. RHEL hosts take KESTREL's audit rules on top of
+# the STIG's, and the run fails any host missing a key the detections depend on.
+- name: Set the Windows audit policy
+  hosts:
+    - domain_controllers
+    - adfs_servers
+    - directory_sync_servers
+    - certificate_authorities
+    - privileged_access_workstations
+    - configmgr_site_servers
+    - cyberark_pvwa
+    - cyberark_vaults
+    - veeam_backup_servers
+  gather_facts: false
+  roles:
+    - windows_audit_policy
+
+- name: Set the RHEL audit rules
+  hosts:
+    - rhel9
+    - key_import
+    - hsm_clients
+    - postgresql_servers
+    - splunk_search_heads
+    - splunk_cluster_manager
+    - splunk_indexers
+    - splunk_deployment_server
+    - splunk_heavy_forwarders
+    # The issuing authorities are Windows hosts that also run the HSM client.
+    - "!certificate_authorities"
+  become: true
+  roles:
+    - linux_audit_rules

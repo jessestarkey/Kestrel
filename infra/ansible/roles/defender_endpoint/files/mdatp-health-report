@@ -1,0 +1,30 @@
+#!/usr/libexec/platform-python
+"""Append the sensor's health as one JSON line for the forwarder. DE-2.5.4.
+
+A silent sensor looks like a quiet host, so the forwarder sends this line every 15 minutes
+and Splunk raises a finding on an unhealthy report or a missing one. A failed mdatp call
+is itself reported, with healthy false.
+"""
+import datetime, json, socket, subprocess
+
+LOG = '/var/log/kestrel/mdatp-health.json'
+FIELDS = ('healthy', 'health_issues', 'real_time_protection_enabled', 'behavior_monitoring',
+          'definitions_status', 'definitions_updated', 'tamper_protection', 'edr_machine_id', 'app_version')
+
+
+def value(v):
+    # Some releases wrap each field as {"value": ...}. Confirm on the installed release.
+    return v.get('value') if isinstance(v, dict) and 'value' in v else v
+
+
+record = {'time': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+          'host': socket.getfqdn()}
+try:
+    out = subprocess.run(['mdatp', 'health', '--output', 'json'], capture_output=True, text=True, timeout=60)
+    health = json.loads(out.stdout)
+    record.update({k: value(health.get(k)) for k in FIELDS if k in health})
+    record['healthy'] = value(health.get('healthy')) is True
+except (OSError, ValueError, subprocess.SubprocessError) as e:
+    record.update({'healthy': False, 'error': f'mdatp health failed: {e}'})
+with open(LOG, 'a', encoding='utf-8') as f:
+    f.write(json.dumps(record, sort_keys=True) + '\n')

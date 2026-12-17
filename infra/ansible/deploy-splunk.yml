@@ -35,8 +35,9 @@
         group: splunk
         mode: "0640"
 
-    # The peers' apps: the indexes and their tiers, the archive copy, and the two feeds to
-    # the CSSP. DE-3.2.1, DE-3.3.1, DE-2.2.2, and RS-1.7.2.
+    # The peers' apps: the indexes and their tiers, the archive copy, the two feeds to the
+    # CSSP, and the inputs that read each indexer's own host logs. DE-3.2.1, DE-3.3.1,
+    # DE-2.2.2, RS-1.7.2, and DE-2.5.3.
     - name: Stage the peers' apps in the bundle the manager pushes to every peer
       ansible.builtin.copy:
         src: "{{ apps }}/{{ item }}/"
@@ -44,7 +45,7 @@
         owner: splunk
         group: splunk
         mode: "0640"
-      loop: [kestrel_indexes, kestrel_archive, kestrel_cssp_audit_indexing, kestrel_cssp_telemetry]
+      loop: [kestrel_indexes, kestrel_archive, kestrel_cssp_audit_indexing, kestrel_cssp_telemetry, kestrel_uf_linux-hosts]
 
     - name: Write the archive's S3 key, which the bundle carries to the peers
       ansible.builtin.copy:
@@ -138,6 +139,17 @@
         group: splunk
         mode: "0640"
       loop: [kestrel_outputs_data_center, kestrel_outputs_alternate_site, kestrel_parsing, kestrel_syslog_inputs, kestrel_cssp_audit_forwarding]
+
+    # Every forwarded source's inputs, which the server classes hand to their hosts. DE-2.1
+    # and DE-2.5.
+    - name: Stage each forwarded source's inputs
+      ansible.builtin.copy:
+        src: "{{ item }}/"
+        dest: "{{ splunk_home }}/etc/deployment-apps/{{ item | basename }}/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
+      loop: "{{ query('ansible.builtin.fileglob', apps + '/kestrel_uf_*/default/inputs.conf') | map('dirname') | map('dirname') }}"
 
     - name: Copy the deployment server's own audit trail to the CSSP
       ansible.builtin.copy:

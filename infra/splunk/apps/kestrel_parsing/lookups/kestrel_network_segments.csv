@@ -1,0 +1,29 @@
+cidr,segment,site,telemetry,status,expect_traffic
+10.20.0.0/22,cloud-hub,cloud,vnet-flows firewalls,configured,true
+10.20.16.0/20,dmz,cloud,vnet-flows firewalls,configured,true
+10.20.32.0/20,vdi,cloud,vnet-flows firewalls,configured,true
+10.20.48.0/20,plat-devtest,cloud,vnet-flows firewalls,configured,true
+10.20.64.0/20,plat-prod,cloud,vnet-flows firewalls,configured,true
+10.20.80.0/20,ml-devtest,cloud,vnet-flows firewalls,configured,true
+10.20.96.0/20,ml-prod,cloud,vnet-flows firewalls,configured,true
+10.20.112.0/20,mt1-devtest,cloud,vnet-flows firewalls,configured,true
+10.20.128.0/20,mt1-prod,cloud,vnet-flows firewalls,configured,true
+10.20.144.0/20,mt2-devtest,cloud,vnet-flows firewalls,configured,true
+10.20.160.0/20,mt2-prod,cloud,vnet-flows firewalls,configured,true
+10.20.176.0/24,recovery-keys,cloud,firewalls,configured,false
+10.10.4.0/22,dc-infrastructure,data_center,firewalls network-sensors,configured,true
+10.10.8.0/22,dc-tier0,data_center,firewalls network-sensors,configured,true
+10.10.20.0/24,dc-mt1-data-lake,data_center,firewalls network-sensors,configured,true
+10.10.21.0/24,dc-mt2-data-lake,data_center,firewalls network-sensors,configured,true
+10.10.22.0/24,dc-ml-training-zone,data_center,firewalls network-sensors,configured,true
+10.10.23.0/24,dc-shared-reports,data_center,firewalls network-sensors,configured,true
+10.10.30.0/24,dc-security-monitoring,data_center,firewalls network-sensors,configured,true
+10.10.31.0/24,dc-vulnerability-scanning,data_center,firewalls network-sensors,configured,true
+10.10.40.0/22,dc-app-hosts,data_center,firewalls network-sensors,configured,true
+10.10.60.0/24,dc-backup,data_center,firewalls network-sensors,configured,true
+10.10.200.0/24,it-ot-dmz,data_center,firewalls network-sensors,waits,false
+10.10.250.0/24,dc-oob-management,data_center,firewalls network-sensors,configured,false
+10.30.4.0/22,alt-infrastructure,alternate_site,firewalls,configured,true
+10.30.8.0/22,alt-tier0,alternate_site,firewalls,configured,true
+10.30.40.0/24,alt-backup,alternate_site,firewalls,configured,true
+10.30.250.0/24,alt-oob-management,alternate_site,firewalls,configured,false
