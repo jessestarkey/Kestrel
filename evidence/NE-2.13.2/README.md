@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-2.13](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [NE-2.13](https://github.com/jessestarkey/Kestrel/issues/435) |
+| Issue | [#437](https://github.com/jessestarkey/Kestrel/issues/437) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-116](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-7(8) (partial) |
 
 ## What Was Done
@@ -18,7 +18,7 @@ The mission owner's stack at the access point's inner edge was built by earlier 
 
 Inbound traffic meets Threat Prevention on the hub firewalls in blocking mode, then the DMZ's edge WAF policies. Outbound traffic meets URL filtering and named destinations on the hub firewalls, then Threat Prevention in blocking mode. Each layer names the register that sets it.
 
-The stack's telemetry goes to Splunk through the management log rule, and on to the CSSP through the CSSP telemetry app. The check fails if a register named for a layer is missing, if inbound or outbound paths stop blocking in the threat prevention register, if URL filtering blocks nothing, or if the telemetry rule leaves the rule base.
+The stack's telemetry goes to Splunk through the management log rule, and on to the CSSP through the CSSP telemetry app. The check fails if a register named for a layer is missing, or if inbound or outbound paths stop blocking in the threat prevention register. It also fails if URL filtering blocks nothing, or if the telemetry rule leaves the rule base.
 
 Items to confirm on a live system:
 - The deployed hub firewalls carry the strict profile group on every inbound and outbound rule. Platform Team, by 2028-08-31.

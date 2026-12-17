@@ -13,17 +13,17 @@ These rules state what every person with a KESTREL account agrees to do and not 
 | Field | Value |
 |---|---|
 | Rules Version | 1.0 |
-| Date | DATE-PENDING |
-| Effective | DATE-PENDING |
+| Date | 2028-06-30 |
+| Effective | 2028-06-30 |
 | Prepared By | KESTREL ISSM |
-| Approved By | The AO, under CCB-PENDING |
+| Approved By | The AO, under CCB-2027-118 |
 | Classification / Handling | CUI |
 
 ### Version History
 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
-| 1.0 | DATE-PENDING | KESTREL ISSM | First issue, drawn from the charter's Section 7 and approved by the government AO |
+| 1.0 | 2028-06-30 | KESTREL ISSM | First issue, drawn from the charter's Section 7 and approved by the government AO |
 
 **How it is kept.** This page is generated from [`rules-of-behavior.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/rules-of-behavior.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/policy/check_rules.py) in the Validate infrastructure workflow confirms the rules cover every topic PL-4 and PL-4(1) name, and that every population has a way to sign.
 
@@ -73,4 +73,4 @@ Each signature is validated by an ISSO before it is recorded, and the record nam
 
 ## Approval
 
-Approved by the government AO, DATE-PENDING, under CCB-PENDING. Effective DATE-PENDING.
+Approved by the government AO, 2028-06-30, under CCB-2027-118. Effective 2028-06-30.

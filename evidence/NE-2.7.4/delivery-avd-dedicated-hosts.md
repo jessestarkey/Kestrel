@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL5 cloud provider, Azure Government support |
 | Delivered | A written confirmation that Azure Virtual Desktop session hosts may run on Azure Dedicated Host in both US Gov regions (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-06-05 |
 | Received by | Platform Team, with the ISSM, Marcus Oyelaran |
 | Unblocks | NE-2.7.4, and the provider register's item `avd-dedicated-hosts` |
 

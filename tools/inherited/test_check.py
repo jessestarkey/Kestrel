@@ -17,7 +17,7 @@ CASES = {
     'an item blocking an unknown outcome': ('    blocks: DE-1.1\n', '    blocks: DE-9.9\n'),
     'a confirmed item with no result': ('    result: Available in both US Gov regions\n', ''),
     'an overdue item with no fallback': ('    fallback: Enforce FQDN egress only', '    plan_b: Enforce FQDN egress only'),
-    'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-05-12\n    follow_up: 2028-06-30', '    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-05-12\n    follow_up: 2028-09-15'),
+    'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-06-30\n    follow_up: 2028-09-30', '    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-06-30\n    follow_up: 2028-12-15'),
 }
 
 failed = []

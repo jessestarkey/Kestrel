@@ -20,7 +20,7 @@
 #       - { due: 2028-02-01, action: The first step, done: 2028-01-30 }
 #       - { due: 2028-03-01, action: The fix in production }
 #     scheduled_completion: 2028-03-15
-#     status: Ongoing          # Ongoing, Delayed, or Completed
+#     status: Completed          # Ongoing, Delayed, or Completed
 #     rebaselines: []          # { date, field, from, to, reason } for each moved date
 #     closure: { date, verified_by: an appointed ISSO by name, verifier_team, method, evidence: evidence/... }
 #
@@ -37,14 +37,16 @@ items:
     resources: Platform Team network engineers, to split the VDI spoke's pool subnet and add the CSSP's own rule to Splunk under F17
     opened: 2028-02-04
     milestones:
-      - { due: 2028-06-15, action: Split the VDI spoke's host pool range so the CSSP pool has its own subnet }
-      - { due: 2028-06-15, action: Add the CSSP pool's rule to Splunk under F17 and revise IRP Section 8 }
+      - { due: 2028-06-15, action: Split the VDI spoke's host pool range so the CSSP pool has its own subnet, done: 2028-06-15 }
+      - { due: 2028-06-15, action: Add the CSSP pool's rule to Splunk under F17 and revise IRP Section 8, done: 2028-06-15 }
     scheduled_completion: 2028-06-30
     # The completion date did not move, so the item stays Ongoing (RK-1.8.2, 2028-04 and 2028-05 reviews).
-    status: Ongoing
+    status: Completed
     rebaselines:
       - { date: 2028-04-28, field: milestone 1, from: 2028-04-30, to: 2028-05-31, reason: "The Platform Team had not started the split because its network engineers spent April on the insecure protocol, edge firewall, and DNS work. No VDI host pool is deployed yet, so the shared range exposes nothing meanwhile." }
       - { date: 2028-05-29, field: milestone 1, from: 2028-05-31, to: 2028-06-15, reason: "The split was again not started. The network engineers spent May on the time servers, the alternate site's StorageGRID nodes, and the second backup bucket. The ISSM reported the second slip to the AO as a risk to condition C1." }
+    closure: { date: 2028-06-16, verified_by: Priya Raman, verifier_team: Security Team, method: review, evidence: evidence/NE-2.7.4/README.md }
+
   - id: POAM-2028-002
     weakness: US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path to a hub, and a copy of the OpenTofu state, so the cloud spokes could not be rebuilt there
     source: { kind: Requirement gap, ref: SIP 0.28, RC-3.3's rebuild prerequisites }

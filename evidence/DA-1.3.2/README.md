@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-1.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [DA-1.3](https://github.com/jessestarkey/Kestrel/issues/972) |
+| Issue | [#974](https://github.com/jessestarkey/Kestrel/issues/974) |
 | Performed by | Data Team, with the Platform Team |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-117](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-4(2) (partial), AU-9(3) (partial) |
 
 ## What Was Done
@@ -34,6 +34,6 @@ Every object the ingest gate admits, and every processing step that changes a re
 
 ## How It Was Verified
 
-- The provenance test builds a signed chain and proves the verifier reports an edited entry, a deleted entry, a dropped first entry, a swap, an entry re-signed with another key, an entry re-signed with the ledger key, and an unsigned entry.
+- The provenance test builds a signed chain and proves the verifier reports an edited entry, a deleted entry, a dropped first entry, and a swap. It also reports an entry re-signed with another key or with the ledger key, and an unsigned entry.
 - The feed check confirms the bucket keeps compliance-mode Object Lock and versioning, and that no grant could delete an entry or lift its lock. It confirms the writers may only add entries and the signing key matches the inventory.
 - The feed check's test proves a governance-mode lock, a writer that may delete or read, and a reader that may lift the lock are each rejected.

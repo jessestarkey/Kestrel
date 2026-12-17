@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [GV-2.3](https://github.com/jessestarkey/Kestrel/issues/1384) |
+| Issue | [#1387](https://github.com/jessestarkey/Kestrel/issues/1387) |
 | Performed by | Security Team (ISSM), with each curriculum's owning team |
-| Approved by | ISSM Marcus Oyelaran, recorded in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | ISSM Marcus Oyelaran, recorded in [CCB-2027-119](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AT-1 (partial), AT-3 (full) |
 
 ## What Was Done
 
 The Security Team and the owning teams set eight role-based curricula in Section 2 of the training procedures. Each applies to entitlement bundles from the AMP's catalog, to privileged tiers from its role catalog, or to both. Each is complete before its role is provisioned and every 12 months after, and each owner wrote it against what the role actually touches.
 
-The curricula cover privileged administrators, the Security Team, developers and data scientists, the ML and Data Teams, IT Operations' service desk, analysts and stewards who handle personal information, the staff who receive hardware, and UAS operators and OT maintainers. The last is written in Phase 1, before the spare aircraft arrives and those roles are first filled. Privileged administrators and the Security Team also meet DoDM 8140.03 qualification, which the ISSM confirms in the Access Request. Four bundles carry no curriculum of their own, each with its reason recorded, since their holders hold no technical access or are trained by their own organizations.
+The curricula cover privileged administrators, the Security Team, developers and data scientists, the ML and Data Teams, and IT Operations' service desk. They also cover analysts and stewards who handle personal information, the staff who receive hardware, and UAS operators and OT maintainers. The last is written in Phase 1, before the spare aircraft arrives and those roles are first filled. Privileged administrators and the Security Team also meet DoDM 8140.03 qualification, which the ISSM confirms in the Access Request. Four bundles carry no curriculum of their own, each with its reason recorded, since their holders hold no technical access or are trained by their own organizations.
 
 ## Artifacts
 
@@ -31,4 +31,4 @@ The curricula cover privileged administrators, the Security Team, developers and
 
 - The check fails if any bundle in the entitlement catalog has neither a curriculum nor a recorded reason for none, or has both.
 - It fails if a privileged tier in the role catalog has no curriculum, or if the privileged tiers or the Security Team lack one carrying DoDM 8140.03 qualification.
-- It fails if a curriculum is due after its role starts, repeats less than every year, or is ready after the phase its first role is filled, and if the privacy charter's role-based privacy training is not a curriculum here.
+- It fails if a curriculum is due after its role starts, repeats less than every year, or is ready after the phase its first role is filled. It also fails if the privacy charter's role-based privacy training is not a curriculum here.

@@ -130,6 +130,9 @@ not_exceptions:
   - { file: infra/ansible/roles/stig_windows/defaults/main.yml, path: stig_windows_deviations, why: Board-approved STIG tailoring for one image }
   - { file: infra/ansible/image-rhel9.yml, path: "[].roles[].vars.stig_rhel9_deviations", why: "The image's use of the STIG tailoring above" }
   - { file: infra/network/device-baselines.yaml, path: "classes[].deviations", why: Board-approved tailoring of each network device class's baseline }
+  - { file: infra/network/access-point.yaml, path: management.exceptions, why: "Rules the design permits outside the management path, each a pipeline or scanner identity with no interactive session" }
+  - { file: infra/network/remote-access.yaml, path: split_tunneling.exceptions, why: "The design rule for split tunneling, empty because no tunnel is offered" }
+  - { file: infra/splunk/network.yaml, path: exceptions, why: "Segments the silent-segment detection does not expect traffic from, a detection setting rather than a departure from a requirement" }
   - { file: infra/identity/roles.yaml, path: security_exceptions, why: "Named write roles in the role design, held to the role catalog's rules" }
   - { file: infra/policy/iac/baseline.yaml, path: disabled_rules, why: "Scanner tuning, reviewed each quarter under the IaC scanning baseline" }
   - { file: infra/policy/iac/baseline.yaml, path: file_suppressions, why: "Scanner tuning, reviewed each quarter under the IaC scanning baseline" }

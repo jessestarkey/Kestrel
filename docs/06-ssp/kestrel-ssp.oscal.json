@@ -3,8 +3,8 @@
     "uuid": "584245d0-3312-5d03-8467-f94c38e699f1",
     "metadata": {
       "title": "KESTREL System Security Plan",
-      "last-modified": "2028-06-03T00:00:00Z",
-      "version": "0.95",
+      "last-modified": "2028-06-30T00:00:00Z",
+      "version": "0.96",
       "oscal-version": "1.1.2",
       "props": [
         {
@@ -495,7 +495,7 @@
         {
           "uuid": "473d1656-fdf1-57fb-acb7-66fc40b5366e",
           "title": "Security Team",
-          "description": "The ISSM, ISSOs, and security analysts, with read and audit access across KESTREL and full use of the security monitoring platform, and no administrative roles apart from the EDR responder, logging administrator, and detection content roles"
+          "description": "The ISSM, ISSOs, and security analysts, with read and audit access across KESTREL and full use of the security monitoring platform. They hold no administrative roles apart from the EDR responder, logging administrator, and detection content roles"
         },
         {
           "uuid": "a0f350da-b8b4-51ff-996a-1cf32eb6710f",
@@ -2271,9 +2271,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "73a99cce-cf06-5ff8-a0ce-13f95cba3a82",
-              "description": "Implemented through ID-2.5 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-2.5 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -3160,9 +3160,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "22944e9b-cd60-51ee-8717-5d7b7c0a2964",
-              "description": "Implemented through NE-2.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -3198,7 +3198,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "a1b09aa2-9f1c-503c-8437-afc8c989fe88",
-              "description": "Implemented through ID-4.7 (Currently Does), NE-2.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-4.7 (Currently Does), NE-2.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -3241,7 +3241,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "898a6cc8-e003-516a-a165-4b086feac872",
-              "description": "Implemented through NE-2.7 (Planned), DA-2.3 (Currently Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.7 (Partially Does), DA-2.3 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -3284,9 +3284,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "db278734-eeb7-5292-a9be-8c4b22ff2edf",
-              "description": "Implemented through NE-2.7 (Planned), NE-2.13 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.7 (Partially Does), NE-2.13 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -3694,9 +3694,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "75776f32-6098-5a53-8d75-6040a36b7cf9",
-              "description": "Implemented through DA-1.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DA-1.2 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -3773,7 +3773,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "674b6b16-f61e-55fd-a861-7cedc294423c",
-              "description": "Implemented through GV-1.1 (Currently Does), GV-2.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-1.1 (Currently Does), GV-2.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -3811,9 +3811,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0cd5dc24-0bcf-5468-b964-fc9a7fa6d7cb",
-              "description": "Implemented through GV-2.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-2.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             },
             {
@@ -3857,9 +3857,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "9e5d04a7-f6da-5ad2-a758-85a8f5ec6b2d",
-              "description": "Implemented through GV-2.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-2.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -3895,9 +3895,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "307b2840-4c1b-5097-bf1a-2e6dbf3e09d4",
-              "description": "Implemented through GV-2.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-2.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -3933,9 +3933,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "9639ccb4-07de-598b-9059-3e49a51fc1d3",
-              "description": "Implemented through GV-2.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-2.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             },
             {
@@ -4010,9 +4010,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "c647ca5b-4dc9-587a-95da-929208c9ad5c",
-              "description": "Implemented through GV-2.3 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-2.3 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -4742,6 +4742,11 @@
               "text": "Evidence record for AP-4.3.1"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-1.3.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-1.3.2"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-3.3.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DE-3.3.1"
@@ -4751,7 +4756,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "1a19398e-e111-5548-8cd3-d6e0a96c69bc",
-              "description": "Implemented through AP-4.3 (Currently Does), AI-4.16 (Planned), DA-1.3 (Planned), DE-3.3 (Currently Does). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-4.3 (Currently Does), AI-4.16 (Planned), DA-1.3 (Partially Does), DE-3.3 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -4957,6 +4962,26 @@
               "text": "Evidence record for DE-2.3.5"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.5.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.5.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.5.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.5.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.5.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DE-2.5.4"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DE-2.6.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DE-2.6.1"
@@ -4981,7 +5006,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "6d5eb714-dc0a-5569-bd95-8d2fc84d9a82",
-              "description": "Implemented through AP-4.3 (Currently Does), AI-4.16 (Planned), AI-6.4 (Planned), DA-2.3 (Currently Does), DE-2.1 (Currently Does), DE-2.2 (Partially Does), DE-2.3 (Partially Does), DE-2.4 (Planned), DE-2.5 (Planned), DE-2.6 (Partially Does), DE-2.7 (Partially Does), DE-2.8 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AP-4.3 (Currently Does), AI-4.16 (Planned), AI-6.4 (Planned), DA-2.3 (Currently Does), DE-2.1 (Currently Does), DE-2.2 (Partially Does), DE-2.3 (Partially Does), DE-2.4 (Planned), DE-2.5 (Currently Does), DE-2.6 (Partially Does), DE-2.7 (Partially Does), DE-2.8 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -6555,7 +6580,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "4aae4a1d-1c66-5083-a9f9-40a3e5ff6714",
-              "description": "Implemented through DI-3.2 (Currently Does), DI-3.4 (Currently Does), DI-4.2 (Planned), NE-2.2 (Currently Does), NE-2.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through DI-3.2 (Currently Does), DI-3.4 (Currently Does), DI-4.2 (Planned), NE-2.2 (Currently Does), NE-2.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -11740,9 +11765,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "3e4aa3ff-c11f-5969-874d-0afbb2e789b3",
-              "description": "Implemented through GV-2.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-2.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -11778,9 +11803,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "2bdba3fc-1006-56ba-83af-e11b9c4091f6",
-              "description": "Implemented through GV-2.4 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through GV-2.4 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -13004,9 +13029,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "b4c46f8f-3293-566e-a701-7bebffd75d60",
-              "description": "Implemented through AI-1.2 (Planned), CO-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AI-1.2 (Planned), CO-4.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -13047,9 +13072,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "32cc638f-c107-5fc1-9cf6-9f5acd72d6f2",
-              "description": "Implemented through AI-1.2 (Planned), CO-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AI-1.2 (Planned), CO-4.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -13106,9 +13131,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "9acb52b0-d141-5d88-aae0-4fd2b5950c91",
-              "description": "Implemented through CO-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through CO-4.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -13144,9 +13169,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "d492ec12-9638-5982-acd9-e76a94baaa8f",
-              "description": "Implemented through CO-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through CO-4.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -13245,9 +13270,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "7fcd850b-d56f-5aca-afa7-8d29a4bf47e4",
-              "description": "Implemented through CO-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through CO-4.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "implemented"
               }
             }
           ]
@@ -13837,9 +13862,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "f6e27ce0-a7a3-5b29-996d-be20679aacd2",
-              "description": "Implemented through AI-1.2 (Planned), CO-4.2 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through AI-1.2 (Planned), CO-4.2 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -14933,7 +14958,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "8bdcb6dc-2415-5274-90c8-300337495c5d",
-              "description": "Implemented through ID-4.2 (Partially Does), NE-2.13 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-4.2 (Partially Does), NE-2.13 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -15224,7 +15249,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0a8ef4a2-1cdc-5f7a-8b04-363ad4616da4",
-              "description": "Implemented through NE-2.1 (Partially Does), NE-2.13 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.1 (Partially Does), NE-2.13 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -15313,9 +15338,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "3f2c5d15-60d6-546f-8524-e1f295f0e752",
-              "description": "Implemented through NE-2.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -15361,7 +15386,7 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "0e740707-9a49-5a07-80f1-0fc0c285f76d",
-              "description": "Implemented through NE-2.4 (Partially Does), NE-2.13 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.4 (Partially Does), NE-2.13 (Currently Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }
@@ -15605,9 +15630,9 @@
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "3b3c9b07-7326-5480-8924-7184db1ceba3",
-              "description": "Implemented through NE-2.7 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through NE-2.7 (Partially Does). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
-                "state": "planned"
+                "state": "partial"
               }
             }
           ]
@@ -16428,13 +16453,18 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.4.8/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-5.4.8"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-3.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-3.1.1"
             }
           ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
               "uuid": "716079cc-97f5-50a2-9cf4-6880c0d62b6a",
-              "description": "Implemented through ID-3.5 (Planned), DI-4.9 (Planned), DI-5.4 (Partially Does), NE-3.1 (Planned), NE-3.5 (Planned), AI-3.4 (Planned), AI-7.4 (Planned), AI-8.1 (Planned), AI-9.1 (Planned), AI-9.2 (Planned), DA-1.4 (Planned), DA-3.12 (Currently Does), DE-1.1 (Planned), RS-3.6 (Planned). Each outcome's entry in the SSP states what is built.",
+              "description": "Implemented through ID-3.5 (Planned), DI-4.9 (Planned), DI-5.4 (Partially Does), NE-3.1 (Partially Does), NE-3.5 (Planned), AI-3.4 (Planned), AI-7.4 (Planned), AI-8.1 (Planned), AI-9.1 (Planned), AI-9.2 (Planned), DA-1.4 (Planned), DA-3.12 (Currently Does), DE-1.1 (Planned), RS-3.6 (Planned). Each outcome's entry in the SSP states what is built.",
               "implementation-status": {
                 "state": "partial"
               }

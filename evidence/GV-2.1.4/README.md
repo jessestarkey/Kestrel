@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [GV-2.1](https://github.com/jessestarkey/Kestrel/issues/1374) |
+| Issue | [#1378](https://github.com/jessestarkey/Kestrel/issues/1378) |
 | Performed by | Marcus Oyelaran, ISSM, with the Platform Team for the publishing pipeline |
-| Approved by | Program manager, for the charter's Section 1, recorded in CCB-PENDING |
+| Approved by | Program manager, for the charter's Section 1, recorded in [CCB-2027-118](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-1 (partial) |
 
 ## What Was Done
 
-Every approved document is published in Confluence, whose page history is its version control, and every population the document binds reads it through a KESTREL account. Publishing is limited in two ways. A hand-written page may be published only by its owner and the ISSM, under the space's page restrictions. A generated page, such as the System Security Policy and the Rules of Behavior, is published only by the pipeline's service account from the reviewed main branch, over transfer path T10, so no one edits it in place.
+Every approved document is published in Confluence, whose page history is its version control, and every population the document binds reads it through a KESTREL account. Publishing is limited in two ways. A hand-written page may be published only by its owner and the ISSM, under the space's page restrictions. A generated page, such as the System Security Policy or the Rules of Behavior, is published only by the pipeline's service account. It comes from the reviewed main branch over transfer path T10, so no one edits it in place.
 
 Every page in the document register carries its version, date, and approving authority in a Document Control table, and a version history whose last row is that version and date. The policy framework check reads all 17 published pages beneath the policy and fails when one lacks those fields, when its history disagrees with its version, or when it is dated after the clock. The ground segment is the control-system enclave, and no path carries documents into it. Its stations therefore hold printed copies of the documents that bind them. Each copy shows its version and date, and Fleet Operations' operations lead replaces it within 5 business days of a new version.
 

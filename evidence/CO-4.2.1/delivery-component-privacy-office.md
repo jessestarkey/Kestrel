@@ -6,9 +6,9 @@
 |---|---|
 | Party | The DoD component's privacy office |
 | Delivered | Its review and signature of KESTREL's Privacy Impact Assessment on DD Form 2930, version 1.0, and its naming of the system of records notice for account and service desk records (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-06-12 |
 | Received by | The privacy officer, with the program manager, Dana Whitfield, as the official accountable for KESTREL's privacy risk |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-115](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What the Office Delivered
 

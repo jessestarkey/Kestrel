@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [GV-2.3](https://github.com/jessestarkey/Kestrel/issues/1384) |
+| Issue | [#1385](https://github.com/jessestarkey/Kestrel/issues/1385) |
 | Performed by | Security Team (ISSM), with IT Operations |
-| Approved by | ISSM Marcus Oyelaran, recorded in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | ISSM Marcus Oyelaran, recorded in [CCB-2027-119](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AT-1 (partial), AT-2 (full), AT-2(2) (full), AT-2(3) (full), AT-2(4) (full) |
 
 ## What Was Done

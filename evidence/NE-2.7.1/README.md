@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-2.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [NE-2.7](https://github.com/jessestarkey/Kestrel/issues/403) |
+| Issue | [#404](https://github.com/jessestarkey/Kestrel/issues/404) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-116](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-17(3) (partial) |
 
 ## What Was Done
@@ -18,7 +18,7 @@ Every remote population now has one named path in the remote access register. De
 
 The new VDI root builds the pools, the workspace, and their private endpoints from the register. Each host pool and the workspace refuse public network access, so clients reach them only through the private endpoints in the DMZ's broker subnet. The private DNS root gained the desktop service's two Government zones.
 
-Only HTTPS crosses the edge's inbound rule. The check fails if the rule base lets SSH, RDP, VNC, or Telnet in from outside, if the entry rule reaches anything but the edge and the brokers, or if a path names a flow the system description lacks.
+Only HTTPS crosses the edge's inbound rule. The check fails if the rule base lets SSH, RDP, VNC, or Telnet in from outside, or if the entry rule reaches anything but the edge and the brokers. It also fails if a path names a flow the system description lacks.
 
 Items to confirm on a live system:
 - The Government private DNS zone names privatelink.wvd.azure.us and privatelink-global.wvd.azure.us. Platform Team, by 2028-08-31.

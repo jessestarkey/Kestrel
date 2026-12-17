@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [GV-2.4](https://github.com/jessestarkey/Kestrel/issues/1389) |
+| Issue | [#1391](https://github.com/jessestarkey/Kestrel/issues/1391) |
 | Performed by | Marcus Oyelaran, ISSM, with IT Operations for the playbooks |
-| Approved by | The government AO, for the charter's Section 7, recorded in CCB-PENDING |
+| Approved by | The government AO, for the charter's Section 7, recorded in [CCB-2027-118](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PL-4 (partial) |
 
 ## What Was Done
@@ -32,6 +32,6 @@ Before the sweep's first run, the ISSOs collected a signed copy of version 1.0 f
 
 ## How It Was Verified
 
-- The decider's test covers a current record, a reminder at 30 days and none at 13, a lapse a day past the year, a missing or unreadable record, a superseded version past its 30 days, a version not yet in effect, and a staged account left alone.
+- The decider's test covers a current record, a reminder at 30 days and none at 13, a lapse a day past the year, and a missing or unreadable record. It also covers a superseded version past its 30 days, a version not yet in effect, and a staged account left alone.
 - The playbook test confirms that enrollment and vendor account creation refuse a request before the account is enabled, and that the sweep never changes a Tier 0 account.
 - The register check rejects a record on an enrollment mark, a cycle longer than a year, a revision window longer than 30 days, and reminders that do not count down.

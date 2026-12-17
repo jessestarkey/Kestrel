@@ -18,7 +18,7 @@ These procedures set the training every KESTREL user completes, the role-based c
 |---|---|
 | Program / System Name | KESTREL |
 | Procedure Version | 1.0 |
-| Date | DATE-PENDING |
+| Date | 2028-06-30 |
 | Prepared By | Security Team (ISSM), with IT Operations for tracking and enforcement |
 | Approved By | ISSM Marcus Oyelaran |
 | Source SADD Version | 1.0 |
@@ -29,7 +29,7 @@ These procedures set the training every KESTREL user completes, the role-based c
 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
-| 1.0 | DATE-PENDING | Security Team (ISSM) | Initial procedures, recorded in decision CCB-PENDING. Sets the baseline courses, the role-based curricula, and completion tracking and enforcement (GV-2.3.1, GV-2.3.3, and GV-2.3.4) |
+| 1.0 | 2028-06-30 | Security Team (ISSM) | Initial procedures, recorded in decision [CCB-2027-119](Configuration-Control-Board-Decision-Log). Sets the baseline courses, the role-based curricula, and completion tracking and enforcement (GV-2.3.1, GV-2.3.3, and GV-2.3.4) |
 
 ---
 
@@ -111,11 +111,11 @@ A Tier 0 account is never disabled by the play. Its lapse opens a Tier 0 task in
 
 ## Approval
 
-**Approved By:** ISSM Marcus Oyelaran approved version 1.0, as the procedure tier's approver, recorded in decision CCB-PENDING (Notional).
+**Approved By:** ISSM Marcus Oyelaran approved version 1.0, as the procedure tier's approver, recorded in decision [CCB-2027-119](Configuration-Control-Board-Decision-Log) (Notional).
 
 **Circulated To:** every team lead, IT Operations, the Security Team, the privacy officer, the supply chain lead, and the PSO.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-06-30.
 
 **Stored In:** KESTREL's Confluence, in the governance space. The page's version history is the record of each revision.
 

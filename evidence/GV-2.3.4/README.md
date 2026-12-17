@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [GV-2.3](https://github.com/jessestarkey/Kestrel/issues/1384) |
+| Issue | [#1388](https://github.com/jessestarkey/Kestrel/issues/1388) |
 | Performed by | IT Operations, with the Security Team (ISSM) |
-| Approved by | ISSM Marcus Oyelaran, recorded in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | ISSM Marcus Oyelaran, recorded in [CCB-2027-119](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AT-4 (full) |
 
 ## What Was Done
@@ -31,5 +31,5 @@ The enforcement playbook acts on those decisions daily. It disables a lapsed acc
 ## How It Was Verified
 
 - The decider's test proves 16 decisions, including a lapse on its last valid day, an unverified certificate, a Tier 0 lapse, a missing role curriculum, and a disabled account that is not on hold.
-- The playbook test checks that a lapse disables and stamps the account, that a restore needs the stamp, that every token-bearing call keeps its token out of the log, and that enrollment runs the gate before enabling.
+- The playbook test checks that a lapse disables and stamps the account, and that a restore needs the stamp. It also checks that every token-bearing call keeps its token out of the log, and that enrollment runs the gate before enabling.
 - The training check fails on a grace period, a weekly run, a Tier 0 lapse handled by the play, or a retention class the DMP lacks.

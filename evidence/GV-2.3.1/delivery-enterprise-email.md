@@ -6,9 +6,9 @@
 |---|---|
 | Parties | The parent organization's enterprise email service, through its messaging office, and the performer's enterprise email service, through its IT department |
 | Delivered | A relay agreement from each organization that accepts KESTREL's training notices and delivers them to its staff's organizational addresses, attached to each interconnection agreement (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-06-12 |
 | Received by | IT Operations, with the Security Team (ISSM) for the notice content |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-115](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What Each Organization Delivered
 

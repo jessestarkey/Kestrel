@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.7 |
-| Date | 2028-06-03 |
+| AMP Version | 2.8 |
+| Date | 2028-06-30 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -50,6 +50,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.5 | 2028-03-27 | KESTREL ISSM | Built single sign-on from a register in Section 8, with AD FS for the data center and a hardened protocol profile. Rewrote Section 12 around per-case vendor approval levels, the vendor support safes, monitoring, and automatic end of engagement. Added the KESTREL Vendor Support Engineers group to the Appendix (ID-2.3, ID-4.7) |
 | 2.6 | 2028-05-12 | KESTREL ISSM | Added card binding, revocation times, and degraded revocation checking to Section 2, and Tier 0 rotation to Section 3. Added the non-privileged baseline, the role catalog, service accounts, and unauthenticated actions to Sections 4 and 5. Set sign-in frequency, token, idle, and device lock limits in Section 7, named Gitleaks in Section 9, and added Tier 0 infrastructure hardening to Section 10 and application consent to Section 12. Corrected the cached revocation rule in Section 2 and the device-bound token claim in Section 7 |
 | 2.7 | 2028-06-03 | KESTREL ISSM | Added each population's identity assurance level, sponsorship and verification, binding to the DoD ID number, provisioning on enrollment, and the notice of proofing to Section 1, with a sixth re-proofing trigger. Added the personnel feeds and departures on termination to Section 4, and rewrote the status marking convention as attributes |
+| 2.8 | 2028-06-30 | KESTREL ISSM | Named the rules of behavior gate in Section 1, and added the enforcing control and the program office to Section 7's access decisions, with device posture from outside parties |
 
 ---
 
@@ -77,7 +78,7 @@ Each population's Identity Assurance Level follows from what a proofing failure 
 
 **Binding to the authoritative source.** Every CAC holder's account carries their DoD ID number in `employeeID`, written from their organization's personnel record, and Entra Connect Sync carries it to Entra ID. That number is the single anchor every credential and entitlement derives from. The `bind-cac.yml` playbook refuses a card whose principal name carries a different number, since a different number is a different identity record. CSSP analysts and penetration testers have no personnel feed, so their accounts are staged from the enrollment request with the values their agreement's roster gives.
 
-**Provisioning on enrollment.** The daily personnel sync stages each new person's account disabled, in their team's Users OU, marked and anchored but holding no group. Once the team lead approves the enrollment request, one Ansible Automation Platform workflow binds the card and then runs [`enroll-person.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/enroll-person.yml). That playbook enables the account only if its card is bound, it still holds no group, and the request carries the person's ISSO-validated signature of the current rules of behavior, under [`prerequisites.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/prerequisites.yaml) and Governance Program Charter Section 7. The new identity may then sign in and reach the training and rules of behavior pages, and every role comes later through Section 5.
+**Provisioning on enrollment.** The daily personnel sync stages each new person's account disabled, in their team's Users OU, marked and anchored but holding no group. Once the team lead approves the enrollment request, one Ansible Automation Platform workflow binds the card and then runs [`enroll-person.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/enroll-person.yml). That playbook enables the account only if its card is bound and it still holds no group. The request must also carry the person's ISSO-validated signature of the current rules of behavior, under [`prerequisites.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/prerequisites.yaml) and Governance Program Charter Section 7. The new identity may then sign in and reach the training and rules of behavior pages, and every role comes later through Section 5.
 
 **Notice of proofing.** Every KESTREL proofing is in person, so the program sends a notice of proofing to the address of record rather than a registration code. For CAC holders, the address is the organizational email address in the person's personnel record or sponsor agreement. The enrollment playbook opens a task, and the Program Office sends the notice from the parent organization's enterprise email, a channel separate from the enrollment. The sponsor sends a vendor's notice to the support contact in its support agreement, and from Phase 3 a partner's goes to the point of contact in its nation's memorandum of agreement. If the government AO ever approves remote proofing, a registration code would replace the notice and remain valid for 72 hours.
 

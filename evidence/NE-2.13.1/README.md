@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-2.13](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [NE-2.13](https://github.com/jessestarkey/Kestrel/issues/435) |
+| Issue | [#436](https://github.com/jessestarkey/Kestrel/issues/436) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-116](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-7(4) (partial) |
 
 ## What Was Done
@@ -39,6 +39,6 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The access point check passes, and its test proves it rejects 14 broken registers, including a boundary flow with no interface, a spoke module that keeps learned routes, and a root that builds a public path.
+- The access point check passes, and its test proves it rejects 14 broken registers. These include a boundary flow with no interface, a spoke module that keeps learned routes, and a root that builds a public path.
 - The Azure Policy check passes with the new definition in its initiative.
 - The Splunk render and its check pass with the new detections.

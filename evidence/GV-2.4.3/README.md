@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [GV-2.4](https://github.com/jessestarkey/Kestrel/issues/1389) |
+| Issue | [#1392](https://github.com/jessestarkey/Kestrel/issues/1392) |
 | Performed by | Marcus Oyelaran, ISSM, with IT Operations for the playbook |
-| Approved by | The government AO, for the charter's Section 7, recorded in CCB-PENDING |
+| Approved by | The government AO, for the charter's Section 7, recorded in [CCB-2027-118](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PL-4 (partial) |
 
 ## What Was Done
@@ -32,6 +32,6 @@ A held account comes back only when nothing else keeps it out. Release re-enable
 
 ## How It Was Verified
 
-- The decider's test confirms that a release with a violation hold left keeps the account disabled, that the sweep never releases a violation hold, that a hold 30 days old is referred, and that a lapse reaches the person's Tier 0 account through a task.
+- The decider's test confirms that a release with a violation hold left keeps the account disabled, and that the sweep never releases a violation hold. It also confirms that a hold 30 days old is referred, and that a lapse reaches the person's Tier 0 account through a task.
 - The register check rejects a violation path that ends inside the security organization, a violation hold a sweep could clear, and a referral period the charter does not state.
 - The playbook test confirms that release and lift re-enable only an account with no re-proofing flag outside the Disabled OU.

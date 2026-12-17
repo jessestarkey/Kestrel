@@ -13,9 +13,9 @@ page: Rules-of-Behavior
 version: '1.0'
 # The AO approves the rules, as the charter's Approval table records.
 approved_by: the government AO
-approved: DATE-PENDING
-decision: CCB-PENDING
-effective: DATE-PENDING
+approved: 2028-06-30
+decision: CCB-2027-118
+effective: 2028-06-30
 owner: ISSM
 
 # Each rule carries the topics it covers. check_rules.py requires every topic PL-4 and
@@ -82,4 +82,4 @@ signing:
 
 # The page's version history. A new version adds a row and never edits an earlier one.
 history:
-  - { version: '1.0', date: DATE-PENDING, author: KESTREL ISSM, change: "First issue, drawn from the charter's Section 7 and approved by the government AO" }
+  - { version: '1.0', date: 2028-06-30, author: KESTREL ISSM, change: "First issue, drawn from the charter's Section 7 and approved by the government AO" }

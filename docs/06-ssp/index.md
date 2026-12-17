@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.95 |
-| Date | 2028-06-03 |
+| SSP Version | 0.96 |
+| Date | 2028-06-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -122,6 +122,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.93 | 2028-03-27 | KESTREL ISSM | Recorded thirteen outcomes' Phase 1 work, from single sign-on and vendor support access to platform baselines. Also recorded risk acceptance, and the approved CMP and SIP |
 | 0.94 | 2028-05-12 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work. It covers Tier 0 hardening, credentials, sessions, non-privileged access, service accounts, secret scanning, insecure protocols, the WAF, and trusted DNS. It also covers patching, storage baselines, maintenance, security requirements, the release gate, data management, and media protection |
 | 0.95 | 2028-06-03 | KESTREL ISSM | Recorded twelve outcomes' Phase 1 work: CSSP alignment, log retention, log integrity, time, identity proofing, and the personnel feeds. Also the policy framework, contract security, hardware provenance, data discovery, boot integrity, and backup immutability |
+| 0.96 | 2028-06-30 | KESTREL ISSM | Recorded the last twelve outcomes of Phase 1: the access point, remote access, adaptive access, host logging, and network telemetry. Also data access, provenance, the policy lifecycle, exceptions, rules of behavior, training, and the PIA |
 
 ---
 
@@ -131,7 +132,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 211 planned, 78 partially does, 76 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 199 planned, 85 partially does, 81 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -419,7 +420,7 @@ Flows F9 and F16 are where the mission teams' AI use cases meet the ML team's mo
 | Software developers | Their own team's repositories and CI interfaces from performer laptops through the identity-aware proxy, with no privileged roles. The coding agent is reached only from the developer VDI host pool, so its work never reaches the laptops |
 | Data scientists and ML engineers | The ML team's experimentation workspaces and training cluster from the ML VDI host pool, reached from performer laptops. Mission data never reaches the laptops |
 | Platform administrators | Tier 1 administration from the platform team's VDI host pool, reached from performer laptops. Tier 0 and the cloud tenant-owner roles only from the privileged access workstations in the data center or at the alternate site |
-| Security Team | The ISSM, ISSOs, and security analysts, with read and audit access across KESTREL and full use of the security monitoring platform, and no administrative roles apart from the EDR responder, logging administrator, and detection content roles |
+| Security Team | The ISSM, ISSOs, and security analysts, with read and audit access across KESTREL and full use of the security monitoring platform. They hold no administrative roles apart from the EDR responder, logging administrator, and detection content roles |
 | IT Operations staff | The service desk, account provisioning through the identity provider's workflows, and scheduled operations through the pipeline and the privileged access platform |
 | Data engineers and stewards | The Data Team's ingest pipelines, conversion hosts, catalog, and the curation path into the ML training zone |
 | Program Office staff | Pipeline approvals and Certification to Field evidence for the PMO ISSE, backlogs for product owners, and release approvals for the foreign disclosure officer, all from the parent organization's managed devices |
@@ -614,19 +615,19 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 9 | 12 | 11 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 8 | 12 | 12 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 11 | 9 | 9 | 0 |
-| [NE: Network and Environment](04-network-and-environment.md) | 28 | 14 | 8 | 6 | 0 |
+| [NE: Network and Environment](04-network-and-environment.md) | 28 | 11 | 10 | 7 | 0 |
 | [AP: Application](05-application.md) | 55 | 24 | 11 | 20 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 77 | 3 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 7 | 9 | 11 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 11 | 7 | 2 | 0 |
+| [DA: Data](07-data.md) | 27 | 5 | 11 | 11 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 10 | 7 | 3 | 0 |
 | [RS: Response](09-response.md) | 20 | 18 | 2 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 9 | 5 | 2 | 0 |
-| [GV: Governance](11-governance.md) | 34 | 14 | 8 | 12 | 0 |
+| [GV: Governance](11-governance.md) | 34 | 10 | 11 | 13 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 9 | 2 | 3 | 0 |
-| [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **211** | **78** | **76** | **0** |
+| [CO: Compliance](13-compliance.md) | 10 | 7 | 2 | 1 | 0 |
+| **Total** | **365** | **199** | **85** | **81** | **0** |
 
 ---
 

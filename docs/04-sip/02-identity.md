@@ -464,7 +464,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C22](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

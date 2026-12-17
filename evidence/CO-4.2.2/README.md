@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [CO-4.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [CO-4.2](https://github.com/jessestarkey/Kestrel/issues/1608) |
+| Issue | [#1610](https://github.com/jessestarkey/Kestrel/issues/1610) |
 | Performed by | Privacy officer, with program legal counsel and the data stewards |
-| Approved by | The DoD component privacy office, on DD Form 2930, recorded in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The DoD component privacy office, on DD Form 2930, recorded in [CCB-2027-115](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-8 (partial), PT-2 (partial), PT-3 (partial), PT-7 (full) |
 
 ## What Was Done
 
-The privacy officer completed KESTREL's Privacy Impact Assessment in Phase 1, before the user and service desk records and the prior collection imagery arrive. It covers five collections, exactly those the privacy charter lists. For each, it records the CCSD row, the elements and sources, the purpose, whether records are retrieved by identifier, the system of records notice, who receives them, and the retention the DMP sets. Program legal counsel's written finding confirms the authority for each collection (Notional).
+The privacy officer completed KESTREL's Privacy Impact Assessment in Phase 1, before the user and service desk records and the prior collection imagery arrive. It covers the five collections the privacy charter lists. For each, it records the CCSD row, the elements and sources, the purpose, whether records are retrieved by identifier, the system of records notice, who receives them, and the retention the DMP sets. Program legal counsel's written finding confirms the authority for each collection (Notional).
 
 The assessment found six privacy risks and records the mitigation selected against each. None is accepted unmitigated, so no risk acceptance or POA&M item arises. The DoD component privacy office reviewed and signed the form, and named the system of records notice for the records retrieved by identifier.
 

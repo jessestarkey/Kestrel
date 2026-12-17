@@ -6,7 +6,7 @@
 |---|---|
 | Party | The performer, under interconnection security agreement KESTREL-ISA-2027-03 |
 | Delivered | The device posture annex to the interconnection security agreement, countersigned, with the egress ranges it covers (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-06-09 |
 | Received by | Program Office (PMO ISSE), Jordan Ellery, with ISSO Priya Raman |
 | Unblocks | ID-2.5.1, ID-2.5.2 |
 

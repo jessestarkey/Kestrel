@@ -6,7 +6,7 @@
 |---|---|
 | Party | The parent organization, under interconnection security agreement KESTREL-ISA-2027-04 |
 | Delivered | The parent organization's device compliance attestation and the egress range of its managed devices (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-06-09 |
 | Received by | Program Office (PMO ISSE), Jordan Ellery |
 | Unblocks | ID-2.5.1, ID-2.5.2 |
 

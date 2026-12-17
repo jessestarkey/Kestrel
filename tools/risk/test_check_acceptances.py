@@ -32,12 +32,12 @@ def setv(acc_id, **kw):
 
 def overdue(reg):
     e = entry(reg, 'ACC-2028-001')
-    e.update(requested=CLOCK - D(100), decided=CLOCK - D(100))
+    e.update(requested=CLOCK - D(100), decided=CLOCK - D(100), reviews=[])
 
 
 def expired(reg):
     e = entry(reg, 'ACC-2028-003')
-    e.update(requested=CLOCK - D(200), decided=CLOCK - D(200), expires=CLOCK - D(1),
+    e.update(requested=CLOCK - D(200), decided=CLOCK - D(200), expires=CLOCK - D(1), extensions=[],
              reviews=[{'date': CLOCK - D(10), 'by': 'AO', 'decision': 'continue', 'note': 'Notional'}])
 
 

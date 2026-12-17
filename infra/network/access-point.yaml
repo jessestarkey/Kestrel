@@ -93,7 +93,7 @@ management:
 registration:
   operator: DISA
   status: approved
-  approved: DATE-PENDING
+  approved: 2028-06-05
   impact_level: IL5
   ppsm_registry: PPSM Registry entry for KESTREL, under infra/network/ppsm.yaml
   # The internet-reachable addresses DISA's approval covers, by rule base address name.

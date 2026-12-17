@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -76,6 +76,15 @@ jobs:
           python3 tools/policy/check.py
           python3 tools/policy/test_check.py
           python3 tools/policy/wiki.py --check
+      - name: Check the rules of behavior
+        run: |
+          python3 tools/policy/check_rules.py
+          python3 tools/policy/test_check_rules.py
+      - name: Check the policy exception register
+        run: |
+          python3 tools/exceptions/check.py
+          python3 tools/exceptions/test_check.py
+          python3 tools/exceptions/wiki.py --check
       - name: Check the clause library and contract security record
         run: |
           python3 tools/contracts/check.py
@@ -126,6 +135,15 @@ jobs:
           python3 infra/catalog/check.py
           python3 infra/catalog/test_check.py
           python3 infra/catalog/reconcile.py infra/catalog/fixtures/sweep-sample.json
+      - name: Check the attribute schema, data access policy, source register, and provenance ledger
+        run: |
+          python3 infra/catalog/render_attributes.py --check
+          python3 infra/catalog/check_attributes.py
+          python3 infra/catalog/test_check_attributes.py
+          python3 infra/catalog/provenance.py render --check
+          python3 infra/catalog/check_feeds.py
+          python3 infra/catalog/test_check_feeds.py
+          python3 infra/catalog/test_provenance.py
       - name: Check the endpoint coverage baseline
         run: |
           python3 infra/endpoint/check.py
@@ -168,6 +186,11 @@ jobs:
           python3 tools/dmp/check.py
           python3 tools/dmp/test_check.py
           python3 tools/dmp/wiki.py --check
+      - name: Check the privacy impact assessment
+        run: |
+          python3 tools/privacy/check.py
+          python3 tools/privacy/test_check.py
+          python3 tools/privacy/wiki.py --check
       - name: Check the media protection procedures
         run: |
           python3 tools/media/check.py
@@ -438,6 +461,11 @@ jobs:
           python3 infra/network/test_check_segments.py
           python3 infra/network/check_time.py
           python3 infra/network/test_check_time.py
+          python3 infra/network/check_remote_access.py
+          python3 infra/network/test_check_remote_access.py
+          python3 infra/network/test_jit.py
+          python3 infra/network/check_access_point.py
+          python3 infra/network/test_check_access_point.py
           python3 infra/network/check_services.py
           python3 infra/network/test_check_services.py
       - name: Check the approved-flow baseline
@@ -526,6 +554,20 @@ jobs:
           python3 infra/identity/check_enrollment.py
           python3 infra/identity/test_check_enrollment.py
           python3 infra/identity/test_personnel_sync.py
+      - name: Check adaptive access
+        run: |
+          python3 infra/identity/check_adaptive_access.py
+          python3 infra/identity/test_check_adaptive_access.py
+      - name: Check security awareness training
+        run: |
+          python3 infra/identity/check_training.py
+          python3 infra/identity/test_check_training.py
+          python3 infra/identity/test_training_status.py
+      - name: Check the access prerequisites
+        run: |
+          python3 infra/identity/check_prerequisites.py
+          python3 infra/identity/test_check_prerequisites.py
+          python3 infra/identity/test_prerequisites.py
       - name: Check non-privileged access
         run: |
           python3 infra/identity/check_non_privileged.py
@@ -580,10 +622,11 @@ jobs:
       - uses: open-policy-agent/setup-opa@v2
         with:
           version: 1.4.2
-      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network
+      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network infra/policy/abac
       - run: opa test infra/policy/opa -v
       - run: opa test infra/policy/provenance -v
       - run: opa test infra/policy/network -v
+      - run: opa test infra/policy/abac -v
 
   opentofu:
     name: Landing zone and identity (OpenTofu)
@@ -596,7 +639,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup identity/entra network/panorama network/aci artifactory xray; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup landing-zone/vdi identity/entra network/panorama network/aci artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -632,6 +675,8 @@ jobs:
         run: tofu -chdir=infra/landing-zone/file-shares test
       - name: Test the second-region backup store
         run: tofu -chdir=infra/landing-zone/backup test
+      - name: Test the VDI host pools
+        run: tofu -chdir=infra/landing-zone/vdi test
       - name: Test the spoke Key Vault, dedicated hosts, and AKS baseline
         run: |
           for m in key-vault dedicated-hosts aks; do
@@ -734,6 +779,18 @@ jobs:
         working-directory: infra/ansible
       - name: Test the personnel sync and enrollment playbooks
         run: ansible-playbook tests/personnel-sync.yml
+        working-directory: infra/ansible
+      - name: Test the JIT port playbook
+        run: ansible-playbook tests/jit-port-access.yml
+        working-directory: infra/ansible
+      - name: Test the host logging settings
+        run: ansible-playbook tests/host-logging-settings.yml
+        working-directory: infra/ansible
+      - name: Test the access prerequisite playbooks
+        run: ansible-playbook tests/prerequisites.yml
+        working-directory: infra/ansible
+      - name: Test the training enforcement playbook
+        run: ansible-playbook tests/training-enforcement.yml
         working-directory: infra/ansible
 
   packer:

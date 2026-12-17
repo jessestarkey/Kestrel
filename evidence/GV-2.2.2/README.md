@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-2.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [GV-2.2](https://github.com/jessestarkey/Kestrel/issues/1380) |
+| Issue | [#1382](https://github.com/jessestarkey/Kestrel/issues/1382) |
 | Performed by | Marcus Oyelaran, ISSM |
-| Approved by | The government AO, for the charter's Section 5, recorded in CCB-PENDING |
+| Approved by | The government AO, for the charter's Section 5, recorded in [CCB-2027-118](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since the SADD maps no control to this outcome |
 
 ## What Was Done
@@ -32,5 +32,5 @@ Three exceptions are active today. The branch protection exception for Payload V
 ## How It Was Verified
 
 - The check passes on the committed registers. On the clock date the batch lands, 2028-06-30, it reports the branch protection exception as ending within 30 days, with its next renewal for the steering committee.
-- Its test rejects a missing register, a register dropped from the index, an exception past its end or longer than a year, one with no owner or compensating measures, and a policy exception renewed twice without the steering committee.
+- Its test rejects a missing register, a register dropped from the index, and an exception past its end or longer than a year. It also rejects one with no owner or compensating measures, and a policy exception renewed twice without the steering committee.
 - It passes a notional exception ending within the notice period and confirms the notice names the steering committee.

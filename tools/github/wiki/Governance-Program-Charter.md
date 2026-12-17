@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.4 |
-| Date | 2028-06-03 |
+| Charter Version | 0.5 |
+| Date | 2028-06-30 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -29,6 +29,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.2 | 2027-08-04 | PMO ISSE | Recorded the approval of Sections 2 and 4. Section 4 is approved by the program manager until the steering committee first meets, since the board had to be chartered before its first decision. |
 | 0.3 | 2027-12-03 | KESTREL ISSM | Filled the appointment register, generated from the register file, after finding it had never been updated. Filed the ISSM's 2026 letter, recorded the three ISSOs' letters, and linked the Appointment Letter Template. Recorded in decision CCB-2027-053. |
 | 0.4 | 2028-06-03 | PMO ISSE | Recorded the program manager's approval of Section 1 with the KESTREL System Security Policy 1.0, set its scope, and generated the standards table from the policy framework |
+| 0.5 | 2028-06-30 | PMO ISSE | Set the policy lifecycle in Section 1, rewrote Section 5 around the exception register, and moved the rules of behavior to their own page in Section 7. The AO approved Sections 5 and 7 |
 
 ---
 
@@ -284,9 +285,9 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 | 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Approved 2027-02-10 |
 | 3. Steering Committee | The program manager, with the AO's concurrence | Pending |
 | 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06. Ratification is due when the steering committee first meets, in Phase 2. |
-| 5. Policy Exception Authority | The AO, who sets the delegation | Approved DATE-PENDING, under CCB-PENDING |
+| 5. Policy Exception Authority | The AO, who sets the delegation | Approved 2028-06-30, under [CCB-2027-118](Configuration-Control-Board-Decision-Log) |
 | 6. Zero Trust Maturity and Roadmap | The PMO ISSE, reported to the steering committee | Pending |
-| 7. Rules of Behavior and Acceptable Use | The AO | Approved DATE-PENDING, with the KESTREL Rules of Behavior 1.0, under CCB-PENDING |
+| 7. Rules of Behavior and Acceptable Use | The AO | Approved 2028-06-30, with the KESTREL Rules of Behavior 1.0, under [CCB-2027-118](Configuration-Control-Board-Decision-Log) |
 
 **Circulated To:** the steering committee, the Configuration Control Board, the AI/ML Governance Review Board, the ISSOs, and every team lead.
 

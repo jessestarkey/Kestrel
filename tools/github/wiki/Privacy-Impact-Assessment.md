@@ -16,7 +16,7 @@ This assessment records what personal information KESTREL processes, under what 
 |---|---|
 | Program / System Name | KESTREL |
 | Assessment Version | 1.0 |
-| Date | DATE-PENDING |
+| Date | 2028-06-12 |
 | Prepared By | Privacy officer, with program legal counsel and the data stewards |
 | Reviewed By | ISSM Marcus Oyelaran, for the security controls the mitigations rely on |
 | Approved By | The DoD component privacy office, on DD Form 2930 (Notional) |
@@ -28,7 +28,7 @@ This assessment records what personal information KESTREL processes, under what 
 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
-| 1.0 | DATE-PENDING | Privacy officer | Initial assessment, approved by the component privacy office and recorded in decision CCB-PENDING. Covers the five collections, their risks, and their notices (CO-4.2.1 to CO-4.2.4) |
+| 1.0 | 2028-06-12 | Privacy officer | Initial assessment, approved by the component privacy office and recorded in decision [CCB-2027-115](Configuration-Control-Board-Decision-Log). Covers the five collections, their risks, and their notices (CO-4.2.1 to CO-4.2.4) |
 
 ---
 
@@ -119,7 +119,7 @@ Every change the Security Impact Analysis intake classifies as touching its priv
 
 *Traces to CO-4.2.4.*
 
-Each point where KESTREL collects personal information gives notice there. Wherever the information is retrieved from a system of records, the notice is a Privacy Act statement giving the four elements 5 U.S.C. 552a(e)(3) requires: the authority, the principal purpose, the routine uses, and whether disclosure is voluntary and the effect of not providing it. Each statement is drawn from the collection's findings in Section 2, so the statement and the assessment cannot disagree. A new point of collection found by reassessment gets its notice before it goes live.
+Each point where KESTREL collects personal information gives notice there. Wherever the information is retrieved from a system of records, the notice is a Privacy Act statement giving the four elements 5 U.S.C. 552a(e)(3) requires. Those are the authority, the principal purpose, the routine uses, and whether disclosure is voluntary, with the effect of not providing it. Each statement is drawn from the collection's findings in Section 2, so the statement and the assessment cannot disagree. A new point of collection found by reassessment gets its notice before it goes live.
 
 <!-- notices:start -->
 | Point of collection | Collections | Notice |
@@ -136,7 +136,7 @@ Each point where KESTREL collects personal information gives notice there. Where
 
 **Approved By:** The DoD component privacy office reviewed and signed DD Form 2930 for version 1.0, as recorded in the [delivery record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/CO-4.2.1/delivery-component-privacy-office.md) (Notional). The program manager signed as the official accountable for KESTREL's privacy risk.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-06-12.
 
 **Stored In:** KESTREL's Confluence, in the governance space, with the signed form. The component privacy office holds its own copy.
 

@@ -6,7 +6,7 @@
 |---|---|
 | Party | DISA, as the Boundary Cloud Access Point's operator |
 | Delivered | The connection approval for KESTREL's IL5 enclave behind the Boundary Cloud Access Point (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-06-05 |
 | Received by | Security Team, ISSO Priya Raman, for the ISSM, Marcus Oyelaran |
 | Unblocks | NE-2.13.4, and the DNS zone publication NE-3.3.3 waits on |
 

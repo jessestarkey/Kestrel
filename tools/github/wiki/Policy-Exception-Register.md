@@ -62,6 +62,9 @@ These lists look like exception registers but hold something else, so the common
 | `infra/ansible/roles/stig_windows/defaults/main.yml` | `stig_windows_deviations` | Board-approved STIG tailoring for one image |
 | `infra/ansible/image-rhel9.yml` | `[].roles[].vars.stig_rhel9_deviations` | The image's use of the STIG tailoring above |
 | `infra/network/device-baselines.yaml` | `classes[].deviations` | Board-approved tailoring of each network device class's baseline |
+| `infra/network/access-point.yaml` | `management.exceptions` | Rules the design permits outside the management path, each a pipeline or scanner identity with no interactive session |
+| `infra/network/remote-access.yaml` | `split_tunneling.exceptions` | The design rule for split tunneling, empty because no tunnel is offered |
+| `infra/splunk/network.yaml` | `exceptions` | Segments the silent-segment detection does not expect traffic from, a detection setting rather than a departure from a requirement |
 | `infra/identity/roles.yaml` | `security_exceptions` | Named write roles in the role design, held to the role catalog's rules |
 | `infra/policy/iac/baseline.yaml` | `disabled_rules` | Scanner tuning, reviewed each quarter under the IaC scanning baseline |
 | `infra/policy/iac/baseline.yaml` | `file_suppressions` | Scanner tuning, reviewed each quarter under the IaC scanning baseline |

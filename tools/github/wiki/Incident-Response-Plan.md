@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.1 |
-| Date | 2028-06-03 |
+| IRP Version | 1.2 |
+| Date | 2028-06-30 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -33,6 +33,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 0.2 | 2028-01-10 | KESTREL ISSM | Replaced the criticality tiers with the four mission criticality ratings, which count a wrong output as well as an outage, in the asset table, the severity table, and the anomaly rule |
 | 1.0 | 2028-02-03 | KESTREL ISSM | Approved Sections 1, 2, 3, 6, and 8 as the interim IRP. Added the plan's handling, linked the AO incident report template, and stated the CSSP's interim access in Section 8 |
 | 1.1 | 2028-06-03 | KESTREL ISSM | Recorded the CSSP annex in Section 8, with an incident declaration row in the division table, the telemetry feed and its stall alert, and the reporting and directive terms. Gave a stalled feed to the Logging Administrators, as DE-3.3.2 requires |
+| 1.2 | 2028-06-30 | KESTREL ISSM | Replaced the CSSP's interim access in Section 8 with its own VDI pool and its rule to the monitoring platform |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 

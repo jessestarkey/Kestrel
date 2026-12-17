@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-1.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-30, on the demo clock |
+| Story | [DA-1.2](https://github.com/jessestarkey/Kestrel/issues/965) |
+| Issue | [#969](https://github.com/jessestarkey/Kestrel/issues/969) |
 | Performed by | Data Team, with the Security Team |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-117](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None of its own, since the outcome's claims rest on Attribute and Policy Schema Definition and the enforcement activities |
 
 ## What Was Done
 
-Each classification label now maps to exactly one resource attribute, and the data access policy is written and tested against that mapping. The schema's copy in [`infra/policy/abac/schema`](https://github.com/jessestarkey/Kestrel/tree/main/infra/policy/abac/schema) lists which label each attribute reads, so the policy decides on the value the record is marked with.
+Each classification label now maps to one resource attribute, and the data access policy is written and tested against that mapping. The schema's copy in [`infra/policy/abac/schema`](https://github.com/jessestarkey/Kestrel/tree/main/infra/policy/abac/schema) lists which label each attribute reads, so the policy decides on the value the record is marked with.
 
 The [data access policy](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/abac/data_access.rego) allows a request only when no rule denies it and a grant admits it. The deny rules turn each marking into a rule no grant can override.
 
