@@ -59,6 +59,8 @@ remote_access_hardening_sftp_subsystem: internal-sftp -f AUTHPRIV -l INFO
 # the role asserts them so a GPO package change cannot drop them silently. The rest are
 # KESTREL's: Network Level Authentication, TLS as the security layer, no clipboard or
 # printer redirection, and a certificate from the program PKI instead of a self-signed one.
+# The last two end an idle or disconnected session's connection at the server after 15
+# minutes, in milliseconds, so the server never waits on the client (NE-2.7.9).
 remote_access_hardening_rdp_policy_key: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
 remote_access_hardening_rdp_settings:
   fDisableCdm: { data: 1, type: dword, source: WN22-CC-000350 }
@@ -70,3 +72,5 @@ remote_access_hardening_rdp_settings:
   fDisableClip: { data: 1, type: dword, source: KESTREL no clipboard redirection }
   fDisableCpm: { data: 1, type: dword, source: KESTREL no printer redirection }
   CertTemplateName: { data: KESTRELWorkloadTLS, type: string, source: KESTREL program PKI certificate }
+  MaxIdleTime: { data: 900000, type: dword, source: KESTREL idle session limit }
+  MaxDisconnectionTime: { data: 900000, type: dword, source: KESTREL disconnected session limit }

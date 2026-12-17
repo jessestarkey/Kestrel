@@ -359,6 +359,26 @@ AD CS role separation is on, so the authorities refuse every action to an accoun
 
 ---
 
+## 6. Remote Access Credentials
+
+*Traces to NE-2.7.3.*
+
+Every credential that authenticates a remote or management session is managed, and none is a static secret shared between people. The [remote access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/remote-access.yaml) lists each kind, and a check in the Validate infrastructure workflow holds this section to it. Each kind has its holder, its rotation, and what revokes it:
+
+| Credential | Held in | Rotated by | Revoked on |
+|---|---|---|---|
+| SSH keys for brokered server sessions | CyberArk, in each class's safe | CyberArk's central policy manager, every 90 days | The account's end, or suspected compromise |
+| SSH host keys | Each RHEL 9 server, as one ECDSA P-384 key | The remote_access_hardening role, at each rebuild | Rebuild, or suspected compromise |
+| RDP server certificates | Each Windows server's machine store, from the KESTRELWorkloadTLS template | AD CS autoenrollment, before each certificate expires | Rebuild, or suspected compromise |
+| Edge and proxy TLS certificates | The DMZ's Key Vault | Key Vault, before each certificate expires | Suspected compromise |
+| User certificates | CACs and ECA tokens | The issuing PKI | The account's end, or the card's loss |
+
+**No user key reaches a server.** Servers accept SSH keys only, and only the CyberArk accounts hold them, so an administrator never holds a server key of their own. A session reaches a server through the privileged access platform, which checks the key out for that session and records it. The algorithms are the ones in Section 1.
+
+**Revocation.** A suspected compromise of a key or certificate is an incident under the IRP. The owning team rotates or revokes the credential at once, and the Security Team confirms no session used it afterward. An SSH host key that changes outside a rebuild is investigated in the same way.
+
+---
+
 ## Approval
 
 **Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-092](Configuration-Control-Board-Decision-Log), after the Security Team's review. The security workspace's key in Section 2 stays an open item for the board's separate decision, and the CNSA 2.0 sequence in Section 1 comes in Phase 2.

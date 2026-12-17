@@ -1,0 +1,93 @@
+---
+# Opens and closes just-in-time management port windows on the VDI spoke's NSG. NE-2.7.2,
+# under CMP Section 10 and infra/network/remote-access.yaml.
+#
+# The service desk runs it when a JIT Port Access request is approved, and Ansible
+# Automation Platform runs it hourly as a backstop. infra/network/jit.py decides which
+# windows open and which close, so a window past its end closes whether or not anyone
+# remembers it. A landing zone apply also removes any open window, since the spoke root
+# owns the NSG's rules, which only ever shortens one. Credentials come from Ansible
+# Automation Platform: arm_token for the JIT automation identity and jira_token for the
+# service desk. Run from infra/ansible: ansible-playbook jit-port-access.yml
+- name: Open approved JIT windows and close expired ones
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    access: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../network/remote-access.yaml') | from_yaml }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    arm: https://management.usgovcloudapi.net
+    nsg: /subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-vdi-network/providers/Microsoft.Network/networkSecurityGroups/nsg-vdi
+    api_version: "2024-05-01"
+    # NOTIONAL: the request form's field IDs in the service desk.
+    form_fields: { subnet: customfield_10431, source: customfield_10432, start: customfield_10433, end: customfield_10434 }
+  tasks:
+    - name: Read the approved JIT Port Access requests and their links from the service desk
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/search?jql={{ jql | urlencode }}&fields={{ (['issuelinks'] + form_fields.values() | list) | join(',') }}"
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+      vars:
+        jql: 'project = KSD AND "Request Type" = "{{ access.jit.request_type }}" AND status = Approved'
+      register: jit_requests
+      no_log: true
+
+    - name: Read the windows already open on the NSG
+      ansible.builtin.uri:
+        url: "{{ arm }}{{ nsg }}/securityRules?api-version={{ api_version }}"
+        headers: { Authorization: "Bearer {{ arm_token }}" }
+      register: jit_rules
+      no_log: true
+
+    - name: Decide which windows open and which close
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../network/jit.py", "-"]
+        stdin: "{{ jit_input | to_json }}"
+      vars:
+        jit_input:
+          now: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%SZ') }}"
+          fields: "{{ form_fields }}"
+          issues: "{{ jit_requests.json.issues }}"
+          nsg_rules: "{{ jit_rules.json.value }}"
+      changed_when: false
+      register: jit_decision
+
+    - name: Close each window past its end first, so its priority is free
+      ansible.builtin.uri:
+        url: "{{ arm }}{{ nsg }}/securityRules/{{ item }}?api-version={{ api_version }}"
+        method: DELETE
+        headers: { Authorization: "Bearer {{ arm_token }}" }
+        status_code: [200, 202, 204]
+      loop: "{{ (jit_decision.stdout | from_json).close }}"
+      changed_when: true
+      no_log: true
+
+    - name: Open each approved window for one source address and one port
+      ansible.builtin.uri:
+        url: "{{ arm }}{{ nsg }}/securityRules/{{ item.name }}?api-version={{ api_version }}"
+        method: PUT
+        headers: { Authorization: "Bearer {{ arm_token }}" }
+        body_format: json
+        body:
+          properties:
+            priority: "{{ item.priority }}"
+            direction: Inbound
+            access: Allow
+            protocol: "{{ item.protocol }}"
+            sourceAddressPrefix: "{{ item.source }}"
+            sourcePortRange: "*"
+            destinationAddressPrefix: "{{ item.destination }}"
+            destinationPortRange: "{{ item.port | string }}"
+            description: "{{ item.description }}"
+        status_code: [200, 201]
+      loop: "{{ (jit_decision.stdout | from_json).open }}"
+      loop_control:
+        label: "{{ item.name }}"
+      changed_when: true
+      no_log: true
+
+    - name: Report refused requests to the service desk log
+      ansible.builtin.debug:
+        msg: "{{ item.key }} refused: {{ item.reason }}"
+      loop: "{{ (jit_decision.stdout | from_json).refused }}"
+      loop_control:
+        label: "{{ item.key }}"

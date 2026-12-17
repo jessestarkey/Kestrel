@@ -1,0 +1,38 @@
+# Paths around the access point, and administration off the management path. NE-2.13.1
+# and NE-2.13.3, under CMP Section 10 and infra/network/access-point.yaml.
+#
+# Azure Policy denies a public IP address, a NAT gateway, and a route to the internet, so
+# a bypass attempt fails. It is still investigated, since someone tried to build one. The
+# hubs see every administrative session, so one that starts outside the privileged access
+# workstations and the session hosts, and is not a listed exception, is a finding too.
+detections:
+  - name: Path around the access point denied by policy
+    description: Azure Policy denied a public IP address, a NAT gateway, a subnet with default outbound access, or a route to the internet. The Platform Team finds who tried it and why within one business day. A pipeline identity points to a change in code that the review missed, and a person points to a change made outside the pipeline.
+    search: >-
+      index=azure Type=AzureActivity CategoryValue=Policy OperationNameValue="MICROSOFT.AUTHORIZATION/POLICIES/DENY/ACTION"
+      ("kestrel-deny-public-ip" OR "kestrel-deny-internet-paths")
+      | stats count latest(_time) AS last_denied values(_ResourceId) AS resource BY Caller SubscriptionId
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller, SubscriptionId]
+    drilldown:
+      name: The caller's policy denials over the last day
+      search: index=azure Type=AzureActivity CategoryValue=Policy Caller="$Caller$" earliest=-24h
+
+  - name: Administrative session off the management path
+    description: A hub or the alternate site firewall saw SSH, RDP, VNC, Telnet, or a firewall management session from a source other than the privileged access workstations and the privileged access platform's session hosts, outside the release and scanning rules. The Security Team confirms the source and the session's owner within four hours. An allowed session means a rule base gap, which the Platform Team closes first.
+    search: >-
+      index=pan sourcetype="pan:traffic" app IN ("ssh", "ms-rdp", "vnc", "telnet", "panorama", "paloalto-mgmt")
+      | where NOT (cidrmatch("10.10.9.32/28", src_ip) OR cidrmatch("10.30.9.32/28", src_ip) OR cidrmatch("10.10.9.0/27", src_ip) OR cidrmatch("10.30.9.0/27", src_ip)
+          OR in(rule, "f35-releases-to-datacenter", "f48-scanning", "f48-tier0-scanning"))
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(action) AS action values(rule) AS rule values(dvc_name) AS firewall BY src_ip dest_ip app
+    severity: high
+    security_domain: network
+    schedule: "5 * * * *"
+    earliest: -60m
+    suppress_fields: [src_ip, dest_ip, app]
+    drilldown:
+      name: Every session from the source over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" earliest=-24h

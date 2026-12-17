@@ -247,7 +247,7 @@ A response metrics dashboard in Splunk Enterprise Security tracks the measures b
 
 KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks. The CSSP confirmed this split in writing on 2028-02-02. The agreement's KESTREL annex then set the terms below, and [`tools/cssp/agreement.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/cssp/agreement.yaml) records them. A check holds that record, this table, and Splunk's feed to the CSSP to the same terms. The ISSM reviews the annex with the CSSP each year, and whenever KESTREL's boundary, reporting obligations, or telemetry change.
 
-**Interim access.** Until its analysts' VDI pool has a subnet and firewall rule of its own, the CSSP works only from the telemetry KESTREL forwards to it over F11 and F31. It has no interactive access to Splunk or to any KESTREL system in that time. The containment playbooks start in Phase 2, as the interim IRP notice above says.
+**Analyst access.** The CSSP's analysts reach Splunk under F17 from their own VDI host pool, which sits on a subnet of its own. The hub firewalls admit that pool alone to Splunk's search heads, over TLS, through the rule `f17-cssp-pool-to-monitoring`. The pool reaches no other KESTREL system, and its desktops pass nothing but display and sign-in to the analyst's device. Until the pool is deployed, the CSSP works only from the telemetry KESTREL forwards to it over F11 and F31. The containment playbooks start in Phase 2, as the interim IRP notice above says.
 
 | Function | The CSSP | KESTREL's Security Team |
 |---|---|---|

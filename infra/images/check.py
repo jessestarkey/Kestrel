@@ -149,10 +149,16 @@ build_net = re.search(r'^\s*image-build\s*=\s*"([^"]+)"', vdi_t, re.M)
 rb = yaml.safe_load(read('network', 'rulebase.yaml'))
 if not build_net or rb['addresses'].get('vdi-image-build') != build_net.group(1):
     errors.append('the rule base and the VDI spoke disagree on the image build subnet')
+# The image build subnet reaches Platform Prod alone, for F41. The host pools reach it
+# only by their own addresses, under the flows the remote access register gives them
+# (NE-2.7.4), so no rule may name the whole spoke.
+pool_flows = {'F51', 'F54'}
 for r in rb['rules']:
     if 'vdi' in r.get('from', []) and r['action'] == 'allow' and 'plat-prod' in r.get('to', []):
-        if r['source'] != ['vdi-image-build'] or r['flows'] != ['F41']:
-            errors.append(f"rule {r['name']}: only the image build subnet may reach Platform Prod from the VDI spoke, for F41")
+        build_rule = r['source'] == ['vdi-image-build'] and r['flows'] == ['F41']
+        pool_rule = all(s.startswith('vdi-pool-') for s in r['source']) and set(r['flows']) <= pool_flows
+        if not (build_rule or pool_rule):
+            errors.append(f"rule {r['name']}: only the image build subnet, for F41, or the host pools, for F51 and F54, may reach Platform Prod from the VDI spoke")
 
 # (5) Containerfiles.
 bases = yaml.safe_load(read('images', 'containers', 'base-images.yaml'))

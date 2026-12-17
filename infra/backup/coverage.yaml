@@ -333,6 +333,15 @@ rebuilt_from_code:
   # VDI images are rebuilt by the image pipeline from code.
   - azurerm_shared_image_gallery
   - azurerm_shared_image
+  # The pooled desktops keep no user data between sessions. The VDI root rebuilds the host
+  # pools, the workspace, and the session hosts from the golden image (NE-2.7.4).
+  - azurerm_virtual_desktop_host_pool
+  - azurerm_virtual_desktop_host_pool_registration_info
+  - azurerm_virtual_desktop_application_group
+  - azurerm_virtual_desktop_workspace
+  - azurerm_virtual_desktop_workspace_application_group_association
+  - azurerm_windows_virtual_machine
+  - azurerm_virtual_machine_extension
 
 # Resource types that hold logs or log transport. Logs are kept under DE-3's retention and
 # archive, not this baseline.
