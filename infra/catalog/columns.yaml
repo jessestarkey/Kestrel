@@ -1,0 +1,77 @@
+# Column-level classification of KESTREL's databases, and the columns kept unreadable to
+# database administrators. DA-1.1.2, under DMP Section 1, and DA-2.4.2, under KMP Section 2.
+#
+# Every database store in stores.yaml has an entry here. An engine with a native
+# sensitivity-classification feature writes each column's label into the database itself,
+# and the sweep reads the labels back into the catalog, so the discovery scanner and the
+# database answer from one classification inventory. An engine without one keeps its
+# column labels as catalog tags only, set by the content classifier, and says why.
+# columns.py renders each native engine's statements into sql/, and reconciles each
+# sweep's export with this file and with the catalog's column tags. columns.py --check
+# holds this file to the stores, the label set, and the key register.
+#
+# A column's label is its CCSD row. The database label is the row's CUI marking with its
+# dissemination control, such as CUI//NOFORN, and the information type names the row.
+# NOTIONAL: the analyst portal is built in Phase 2, so its schema below is the one its
+# design names, applied by its first migration. Geolocation is held as text, since Always
+# Encrypted does not encrypt the spatial types.
+
+engines:
+  azure-sql:
+    native: true
+    feature: Data Discovery and Classification
+    write: ADD SENSITIVITY CLASSIFICATION, one per column, from the rendered script in the database's first migration
+    read: sys.sensitivity_classifications, exported by each sweep under the catalog's read-only identity with VIEW ANY SENSITIVITY CLASSIFICATION
+  postgres:
+    native: false
+    why: PostgreSQL has no sensitivity-classification feature. Its SECURITY LABEL command needs a label provider such as sepgsql, which Azure Database for PostgreSQL does not offer, so column labels live in the catalog alone.
+
+# Always Encrypted, for the columns a database administrator outside the owning team must
+# not read. DA-2.4.2. The column master key sits in the owning spoke's vault, and only the
+# application's workload identity may unwrap with it, so the Platform Team's database
+# administrators manage the server without reading the protected columns.
+column_encryption:
+  algorithm: AEAD_AES_256_CBC_HMAC_SHA_256
+  # Which columns need it: every column holding mission content as free text or location,
+  # namely CCSD rows 1 to 5 and 7, in a database another team administers.
+  rows: [1, 2, 3, 4, 5, 7]
+  keys:
+    portal:
+      master_key: { spoke: mt1-prod, name: ae-portal }
+      encryption_key: kestrel_portal_cek
+      unwrap: The analyst portal's workload identity, with Key Vault Crypto User on that one key
+
+databases:
+  - store: portal-database
+    engine: azure-sql
+    owner: Mission Team 1
+    administered_by: Platform Team
+    encryption_key: portal
+    tables:
+      dbo.detections:
+        detection_id: { type: uniqueidentifier, row: 2 }
+        frame_uri: { type: nvarchar(400), row: 2 }
+        object_class: { type: nvarchar(64), row: 2 }
+        confidence: { type: "decimal(5,4)", row: 2 }
+        geolocation: { type: nvarchar(64), row: 2, content: location, encrypt: randomized }
+        model_version: { type: nvarchar(64), row: 2 }
+      dbo.corrections:
+        correction_id: { type: uniqueidentifier, row: 3 }
+        detection_id: { type: uniqueidentifier, row: 3 }
+        corrected_class: { type: nvarchar(64), row: 3 }
+        corrected_at: { type: datetime2, row: 3 }
+        analyst_note: { type: nvarchar(4000), row: 3, content: free-text, encrypt: randomized }
+      dbo.team_workspaces:
+        workspace_id: { type: uniqueidentifier, row: 3 }
+        saved_query: { type: nvarchar(4000), row: 3, content: free-text, encrypt: randomized }
+        workspace_notes: { type: nvarchar(4000), row: 3, content: free-text, encrypt: randomized }
+  - store: vuln-database
+    engine: postgres
+    owner: Security Team
+    administered_by: Platform Team
+    note: Dependency-Track's schema is the vendor's. Its columns hold software inventory, row 10, which is not mission content, so none needs Always Encrypted.
+  - store: confluence-database
+    engine: postgres
+    owner: Program Office
+    administered_by: Platform Team
+    note: Confluence's schema is the vendor's. Its columns hold plans and procedures, row 11, which is not mission content, so none needs Always Encrypted.

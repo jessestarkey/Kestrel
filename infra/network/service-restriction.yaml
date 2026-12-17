@@ -1,0 +1,176 @@
+# KESTREL's service restriction policy: the least-functionality standard for live assets.
+# DI-4.2.1 and DI-4.2.2, under CMP Section 6.
+#
+# This file holds three things. First, the policy itself, which denies every service,
+# port, and protocol an asset type does not list, and prohibits the protocols in
+# insecure-protocols.yaml everywhere. Second, the asset types, each with the inbound
+# services it may offer and where it sits. Third, the enforcement points that apply the
+# policy and the scope each one binds. check_service_restriction.py holds this file to
+# the insecure protocol register, the spokes, the segment plan, the NSG rules the spokes
+# build, and the CMP.
+#
+# A service is named by what it is, not only by its port. A service on a port a
+# prohibited protocol also uses names the prohibited protocol it is distinct from, and
+# how the asset type's baseline keeps the two apart, such as SMB 3 with signing on 445.
+
+policy:
+  default: deny
+  prohibited: insecure-protocols.yaml prohibited
+  rule: An asset answers only the inbound services its type lists, from the sources the rule base, the NSG rules, or the zone model allow. Everything else is denied on the host and on the network.
+
+# Where the policy is enforced. Each point names the file that builds it. A point not yet
+# built names the phase and outcome that build it.
+enforcement_points:
+  windows-firewall:
+    what: Windows Defender Firewall, default deny inbound, from the DoD Windows Defender Firewall STIG GPOs
+    applied_by: Configuration Manager in the data center and alternate site, and the image build for the VDI hosts
+    built_in: infra/ansible/image-windows-server.yml
+  paw-firewall:
+    what: Windows Defender Firewall on the privileged access workstations, which also blocks outbound traffic except to administrative destinations
+    applied_by: The paw_baseline Ansible role
+    built_in: infra/ansible/roles/paw_baseline
+  firewalld:
+    what: firewalld, active with a default-deny zone, as the RHEL 9 STIG requires
+    applied_by: The stig_rhel9 Ansible role through OpenSCAP, from the golden image onward
+    built_in: infra/ansible/roles/stig_rhel9
+  management-controller:
+    what: Each server's management controller, with every service but HTTPS turned off
+    applied_by: The bmc_hardening Ansible role through Redfish
+    built_in: infra/ansible/roles/bmc_hardening
+  network-device:
+    what: Each firewall, switch, and Infoblox appliance's management plane, with Telnet, HTTP, and SNMP off
+    applied_by: The device baselines, reviewed in STIG Manager
+    built_in: infra/network/device-baselines.yaml
+  nsg:
+    what: Each spoke's network security group, default deny inbound, generated from the approved flows
+    applied_by: The spoke roots, from the generated NSG rules
+    built_in: infra/network/nsg-rules.yaml
+  service-firewall:
+    what: Each managed platform service's own firewall, behind its private endpoint
+    applied_by: The landing zone roots
+    built_in: infra/network/service-firewalls.yaml
+  cluster-network-policy:
+    what: Each workload namespace denies all traffic until an application's flows are added
+    applied_by: The namespace baseline
+    built_in: infra/kubernetes/baseline/namespace.yaml
+  rule-base:
+    what: The shared Panorama rule base on the cloud hub, the data center hub, and the alternate site firewall
+    applied_by: The Panorama root
+    built_in: infra/network/rulebase.yaml
+  data-center-fabric:
+    what: The ACI contracts between data center endpoint groups
+    applied_by: The ACI root
+    built_in: infra/network/aci
+  ground-segment-conduits:
+    what: Each operating site's ground segment firewall, which permits only the zone model's conduits
+    applied_by: The ground segment root
+    built_in: infra/network/ot-zones.yaml
+  manufacturer-service-list:
+    what: Each fleet device's own service list, from its manufacturer's hardening guide
+    applied_by: Fleet Operations, with the manufacturer's tools in a maintenance window
+    planned: { phase: 3, outcome: DI-3.5, note: Proven on the spares in Phase 2 and applied when the fleet integrates }
+
+# NSG allow rules that carry no service an asset type offers, each with its reason.
+exempt_nsg_rules:
+  platform: Azure's own load balancer probes, Application Gateway's GatewayManager range, and traffic inside an AKS cluster's node and pod ranges, which the platform requires and the cluster's network policy governs
+  F48: The vulnerability scanner's probes, which a host answers only for the services its type lists, so a port the scanner probes is not one the host offers
+
+# Each asset type, the inbound services it may offer, where it sits, and what enforces the
+# policy on it. ports use the NSG rules' form, protocol/port or protocol/range.
+asset_types:
+  - id: domain-controller
+    name: Domain controllers
+    placed_in: [dc-tier0, alt-tier0]
+    services:
+      - { name: Kerberos, ports: [tcp/88, udp/88] }
+      - { name: LDAP with signing and channel binding, ports: [tcp/389], distinct_from: unsigned-ldap, how: The directory hardening role requires signing and channel binding, and the domain controllers report any unsigned bind }
+      - { name: LDAPS and global catalog over TLS, ports: [tcp/636, tcp/3269] }
+      - { name: DNS, ports: [tcp/53, udp/53] }
+      - { name: SMB 3 with signing, for SYSVOL, ports: [tcp/445], distinct_from: smbv1, how: The Windows STIG disables SMBv1 and requires signing }
+      - { name: RPC endpoint mapper and dynamic RPC, for replication, ports: [tcp/135, tcp/49152-65535] }
+    enforced_by: [windows-firewall, rule-base, data-center-fabric]
+  - id: windows-server
+    name: Windows Server hosts, such as the issuing authorities, AD FS, and the jump hosts
+    placed_in: [dc-infrastructure, dc-tier0, dc-app-hosts, it-ot-dmz, alt-tier0]
+    services:
+      - { name: RDP through the privileged access platform's session hosts, ports: [tcp/3389] }
+      - { name: WinRM over HTTPS, for Ansible, ports: [tcp/5986] }
+      - { name: HTTPS, where the host's application serves it, ports: [tcp/443] }
+    enforced_by: [windows-firewall, rule-base, data-center-fabric]
+  - id: rhel-server
+    name: RHEL 9 servers, such as the application hosts, the Splunk tier, the resolvers, and the staging servers
+    placed_in: [dc-infrastructure, dc-app-hosts, dc-security-monitoring, dc-vulnerability-scanning, dc-backup, it-ot-dmz, alt-infrastructure, alt-backup]
+    services:
+      - { name: SSH through the privileged access platform's session hosts, and SFTP on the staging servers, ports: [tcp/22] }
+      - { name: HTTPS, where the host's application serves it, ports: [tcp/443] }
+      - { name: DNS, on the resolvers only, ports: [tcp/53, udp/53] }
+      - { name: NTP, on the time servers only, ports: [udp/123] }
+      - { name: Splunk receiving and management over TLS, on the Splunk tier only, ports: [tcp/9997, tcp/8089, tcp/9887] }
+      - { name: Syslog over TLS, on the forwarders only, ports: [tcp/6514] }
+    enforced_by: [firewalld, rule-base, data-center-fabric]
+  - id: storage-grid
+    name: The StorageGRID object store for the data lake zones
+    placed_in: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports]
+    services:
+      - { name: S3 over HTTPS, ports: [tcp/443] }
+    enforced_by: [rule-base, data-center-fabric]
+  - id: privileged-access-workstation
+    name: The privileged access workstations
+    placed_in: [dc-tier0, alt-tier0]
+    services: []
+    note: A workstation offers no inbound service. It reaches only administrative destinations outbound.
+    enforced_by: [paw-firewall, rule-base]
+  - id: management-interface
+    name: Management controllers and network device management interfaces
+    placed_in: [dc-oob-management, alt-oob-management]
+    services:
+      - { name: HTTPS management, ports: [tcp/443] }
+      - { name: SSH management through the privileged access platform's session hosts, ports: [tcp/22] }
+      - { name: SNMPv3 with authentication and privacy, where a device needs SNMP at all, ports: [udp/161], distinct_from: snmp-v1-v2c, how: The device baselines turn SNMP v1 and v2c off and allow only the SNMPv3 users they list }
+    enforced_by: [management-controller, network-device, rule-base]
+  - id: cluster-workload
+    name: Workloads on the AKS clusters, reached through their ingress
+    placed_in: [plat-prod, plat-devtest, ml-prod, ml-devtest, mt1-prod, mt1-devtest, mt2-prod, mt2-devtest]
+    services:
+      - { name: HTTPS through the ingress, ports: [tcp/443] }
+      - { name: Git over SSH, on the source repository only, ports: [tcp/22] }
+    enforced_by: [nsg, cluster-network-policy, rule-base]
+  - id: managed-service-endpoint
+    name: Private endpoints of managed platform services, such as Key Vault, storage, and the PostgreSQL servers
+    placed_in: [plat-prod, plat-devtest, ml-prod, ml-devtest, mt1-prod, mt1-devtest, mt2-prod, mt2-devtest, dmz, vdi, recovery-keys]
+    services:
+      - { name: HTTPS, ports: [tcp/443] }
+      - { name: PostgreSQL over TLS, ports: [tcp/5432] }
+      - { name: NFS 4.1 for the documentation platform's shared home, ports: [tcp/2049] }
+    enforced_by: [nsg, service-firewall, rule-base]
+  - id: cloud-resolver
+    name: The cloud DNS resolvers
+    placed_in: [plat-prod]
+    services:
+      - { name: DNS, ports: [tcp/53, udp/53] }
+    enforced_by: [nsg, rule-base]
+  - id: edge-gateway
+    name: The DMZ's Application Gateway
+    placed_in: [dmz]
+    services:
+      - { name: HTTPS, ports: [tcp/443] }
+    enforced_by: [nsg, rule-base]
+  - id: vdi-session-host
+    name: The Azure Virtual Desktop session hosts
+    placed_in: [vdi]
+    services: []
+    note: Session hosts take connections only through Azure Virtual Desktop's reverse connect, so they offer no inbound service.
+    enforced_by: [windows-firewall, nsg, rule-base]
+  - id: fleet-device
+    name: Aircraft, ground control stations, launch and recovery equipment, and operating site services
+    placed_in: [os1-aircraft-datalinks, os1-stations, os1-launch-recovery, os1-site-services, os1-payload-workstation, os2-aircraft-datalinks, os2-stations, os2-launch-recovery, os2-site-services, os2-payload-workstation]
+    services: []
+    note: Each device offers what its manufacturer's service list names, and the ground segment firewall permits only the zone model's conduits between zones. The Security Team approves any protocol a manufacturer requires, confined to its conduit.
+    enforced_by: [ground-segment-conduits, manufacturer-service-list]
+
+# DI-4.2.2. What the policy binds. Every spoke and segment the landing zone and the segment
+# plan build is in scope, and the check confirms each one is placed under an asset type.
+scope:
+  binds: Every spoke, every data center and alternate site segment, the privileged access workstations, the VDI desktops, and each operating site's zones
+  fleet_from_phase: 3
+  outside: The IL6 enclave, which is a separate system with its own boundary

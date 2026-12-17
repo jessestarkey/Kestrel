@@ -237,6 +237,16 @@ def render():
     files['kestrel_search_head/default/server.conf'] = sh
     # Enterprise Security's head also searches the manager, for the platform health detections.
     files['kestrel_search_head/default/distsearch.conf'] = HEAD + stanza('distributedSearch', {'servers': manager_uri})
+    # Custom privileged roles, from infra/identity/roles.yaml. ID-4.1.2. Each imports no
+    # other role and searches no index, so it holds only the capabilities it names, and only
+    # it and admin may write to the apps it deploys into.
+    custom = yaml.safe_load(open(os.path.join(IDENTITY, 'roles.yaml'), encoding='utf-8')).get('custom_roles', {}).get('splunk', [])
+    files['kestrel_search_head/default/authorize.conf'] = HEAD + ''.join(stanza(f"role_{c['role']}", {
+        'importRoles': '', 'srchIndexesAllowed': '', 'srchIndexesDefault': '', **{cap: 'enabled' for cap in c['capabilities']}})
+        for c in custom)
+    for app in sorted({a for c in custom for a in c['app_write']}):
+        writers = ', '.join(['admin'] + [c['role'] for c in custom if app in c['app_write']])
+        files[f'{app}/metadata/default.meta'] = HEAD + stanza('', {'access': f'read : [ * ], write : [ {writers} ]'})
 
     # Forwarder outputs: discovery through the manager, acknowledgment, verified TLS, and
     # at the alternate site a disk queue large enough to ride out a data center loss.
@@ -368,9 +378,16 @@ def render():
     m = re.search(r'^\s*private_endpoint_prefix\s*=\s*"([^"]+)"', open(os.path.join(LZ, 'recovery-keys', 'kestrel.auto.tfvars'), encoding='utf-8').read(), re.M)
     rows.append(f"{m.group(1)},recovery-keys\n")
     files['kestrel_detections/lookups/kestrel_endpoint_subnets.csv'] = 'cidr,spoke\n' + ''.join(rows)
+    # Each registered OT device, which the device identity detection reads. ID-3.7.2, from
+    # infra/identity/ot-devices.yaml.
+    ot = yaml.safe_load(open(os.path.join(IDENTITY, 'ot-devices.yaml'), encoding='utf-8'))
+    zone_of = {c['class']: c.get('zone', '') for c in ot['classes']}
+    files['kestrel_detections/lookups/kestrel_ot_devices.csv'] = 'mac,device,device_class,zone,switch_port\n' + ''.join(
+        f"{d['mac']},{d['id']},{d['class']},{zone_of[d['class']]},{d['switch_port']}\n" for d in ot['devices'])
     files['kestrel_detections/default/transforms.conf'] = HEAD + stanza('kestrel_backup_jobs', {'filename': 'kestrel_backup_jobs.csv'}) + stanza(
         'kestrel_npe_grants', {'filename': 'kestrel_npe_grants.csv'}) + stanza(
-        'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'})
+        'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'}) + stanza(
+        'kestrel_ot_devices', {'filename': 'kestrel_ot_devices.csv'})
 
     # Universal forwarder inputs, one app per source that names inventory groups. DE-2.1.
     for x in s['sources']:

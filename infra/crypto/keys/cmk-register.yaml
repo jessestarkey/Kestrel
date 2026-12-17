@@ -153,6 +153,16 @@ keys:
     data_class: analyst workspaces, detection review state, and mission report embeddings
     classes: [3]
     owner: Mission Team 1
+  # The analyst portal's Always Encrypted column master key. Only the portal's workload
+  # identity may unwrap with it, so the Platform Team's database administrators cannot
+  # read the columns it protects. DA-2.4.2, under infra/catalog/columns.yaml.
+  - spoke: mt1-prod
+    name: ae-portal
+    protects: The column encryption key of the portal database's mission content columns
+    consumers: [portal-database]
+    data_class: detection locations, analyst notes, and saved queries
+    classes: [2, 3]
+    owner: Mission Team 1
   - spoke: mt2-prod
     name: cmk-data
     protects: The agent tools' container groups

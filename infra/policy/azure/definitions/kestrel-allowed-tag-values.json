@@ -1,0 +1,254 @@
+{
+  "name": "kestrel-allowed-tag-values",
+  "properties": {
+    "displayName": "KESTREL: allowed tag values",
+    "description": "Deny a required tag whose value the tagging framework does not allow, so a resource cannot pass the required tags policy with a misspelled or invented owner, segment, or rating. End of support must be a date or service-managed.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-1.3.3",
+      "nistControls": [
+        "CM-8(4)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Deny from Phase 2, with the required tags."
+        }
+      },
+      "ownerTeams": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed owner-team values"
+        },
+        "defaultValue": [
+          "Platform",
+          "ML",
+          "Data",
+          "Mission Team 1",
+          "Mission Team 2",
+          "Security",
+          "Identity",
+          "Network",
+          "IT Operations",
+          "Fleet Operations",
+          "Program Office"
+        ]
+      },
+      "segments": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed segment values"
+        },
+        "defaultValue": [
+          "Cloud hub",
+          "DMZ",
+          "VDI",
+          "Platform Dev/Test",
+          "Platform Prod",
+          "ML Dev/Test",
+          "ML Prod",
+          "Mission Team 1 Dev/Test",
+          "Mission Team 1 Prod",
+          "Mission Team 2 Dev/Test",
+          "Mission Team 2 Prod",
+          "Recovery keys"
+        ]
+      },
+      "environments": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed environment values"
+        },
+        "defaultValue": [
+          "prod",
+          "devtest"
+        ]
+      },
+      "classifications": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed classification values"
+        },
+        "defaultValue": [
+          "CUI"
+        ]
+      },
+      "missionCriticalities": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed mission-criticality values"
+        },
+        "defaultValue": [
+          "mission-critical",
+          "mission-essential",
+          "mission-support",
+          "administrative"
+        ]
+      },
+      "recoveryObjectives": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed recovery-objective values"
+        },
+        "defaultValue": [
+          "4h",
+          "24h",
+          "7d"
+        ]
+      },
+      "exposures": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed exposure values"
+        },
+        "defaultValue": [
+          "public",
+          "internal"
+        ]
+      },
+      "payloadVendors": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed payload-vendor values"
+        },
+        "defaultValue": [
+          "Payload Vendor A",
+          "Payload Vendor B"
+        ]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "tags['owner-team']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['owner-team']",
+                "notIn": "[parameters('ownerTeams')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['segment']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['segment']",
+                "notIn": "[parameters('segments')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['environment']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['environment']",
+                "notIn": "[parameters('environments')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['classification']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['classification']",
+                "notIn": "[parameters('classifications')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['mission-criticality']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['mission-criticality']",
+                "notIn": "[parameters('missionCriticalities')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['recovery-objective']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['recovery-objective']",
+                "notIn": "[parameters('recoveryObjectives')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['exposure']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['exposure']",
+                "notIn": "[parameters('exposures')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['payload-vendor']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['payload-vendor']",
+                "notIn": "[parameters('payloadVendors')]"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "tags['end-of-support']",
+                "exists": "true"
+              },
+              {
+                "field": "tags['end-of-support']",
+                "notMatch": "####-##-##"
+              },
+              {
+                "field": "tags['end-of-support']",
+                "notEquals": "service-managed"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

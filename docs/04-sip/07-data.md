@@ -8,7 +8,7 @@
 
 **Selected Tool / Product / Service:** Self-hosted OpenMetadata, Microsoft Purview Information Protection
 
-**Environment-Specific Tailoring:** The Data Team labels every record at ingest, including prior collection over F28, and writes the labels as object metadata. Self-hosted OpenMetadata catalogs every store over F36 and classifies databases and structured files by content. Imagery and recordings are checked by their labels. Every result is checked against CCSD Section 2, and a store or type with no row is a finding.
+**Environment-Specific Tailoring:** The Data Team labels every record at ingest, including prior collection over F28, and writes the labels as object metadata. Self-hosted OpenMetadata catalogs every store over F36 and classifies databases and structured files by content. Imagery and recordings are checked by their labels. Every result is checked against CCSD Section 2, and a store or type with no row is a finding. Azure SQL native classification carries the column labels inside the portal database, and each sweep reads them back.
 
 **Accountable Team:** Data Team
 
@@ -367,7 +367,7 @@
 
 **Selected Tool / Product / Service:** Azure Policy, Azure Key Vault Premium, NetApp StorageGRID with S3 Object Lock, Veeam Data Platform
 
-**Environment-Specific Tailoring:** At-rest encryption is on by default for every disk, storage service, database, and backup, and Azure Policy blocks any resource without it. Every on-premises server's disks sit on a LUKS2 volume on its KVM host, bound to the host's TPM. StorageGRID and Veeam encrypt on premises under keys from the HSMs. Confidential computing is not required today, so protecting data in use relies on DA-2.1's column encryption.
+**Environment-Specific Tailoring:** At-rest encryption is on by default for every disk, storage service, database, and backup, and Azure Policy blocks any resource without it. Every on-premises server's disks sit on a LUKS2 volume on its KVM host, bound to the host's TPM. StorageGRID and Veeam encrypt on premises under keys from the HSMs. Confidential computing is not required today, and an evaluation records why and what would reopen it. The analyst portal's mission content columns are held under Always Encrypted, so its database administrators cannot read them.
 
 **Accountable Team:** Platform Team
 

@@ -16,6 +16,8 @@ FRAMEWORK = {
     'an objective with no recovery figures': ('    objectives: 7-day recovery time, 24-hour recovery point\n', ''),
     'a segment with no recovery objective': ('  VDI: 4h\n', ''),
     'a segment on an objective the framework does not define': ('  DMZ: 24h\n', '  DMZ: 12h\n'),
+    'an owner team the enforcement does not allow': ('IT Operations, Fleet Operations, Program Office]', 'IT Operations, Fleet Operations, Program Office, Data Science]'),
+    'an exposure value the enforcement does not allow': ('    allowed: [public, internal]', '    allowed: [public, internal, partner]'),
 }
 SPOKE = os.path.join(INFRA, 'landing-zone', 'spokes', 'mt1-prod.tfvars')
 TAGS = {

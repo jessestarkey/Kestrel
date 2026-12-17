@@ -1,0 +1,144 @@
+# KESTREL's OT and legacy device identities. ID-3.7.1, ID-3.7.2, and ID-3.7.4, under
+# AMP Section 3 and CMP Section 8.
+#
+# One entry for every device class the system description deploys as a Cyber-Physical
+# System (OT/ICS), the same classes ot-authentication.yaml names for people. Each entry
+# says three things about the device itself, not about who signs in to it.
+#   defaults  Every vendor-default or well-known credential the class ships with, and
+#             what replaced it. ID-3.7.1.
+#   identity  How the device proves what it is on the network. A device that can hold a
+#             certificate presents one from the profile named, renewed in a maintenance
+#             window (ID-3.7.4). A datalink terminal proves itself with the datalink keys
+#             the KMP manages. Any other device is identified by network signals anchored
+#             to its zone in infra/network/ot-zones.yaml (ID-3.7.2).
+#   devices   The devices of the class on the spares bench, where Phase 2 proves each
+#             control before the fleet integrates in Phase 3. Each operating site's devices
+#             join this list when the fleet integrates.
+# check_ot_devices.py tests this file against the system description, the zone model, the
+# certificate profiles and their renewal, the vault, the AMP, and the Splunk detection.
+# render.py writes the registered devices into the lookup the detection reads.
+#
+# NOTIONAL: the default credentials are as the manufacturers' documentation describes them,
+# which the program holds and this repository does not. Hardware addresses are locally
+# administered placeholders, and switch ports are invented.
+
+vault:
+  safe: KESTREL-GroundSegment
+  rotation: Each replaced credential rotates in the device's next maintenance window, under AMP Section 3
+
+# How a network-identified device is recognized. A device must match at least three,
+# zone placement among them, and at least one bound to the physical port or the address.
+signal_kinds:
+  mac-registration: The device's hardware address is registered here and in the admission policy node
+  switch-port-binding: The switch port learns only the registered address and shuts on any other, under port security
+  traffic-fingerprint: The Guardian sensor's learned profile of the device's protocols, peers, and function codes
+  zone-placement: The device sits only in the zone the zone model assigns its class, and the ground segment firewall carries only that zone's conduits
+
+# The device-identity detection, which compares what the sensors see with this file.
+monitoring:
+  file: infra/splunk/detections/ot-device-identity.yaml
+  lookup: kestrel_ot_devices
+
+classes:
+  - class: Aircraft
+    zone: aircraft-datalinks
+    defaults:
+      - credential: The manufacturer's factory test certificate, which the maintenance port trusts on delivery
+        disposition: removed
+        how: Fleet Operations replaces the port's trust anchor with the program PKI's issuing authority at acceptance, so only a program-issued tool certificate opens the port
+    identity: { kind: certificate, profile: aircraft-station, enrolled_by: The manufacturer's loading tool, in a maintenance window }
+  - class: Ground control stations
+    zone: stations
+    defaults:
+      - credential: The built-in local Administrator account with the image's documented password
+        disposition: replaced
+        how: A unique password per station, vaulted, which also serves as the station's emergency account under AMP Section 11
+      - credential: The manufacturer's field service account with a published password
+        disposition: disabled
+        how: The station's baseline disables the account, and a vendor engineer works only through the brokered maintenance path
+    identity: { kind: certificate, profile: aircraft-station, enrolled_by: The manufacturer's loading tool, in a maintenance window }
+  - class: Launch and recovery equipment
+    zone: launch-recovery
+    defaults:
+      - credential: The controller's single maintenance account with the manufacturer's default password
+        disposition: replaced
+        how: A unique password per controller, vaulted, so no two controllers share one
+    identity:
+      kind: network
+      signals: [mac-registration, switch-port-binding, traffic-fingerprint, zone-placement]
+      why: The fixed controller holds no certificate and has no credential store of its own
+  - class: Command and payload datalinks
+    zone: aircraft-datalinks
+    defaults:
+      - credential: The ground data terminal's web management account with the manufacturer's default password
+        disposition: replaced
+        how: A unique password per terminal, vaulted, reachable only from the site's maintenance console
+    identity: { kind: datalink-key, managed_by: KMP Section 3, why: Each terminal and aircraft prove themselves to each other with the datalink keys loaded under two-person integrity, NE-2.8 }
+  - class: Ground segment network
+    zone: site-services
+    defaults:
+      - credential: Each switch's factory administrator account with its default password
+        disposition: replaced
+        how: A unique console-only password per switch, vaulted, used only when directory sign-in is unreachable
+      - credential: The default SNMP community strings
+        disposition: disabled
+        how: The switch baseline turns SNMP v1 and v2c off, as CMP Section 6 prohibits them
+    identity:
+      kind: network
+      signals: [mac-registration, switch-port-binding, traffic-fingerprint, zone-placement]
+      why: A switch is managed by the directory sign-in of its administrators, and it carries no device certificate of its own
+  - class: Ground segment firewall
+    zone: site-services
+    defaults:
+      - credential: The PAN-OS default administrator account and password
+        disposition: replaced
+        how: A unique console-only password per firewall, vaulted, used only when directory sign-in is unreachable
+    identity:
+      kind: network
+      signals: [mac-registration, switch-port-binding, zone-placement]
+      why: The firewall is registered to the DMZ's Panorama by its serial number, which the conduit model and this file both record
+  - class: Operating site services
+    zone: site-services
+    defaults:
+      - credential: The resolvers' default administrator password
+        disposition: replaced
+        how: A unique console-only password per appliance, vaulted
+      - credential: The admission policy node's setup administrator account
+        disposition: replaced
+        how: A unique console-only password per node, vaulted
+      - credential: The holdover time reference's default web password
+        disposition: replaced
+        how: A unique password per reference, vaulted, with its web interface reachable only from the maintenance console
+      - credential: The wireless sensor's and the Guardian sensor's default administrator accounts
+        disposition: replaced
+        how: A unique password per sensor, vaulted
+    identity:
+      kind: network
+      signals: [mac-registration, switch-port-binding, traffic-fingerprint, zone-placement]
+      why: The appliances authenticate administrators against the directory but present no device certificate on the ground segment
+  - class: Payload processing workstation
+    zone: payload-workstation
+    connected: false
+    defaults:
+      - credential: The vendor image's local accounts with their documented passwords
+        disposition: replaced
+        how: A unique password per account, vaulted and checked out per shift, as ot-authentication.yaml records
+    identity:
+      kind: network
+      signals: [mac-registration, switch-port-binding, zone-placement]
+      why: It is not connected. If CCSD tailoring action 3 is re-dated, it joins its reserved zone identified by these signals
+  - class: IT/OT DMZ
+    excluded: Its servers are ordinary Windows and RHEL hosts joined to the directory, with workload and service identities under ID-3.2, so no OT device identity applies
+
+# The spares bench. Each device's default credentials are remediated before it is admitted
+# to the bench network, as the SIP's Phase 2 schedule requires. remediated names the
+# Fleet Operations record of that work.
+devices:
+  - { id: spare-aircraft-01, class: Aircraft, mac: "02:4b:53:00:01:01", switch_port: bench-sw-01 Gi1/0/1, remediated: DATE-PENDING }
+  - { id: spare-gcs-01, class: Ground control stations, mac: "02:4b:53:00:02:01", switch_port: bench-sw-01 Gi1/0/2, remediated: DATE-PENDING }
+  - { id: spare-lre-01, class: Launch and recovery equipment, mac: "02:4b:53:00:03:01", switch_port: bench-sw-01 Gi1/0/3, remediated: DATE-PENDING }
+  - { id: spare-gdt-01, class: Command and payload datalinks, mac: "02:4b:53:00:04:01", switch_port: bench-sw-01 Gi1/0/4, remediated: DATE-PENDING }
+  - { id: bench-sw-01, class: Ground segment network, mac: "02:4b:53:00:05:01", switch_port: bench-gsfw-01 ethernet1/2, remediated: DATE-PENDING }
+  - { id: bench-gsfw-01, class: Ground segment firewall, mac: "02:4b:53:00:06:01", switch_port: bench-sw-01 Gi1/0/48, remediated: DATE-PENDING }
+  - { id: gs-spares-nios-01, class: Operating site services, mac: "02:4b:53:00:07:01", switch_port: bench-sw-01 Gi1/0/5, remediated: DATE-PENDING }
+  - { id: gs-spares-nios-02, class: Operating site services, mac: "02:4b:53:00:07:02", switch_port: bench-sw-01 Gi1/0/6, remediated: DATE-PENDING }

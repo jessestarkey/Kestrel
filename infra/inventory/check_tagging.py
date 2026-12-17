@@ -11,6 +11,10 @@ The rules:
   (5) Every segment under a payload vendor's data rights carries that vendor's tag, and
       no other segment carries one.
   (6) Every landing zone root's exposure is public exactly when its segment is public.
+  (7) Enforcement matches the framework. DI-1.3.3. The pipeline's plan rules and both
+      Azure Policy definitions require the same eight tags and allow the same values,
+      the allowed values definition sits in the IL5 initiative under the tag effect, and
+      the management root denies by default.
 
 Run from the repository root: python infra/inventory/check_tagging.py [framework]
 """
@@ -82,6 +86,43 @@ for v in fw['segment_recovery'].values():
         errors.append(f'{v}: a segment carries it, but it is not a recovery objective')
 if set(fw['segment_criticality']) != set(fw['segment_recovery']):
     errors.append('every segment must have both a mission criticality and a recovery objective')
+
+# (7) Enforcement.
+import json  # noqa: E402
+rego = open(os.path.join(INFRA, 'policy', 'opa', 'secure_config.rego'), encoding='utf-8').read()
+m = re.search(r'^required_tags := \{(.*?)\}', rego, re.M)
+if not m or set(re.findall(r'"([^"]+)"', m.group(1))) != set(fw['tags']):
+    errors.append('the plan rules must require the framework\'s eight tags')
+block = re.search(r'^allowed_tag_values := \{\n(.*?)^\}', rego, re.M | re.S)
+rego_values = {k: set(re.findall(r'"([^"]+)"', v)) for k, v in re.findall(r'^\s*"([a-z-]+)": \{(.*?)\},?$', block.group(1), re.M)} if block else {}
+want = {k: set(v) for k, v in allowed.items() if k not in ('segment', 'end-of-support')}
+want['segment'] = set(fw['tags']['segment']['allowed'])
+for k, v in want.items():
+    if rego_values.get(k) != v:
+        errors.append(f'the plan rules allow {sorted(rego_values.get(k, []))} for {k}, but the framework allows {sorted(v)}')
+pol = os.path.join(INFRA, 'policy', 'azure')
+req = json.load(open(os.path.join(pol, 'definitions', 'kestrel-required-tags.json'), encoding='utf-8'))
+if set(req['properties']['parameters']['tagNames']['defaultValue']) != set(fw['tags']):
+    errors.append('the required tags policy must require the framework\'s eight tags')
+vals = json.load(open(os.path.join(pol, 'definitions', 'kestrel-allowed-tag-values.json'), encoding='utf-8'))
+rule = json.dumps(vals['properties']['policyRule'])
+for name, prm in vals['properties']['parameters'].items():
+    if name == 'effect':
+        continue
+    tag = re.search(r"tags\['([a-z-]+)'\][^}]*\}, \{[^}]*parameters\('" + name + r"'\)", rule)
+    if not tag or set(prm['defaultValue']) != want.get(tag.group(1)):
+        errors.append(f'the allowed tag values policy parameter {name} does not match the framework')
+covered = set(re.findall(r"tags\['([a-z-]+)'\]", rule))
+if covered != set(want) | {'end-of-support'}:
+    errors.append(f'the allowed tag values policy checks {sorted(covered)}, not every tag the framework constrains')
+ini = json.load(open(os.path.join(pol, 'initiatives', 'kestrel-il5-secure-configuration.json'), encoding='utf-8'))
+for d in ('kestrel-required-tags', 'kestrel-allowed-tag-values'):
+    ref = next((x for x in ini['properties']['policyDefinitions'] if x['policyDefinitionName'] == d), None)
+    if not ref or 'tagEffect' not in json.dumps(ref.get('parameters', {})):
+        errors.append(f'{d} must sit in the IL5 initiative under the tag effect')
+mgmt = open(os.path.join(INFRA, 'landing-zone', 'management', 'variables.tf'), encoding='utf-8').read()
+if not re.search(r'variable "tag_effect" \{[^}]*default\s*=\s*"Deny"', mgmt, re.S):
+    errors.append('the management root must deny untagged resources by default from Phase 2')
 
 if errors:
     print('\n'.join(errors))

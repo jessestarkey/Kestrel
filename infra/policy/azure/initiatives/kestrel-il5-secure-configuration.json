@@ -39,6 +39,15 @@
         }
       },
       {
+        "policyDefinitionReferenceId": "kestrel-allowed-tag-values",
+        "policyDefinitionName": "kestrel-allowed-tag-values",
+        "parameters": {
+          "effect": {
+            "value": "[parameters('tagEffect')]"
+          }
+        }
+      },
+      {
         "policyDefinitionReferenceId": "kestrel-deny-public-ip",
         "policyDefinitionName": "kestrel-deny-public-ip",
         "parameters": {}
