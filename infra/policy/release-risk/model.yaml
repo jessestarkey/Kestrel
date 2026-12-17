@@ -56,20 +56,22 @@ inputs:
     outcome: AP-2.4
     scan_type: secret_detection
     map: { Critical: Critical, High: Critical, Medium: Critical, Low: Critical, Info: Critical, Unknown: Critical }
-  # ASD STIG checks join when ASD STIG Compliance (AP-3.3) maps SAST and DAST findings to
-  # ASD IDs in Phase 2. Until then no report carries them.
+  # The ASD STIG compliance scan (AP-3.3.2) reports CAT I as Critical, CAT II as High, and
+  # CAT III as Low, under infra/policy/asd-stig/mapping.yaml. It leaves out findings held
+  # under an unexpired deviation there, and reports each applicable manual rule no
+  # reviewer has decided for the release as a finding of its category.
   - id: asd_stig
     outcome: AP-3.3
     scan_type: asd_stig
-    pending: Phase 2, with AP-3.3
     map: { Critical: Critical, High: High, Medium: Medium, Low: Low, Info: null, Unknown: High }
 
 # Conditions that block a release whatever its score.
 disqualifying:
   # An open Critical finding from any scanner.
   critical_from: [sast, iac, dependency, container, dast, api_fuzzing, secrets, asd_stig]
-  # An open High finding from these scanners.
-  high_from: [sast, dependency, container, dast]
+  # An open High finding from these scanners. An ASD STIG CAT II blocks too, which is
+  # the PMO ISSE's threshold for STIG findings (AP-3.3.3).
+  high_from: [sast, dependency, container, dast, asd_stig]
   # Release evidence each candidate must carry. The gate reads the statements the
   # verify jobs wrote and checks each names the release image's digest.
   evidence:
@@ -78,10 +80,8 @@ disqualifying:
     sbom: sbom-statement.json
   # Upstream gates whose failure stops the pipeline before this gate runs. The gate
   # template needs each of these jobs, and GitLab starts it only when all have passed.
-  gate_jobs: [container-gate, container-hardening-gate]
-  # The runtime baseline check against the release running in stage joins from Phase 2,
-  # as the ASP's appendix sets. Until then admission refuses a pod that breaks it.
-  pending_gate_jobs: [runtime-baseline-stage]
+  # runtime-baseline-stage is the pre-deployment runtime baseline check (AP-4.4.2).
+  gate_jobs: [container-gate, container-hardening-gate, runtime-baseline-stage]
   # Conditions no override may cover, since each means the release is not what was
   # built and scanned, or exposes a credential.
   never_overridden: [secrets, evidence, gate_jobs]

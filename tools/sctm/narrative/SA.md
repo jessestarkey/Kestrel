@@ -62,7 +62,7 @@ Processing and storage will stay in United States regions inside the cloud provi
 
 ## SA-10
 
-Changes to the pipeline itself will be controlled. Every team's pipeline extends the Platform Team's templates, and an unapproved change to a pipeline definition stops the run and alerts the Platform Team and the Security Team. From Phase 2, the templates are signed and verified before each job. Training code and its configuration are versioned and reviewed the same way.
+Changes to the pipeline itself will be controlled. Every team's pipeline extends the Platform Team's templates, and an unapproved change to a pipeline definition stops the run and alerts the Platform Team and the Security Team. Each templates release is signed at a key ceremony with an HSM key no runner can reach, and the pipeline verifies it before any job runs. Training code and its configuration are versioned and reviewed the same way.
 
 ## SA-11
 

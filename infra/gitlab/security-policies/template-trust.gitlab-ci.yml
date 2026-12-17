@@ -1,0 +1,16 @@
+# The pipeline template signing key's public half, which the pipeline execution policy
+# includes beside the integrity guard. AP-2.23.1.
+#
+# This file sits in the security policy project, which the Security Team owns, and not in
+# the templates project, so whoever could change a template release could not also change
+# the key its signature is checked against. It must match
+# infra/crypto/signing/pipeline-template-signing.pub, which infra/gitlab/check.py confirms.
+# The private half is in the nShield security world, under a two-of-three card set.
+
+variables:
+  TEMPLATE_SIGNING_PUBLIC_KEY: |
+    -----BEGIN PUBLIC KEY-----
+    MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEu9pvG3qLHMixVzH5qT3773vEzZxYFuNX
+    EvSF/sy0+aBhwQ5yQPaV97lgVs4BQeZVnesdT6d79rQuut+qJ3Jzh0ctXuCEJzhM
+    EmnE5RfS0a5hQnYsfPzwMFQTpm1znT0g
+    -----END PUBLIC KEY-----

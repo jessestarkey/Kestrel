@@ -22,6 +22,8 @@
 #             when the check reads the source
 #   manifest  the manifest's path in the project
 #   binary    a glob of the binary's path in the project's build output
+#   runtime   the release's deployment as the stage conformance check reads it, waiving
+#             stage settings of the runtime baseline (AP-4.4.2)
 
 review_cycle: Periodic (Quarterly)
 

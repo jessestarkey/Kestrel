@@ -293,6 +293,23 @@ entries:
     status: cnsa1
     pqc_path: { route: replace, depends_on: nShield support for ML-DSA-87, then re-signing the chain's head under the new key }
 
+  # Each release of the pipeline templates is signed at a key ceremony, out of every
+  # runner's reach, and the pipeline guard verifies it before a pipeline runs. AP-2.23.1.
+  - id: pipeline-template-signing
+    use: Signing each release manifest of the platform pipeline templates, AP-2.23.1
+    protocol: Cosign signatures over the release's SHA-384 manifest
+    product: Entrust nShield 5 HSMs, key pipeline-template-signing in the security world
+    module: nshield-5
+    owner: Platform
+    key_establishment: none
+    signature: ECDSA P-384 with SHA-384
+    certificate: none
+    flags: [long-term, widely-depended]
+    status: cnsa1
+    pqc_path: { route: replace, depends_on: nShield support for ML-DSA-87 or LMS, then re-signing every pinned template release }
+    code_signing: true
+    deadline: "2030-12-31, CNSA 2.0 only for software and firmware signing"
+
   # The remote_access_hardening role narrows the STIG's FIPS policy to CNSA 1.0 for SSH,
   # and check_inventory.py reads its settings. DA-2.3.2 closed mitigation M6.
   - id: rhel-ssh

@@ -1,0 +1,91 @@
+# KESTREL's threat modeling champions. AP-1.4.8, under ASP Section 2.
+#
+# Each team that builds software designates one engineer to facilitate its threat
+# modeling sessions and to give each model a first-pass review before the PMO ISSE's
+# design gate. The champion builds the model from the program's templates and asset
+# libraries, confirms or corrects the intake answers it inherits, and proposes a
+# disposition for each finding. The PMO ISSE still decides every gate.
+#
+# A champion does not judge everything. A model whose intake answers show a new trust
+# boundary, a new external interface, the most sensitive data, or an agent that acts goes
+# to security engineering from its first session, and the champion only supports it.
+# Each escalation trigger below is an intake answer, so the path a model takes follows
+# from its record. A Critical or High finding goes to the PMO ISSE whatever the path.
+#
+# check_champions.py holds this file to the intake form, the intake records, the training
+# records, and ASP Section 2. Names are invented. Notional.
+
+program:
+  owner: PMO ISSE
+  security_engineering: PMO ISSE, with the Security Team's designated reviewers
+  # A standing share of each champion's time, recorded in the team's capacity plan.
+  time_share_percent: 10
+  training:
+    course: KESTREL Threat Modeling Champion Workshop
+    delivered_by: PMO ISSE
+    hours: 16
+    content:
+      - the threat modeling methodology and the program's Threagile image
+      - the modular templates, the asset libraries, and reusing the closest model
+      - reading the risk rules and the design gate's severity table
+      - confirming intake answers marked [ANSWER REQUIRED]
+      - the escalation triggers below, and when to ask anyway
+    # The workshop alone does not designate a champion. Each also co-facilitates one
+    # model with the PMO ISSE, and is designated once that model clears its gate.
+    co_facilitated_models: 1
+    refresher_months: 12
+    # Completions are recorded like every other KESTREL course, through the service
+    # desk request type infra/identity/training.yaml names.
+    recorded_through: Training Completion
+
+# The intake answers that send a model to security engineering. Each names an intake
+# question and the options that trigger it.
+escalation:
+  - reason: a new trust boundary
+    when:
+      - { item: Users and exposure, any_of: [Mission partners, Public users, Internet-facing endpoints] }
+      - { item: Authorization boundary crossings, any_of: [Exchanges data with systems outside the program] }
+      - { item: Cross-domain solution roles, any_of: [Low-side submitter, Low-side receiver, Low-side broker, High-side submitter, High-side receiver, High-side broker] }
+  - reason: a new external interface
+    when:
+      - { item: Interfaces exposed, any_of: [Public or B2B API, Webhook receiver, WebRTC] }
+      - { item: APIs it calls, any_of: [Partner or outside services, Third-party model APIs] }
+  - reason: the most sensitive data
+    when:
+      - { item: Sensitive data handled, any_of: [Credentials or keys, Credentials brokered for other services] }
+      - { item: KESTREL data and contractual scope, any_of: [Payload vendor A data, Payload vendor B data, Export-controlled technical data] }
+      - { item: Reach into the fleet, any_of: ['Yes'] }
+  - reason: an agent that acts
+    when:
+      - { item: Agent capabilities, any_of: [Tool calls, MCP servers, Code execution by the agent] }
+      - { item: Called by AI agents, any_of: ['Yes'] }
+
+# One champion for each team that owns an intake record, other than the Security Team,
+# which is security engineering itself. A champion in training has finished neither the
+# workshop nor a co-facilitated model, so the PMO ISSE does the first pass for that team.
+champions:
+  - team: Platform Team
+    champion: Elena Brandt
+    status: in-training
+    workshop: DATE-PENDING
+    co_facilitated: none
+  - team: Data Team
+    champion: Samuel Okafor
+    status: in-training
+    workshop: DATE-PENDING
+    co_facilitated: none
+  - team: ML Team
+    champion: Wei Lin Hart
+    status: in-training
+    workshop: DATE-PENDING
+    co_facilitated: none
+  - team: Mission Team 1
+    champion: Rafael Quintero
+    status: in-training
+    workshop: DATE-PENDING
+    co_facilitated: none
+  - team: Mission Team 2
+    champion: Hannah Lindqvist
+    status: in-training
+    workshop: DATE-PENDING
+    co_facilitated: none

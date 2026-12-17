@@ -22,3 +22,10 @@ templates_release_tags:
   project: platform/pipeline-templates
   pattern: v*
   allowed_to_create: Maintainers
+# The signed manifest of each release, AP-2.23.1, is a generic package. The group's
+# package settings refuse a second upload of the same package name and version, so a
+# published manifest and its signature cannot be replaced after the ceremony.
+templates_release_packages:
+  group: platform
+  package: pipeline-templates
+  generic_duplicates_allowed: false

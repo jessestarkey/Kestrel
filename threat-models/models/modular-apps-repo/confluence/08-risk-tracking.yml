@@ -934,3 +934,151 @@ risk_tracking:
     ticket: PLAT-1222
     date: 2028-01-31
     checked_by: Jordan Ellery
+
+  # AP-1.4.7. The seventeen Medium findings the gate left to the owning teams, converted
+  # into backlog items when the backlog conversion began. Each item is due within 180 days
+  # of its conversion, as ASP Section 2 sets for Medium findings. Notional keys.
+  backup-integrity-recovery-gap@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Restore the Confluence database and shared
+      home from their backups into an isolated copy each quarter, and record the restore's
+      integrity check, as Restoration Testing sets out.
+    ticket: PLAT-1240
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  backup-key-rotation-retention-mismatch@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Keep each retired key version of the database
+      and shared home's encryption keys for as long as any backup it protects is retained,
+      and record the rule in KMP Section 3.
+    ticket: PLAT-1240
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  deprecated-tls-weak-ciphers@istio-ingress-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Pin the Platform Prod ingress gateway's TLS
+      settings to the KMP Section 1 suites, and probe them with the runtime baseline's
+      transport check.
+    ticket: PLAT-1241
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  fips-non-compliant-cryptography@istio-ingress-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Run the Platform Prod ingress gateway on the
+      FIPS 140-3 validated Istio build, and record its module in the FIPS module list.
+    ticket: PLAT-1241
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  dfars-breach-notification-gap:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-26. Name Confluence's CUI in the IRP's DFARS
+      72-hour reporting procedure, with the contracting officer and DC3 contacts.
+    ticket: PLAT-1242
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  forensic-chain-of-custody-gap:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-26. Add Confluence's pods, database, and shared
+      home to the IRP's evidence collection steps, with the chain of custody form each needs.
+    ticket: PLAT-1242
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@aks-plat-prod@secrets-csi-plat-prod@secrets-csi-plat-prod>synced-secrets->:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Set request limits and retry backoff on each
+      caller of the Platform Prod control plane, Key Vault, backup store, and hub firewalls
+      named in these findings, and alert on throttling in Splunk.
+    ticket: PLAT-1243
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@kv-kestrel-plat-prod@gitlab-runners-plat-prod@gitlab-runners-plat-prod>publisher-token->pe-kv-kestrel-plat-prod>vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Set request limits and retry backoff on each
+      caller of the Platform Prod control plane, Key Vault, backup store, and hub firewalls
+      named in these findings, and alert on throttling in Splunk.
+    ticket: PLAT-1243
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@kv-kestrel-plat-prod@secrets-csi-plat-prod@secrets-csi-plat-prod>spoke-vault->pe-kv-kestrel-plat-prod>vault:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Set request limits and retry backoff on each
+      caller of the Platform Prod control plane, Key Vault, backup store, and hub firewalls
+      named in these findings, and alert on throttling in Splunk.
+    ticket: PLAT-1243
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@stkestrelbackupaz@confluence-backup-plat-prod@confluence-backup-plat-prod>backup-copy->pe-stkestrelbackupaz>backup-store:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Set request limits and retry backoff on each
+      caller of the Platform Prod control plane, Key Vault, backup store, and hub firewalls
+      named in these findings, and alert on throttling in Splunk.
+    ticket: PLAT-1243
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@vm-hub-fw1@agw-dmz-edge@agw-dmz-edge>hub-inspection->lb-hub-firewalls>ha-ports-to-fw1:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Set request limits and retry backoff on each
+      caller of the Platform Prod control plane, Key Vault, backup store, and hub firewalls
+      named in these findings, and alert on throttling in Splunk.
+    ticket: PLAT-1243
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@vm-hub-fw2@agw-dmz-edge@agw-dmz-edge>hub-inspection->lb-hub-firewalls>ha-ports-to-fw2:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Set request limits and retry backoff on each
+      caller of the Platform Prod control plane, Key Vault, backup store, and hub firewalls
+      named in these findings, and alert on throttling in Splunk.
+    ticket: PLAT-1243
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@lb-hub-firewalls:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Send the hub firewall load balancer's health
+      probe and flow logs to Splunk, under the network logging source in Network Visibility.
+    ticket: PLAT-1244
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  mixed-targets-on-shared-runtime@pool-plat-prod-apps:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Move Confluence to its own Platform Prod node
+      pool, or record why the shared pool's namespace isolation and network policy suffice.
+    ticket: PLAT-1245
+    date: 2028-06-30
+    checked_by: Jordan Ellery
+
+  unchecked-deployment@gitlab-runners-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-26. Model the pipeline guard's check of each
+      release's signed template manifest on the runners, as Pipeline-as-Code Signing and
+      Verification (AP-2.23.1) now does, and close the finding if the engine accepts it.
+    ticket: PLAT-1246
+    date: 2028-06-30
+    checked_by: Jordan Ellery

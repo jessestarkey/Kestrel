@@ -1,0 +1,39 @@
+# The release manifest of the platform pipeline templates, for its signing ceremony. AP-2.23.1.
+#
+# Only the templates project includes this file. On each protected release tag, which
+# only the project's maintainers may create after an approved merge, the job writes the
+# manifest of the tagged tree, the SHA-384 digest of every file, as an artifact. It
+# signs nothing, because the signing key is out of every runner's reach.
+#
+# The ceremony. Two of the three Platform Team key officers, each with their card of the
+# pipeline-template-signing card set, meet at the signing workstation attached to the
+# nShield security world. Each officer rebuilds the manifest from a clean clone of the tag
+# with template_manifest.py build, and template_manifest.py diff confirms it matches this
+# job's artifact. With both cards inserted, Cosign signs the manifest through the
+# security world's PKCS#11 interface:
+#
+#   cosign sign-blob --key "pkcs11:token=kestrel-world-1;object=pipeline-template-signing" \
+#     --tlog-upload=false --bundle templates.sha384.sigstore.json templates.sha384
+#
+# One officer then publishes both files as the generic package pipeline-templates/<tag>
+# in the templates project. The platform group's package settings refuse a second upload
+# of the same package and version, recorded in infra/gitlab/protected-branches.yaml, so a
+# published release cannot be replaced. The pipeline
+# integrity guard refuses any pipeline that includes a template whose release has no
+# verified manifest, or whose file differs from it.
+#
+#   include:
+#     - local: template-signing.gitlab-ci.yml
+#   template-manifest: { extends: .template-manifest }
+
+.template-manifest:
+  stage: build
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/ && $CI_COMMIT_REF_PROTECTED == "true"
+  script:
+    - python3.12 scripts/template_manifest.py build . > templates.sha384
+    - python3.12 -c 'import sys; sys.path.insert(0, "scripts"); import template_manifest as t; print(len(t.parse(open("templates.sha384").read())), "files")'
+  artifacts:
+    paths: [templates.sha384]
+    expire_in: 1 year

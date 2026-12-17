@@ -78,7 +78,9 @@ for target, setting, what in (('image', 'RB-04', 'a non-root image user'), ('man
 # (3) to (5) The waivers.
 by_kind = {'image': {c['id'] for c in req if c.get('target') == 'image'},
            'manifest': {c['id'] for c in req if c.get('target') == 'manifest'},
-           'binary': {p for prof in std['build_hardening']['profiles'].values() for p in prof['required']}}
+           'binary': {p for prof in std['build_hardening']['profiles'].values() for p in prof['required']},
+           # A release that cannot meet a stage setting of the runtime baseline. AP-4.4.2.
+           'runtime': {s['id'] for s in baseline['settings'] if s['enforced_by']['kind'] == 'stage'}}
 decisions = {m[0]: dt.date.fromisoformat(m[1]) for m in re.findall(r'^\| (CCB-\d{4}-\d{3}) \| (\d{4}-\d{2}-\d{2}) \|[^\n]*\| Approved \|', log, re.M)}
 wids = [w.get('id') for w in reg.get('waivers') or []]
 for i in sorted({i for i in wids if wids.count(i) > 1}):
@@ -87,7 +89,7 @@ for w in reg.get('waivers') or []:
     who = w.get('id')
     kind = w.get('kind')
     if kind not in by_kind:
-        errors.append(f'{who}: kind must be image, manifest, or binary')
+        errors.append(f'{who}: kind must be image, manifest, binary, or runtime')
         continue
     if not w.get('project') or not w.get('subject') or not w.get('rules'):
         errors.append(f'{who}: needs its project, subject, and rules')

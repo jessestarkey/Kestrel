@@ -6263,6 +6263,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-4.1.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-4.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-4.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-4.1.3"
             }
           ],
           "by-components": [
@@ -6339,6 +6344,16 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.16.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.16.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-3.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-3.3.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-3.3.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-3.3.3"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-3.2.5/README.md",
@@ -6427,6 +6442,16 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.16.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.16.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-3.3.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-3.3.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-4.4.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-4.4.2"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-2.1.1/README.md",
@@ -13579,6 +13604,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.11.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.11.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.5.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.5.1"
@@ -14549,6 +14579,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.23.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.23.1"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.23.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.23.2"
@@ -14661,6 +14696,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-6.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-6.1.3"
             }
           ],
           "by-components": [

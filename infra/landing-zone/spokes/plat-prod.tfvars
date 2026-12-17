@@ -46,6 +46,7 @@ held_secrets = {
   gitlab-guard-token          = "The read_api group access token the pipeline integrity guard, the SIA intake, and the release gate read the GitLab API with"
   gitlab-governance-token     = "The read_api group access token, at the Maintainer role, the daily branch protection scan and CI variable audit read settings with"
   gitlab-drift-ticket-token   = "The api group access token, at the Reporter role, the branch protection scan opens and closes drift issues with"
+  splunk-stage-probe-token    = "The read-only search token the stage conformance probe reads the release's security events in Splunk with"
   tofu-state-databases        = "The databases root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   tofu-state-edge             = "The edge root's OpenTofu state passphrase, which only the landing zone pipeline reads"
   tofu-state-file-shares      = "The file-shares root's OpenTofu state passphrase, which only the landing zone pipeline reads"

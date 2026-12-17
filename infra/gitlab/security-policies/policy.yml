@@ -83,6 +83,12 @@ pipeline_execution_policy:
         - project: platform/pipeline-templates
           file: pipeline-integrity.gitlab-ci.yml
           ref: v1.0.0
+        # AP-2.23.1. The public half of the pipeline template signing key, from this
+        # project rather than the templates project, so the guard's trust in a release
+        # does not rest on the release itself.
+        - project: kestrel/security-policies
+          file: template-trust.gitlab-ci.yml
+          ref: main
     skip_ci:
       allowed: false
     variables_override:
