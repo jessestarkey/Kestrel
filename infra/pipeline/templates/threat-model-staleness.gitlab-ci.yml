@@ -1,0 +1,50 @@
+# The threat model staleness check, on the program repository. AP-2.20.1 and AP-2.20.2,
+# under ASP Section 2.
+#
+# On each merge request, the check compares the data flows, interfaces, external
+# connections, and agents' tools and reach at the merge request's base with those at its
+# head, and ties each change to the applications it touches. A change to an application
+# with a model of record, when the merge request leaves the model untouched, is a
+# divergence. When the divergences reach the threshold in tools/threat-models/
+# staleness.yaml, the job fails and the merge waits. The owning team updates the model
+# in the same merge request, and the threat model workflow gates the updated model for
+# the PMO ISSE's review under ASP Section 2. Divergences under the threshold are listed in the job log and the artifact for the
+# model's next review.
+#
+# Each night, on the daily governance schedule, the age job gives a re-review item to
+# every model whose last design gate review is older than the interval. A failed job
+# notifies the PMO ISSE, and the items artifact is imported to Jira as re-review items
+# owned by each model's owning team.
+#
+# Only the program repository includes this file, since the sources it reads live there.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: threat-model-staleness.gitlab-ci.yml
+
+threat-model-staleness:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - python3.12 tools/threat-models/staleness.py --diff "git:${CI_MERGE_REQUEST_DIFF_BASE_SHA}" . --items threat-model-rereview.json
+  artifacts:
+    when: always
+    paths: [threat-model-rereview.json]
+    expire_in: 1 year
+
+threat-model-age:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $GOVERNANCE_REPORT != "monthly"
+  script:
+    - python3.12 tools/threat-models/staleness.py --items threat-model-rereview.json
+  artifacts:
+    when: always
+    paths: [threat-model-rereview.json]
+    expire_in: 1 year

@@ -336,6 +336,18 @@ service_accounts:
       why_not_stronger: Veeam's PowerShell sign-in takes a user name and password, and the account must be marked as a Veeam service account.
       consumer: { kind: ansible, file: infra/backup/security.yaml }
 
+    # The account the service exports send their files as. RC-1.3.1 and RC-1.3.2.
+    - name: svc-kestrel-export
+      kind: secret
+      request: KSD-2319
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter]
+      purpose: Receives the service exports over SFTP into the staging share on the Veeam backup server, confined to that share
+      secret: { safe: KESTREL-BackupOps, delivery: ccp }
+      why_not_stronger: The fabric controller and the automation platform's export reach the share over SFTP with a key, which neither a gMSA nor the service-account certificate can sign in to.
+      consumer: { kind: ansible, file: infra/backup/exports.yaml }
+
     - name: svc-ansible-wapi
       kind: secret
       request: KSD-2315

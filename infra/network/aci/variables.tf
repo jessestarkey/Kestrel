@@ -37,3 +37,9 @@ variable "ldap_bind_password" {
   sensitive   = true
   default     = null
 }
+
+variable "export_remote_path_dn" {
+  description = "The DN of the remote location on the backup server that the nightly configuration export writes to, set at build. RC-1.3.1."
+  type        = string
+  default     = "uni/fabric/path-kestrel-backup-exports"
+}

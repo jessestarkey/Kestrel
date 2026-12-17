@@ -62,6 +62,7 @@ svc-adsync-connector,svc-adsync-connector,Platform Team,directory,Replicate Dire
 svc-ansible-pam,svc-ansible-pam,Platform Team,directory,Vault Admin on the KESTREL safes only,splunk,0
 svc-ansible-wapi,svc-ansible-wapi,Platform Team,directory,DNS Admin on the Grid through WAPI,splunk,0
 svc-apic-ldap,svc-apic-ldap,Platform Team,directory,read-administrators,splunk,0
+svc-kestrel-export,svc-kestrel-export,Platform Team,directory,Write to its own folders in the staging share over SFTP,splunk,0
 svc-keyfactor,svc-keyfactor,Platform Team,directory,Request and Manage Certificates on the issuing authorities,splunk,0
 svc-keyfactor,svc-keyfactor,Platform Team,directory,Log on as a service on the Keyfactor servers,splunk,0
 svc-panos-ldap,svc-panos-ldap,Platform Team,directory,read-administrators,splunk,1

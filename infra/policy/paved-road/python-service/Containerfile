@@ -1,0 +1,19 @@
+# A KESTREL Python service's image, from the paved road. AP-2.2.2.
+#
+# It starts from the build base, which carries Python 3.12, pinned by digest, and installs
+# the vetted libraries as wheels from Artifactory only. Debug and reload stay off, the
+# OpenAPI pages are off in the app, and the service runs as the non-root user.
+FROM artifactory.kestrel.mil/platform/build-base@sha256:2222222222222222222222222222222222222222222222222222222222222222
+
+ARG IMAGE_VERSION
+LABEL mil.kestrel.image="python-service" \
+      mil.kestrel.version="${IMAGE_VERSION}" \
+      mil.kestrel.template="paved-road/python-service"
+
+COPY requirements.txt /opt/service/
+RUN python3 -m pip install --no-cache-dir --only-binary=:all: --index-url https://artifactory.kestrel.mil/artifactory/api/pypi/pypi/simple -r /opt/service/requirements.txt
+COPY app /opt/service/app
+
+WORKDIR /opt/service
+USER 10001
+CMD ["python3", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--no-server-header", "--proxy-headers"]

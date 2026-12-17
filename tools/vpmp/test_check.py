@@ -11,7 +11,9 @@ PLAN = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Vulnerability-and-Pat
 CASES = {
     'a combination with no tier': ('| No | No | No | No | `next-upgrade` |\n', ''),
     'a tier the job does not apply': ('| Yes | No | Yes | Yes | `3-day` |', '| Yes | No | Yes | Yes | `14-day` |'),
-    'a deadline the job does not set': ('| `14-day` | 14 days |', '| `14-day` | 21 days |'),
+    'a fielded dependency deadline the job does not set': ('| `60-day` | 60 days |\n| `next-upgrade` | 180 days, or', '| `60-day` | 90 days |\n| `next-upgrade` | 180 days, or'),
+    'a fielded dependency closed at merge': ('The deadline is met when the rebuilt release is running in every', 'The deadline is met when the fix merges, in every'),
+    'a deadline the job does not set': ('| `14-day` | 14 days | |', '| `14-day` | 21 days | |'),
     'triage with no hand-off to investigation': ("Incident Response Plan's investigation procedure (`RS-2.2`)", 'Incident Response Plan'),
     'OT validation marked the wrong phase': ('*Traces to DI-4.8.5. From Phase 3.*', '*Traces to DI-4.8.5. From Phase 2.*'),
     'the approval rule restated': ("**Who approves.** The risk charter's acceptance-authority table decides,",

@@ -1,0 +1,129 @@
+# Services the backup platform cannot enroll, and how each is exported. RC-1.3.1 and
+# RC-1.3.2, under the Contingency Plan's Section 4.
+#
+# Veeam protects hosts through its agent and Azure Backup protects cloud resources it
+# supports. Everything else in the coverage baseline exports itself, on its system's
+# recovery objective, into the staging share on the backup server, where a Veeam file job
+# in jobs.yaml copies it under that objective's policy. An export that stays in the
+# service's own storage shares the failure it protects against, so every export lands in
+# the share. check_exports.py holds this file to the coverage baseline, the jobs, and the
+# code that builds each export.
+#
+#   native  the service's own export or backup, configured to run on schedule
+#   custom  a purpose-written job, for a service with no usable export of its own. It
+#           reads its credential from CyberArk, checks what it produced, and reports
+#           succeeded or failed to Splunk under its own name, which the backup health
+#           detections read like any Veeam job (RC-1.6.1).
+#
+# schedule_minutes is the longest the export may go between runs. It must meet its
+# system's policy, since the file job can copy only what the export has written, unless
+# the export is secondary_to another mechanism that already meets it.
+
+share:
+  host: dc-vbr-01.kestrel.mil
+  path: D:\Exports
+  # SFTP for appliances and Linux hosts, chrooted to the share and write-only, and SMB for
+  # Configuration Manager, whose site backup writes as the site server's computer account.
+  sftp_account: svc-kestrel-export
+  credential_safe: KESTREL-BackupOps
+
+exports:
+  - id: panorama-config
+    service: Panorama
+    system: Firewall rule base
+    path: native
+    how: Panorama's scheduled configuration export, written each day to the share over SCP
+    # A second copy. The rule base is code in infra/network, so every change is already a
+    # commit the source repository backs up on the 4h policy, and this export keeps the
+    # appliance's running state beside it.
+    secondary_to: the rule base as code
+    schedule_minutes: 1440
+    lands_in: D:\Exports\panorama
+    job: dc-config-exports
+    owner: Platform Team
+    status: in-place
+    # The schedule is set on Panorama at build, under the build's change record. The rule
+    # base itself is code in infra/network, so this export backs up the running state.
+    built_in: { file: infra/backup/jobs.yaml, has: ['id: dc-config-exports'] }
+
+  - id: infoblox-grid
+    service: Infoblox Grid
+    system: Data center DNS
+    path: native
+    how: The Grid Master's scheduled Grid backup, written each day to the share over SCP
+    # A second copy. Directory-integrated zones replicate continuously with the directory,
+    # which meets the 4h policy, and this export keeps the appliances' own settings.
+    secondary_to: directory-integrated zone replication
+    schedule_minutes: 1440
+    lands_in: D:\Exports\infoblox
+    job: dc-dns-exports
+    owner: Platform Team
+    status: in-place
+    built_in: { file: infra/backup/jobs.yaml, has: ['id: dc-dns-exports'] }
+
+  - id: apic-config
+    service: Cisco APIC
+    system: Data center fabric controller
+    path: native
+    how: The fabric's configuration export policy, run nightly by its scheduler, written as JSON to the share's remote location over SFTP
+    schedule_minutes: 1440
+    lands_in: D:\Exports\apic
+    job: dc-apic-exports
+    owner: Platform Team
+    status: in-place
+    built_in: { file: infra/network/aci/main.tf, has: ['resource "aci_configuration_export_policy" "nightly"', 'day          = "every-day"'] }
+
+  - id: configmgr-site
+    service: Configuration Manager
+    system: Configuration manager site
+    path: native
+    how: The site's Backup Site Server maintenance task, which writes the site and its database to the share each night
+    schedule_minutes: 1440
+    lands_in: D:\Exports\configmgr
+    job: dc-configmgr-exports
+    owner: Platform Team
+    status: in-place
+    built_in: { file: infra/ansible/roles/service_exports/tasks/configmgr.yml, has: ['-MaintenanceTask BackupSiteServer', '-DaysOfWeek $days'] }
+
+  - id: aap-database
+    service: Ansible Automation Platform
+    system: Automation platform
+    path: custom
+    how: A nightly pg_dump of the platform's database in custom format, checked, then sent to the share over SFTP
+    schedule_minutes: 1440
+    lands_in: D:\Exports\aap
+    job: dc-aap-exports
+    owner: Ravi Menon, Platform Team automation lead
+    status: in-place
+    built_in: { file: infra/ansible/roles/service_exports/tasks/aap.yml, has: ['pg_dump', 'verify_export.py'] }
+    # The custom job's credential, its check of what it produced, and the signal it sends.
+    credential: { safe: KESTREL-BackupOps, object: export-sftp-key-aap }
+    verify: { format: pgdump, min_bytes: 1048576 }
+    signal: { sourcetype: "kestrel:backup:run", index: backup, job: aap-database }
+
+  - id: service-desk
+    service: Jira Service Management Data Center
+    system: Service desk platform
+    path: custom
+    how: The database under PostgreSQL point-in-time restore, which Atlassian recommends over Jira's XML backup, and a copy job for the shared home like Confluence's
+    schedule_minutes: 15
+    lands_in: immutable backup store, container jira-shared-home
+    owner: Platform Team
+    status: planned
+    # Jira is not yet deployed. Its database joins infra/landing-zone/databases and its
+    # copy job joins jobs.yaml when it is, as Confluence's did.
+    due: 2028-12-31
+    credential: { workload_identity: jira-shared-home-backup }
+    verify: { format: azcopy-summary, min_bytes: 1 }
+    signal: { sourcetype: "kestrel:backup:run", index: backup, job: jira-shared-home }
+
+# Services an export might be expected for, and why none is needed.
+not_exports:
+  - service: Foundation model deployments
+    reason: Their configuration is code and their weights are the provider's, so a deployment is rebuilt rather than restored.
+  - service: CyberArk vault contents
+    reason: The vault servers take a Veeam agent job and replicate to the standby vault, both under the Privileged access platform entry.
+  - service: Spoke Key Vault contents
+    reason: Soft delete and purge protection hold every key and secret for 90 days, under the Spoke Key Vaults entry.
+  - service: Backup key manager
+    reason: Its own sealed backup goes to the alternate site and never into Veeam, which could not restore the keys its copies need.

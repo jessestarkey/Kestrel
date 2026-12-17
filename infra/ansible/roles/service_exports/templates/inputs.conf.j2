@@ -1,0 +1,6 @@
+# Managed by Ansible, roles/service_exports. Each custom export's run results, which the
+# backup health detections read. RC-1.3.2 and RC-1.6.1.
+[monitor:///var/log/kestrel/backup-exports.json]
+index = {{ service_exports_job.signal.index }}
+sourcetype = {{ service_exports_job.signal.sourcetype }}
+disabled = false

@@ -53,7 +53,7 @@ This CP covers every system and mission process inside KESTREL's boundary, in ev
 
 *Traces to RK-3.2.2 and RC-1.1.1.*
 
-**Essential functions.** The program manager owns the business impact analysis, which the mission leads and Fleet Operations' operations lead fill in. The results below are provisional until it completes in Phase 2.
+**Essential functions.** The program manager owns the business impact analysis, which the mission leads and Fleet Operations' operations lead fill in. The mission owners confirmed the results below in the full analysis, which traced each function to the systems it cannot run without and to the ones it relies on less directly. The program manager reviews it each year, and reruns it for a process whenever its mission or its systems change materially.
 
 | Function | Longest it can be lost | Depends on | Recovery objective |
 |---|---|---|---|
@@ -78,7 +78,7 @@ Every objective also backs up its runbooks and its OpenTofu, so a restore never 
 
 **The coverage baseline.** The table above summarizes the [coverage baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage.yaml) (`infra/backup/coverage.yaml`), which is the record. It names each system's recovery objective, mechanism, frequency, and retention, and marks what the code already does, what the backup work still builds, and what has no confirmed mechanism yet. Configuration-only resources are rebuilt from code, so the source repository is their backup. A check in the Validate infrastructure workflow confirms every resource the OpenTofu creates and every site segment is accounted for, and that each frequency meets its objective's recovery point.
 
-One gap is open. The documentation platform's shared home is an NFS share, and Azure Backup supports NFS shares only in preview. The Platform Team owns it, and picks a mechanism by 2028-03-31. Until then, zone-redundant storage protects it against a zone failure but not against deletion or corruption.
+No system is marked a gap. The documentation platform's shared home, the last one, is copied by its own job into the immutable backup store, as Section 4 describes.
 
 ---
 
@@ -104,7 +104,7 @@ One gap is open. The documentation platform's shared home is an NFS share, and A
 
 *Traces to RC-3.1.1, RC-3.1.2, and RC-4.1.1.*
 
-**Objectives.** The program manager approved these on 2028-01-03 from the provisional business impact analysis. They stay provisional until the full analysis confirms them in Phase 2.
+**Objectives.** The program manager approved these on 2028-01-03 from the provisional business impact analysis. The full analysis confirmed them in Phase 2, with each mission owner.
 
 | Recovery objective | Recovery time objective | Recovery point objective |
 |---|---|---|
@@ -144,7 +144,7 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 ## 4. Backup Policy, Retention, and Geographic Protection
 
-*Traces to RC-1.2.1, RC-1.2.2, RC-1.5.2, RC-1.6.1, RC-1.6.2, RC-2.1.1, RC-2.2.1, RC-2.2.2, RC-2.3.1, and RC-2.3.2.*
+*Traces to RC-1.2.1, RC-1.2.2, RC-1.3.1, RC-1.3.2, RC-1.5.1, RC-1.5.2, RC-1.6.1, RC-1.6.2, RC-1.7.1, RC-1.7.2, RC-2.1.1, RC-2.2.1, RC-2.2.2, RC-2.3.1, and RC-2.3.2.*
 
 **Policy by objective.** One policy per recovery objective sets schedule, retention, and immutability. The pipeline binds it to each resource from its recovery-objective tag, and an untagged resource cannot be deployed. Azure Backup applies it in the cloud, and Veeam applies it on premises.
 
@@ -153,6 +153,18 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 | `4h` | Continuous replication or log shipping where the system supports it, otherwise every 15 minutes or more often, plus a daily full backup | 35 daily copies and 12 monthly copies |
 | `24h` | Daily | 35 daily copies and 12 monthly copies |
 | `7d` | Daily incremental, with a weekly full backup | 7 daily copies and 4 weekly copies |
+
+**What each policy guarantees.** The three policies are the program's backup standard. Each states what a restore can count on, not what a backup platform offers, so a service that cannot meet its policy shows up as a gap rather than a quiet exception. Every backup on any policy captures the system's data, its configuration, and its runbook. Three policies, one per recovery objective, keep them easy to tell apart, and a fourth would need its own objective in the business impact analysis first. The Platform Team reviews the standard each year with this plan.
+
+| Policy | Guarantees | Captures |
+|---|---|---|
+| Policy `4h` | Every system on this policy can be restored to a point no more than 15 minutes old, from a locked copy at the data center, the alternate site, or US Gov Arizona, for a year | Data, configuration, and runbook |
+| Policy `24h` | Every system on this policy can be restored to the previous day's copy, from a locked copy at the data center, the alternate site, or US Gov Arizona, for a year | Data, configuration, and runbook |
+| Policy `7d` | Every system on this policy can be restored to the previous day's copy for a week, and to a weekly full for four weeks, from a locked copy off site | Data, configuration, and runbook |
+
+**Binding each resource to its policy.** A resource takes its policy from its recovery-objective tag, by rules in [`infra/backup/binding.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/binding.yaml) that choose the mechanism by what the resource is and where it sits. No rule lists resources by name, so a new resource of a known kind is bound as soon as it is tagged. The OpenTofu sets each database server's point-in-time retention from its tag's policy, and a data center host is protected by the Veeam job on its inventory group. A resource that matches no rule, or carries no valid tag, is reported as an exception to its owning team rather than left unbound. No cloud virtual machine holds state today, since the firewalls and pooled desktops are rebuilt from code. The Recovery Services vault and its per-objective policies are therefore built with the first stateful machine, by 2028-12-31.
+
+**Services the backup platform cannot enroll.** Six services cannot take a Veeam agent or Azure Backup: Panorama, the Infoblox Grid, the APIC, Configuration Manager, the automation platform's database, and the service desk. Each exports itself on its objective's schedule into a staging share on the backup server, under [`infra/backup/exports.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/exports.yaml), and a Veeam file job copies the export under the same policy. A native export is the service's own scheduled export or backup. A custom export, written only where no usable native one exists, reads its credential from CyberArk and checks the file it produced against its format and a minimum size. It then reports succeeded or failed to Splunk under its own name, so a bad export alerts like a failed job. The service desk's export follows once Jira is deployed, by 2028-12-31.
 
 **The policies and jobs as code.** The three policies are kept in [`infra/backup/policies.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/policies.yaml), and the backup check fails if they differ from this table. Each job is defined in [`infra/backup/jobs.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/jobs.yaml), which names the system it protects, its schedule, and where its copies go. The check fails any job slower than its system's policy. Ansible builds the Veeam jobs from that file, and the documentation platform's shared home is copied by a job in its own namespace. In Phase 1 no cloud virtual machine sits at the `4h` objective, so the Azure Backup vaults and the binding of each machine's policy from its tag are built in Phase 2.
 
@@ -184,13 +196,16 @@ The Arizona copy of the Veeam jobs stays in governance mode because Veeam suppor
 
 **Monitoring.** Every backup job reports its result to Splunk's `backup` index. Veeam's backup server forwards its job events, and the shared home job posts a summary of each run. A generated list of the jobs in [`infra/backup/jobs.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/jobs.yaml) gives each one's objective and owner. Three detections raise a finding when a job fails, when its last success is older than twice its policy's interval, or when a run takes more than twice its 14-day median. A job that stops reporting is treated as stale, not as quiet. Each finding goes to the Platform Team's backup operators, at high severity for a `4h` system, medium for `24h`, and low for `7d`. A finding still unworked after 30 minutes at high, 4 hours at medium, or a day at low escalates to the Platform Team lead.
 
+**Compliance and coverage.** Each week a job compares what is protected with what should be, in two ways. First, it measures each protected resource's applied settings against its objective's policy: the policy applied, the schedule, the copies kept, and the lock period. Each divergence is reported under the objective it failed, naming who changed the setting and when, so the exception process can act on a local override. Retention shorter than the DMP's schedule for the same data is a records finding as well as a recovery one. Second, it reconciles the asset inventory in Jira Service Management Assets with the protected set, and opens a ticket to the owning team for each resource with no protection. Each such gap closes one of three ways: binding a policy, an approved exception under the risk acceptance process, or retiring the resource. A resource with no owning team goes to asset inventory and discovery, not to the backup queue. The open gaps are kept in [`infra/backup/coverage-gaps.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage-gaps.yaml), and fleet capture gaps go to Fleet Operations. Each month the Platform Team reviews every gap, so none is found only when its first restore is needed.
+
+
 ---
 
 ## 5. Restoration Testing and Manual/Degraded-Mode Fallback
 
-*Traces to RC-3.2.1, RC-3.5.1, and RC-3.5.3.*
+*Traces to RC-3.2.1, RC-3.2.2, RC-3.5.1, and RC-3.5.3.*
 
-**Restore testing.** Each quarter, the Platform Team restores a sample from every objective, using only the written procedure. The sample rotates so every system at the 4-hour objective is restored at least once a year.
+**Restore testing.** Each quarter, the Platform Team restores a sample from every objective, using only the written procedure. The [restore testing strategy](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/restore-testing.yaml) names each quarter's sample, which rotates so a year reaches every system at the 4-hour objective, every service export, and, from Phase 3, the fleet's captures. Every test restores into a network with no route to production, and first restores or reaches the directory, the backup key manager, and the hubs' rule base. Someone other than the procedure's author performs each restore. Each step taken outside the procedure is raised as a defect against it rather than fixed in the moment. Each restore's elapsed time and data lost go into the objective validation register under Section 3, and a check fails a quarter's record that misses any of these rules.
 
 - **Pass.** The restore finishes within its objective's recovery time, holds data within its recovery point, and passes Section 3's checks.
 - **Yearly.** A full restore of the identity provider and of one mission team's prod spoke.

@@ -126,7 +126,7 @@ systems:
     full: daily
     retention: 35 days of point-in-time restore
     status: in-place
-    verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = 35]}
+    verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = local.backup_retention_days, "policies[var.tags[\"recovery-objective\"]]"]}
   - name: Documentation platform shared home
     segment: Platform Prod
     resource_types: [azurerm_storage_account, azurerm_storage_share]
@@ -154,7 +154,7 @@ systems:
     frequency: every 5 minutes
     retention: 35 days of point-in-time restore
     status: in-place
-    verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = 35]}
+    verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = local.backup_retention_days, "policies[var.tags[\"recovery-objective\"]]"]}
   - name: Evidence store
     segment: Platform Prod
     resource_types: [azurerm_storage_container, azurerm_storage_container_immutability_policy]
@@ -243,6 +243,39 @@ systems:
     frequency: daily
     retention: Every model version, in the registry
     status: planned
+
+  # Services the backup platform cannot enroll, which export themselves into the staging
+  # share under infra/backup/exports.yaml. RC-1.3.1 and RC-1.3.2.
+  - name: Data center fabric controller
+    segment: dc-oob-management
+    recovery_objective: 24h
+    why_objective: The fabric keeps forwarding without its controller, so a day's loss delays changes but stops no mission process.
+    mechanism: The APIC's nightly configuration export, staged on the backup server and copied by a Veeam file job
+    frequency: daily
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: in-place
+    verify: { file: infra/network/aci/main.tf, has: ['resource "aci_configuration_export_policy" "nightly"'] }
+  - name: Configuration manager site
+    segment: dc-infrastructure
+    recovery_objective: 24h
+    why_objective: A day without it delays patch deployment and compliance reporting, which the VPMP's shortest deadline of three days absorbs.
+    mechanism: Configuration Manager's Backup Site Server task, staged on the backup server and copied by a Veeam file job
+    frequency: daily
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: in-place
+    verify: { file: infra/ansible/roles/service_exports/tasks/configmgr.yml, has: ['-MaintenanceTask BackupSiteServer'] }
+  - name: Automation platform
+    segment: dc-infrastructure
+    recovery_objective: 24h
+    why_objective: Playbooks can run from a privileged access workstation without it, so a day's loss slows automation but stops no restore.
+    mechanism: A nightly pg_dump of its database, verified and staged on the backup server, then copied by a Veeam file job
+    frequency: daily
+    full: daily
+    retention: 35 days on disk, 1 year in the immutable copy
+    status: in-place
+    verify: { file: infra/ansible/roles/service_exports/tasks/aap.yml, has: ['pg_dump', 'verify_export.py'] }
 
   # Seven-day objective. Development, test, training scratch, and experimentation.
   - name: Training and experimentation

@@ -19,6 +19,14 @@ provider "azurerm" {
   storage_use_azuread = true
 }
 
+# Each server's backup retention comes from the backup policy its recovery-objective tag
+# names, in infra/backup/policies.yaml, so a retagged server takes its new policy on the
+# next apply. The service keeps 7 to 35 days of point-in-time restore. RC-1.5.1.
+locals {
+  backup_policy         = yamldecode(file("${path.module}/../../backup/policies.yaml")).policies[var.tags["recovery-objective"]]
+  backup_retention_days = min(35, max(7, local.backup_policy.retention.daily))
+}
+
 resource "azurerm_resource_group" "databases" {
   name     = "rg-plat-prod-databases"
   location = var.location
@@ -51,7 +59,7 @@ resource "azurerm_postgresql_flexible_server" "this" {
   sku_name                      = each.value.sku_name
   storage_mb                    = each.value.storage_mb
   auto_grow_enabled             = true
-  backup_retention_days         = 35
+  backup_retention_days         = local.backup_retention_days
   public_network_access_enabled = false
   administrator_login           = "kestreladmin"
   administrator_password        = var.administrator_passwords[each.key]

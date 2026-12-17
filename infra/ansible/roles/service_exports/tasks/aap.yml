@@ -1,0 +1,69 @@
+---
+# RC-1.3.2. The automation platform's database has no export the platform schedules for
+# itself, so a custom job dumps it each night with pg_dump in custom format. The verifier
+# judges the dump, sends it to the staging share over SFTP, and reports succeeded or
+# failed to Splunk under the job's name, so a job that exits cleanly with a bad file
+# still alerts.
+- name: Find this host's export
+  ansible.builtin.set_fact:
+    service_exports_job: "{{ service_exports.exports | selectattr('id', 'equalto', 'aap-database') | first }}"
+
+- name: Install the export verifier
+  ansible.builtin.copy:
+    src: "{{ service_exports_verifier }}"
+    dest: /usr/local/libexec/kestrel/verify_export.py
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Keep the dump where only the database owner reads it
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ service_exports_aap_dir }}", mode: "0700" }
+    - { path: /var/log/kestrel, mode: "0750" }
+
+- name: Place the SFTP key from CyberArk, readable only by the database owner
+  ansible.builtin.copy:
+    content: "{{ service_exports_sftp_key }}"
+    dest: /etc/kestrel/export-sftp.key
+    owner: postgres
+    group: postgres
+    mode: "0400"
+  no_log: true
+  when: service_exports_sftp_key | length > 0
+
+- name: Define the nightly dump
+  ansible.builtin.template:
+    src: kestrel-aap-export.service.j2
+    dest: /etc/systemd/system/kestrel-aap-export.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Schedule it
+  ansible.builtin.template:
+    src: kestrel-aap-export.timer.j2
+    dest: /etc/systemd/system/kestrel-aap-export.timer
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read each run's result into Splunk's backup index
+  ansible.builtin.template:
+    src: inputs.conf.j2
+    dest: /opt/splunkforwarder/etc/apps/kestrel_backup_exports/local/inputs.conf
+    owner: splunkfwd
+    group: splunkfwd
+    mode: "0640"
+
+- name: Start the timer
+  ansible.builtin.systemd_service:
+    name: kestrel-aap-export.timer
+    enabled: true
+    state: started
+    daemon_reload: true

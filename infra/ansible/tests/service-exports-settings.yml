@@ -1,0 +1,52 @@
+---
+# Checks what the service_exports role writes, without a host. RC-1.3.1 and RC-1.3.2.
+# Run from infra/ansible: ansible-playbook tests/service-exports-settings.yml
+- name: Check the service export settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/service_exports/defaults/main.yml
+  tasks:
+    - name: Load the export register and the automation platform's export
+      ansible.builtin.set_fact:
+        service_exports: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../backup/exports.yaml') | from_yaml | to_json | from_json }}"
+
+    - name: Pick the custom export
+      ansible.builtin.set_fact:
+        service_exports_job: "{{ service_exports.exports | selectattr('id', 'equalto', 'aap-database') | first }}"
+
+    - name: Render the dump's unit, timer, and forwarder input
+      ansible.builtin.set_fact:
+        unit: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/service_exports/templates/kestrel-aap-export.service.j2') }}"
+        timer: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/service_exports/templates/kestrel-aap-export.timer.j2') }}"
+        inputs: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/service_exports/templates/inputs.conf.j2') }}"
+
+    - name: The dump runs through the verifier, in custom format, and is sent only by the verifier
+      ansible.builtin.assert:
+        that:
+          - "'verify_export.py --job aap-database' in unit"
+          - "'--format pgdump --min-bytes 1048576' in unit"
+          - "'-- /usr/bin/pg_dump --format=custom' in unit"
+          - "'svc-kestrel-export@dc-vbr-01.kestrel.mil:/aap/' in unit"
+          - "'StrictHostKeyChecking=yes' in unit"
+          - "'User=postgres' in unit"
+
+    - name: The dump runs every night, meeting the 24h policy, and a missed night runs at boot
+      ansible.builtin.assert:
+        that:
+          - "'OnCalendar=*-*-* 02:00:00' in timer"
+          - "'Persistent=true' in timer"
+          - service_exports_configmgr_days | length == 7
+
+    - name: Each run's result reaches the backup index under the backup run sourcetype
+      ansible.builtin.assert:
+        that:
+          - "'index = backup' in inputs"
+          - "'sourcetype = kestrel:backup:run' in inputs"
+          - "'monitor:///var/log/kestrel/backup-exports.json' in inputs"
+
+    - name: No key sits in the role, since CyberArk supplies it at run time
+      ansible.builtin.assert:
+        that:
+          - service_exports_sftp_key == ""

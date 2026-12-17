@@ -74,3 +74,22 @@ run "no_bridge_domain_carries_ipv6" {
     error_message = "Every data center segment is IPv4 only (NE-1.2.3), so no gateway may carry an IPv6 address."
   }
 }
+
+# RC-1.3.1. The fabric exports its configuration every night to the backup server's
+# remote location, without secure fields, so the 24h Veeam file job has a fresh copy.
+run "the_fabric_exports_its_configuration_nightly" {
+  command = plan
+
+  assert {
+    condition     = aci_recurring_window.config_export.day == "every-day" && aci_configuration_export_policy.nightly.format == "json"
+    error_message = "The configuration export runs every day, as JSON."
+  }
+  assert {
+    condition     = aci_configuration_export_policy.nightly.include_secure_fields == "no" && aci_configuration_export_policy.nightly.snapshot == "no"
+    error_message = "The export leaves secure fields out and goes to the remote location, not a local snapshot."
+  }
+  assert {
+    condition     = aci_configuration_export_policy.nightly.relation_config_rs_remote_path == "uni/fabric/path-kestrel-backup-exports"
+    error_message = "The export writes to the backup server's remote location."
+  }
+}

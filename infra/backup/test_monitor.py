@@ -1,0 +1,64 @@
+"""Prove monitor.py finds every divergence and gap, and rejects a broken gap register. RC-1.7.1 and RC-1.7.2.
+
+The report cases run the weekly comparisons on the notional exports in fixtures/ and
+expect each finding. The register cases edit a copy of coverage-gaps.yaml and expect the
+check to fail for its own reason.
+Run from the repository root: python infra/backup/test_monitor.py
+"""
+import os, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FIX = os.path.join(HERE, 'fixtures')
+script = os.path.join(HERE, 'monitor.py')
+failed = []
+
+REPORTS = {
+    'retention': (['retention', os.path.join(FIX, 'protection-export.json')], [
+        '4h policy:',
+        'psql-kestrel-confluence: keeps copies 14 days against 372',
+        "under the DMP's 30-day records floor",
+        'set by Lena Marsh on 2028-07-29',
+        'stkestrelconfhomeva: runs the 24h policy, runs every 1440 minutes against 15',
+        'dc-directory: locks copies 30 days against 365']),
+    'coverage': (['coverage', os.path.join(FIX, 'assets-export.json'), os.path.join(FIX, 'protection-export.json')], [
+        'vm-mt1-analysis-01: bound to azure-backup-vm but not protected',
+        'psql-kestrel-orphan: no owning team, escalated to Asset Inventory and Discovery',
+        'Security monitoring platform: 11 bound hosts, no job or export']),
+}
+for name, (args, wants) in REPORTS.items():
+    r = subprocess.run([sys.executable, script] + args, capture_output=True, text=True)
+    for w in wants:
+        ok = r.returncode == 1 and w in r.stdout
+        failed += [] if ok else [w]
+        print(f"{'found' if ok else 'MISSING'}: {name}: {w}")
+    for clean in ('psql-kestrel-dtrack', 'dc-aap-exports', 'vm-hub-fw-01'):
+        if clean in r.stdout:
+            failed.append(f'{name} flagged {clean}')
+            print(f'WRONG: {name} flagged {clean}, which complies')
+
+ORIG = open(os.path.join(HERE, 'coverage-gaps.yaml'), encoding='utf-8').read()
+CASES = {
+    'a coverage gap with no entry': ('  - id: BCG-002\n    kind: coverage\n    system: Data center application hosts\n', '  - id: BCG-002\n    kind: retention\n    system: Data center application hosts\n', 'register entries, not one'),
+    'an entry for a system that is covered': ('    system: Security monitoring platform\n', '    system: Edge services\n', 'no longer a coverage gap'),
+    'a gap with no owner': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n    due: 2028-11-30\n\n  - id: BCG-002',
+                            '    disposition: bind\n    ticket: Notional, in the service desk\'s backup queue\n    due: 2028-11-30\n\n  - id: BCG-002', 'needs an owner'),
+    'a bind past its date': ('    due: 2028-12-31\n\n  - id: BCG-004', '    due: 2027-12-31\n\n  - id: BCG-004', 'clock has not passed'),
+    'an exception with no acceptance': ('    disposition: bind\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n    due: 2028-12-31\n\n  - id: BCG-004',
+                                        '    disposition: exception\n    owner: Platform Team\n    ticket: Notional, in the service desk\'s backup queue\n    approved_by: ISSM\n\n  - id: BCG-004', 'names its approval and its risk acceptance'),
+    'a retirement with no change': ('    finding: Dependency-Track\'s database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.\n    disposition: bind',
+                                    '    finding: Dependency-Track\'s database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.\n    disposition: retire', 'names its change request'),
+    'a disposition that is not allowed': ('    finding: The 2 application hosts are bound to the 24h policy, but no Veeam job protects them yet.\n    disposition: bind',
+                                          '    finding: The 2 application hosts are bound to the 24h policy, but no Veeam job protects them yet.\n    disposition: later', 'must be bind, exception, or retire'),
+}
+for name, (old, new, expect) in CASES.items():
+    assert ORIG.count(old) == 1, f'{name}: the case no longer matches coverage-gaps.yaml'
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, 'coverage-gaps.yaml')
+        open(path, 'w', encoding='utf-8').write(ORIG.replace(old, new))
+        r = subprocess.run([sys.executable, script], capture_output=True, text=True, env=dict(os.environ, BACKUP_GAPS=path))
+    ok = r.returncode != 0 and expect in r.stdout
+    failed += [] if ok else [name]
+    print(f"{'rejected' if ok else 'ACCEPTED'}: {name}" + ('' if ok else '\n' + r.stdout + r.stderr))
+if failed:
+    sys.exit(f'{len(failed)} cases went wrong')
+print(f'Every divergence and gap found, and {len(CASES)} broken registers rejected, each for its own reason')

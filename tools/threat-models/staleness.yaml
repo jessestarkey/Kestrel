@@ -1,0 +1,81 @@
+# What the threat model staleness check watches, and how it ties each change to a threat
+# model. AP-2.20.1 and AP-2.20.2, under ASP Section 2.
+#
+# staleness.py reads the facts below from the base and head of a merge request, and
+# compares them. A fact is one data flow, interface, external connection, or agent's
+# tools and reach, read from the sources the architecture is recorded in. A change to a
+# fact touches every application whose terms appear in it. When a change touches an
+# application with a model of record and the same merge request leaves its model folder
+# untouched, the change is a divergence. Each divergence weighs by its category. An
+# application whose divergences reach the threshold in one merge request needs its model
+# re-reviewed before the merge. Below it, the divergences are recorded for the next
+# review.
+#
+# Separately, each night, a model whose last design gate review is older than the
+# interval needs re-review, whatever has changed.
+#
+# The register (threat-models/register.yaml) and the models are only read here, never
+# changed. Every register application needs an entry below, and every term must match a
+# fact in today's sources, so a renamed component cannot silently stop matching.
+
+interval_days: 365
+threshold: 3
+weights:
+  external_connections: 3
+  agent_tools: 3
+  interfaces: 2
+  data_flows: 1
+
+sources:
+  system_description: docs/01-system-description.md
+  flows: infra/network/flows.yaml
+  apis: infra/network/apis
+  private_endpoints: infra/network/private-endpoints.yaml
+  agreements: tools/interconnections/agreements.yaml
+  use_cases: tools/ai/use-cases.yaml
+
+# Each register application: the terms that name it in the sources, matched without
+# regard to case, and any folders that hold its own interfaces.
+applications:
+  Confluence:
+    terms: [Documentation platform, confluence]
+    paths: [infra/kubernetes/confluence/**]
+  GitLab:
+    terms: [Source repository, Pipeline runners, gitlab]
+  Artifactory:
+    terms: [Artifact and model registry, Package mirror]
+  Dependency-Track:
+    terms: [Vulnerability monitor, Dependency-Track]
+    paths: [infra/kubernetes/dependency-track/**]
+  Onboard detection:
+    terms: [Onboard detection, Ground control station]
+  Cloud detection:
+    terms: [Cloud detection, Detection model serving]
+  Imagery sanitizing:
+    terms: [Imagery sanitizing]
+  LLM analyst assistant with report search:
+    terms: [LLM analyst assistant, Mission report index, report-index, Embedding model]
+  Mission-planning agent:
+    terms: [Mission-planning agent]
+  AI-assisted alert triage:
+    terms: [AI-assisted alert triage]
+  Coding agent:
+    terms: [Coding agent]
+  Jira Software and Jira Service Management:
+    terms: [Service desk]
+  Splunk Enterprise, Enterprise Security, and SOAR:
+    terms: [Security monitoring platform, splunk]
+  Privileged Access Manager:
+    terms: [Privileged access platform]
+  Keyfactor Command:
+    terms: [dod-pki]
+    paths: [infra/crypto/pki/**]
+  Panorama:
+    terms: [Management interfaces of the firewalls]
+    paths: [infra/network/panorama/**]
+  Pomerium Enterprise:
+    terms: [Identity-aware access proxy]
+  # The system description's flow table has no flow for the automation platform yet, so
+  # only its own files are watched until the flow table names it.
+  Ansible Automation Platform:
+    paths: [infra/ansible/roles/service_exports/tasks/aap.yml, infra/ansible/inventories/**]
