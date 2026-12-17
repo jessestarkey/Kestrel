@@ -7,6 +7,12 @@
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts.os_family == 'Windows'
 
+# The sensor's health goes to Splunk from RHEL hosts, which have no event log for it.
+# DE-2.5.4. An image installs the report, and it runs once the host is onboarded.
+- name: Report the sensor's health on RHEL
+  ansible.builtin.include_tasks: health_report.yml
+  when: ansible_facts.os_family == 'RedHat'
+
 # Windows takes tamper protection from the tenant some minutes after onboarding, so only
 # the daily verification checks it there. DI-5.2.1 and DI-5.3.2.
 - name: Verify the engine and tamper protection on RHEL

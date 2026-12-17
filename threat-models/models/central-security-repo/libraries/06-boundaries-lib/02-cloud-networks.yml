@@ -484,9 +484,53 @@ trust_boundaries:
     - snet-plat-prod-workloads
     - snet-plat-prod-dns
     - snet-plat-prod-private-endpoints
-  VDI Host Pools Subnet:
-    id: snet-vdi-host-pools
-    description: The host-pools subnet of the VDI network, 10.20.32.0/21, where its NSG admits only the flows the
+  VDI Pool Platform Subnet:
+    id: snet-vdi-pool-platform
+    description: The pool-platform subnet of the VDI network, 10.20.32.0/24, where its NSG admits only the flows
+      the approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  VDI Pool Developer Subnet:
+    id: snet-vdi-pool-developer
+    description: The pool-developer subnet of the VDI network, 10.20.33.0/24, where its NSG admits only the flows
+      the approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  VDI Pool ML Subnet:
+    id: snet-vdi-pool-ml
+    description: The pool-ml subnet of the VDI network, 10.20.34.0/24, where its NSG admits only the flows the approved-flow
+      baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  VDI Pool Cssp Subnet:
+    id: snet-vdi-pool-cssp
+    description: The pool-cssp subnet of the VDI network, 10.20.35.0/24, where its NSG admits only the flows the
+      approved-flow baseline and the rule base allow.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    - icon:azure-nsg
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  VDI Pool Vendor Subnet:
+    id: snet-vdi-pool-vendor
+    description: The pool-vendor subnet of the VDI network, 10.20.36.0/24, where its NSG admits only the flows the
       approved-flow baseline and the rule base allow.
     type: network-cloud-security-group
     tags:
@@ -527,7 +571,11 @@ trust_boundaries:
     - icon:azure-vnet
     technical_assets_inside: []
     trust_boundaries_nested:
-    - snet-vdi-host-pools
+    - snet-vdi-pool-platform
+    - snet-vdi-pool-developer
+    - snet-vdi-pool-ml
+    - snet-vdi-pool-cssp
+    - snet-vdi-pool-vendor
     - snet-vdi-private-endpoints
     - snet-vdi-image-build
   Recovery Private Endpoints Subnet:

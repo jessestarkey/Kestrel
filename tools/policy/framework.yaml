@@ -197,6 +197,9 @@ documents:
     owner: Privacy officer
     locations: all
     populations: all
+    # Version 0.2 dates from 2026-11-26 and had no yearly review before the cadence was
+    # set, so its first review is scheduled rather than counted as overdue. GV-2.1.2.
+    review_due: 2028-09-29
   aigov:
     title: AI/ML Governance Charter, including the responsible AI policy
     tier: standard
@@ -216,8 +219,9 @@ documents:
     locations: all
     populations: [government, performer, vendor]
   training:
-    title: The ISSM's training procedures
+    title: Security Awareness and Training Procedures
     tier: procedure
+    page: Security-Awareness-and-Training-Procedures
     names: [training procedures]
     owner: ISSM
     under: charter
@@ -231,6 +235,62 @@ documents:
     under: conmon
     locations: all
     populations: [government, performer, cssp]
+  rob:
+    title: KESTREL Rules of Behavior
+    tier: standard
+    page: Rules-of-Behavior
+    names: [rules of behavior]
+    supports: [PL]
+    owner: ISSM
+    approved_by_ao: true
+    locations: all
+    populations: all
+
+# GV-2.1.1, GV-2.1.2, and GV-2.1.4: how a document is drafted, reviewed, approved, and
+# published. check.py holds every page in the register to these values, and the
+# Governance Program Charter's Section 1 to the same words.
+lifecycle:
+  # GV-2.1.1. The owner in the register drafts, from the tier's template, with every team
+  # the document names. The draft is coordinated before it goes for approval.
+  drafting:
+    author: The document's owner, as the register above names
+    templates:
+      policy: One statement per control family, in the form the System Security Policy uses
+      standard: The SABER template for the plan type, such as the AMP template for the AMP
+      procedure: The step, owner, and evidence form of the standard it carries out
+    contributors: Every team the document names as performing a step
+    coordination:
+      - Each contributing team's lead concurs in the draft
+      - The PMO ISSE confirms the control mapping against the SCTM
+      - The ISSM reviews the draft before it goes for approval
+  # GV-2.1.2. Each tier's approval authority is the tier's approved_by above. Every
+  # document is reviewed within every_days of its current version, and earlier on any
+  # trigger. A review that changes nothing still adds a history row, so the date shows it.
+  review:
+    every_days: 365
+    notice_days: 30
+    triggers:
+      - a boundary change
+      - a re-categorization
+      - the AO's retailoring of the control set
+      - a serious incident
+      - an assessment finding against the document
+      - a significant change
+  # GV-2.1.4. Where approved documents are published, who may publish them, and what
+  # every published page carries.
+  publication:
+    repository: KESTREL's Confluence, with page history as the version control
+    readers: Every population the document binds, through its KESTREL account
+    publishers: The document's owner and the ISSM, under the space's page restrictions
+    # A generated page, such as the System Security Policy, is published only by the
+    # pipeline's service account from the reviewed main branch, over transfer path T10.
+    generated_by: T10
+    carries: [version, date, approving authority, version history]
+    # The ground segment is the control-system enclave, and no path carries documents into
+    # it. Its stations hold printed copies of the documents that bind them, and each copy
+    # carries its version and date. Fleet Operations' operations lead replaces them within
+    # 5 business days of a new version and checks them against the page at each review.
+    enclave_copy: ground-segment
 
 # GV-1.1.2: one statement per control family. procedures names the documents that hold
 # the family's procedures, each of which the SCTM's policy and procedures row for that

@@ -1,0 +1,60 @@
+---
+# The audit policy on every Windows host: member servers, the privileged access
+# workstations, and the domain controllers before dc_audit_policy adds theirs. DE-2.5.2.
+#
+# These are the advanced audit subcategories the Windows Server 2022 and Windows 11 STIGs
+# require of a member server or workstation, with the result each records. They produce
+# the logon, privilege use, process creation, and object access events the host
+# detections are written against. The role sets them directly, as dc_audit_policy does,
+# so the policy does not depend on which GPO backups a run applies. The SCAP Compliance
+# Checker scan confirms them against the STIG release in use. The VDI image takes the same
+# policy from the Windows 11 STIG GPOs it applies.
+windows_audit_policy_subcategories:
+  # Logon and sign-in.
+  Credential Validation: success, failure
+  Logon: success, failure
+  Logoff: success
+  Account Lockout: failure
+  Special Logon: success
+  Group Membership: success
+  Other Logon/Logoff Events: success, failure
+  # Local account and group changes.
+  User Account Management: success, failure
+  Security Group Management: success
+  Other Account Management Events: success
+  # Privilege use and process creation.
+  Sensitive Privilege Use: success, failure
+  Process Creation: success
+  Plug and Play Events: success
+  # Object access: removable media and the other object access events, which record
+  # scheduled task and COM+ catalog changes.
+  Removable Storage: success, failure
+  Other Object Access Events: success, failure
+  Detailed File Share: failure
+  # Changes to the audit and authentication policy itself.
+  Audit Policy Change: success, failure
+  Authentication Policy Change: success
+  Authorization Policy Change: success
+  MPSSVC Rule-Level Policy Change: success, failure
+  Other Policy Change Events: success, failure
+  # The host's own integrity.
+  IPsec Driver: success, failure
+  Other System Events: success, failure
+  Security State Change: success
+  Security System Extension: success
+  System Integrity: success, failure
+
+# Settings the subcategories alone do not give. Process creation events carry the command
+# line, which Windows leaves out by default. PowerShell script block logging records every
+# block it runs. The STIGs require both on every host, so their scope is every Windows host
+# rather than a chosen few, as CMP Section 13 records.
+windows_audit_policy_registry:
+  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit
+    name: ProcessCreationIncludeCmdLine_Enabled
+    data: 1
+  - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: SCENoApplyLegacyAuditPolicy
+    data: 1
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging
+    name: EnableScriptBlockLogging
+    data: 1

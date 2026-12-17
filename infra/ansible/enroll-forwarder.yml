@@ -1,0 +1,25 @@
+---
+# Enrolls the Splunk universal forwarder on every server and privileged access
+# workstation when it is provisioned. DE-2.5.1. Ansible Automation Platform runs it with
+# onboard-defender.yml, so a host joins the log pipeline and the endpoint sensor together.
+# The Splunk servers are not here: they run Splunk Enterprise, which collects their own
+# host logs through deploy-splunk.yml. infra/splunk/check.py confirms every host
+# onboard-defender.yml reaches is reached here or collected by its own Splunk instance.
+- name: Enroll the forwarder
+  hosts:
+    - rhel9
+    - domain_controllers
+    - adfs_servers
+    - directory_sync_servers
+    - hsm_clients
+    - certificate_authorities
+    - key_import
+    - privileged_access_workstations
+    - configmgr_site_servers
+    - cyberark_pvwa
+    - cyberark_vaults
+    - veeam_backup_servers
+    - postgresql_servers
+  become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
+  roles:
+    - splunk_forwarder

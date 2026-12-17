@@ -1,0 +1,44 @@
+---
+- name: Write KESTREL's audit rules
+  ansible.builtin.template:
+    src: 90-kestrel.rules.j2
+    dest: "{{ linux_audit_rules_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+
+# augenrules compiles rules.d into audit.rules, and reports "No change" when the two
+# already match, so running it each time also repairs a hand-edited audit.rules.
+- name: Compile the rule files into the rule set the host loads at boot
+  ansible.builtin.command:
+    cmd: augenrules
+  register: linux_audit_rules_compile
+  changed_when: "'No change' not in linux_audit_rules_compile.stdout"
+
+# The STIG makes the loaded rules immutable (-e 2), so a running hardened host takes a
+# changed rule set at its next reboot, which the monthly patch cycle gives it.
+- name: Read whether the loaded rules are immutable
+  ansible.builtin.command:
+    cmd: auditctl -s
+  register: linux_audit_rules_status
+  changed_when: false
+
+- name: Load the rule set now where the loaded rules are not yet immutable
+  ansible.builtin.command:
+    cmd: augenrules --load
+  when:
+    - linux_audit_rules_compile is changed
+    - "'enabled 2' not in linux_audit_rules_status.stdout"
+  changed_when: true
+
+- name: Read the compiled rule set
+  ansible.builtin.slurp:
+    src: /etc/audit/audit.rules
+  register: linux_audit_rules_compiled
+
+- name: Fail a host whose rule set lacks a key the detections depend on
+  ansible.builtin.assert:
+    that: ("-k " ~ item) in (linux_audit_rules_compiled.content | b64decode) or ("key=" ~ item) in (linux_audit_rules_compiled.content | b64decode)
+    fail_msg: "{{ inventory_hostname }}: no audit rule carries the key {{ item }}"
+    quiet: true
+  loop: "{{ linux_audit_rules_required_keys + (linux_audit_rules_kestrel | map(attribute='key') | list) }}"

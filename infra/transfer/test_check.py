@@ -18,7 +18,7 @@ CASES = {
     'a Phase 1 path with no log source': ('    phase: 1\n    logs: [applications]\n', '    phase: 1\n'),
     'a path that does not say where its destination comes from': ('      destination: The space and page in Confluence\'s audit record\n', ''),
     'the destination dropped from the required fields': ('required_fields: [identity, source, destination, file, size, status]', 'required_fields: [identity, source, file, size, status]'),
-    'an SFTP path the host logs do not carry': ('    phase: 1\n    logs: [hosts]\n', '    phase: 1\n    logs: [object-store]\n'),
+    'an SFTP path the host logs do not carry': ('    phase: 1\n    logs: [linux-hosts]\n', '    phase: 1\n    logs: [object-store]\n'),
     'the exception dated past the AO\'s date': ('    until: 2028-12-31\n', '    until: 2029-06-30\n'),
     'the exception active without the AO re-dating it': ('    active: false\n', '    active: true\n'),
     'an exception for another tailoring action': ('    ccsd_action: 3\n', '    ccsd_action: 5\n'),

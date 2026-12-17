@@ -75,7 +75,7 @@ Each statement covers one control family. The documents named beside it hold the
 | Family | Statement | Procedures |
 |---|---|---|
 | AC: Access control | Access to KESTREL is granted by role, for the least privilege the role needs, to identities that are proofed, sponsored, and reviewed on a fixed cadence. | [Account Management Plan (AMP)](Account-Management-Plan) |
-| AT: Awareness and training | Every user is trained before receiving access and each year after, and every person in a security role completes the training that role requires. | The ISSM's training procedures |
+| AT: Awareness and training | Every user is trained before receiving access and each year after, and every person in a security role completes the training that role requires. | [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) |
 | AU: Audit and accountability | KESTREL records security-relevant events from every component, protects the records from change, and keeps them for the periods the standards set. | The Security Team's logging procedures |
 | CA: Assessment, authorization, and monitoring | KESTREL's controls are assessed before authorization and monitored continuously after it, on the cadence the AO approves. | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) |
 | CM: Configuration management | Every component is built from an approved baseline and changed only through controlled change, with security impact weighed before approval. | [Configuration Management Plan (CMP)](Configuration-Management-Plan) |
@@ -119,8 +119,9 @@ Every document in the framework, with its tier, owner, and scope.
 | [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | Standard | Privacy officer | All | All |
 | [AI/ML Governance Charter, including the responsible AI policy](AI-ML-Governance-Charter) | Standard | Chief engineer | The IL5 cloud's hub, The mission data center, The IT/OT DMZ between the data center and the ground segment, The UAS fleet | Government staff with a KESTREL account, Performer and subcontractor staff, Vendor support staff |
 | [Media Protection Procedures](Media-Protection-Procedures) | Standard | Fleet Operations and IT Operations | All | Government staff with a KESTREL account, Performer and subcontractor staff, Vendor support staff |
-| The ISSM's training procedures | Procedure | ISSM | All | All |
+| [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) | Procedure | ISSM | All | All |
 | The Security Team's logging procedures | Procedure | Security Team | All | Government staff with a KESTREL account, Performer and subcontractor staff, CSSP analysts |
+| [KESTREL Rules of Behavior](Rules-of-Behavior) | Standard | ISSM | All | All |
 
 ---
 

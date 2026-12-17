@@ -97,8 +97,10 @@ for pid, p in profiles.items():
         errors.append(f'{pid}: its own profile falls outside the baseline collection')
 
 # (5) Keyfactor's path into Splunk and the detections that read it.
+# The source's own forwarder groups, or those of the sources that carry its logs.
 src = sources.get('certificate-authorities', {})
-if mon['keyfactor']['log_target'] not in src.get('forward', {}).get('groups', []):
+fwd = src.get('forward', {}).get('groups', []) + [g for c in src.get('covered_by', []) for g in sources.get(c, {}).get('forward', {}).get('groups', [])]
+if mon['keyfactor']['log_target'] not in fwd:
     errors.append('Keyfactor writes to hosts the certificate-authorities source does not forward')
 for name, marker in (('Certificate nearing expiry', 'kestrel_alert=expiry'), ('Certificate outside the baseline found', 'kestrel_alert=outside-baseline')):
     d = detections.get(name)

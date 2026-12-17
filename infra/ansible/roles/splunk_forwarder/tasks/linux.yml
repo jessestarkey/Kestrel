@@ -1,0 +1,59 @@
+---
+- name: Install the forwarder from Artifactory, checking its checksum
+  ansible.builtin.get_url:
+    url: "{{ splunk_forwarder_rpm_url }}"
+    dest: /var/tmp/splunkforwarder.rpm
+    checksum: "{{ splunk_forwarder_rpm_checksum }}"
+    mode: "0600"
+
+- name: Install the package
+  ansible.builtin.dnf:
+    name: /var/tmp/splunkforwarder.rpm
+    state: present
+    disable_gpg_check: false
+
+- name: Run the forwarder in FIPS mode from its first start
+  ansible.builtin.lineinfile:
+    path: "{{ splunk_forwarder_home_linux }}/etc/splunk-launch.conf"
+    regexp: "^SPLUNK_FIPS="
+    line: "SPLUNK_FIPS={{ 1 if splunk_forwarder_fips else 0 }}"
+    create: true
+    owner: "{{ splunk_forwarder_linux_user }}"
+    group: "{{ splunk_forwarder_linux_user }}"
+    mode: "0600"
+
+- name: Point the forwarder at the deployment server
+  ansible.builtin.template:
+    src: deploymentclient.conf.j2
+    dest: "{{ splunk_forwarder_home_linux }}/etc/system/local/deploymentclient.conf"
+    owner: "{{ splunk_forwarder_linux_user }}"
+    group: "{{ splunk_forwarder_linux_user }}"
+    mode: "0600"
+
+# The systemd unit runs splunkd as splunkfwd with the read-any-file capability.
+- name: Run the forwarder under systemd as the least-privileged user
+  ansible.builtin.command:
+    cmd: >-
+      {{ splunk_forwarder_home_linux }}/bin/splunk enable boot-start -systemd-managed 1
+      -user {{ splunk_forwarder_linux_user }} --accept-license --answer-yes --no-prompt
+    creates: /etc/systemd/system/SplunkForwarder.service
+
+- name: Clear the image's instance identity, so each host built from it takes its own
+  ansible.builtin.command:
+    cmd: "{{ splunk_forwarder_home_linux }}/bin/splunk clone-prep-clear-config"
+  become: true
+  become_user: "{{ splunk_forwarder_linux_user }}"
+  when: not splunk_forwarder_enroll
+  changed_when: true
+
+- name: Start the forwarder, which phones home under the host's own name
+  ansible.builtin.systemd_service:
+    name: SplunkForwarder
+    state: started
+    enabled: true
+  when: splunk_forwarder_enroll
+
+- name: Remove the downloaded package
+  ansible.builtin.file:
+    path: /var/tmp/splunkforwarder.rpm
+    state: absent

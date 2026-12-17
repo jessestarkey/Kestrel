@@ -450,7 +450,7 @@
 
 **Selected Tool / Product / Service:** Microsoft Entra Conditional Access, Microsoft Entra ID Protection, Pomerium Enterprise
 
-**Environment-Specific Tailoring:** Conditional Access reads the performer's and the parent organization's device compliance signals for every proxy and VDI session. The Boundary Cloud Access Point supplies the network origin, and partner calls from unexpected networks are denied. Identity threat detection's risk feeds every decision, and badge correlation joins in Phase 3.
+**Environment-Specific Tailoring:** Conditional Access admits performer and program office sessions to the proxy and VDI only from each party's managed egress, which admits a device only while that party's posture check passes. The Boundary Cloud Access Point supplies the network origin, and partner calls from unexpected networks are denied. Identity threat detection's risk feeds every decision, and badge correlation joins in Phase 3.
 
 **Accountable Team:** Platform Team
 
@@ -464,7 +464,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C22](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Blocked
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

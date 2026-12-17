@@ -25,7 +25,8 @@ CASES = {
                     ['boundary', 'controls'], None, ['new-spoke']),
     'an existing spoke edited': (['infra/landing-zone/spokes/mt1-prod.tfvars'], [], ['boundary', 'controls'], None, []),
     'a circuit': (['infra/network/hybrid-connectivity.yaml'], [], ['controls', 'interconnections'], None, ['new-interconnection']),
-    'the CCSD': (['docs/02-ccsd.md'], [], ['categorization', 'information_types'], None, ['information-types']),
+    'the CCSD': (['docs/02-ccsd.md'], [], ['categorization', 'information_types', 'privacy'], None, ['information-types']),
+    'the retention schedule': (['tools/dmp/dmp.yaml'], [], ['privacy'], None, []),
     'an identity policy': (['infra/identity/authentication.yaml'], [], ['controls', 'privacy'], None, []),
 }
 for name, (changed, added, elements, standing, triggers) in CASES.items():

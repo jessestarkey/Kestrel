@@ -1,0 +1,87 @@
+{
+  "name": "kestrel-deny-internet-paths",
+  "properties": {
+    "displayName": "KESTREL: no path to the internet around the access point",
+    "description": "Deny NAT gateways, subnets with default outbound access, and routes whose next hop is the internet. With public IP addresses denied too, traffic leaves KESTREL only through the hub firewalls and the Boundary Cloud Access Point. NE-2.13.1.",
+    "policyType": "Custom",
+    "mode": "All",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "NE-2.13.1",
+      "nistControls": [
+        "SC-7(4)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Network/natGateways"
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Network/virtualNetworks/subnets"
+              },
+              {
+                "field": "Microsoft.Network/virtualNetworks/subnets/defaultOutboundAccess",
+                "notEquals": false
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Network/routeTables"
+              },
+              {
+                "count": {
+                  "field": "Microsoft.Network/routeTables/routes[*]",
+                  "where": {
+                    "field": "Microsoft.Network/routeTables/routes[*].nextHopType",
+                    "equals": "Internet"
+                  }
+                },
+                "greater": 0
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Network/routeTables/routes"
+              },
+              {
+                "field": "Microsoft.Network/routeTables/routes/nextHopType",
+                "equals": "Internet"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

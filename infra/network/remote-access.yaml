@@ -1,0 +1,163 @@
+# KESTREL's remote access as data. NE-2.7.1 to NE-2.7.5, NE-2.7.7, and NE-2.7.9, under
+# CMP Section 10.
+#
+# Every remote population reaches KESTREL through one named path, and no path offers a
+# network tunnel. Web tools sit behind the identity-aware proxy, and everything else runs
+# inside a VDI host pool, so a remote device only ever holds a browser session or a
+# desktop's display. The VDI root (landing-zone/vdi) builds the host pools from this file,
+# jit.py and jit-port-access.yml open management ports from it, and
+# check_remote_access.py holds it to the rule base, the spoke, the Entra root, the
+# session limits, the remote access hardening role, and the CMP.
+
+# The paths, NE-2.7.1. Each names the edge application or host pool it enters through, the
+# flow it carries, and the credential it takes. Penetration testers get time-bound accounts
+# on whichever path their rules of engagement name, so they have no path of their own.
+paths:
+  - { population: Performer developers, flow: F14, via: proxy, credential: CAC }
+  - { population: Program office staff, flow: F38, via: proxy, credential: CAC }
+  - { population: Performer operators and Tier 1 administrators, flow: F15, via: pool, pool: platform, credential: CAC }
+  - { population: Performer data scientists, flow: F15, via: pool, pool: ml, credential: CAC }
+  - { population: Performer developers using the coding agent, flow: F15, via: pool, pool: developer, credential: CAC }
+  - { population: CSSP analysts, flow: F17, via: pool, pool: cssp, credential: CAC }
+  - { population: Vendor engineers, flow: F37, via: pool, pool: vendor, credential: ECA Medium Hardware }
+
+# The single managed access control point. Everything arriving from outside enters through
+# this one rule, on HTTPS only, at the edge or the VDI brokers' private endpoints.
+entry:
+  rule: inbound-to-the-edge
+  destinations: [dmz-edge, dmz-vdi-brokers]
+  applications: [ssl]
+  # Remote access and tunneling applications no rule from the outside may allow. A rule
+  # that did would put a remote device on KESTREL's network or expose a server's own
+  # listener to the internet.
+  refused_from_outside: [ssh, ms-rdp, vnc, telnet, rlogin, openvpn, globalprotect, wireguard, ipsec-esp, ike, l2tp, pptp, ssl-vpn]
+
+# The identity-aware proxy, NE-2.7.5. It is the clientless browser path, for web tools
+# only, and it admits a user to one application at a time with no network-level access.
+proxy:
+  edge_app: access-proxy
+  product: Pomerium Enterprise
+  scope: GitLab and CI results for performer developers, and approvals, Certification to Field evidence, and backlogs for program office staff
+  # Pomerium's cookie_expire. Entra ID's sign-in frequency ends the session at 8 hours
+  # as well, so the shorter of the two governs.
+  cookie_expire: 8h
+  # The privileged access platform's HTML5 gateway is the other browser path. A pool's
+  # brokered session reaches a server through it over HTTPS, never by RDP or SSH from the pool.
+  html5_gateway: CyberArk PSM HTML5 gateway
+
+# The host pools, NE-2.7.4. Each pool has its own subnet in the VDI spoke and its own
+# access package in the Entra root, and reaches only the rules listed. Host counts and
+# session limits are the Phase 1 sizing.
+host_pools:
+  platform:
+    people: Performer operators and Tier 1 administrators
+    subnet: pool-platform
+    range: 10.20.32.0/24
+    rules: [f51-session-hosts-to-shared-services, f52-platform-pool-to-privileged-access]
+    session_hosts: 2
+    max_sessions: 8
+  developer:
+    people: Performer developers using the coding agent
+    subnet: pool-developer
+    range: 10.20.33.0/24
+    rules: [f51-session-hosts-to-shared-services, f54-developer-pool-to-coding-agent]
+    session_hosts: 2
+    max_sessions: 10
+  ml:
+    people: Performer data scientists
+    subnet: pool-ml
+    range: 10.20.34.0/24
+    rules: [f51-session-hosts-to-shared-services, f53-ml-pool-to-workspaces]
+    session_hosts: 2
+    max_sessions: 8
+  cssp:
+    people: CSSP analysts
+    subnet: pool-cssp
+    range: 10.20.35.0/24
+    rules: [f51-session-hosts-to-shared-services, f17-cssp-pool-to-monitoring]
+    session_hosts: 1
+    max_sessions: 6
+  vendor:
+    people: Vendor engineers, one open support case each
+    subnet: pool-vendor
+    range: 10.20.36.0/24
+    rules: [f51-session-hosts-to-shared-services, f37-vendor-pool-to-privileged-access]
+    session_hosts: 1
+    max_sessions: 4
+
+# Every pool's control plane is private. The host pools and the workspace refuse public
+# network access, and their private endpoints sit in the DMZ's VDI broker subnet, which
+# the entry rule reaches through the access point. Microsoft's private link guide names
+# the sub-resources: connection per host pool, feed per workspace, and global once.
+private_access:
+  host_pool_public_network_access: Disabled
+  workspace_public_network_access: false
+  endpoint_subnet: dmz-vdi-brokers
+  sub_resources: [connection, feed, global]
+
+# The usage restrictions of the VDI path, NE-2.7.4 and NE-2.7.7. Nothing on the remote
+# device reaches the desktop except the display, keyboard, mouse, and the smart card or
+# security key that signs the user in. Drive, clipboard, printer, USB, serial, camera, and
+# microphone redirection are all off, so no file or clipboard content bridges the two.
+rdp_properties:
+  drivestoredirect: "s:"
+  redirectclipboard: "i:0"
+  redirectprinters: "i:0"
+  usbdevicestoredirect: "s:"
+  redirectcomports: "i:0"
+  camerastoredirect: "s:"
+  audiocapturemode: "i:0"
+  redirectsmartcards: "i:1"
+  redirectwebauthn: "i:1"
+  enablerdsaadauth: "i:1"
+
+# Split tunneling, NE-2.7.7. KESTREL issues no VPN client and builds no point-to-site
+# gateway, so no remote device ever holds a route into KESTREL. The check fails on any
+# OpenTofu resource that would build one.
+split_tunneling:
+  tunnel_offered: false
+  exceptions: []
+  refused_resources: [azurerm_point_to_site_vpn_gateway, azurerm_vpn_server_configuration, vpn_client_configuration, azurerm_bastion_host]
+
+# Just-in-time port access, NE-2.7.2, under CMP Section 10. No NSG rule admits a management
+# port standing. A Tier 1 administrator asks for a window on the service desk, naming an
+# approved change or an open incident, and jit-port-access.yml opens one port to one source
+# address for the window, then closes it. An hourly run closes any window past its end.
+jit:
+  request_type: JIT Port Access
+  record_id: 'JIT-\d{4}-\d{4}'
+  requires_one_of: [change, incident]
+  approver_group: KESTREL Platform Team Leads
+  eligible_group: KESTREL Platform Cloud Administrators
+  max_hours: 3
+  # NSG priorities kept for windows, below the vault, internal, and rule base rules and
+  # above the spoke's final deny.
+  priority_range: [3900, 3949]
+  rule_prefix: jit-
+  targets:
+    - { spoke: vdi, subnets: [pool-platform, pool-developer, pool-ml, pool-cssp, pool-vendor], port: 3389, protocol: Tcp, sources: [pool-platform] }
+  backstop_schedule: hourly
+  # Standing NSG rules that carry SSH or RDP for something other than an administrative
+  # session. Each is reviewed with the flow it serves.
+  standing_exceptions:
+    - { spoke: plat-prod, rule: internal-4-to-workloads-tcp, reason: Git over SSH from the runners to GitLab, which is source control traffic and not an administrative session }
+    - { spoke: vdi, rule: fw-f48-scanning-tcp, reason: The vulnerability scanner's authenticated scans under F48, each with a credential checked out of CyberArk for that scan }
+
+# Remote access credentials, NE-2.7.3, under KMP Section 6. Each kind names where it is
+# held and what rotates it, and none is a static shared secret.
+credentials:
+  - { kind: SSH keys for brokered server sessions, held_in: CyberArk, rotated_by: CyberArk CPM, rotation_days: 90, revoked_on: [account end, suspected compromise] }
+  - { kind: SSH host keys, held_in: each server, rotated_by: remote_access_hardening role, algorithm: ECDSA P-384, revoked_on: [rebuild, suspected compromise] }
+  - { kind: RDP server certificates, held_in: each server's machine store, rotated_by: AD CS autoenrollment, template: KESTRELWorkloadTLS, revoked_on: [rebuild, suspected compromise] }
+  - { kind: Edge and proxy TLS certificates, held_in: the DMZ's Key Vault, rotated_by: Key Vault, revoked_on: [suspected compromise] }
+  - { kind: User certificates, held_in: CACs and ECA tokens, rotated_by: the issuing PKI, revoked_on: [account end, card loss] }
+
+# Idle network connection termination, NE-2.7.9. Each server or gateway that ends a remote
+# or management session's connection itself, with its idle limit in minutes. The check
+# compares each value with the file or role that sets it, and none may exceed AMP
+# Section 7's 15 minutes. A client is never trusted to close its own connection.
+idle_termination:
+  - { point: VDI session hosts, minutes: 15, set_in: infra/identity/sessions.yaml }
+  - { point: RHEL 9 sshd, minutes: 10, set_in: infra/ansible/roles/stig_rhel9/defaults/main.yml, rule: sshd_set_idle_timeout }
+  - { point: Windows Server RDP, minutes: 15, set_in: infra/ansible/roles/remote_access_hardening/defaults/main.yml }
+  - { point: Network device management sessions, minutes: 10, set_in: infra/network/device-baselines.yaml }

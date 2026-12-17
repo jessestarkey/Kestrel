@@ -1,7 +1,9 @@
 """Write the System Security Policy page, and the charter's mapping table, from framework.yaml. GV-1.1.
+Write the Rules of Behavior page from rules-of-behavior.yaml. GV-2.4.1.
 
 The policy page is the whole of KESTREL's policy tier. The Governance Program Charter's
-Section 1 table, between its markers, lists each document with its tier and families.
+Section 1 table, between its markers, lists each document with its tier and families. The
+rules page is what every user signs, so it carries the version each acknowledgment names.
 
 Run from the repository root: python tools/policy/wiki.py
 With --check, it fails if the committed page or table differs from what it would write.
@@ -13,10 +15,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 WIKI = os.path.join(ROOT, 'tools', 'github', 'wiki')
 OUT = os.path.join(WIKI, 'System-Security-Policy.md')
+RULES_OUT = os.path.join(WIKI, 'Rules-of-Behavior.md')
 CHARTER = os.path.join(WIKI, 'Governance-Program-Charter.md')
 SRC = 'https://github.com/jessestarkey/Kestrel/blob/main/tools/policy'
 START, END = '<!-- policy-map:start -->', '<!-- policy-map:end -->'
 fw = yaml.safe_load(open(os.path.join(HERE, 'framework.yaml'), encoding='utf-8'))
+rob = yaml.safe_load(open(os.path.join(HERE, 'rules-of-behavior.yaml'), encoding='utf-8'))
 docs, scope, pol = fw['documents'], fw['scope'], fw['policy']
 FAMILY = {'AC': 'Access control', 'AT': 'Awareness and training', 'AU': 'Audit and accountability',
           'CA': 'Assessment, authorization, and monitoring', 'CM': 'Configuration management', 'CP': 'Contingency planning',
@@ -98,16 +102,48 @@ nl = '\r\n' if '\r\n' in charter else '\n'
 new_charter = re.sub(re.escape(START) + r'.*?' + re.escape(END),
                      lambda _: START + nl + nl.join(rows) + nl + END, charter, flags=re.S)
 
+WHO = {'government': 'Government staff', 'performer': 'Performer and subcontractor staff', 'cssp': 'CSSP analysts',
+       'penetration-tester': 'Penetration testers', 'vendor': 'Vendor support engineers', 'partner': 'Partner nation users'}
+R = ['> **Notional system.** KESTREL is fictional. This page stands in for the rules of behavior in KESTREL\'s self-hosted Confluence. Its approval and dates are invented to show a completed set of rules.', '',
+     f"# {rob['name']}", '',
+     "These rules state what every person with a KESTREL account agrees to do and not do. Each person signs them before their account is enabled, again each year, and again within 30 days of each new version. The [Governance Program Charter](Governance-Program-Charter), Section 7, sets how signatures are collected and what follows a lapse or a breach.", '',
+     '**NIST Control Mapping:** PL-4 (full) and PL-4(1) (full), held through GV-2.4.', '',
+     '*Traces to GV-2.4.1.*', '',
+     '## Document Control', '',
+     '| Field | Value |', '|---|---|',
+     f"| Rules Version | {rob['version']} |", f"| Date | {rob['approved']} |", f"| Effective | {rob['effective']} |",
+     f"| Prepared By | KESTREL {rob['owner']} |", f"| Approved By | The AO, under {rob['decision']} |",
+     '| Classification / Handling | CUI |', '',
+     '### Version History', '',
+     '| Version | Date | Author | Description of Changes |', '|---|---|---|---|']
+R += [f"| {h['version']} | {h['date']} | {h['author']} | {h['change']} |" for h in rob['history']]
+R += ['', f"**How it is kept.** This page is generated from [`rules-of-behavior.yaml`]({SRC}/rules-of-behavior.yaml). A [check]({SRC}/check_rules.py) in the Validate infrastructure workflow confirms the rules cover every topic PL-4 and PL-4(1) name, and that every population has a way to sign.", '',
+     '---', '', '## The Rules', '', 'As a KESTREL user, you agree to these rules:', '']
+R += [f"{n}. {r['text']} ({r['id']})" for n, r in enumerate(rob['rules'], 1)]
+R += ['', '---', '', '## Acknowledgment', '',
+      f"> {' '.join(rob['acknowledgment'].format(version=rob['version']).split())}", '',
+      ' '.join(rob['consequence'].split()), '',
+      '---', '', '## How to Sign', '',
+      'Each signature is validated by an ISSO before it is recorded, and the record names the version signed. After enrollment, a user signs each new version through the Rules of Behavior Acknowledgment request in the service desk.', '',
+      '| Who | How their signature reaches KESTREL before access |', '|---|---|']
+R += [f"| {WHO.get(k, k)} | {v} |" for k, v in rob['signing'].items()]
+R += ['', '---', '', '## Approval', '',
+      f"Approved by {rob['approved_by']}, {rob['approved']}, under {rob['decision']}. Effective {rob['effective']}.", '']
+rules_page = '\n'.join(R)
+
 if '--check' in sys.argv:
     bad = []
     if (open(OUT, encoding='utf-8').read() if os.path.exists(OUT) else '').replace('\r\n', '\n') != page:
         bad.append('System-Security-Policy.md')
+    if (open(RULES_OUT, encoding='utf-8').read() if os.path.exists(RULES_OUT) else '').replace('\r\n', '\n') != rules_page:
+        bad.append('Rules-of-Behavior.md')
     if START not in charter or new_charter != charter:
         bad.append('the charter\'s policy map')
     if bad:
         sys.exit(f"{' and '.join(bad)} out of date. Run python tools/policy/wiki.py")
-    print('the policy page and the charter\'s map match framework.yaml')
+    print('the policy page, the rules page, and the charter\'s map match their sources')
 else:
     open(OUT, 'w', encoding='utf-8', newline='\n').write(page)
+    open(RULES_OUT, 'w', encoding='utf-8', newline='\n').write(rules_page)
     open(CHARTER, 'w', encoding='utf-8', newline='').write(new_charter)
-    print(f'wrote {os.path.relpath(OUT, ROOT)} and the charter\'s map')
+    print(f'wrote {os.path.relpath(OUT, ROOT)}, {os.path.relpath(RULES_OUT, ROOT)}, and the charter\'s map')

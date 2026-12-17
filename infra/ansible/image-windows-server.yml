@@ -17,6 +17,13 @@
           - DoD Microsoft Defender Antivirus STIG v2r6/GPOs
           - DoD Windows Defender Firewall STIG v2r2/GPOs
           - DoD Microsoft Edge v2r3/GPOs
+    # The audit policy every Windows host carries, with process command lines. DE-2.5.2.
+    - windows_audit_policy
+    # The forwarder, installed with its identity cleared, so each server enrolls under its
+    # own name when it is provisioned. DE-2.5.1.
+    - role: splunk_forwarder
+      vars:
+        splunk_forwarder_enroll: false
   post_tasks:
     # RDP as every running server has it: NLA over TLS with a program PKI certificate.
     - name: Harden Remote Desktop Services

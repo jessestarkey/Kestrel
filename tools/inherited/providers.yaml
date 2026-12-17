@@ -160,9 +160,9 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
-    chased: 2028-05-12
-    follow_up: 2028-06-30
-    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed. Microsoft had not confirmed the features by the second chase on 2028-01-29, or by the third on 2028-05-12, which ran two weeks after its follow-up date. The next follow-up falls before Phase 2 opens on 2028-07-01.
+    chased: 2028-06-30
+    follow_up: 2028-09-30
+    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed. Microsoft had not confirmed the features by the second chase on 2028-01-29, or by the third on 2028-05-12, which ran two weeks after its follow-up date. It gave none again when chased on 2028-06-30, and the next follow-up is 2028-09-30.
     fallback: Enforce FQDN egress only at the hub firewall, and take the lost pod-level layer through Risk Acceptance Process (RK-1.4).
 
   - id: appgw-tls13-suites
@@ -172,9 +172,9 @@ open_items:
     status: open
     needed_by: 2028-02-01
     owner: Platform Team
-    chased: 2028-05-12
-    follow_up: 2028-06-30
-    interim: The edge negotiates TLS 1.3 everywhere but the partner API, and Application Gateway always offers TLS_AES_128_GCM_SHA256 there. The KMP and the cryptographic inventory record the gap, and every TLS 1.2 listener takes only CNSA suites on P-384. Microsoft gave no date for configurable TLS 1.3 suites when the Platform Team chased on the due date, and still gave none when it chased again on 2028-05-12, two weeks after its follow-up date. The next follow-up falls before Phase 2 opens on 2028-07-01.
+    chased: 2028-06-30
+    follow_up: 2028-09-30
+    interim: The edge negotiates TLS 1.3 everywhere but the partner API, and Application Gateway always offers TLS_AES_128_GCM_SHA256 there. The KMP and the cryptographic inventory record the gap, and every TLS 1.2 listener takes only CNSA suites on P-384. Microsoft gave no date for configurable TLS 1.3 suites when the Platform Team chased on the due date, and still gave none when it chased again on 2028-05-12, two weeks after its follow-up date. It gave none again when chased on 2028-06-30, and the next follow-up is 2028-09-30.
     fallback: Accept the AES-128 suite at the edge through Risk Acceptance Process (RK-1.4) until Microsoft adds it, since AES-128 is still approved outside CNSA 2.0's 2030 deadline, and revisit at the PQC migration's next milestone.
 
   - id: keyvault-pqc-signing
@@ -197,13 +197,11 @@ open_items:
     provider: azure
     need: Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions
     blocks: DI-3.2
-    status: open
     needed_by: 2027-12-15
     owner: Platform Team, with the ISSM
-    chased: 2028-05-12
-    follow_up: 2028-06-30
-    interim: No virtual desktop host pool is deployed, and the first one waits for this answer. Microsoft's IL5 guidance names dedicated hosts or isolated sizes for every virtual machine, but no Azure Virtual Desktop page confirms dedicated hosts, so the Platform Team chased again on 2028-01-29. Microsoft had still not answered when the Platform Team chased a third time on 2028-05-12, two weeks after its follow-up date. The next follow-up falls before Phase 2 opens on 2028-07-01.
-    fallback: Run the session hosts on isolated virtual machine sizes, which Microsoft accepts for IL5 in place of dedicated hosts, under a CCB decision.
+    status: confirmed
+    resolved: 2028-06-05
+    result: Azure Government support confirmed in writing that session hosts may run on dedicated hosts if built by code and then registered. Private Link for Azure Virtual Desktop is offered in both US Gov regions (notional, evidence/NE-2.7.4/delivery-avd-dedicated-hosts.md)
 
   - id: avd-image
     provider: azure

@@ -101,7 +101,7 @@ Not applicable. This change went through normal review.
 | CCSD | No | PMO ISSE | No information type or rating changes |
 | Authorization package | No | PMO ISSE | It is compiled later from the documents above |
 | Interconnection agreement | No | PMO ISSE | No interconnection changes |
-| PIA screening | Yes | Privacy officer | Pending |
+| PIA screening | Yes | Privacy officer | 2028-06-12. The [Privacy Impact Assessment](Privacy-Impact-Assessment) 1.0 covers the user notes under user account records (CO-4.2.3) |
 | Review board's review before fielding | Yes | Chief engineer, as chair | Pending, in Phase 3 |
 
 ---

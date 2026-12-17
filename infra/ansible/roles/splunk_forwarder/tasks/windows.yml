@@ -1,0 +1,58 @@
+---
+- name: Fetch the forwarder from Artifactory, checking its checksum
+  ansible.windows.win_get_url:
+    url: "{{ splunk_forwarder_msi_url }}"
+    dest: C:\Windows\Temp\splunkforwarder.msi
+    checksum: "{{ splunk_forwarder_msi_checksum }}"
+    checksum_algorithm: sha256
+
+# The installer's defaults give the virtual account SeSecurityPrivilege for the Security
+# log. LAUNCHSPLUNK=0 leaves it stopped, so FIPS mode is set before splunkd first runs.
+- name: Install it under the least-privileged virtual account, without starting it
+  ansible.windows.win_package:
+    path: C:\Windows\Temp\splunkforwarder.msi
+    arguments: >-
+      AGREETOLICENSE=yes LAUNCHSPLUNK=0 PRIVILEGESECURITY=1 PRIVILEGEBACKUP=1
+      DEPLOYMENT_SERVER="{{ splunk_forwarder_deployment_server }}" /quiet
+    state: present
+
+- name: Run the forwarder in FIPS mode from its first start
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Path, [string]$Line)
+      $lines = @(Get-Content -Path $Path -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^SPLUNK_FIPS=' })
+      $before = Get-Content -Path $Path -Raw -ErrorAction SilentlyContinue
+      Set-Content -Path $Path -Value ($lines + $Line) -Encoding ascii
+      $Ansible.Changed = $before -ne (Get-Content -Path $Path -Raw)
+    parameters:
+      Path: "{{ splunk_forwarder_home_windows }}\\etc\\splunk-launch.conf"
+      Line: "SPLUNK_FIPS={{ 1 if splunk_forwarder_fips else 0 }}"
+
+- name: Let the forwarder read the operational event logs
+  ansible.windows.win_group_membership:
+    name: "{{ item }}"
+    members: ["{{ splunk_forwarder_windows_account }}"]
+    state: present
+  loop: "{{ splunk_forwarder_windows_groups }}"
+
+- name: Point the forwarder at the deployment server
+  ansible.windows.win_template:
+    src: deploymentclient.conf.j2
+    dest: "{{ splunk_forwarder_home_windows }}\\etc\\system\\local\\deploymentclient.conf"
+
+- name: Clear the image's instance identity, so each host built from it takes its own
+  ansible.windows.win_command:
+    argv: ["{{ splunk_forwarder_home_windows }}\\bin\\splunk.exe", clone-prep-clear-config]
+  when: not splunk_forwarder_enroll
+  changed_when: true
+
+- name: Start the forwarder, which phones home under the host's own name
+  ansible.windows.win_service:
+    name: SplunkForwarder
+    start_mode: auto
+    state: "{{ 'started' if splunk_forwarder_enroll else 'stopped' }}"
+
+- name: Remove the downloaded installer
+  ansible.windows.win_file:
+    path: C:\Windows\Temp\splunkforwarder.msi
+    state: absent

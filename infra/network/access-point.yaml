@@ -1,0 +1,106 @@
+# KESTREL's designated access point and the managed interfaces behind it. NE-2.13.1 to
+# NE-2.13.4, under CMP Section 10.
+#
+# Every flow to or from outside KESTREL's own sites crosses a named managed interface, as
+# the Cloud Computing SRG requires at IL5 (CCSD Section 6). check_access_point.py holds
+# this file to the system description's flow table, the rule base, the landing zone's
+# routing and subnets, Azure Policy, the threat prevention and WAF registers, and the
+# PPSM baseline.
+
+# The access point and the interfaces KESTREL places behind it. A phrase is the wording
+# the system description's flow table uses for the interface, which the check matches.
+access_point:
+  name: Boundary Cloud Access Point
+  operator: DISA
+interfaces:
+  bcap:
+    phrase: Boundary Cloud Access Point
+    zones: [dmz, vdi, plat-devtest, plat-prod, ml-devtest, ml-prod, mt1-devtest, mt1-prod, mt2-devtest, mt2-prod, recovery-keys]
+    firewall: cloud hub VM-Series pair
+  dc-hub:
+    phrase: data center hub
+    zones: [datacenter]
+    firewall: data center hub PA-Series pair
+  cds:
+    phrase: enterprise cross domain solution
+    zones: [dmz]
+    firewall: cloud hub VM-Series pair, then the provider's cross domain solution
+
+# Each flow the system description marks as crossing the authorization boundary, and the
+# interface it crosses. An exempt flow crosses no network interface.
+boundary_flows:
+  F7: bcap
+  F11: dc-hub
+  F12: cds
+  F13: cds
+  F14: bcap
+  F15: bcap
+  F17: bcap
+  F29: bcap
+  F30: bcap
+  F31: dc-hub
+  F37: bcap
+  F38: bcap
+  F40: bcap
+  F44: bcap
+exempt:
+  - { flow: F28, reason: Government media carried into the data center's media intake station, under the media protection procedures. No network connection exists. }
+
+# Routing, NE-2.13.1. The text each landing zone file must hold, so no subnet reaches the
+# internet except through the hub firewalls and the access point.
+routing:
+  spoke_module: infra/landing-zone/modules/spoke/main.tf
+  spoke_module_must_hold:
+    - default_outbound_access_enabled   = false
+    - bgp_route_propagation_enabled = false
+    - address_prefix         = "0.0.0.0/0"
+    - next_hop_type          = "VirtualAppliance"
+  # Every subnet any root builds turns default outbound access off.
+  subnets_must_hold: default_outbound_access_enabled
+  # Resources that would give something a public path around the access point. No root
+  # may build one.
+  refused_resources: [azurerm_public_ip, azurerm_public_ip_prefix, azurerm_nat_gateway, azurerm_bastion_host, azurerm_point_to_site_vpn_gateway]
+  refused_arguments: [public_ip_address_id, node_public_ip_enabled = true, public_network_access_enabled = true]
+  policies: [kestrel-deny-public-ip, kestrel-deny-internet-paths]
+  initiative: kestrel-il5-secure-configuration
+
+# The mission owner's boundary stack, NE-2.13.2, in the order traffic meets it.
+stack:
+  inbound:
+    - { layer: Threat Prevention on the hub firewalls, register: infra/network/threat-prevention.yaml, mode: block }
+    - { layer: The DMZ's edge WAF policies, register: infra/network/waf.yaml }
+  outbound:
+    - { layer: URL filtering and named destinations on the hub firewalls, register: infra/network/rulebase.yaml }
+    - { layer: Threat Prevention on the hub firewalls, register: infra/network/threat-prevention.yaml, mode: block }
+  telemetry:
+    - { to: Splunk, rule: f43-management-logs-to-monitoring }
+    - { to: the CSSP, app: infra/splunk/apps/kestrel_cssp_telemetry }
+
+# The management path, NE-2.13.3. Administration reaches the enclave only from these
+# sources, through the privileged access platform. A rule carrying an administrative
+# application from any other source must be listed with its reason.
+management:
+  sources: [dc-psm, alt-psm, dc-paws, alt-paws]
+  admin_applications: [ssh, ms-rdp, vnc, telnet, panorama, paloalto-mgmt]
+  exceptions:
+    - { rule: f35-releases-to-datacenter, reason: The release identity deploys signed releases over SSH. It is a pipeline, not an administrator, and holds no interactive session. }
+    - { rule: f48-scanning, reason: The vulnerability scanner reads packages and configuration over SSH with a credential checked out for that scan. }
+    - { rule: f48-tier0-scanning, reason: The Tier 0 scanner, under the same terms inside Tier 0. }
+  device_filter: infra/identity/privileged.yaml
+
+# The connection approval, NE-2.13.4. DISA's approval of the connection is a Notional
+# delivery on the demo clock (evidence/NE-2.13.4/delivery-disa-connection.md).
+registration:
+  operator: DISA
+  status: approved
+  approved: 2028-06-05
+  impact_level: IL5
+  ppsm_registry: PPSM Registry entry for KESTREL, under infra/network/ppsm.yaml
+  # The internet-reachable addresses DISA's approval covers, by rule base address name.
+  exposed: [dmz-edge, dmz-vdi-brokers]
+  exposed_applications: [ssl]
+  # Each event updates the registration and the PPSM entries together before the change
+  # accepts traffic, as the change's Security Impact Analysis flags.
+  update_on: [a new or changed internet-reachable address, a new service or port at the boundary, a change of impact level, a new interconnection]
+  owner: Security Team
+  review: annually, with the interconnection agreements

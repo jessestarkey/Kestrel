@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.2 |
-| Date | 2028-05-12 |
+| KMP Version | 1.3 |
+| Date | 2028-06-30 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -44,6 +44,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.0 | 2028-03-01 | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5. Added the backup key manager to Section 2, and a key pair per Veeam job to Section 3, rotated yearly and kept as long as its copies. For DA-3.6, DA-3.9, DA-3.12, DA-3.13, RC-2.2.1, and RC-2.2.2 |
 | 1.1 | 2028-03-27 | KESTREL Tier 0 administrators, with the PMO ISSE | Published the key ownership mapping as data and added each tier's availability, rotation, recovery, and separation requirements and the services where a customer-managed key does not fit, to Section 2. Recorded SSH's CNSA 1.0 crypto policy in Section 1. For DA-2.3.2, DA-2.5.1, and DA-2.5.2 |
 | 1.2 | 2028-05-12 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the service account authentication profile to Section 4 |
+| 1.3 | 2028-06-30 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Section 6, Remote Access Credentials |
 
 ---
 
@@ -356,6 +357,26 @@ AD CS role separation is on, so the authorities refuse every action to an accoun
 - an HSM key export, destruction, or access rule change, which the Security Team matches to its job run or ceremony
 
 **Vault threat monitoring.** Defender for Key Vault runs in every subscription that holds a vault, and continuous export writes its alerts to the security workspace, where Splunk queries them. The export goes to the workspace rather than through Defender XDR, whose integration with a DoD tenant Microsoft does not confirm. The [vault detections](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/vault-threat.yaml) raise a finding when one identity reads five or more secrets in fifteen minutes, and when anything is deleted or a purge is tried. They also raise one when a person changes a vault's properties or logging, and when a vault's logs stop for 26 hours.
+
+---
+
+## 6. Remote Access Credentials
+
+*Traces to NE-2.7.3.*
+
+Every credential that authenticates a remote or management session is managed, and none is a static secret shared between people. The [remote access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/remote-access.yaml) lists each kind, and a check in the Validate infrastructure workflow holds this section to it. Each kind has its holder, its rotation, and what revokes it:
+
+| Credential | Held in | Rotated by | Revoked on |
+|---|---|---|---|
+| SSH keys for brokered server sessions | CyberArk, in each class's safe | CyberArk's central policy manager, every 90 days | The account's end, or suspected compromise |
+| SSH host keys | Each RHEL 9 server, as one ECDSA P-384 key | The remote_access_hardening role, at each rebuild | Rebuild, or suspected compromise |
+| RDP server certificates | Each Windows server's machine store, from the KESTRELWorkloadTLS template | AD CS autoenrollment, before each certificate expires | Rebuild, or suspected compromise |
+| Edge and proxy TLS certificates | The DMZ's Key Vault | Key Vault, before each certificate expires | Suspected compromise |
+| User certificates | CACs and ECA tokens | The issuing PKI | The account's end, or the card's loss |
+
+**No user key reaches a server.** Servers accept SSH keys only, and only the CyberArk accounts hold them, so an administrator never holds a server key of their own. A session reaches a server through the privileged access platform, which checks the key out for that session and records it. The algorithms are the ones in Section 1.
+
+**Revocation.** A suspected compromise of a key or certificate is an incident under the IRP. The owning team rotates or revokes the credential at once, and the Security Team confirms no session used it afterward. An SSH host key that changes outside a rebuild is investigated in the same way.
 
 ---
 

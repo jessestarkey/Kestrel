@@ -1,0 +1,72 @@
+---
+# Reports the sensor's health to Splunk every 15 minutes on RHEL. DE-2.5.4. Windows hosts
+# need no report, since the forwarder sends the Defender operational log, which records
+# real-time protection being turned off and tamper protection blocking a change.
+- name: Make the report directory the forwarder reads
+  ansible.builtin.file:
+    path: /var/log/kestrel
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the health report
+  ansible.builtin.copy:
+    src: mdatp-health-report
+    dest: /usr/local/libexec/kestrel-mdatp-health-report
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Define the report's service and timer
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ item.name }}"
+    content: "{{ item.content }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - name: kestrel-mdatp-health.service
+      content: |
+        [Unit]
+        Description=Report the Defender for Endpoint sensor's health to Splunk (DE-2.5.4)
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/local/libexec/kestrel-mdatp-health-report
+    - name: kestrel-mdatp-health.timer
+      content: |
+        [Unit]
+        Description=Report the sensor's health every 15 minutes
+
+        [Timer]
+        OnBootSec=5min
+        OnUnitActiveSec={{ defender_endpoint_health_report_minutes }}min
+
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Rotate the report daily, keeping two days for the forwarder to catch up
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/kestrel-mdatp-health
+    content: |
+      /var/log/kestrel/mdatp-health.json {
+          daily
+          rotate 2
+          missingok
+          notifempty
+          compress
+          delaycompress
+      }
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Run the timer
+  ansible.builtin.systemd_service:
+    name: kestrel-mdatp-health.timer
+    state: started
+    enabled: true
+    daemon_reload: true

@@ -51,6 +51,13 @@
           - remote_access_hardening_rdp_settings.SecurityLayer.data == 2
           - remote_access_hardening_rdp_settings.CertTemplateName.data == 'KESTRELWorkloadTLS'
 
+    - name: RDP ends an idle or disconnected session's connection at the server after 15 minutes
+      ansible.builtin.assert:
+        that:
+          - remote_access_hardening_rdp_settings.MaxIdleTime.data == 900000
+          - remote_access_hardening_rdp_settings.MaxDisconnectionTime.data == 900000
+          - "'sshd_set_idle_timeout' not in (stig_rhel9_common_deviations | map(attribute='rule') | list)"
+
     - name: The STIG deviations are exactly the three SSH lists, each awaiting or holding approval
       ansible.builtin.assert:
         that:

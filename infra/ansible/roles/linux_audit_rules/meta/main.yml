@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: linux_audit_rules
+  namespace: kestrel
+  author: KESTREL Platform Team
+  description: >-
+    Adds KESTREL's audit rules to the STIG's on RHEL 9, and confirms every key the host
+    detections depend on is loaded.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+dependencies: []

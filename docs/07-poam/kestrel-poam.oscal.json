@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-06-03T00:00:00Z",
-      "version": "2028-06-03",
+      "last-modified": "2028-06-30T00:00:00Z",
+      "version": "2028-06-30",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -71,12 +71,12 @@
         "title": "POAM-2028-001",
         "description": "The CSSP's analysts share the VDI address range with every other host pool, so no firewall rule can admit them to Splunk without admitting the other pools too",
         "statement": "Affects SC-7, AC-17. Severity Medium on the VPMP's scale. Owner: Platform Team.",
-        "status": "open",
+        "status": "closed",
         "deadline": "2028-06-30T00:00:00Z",
         "remediations": [
           {
             "uuid": "dd8acfe6-81f3-5d38-8db3-7bd5949c8091",
-            "lifecycle": "planned",
+            "lifecycle": "completed",
             "title": "POAM-2028-001 remediation",
             "description": "Platform Team network engineers, to split the VDI spoke's pool subnet and add the CSSP's own rule to Splunk under F17",
             "tasks": [

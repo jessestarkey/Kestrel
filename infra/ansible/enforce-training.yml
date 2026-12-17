@@ -1,0 +1,182 @@
+---
+# Enforces security awareness and role-based training. GV-2.3.4, under the Security
+# Awareness and Training Procedures and infra/identity/training.yaml.
+#
+# Ansible Automation Platform runs it daily at 07:00, after the personnel sync. It reads
+# the access roster from Active Directory, meaning every anchored account outside the
+# Disabled OU, with the bundles and privileged tiers its groups give. It reads the verified
+# Training Completion records from the service desk, and infra/identity/training_status.py
+# decides. A lapsed account is disabled and stamped with the training hold, and a held
+# account whose courses are current again is enabled. A Tier 0 lapse opens a Tier 0 task,
+# since only the Tier 0 administrators disable a Tier 0 account. Reminders and a list of
+# never-enrolled accounts go to the service desk, which mails reminders through the
+# enterprise email relay. Entra Connect Sync carries each change to Entra ID.
+# Credentials come from Ansible Automation Platform: jira_token for the service desk.
+# Run from infra/ansible: ansible-playbook enforce-training.yml
+- name: Enforce training against the access roster
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    training: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/training.yaml') | from_yaml }}"
+    entitlements: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/entitlements.yaml') | from_yaml }}"
+    role_catalog: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/roles.yaml') | from_yaml }}"
+    enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
+    stamp: "{{ training.enforcement.hold_stamp }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    # The Training Completion request type's fields. Notional IDs, fixed when the request
+    # type is built in Jira Service Management.
+    jira_fields: { dod_id: customfield_10301, course: customfield_10302, completed: customfield_10303 }
+  tasks:
+    # A bundle's group name may carry a team, nation, or engagement, so each becomes a
+    # pattern. A privileged group gives its tier.
+    - name: List the roster with each account's bundles and privileged tiers
+      ansible.windows.win_powershell:
+        parameters:
+          Anchor: "{{ enrollment.binding.anchor_attribute }}"
+          Affiliation: "{{ enrollment.marking.attributes.affiliation }}"
+          Bundles: "{{ dict(entitlements.bundles | map(attribute='id') | zip(entitlements.bundles | map(attribute='group'))) }}"
+          Tiers: "{{ dict(role_catalog.groups | map(attribute='group') | zip(role_catalog.groups | map(attribute='tier'))) }}"
+        script: |
+          param($Anchor, $Affiliation, $Bundles, $Tiers)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          Get-ADUser -SearchBase "OU=KESTREL,$domain" -Filter "$Anchor -like '*'" -Properties $Anchor, $Affiliation, MemberOf, Description |
+            Where-Object { $_.DistinguishedName -notmatch 'OU=Disabled,' } | ForEach-Object {
+              $groups = @($_.MemberOf | ForEach-Object { ($_ -split ',')[0] -replace '^CN=', '' })
+              $held = @($Bundles.Keys | Where-Object {
+                $rx = '^' + ([regex]::Escape($Bundles[$_]) -replace '\\\{[a-z]+}', '[^,]+') + '$'
+                @($groups | Where-Object { $_ -match $rx }).Count -gt 0 })
+              $tiers = @($groups | Where-Object { $Tiers.Contains($_) } | ForEach-Object { $Tiers[$_] } | Select-Object -Unique)
+              [pscustomobject]@{
+                sam = $_.SamAccountName; dod_id = $_.$Anchor; enabled = $_.Enabled
+                tier0 = $_.DistinguishedName -match 'OU=(Tier 0|Disabled),'; affiliation = $_.$Affiliation
+                bundles = $held; privileged_tiers = $tiers; description = "$($_.Description)"
+              }
+            }
+      register: training_roster
+
+    - name: Read the verified completion records
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/search"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          jql: 'project = KSD AND "Request Type" = "{{ training.records.request_type }}" AND resolution = Done'
+          fields: "{{ jira_fields.values() | list }}"
+          maxResults: 10000
+      delegate_to: localhost
+      no_log: true
+      register: training_records
+
+    - name: Decide what the records mean for each account
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../identity/{{ training.enforcement.decider }}", /dev/stdin]
+        stdin: "{{ training_input | to_json }}"
+      vars:
+        training_input:
+          now: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%S') }}"
+          accounts: "{{ training_roster.output }}"
+          issues: "{{ training_records.json.issues }}"
+          jira_fields: "{{ jira_fields }}"
+      delegate_to: localhost
+      changed_when: false
+      register: training_raw
+
+    - name: Hold the decisions
+      ansible.builtin.set_fact:
+        decided: "{{ training_raw.stdout | from_json }}"
+
+    - name: Suspend each lapsed account and stamp the training hold
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Note: "{{ stamp }} {{ item.courses | join(', ') }} lapsed, suspended {{ now(utc=true).strftime('%Y-%m-%d') }}"
+        script: |
+          param($Sam, $Note)
+          Disable-ADAccount -Identity $Sam
+          Set-ADUser -Identity $Sam -Description $Note
+      loop: "{{ decided.suspend }}"
+      loop_control:
+        label: "{{ item.sam }}"
+
+    # Only an account carrying the hold stamp is enabled again, so a departed, re-proofing,
+    # or suspended-for-cause account never comes back through this play.
+    - name: Restore each held account whose training is current again
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Stamp: "{{ stamp }}"
+        script: |
+          param($Sam, $Stamp)
+          $Ansible.Changed = $false
+          $user = Get-ADUser -Identity $Sam -Properties Description
+          if ("$($user.Description)".StartsWith($Stamp) -and $user.DistinguishedName -notmatch 'OU=(Tier 0|Disabled),') {
+            Enable-ADAccount -Identity $Sam
+            Set-ADUser -Identity $Sam -Description "Training current again on $(Get-Date -Format yyyy-MM-dd)."
+            $Ansible.Changed = $true
+          }
+      loop: "{{ decided.restore }}"
+      loop_control:
+        label: "{{ item.sam }}"
+
+    - name: Open a Tier 0 task for each lapsed Tier 0 account
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [tier0, training-hold]
+            summary: "Suspend Tier 0 account {{ item.sam }} for lapsed training"
+            description: "{{ item.courses | join(', ') }} lapsed. Disable the account and stamp it '{{ stamp }}' until the training is current."
+        status_code: [201]
+      loop: "{{ decided.tier0 }}"
+      loop_control:
+        label: "{{ item.sam }}"
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Open a reminder for each course falling due
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: ["{{ training.notices.label }}"]
+            summary: "{{ item.course }} is due on {{ item.due }} for {{ item.sam }}"
+            description: "Complete {{ item.course }} by {{ item.due }}, or the account is suspended the next day."
+        status_code: [201]
+      loop: "{{ decided.remind }}"
+      loop_control:
+        label: "{{ item.sam }} {{ item.course }}"
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Report accounts with no training record at all to IT Operations
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [training-never-enrolled]
+            summary: "{{ decided.never_enrolled | length }} anchored accounts have no training record"
+            description: "{{ decided.never_enrolled | map(attribute='sam') | join(', ') }}"
+        status_code: [201]
+      when: decided.never_enrolled | length > 0
+      delegate_to: localhost
+      changed_when: true
+      no_log: true

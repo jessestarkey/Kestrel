@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.2 |
-| Date | 2028-06-03 |
+| CMP Version | 1.3 |
+| Date | 2028-06-30 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -53,6 +53,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.0 | 2028-03-27 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Approved by the Configuration Control Board in decision CCB-2027-099, after the Security Team's review. Added the roles and configuration item classes, the register of baselines under configuration control, and where the plan is stored, who receives it, and who may change it. Sent a STIG deviation that leaves residual risk to the Risk Acceptance Process (DI-6.1.1 and DI-6.1.2) |
 | 1.1 | 2028-05-12 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Added end-of-support refresh to Section 3, storage and database baselines to Section 4, and the insecure protocol register to Section 6. Added per-application WAF policies to Section 10, trusted DNS and zone signing to Section 12, and the CSSP audit copy to Section 15. Rewrote maintenance in Section 14, and recorded eight new baselines |
 | 1.2 | 2028-06-03 | Platform Team lead, with the Security Team | Set the log tiers, index sizing, the object-locked archive, and external forwarding in Section 13, and recorded the configured log lock and time synchronization to the GNSS time servers in Section 15 |
+| 1.3 | 2028-06-30 | Platform Team lead, with the Security Team | Rewrote Section 10 for just-in-time access, remote access, idle connections, the designated access point, the boundary stack, the management path, and connection approval. Added network telemetry coverage and host and endpoint logging to Section 13 |
 
 ---
 
@@ -448,7 +449,7 @@ Stations and launch equipment that cannot run a supplicant are admitted by regis
 
 ## 10. Boundary and API Protection
 
-*Traces to NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.7, NE-2.7.2, and NE-2.7.7.*
+*Traces to NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.7, NE-2.7.1, NE-2.7.2, NE-2.7.4, NE-2.7.5, NE-2.7.7, NE-2.7.9, and NE-2.13.1 to NE-2.13.4.*
 
 **API schemas.** API Management loads each partner API's published schema as its protection policy. It rejects any call outside the schema and admits only registered partner clients. It also admits only routes in the runtime API inventory (`AP-5.7`). The schema rules catch broken object-level authorization and mass assignment by rejecting unknown fields and checking object ownership. Application Gateway WAF v2 adds managed and custom rules in front.
 
@@ -474,9 +475,33 @@ A gateway-level policy in Prevention mode covers any listener added without its 
 
 **Internal connection review.** Each service's owner reviews its connections every quarter and ends any that no longer match a documented flow. The register records the date of each review, and each ended connection with its date and reason. The check fails once a service goes a quarter without review.
 
-**Just-in-time port access.** Defender for Servers opens a cloud management port only for a just-in-time window. A request qualifies when a Tier 1 administrator names an approved change or an open incident. The window opens for one source address and closes automatically after 3 hours at most. On-premises management ports accept only CyberArk's session hosts, so they need no window.
+**Just-in-time port access.** No NSG rule admits a cloud management port standing. A Tier 1 administrator asks for a window through a JIT Port Access request on the service desk, and a Platform Team lead approves it. A request qualifies only when it names an approved change or an open incident. The [`jit-port-access.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/jit-port-access.yml) playbook then opens one port to one source address in the platform pool. The window closes automatically after 3 hours at most, and an hourly run closes any window past its end. Defender for Servers' own just-in-time access is not used, since CCB-2027-075 holds Defender for Cloud. On-premises management ports accept only CyberArk's session hosts, so they need no window.
 
-**Remote access.** KESTREL offers no network tunnel to any remote user. Performers, program office staff, vendors, and CSSP analysts reach it through Pomerium or Azure Virtual Desktop. Neither path routes the user's device onto KESTREL's network. No split tunnel can exist, so KESTREL grants no split-tunnel exception.
+**Remote access.** KESTREL offers no network tunnel to any remote user. Performers, program office staff, vendors, and CSSP analysts reach it through Pomerium or Azure Virtual Desktop. Neither path routes the user's device onto KESTREL's network. No split tunnel can exist, so KESTREL grants no split-tunnel exception. The [remote access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/remote-access.yaml) names every path, and a check fails on any rule from the outside that allows a remote access or tunneling application.
+
+KESTREL authorizes two types of remote access, each with its own restrictions:
+
+- **Browser access through the identity-aware proxy.** Pomerium admits one web application at a time: GitLab and CI results for performer developers, and approvals and backlogs for program office staff. It is the clientless path, so it serves only tools a browser can use, and it opens no network path to any spoke.
+- **Virtual desktops.** Every other remote task runs in a VDI host pool, one per team or party, each in its own subnet with only its own firewall rules. The desktops pass the display, keyboard, mouse, and the sign-in smart card or security key, and nothing else. Drive, clipboard, printer, USB, serial, camera, and microphone redirection are off. The host pools and their workspace refuse public network access, so the brokers are reached only through their private endpoints in the DMZ.
+
+A new use outside these two types needs a CCB decision before any connection is allowed.
+
+**Idle connections.** Each server or gateway ends a remote session's connection itself, rather than waiting for the client. VDI sessions end after 15 idle minutes, and Windows servers end idle and disconnected RDP sessions after 15 minutes. RHEL 9 servers end SSH connections idle for 10 minutes under the STIG, and network devices end management sessions after 10 minutes.
+
+**Designated access point.** Every flow to or from outside KESTREL's own sites crosses a managed interface. In the cloud that is the Boundary Cloud Access Point and the cloud hub, and the data center's own egress crosses the data center hub. The [access point register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/access-point.yaml) records the interfaces, the stack at each, and the connection approval. Four rules keep every path on them:
+
+- No subnet has default outbound access, and every spoke subnet routes everything through the hub firewalls, with learned routes ignored.
+- Azure Policy denies public IP addresses, NAT gateways, and any route straight to the internet, so no resource can open a path around the access point.
+- Every flow the system description marks as crossing the boundary names its managed interface.
+- No OpenTofu root builds a resource that would give anything a public path.
+
+A check in the Validate infrastructure workflow tests all four. A Splunk detection raises any attempt Azure Policy denies, so a bypass attempt is investigated even though it failed.
+
+**Mission-owner boundary stack.** Behind the access point, inbound traffic meets the hub's VM-Series pair, with Threat Prevention blocking, then the DMZ's edge with its WAF policy. Outbound traffic meets the same firewalls, which allow only named URL categories and dynamic lists and block known-bad categories. The firewalls' logs reach Splunk under F43, and Splunk forwards every index to the CSSP.
+
+**Management path.** KESTREL is administered only from the privileged access workstations and the platform VDI pool, through CyberArk's session hosts. Management interfaces accept connections only from those session hosts, and no rule opens a connection into a management network. Administrative sign-in from any other device is blocked by Conditional Access.
+
+**Connection approval.** The Security Team keeps KESTREL's registration with DISA current. Any change to an internet-reachable address, a service or port at the boundary, KESTREL's impact level, or its interconnections updates the registration and the PPSM entries together, as the change's Security Impact Analysis flags. No new external exposure accepts traffic until DISA approves it. The Security Team reviews the registration each year with the interconnection agreements.
 
 ---
 
@@ -522,7 +547,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 13. Detection and Alert Data Retention
 
-*Traces to DE-2.1.1 to DE-2.1.5, DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1 to DE-3.2.3, and DE-3.2.4.*
+*Traces to DE-2.1.1 to DE-2.1.5, DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.5.1 to DE-2.5.4, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1 to DE-3.2.3, DE-3.2.4, and NE-3.1.1.*
 
 **The platform as code.** Splunk's layout, sources, and routing live in [`infra/splunk/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/splunk), and a renderer writes the Splunk apps each tier reads from them. A change to any of them is a merge request like any other baseline.
 
@@ -550,6 +575,17 @@ Flow logs are not sampled. They cover traffic inside each virtual network as wel
 The Splunk check fails any infrastructure or identity source marked configured without its path in code, and any forwarder whose inventory group is missing or empty. A change class a platform cannot record is listed here with the reason, and none is known today.
 
 The rule base names the ports these logs use. TLS hides syslog's contents, so the firewalls identify it as ssl, whose default port is 443. The F10 and F43 rules therefore allow Splunk's listener and receiving ports explicitly, and the rule base check confirms they cover every listener.
+
+**Network telemetry coverage.** The [network telemetry register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/network.yaml) names the sources each kind of segment must send. Cloud spokes and hubs send VNet flow logs and firewall logs, and the data center sends firewall and sensor logs. A segment that sends less, or expects no traffic, is listed there with its reason. The renderer writes a lookup that tags each flow and threat record with the segment at each end, and a detection raises any segment that expects traffic and has sent none for an hour. The Splunk check fails a segment with no telemetry, an exception with no reason, or a traffic source the lookup does not map.
+
+**Host and endpoint logging.** Every server and privileged access workstation runs a Splunk universal forwarder in FIPS mode, installed by the [forwarder role](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/splunk_forwarder). The role runs in each server image, which leaves the forwarder unenrolled, and in the enrollment playbook for every existing host. The deployment server gives each host the inputs its source classes name.
+
+- Windows hosts send their Security, System, Application, PowerShell, and Defender Antivirus operational logs. The forwarder runs under its least-privileged virtual account, in the Event Log Readers group.
+- The [Windows audit policy role](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/windows_audit_policy/defaults/main.yml) sets the subcategories the Windows Server STIG requires, with process creation and its command line. Script block logging is on for every Windows host, not only likely targets, because the STIG requires it on every host. The domain controllers' policy stays a superset of it.
+- RHEL hosts send their audit, authentication, system, and cron logs. The [audit rules role](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/linux_audit_rules/defaults/main.yml) adds rules that watch the endpoint sensor, the forwarder, time, crypto policy, and SSH settings to the STIG's rules, and confirms the STIG's keys are loaded. Removing a rule is a merge request like any other baseline change.
+- Each RHEL host writes a Defender for Endpoint health report every 15 minutes, which the forwarder sends. Detections raise an unhealthy sensor, a missing report, and a cleared audit log.
+
+The Splunk check confirms every host the sensor reaches also has a forwarder, that the inputs two source classes share agree, and that the audit policy covers what the detections read.
 
 **Identity log retention.** Entra ID keeps its own sign-in and audit logs for 30 days, and the security workspace keeps them 90. Neither is the record. Splunk holds every identity record under the tiers below, so sign-ins and identity changes stay searchable for 12 months and are kept for 30. That covers an investigation reaching back a full year, and the archive covers OMB M-21-31's 30 months. The Security Team confirms the period each year with the restore test.
 
@@ -712,11 +748,11 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), and version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), and version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-06-03.
+**Approval Date:** 2028-06-30.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

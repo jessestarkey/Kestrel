@@ -444,9 +444,9 @@
 
 ### NE-2.7: Secure Remote Access
 
-**Selected Tool / Product / Service:** Pomerium Enterprise, Azure Virtual Desktop, Azure Private Link, Defender for Servers, CyberArk Privileged Access Manager
+**Selected Tool / Product / Service:** Pomerium Enterprise, Azure Virtual Desktop, Azure Private Link, Ansible Automation Platform, CyberArk Privileged Access Manager
 
-**Environment-Specific Tailoring:** Pomerium admits developers to GitLab and CI, and program office staff to approvals over F38, behind the DMZ's WAF. Azure Virtual Desktop admits operators, data scientists, developers using the coding agent, vendors over F37, and CSSP analysts to their host pools through private endpoints. Neither path offers a network tunnel. Defender for Servers opens cloud management ports only for a just-in-time window, and on-premises ports accept only CyberArk's session hosts.
+**Environment-Specific Tailoring:** Pomerium admits developers to GitLab and CI, and program office staff to approvals over F38, behind the DMZ's WAF. Azure Virtual Desktop admits operators, data scientists, developers using the coding agent, vendors over F37, and CSSP analysts to their host pools through private endpoints. Neither path offers a network tunnel. Ansible Automation Platform opens a cloud management port only for an approved just-in-time window, since Defender for Servers is held. On-premises ports accept only CyberArk's session hosts.
 
 **Accountable Team:** Platform Team
 
@@ -458,9 +458,9 @@
 
 **Target Date / Sprint:** 2028-12-31
 
-**Contracting / Procurement Reference:** [C22](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), [C07](index.md#6-contracting-and-procurement-cross-references)
+**Contracting / Procurement Reference:** [C22](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), [C21](index.md#6-contracting-and-procurement-cross-references), [C07](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -618,7 +618,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), plus government-furnished and open source components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -649,7 +649,7 @@
 
 **Contracting / Procurement Reference:** [C06](index.md#6-contracting-and-procurement-cross-references), [C14](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), [C09](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 

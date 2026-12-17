@@ -1,0 +1,80 @@
+---
+# Checks the access prerequisite playbooks without reaching a host. GV-2.4.2 and GV-2.4.3.
+# Run from infra/ansible: ansible-playbook tests/prerequisites.yml
+- name: Check the access prerequisite playbooks
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    verify: "{{ lookup('ansible.builtin.file', '../verify-prerequisites.yml') | from_yaml }}"
+    enroll: "{{ lookup('ansible.builtin.file', '../enroll-person.yml') | from_yaml }}"
+    vendor: "{{ lookup('ansible.builtin.file', '../create-vendor-account.yml') | from_yaml }}"
+    prereq: "{{ lookup('ansible.builtin.file', '../../identity/prerequisites.yaml') | from_yaml }}"
+    verify_tasks: "{{ verify[0].tasks }}"
+    sweep: "{{ (verify_tasks | selectattr('name', 'search', '^Sweep') | first).block }}"
+    hold_task: "{{ (sweep | selectattr('name', 'search', '^Hold and disable') | first) }}"
+    release_task: "{{ (sweep | selectattr('name', 'search', '^Release') | first) }}"
+    suspend_task: "{{ (verify_tasks | selectattr('name', 'search', '^Hold every account') | first) }}"
+    lift_task: "{{ (verify_tasks | selectattr('name', 'search', '^Lift') | first) }}"
+    enable_block: "{{ (enroll[0].tasks | selectattr('name', 'search', '^Enable') | first).block }}"
+    vendor_gate: "{{ vendor[0].tasks | selectattr('name', 'search', 'access prerequisite') | list }}"
+    vendor_names: "{{ vendor[0].tasks | map(attribute='name') | list }}"
+  tasks:
+    - name: A lapse disables and holds the account, and never touches a Tier 0 account
+      ansible.builtin.assert:
+        that:
+          - "'Disable-ADAccount' in hold_task['ansible.windows.win_powershell'].script"
+          - hold_task['ansible.windows.win_powershell'].parameters.Hold is search('hold_attr')
+          - hold_task.loop is search("rejectattr\('tier0'\)")
+          - release_task.loop is search("rejectattr\('tier0'\)")
+          - "'OU=Tier 0' in suspend_task['ansible.windows.win_powershell'].script"
+
+    - name: A release or a lifted violation re-enables only an account nothing else keeps out
+      ansible.builtin.assert:
+        that:
+          - "'Enable-ADAccount' in release_task['ansible.windows.win_powershell'].script"
+          - "'$Flag' in release_task['ansible.windows.win_powershell'].script"
+          - "'$DisabledOu' in release_task['ansible.windows.win_powershell'].script"
+          - "'$Flag' in lift_task['ansible.windows.win_powershell'].script"
+          - "'$DisabledOu' in lift_task['ansible.windows.win_powershell'].script"
+
+    - name: Enrollment and vendor accounts refuse a request without every prerequisite record, before the account is enabled
+      ansible.builtin.assert:
+        that:
+          - enable_block[0]['ansible.builtin.assert'] is defined
+          - enable_block[0].loop is search('prerequisites.prerequisites')
+          - "'Enable-ADAccount' in enable_block[1]['ansible.windows.win_powershell'].script"
+          - "'$Records' in enable_block[1]['ansible.windows.win_powershell'].script"
+          - vendor_gate | length == 1
+          - vendor_gate[0].loop is search('prerequisites.prerequisites')
+          - vendor_names.index(vendor_gate[0].name) < vendor_names.index(vendor_names | select('search', '^Create the account') | first)
+
+    - name: Every call that carries a token keeps it out of the log
+      ansible.builtin.assert:
+        that:
+          - sweep | selectattr('ansible.builtin.uri', 'defined') | rejectattr('no_log', 'defined') | list | length == 0
+          - verify_tasks | selectattr('ansible.builtin.uri', 'defined') | rejectattr('no_log', 'defined') | list | length == 0
+          - verify[1].tasks | selectattr('ansible.builtin.uri', 'defined') | rejectattr('no_log', 'defined') | list | length == 0
+
+    - name: Decide a notional directory as the sweep does
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../../identity/prerequisites.py", /dev/stdin]
+        stdin: "{{ sample | to_json }}"
+      vars:
+        sample:
+          now: "2028-07-01"
+          current: { rules-of-behavior: { version: "1.0", effective: "2028-06-30" } }
+          accounts:
+            - { sam: ana.vale, dod_id: "1000000001", enabled: true, tier0: false, records: { rules-of-behavior: "1.0;2028-06-20;KSD-101" }, holds: null }
+            - { sam: ben.cole, dod_id: "1000000002", enabled: true, tier0: false, records: { rules-of-behavior: "1.0;2027-06-01;KSD-102" }, holds: null }
+            - { sam: cal.ide, dod_id: "1000000003", enabled: false, tier0: false, records: { rules-of-behavior: "1.0;2028-06-29;KSD-103" },
+                holds: "rules-of-behavior:2028-06-25" }
+      changed_when: false
+      register: decided
+
+    - name: The lapsed person is held and the signed one released
+      ansible.builtin.assert:
+        that:
+          - (decided.stdout | from_json).hold | map(attribute='sam') | list == ['ben.cole']
+          - (decided.stdout | from_json).release | map(attribute='sam') | list == ['cal.ide']
+          - (decided.stdout | from_json).release[0].enable

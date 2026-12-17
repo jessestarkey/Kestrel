@@ -88,3 +88,8 @@ resource "azuread_access_package_assignment_policy" "vdi" {
     }
   }
 }
+
+output "vdi_pool_group_ids" {
+  description = "Each pool's user group, which the VDI root grants Desktop Virtualization User on that pool's desktop. NE-2.7.4."
+  value       = { for k, g in azuread_group.vdi : k => g.object_id }
+}

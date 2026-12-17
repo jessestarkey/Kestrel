@@ -18,7 +18,7 @@ variable "private_endpoint_zones" {
   type        = list(string)
 
   validation {
-    condition     = alltrue([for z in var.private_endpoint_zones : startswith(z, "privatelink.") || strcontains(z, ".privatelink.")])
+    condition     = alltrue([for z in var.private_endpoint_zones : startswith(z, "privatelink.") || startswith(z, "privatelink-global.") || strcontains(z, ".privatelink.")])
     error_message = "Only privatelink zones belong in this list. Public zones are never hosted in Azure DNS."
   }
 }

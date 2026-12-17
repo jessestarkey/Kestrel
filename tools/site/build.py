@@ -54,6 +54,8 @@ DESC = {
     'Risk-Management-Program-Charter': 'The risk method, appetite, acceptance authority, register, and threat intelligence.',
     'AI-ML-Governance-Charter': 'The AI use case inventory, review board, responsible AI policy, and AI supplier risk.',
     'Privacy-Program-Charter-and-Policy': 'What personal information KESTREL holds, who answers for it, and how it is corrected.',
+    'Privacy-Impact-Assessment': 'The assessment of each collection of personal information, its risks, its notices, and when it is reassessed.',
+    'Security-Awareness-and-Training-Procedures': 'The baseline courses, the role-based curricula, and how completion is tracked and enforced.',
     'SIA-2026-0001-Coding-Agent-Memory': 'Security impact analysis of persistent memory for the coding agent.',
     'SIA-2027-0001-Intake-Code-Ownership': 'Security impact analysis of placing the application intake request type under code owner review.',
     'Provider-Authorization-Register': 'Every provider KESTREL inherits from, its authorization, and what KESTREL still needs a provider to confirm.',

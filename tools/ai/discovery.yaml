@@ -73,3 +73,9 @@ sweeps:
     procurement: Contracts C01 to C33 in the license register, none of which buys an AI product or add-on
     vendor_features: The five products listed above, each still in the state recorded
     found: []
+  - date: 2028-06-09
+    by: PMO ISSE
+    azure: The Resource Graph query in discovery.kql, run across every subscription, returned no AI service outside the approved use cases
+    procurement: Contracts C01 to C33 in the license register, none of which buys an AI product or add-on
+    vendor_features: The five products listed above, each still in the state recorded
+    found: []

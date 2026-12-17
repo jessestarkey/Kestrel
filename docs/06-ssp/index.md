@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.95 |
-| Date | 2028-06-03 |
+| SSP Version | 0.96 |
+| Date | 2028-06-30 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -122,6 +122,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.93 | 2028-03-27 | KESTREL ISSM | Recorded thirteen outcomes' Phase 1 work, from single sign-on and vendor support access to platform baselines. Also recorded risk acceptance, and the approved CMP and SIP |
 | 0.94 | 2028-05-12 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work. It covers Tier 0 hardening, credentials, sessions, non-privileged access, service accounts, secret scanning, insecure protocols, the WAF, and trusted DNS. It also covers patching, storage baselines, maintenance, security requirements, the release gate, data management, and media protection |
 | 0.95 | 2028-06-03 | KESTREL ISSM | Recorded twelve outcomes' Phase 1 work: CSSP alignment, log retention, log integrity, time, identity proofing, and the personnel feeds. Also the policy framework, contract security, hardware provenance, data discovery, boot integrity, and backup immutability |
+| 0.96 | 2028-06-30 | KESTREL ISSM | Recorded the last twelve outcomes of Phase 1: the access point, remote access, adaptive access, host logging, and network telemetry. Also data access, provenance, the policy lifecycle, exceptions, rules of behavior, training, and the PIA |
 
 ---
 
@@ -131,7 +132,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 211 planned, 78 partially does, 76 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 199 planned, 85 partially does, 81 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -391,6 +392,10 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F48 | The vulnerability scanners in the data center | Every host they scan, at both sites, in the IT/OT DMZ, and in the VDI spoke | Authenticated scan probes, and the configuration and package data they read | Segment | Credentials checked out of CyberArk for each scan, only the Tier 0 scanner may reach Tier 0, a firewall rule for each scanner, data center hub inspection |
 | F49 | Confluence's backup job in Platform Prod's prod cluster | Immutable backup store in the second IL5 region, through its private endpoint in the recovery network | Copies of the documentation platform's shared home, as new blob versions | Cloud spoke to cloud spoke, across regions | HTTPS on one port, its own workload identity with a write-only role on one container, cloud hub inspection, versions locked for a year |
 | F50 | Privileged access workstations in the Tier 0 segments of the data center and the alternate site | Every Key Vault, at each vault's own endpoint address only | Keys the Tier 0 roots generate in a vault, and break-glass administration of a vault | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, private endpoints, Tier 0 identity with PIM activation |
+| F51 | VDI session hosts in every host pool | Platform Prod's shared services and DNS resolvers | The desktop agent and its updates from Artifactory's mirror, and DNS lookups | Spoke to spoke | Cloud hub inspection, rules allowing only these services, the session hosts' own subnets |
+| F52 | Platform VDI host pool | Privileged access platform's session hosts and web portal in each site's Tier 0 segment | Tier 1 administrators' brokered sessions, opened after elevation inside the desktop | Cloud to on-premises | Dedicated circuit, IPsec tunnel between the hubs, data center hub inspection, recorded sessions, the platform pool's own subnet |
+| F53 | ML VDI host pool | ML Dev/Test | Data scientists' notebook and experimentation workspace sessions, whose output stays in the desktop | Spoke to spoke | Cloud hub inspection, private endpoints, the ML pool's own subnet |
+| F54 | Developer VDI host pool | Coding agent service in Platform Prod | Developers' sessions with the coding agent, so the code it works on stays in the desktop | Spoke to spoke | Cloud hub inspection, the developer pool's own subnet, identity-aware sign-in to the agent's interface |
 
 Flows F12 and F13 are KESTREL's only connections to a classified system, and both pass through an enterprise cross domain solution operated by a DoD cross domain service provider. Each baseline going low to high passes Certification to Field first. Each product coming high to low passes the enclave's own release review before transfer, and KESTREL treats what arrives as untrusted input to its feedback endpoints. Cross Domain Solution (CDS) Transfer Procedures (`NE-2.10`) govern how KESTREL uses it, and an agreement under System Interconnection Agreements (ISA/MOU/MOA) (`GV-5.6`) covers both directions.
 
@@ -415,7 +420,7 @@ Flows F9 and F16 are where the mission teams' AI use cases meet the ML team's mo
 | Software developers | Their own team's repositories and CI interfaces from performer laptops through the identity-aware proxy, with no privileged roles. The coding agent is reached only from the developer VDI host pool, so its work never reaches the laptops |
 | Data scientists and ML engineers | The ML team's experimentation workspaces and training cluster from the ML VDI host pool, reached from performer laptops. Mission data never reaches the laptops |
 | Platform administrators | Tier 1 administration from the platform team's VDI host pool, reached from performer laptops. Tier 0 and the cloud tenant-owner roles only from the privileged access workstations in the data center or at the alternate site |
-| Security Team | The ISSM, ISSOs, and security analysts, with read and audit access across KESTREL and full use of the security monitoring platform, and no administrative roles apart from the EDR responder, logging administrator, and detection content roles |
+| Security Team | The ISSM, ISSOs, and security analysts, with read and audit access across KESTREL and full use of the security monitoring platform. They hold no administrative roles apart from the EDR responder, logging administrator, and detection content roles |
 | IT Operations staff | The service desk, account provisioning through the identity provider's workflows, and scheduled operations through the pipeline and the privileged access platform |
 | Data engineers and stewards | The Data Team's ingest pipelines, conversion hosts, catalog, and the curation path into the ML training zone |
 | Program Office staff | Pipeline approvals and Certification to Field evidence for the PMO ISSE, backlogs for product owners, and release approvals for the foreign disclosure officer, all from the parent organization's managed devices |
@@ -610,19 +615,19 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 9 | 12 | 11 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 8 | 12 | 12 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 11 | 9 | 9 | 0 |
-| [NE: Network and Environment](04-network-and-environment.md) | 28 | 14 | 8 | 6 | 0 |
+| [NE: Network and Environment](04-network-and-environment.md) | 28 | 11 | 10 | 7 | 0 |
 | [AP: Application](05-application.md) | 55 | 24 | 11 | 20 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 77 | 3 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 7 | 9 | 11 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 11 | 7 | 2 | 0 |
+| [DA: Data](07-data.md) | 27 | 5 | 11 | 11 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 10 | 7 | 3 | 0 |
 | [RS: Response](09-response.md) | 20 | 18 | 2 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 9 | 5 | 2 | 0 |
-| [GV: Governance](11-governance.md) | 34 | 14 | 8 | 12 | 0 |
+| [GV: Governance](11-governance.md) | 34 | 10 | 11 | 13 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 9 | 2 | 3 | 0 |
-| [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **211** | **78** | **76** | **0** |
+| [CO: Compliance](13-compliance.md) | 10 | 7 | 2 | 1 | 0 |
+| **Total** | **365** | **199** | **85** | **81** | **0** |
 
 ---
 

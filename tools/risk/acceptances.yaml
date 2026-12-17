@@ -65,7 +65,8 @@ acceptances:
     decided: 2028-03-27
     expires: 2029-02-28
     status: granted
-    reviews: []
+    reviews:
+      - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored at the same Low. Azure Files NFS still supports no client or user authentication, so nothing retires it }
     extensions: []
     reopened: null
 
@@ -93,7 +94,8 @@ acceptances:
     decided: 2028-03-27
     expires: 2028-12-31
     status: granted
-    reviews: []
+    reviews:
+      - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low against the bands in force. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 is still scheduled for Phase 2 }
     extensions: []
     reopened: null
 
@@ -115,14 +117,16 @@ acceptances:
     compensating:
       - IRP Section 5 holds every cloud workload quarantine for Security Team approval in the playbook, so Splunk SOAR never isolates the gateway unattended
       - The approver decides from the incident record, which names the asset and the action requested
-    ends_when: PLAT-1219 records the gateway's disposition in IRP Section 5 and on its Assets record, due 2028-06-30.
+    ends_when: PLAT-1219 records the gateway's disposition in IRP Section 5 and on its Assets record, due 2028-09-30.
     requested: 2028-03-27
     granted_by: AO
     decided: 2028-03-27
     expires: 2028-06-30
     status: granted
-    reviews: []
-    extensions: []
+    reviews:
+      - { date: 2028-06-27, by: AO, decision: extend, note: Re-scored 2 x 4 Moderate. PLAT-1219 was not done, since the Security Team spent the quarter on the CSSP annex and the VDI pools. IRP Section 5 still holds every cloud quarantine for approval }
+    extensions:
+      - { date: 2028-06-27, by: AO, expires: 2028-09-30, reason: PLAT-1219 moved to 2028-09-30. A second extension would be a finding about the program }
     reopened: null
 
   - id: ACC-2028-004
@@ -144,12 +148,14 @@ acceptances:
       - pg_hba.conf admits only the automation controller nodes
       - The host sits in the management segment, which no user network reaches
       - pgaudit records every DDL and role change, and Splunk alerts on them
-    ends_when: The Ansible Automation Platform upgrade moves the database to a supported PostgreSQL release, due 2028-06-30 under CMP Section 2.
+    ends_when: The Ansible Automation Platform upgrade moves the database to a supported PostgreSQL release, due 2028-09-30 under CMP Section 2.
     requested: 2028-05-12
     granted_by: PMO ISSE
     decided: 2028-05-12
     expires: 2028-06-30
     status: granted
-    reviews: []
-    extensions: []
+    reviews:
+      - { date: 2028-06-27, by: PMO ISSE, decision: extend, note: Re-scored at the same Low. The platform upgrade has not started, since Red Hat's supported release for KESTREL's controller version is still in test }
+    extensions:
+      - { date: 2028-06-27, by: PMO ISSE, expires: 2028-09-30, reason: The Ansible Automation Platform upgrade moved to 2028-09-30 under CMP Section 2. A second extension goes to the AO }
     reopened: null

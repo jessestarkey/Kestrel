@@ -17,7 +17,7 @@ CASES = {
     'a platform past support with nothing authorizing it': ('    kept_past_support:\n      by: CCSD tailoring action 3\n      offsetting: [Its own OT zone segment, Threat Prevention at its single conduit, Trellix Application Control, Tighter Guardian and Splunk thresholds]\n      until: 2028-12-31\n', ''),
     'an authority that is no acceptance in force': ('      by: ACC-2028-004\n', '      by: ACC-2028-777\n'),
     'staying past support with no offsetting controls': ('      offsetting: [pg_hba.conf admits only the controller nodes, The host sits in the management segment, pgaudit records DDL and role changes]\n', ''),
-    'an authority ending before the refresh does': ('      until: 2028-06-30\n', '      until: 2028-05-31\n'),
+    'an authority ending before the refresh does': ('      until: 2028-09-30\n', '      until: 2028-08-31\n'),
     'a refresh plan with no owner': ('      owner: Platform Team\n      record: The image', '      record: The image'),
 }
 

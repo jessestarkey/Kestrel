@@ -202,14 +202,12 @@ sources:
     transport: Universal forwarders on the issuing authority hosts
     index: wineventlog
     parser: { kind: vendor-addon, product: Microsoft Windows }
-    # Only the Certification Services events, 4868 to 4898, and Keyfactor's own entries.
-    # The rest of these hosts' logs travel with every server's, under the hosts source.
-    # Confirm the source name Keyfactor's event logger writes on the installed release.
-    forward:
-      groups: [certificate_authorities]
-      inputs:
-        "WinEventLog://Security": { renderXml: "true", whitelist: "4868-4898" }
-        "WinEventLog://Application": { renderXml: "true", whitelist: "SourceName=%^Keyfactor%" }
+    # The Certification Services events, 4868 to 4898, are in each authority's Security log,
+    # and Keyfactor's entries in its Application log. windows-hosts sends both logs whole,
+    # so this source needs no inputs of its own. A filtered input here would merge with
+    # windows-hosts' and narrow every other event those hosts log. Confirm the source name
+    # Keyfactor's event logger writes on the installed release.
+    covered_by: [windows-hosts]
     data_models: [Change]
     # A few megabytes a day, which rounds to nothing against the license.
     gb_per_day: 0
@@ -286,15 +284,90 @@ sources:
     gb_per_day: 1
     status: configured
 
-  - id: hosts
+  # Host and endpoint logging, DE-2.5. Every server and privileged access workstation
+  # runs a universal forwarder that the splunk_forwarder role installs in the golden image
+  # and enrolls at provisioning. Windows hosts send their security, system, application,
+  # PowerShell, and Defender operational logs under the windows_audit_policy role's
+  # policy. RHEL hosts send their audit, authentication, and system logs under the STIG's
+  # audit rules and linux_audit_rules. check.py holds the forwarded groups to the hosts
+  # onboard-defender.yml reaches, so a host with a sensor always has a forwarder.
+  # Inputs a host takes from two sources' apps, such as a domain controller's Security
+  # log, merge into one input, and check.py requires their settings to agree.
+  - id: windows-hosts
     outcome: DE-2.5
-    what: Host logs from every server, privileged access workstation, and VDI desktop, and Defender for Endpoint's device events
+    what: The security, system, application, PowerShell, and Defender Antivirus operational logs of every Windows server and privileged access workstation, at both sites
     collected_at: data_center
-    transport: Universal forwarders, and Defender's streaming export to Event Hub
+    transport: Universal forwarders
+    index: wineventlog
+    parser: { kind: vendor-addon, product: Microsoft Windows }
+    # The Defender operational channel carries detections and remediations (1116 to 1119),
+    # real-time protection turned off (5001), configuration changes (5007), tamper
+    # protection blocking a change (5013), and failed signature updates (2001), DE-2.5.4.
+    forward:
+      groups: [domain_controllers, adfs_servers, directory_sync_servers, certificate_authorities, privileged_access_workstations, configmgr_site_servers, cyberark_pvwa, cyberark_vaults, veeam_backup_servers]
+      os: windows
+      inputs:
+        "WinEventLog://Security": { renderXml: "true" }
+        "WinEventLog://System": { renderXml: "true" }
+        "WinEventLog://Application": { renderXml: "true" }
+        "WinEventLog://Microsoft-Windows-PowerShell/Operational": { renderXml: "true" }
+        "WinEventLog://Microsoft-Windows-Windows Defender/Operational": { renderXml: "true" }
+    # VDI desktops join when their host pools are built, with the forwarder in the VDI
+    # image and a flow from the VDI spoke to the forwarding tier.
+    waits: { what: VDI desktops, on: The VDI host pools and their forwarding flow, which come with the session hosts }
+    data_models: [Authentication, Change, Endpoint]
+    gb_per_day: 45
+    status: configured
+
+  - id: linux-hosts
+    outcome: DE-2.5
+    what: The audit, authentication, and system logs of every RHEL server, at both sites
+    collected_at: data_center
+    transport: Universal forwarders, and on the indexers and heavy forwarders their own Splunk instance
     index: os
-    parser: { kind: vendor-addon, product: Microsoft Windows, Unix and Linux, and Microsoft Defender }
-    data_models: [Endpoint, Authentication]
-    gb_per_day: 90
+    parser: { kind: vendor-addon, product: Unix and Linux }
+    # The audit log carries the STIG's rules and KESTREL's, under the keys linux_audit_rules
+    # confirms. secure carries sign-ins and sudo, and messages the kernel and services.
+    forward:
+      groups: [rhel9, hsm_clients, key_import, postgresql_servers]
+      # The issuing authorities run the HSM client but are Windows hosts.
+      except: [certificate_authorities]
+      os: linux
+      # Splunk servers run Splunk Enterprise, which reads its own host's logs through this
+      # app: the indexers from the cluster bundle, the heavy forwarders from the
+      # deployment server.
+      self_collected: [splunk_indexers, splunk_heavy_forwarders]
+      inputs:
+        "monitor:///var/log/audit/audit.log": { sourcetype: linux_audit }
+        "monitor:///var/log/secure": { sourcetype: linux_secure }
+        "monitor:///var/log/messages": { sourcetype: syslog }
+        "monitor:///var/log/cron": { sourcetype: syslog }
+    # The search heads, cluster manager, and deployment server index locally until their
+    # data is forwarded to the indexer tier, which DE-3.1's data source connections
+    # decide.
+    pending:
+      groups: [splunk_search_heads, splunk_cluster_manager, splunk_deployment_server]
+      reason: Their own Splunk instance would index these logs locally, where Enterprise Security does not search, until the management tier forwards its data to the indexers
+    data_models: [Authentication, Change, Endpoint]
+    gb_per_day: 30
+    status: configured
+
+  - id: endpoint-health
+    outcome: DE-2.5
+    what: Each RHEL host's Defender for Endpoint health report, every 15 minutes, with real-time protection, behavior monitoring, signature state, and tamper protection
+    collected_at: data_center
+    transport: A universal forwarder reads the report file the defender_endpoint role writes
+    index: os
+    parser: { kind: kestrel-app, sourcetype: "kestrel:mdatp:health" }
+    no_cim: A sensor health report fits no CIM data model
+    forward:
+      groups: [rhel9, hsm_clients, key_import, postgresql_servers]
+      except: [certificate_authorities]
+      os: linux
+      inputs:
+        "monitor:///var/log/kestrel/mdatp-health.json": { sourcetype: "kestrel:mdatp:health" }
+    # About 100 short lines a host a day, which rounds to nothing against the license.
+    gb_per_day: 0
     status: configured
 
   - id: edge
@@ -319,6 +392,24 @@ sources:
     listen: { port: 6514, sourcetype: "pan:firewall", accept_from: [10.20.0.128/26, 10.10.250.0/24, 10.30.250.0/24] }
     data_models: [Network_Traffic, Intrusion_Detection]
     gb_per_day: 70
+    status: configured
+
+  # The VNet flow logs' traffic analytics, which every spoke's and the hub's flow log
+  # sends to the security workspace every 10 minutes (DE-2.7.1). The export carries both
+  # tables to Splunk, and the cloud pull routes them to the network index, where the
+  # segment lookup names each end. NE-3.1.1.
+  - id: vnet-flows
+    outcome: NE-3.1
+    what: Traffic analytics records of every flow in each spoke's and the cloud hub's virtual network, with addresses, ports, subnets, and whether NSG rules allowed it
+    collected_at: cloud
+    transport: Traffic analytics to the security workspace, its export to Event Hub, and routing on each record's table
+    index: network
+    parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
+    cloud: [NTANetAnalytics, NTAIpDetails]
+    data_models: [Network_Traffic]
+    # Traffic analytics aggregates each 10-minute window, so it is far smaller than the
+    # raw flow log files. NOTIONAL, like every volume here.
+    gb_per_day: 5
     status: configured
 
   - id: network-sensors
@@ -384,7 +475,7 @@ indexes:
   azure: Cloud control-plane, identity, and data-plane logs
   wineventlog: Windows security logs
   os: Linux and host logs
-  network: Network devices and management controllers
+  network: Network devices, management controllers, and cloud flow analytics
   pam: Privileged access records
   hsm: HSM audit records
   storage: Object store audit logs

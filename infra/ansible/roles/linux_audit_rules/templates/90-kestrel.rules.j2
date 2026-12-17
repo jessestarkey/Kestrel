@@ -1,0 +1,5 @@
+## Managed by Ansible (linux_audit_rules). DE-2.5.3.
+## KESTREL's rules, loaded after the STIG's by augenrules.
+{% for r in linux_audit_rules_kestrel %}
+-w {{ r.path }} -p {{ r.perms }} -k {{ r.key }}
+{% endfor %}
