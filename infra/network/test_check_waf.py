@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 CHECK = os.path.join(HERE, 'check_waf.py')
 CLOCK = json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']
 ORIG = open(os.path.join(HERE, 'waf.yaml'), encoding='utf-8').read()
-TUNING = f'    mode: Detection\n    detection_since: {CLOCK}\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n  workbench:'
+TUNING = f'    mode: Detection\n    detection_since: {CLOCK}\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n    sign_in_paths: [/signin-oidc]\n  workbench:'
 PROXY = '  access-proxy:\n    mode: Prevention\n'
 CASES = {
     'an application the edge fronts left out': (PROXY, '  access-proxyy:\n    mode: Prevention\n'),
@@ -27,16 +27,22 @@ CASES = {
     'no methods named': ('    methods: [GET, POST]\n', '    methods: []\n'),
     'a blocked path without its slash': ('    blocked_paths: [/admin/]\n', '    blocked_paths: [admin/]\n'),
     'an unknown mode': (PROXY, '  access-proxy:\n    mode: Off\n'),
-    'Detection with no start date': ('    mode: Prevention\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n  workbench:',
-                                     '    mode: Detection\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n  workbench:'),
-    'Detection past its window': ('    mode: Prevention\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n  workbench:',
+    'no bot rule set': ('  type: Microsoft_BotManagerRuleSet\n', '  type: None\n'),
+    'an older bot rule set': ('  version: "1.1"\n', '  version: "1.0"\n'),
+    'a sign-in limit above its ceiling': ('  requests_per_minute: 20\n', '  requests_per_minute: 90\n'),
+    'sign-in paths left out': ('    sign_in_paths: [/.pomerium/]\n', ''),
+    'no sign-in paths with no reason': ('    no_sign_in: Partner systems', '    reason: Partner systems'),
+    'a sign-in path without its slash': ('    sign_in_paths: [/.pomerium/]\n', '    sign_in_paths: [.pomerium/]\n'),
+    'Detection with no start date': ('    mode: Prevention\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n    sign_in_paths: [/signin-oidc]\n  workbench:',
+                                     '    mode: Detection\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n    sign_in_paths: [/signin-oidc]\n  workbench:'),
+    'Detection past its window': ('    mode: Prevention\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n    sign_in_paths: [/signin-oidc]\n  workbench:',
                                   TUNING.replace(CLOCK, '2020-01-01')),
 }
 
 failed = []
 with tempfile.TemporaryDirectory() as tmp:
     path = os.path.join(tmp, 'waf.yaml')
-    tuning = ORIG.replace('    mode: Prevention\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n  workbench:', TUNING)
+    tuning = ORIG.replace('    mode: Prevention\n    methods: [GET, HEAD, POST]\n    blocked_paths: []\n    sign_in_paths: [/signin-oidc]\n  workbench:', TUNING)
     for name, text in (('the unbroken register', ORIG), ('a policy tuning within its window', tuning)):
         open(path, 'w', encoding='utf-8').write(text)
         r = subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True)

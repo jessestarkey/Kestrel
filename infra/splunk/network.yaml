@@ -32,12 +32,16 @@ kinds:
     sources: [firewalls]
     status: configured
     expect_traffic: true
+  # Each operating site's ground segment zones. Their firewall and Guardian sensor report
+  # from each site's fleet integration, until when the zones carry only the spare station.
+  # NE-1.6.5.
+  operating_sites:
+    sources: [ground-segment-firewalls, ground-segment]
+    status: waits
+    reason: Each site's ground segment firewall takes the conduit rules, and its Guardian sensor reports, when the fleet integrates in Phase 3
+    expect_traffic: false
 
 exceptions:
-  it-ot-dmz:
-    status: waits
-    reason: The IT/OT DMZ is built in Phase 2, and its firewall and the ground segment sensors report from then
-    expect_traffic: false
   # The out-of-band networks carry little but syslog and controller sessions, so an hour
   # of quiet is normal. Their boundary is still on the firewalls' logs.
   dc-oob-management:

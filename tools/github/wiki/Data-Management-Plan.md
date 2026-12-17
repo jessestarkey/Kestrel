@@ -6,7 +6,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 
 **NIST Control Mapping:** SI-12 (partial), SI-12(1) (partial), SI-12(2) (partial), and SA-8(33) (full), held through DA-1.9.
 
-> **Phasing.** This plan is approved in late Phase 1, before prior collection arrives over F28. The attribute schema, retention schedule, and minimization rules apply from then. Provenance checks at use, threat detection, DLP, insider risk analytics, rights protection, and encryption by label start in Phase 2. Partner rights protection is set up as each partner onboards in Phase 3.
+> **Phasing.** This plan was approved in late Phase 1, before prior collection arrived over F28. The attribute schema, retention schedule, minimization rules, labels, source register, and provenance ledger apply now. Provenance checks at use, threat detection, DLP, insider risk analytics, rights protection, and encryption by label take effect during Phase 2, each as its component is built. Partner rights protection is set up as each partner onboards in Phase 3.
 
 ---
 
@@ -15,12 +15,12 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 1.2 |
-| Date | 2028-06-30 |
+| DMP Version | 1.3 |
+| Date | 2028-07-18 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 1.0 |
+| Source SIP Version | 1.2 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -31,10 +31,13 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | 1.0 | 2028-05-12 | Data Team lead, with the intelligence mission leads and the privacy officer | Approved by the Configuration Control Board in decision CCB-2027-104. Made the retention schedule and minimization rules a checked file, with a governing schedule for every record class. Lengthened identity records to 6 years after the account ends and code and configuration to 5 years after retirement, as GRS 3.2 item 031 and GRS 3.1 item 030 require. Named a disposition method for every class (DA-1.9.1 to DA-1.9.4) |
 | 1.1 | 2028-06-03 | Data Team lead | Added Labels and discovery to Section 1, with the label set, the store register, and the classification sweep |
 | 1.2 | 2028-06-30 | Data Team lead | Added the attribute schema, its mapping from labels, and its policy tests to Section 1, and the source register, ingest gate, and provenance ledger to Section 2. Corrected six information class names the source had cut short |
+| 1.3 | 2028-07-18 | Data Team lead | The first annual review. Rewrote the phasing note for Phase 2, aligned the purge and destroy methods with the media procedures, and added a trigger for new feeds |
 
 ---
 
 ## Purpose and Scope
+
+*Traces to DA-1.9.1.*
 
 This DMP covers every kind of data inside KESTREL's boundary, as the CCSD's 18 information types list it. Data Discovery, Labeling, and Classification (`DA-1.1`) checks that list against what is actually stored. The privacy program governs who is accountable for personal information. This plan sets only the technical rules for it. The media marking, handling, and sanitization procedures sit in the [Media Protection Procedures](Media-Protection-Procedures), and this plan names which method each disposition uses.
 
@@ -93,7 +96,7 @@ Each sweep's results are checked against CCSD Section 2, the discovery scope, an
 
 *Traces to DA-1.3.1, DA-1.3.2, DA-1.3.3, and DA-1.4.2.*
 
-**The source register.** *Traces to DA-1.3.1.* Every feed KESTREL ingests is registered in [`infra/catalog/feeds.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/feeds.yaml). Each entry names the feed's owner, the flow that carries it, its transfer, the basis that authorizes it, the stores it may land in, and the CCSD rows it may carry. Two feeds are active in Phase 1. The first is `prior-collection`, the government's prior collection over F28. The second is `training-release`, the records each zone's owner releases to the ML training zone over F18. Aircraft recordings, federated updates, analyst reports and corrections, and IL6 releases are registered as planned, with the phase each starts in. A planned feed becomes active only through a merge request the Data Team lead approves.
+**The source register.** *Traces to DA-1.3.1.* Every feed KESTREL ingests is registered in [`infra/catalog/feeds.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/feeds.yaml). Each entry names the feed's owner, the flow that carries it, its transfer, the basis that authorizes it, the stores it may land in, and the CCSD rows it may carry. Two feeds are active as Phase 2 opens. The first is `prior-collection`, the government's prior collection over F28. The second is `training-release`, the records each zone's owner releases to the ML training zone over F18. Aircraft recordings, federated updates, analyst reports and corrections, and IL6 releases are registered as planned, with the phase each starts in. A planned feed becomes active only through a merge request the Data Team lead approves.
 
 **The ingest gate.** Every ingest job, the media intake station's included, asks the [ingest gate](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/ingest_gate.py) before it writes an object. The job writes the feed's id as the object's `kestrel-source` label. The gate refuses an object from an unregistered or planned feed, one bound for a store its feed may not reach, or one whose row the feed or the store may not carry. It also refuses an object missing a required label. Each refusal is logged and goes to the Data Team, and the object stays in staging.
 
@@ -216,9 +219,9 @@ Four kinds of schedule govern the classes:
 <!-- disposition:start -->
 | Method | What it does | NIST SP 800-88 Rev. 2 method |
 |---|---|---|
-| Deleted with every version purged | Deleted when its lock ends, with every object version purged. Media leaving service later is purged under Media Protection. | None, no media is sanitized |
-| Purged on site | Purged on site with Blancco, verified, and recorded on a certificate of sanitization before the media leaves KESTREL's control. | Purge |
-| Destroyed | Purged, then shredded on site, with a certificate of destruction naming the media's serial number. | Destroy |
+| Deleted with every version purged | Deleted when its lock ends, with every object version purged. Media leaving service later is sanitized under Media Protection Section 3. | None, no media is sanitized |
+| Purged on site | Purged on site with Blancco, verified, and recorded on a signed certificate of sanitization before the media is reused inside KESTREL. Media leaving KESTREL is destroyed. | Purge |
+| Destroyed | Purged, then shredded on site, with a signed certificate of destruction naming the media's serial number. | Destroy |
 | Cryptographic erase | The backup set's key is destroyed, which leaves every copy unreadable, under the KMP. | Purge |
 | Zeroized | Zeroized in the HSM or crypto module under the KMP, and the module destroyed at its end of life. | Purge |
 | Revoked and destroyed | Revoked at its source and deleted from every vault, under the KMP and the AMP. | None, no media is sanitized |
@@ -274,6 +277,8 @@ An exception is requested in Jira with the reason. The zone's data owner and the
 
 ## Approval
 
+*Traces to DA-1.9.4.*
+
 **Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-104](Configuration-Control-Board-Decision-Log). Before it did, the intelligence mission leads approved the retention periods for their data, and the privacy officer approved the handling of personal information and every minimization rule (Notional). The Security Team reviewed the plan against the SADD's Data design. Rules marked from Phase 2 or Phase 3 take effect when their components arrive.
 
 **Circulated To:** the Data Team, the mission teams, the ML Team, the Platform Team, the Security Team, the privacy officer, the foreign disclosure officer, the PSO, and the component records officer.
@@ -290,12 +295,15 @@ An exception is requested in Jira with the reason. The zone's data owner and the
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor, starting one year after version 1.0's approval.
+*Traces to DA-1.9.5.*
+
+**Review Cadence:** Annually, as a floor. Each review compares every section with what is built, checks the retention schedule and minimization rules against the CCSD and the data KESTREL actually holds, and records its findings beside DA-1.9.5's evidence. The first review was held in July 2028, early in Phase 2, and the next is due by 2029-05-12, a year after version 1.0's approval.
 
 **Revision Triggers:**
 - A new payload vendor, data source, or information type
 - A first dataset release outside the program
 - A change to the DLP, rights protection, or discovery tools
+- A planned feed in the source register becoming active
 - A change to a records schedule or other governing requirement, including the component records officer's confirmation of a schedule item
 - A finding that a retention period, a technique, or a minimization rule no longer matches what KESTREL holds
 - A product substitution recorded in the Security Implementation Plan, for any product this document names

@@ -1,0 +1,45 @@
+# Traffic between the ground segment's zones, held to the conduit model. NE-1.6.5.
+#
+# infra/network/ot-zones.yaml lists every conduit rule a ground segment firewall carries,
+# and the hub rules that reach the IT/OT DMZ's components. check_ot_zones.py confirms the
+# first search names each of them, so a rule added to the model without the detection, or
+# the reverse, fails the check. The segment lookup names each end of a session, so a
+# session between an OT zone and any IT segment but the DMZ is a finding wherever it was
+# logged. The second search reads the Guardian sensors' learned-behavior alerts, which
+# see conversations inside a zone that no firewall logs.
+detections:
+  - name: Zone-to-zone flow outside the conduit model
+    description: A session between the ground segment's zones, or between a zone and the IT/OT DMZ, matched no conduit rule in the zone model, was denied at a conduit, carried a control system application outside the station's own conduits, or joined an OT zone to an IT segment other than the DMZ. Fleet Operations and the Security Team investigate it as a possible breach of the segmentation, under CMP Section 8. A session a firewall allowed means the running policy differs from the model, which the Platform Team reverts first. NE-1.6.5.
+    search: >-
+      index=pan sourcetype="pan:traffic" (src_segment="os*" OR dest_segment="os*" OR src_segment="it-ot-dmz" OR dest_segment="it-ot-dmz")
+      | eval conduit_rule=if(rule IN ("c1-command-uplink", "c1-telemetry-downlink", "c2-launch-control", "c3-site-services", "c4-recordings-to-workstation", "c5-station-staging", "c5-logs-to-relays", "c5-time-and-revocation", "c5-brokered-maintenance", "c6-workstation-staging", "f3-staging-to-data-lake", "f6-packages-to-staging", "f22-maintenance-to-jump-hosts", "f10-telemetry-to-monitoring", "f35-releases-to-datacenter", "f48-scanning"), "yes", "no")
+      | eval ot_end=if(like(src_segment, "os%") OR like(dest_segment, "os%"), "yes", "no")
+      | eval it_end=if((isnotnull(src_segment) AND NOT like(src_segment, "os%") AND src_segment!="it-ot-dmz") OR (isnotnull(dest_segment) AND NOT like(dest_segment, "os%") AND dest_segment!="it-ot-dmz"), "yes", "no")
+      | eval control_outside=if(app IN ("kestrel-uas-command", "kestrel-uas-telemetry", "kestrel-launch-control") AND NOT rule IN ("c1-command-uplink", "c1-telemetry-downlink", "c2-launch-control"), "yes", "no")
+      | where action!="allowed" OR conduit_rule="no" OR control_outside="yes" OR (ot_end="yes" AND it_end="yes")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(action) AS action values(rule) AS rule values(dvc_name) AS firewall
+      BY src_segment dest_segment src_ip dest_ip app
+      | table first_seen last_seen firewall rule src_segment src_ip dest_segment dest_ip app action count
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src_ip, dest_ip, app]
+    drilldown:
+      name: Every session between the two hosts over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h
+
+  - name: Guardian sensor saw an unlearned link in the ground segment
+    description: A Guardian sensor at an operating site reported a new link, a new node, a new function code, or an unknown protocol that its learned baseline does not hold. Inside a zone no firewall sees the traffic, so this is the only record of it. Fleet Operations confirms whether a maintenance window explains it, and the Security Team investigates any it does not. NE-1.6.5.
+    search: >-
+      index=ot type_id IN ("VI:NEW-LINK", "VI:NEW-NODE", "VI:NEW-FUNC-CODE", "VI:KB:UNKNOWN-PROTOCOL")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(type_id) AS alert_type BY src_ip dest_ip protocol
+      | table first_seen last_seen alert_type src_ip dest_ip protocol count
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src_ip, dest_ip]
+    drilldown:
+      name: The sensor's alerts for the two hosts over the last day
+      search: index=ot src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h

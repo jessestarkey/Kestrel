@@ -15,12 +15,12 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.3 |
-| Date | 2028-06-30 |
+| KMP Version | 1.4 |
+| Date | 2028-07-18 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.28 |
+| Source SIP Version | 1.2 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -45,6 +45,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.1 | 2028-03-27 | KESTREL Tier 0 administrators, with the PMO ISSE | Published the key ownership mapping as data and added each tier's availability, rotation, recovery, and separation requirements and the services where a customer-managed key does not fit, to Section 2. Recorded SSH's CNSA 1.0 crypto policy in Section 1. For DA-2.3.2, DA-2.5.1, and DA-2.5.2 |
 | 1.2 | 2028-05-12 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the service account authentication profile to Section 4 |
 | 1.3 | 2028-06-30 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Section 6, Remote Access Credentials |
+| 1.4 | 2028-07-18 | KESTREL Tier 0 administrators, with the PMO ISSE | The first annual review. Added the non-compliant cryptography scan to Section 1, pointed Section 3 to the escrow register and runbook, and added the certificate inventory and dashboard to Section 4. Corrected stale counts and traces |
 
 ---
 
@@ -60,7 +61,7 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 *Traces to DA-2.2.1 to DA-2.2.3, DA-3.1.1, DA-3.1.2, and DA-3.2.1 to DA-3.2.3.*
 
-**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes. Each entry in the cryptographic inventory names the module it runs on, so the two files together record which algorithms each system uses through which module. Six uses run on a module not yet identified, and DA-3.1.3's estate scan names them in Phase 2.
+**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes. Each entry in the cryptographic inventory names the module it runs on, so the two files together record which algorithms each system uses through which module. Seven uses run on a module the repository does not yet record, and each is an open finding of the estate scan below, due 2028-10-12.
 
 **Algorithms.** KESTREL is a national security system, so it uses the CNSA algorithms CNSSP 15 requires.
 
@@ -88,13 +89,20 @@ Two services fall short of this table, and the cryptographic inventory records b
 
 **SSH and RDP.** Every RHEL 9 server runs the STIG's FIPS crypto policy narrowed by a KESTREL module, as `FIPS:KESTREL-CNSA`. SSH therefore offers only AES-256 in GCM or CTR mode, SHA-512 MACs, ECDH on P-384 or the 4096-bit and 8192-bit Diffie-Hellman groups, and a P-384 host key. Those lists are narrower than the ones RHEL-09-255065 and RHEL-09-255075 compare against, so the STIG tailoring records three deviations, and the [`remote_access_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/remote_access_hardening) role verifies the generated lists on every run. SSH takes keys only, never passwords. Windows servers accept RDP only with Network Level Authentication over TLS, under a certificate from the `KESTRELWorkloadTLS` profile. Schannel's default suites still include AES-128 and P-256, which the cryptographic inventory records as mitigation M12 until the suite and curve order policies are set.
 
-**Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage that accepts plain HTTP, storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies. Scanning for anything that slips past both starts in Phase 2.
+**Enforcement.** The cryptographic baseline initiative in Azure Policy denies storage that accepts plain HTTP, storage and SQL below TLS 1.2, and Key Vault keys below RSA-3072 or on any curve but P-384. Conftest checks each OpenTofu plan against the same rules before it applies.
 
 **Checking the baseline.** A check in the Validate infrastructure workflow compares every TLS setting in the repository with the tables above. It covers the edge, Splunk, the Istio gateways, the storage, SQL, and Event Hub minimums, and the mesh baseline. A Splunk detection flags any connection Corelight sees to a KESTREL service over HTTP, LDAP without TLS, or another plaintext protocol. This section is reviewed whenever the approved algorithm baseline changes, as well as each year, and the check and detection change with it.
 
 **Provider endpoints.** A provider-managed endpoint presents the provider's certificates under its own minimum TLS setting. Azure Policy enforces TLS 1.2 as that minimum. Where a provider's suites fall outside the table, the cryptographic inventory records them, and the ISSM tracks them as a known exception.
 
-**Exceptions.** A service that cannot meet this baseline needs an exception under the exception process (`GV-2.2`). The exception names the service, the gap, the compensating measure, and an end date. Scans of code, configuration, and traffic with Keyfactor and ACAS flag any use outside the baseline.
+**Finding what slips past.** *Traces to DA-3.1.3.* An estate scan compares what each service, endpoint, certificate, key store, and module actually uses with the tables above. Five sources feed it. ACAS's TLS, SSH, and certificate plugins cover every host it reaches, alongside Keyfactor's weekly discovery and the key job's daily read of every vault. The weak-cryptography detections on the wire and each inventory entry's module survey complete it. A [scan script](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.py) reads the baseline from this section's tables, so the scan and the plan cannot differ, and names the rule each use breaks. Every use outside the baseline becomes a finding in [`infra/crypto/noncompliance.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.yaml), with one of two dispositions:
+
+1. **Remediate.** The owner brings the use into the baseline within 30 days for a High finding, 90 days for a Moderate one, and 180 days for a Low one. High means internet-facing or mission-critical and below CNSA 1.0.
+2. **Mitigation.** A use that cannot be fixed yet, because a provider or supplier controls it, joins the cryptographic inventory's mitigations below, each with its own review date.
+
+A check in the Validate infrastructure workflow fails on an open remediation past its due date, a mitigation that names another entry, and an unidentified module with no finding. The first scan, in July 2028, raised twelve findings. Seven ask an owner to record the module and FIPS mode a product runs, and one extends the KESTREL-CNSA crypto policy from SSH to TLS on RHEL. The other four are uses the inventory already carries as mitigations M1, M10, M11, and M12.
+
+**Exceptions.** A service that cannot meet this baseline and is not a mitigation needs an exception under the exception process (`GV-2.2`). The exception names the service, the gap, the compensating measure, and an end date.
 
 **CNSA 2.0 transition.** The cryptographic inventory records every use of quantum-vulnerable public-key cryptography. The transition follows this order:
 
@@ -131,7 +139,7 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-2.5.2, DA-3.1.4, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
+*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-2.5.2, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
 
 **Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups. Each class of data is assigned a key ownership tier by its label, the CCSD row Data Discovery, Labeling, and Classification (`DA-1.1`) writes, never by the system that holds it. The mapping is published once, as data, in [`infra/crypto/keys/ownership.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/ownership.yaml). The key register, the encryption at rest initiative, and the encryption compliance comparison all read it, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/check_ownership.py) in the Validate infrastructure workflow holds this table to it.
 
@@ -212,7 +220,7 @@ The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree
 
 ## 3. Key Lifecycle Management
 
-*Traces to DA-3.5.1 to DA-3.5.4, AP-2.13.1, and RC-2.2.2.*
+*Traces to DA-3.5.1 to DA-3.5.4, AP-2.13.1 to AP-2.13.3, and RC-2.2.2.*
 
 **Rotation.** Key Vault rotates the keys it generates on this cadence. Imported keys cannot rotate in place, so a [daily job](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/rotate-cmk.yml) on the key import host reads each key from both of its vaults. A key within 30 days of expiry gets a new version, generated in the HSMs and imported into both vaults. A key missing from either vault is imported there. Two vaults holding different material stop the job and page the Security Team, and the job never overwrites either one. A new etcd key version also needs a merge request, since each cluster's KMS setting names the version.
 
@@ -257,13 +265,15 @@ A check in the Validate infrastructure workflow tests the file against each rule
 
 **HSM audit.** Each client's hardserver sends the modules' audit records as UDP syslog, set in its `[auditlog_settings]`, and the [`hsm_audit`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/hsm_audit) Ansible role forwards them to Splunk's `hsm` index. Splunk alerts when an HSM client host sends no audit records for an hour. UDP gives no delivery guarantee, so the nShield Audit Log Service also keeps each module's signed logs in a local database on the client. The Security Team exports from it with `nshieldaudit` during an investigation.
 
-**Escrow and recovery.** Keys whose loss would destroy data are escrowed in the alternate site's HSM under split knowledge. Backup keys are the main case: the alternate site's KeyControl node holds every one, and KeyControl's own backup, sealed under the security world, is kept at the alternate site and never written to Veeam. Each year a restore at the alternate site decrypts one copy of each job with the data center's node switched off. Recovering an escrowed key needs a quorum of two of the four administrator cards. The ISSM and a Tier 0 administrator must both approve it first, on a Jira Service Management record. A recovery is allowed only when the operational key is lost, destroyed, or unusable, and the Security Team is told at once. Destroying a backup job's key pair at both KeyControl nodes sanitizes that job's copies, as the IRP's spill procedure uses.
+**Escrow and recovery.** *Traces to DA-3.5.4.* Keys whose loss would destroy data are escrowed at the alternate site under split knowledge. The [escrow register](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/escrow.yaml) names three escrowed classes. First, the backup job keys: the alternate site's KeyControl node holds every one, and KeyControl's own backup, sealed under the security world, is kept there and never written to Veeam. Second, the security world itself, whose files the standby HSM holds. Third, the customer-managed keys, held in each recovery vault and as originals in the security world. Signing keys, datalink traffic keys, and certificates are not escrowed, since a new key replaces a lost one without losing data.
+
+Recovering an escrowed key needs the quorum of the card set that guards it, two of four administrator cards or two of three kek-export cards. The ISSM and a Tier 0 administrator must both approve it first, on a Key Recovery request in Jira Service Management, and two other card holders perform it. A recovery is allowed only when the operational key is lost, destroyed, or unusable, and the Security Team is told at once. The [Key Escrow and Recovery](Key-Escrow-and-Recovery) runbook sets out each step. Recovery is rehearsed each year at the alternate site against one real key of each class, starting 2028-10-16. A check in the Validate infrastructure workflow holds the register to the security world, the separation register, and the backup key settings. Destroying a backup job's key pair at both KeyControl nodes sanitizes that job's copies, as the IRP's spill procedure uses.
 
 ---
 
 ## 4. Certificate Management
 
-*Traces to DA-3.7.1, DA-3.7.2, DA-3.8.1, DA-3.8.2, DA-3.9.1, and DA-3.9.3.*
+*Traces to DA-3.7.1, DA-3.7.2, DA-3.8.1, DA-3.8.2, and DA-3.9.1 to DA-3.9.3.*
 
 **Issuers.** Active Directory Certificate Services issues KESTREL's device, workload, and code-signing certificates under the HSM-held root. Keyfactor Command distributes them and keeps the inventory. The PMO ISSE confirms the root's approval under DoDI 8520.02. Each online issuing authority signs with SHA-384, which the [`adcs_authority`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/adcs_authority) Ansible role sets, since AD CS signs with SHA-256 unless told otherwise. A certificate signed before that setting keeps its hash until it renews. User, partner, and edge server certificates come from DoD PKI and External Certificate Authorities, whose trust anchors the identity provider holds.
 
@@ -309,6 +319,18 @@ A lead time must be at least a tenth of the certificate's life and cover three t
 
 Keyfactor writes each alert to the issuing authority hosts' event log, which Splunk already collects, and an expiry finding goes to the team the certificate's Owner metadata names. A check in the Validate infrastructure workflow tests the watches and the revocation procedures against this section, with a test that proves 24 broken settings are rejected.
 
+**Inventory and dashboard.** *Traces to DA-3.9.2.* Keyfactor Command holds the authoritative inventory of every certificate KESTREL issues or trusts. Each certificate carries its owner, purpose, issuing authority, expiry, and binding location. Keyfactor reads the authority and the expiry from the certificate, and the other three are required metadata, so the request workflow refuses an enrollment that leaves one empty. The Owner field takes the tagging framework's team values, and Purpose takes a profile or external anchor from the table above. The fields, what counts as managed, and the dashboard are declared in [`infra/crypto/pki/inventory.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/pki/inventory.yaml).
+
+The KESTREL Certificate Estate dashboard in Keyfactor has five panels, and the unmanaged count leads, since it measures the gap between what KESTREL manages and what it runs:
+
+1. Unmanaged certificates that discovery found, by site and issuer
+2. Coverage, the managed share of everything found, by profile and by site
+3. Certificates inside their profile's alert lead time, by owner
+4. Certificates outside Section 1's baseline, from the same collection the third watch alerts on
+5. Managed certificates with missing or invalid metadata
+
+The on-duty Tier 0 administrator reviews it each week and assigns an owner to each unmanaged certificate, which then renews under its profile or is removed. A check in the Validate infrastructure workflow holds the file to the profiles, the watches, and the tagging framework.
+
 **Revocation.** A certificate is revoked on compromise, decommissioning, a change of role, or a manual replacement, under the cases in [`revocation.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/pki/revocation.yaml) and the [Certificate Revocation](Certificate-Revocation) runbook. The owning team, the Security Team, or the ISSM may request a revocation. A Tier 0 administrator other than the requester authorizes each one in Keyfactor, which records both. A compromise is revoked within an hour, and a decommissioning or role change within a day. The dedicated break-glass CA's revocation list has a seven-day validity, as the AMP sets out.
 
 The updated revocation list and OCSP responses publish within one hour. The runbook publishes a new list at once with `certutil -crl`, and the Online Responder reloads every 15 minutes. Base lists last seven days and delta lists one day, which bounds how long a relying party that caches a list can keep an old one. Splunk raises a high finding when an authority revokes a certificate and publishes no list within the hour.
@@ -321,7 +343,7 @@ Even so, a relying party that checks only a cached revocation list sees a revoca
 
 ## 5. Secrets Vault Access
 
-*Traces to DA-3.6.1, DA-3.6.2, DA-3.10.1, DA-3.12.1, and DA-3.12.2.*
+*Traces to DA-3.6.1, DA-3.6.2, DA-3.10.1, DA-3.10.2, DA-3.12.1, and DA-3.12.2.*
 
 **Roles.** Key administrators, key users, and key auditors are separate roles, and no identity holds two of them. The [separation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/separation.yaml) names who holds each role for each key service, and who authorizes administration and use. A check in the Validate infrastructure workflow tests it against the vault module, the identity baseline, the security world, and Azure Policy, with a test that proves 18 broken settings are rejected.
 
@@ -392,13 +414,14 @@ Every credential that authenticates a remote or management session is managed, a
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. The first review falls due within a year of the approval date, under DA-3.13.3.
+**Review Cadence:** Annually, as a floor, under DA-3.13.3. Each review compares every section with what is built, checks each section's traced activities against the board, and records its findings beside the activity's evidence. The first review was held in July 2028, early in Phase 2, and the next is due by 2029-03-01, a year after version 1.0's approval.
 
 **Revision Triggers:**
 - A change to the approved algorithm baseline
 - A change to a key tier, the HSMs, or the program PKI
 - A new class of data, or a managed service that cannot take a customer-managed key
-- A CNSA 2.0 transition milestone, including the cryptographic inventory's completion in Phase 2
+- A CNSA 2.0 transition milestone, including the dated transition sequence Section 1 awaits
+- A finding of the estate scan that changes the baseline, or a mitigation that closes
 - A lost aircraft or a key compromise that tested this plan
 - A change to a governing requirement, such as CNSSP 15
 - A product substitution recorded in the Security Implementation Plan, for any product this document names

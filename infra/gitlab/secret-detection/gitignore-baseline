@@ -1,0 +1,23 @@
+# The ignore rules every program repository carries in its .gitignore. ID-3.6.3, under
+# AMP Section 9. They keep the files a secret most often lives in from ever being staged,
+# ahead of the Gitleaks pre-commit hook and GitLab's push protection.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.kdbx
+*.tfvars.local
+*.auto.tfvars.local
+kubeconfig
+.kube/
+.azure/
+.netrc
+.npmrc
+.pypirc
+id_rsa*
+id_ecdsa*
+id_ed25519*

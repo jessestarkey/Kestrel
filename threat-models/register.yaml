@@ -64,24 +64,27 @@ models:
     intake: gitlab.yaml
     rigor: full
     status: pending
-    # Due 2028-03-31, re-dated under POAM-2028-004.
-    due: 2028-06-30
+    # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its
+    # 2028-06-30 rebaseline, since no model was started.
+    due: 2028-09-30
 
   - id: TM-003
     application: Artifactory
     intake: artifactory.yaml
     rigor: data-flow
     status: pending
-    # Due 2028-03-31, re-dated under POAM-2028-004.
-    due: 2028-06-30
+    # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its
+    # 2028-06-30 rebaseline, since no model was started.
+    due: 2028-09-30
 
   - id: TM-004
     application: Dependency-Track
     intake: dependency-track.yaml
     rigor: data-flow
     status: pending
-    # Due 2028-03-31, re-dated under POAM-2028-004.
-    due: 2028-06-30
+    # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its
+    # 2028-06-30 rebaseline, since no model was started.
+    due: 2028-09-30
 
   - id: TM-005
     application: Onboard detection

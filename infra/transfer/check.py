@@ -4,7 +4,7 @@ The rules, from the SADD's design for DA-2.3:
   (1) Every path is a data flow the system description lists, uses HTTPS or SFTP, or
       records why a product's own TLS-protected protocol stands in for them.
   (2) Where the shared rule base carries a path's flow, it allows the protocol the path
-      uses, and no rule anywhere allows FTP, TFTP, or Telnet by application or port.
+      uses, or the application a DMZ-brokered path names for its second leg, and no rule anywhere allows FTP, TFTP, or Telnet by application or port.
   (3) Every path that carries files today names log sources Splunk receives, and every
       path says where each required field comes from, the destination included.
   (4) SFTP paths rely on the SFTP subsystem logging each file and its size, so the SSH
@@ -58,8 +58,11 @@ for name, svc in (rb.get('services') or {}).items():
         errors.append(f'service {name}: opens port {sorted(ports & PLAINTEXT_PORTS)}, used by FTP, Telnet, or TFTP')
 for p in reg['paths']:
     rules = [r for r in rb['rules'] if p.get('flow') in r.get('flows', []) and r['action'] == 'allow']
-    if rules and p.get('protocol') in APP and not any(APP[p['protocol']] in r['applications'] for r in rules):
-        errors.append(f"{p['id']}: the rule base carries {p['flow']} but does not allow {APP[p['protocol']]} for it")
+    # A path brokered through the IT/OT DMZ may name the application of its second leg,
+    # from the DMZ to its destination, which is the only leg the shared rule base carries.
+    want = {APP.get(p.get('protocol')), p.get('hub_application')} - {None}
+    if rules and p.get('protocol') in APP and not any(want & set(r['applications']) for r in rules):
+        errors.append(f"{p['id']}: the rule base carries {p['flow']} but does not allow {' or '.join(sorted(want))} for it")
 
 # (3) Logging.
 for p in reg['paths']:

@@ -1,0 +1,151 @@
+# Non-compliant cryptographic usage, found and driven to a disposition. DA-3.1.3, under
+# KMP Section 1.
+#
+# The estate scan compares what services, endpoints, certificates, key stores, and modules
+# actually use with the KMP's approved baseline. noncompliance.py turns each scanner's
+# export into observations and finds every one outside the baseline. Each such use is a
+# finding here, and every finding has one of two dispositions:
+#   remediate   the owner brings the use into the baseline by its due date
+#   mitigation  the use cannot be fixed yet, so it joins the cryptographic inventory's
+#               mitigations (inventory.yaml), each with its own review date
+# check_noncompliance.py holds this file to the inventory, the module inventory, and the
+# clock, and fails on a use the scan found that no finding covers.
+#
+# NOTIONAL: KESTREL is fictional. The first estate scan's results are Notional.
+
+# Where observations come from. Each source covers one part of the estate.
+sources:
+  - id: acas
+    covers: Every host and service endpoint ACAS reaches, through its TLS version, cipher suite, SSH algorithm, and certificate plugins
+    runs: With each ACAS credentialed scan cycle under the VPMP
+  - id: keyfactor-discovery
+    covers: Every certificate presented on KESTREL's networks, issued by KESTREL or not
+    runs: Weekly, as the fourth certificate watch in monitoring.yaml
+  - id: vault-keys
+    covers: Every key in each spoke's vault and recovery vault, read by the key job's vault reader
+    runs: Daily, with the key rotation job
+  - id: weak-crypto-detection
+    covers: Sessions on the wire that negotiate below the baseline, from the Splunk weak-cryptography detections
+    runs: Continuously
+  - id: module-survey
+    covers: The module and operating mode each inventory entry runs through, recorded by its owner from the running product
+    runs: With each annual inventory review, and when an entry is added
+
+# How long a remediation may take, by severity. A finding is High when the use is
+# internet-facing or mission-critical and below CNSA 1.0, Moderate when it is internal or
+# its module is unconfirmed, and Low when the gap is in a dev/test service only.
+due_days: { High: 30, Moderate: 90, Low: 180 }
+
+findings:
+  - id: CF-2028-001
+    target: Splunk forwarders and indexers
+    rule: module-unlisted
+    inventory: splunk-forwarding
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Security
+    due: 2028-10-12
+    action: Record whether Splunk runs in FIPS mode and which validated module it uses, add the module to fips-modules.yaml, and enable FIPS mode if it is off
+  - id: CF-2028-002
+    target: Infoblox NIOS syslog over STCP
+    rule: module-unlisted
+    inventory: syslog-senders
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Platform
+    due: 2028-10-12
+    action: Record NIOS's FIPS mode and its validated module, and add the module to fips-modules.yaml
+  - id: CF-2028-003
+    target: Infoblox NIOS DNSSEC signing
+    rule: module-unlisted
+    inventory: dnssec
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Platform
+    due: 2028-10-12
+    action: Record the module NIOS signs zones with, which is likely the one CF-2028-002 records for the same appliance, and confirm its algorithm list
+  - id: CF-2028-004
+    target: Dependency-Track's outbound TLS and GitHub App signing
+    rule: module-unlisted
+    inventory: advisory-feeds
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Platform
+    due: 2028-10-12
+    action: Record the Java runtime's security provider in the container and its FIPS state on the FIPS-enabled nodes, and add the module it uses
+  - id: CF-2028-005
+    target: Istio mesh gateways and sidecars
+    rule: module-unlisted
+    inventory: mesh-ca
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Platform
+    due: 2028-10-12
+    action: Record the TLS library the AKS mesh add-on's proxies use and whether it runs a validated build, which Microsoft's add-on pages do not state
+  - id: CF-2028-006
+    target: cert-manager's requests to Keyfactor
+    rule: module-unlisted
+    inventory: workload-certs
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Platform
+    due: 2028-10-12
+    action: Record the build of cert-manager the clusters run and its cryptographic library, and choose a validated build if the upstream one is not
+  - id: CF-2028-007
+    target: Entrust KeyControl nodes dc-kc-01 and alt-kc-01
+    rule: module-unlisted
+    inventory: backup-encryption
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Platform
+    due: 2028-10-12
+    action: Record KeyControl's FIPS mode and validated module, and add it to fips-modules.yaml
+  - id: CF-2028-008
+    target: RHEL 9 services that take TLS through the system's OpenSSL, outside SSH
+    rule: tls-group
+    inventory: rhel-ssh
+    severity: Moderate
+    found: 2028-07-14
+    disposition: remediate
+    owner: Platform
+    due: 2028-10-12
+    action: Extend the KESTREL-CNSA crypto policy module from SSH to OpenSSL and GnuTLS, so TLS on RHEL offers only P-384 and the KMP's suites, as mitigation M6 left open
+  - id: CF-2028-009
+    target: Analyst-facing applications at the DMZ edge
+    rule: tls-suite
+    inventory: edge-tls-analysts
+    severity: Moderate
+    found: 2028-07-14
+    disposition: mitigation
+    mitigation: M1
+  - id: CF-2028-010
+    target: Windows servers' RDP listeners
+    rule: tls-suite
+    inventory: windows-rdp
+    severity: Moderate
+    found: 2028-07-14
+    disposition: mitigation
+    mitigation: M12
+  - id: CF-2028-011
+    target: The GitHub App key Dependency-Track signs with
+    rule: key-strength
+    inventory: advisory-feeds
+    severity: Low
+    found: 2028-07-14
+    disposition: mitigation
+    mitigation: M10
+  - id: CF-2028-012
+    target: Veeam's key wrap requests to KeyControl
+    rule: key-hash
+    inventory: backup-encryption
+    severity: Moderate
+    found: 2028-07-14
+    disposition: mitigation
+    mitigation: M11

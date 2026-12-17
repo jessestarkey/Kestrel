@@ -1,0 +1,65 @@
+# The certificate inventory and its dashboard. DA-3.9.2, under KMP Section 4.
+#
+# Keyfactor Command holds the authoritative inventory of every certificate KESTREL issues
+# or trusts. Each certificate carries five things: its owner, purpose, issuing authority,
+# expiry, and binding location. Keyfactor reads the authority and the expiry from the
+# certificate itself. The other three are metadata fields, and Keyfactor's request
+# workflow refuses an enrollment that leaves one empty. Discovery adds certificates
+# KESTREL did not issue, which have no metadata until someone claims them.
+#
+# check_estate.py tests this file against certificate-profiles.yaml, monitoring.yaml,
+# renewal.yaml, and the tagging framework's owner values.
+#
+# NOTIONAL: KESTREL is fictional. Keyfactor's live inventory and its counts are Notional.
+
+metadata:
+  - field: Owner
+    meaning: The team accountable for the certificate, which gets its expiry alert
+    values: the owner-team values in infra/inventory/tagging.yaml
+    required: true
+  - field: Purpose
+    meaning: The certificate profile it was issued under, or the external anchor it chains to
+    values: the profile and external anchor ids in certificate-profiles.yaml
+    required: true
+  - field: BindingLocation
+    meaning: Where the certificate is presented, as a certificate store, a cluster secret, or an Assets key for a device
+    values: free text, matched by the daily probe for endpoints in renewal.yaml
+    required: true
+from_certificate: [Issuer, NotAfter, KeyType, KeySize, SignatureAlgorithm]
+
+# What counts as managed. A certificate is managed when Keyfactor holds it with every
+# required field filled and it sits in a store Keyfactor manages or on a device
+# autoenrollment renews. Every other certificate discovery finds is unmanaged.
+managed_when: [every required metadata field filled, held in a Keyfactor-managed store or renewed by autoenrollment or istiod]
+
+# The dashboard, in Keyfactor Command, with one panel per view. The unmanaged count leads,
+# since it measures the gap between what KESTREL manages and what it runs. Each panel is
+# backed by a Keyfactor collection whose name the panel gives.
+dashboard:
+  name: KESTREL Certificate Estate
+  home: Keyfactor Command's dashboard, shared with the Platform Team, the Security Team, and every team lead
+  reviewed: Weekly, by the Platform Team's on-duty Tier 0 administrator, who assigns an owner to each unmanaged certificate
+  panels:
+    - id: unmanaged
+      shows: Certificates discovery found on KESTREL's networks that are not managed, by site and issuer
+      collection: KESTREL unmanaged
+    - id: coverage
+      shows: Managed certificates as a share of all certificates found, by profile and by site
+      collection: KESTREL managed
+      by: [profile, site]
+    - id: expiring
+      shows: Certificates inside their profile's alert lead time from monitoring.yaml, by owner
+      collection: KESTREL expiring
+    - id: outside-baseline
+      shows: Certificates outside KMP Section 1's baseline, the same collection the third watch alerts on
+      collection: KESTREL outside the baseline
+    - id: missing-metadata
+      shows: Managed certificates whose Owner, Purpose, or BindingLocation is empty or not an allowed value
+      collection: KESTREL missing metadata
+
+# The views the SADD asks for, and the panel that gives each.
+required_views:
+  coverage: coverage
+  upcoming expirations: expiring
+  non-compliant: outside-baseline
+  unmanaged: unmanaged

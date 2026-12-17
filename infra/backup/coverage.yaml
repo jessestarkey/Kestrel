@@ -227,7 +227,8 @@ systems:
     status: planned
   - name: Edge services
     segment: DMZ
-    resource_types: [azurerm_application_gateway, azurerm_web_application_firewall_policy]
+    resource_types: [azurerm_application_gateway, azurerm_web_application_firewall_policy, azurerm_api_management, azurerm_api_management_api,
+                     azurerm_api_management_api_policy, azurerm_api_management_policy]
     recovery_objective: 24h
     why_objective: Analyst and partner access enter through them.
     mechanism: Rebuilt from code. They hold configuration only, which is in the source repository.
@@ -281,6 +282,17 @@ covered_elsewhere:
   alt-infrastructure: The standby resolvers and time server replicate from the data center's, and are rebuilt from Ansible.
   alt-tier0: The standby directory, issuing authority, vault, and HSM client are the replicas the mission-critical entries name.
   alt-oob-management: Its devices' configuration is exported daily, as at the data center.
+  # Each operating site's ground segment zones (NE-1.6.1). Their equipment's configuration is the Ground segment configuration entry's.
+  os1-aircraft-datalinks: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os1-stations: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os1-launch-recovery: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os1-site-services: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os1-payload-workstation: Reserved and empty. A workstation placed here is covered under Ground segment configuration before it connects.
+  os2-aircraft-datalinks: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os2-stations: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os2-launch-recovery: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os2-site-services: Its equipment's configuration is exported under Ground segment configuration, and its rules are rebuilt from the ground segment root.
+  os2-payload-workstation: Reserved and empty. A workstation placed here is covered under Ground segment configuration before it connects.
 
 # Resource types that hold configuration only. The source repository is their backup,
 # and OpenTofu rebuilds them.

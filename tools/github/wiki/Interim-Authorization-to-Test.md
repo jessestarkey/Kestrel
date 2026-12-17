@@ -37,7 +37,7 @@ The flows that reach an aircraft or a ground control station, F1, F2, F3, F6, an
 |---|---|
 | F7 | No analyst or partner sessions before the ATO |
 | F13 | Nothing is received from the IL6 enclave before the ATO |
-| F17 | The CSSP's VDI access waits for its own subnet, under condition C1 |
+| F17 | The CSSP's VDI access waits for its host pool to be built. Its own subnet, under condition C1, is in place |
 
 ## Data
 
@@ -51,7 +51,7 @@ The AO added a standing delegation of risk acceptance to this decision on 2028-0
 
 | ID | Condition | Owner | Due | POA&M item | Status |
 |---|---|---|---|---|---|
-| C1 | Give the CSSP's VDI pool its own subnet and firewall rule before its analysts get interactive access | Platform Team | 2028-06-30 | POAM-2028-001 | Open |
+| C1 | Give the CSSP's VDI pool its own subnet and firewall rule before its analysts get interactive access | Platform Team | 2028-06-30 | POAM-2028-001 | Closed on 2028-06-30 |
 | C2 | Put the rebuild prerequisites in US Gov Arizona and show a spoke can be rebuilt there before the ATO package is submitted | Platform Team | 2028-12-31 | POAM-2028-002 | Open |
 | C3 | Name a validated module for every use in the cryptographic inventory before the ATO package is submitted | Security Team | 2028-12-31 | POAM-2028-003 | Open |
 | C4 | Close each of the board's open conditions to confirm a design on a live system before that component carries test traffic | Security Team | 2029-06-30 | None | Open |

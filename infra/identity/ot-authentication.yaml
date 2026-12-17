@@ -1,0 +1,101 @@
+# How people authenticate to KESTREL's OT and legacy components. ID-2.1.6, under AMP
+# Section 2.
+#
+# One entry for every component the system description deploys as a Cyber-Physical
+# System (OT/ICS). An entry either accepts a phishing-resistant authenticator, or names
+# the compensating controls that stand in for one and why the component cannot take one.
+# The compensating controls are drawn from five kinds:
+#   - gateway: the person authenticates with a CAC to a gateway that brokers the session,
+#     so the component's own weak sign-in is reached only through it
+#   - network: the component's sign-in interface is reachable only from a named zone or
+#     console, set by the zone-and-conduit model (NE-1.6), which this file does not define
+#   - vaulted: a shared or local credential sits in a CyberArk safe, checked out by a named
+#     person for one maintenance window and changed after it
+#   - monitored: every checkout or session raises an event in Splunk
+#   - physical: the interface needs presence inside a controlled area
+# check_ot_authentication.py tests this file against the system description and the AMP.
+# NOTIONAL: the equipment's own authentication capabilities are from the manufacturers'
+# documentation, which the program holds and this repository does not.
+
+# The safe every vaulted OT credential sits in, from infra/identity/privileged.yaml. The
+# Master Policy there makes each checkout exclusive, one-time, and given with a reason,
+# and the CPM changes the credential at check-in.
+vault:
+  product: CyberArk
+  safe: KESTREL-GroundSegment
+  approver: Fleet Operations' operations lead, against the maintenance window's change record
+
+components:
+  - component: Ground control stations
+    phishing_resistant: true
+    authenticator: The operator's CAC, checked locally against a cached revocation list
+    note: "The station takes a CAC at sign-in. CCSD tailoring action 2 governs its lock behavior in flight, not the authenticator"
+
+  - component: Launch and recovery equipment
+    phishing_resistant: false
+    authenticator: One shared maintenance password on the controller's maintenance interface
+    why_not: "The manufacturer's controller supports one local maintenance account with a password, and no smart card or certificate sign-in"
+    controls:
+      - { kind: gateway, how: "The maintainer signs in with a CAC to the site's maintenance console, and the vendor through the vendor VDI pool and its brokered session (AMP Section 12)" }
+      - { kind: network, how: "The maintenance interface is reachable only from the site's maintenance console, under the launch zone's conduit rules" }
+      - { kind: vaulted, how: "The password sits in the ground segment safe, checked out for the window and changed at check-in" }
+      - { kind: monitored, how: "Each checkout and each brokered session is recorded and raised in Splunk with the window's change record" }
+
+  - component: Aircraft
+    phishing_resistant: false
+    authenticator: The manufacturer's maintenance tool, which presents the program PKI device certificate the aircraft trusts
+    why_not: "The aircraft's maintenance port authenticates the tool, not the person using it"
+    controls:
+      - { kind: gateway, how: "The tool runs only on the site's maintenance console, which takes the maintainer's CAC" }
+      - { kind: physical, how: "The port is reached only on the flight line, inside the operating site's controlled area, with the aircraft powered for maintenance" }
+      - { kind: monitored, how: "The console's sign-ins and the tool's session logs reach Splunk through the ground segment's log path" }
+
+  - component: Command and payload datalinks
+    phishing_resistant: false
+    authenticator: The datalink crypto modules' key loader, which takes no personal sign-in
+    why_not: "Keys are loaded with a key loader under two-person integrity, as the KMP sets, and the module has no user account"
+    controls:
+      - { kind: physical, how: "Key loading takes two Tier 0 Key Custodians present at the module, under the KMP's ceremony" }
+      - { kind: monitored, how: "Each loading is recorded on the key ceremony record and in the HSM audit log" }
+
+  - component: Ground segment network
+    phishing_resistant: false
+    authenticator: Each switch's local console account, used only when its directory sign-in is unreachable
+    why_not: "The switches authenticate administrators against the directory over LDAPS, which a lost conduit takes away, so a local account remains"
+    controls:
+      - { kind: network, how: "Management interfaces accept only the site's maintenance console and CyberArk's session hosts" }
+      - { kind: vaulted, how: "Each local account's password sits in the ground segment safe and changes after every use" }
+      - { kind: monitored, how: "A local account sign-in raises a Splunk finding" }
+
+  - component: Ground segment firewall
+    phishing_resistant: false
+    authenticator: The firewall's local administrator account, used only when its directory sign-in is unreachable
+    why_not: "A PAN-OS administrator signs in against the directory, which a lost conduit takes away, so a local account remains"
+    controls:
+      - { kind: network, how: "The management interface accepts only the site's maintenance console and CyberArk's session hosts" }
+      - { kind: vaulted, how: "The password sits in the ground segment safe and changes after every use" }
+      - { kind: monitored, how: "A local account sign-in raises a Splunk finding" }
+
+  - component: IT/OT DMZ
+    phishing_resistant: true
+    authenticator: Administrators reach its servers only through CyberArk sessions, which take a CAC
+    note: "Its servers are ordinary Windows and Linux servers joined to the directory"
+
+  - component: Operating site services
+    phishing_resistant: false
+    authenticator: Each appliance's local administrator account, used only when its directory sign-in is unreachable
+    why_not: "The resolvers, the admission policy node, the time reference, and the sensor authenticate administrators against the directory, which a lost conduit takes away, so a local account remains"
+    controls:
+      - { kind: network, how: "Management interfaces accept only the site's maintenance console and CyberArk's session hosts" }
+      - { kind: vaulted, how: "Each local account's password sits in the ground segment safe and changes after every use" }
+      - { kind: monitored, how: "Each checkout is raised in Splunk" }
+
+  - component: Payload processing workstation
+    phishing_resistant: false
+    authenticator: Local accounts with passwords on an operating system its vendor no longer supports
+    why_not: "The unsupported operating system takes no current smart card middleware, and Payload Vendor A certifies its software only there"
+    controls:
+      - { kind: network, how: "It is not connected. If CCSD tailoring action 3 is re-dated, it connects only to the IT/OT DMZ's staging share" }
+      - { kind: vaulted, how: "Its local account passwords sit in the ground segment safe, checked out per shift" }
+      - { kind: physical, how: "It sits in the operating site's controlled area, and only Fleet Operations' operators sign in at its console" }
+      - { kind: monitored, how: "Each checkout raises an event in Splunk, since the workstation itself sends no logs while disconnected" }

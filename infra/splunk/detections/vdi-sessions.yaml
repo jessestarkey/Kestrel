@@ -1,0 +1,71 @@
+# Virtual desktop monitoring. NE-2.7.6, under CMP Section 10 and
+# infra/network/remote-access.yaml.
+#
+# Every host pool and the workspace send their diagnostics to the security workspace,
+# which exports the WVD tables to Splunk's azure index. The column names are Microsoft's
+# for the Azure Virtual Desktop tables, confirmed against the first records.
+detections:
+  - name: Repeated failed virtual desktop connections
+    description: One account failed to connect to a virtual desktop five times or more in 15 minutes. A user locked out by a card problem produces this, and so does someone trying a stolen account against the desktops, so the Security Team checks which before the user is helped.
+    search: >-
+      index=azure Type=WVDErrors
+      | stats count AS failures values(CodeSymbolic) AS codes values(_ResourceId) AS pools BY UserName
+      | where failures >= 5
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [UserName]
+    drilldown:
+      name: The account's desktop activity over the last day
+      search: index=azure Type IN (WVDConnections, WVDErrors) UserName="$UserName$" earliest=-24h
+
+  - name: One account on virtual desktops from two client addresses
+    description: One account held desktop sessions from two different client addresses within an hour. Each person works from one device, so this suggests a shared or stolen credential, and the Security Team may end the sessions under IRP Section 5.
+    search: >-
+      index=azure Type=WVDConnections State=Connected
+      | stats dc(ClientSideIPAddress) AS addresses values(ClientSideIPAddress) AS clients values(SessionHostName) AS hosts BY UserName
+      | where addresses > 1
+    severity: high
+    security_domain: access
+    schedule: "5 * * * *"
+    earliest: -60m
+    suppress_fields: [UserName]
+    drilldown:
+      name: The account's connections over the last day
+      search: index=azure Type=WVDConnections UserName="$UserName$" earliest=-24h
+
+  - name: Session host the VDI root does not build
+    description: A session host registered with a KESTREL host pool under a name the VDI root never gives. A stolen registration token lets someone add their own machine to a pool and receive users' sessions, so the Platform Team removes it at once.
+    search: >-
+      index=azure Type=WVDHostRegistrations
+      | eval host=lower(mvindex(split(SessionHostName, "."), 0))
+      | where NOT match(host, "^avd-[a-z]{2,4}-[0-9]{2}$")
+      | stats latest(_time) AS registered values(_ResourceId) AS pools BY SessionHostName
+    severity: high
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [SessionHostName]
+    drilldown:
+      name: The host's registrations and connections over the last week
+      search: index=azure Type IN (WVDHostRegistrations, WVDConnections) SessionHostName="$SessionHostName$" earliest=-7d
+
+  - name: Virtual desktop diagnostics silent
+    description: No checkpoint has arrived from the virtual desktops in more than 26 hours. Session hosts report many times a day, so silence means the diagnostic setting or the export has stopped and nothing is watching remote sessions.
+    search: >-
+      | makeresults
+      | append [ search index=azure Type=WVDCheckpoints earliest=-7d
+      | stats max(_time) AS last_checkpoint ]
+      | stats max(last_checkpoint) AS last_checkpoint
+      | eval age_hours=round((now() - coalesce(last_checkpoint, 0)) / 3600, 1)
+      | where age_hours > 26
+      | table last_checkpoint age_hours
+    severity: medium
+    security_domain: audit
+    schedule: "50 * * * *"
+    earliest: -7d
+    suppress_fields: [last_checkpoint]
+    drilldown:
+      name: The last week's checkpoints
+      search: index=azure Type=WVDCheckpoints earliest=-7d

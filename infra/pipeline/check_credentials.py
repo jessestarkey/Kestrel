@@ -108,7 +108,9 @@ for path in sorted(glob.glob(os.path.join(INFRA, 'pipeline', 'templates', '*.git
                 if vault != c['vault'] or secret != c['secret']:
                     errors.append(f"{name}: reads {n} from {vault} {secret}, not the registered {c['vault']} {c['secret']}")
         elif m == 'exchanged':
-            if not re.search(rf'{n}=\$\((?:.|\n)*?\${{?{c.get("from")}\b', body):
+            # Every place the job obtains it, each within its own script step.
+            steps = [body[m.end():].split('\n    - ', 1)[0] for m in re.finditer(rf'{n}=\$\(', body)]
+            if not steps or not all(re.search(rf'\${{?{c.get("from")}\b', s) for s in steps):
                 errors.append(f"{name}: {n} must be obtained in the job from {c.get('from')}")
         elif m == 'job-token' and n != 'CI_JOB_TOKEN':
             errors.append(f'{n}: only GitLab\'s CI_JOB_TOKEN is a job token')

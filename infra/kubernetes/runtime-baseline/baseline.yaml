@@ -7,13 +7,17 @@
 #
 # Each setting names what enforces it. Admission settings are refused at every cluster by
 # Gatekeeper, Ratify, or the restricted standard, and the pipeline's policy gate refuses
-# the same manifests first. Stage settings are checked against the running release by
-# the pre-deployment conformance check, AP-4.4.2, from Phase 2. Until then the owning
-# team confirms them at Certification to Field.
+# the same manifests first. Stage settings are checked by the pre-deployment conformance
+# check, AP-4.4.2: infra/policy/runtime-baseline reads the release as composed for stage,
+# after every overlay, and probe.py reads the release running there. conformance.py
+# combines the two, and the release gate needs its job to pass.
 #
-# Each release keeps a copy of this file, with its version, in its own repository, and
-# fills in release_values. A deviation needs a hardening exception recorded under the
-# ASP. check.py confirms every admission setting names a rule that exists.
+# Each release keeps a copy of this file, with its version, at deploy/runtime-baseline.yaml
+# in its own repository, and fills in release_values in the structure the policy and the
+# probe read: workload_identities, kubernetes_api, interfaces with their stage URLs,
+# cors_origins, and tls12_allowed. A deviation needs a runtime waiver in the hardening
+# waiver register. check.py confirms every admission setting names a rule that exists,
+# and every stage setting has an evaluator.
 
 version: "1.1"
 approved: CCB-2027-090

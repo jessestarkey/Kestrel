@@ -60,3 +60,26 @@ reassessment:
   owner: Program Office (PMO ISSE)
   activity: GV-5.5.3
   when: Every CCSD revision, a new interconnection or mission, or a threat or consequence assumption behind a level that stops holding
+  # GV-5.5.3. Reassessed at least each year as well as on these triggers. Each review below
+  # weighs every agreement in tools/interconnections/agreements.yaml signed by its date,
+  # and check_categorization.py fails if one is missing or the last review is too old.
+  every_days: 365
+
+# Reassessments of the categorization against the system as built. NOTIONAL.
+reassessments:
+  - date: 2028-07-17
+    by: Jordan Ellery, PMO ISSE
+    ccsd_version: '1.1'
+    rows: 18
+    result: Unchanged. Confidentiality and integrity stay High and availability Moderate, with no adjustment reopened.
+    interconnections_weighed: [cssp, cds, partner-a, partner-b, performer, parent-org, dod-pki, dns-feed, paging]
+    findings:
+      - The DNS threat feed and the paging service were signed as interconnections on 2027-12-30, after CCSD 1.1. The feed brings lists of malicious domains and the service carries only an incident ID and severity. Neither adds an information type or a value above the system's, so neither moves a level.
+      - The CCSD's Section 1 still lists ten interconnections and names neither of them, so its list is out of date.
+      - Phase 1 added the IT/OT DMZ and the operating sites' conduits inside the boundary, and the CDS stays the only path to the IL6 enclave. Neither adds an interconnection or an information type.
+      - No mission, payload, or user population was added. Twelve aircraft, about 300 analysts, and five partner nations remain the basis of Section 1.
+      - The availability adjustment rests on the four-hour recovery objectives being supportable. No restore has yet been measured against them, so that assumption is rechecked after the first quarterly restore tests.
+    proposed:
+      - Revise the CCSD's Section 1 under GV-5.4.3 to list the DNS threat feed and the paging service, with no change to Section 4
+      - Recheck the availability adjustment once the first restore test results are recorded under RC-3.1.2
+

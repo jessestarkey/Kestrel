@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.2 |
-| Date | 2028-06-30 |
+| IRP Version | 1.3 |
+| Date | 2028-07-18 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -34,6 +34,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.0 | 2028-02-03 | KESTREL ISSM | Approved Sections 1, 2, 3, 6, and 8 as the interim IRP. Added the plan's handling, linked the AO incident report template, and stated the CSSP's interim access in Section 8 |
 | 1.1 | 2028-06-03 | KESTREL ISSM | Recorded the CSSP annex in Section 8, with an incident declaration row in the division table, the telemetry feed and its stall alert, and the reporting and directive terms. Gave a stalled feed to the Logging Administrators, as DE-3.3.2 requires |
 | 1.2 | 2028-06-30 | KESTREL ISSM | Replaced the CSSP's interim access in Section 8 with its own VDI pool and its rule to the monitoring platform |
+| 1.3 | 2028-07-18 | KESTREL ISSM | Added ending remote desktop sessions during an incident to Section 5 |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -169,7 +170,7 @@ A detection the analyst cannot yet confirm is scored one level lower until it is
 
 ## 5. Containment Authorities
 
-*Traces to RS-3.1.3, RS-3.3.1, and RS-3.3.2.*
+*Traces to NE-2.7.8, RS-3.1.3, RS-3.3.1, and RS-3.3.2.*
 
 **Automated actions.** Splunk SOAR runs each containment playbook and updates the incident record at each step. Its service identity can take only the actions below. It cannot change policy beyond quarantine or touch break-glass accounts, Tier 0, or fleet systems.
 
@@ -183,6 +184,13 @@ A detection the analyst cannot yet confirm is scored one level lower until it is
 | Suspend a workload or AI agent identity | High | Security Team approval in the playbook |
 
 An approval request carries the incident record and the action requested. The on-call ISSO or the ISSM decides within 15 minutes for severity 1 and within 1 hour otherwise. The decision is recorded before the action runs. If nobody answers in time, the action stays held, unless the CSSP judges the incident cannot wait. The CSSP may then run the playbook on its own authority, which pages the Security Team at once. The Security Team reviews or reverses every CSSP run by the next business day.
+
+**Ending remote sessions.** The Security Team can end any remote session within 15 minutes of deciding to. The ISSO on call or the ISSM approves, under the same timings as a playbook approval. A Platform Cloud Administrator then activates Contributor on the VDI spoke through PIM and runs [`end_sessions.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/end_sessions.py) from a privileged access workstation. It works in two ways:
+
+- **One account.** It logs off every desktop session the account holds, in every host pool. A session is logged off by force rather than disconnected, since a disconnected session keeps running and its owner can return to it.
+- **A whole pool.** It stops the pool's session hosts taking new sessions, then logs off everyone on them. The pool reopens only when the incident lead agrees.
+
+Each run names its incident record, and its record of every call goes into that record. The proxy path ends when the account's sessions are revoked in Entra ID, through the account playbook above, so the account is also stopped from signing in again. Splunk SOAR takes over the desktop steps once its roles are defined in Phase 2. The Platform Team and the Security Team exercise the capability once a year, on a test account and the developer pool outside working hours.
 
 **Fleet and ground segment actions.** No playbook touches fleet systems or an operating site's admission control. Fleet Operations runs every fleet action by hand, using the Pre-Approved Manual Containment Runbook.
 

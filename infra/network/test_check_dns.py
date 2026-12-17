@@ -9,6 +9,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK = os.path.join(HERE, 'check_dns.py')
 ORIG = open(os.path.join(HERE, 'dns.yaml'), encoding='utf-8').read()
 CASES = {
+    'a site with one resolver': ('        - { name: gs-spares-nios-02.kestrel.mil, address: 10.50.0.54 }\n', ''),
+    'a site resolver that also serves the IT ranges': ('gs-spares-nios-01.kestrel.mil', 'dc-nios-01.kestrel.mil'),
+    'site clients inside the IT ranges': ('      clients: [10.50.0.0/24]', '      clients: [10.10.200.0/24]'),
+    'a site holding the public zone': ('      zone: spares.ot.kestrel.mil', '      zone: kestrel.mil'),
+    'a site holding a forwarded zone': ('  dmz_zone: itot.kestrel.mil', '  dmz_zone: disa.mil'),
+    'a site built in no phase': ('      phase: 2\n', '      phase: 1\n'),
     'the alternate site with no resolver': ('    - { name: alt-nios-01.kestrel.mil, location: alternate site, role: recursive }\n', ''),
     'both cloud resolvers in one zone': ('availability_zone: "2"', 'availability_zone: "1"'),
     'the hidden primary answering clients': ('location: data center, role: hidden-primary', 'location: data center, role: recursive'),

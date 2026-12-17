@@ -1,0 +1,72 @@
+# Training in the risk assessment methodology. RK-1.1.2, under the Risk Management
+# Program Charter's Section 1.
+#
+# The examples are KESTREL's own scored findings, taken from the risk acceptance register,
+# plus one threat model finding that was scored wrong at first. The PMO ISSE teaches them
+# each year. Each attendee scores every example before the session, the misses are
+# discussed, and each miss is recorded below. From applies_from, a person scores a risk
+# for the register only after attending a session within the last cadence_months.
+# check_scoring_training.py holds the examples to the register and the charter's bands.
+#
+# NOTIONAL: KESTREL is fictional, so the session, its attendees, and its misses are invented.
+
+owner: Jordan Ellery, PMO ISSE
+cadence_months: 12
+applies_from: 2028-07-17
+audience: [The ISSM, every ISSO, every team lead]
+
+# ISSOs and team leads the audience covers, so the check can confirm each attended.
+issos: [Priya Raman, Tomás Herrera, Kendra Voss]
+team_leads:
+  - Platform Team lead
+  - IT Operations lead
+  - Fleet Operations' operations lead
+  - Data Team lead
+  - Ingrid Solberg, ML Team lead
+  - Mission Team 1's mission lead
+  - Mission Team 2's mission lead
+
+examples:
+  - ref: ACC-2028-001
+    what: The Confluence shared home's NFS share admits any host that reaches its private endpoint
+    likelihood: 2
+    impact: 3
+    lesson: Likelihood is 2 because reaching the endpoint already needs a foothold inside the spoke. Impact is 3 because the attachments are CUI inside the boundary.
+  - ref: ACC-2028-003
+    what: The DMZ gateway has no recorded containment disposition
+    likelihood: 2
+    impact: 4
+    lesson: Quarantining the gateway stops every mission application behind it, so impact is 4 even though nothing is exposed.
+  - ref: ACC-2028-004
+    what: The automation controller's database runs PostgreSQL 15 past its end of life
+    likelihood: 2
+    impact: 3
+    lesson: An end of life version raises no score by itself. Likelihood stays 2 until a vulnerability with a reachable path is published.
+  - ref: EX-1
+    source: The threat catalog's agent rules, ahead of the mission-planning agent's own threat model (TM-009)
+    what: Prompt injection through a retrieved report steers the mission-planning agent
+    first: { likelihood: 3, impact: 2 }
+    likelihood: 3
+    impact: 5
+    lesson: Scored wrong at first. The scorer rated the analyst assistant's output, not the agent's tool use. A steered flight plan an operator approves could reach an aircraft, which is impact 5. Score the worst thing the component can do, not the thing it usually does.
+
+sessions:
+  - date: 2028-07-17
+    instructor: Jordan Ellery, PMO ISSE
+    attendees:
+      - Marcus Oyelaran
+      - Priya Raman
+      - Tomás Herrera
+      - Kendra Voss
+      - Platform Team lead
+      - IT Operations lead
+      - Fleet Operations' operations lead
+      - Data Team lead
+      - Ingrid Solberg, ML Team lead
+      - Mission Team 1's mission lead
+      - Mission Team 2's mission lead
+    misses:
+      - { attendee: Data Team lead, example: EX-1, gave: [3, 2], note: Scored the assistant's answer rather than the agent's proposal }
+      - { attendee: Mission Team 1's mission lead, example: EX-1, gave: [3, 3], note: Rated the plan's delay rather than a steered flight }
+      - { attendee: IT Operations lead, example: ACC-2028-004, gave: [4, 3], note: Raised likelihood for end of life alone, with no published vulnerability }
+      - { attendee: Platform Team lead, example: ACC-2028-003, gave: [2, 2], note: Rated exposure only, and missed the outage a quarantine causes }

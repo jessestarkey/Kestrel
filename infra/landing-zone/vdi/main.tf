@@ -1,5 +1,5 @@
-# KESTREL's VDI host pools, in the VDI subscription. NE-2.7.1, NE-2.7.4, and NE-2.7.7,
-# from infra/network/remote-access.yaml under CMP Section 10.
+# KESTREL's VDI host pools, in the VDI subscription. NE-2.7.1, NE-2.7.4, NE-2.7.6, and
+# NE-2.7.7, from infra/network/remote-access.yaml under CMP Section 10.
 #
 # Each pool is a pooled Azure Virtual Desktop host pool with one desktop application
 # group, its own subnet, and its own Entra group. The host pools and the workspace refuse
@@ -217,4 +217,56 @@ output "host_pool_ids" {
 output "session_host_names" {
   description = "Each session host's name, by pool."
   value       = { for k, h in local.hosts : k => h.name }
+}
+
+# Monitoring, NE-2.7.6. Every host pool and the workspace send the register's categories
+# to the security workspace. The categories are written out so the log routing check can
+# read them, and check_remote_access.py holds them to the register. Desktop Virtualization always writes its own tables, the WVD
+# tables, which the workspace exports to Splunk.
+resource "azurerm_monitor_diagnostic_setting" "pool" {
+  for_each                   = local.pools
+  name                       = "to-security-logging"
+  target_resource_id         = azurerm_virtual_desktop_host_pool.pool[each.key].id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  enabled_log {
+    category = "Checkpoint"
+  }
+  enabled_log {
+    category = "Error"
+  }
+  enabled_log {
+    category = "Management"
+  }
+  enabled_log {
+    category = "Connection"
+  }
+  enabled_log {
+    category = "HostRegistration"
+  }
+  enabled_log {
+    category = "NetworkData"
+  }
+  enabled_log {
+    category = "SessionHostManagement"
+  }
+}
+
+resource "azurerm_monitor_diagnostic_setting" "workspace" {
+  name                       = "to-security-logging"
+  target_resource_id         = azurerm_virtual_desktop_workspace.kestrel.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  enabled_log {
+    category = "Checkpoint"
+  }
+  enabled_log {
+    category = "Error"
+  }
+  enabled_log {
+    category = "Management"
+  }
+  enabled_log {
+    category = "Feed"
+  }
 }

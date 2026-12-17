@@ -25,7 +25,7 @@ errors = []
 
 # (1) Threshold and acceptances.
 asp = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-Plan.md'), encoding='utf-8').read()
-if ex.get('threshold') != ['Critical', 'High'] or 'An open High finding from SAST, dependency, container, or DAST scanning' not in asp:
+if ex.get('threshold') != ['Critical', 'High'] or 'An open High finding from SAST, dependency, container, DAST, or ASD STIG scanning' not in asp:
     errors.append('the gate must refuse Critical and High findings, as the ASP sets')
 log = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Configuration-Control-Board-Decision-Log.md'), encoding='utf-8').read()
 approved = set(re.findall(r'^\| (CCB-\d{4}-\d{3}) \|[^\n]*\| Approved \|', log, re.M))

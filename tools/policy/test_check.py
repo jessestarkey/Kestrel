@@ -34,6 +34,12 @@ CASES = {
     'no copy for the control-system enclave': ('    enclave_copy: ground-segment\n', '    enclave_copy: fleet\n'),
     'an overdue review with no first review scheduled': ('    review_due: 2028-09-29\n', ''),
     'a first review scheduled in the past': ('    review_due: 2028-09-29\n', '    review_due: 2028-01-31\n'),
+    'a retirement with no archive retention': ('    retain_years: 6\n', ''),
+    'a retirement another authority approves': ('    approved_by: tier\n', '    approved_by: the ISSM\n'),
+    'a retirement retention the charter does not state': ('    retain_years: 6\n', '    retain_years: 3\n'),
+    'a retired document still in the working space': ('retired: []\n', 'retired:\n  - { id: cp-old, page: Contingency-Plan, tier: standard, last_version: "0.9", retired: 2028-01-02, superseded_by: cp, approved_by: "The Configuration Control Board, or the AO where the AO reserves approval" }\n'),
+    'a retired document with no successor or reason': ('retired: []\n', 'retired:\n  - { id: old-runbook, tier: procedure, last_version: "1.0", retired: 2028-01-02, approved_by: The ISSM }\n'),
+    'a retirement the wrong authority approved': ('retired: []\n', 'retired:\n  - { id: old-runbook, tier: procedure, last_version: "1.0", retired: 2028-01-02, reason: Folded into the IRP, approved_by: The program manager }\n'),
     'the AO-approved rules registered as board-approved': ('    owner: ISSM\n    approved_by_ao: true\n    locations: all\n    populations: all\n', '    owner: ISSM\n    locations: all\n    populations: all\n'),
 }
 SCTM_CASES = {

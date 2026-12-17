@@ -15,8 +15,8 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ConMon Version | 1.0, the interim plan |
-| Date | 2027-11-27 |
+| ConMon Version | 1.1 |
+| Date | 2028-07-18 |
 | Prepared By | KESTREL ISSM, with the Platform Team and the Security Team as owners of the monitoring tools |
 | Approved By | The AO, as the interim plan, on 2027-11-27 |
 | Source SADD Version | 1.0 |
@@ -30,6 +30,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 |---|---|---|---|
 | 0.1 | 2026-11-25 | KESTREL ISSM | Initial draft, marking the metrics that form the interim plan for Phase 1 |
 | 1.0 | 2027-11-27 | KESTREL ISSM | Re-dated the tailoring action 3 metric to 2028-12-31, started each metric in its producing outcome's phase, named who schedules checks before CO-1.2 exists, and approved by the AO as the interim plan |
+| 1.1 | 2028-07-18 | KESTREL ISSM | The first annual review. Read all 36 metrics, set the yearly review in Section 5, and proposed six changes for the full plan |
 
 ---
 
@@ -165,7 +166,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 *Traces to CO-2.1.3.*
 
-**When and who.** The ISSM and the PMO ISSE analyze the monitoring results as a whole every six months. The first analysis follows the full plan's approval in Phase 2.
+**When and who.** The ISSM and the PMO ISSE analyze the monitoring results as a whole every six months. The first analysis falls six months after the full plan's approval in Phase 2. Each analysis, and each yearly review of this plan, is recorded in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml). A check fails when a review or an analysis falls overdue.
 
 **What they look for.**
 
@@ -176,11 +177,13 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 Relaxing a frequency is as legitimate as tightening one. Each proposed change goes to the AO for approval under Periodic Review and Revision, and nothing changes until the AO approves it.
 
+**The yearly review.** The ISSM and the PMO ISSE also read every metric against its producing outcome each year, as built. The first review, on 2028-07-17, found every Phase 1 metric reporting. It proposed six changes, which go to the AO with the full plan. Two correct owners to match the Contingency Plan and the backup routing, three add metrics for Phase 2 work, and one rechecks the source versions.
+
 ---
 
 ## Appendix: Live Records
 
-**Monitoring Trend Analysis Record** *(CO-2.1.3)*: Each analysis's date, the results reviewed, the changes proposed, and the AO's decision on each, held in Confluence.
+**Monitoring Trend Analysis Record** *(CO-2.1.3)*: Each analysis's and each yearly review's date, the results reviewed, the changes proposed, and the AO's decision on each, held in [`tools/conmon/reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml).
 
 ---
 

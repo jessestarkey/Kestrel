@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.5 |
-| Date | 2028-06-30 |
+| Charter Version | 0.6 |
+| Date | 2028-07-18 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -30,6 +30,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.3 | 2027-12-03 | KESTREL ISSM | Filled the appointment register, generated from the register file, after finding it had never been updated. Filed the ISSM's 2026 letter, recorded the three ISSOs' letters, and linked the Appointment Letter Template. Recorded in decision CCB-2027-053. |
 | 0.4 | 2028-06-03 | PMO ISSE | Recorded the program manager's approval of Section 1 with the KESTREL System Security Policy 1.0, set its scope, and generated the standards table from the policy framework |
 | 0.5 | 2028-06-30 | PMO ISSE | Set the policy lifecycle in Section 1, rewrote Section 5 around the exception register, and moved the rules of behavior to their own page in Section 7. The AO approved Sections 5 and 7 |
+| 0.6 | 2028-07-18 | PMO ISSE | Expanded policy retirement and supersession in Section 1 |
 
 ---
 
@@ -92,7 +93,7 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 
 **Publication.** An approved document is published in Confluence, whose page history is its version control. Every population the document binds reads it through a KESTREL account. Only the document's owner and the ISSM may publish a page, under the space's page restrictions. A generated page, such as the System Security Policy, is published only by the pipeline's service account from the reviewed main branch, over transfer path T10. Every page carries its version, date, and approving authority in its Document Control table, and a version history whose last row matches them. No path carries documents into the ground segment, so its stations hold printed copies of the documents that bind them. Each copy shows its version and date, and Fleet Operations' operations lead replaces it within 5 business days of a new version.
 
-**Retirement.** A new version names the version it supersedes. The old version is withdrawn from Confluence's working space and archived read-only for 6 years. Policies a machine can enforce are also written as code in GitLab, such as the admission and OPA policies. The code cites the document it enforces.
+**Retirement.** A new version names the version it supersedes in its version history. The superseded version leaves Confluence's working space the day the new one is published, and is archived read-only for 6 years. A document retired with no successor names the document, decision, or change that ends the need for it. Either way, the authority that approves the tier approves the retirement, and every population the document binds is told. Fleet Operations' operations lead collects and destroys the ground segment's printed copies within 5 business days. Policies a machine can enforce are also written as code in GitLab, such as the admission and OPA policies. The code cites the document it enforces, and changes or is removed in the same merge request as that document. The policy framework register lists every retired document with its last version, date, and successor or reason.
 
 ---
 

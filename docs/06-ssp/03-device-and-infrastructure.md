@@ -8,7 +8,7 @@ KESTREL keeps one inventory of everything inside its boundary, held in Jira Serv
 
 Every spoke is its own subscription under KESTREL's tenant, and a subscription created outside the landing zone raises an alert. License tracking covers every licensed product, including the foundation model's terms. Peer-to-peer file sharing software is prohibited.
 
-A reconciler compares each discovery run with the inventory, adding, updating, and retiring assets, and ticketing any asset missing a required tag. A Resource Graph query finds any subscription outside the KESTREL management group. The license register accounts for every product in the Security Implementation Plan's catalog, and a check in the Validate infrastructure workflow confirms it. An inventory dashboard follows in Phase 2.
+A reconciler compares each discovery run with the inventory, adding, updating, and retiring assets, and ticketing any asset missing a required tag. A Resource Graph query finds any subscription outside the KESTREL management group. The license register accounts for every product in the Security Implementation Plan's catalog, and a check in the Validate infrastructure workflow confirms it. An inventory dashboard on the program site shows coverage overall and by owning team, the drift awaiting the next sync, and each unmanaged asset and unsanctioned subscription. Its figures come from the reconciler's own decisions, so the dashboard and the sync cannot disagree.
 
 The ground segment cannot be scanned the way an IT network can, since an active probe could disturb a station during a flight. Nozomi Networks Guardian sensors will instead fingerprint the ground control stations, launch and recovery equipment, and operating site services from their own traffic. The sensors parse the UAS command and telemetry protocols, and maintenance records fill in what they cannot see.
 
@@ -24,7 +24,7 @@ Having said that, the inventory is only as complete as its feeds. A host at the 
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-1.1: Asset Inventory and Discovery | Partially Does | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
+| DI-1.1: Asset Inventory and Discovery | Currently Does | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
 | DI-1.2: OT/Legacy Passive Protocol-Aware Discovery | Planned | CM-8, CM-8(3) | [DI-1.2](../04-sip/03-device-and-infrastructure.md#di-12-otlegacy-passive-protocol-aware-discovery) |  |
 | DI-1.3: Resource Tagging and Ownership Strategy | Partially Does | CM-8(4) | [DI-1.3](../04-sip/03-device-and-infrastructure.md#di-13-resource-tagging-and-ownership-strategy) |  |
 | DI-1.4: Security Team Visibility | Partially Does | AC-6(1) | [DI-1.4](../04-sip/03-device-and-infrastructure.md#di-14-security-team-visibility) |  |
@@ -184,11 +184,11 @@ One plan covers the cloud, the data center, the alternate site, and the fleet. T
 
 The Configuration Control Board approved version 1.0 of the whole plan on 2028-03-27, after the Security Team's review against the SADD. The plan names six configuration management roles and eight configuration item classes, each with how an item is identified and where its authoritative copy lives. Its appendix lists every baseline under configuration control, with its owning team and the workflow step that checks it. A check in the Validate infrastructure workflow fails if a listed baseline's files are missing or its check does not run.
 
-The plan is CUI, stored in Confluence where only KESTREL's staff and the CSSP can read it. It goes to the roles it names, the CSSP, the SCA, and the AO, and only its section authors may edit it. Its first annual review falls due within a year of approval.
+The plan is CUI, stored in Confluence where only KESTREL's staff and the CSSP can read it. It goes to the roles it names, the CSSP, the SCA, and the AO, and only its section authors may edit it. Its first annual review, in July 2028, compared each section with what Phase 1 built. It corrected the required tag count to eight and the PostgreSQL refresh date to its extended risk acceptance, and added the file integrity, boot integrity, and sensor rules already in force. It also brought the decommissioning table into line with the media sanitization procedures. The required tags policy, which audited during Phase 1, now denies a resource created without them.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-6.1: Configuration Management Plan (CMP) | Partially Does | CM-1, CM-9 | [DI-6.1](../04-sip/03-device-and-infrastructure.md#di-61-configuration-management-plan-cmp) | CMP [Section Roles and Configuration Items](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#roles-and-configuration-items), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#appendix-reference-data-and-configuration-baselines) |
+| DI-6.1: Configuration Management Plan (CMP) | Currently Does | CM-1, CM-9 | [DI-6.1](../04-sip/03-device-and-infrastructure.md#di-61-configuration-management-plan-cmp) | CMP [Section Roles and Configuration Items](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#roles-and-configuration-items), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#appendix-reference-data-and-configuration-baselines) |
 
 ## DI-7: Vulnerability and Patch Management Planning
 

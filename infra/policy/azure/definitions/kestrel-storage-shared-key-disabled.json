@@ -1,0 +1,57 @@
+{
+  "name": "kestrel-storage-shared-key-disabled",
+  "properties": {
+    "displayName": "KESTREL: no shared key access on storage accounts",
+    "description": "Deny a storage account that accepts its account keys or shared access signatures signed with them, so every caller authenticates with Entra ID.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "ID-3.1.4",
+      "nistControls": [
+        "IA-5(7)"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Storage/storageAccounts/allowSharedKeyAccess",
+                "exists": "false"
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/allowSharedKeyAccess",
+                "equals": "true"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

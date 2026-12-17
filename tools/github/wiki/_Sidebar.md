@@ -16,6 +16,7 @@
 - [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures)
 - [Incident Response Plan](Incident-Response-Plan)
 - [Key Management Plan](Key-Management-Plan)
+- [Key Escrow and Recovery](Key-Escrow-and-Recovery)
 - [Supply Chain Risk Management Plan](Supply-Chain-Risk-Management-Plan)
 - [Vulnerability and Patch Management Plan](Vulnerability-and-Patch-Management-Plan)
 

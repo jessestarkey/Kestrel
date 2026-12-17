@@ -28,6 +28,20 @@ workload_identity:
     subject: "project_path:*"
     condition: 'claims.ref_type == "tag" && claims.ref_protected == "true"'
 
+# Every release candidate's SBOM is correlated before the candidate is certified, under a
+# second account that may also read the findings back and record the program's
+# exploitability determinations (AP-2.11.2 and AP-2.11.3). It signs in through the same
+# provider, and only a job on a protected tag matches. Candidate projects are tagged
+# candidate, so the ticket rule below, which reads only fielded projects, ignores them.
+enrichment:
+  service_account:
+    name: candidate-enrichment
+    permissions: [BOM_UPLOAD, PROJECT_CREATION_UPLOAD, VIEW_PORTFOLIO, VIEW_VULNERABILITY, VULNERABILITY_ANALYSIS]
+  binding:
+    subject: "project_path:*"
+    condition: 'claims.ref_type == "tag" && claims.ref_protected == "true"'
+  project_tag: candidate
+
 # Each new vulnerability in a fielded release opens a ticket in the service desk's
 # vulnerability project, through the service desk account whose token the vault keeps.
 notifications:

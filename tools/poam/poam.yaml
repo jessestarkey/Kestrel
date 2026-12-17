@@ -57,12 +57,14 @@ items:
     resources: Platform Team, for the GitLab and Artifactory backups and the state copy, and the circuit carriers for an Arizona path
     opened: 2028-02-04
     milestones:
-      - { due: 2028-06-30, action: Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona }
+      - { due: 2028-09-30, action: Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona }
       - { due: 2028-10-31, action: Define the Arizona hub and the circuit path to it in code }
       - { due: 2028-12-15, action: Rebuild one spoke in Arizona in the RC-3.3 failover exercise }
     scheduled_completion: 2028-12-31
+    # The completion date did not move, so the item stays Ongoing (RK-1.8.2, 2028-06 review).
     status: Ongoing
-    rebaselines: []
+    rebaselines:
+      - { date: 2028-06-30, field: milestone 1, from: 2028-06-30, to: 2028-09-30, reason: "The backup coverage baseline still lists the GitLab and Artifactory backups as planned, since neither product's own backup job is configured yet, and no root's state was copied to Arizona. The Platform Team spent June on the designated access point and the VDI subnet split. The ISSM reported the slip to the AO as a risk to condition C2." }
   - id: POAM-2028-003
     weakness: Six uses in the cryptographic inventory name no validated module, so KESTREL cannot yet show they run on FIPS 140-3 validated cryptography
     source: { kind: Inspection, ref: CCB-2027-084, the cryptographic inventory's module check }
@@ -88,8 +90,11 @@ items:
     resources: The Platform Team and each product's owner to build the models on the register's engine, and the PMO ISSE for each design gate review
     opened: 2028-04-28
     milestones:
-      - { due: 2028-06-30, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
       - { due: 2028-08-31, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
-    scheduled_completion: 2028-08-31
-    status: Ongoing
-    rebaselines: []
+      - { due: 2028-09-30, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
+    scheduled_completion: 2028-09-30
+    # The completion date moved, so the item is Delayed (RK-1.8.2, 2028-06 review).
+    status: Delayed
+    rebaselines:
+      - { date: 2028-06-30, field: milestone 1, from: 2028-06-30, to: 2028-09-30, reason: "No model of GitLab, Artifactory, or Dependency-Track was started, since the PMO ISSE spent June on the board packages for CCB-2027-109 to CCB-2027-119 and on SIP 1.1 and 1.2. The three models now follow the seven platform models, so the PMO ISSE reviews one design gate at a time." }
+      - { date: 2028-06-30, field: scheduled_completion, from: 2028-08-31, to: 2028-09-30, reason: "The GitLab, Artifactory, and Dependency-Track milestone now ends the item, a month after its former completion date." }

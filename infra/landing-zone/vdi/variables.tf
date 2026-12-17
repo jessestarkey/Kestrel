@@ -84,3 +84,8 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "log_analytics_workspace_id" {
+  description = "The security workspace, which the host pools and the workspace send their diagnostics to."
+  type        = string
+}

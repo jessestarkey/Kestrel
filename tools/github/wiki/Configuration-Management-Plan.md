@@ -15,12 +15,12 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.3 |
-| Date | 2028-06-30 |
+| CMP Version | 1.4 |
+| Date | 2028-07-18 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.29 |
+| Source SIP Version | 1.2 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -54,6 +54,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.1 | 2028-05-12 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Added end-of-support refresh to Section 3, storage and database baselines to Section 4, and the insecure protocol register to Section 6. Added per-application WAF policies to Section 10, trusted DNS and zone signing to Section 12, and the CSSP audit copy to Section 15. Rewrote maintenance in Section 14, and recorded eight new baselines |
 | 1.2 | 2028-06-03 | Platform Team lead, with the Security Team | Set the log tiers, index sizing, the object-locked archive, and external forwarding in Section 13, and recorded the configured log lock and time synchronization to the GNSS time servers in Section 15 |
 | 1.3 | 2028-06-30 | Platform Team lead, with the Security Team | Rewrote Section 10 for just-in-time access, remote access, idle connections, the designated access point, the boundary stack, the management path, and connection approval. Added network telemetry coverage and host and endpoint logging to Section 13 |
+| 1.4 | 2028-07-18 | Platform Team lead, with the Security Team | The first annual review. Added the inventory dashboard and drift detection, the ground segment zones and conduits to Section 8, private endpoint, bot, API, and session monitoring to Section 10, and site DNS to Section 12. Denied untagged resources from Phase 2 |
 
 ---
 
@@ -101,7 +102,7 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 
 ## 1. Provisioning and Secure Defaults
 
-*Traces to DI-1.1.1 to DI-1.1.3, DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
+*Traces to DI-1.1.1 to DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
 
 **Cloud.** Every cloud resource is created by OpenTofu from code in GitLab, using the Platform Team's landing zone modules. The modules apply secure settings at creation. The pipeline's Conftest gate and Azure Policy block any resource that departs from them or lacks its required tags. The [deploy register](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/deploy.yaml) names how each OpenTofu root is applied, by one of two paths:
 
@@ -118,7 +119,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 |---|---|---|
 | No public IP address in any spoke, and public network access disabled | `secure_config.rego` | `kestrel-deny-public-ip` and each service's public network rule |
 | Key Vault purge protection on, and key authentication off where a service offers it | `secure_config.rego` | `kestrel-keyvault-purge-protection` and `kestrel-ai-local-auth-disabled` |
-| The seven required tags | `secure_config.rego` | `kestrel-required-tags` |
+| The eight required tags | `secure_config.rego` | `kestrel-required-tags` |
 | Encryption at the host, and customer-managed keys for disks, storage, and databases | `encryption.rego` | The encryption at rest initiative |
 | TLS 1.2 or later, HTTPS-only storage, and key strengths at the KMP's floor | `crypto.rego` | The cryptographic baseline initiative |
 | Resources only in the two US Gov IL5 regions | None | `kestrel-allowed-locations` |
@@ -139,7 +140,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 
 A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/check_tagging.py) confirms every landing zone root's tags are within the framework, and each spoke's mission criticality and recovery objective match its segment's. Fleet equipment cannot carry tags, so its tags are attributes on its inventory record.
 
-**Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the seven required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
+**Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the eight required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
 
 - Azure Resource Graph, hourly, for every resource in KESTREL's subscriptions.
 - Defender for Endpoint's device inventory, for every server and workstation, onboarded directly on premises under CCB-2027-075.
@@ -149,13 +150,22 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 
 **Subscriptions outside the landing zone.** A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/unsanctioned-subscriptions.kql) finds any subscription in KESTREL's tenant outside the KESTREL management group. Each one opens a ticket, and the Platform Team either enrolls it under the landing zone or decommissions it.
 
+**Inventory dashboard.** The [inventory dashboard](https://jessestarkey.github.io/Kestrel/asset-inventory/) shows how complete the inventory is after each hourly sync. Its figures come from the reconciler's own decisions, so the dashboard and the sync never disagree:
+
+- Coverage, the share of discovered assets the inventory records, overall and by owning team.
+- The share of discovered assets carrying every required tag.
+- Drift awaiting the next sync: assets discovered but not recorded, recorded with a stale attribute, and recorded but no longer discovered.
+- Each unmanaged asset with its owning team and missing tags, and each subscription outside the landing zone.
+
+The Platform Team reviews it each working day, and the Security Team reads it before each ConMon report.
+
 **Licenses.** The [license register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/licenses.yaml) records each contract's license metric, quantity, and how usage is measured against it. Open source products take their license from their SBOMs, and source-available products record their terms. The register is reviewed each quarter, and any usage outside its terms is licensed or removed. Peer-to-peer file sharing software is prohibited, enforced by application allow-listing on every host, the shared firewall rule base, and Defender for Endpoint.
 
 ---
 
 ## 2. Change Management
 
-*Traces to DI-2.2.1 to DI-2.2.5, NE-1.1.3, and GV-5.11.1.*
+*Traces to DI-2.2.1 to DI-2.2.5, NE-1.1.3, and GV-5.11.1 to GV-5.11.4.*
 
 **Standard changes.** A merged GitLab merge request is the change record for anything defined as code. Jira Service Management holds the record for everything else, including fleet changes. Each change records the components it touches, its security impact note, and its test result. The [change record definition](https://github.com/jessestarkey/Kestrel/blob/main/infra/jira/change.yaml) sets those fields for both. A Change request in Jira Service Management is built from it, and every merge request opens with a [template](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/merge_request_templates/Default.md) asking the same questions. A [change note job](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/change_note.py) refuses the merge until each question is answered and the test is recorded.
 
@@ -168,7 +178,7 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 - Which controls does it affect, and does it weaken any of them?
 - Could it reach an aircraft, a station, or a datalink?
 
-The reviewer approves on that assessed risk, not on the change alone. Every change enters Security Impact Analysis (`GV-5.11`) through its note. A change the analysis finds significant goes to the SCA and the AO before it is built. Each analysis is recorded on its own SIA record, not in this plan.
+The reviewer approves on that assessed risk, not on the change alone. Every change enters Security Impact Analysis (`GV-5.11`) through its note. A change the analysis finds significant goes to the SCA and the AO before it is built. Each analysis is recorded on its own SIA record, not in this plan. Once the change is built, the controls its record named are verified, starting from the Validate infrastructure checks the intake lists for each area, and the result goes in the record's Section 5.
 
 **Security impact analysis intake.** An intake job runs on every merge request and classifies the change by the paths it touches, against a classification file kept with the pipeline templates. A change that touches no part of the authorization is a standard application release, and its merge request is the record. Any other change cannot merge until its description cites an SIA record from the Security Impact Analysis request type in Jira Service Management. The board also approved retraining within a model's approved envelope as a standing class, which the continuous training pipeline will classify once it is built. Service desk changes, including fleet maintenance, are raised in the same request type. Emergency changes are analyzed after the fact, within the board's two business day review.
 
@@ -200,9 +210,9 @@ The reviewer approves on that assessed risk, not on the change alone. Every chan
 | Component | How it is retired |
 |---|---|
 | Cloud resource | Destroyed by the OpenTofu that created it, which revokes its workload identities and deletes its vault secrets and keys |
-| Data center or alternate site server | Drives wiped on site with Blancco before the server leaves, and its certificates revoked |
-| HSM | Zeroized on site |
-| Aircraft or station, from Phase 3 | Keys zeroized, storage wiped, and device certificates revoked |
+| Data center or alternate site server | Drives purged on site for reuse, or destroyed on site before the server leaves, under Media Protection Procedures Section 3, and its certificates revoked |
+| HSM | Zeroized on site, and destroyed at its end of life |
+| Aircraft or station, from Phase 3 | Keys zeroized, storage destroyed under Media Protection Procedures Section 3, and device certificates revoked |
 
 The Platform Team confirms the asset is gone from Assets, DNS, and the rule base before the record closes.
 
@@ -216,13 +226,13 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 
 It also fails on any asset in the inventory export without an end-of-support date, since the forecast cannot see that asset.
 
-**Staying past support.** A component authorized to stay in service after its support ends has its justification, offsetting controls, end date, and approving authority recorded in the register. The authority is a risk acceptance under the [Risk Acceptance Process](Risk-Acceptance-Process), whose ladder sets who decides, or a CCSD tailoring action the AO approved. The forecast reads the acceptance through `acceptances.py`, so the authorization lapses with it. The payload processing workstation is the known case under CCSD tailoring action 3, replaced by 2028-12-31, and it connects only if the AO re-dates that action. The forecast's first run found a second one: Ansible Automation Platform's database runs PostgreSQL 15, past its community end of life on 2027-11-11, and moves with the next platform upgrade by 2028-06-30.
+**Staying past support.** A component authorized to stay in service after its support ends has its justification, offsetting controls, end date, and approving authority recorded in the register. The authority is a risk acceptance under the [Risk Acceptance Process](Risk-Acceptance-Process), whose ladder sets who decides, or a CCSD tailoring action the AO approved. The forecast reads the acceptance through `acceptances.py`, so the authorization lapses with it. The payload processing workstation is the known case under CCSD tailoring action 3, replaced by 2028-12-31, and it connects only if the AO re-dates that action. The forecast's first run found a second one: Ansible Automation Platform's database runs PostgreSQL 15, past its community end of life on 2027-11-11. It moves with the next platform upgrade by 2028-09-30, under risk acceptance ACC-2028-004, which was extended on 2028-06-27 when the upgrade slipped from 2028-06-30.
 
 ---
 
 ## 4. Hardening Baselines and Frameworks
 
-*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
+*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, and NE-1.2.1 to NE-1.2.3.*
 
 **Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
@@ -243,7 +253,7 @@ It also fails on any asset in the inventory export without an end-of-support dat
 - Conftest checks each OpenTofu plan against the same rules before Azure Policy sees it.
 - The RHEL 9 STIG is applied through OpenSCAP, with each approved deviation listed in the role's tailoring file.
 
-Tags audit in Phase 1 and deny from Phase 2. Every change passes the Validate infrastructure workflow before it merges.
+Tags were audited in Phase 1 and are denied from Phase 2, so a resource missing a required tag cannot be created. Every change passes the Validate infrastructure workflow before it merges.
 
 **Compute baselines.** Each class of compute starts from a baseline built in code, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/check.py) in the Validate infrastructure workflow holds them together.
 
@@ -345,7 +355,7 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 
 ## 7. Endpoint Security Controls
 
-*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.2.1, DI-5.3.2, DI-5.4.6, DI-5.5.2, and DI-5.5.4.*
+*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.2.1, DI-5.3.2, DI-5.4.2, DI-5.4.6 to DI-5.4.8, DI-5.4.10, DI-5.5.2, and DI-5.5.4.*
 
 **Device control.** Across the IT estate, removable storage is blocked by policy. The one exception is the media intake station, which reads only encrypted government media. Bluetooth, cameras, and microphones are disabled on the privileged access workstations and in the VDI image. Permitted peripherals are keyboards, mice, displays, CAC readers, and the YubiKeys used for cloud break-glass. No other exception exists. A request for one is a change under Section 2, and the Security Team must approve it.
 
@@ -364,7 +374,11 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 - Credential theft, such as reading LSASS memory
 - Attack surface reduction rule violations on Windows hosts
 
-Hosts running payload vendor software stay in audit mode until the Security Team profiles that software. Fleet equipment runs no EDR sensor.
+Hosts running payload vendor software stay in audit mode until the Security Team profiles that software. Fleet equipment runs no EDR sensor. The sensor runs on every server and privileged access workstation, each onboarded when it is provisioned, and the VDI session hosts onboard in their host pool build.
+
+**File integrity.** The 13 Tier 0 and CyberArk hosts watch their own critical files, since Defender for Cloud's file integrity monitoring needs Azure Arc, which KESTREL does not use. The RHEL HSM clients run AIDE with the nShield software in its rules and check daily. The Windows hosts audit every write, deletion, and permission change on the driver store, local policy, the directory database, the domain's policies, and CyberArk's folders. Splunk alerts on each change, and an analyst matches it to a change record under Section 2 before closing it.
+
+**Boot integrity.** Every server must boot with Secure Boot and a TPM 2.0. The physical servers report both through Redfish, and the server images are built for Secure Boot firmware and a virtual TPM. The daily verification job confirms each running server booted that way, and the privileged access workstations report the same to Intune through their compliance policy.
 
 **Automated investigation.** Defender XDR investigates every alert by itself and gathers its evidence. It remediates automatically only on non-production hosts. On production hosts it recommends a remediation, and the Security Team approves it. Tier 0 hosts sit in their own device group, which automated response and CSSP playbooks never touch.
 
@@ -374,9 +388,9 @@ Hosts running payload vendor software stay in audit mode until the Security Team
 
 ## 8. Network Architecture and Segmentation
 
-*Traces to NE-1.1.1 to NE-1.1.3, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
+*Traces to NE-1.1.1 to NE-1.1.4, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
 
-**Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. The pipeline compares every firewall's running policy with its repository and alerts the Platform Team and the Security Team on any difference. An unapproved difference is reverted within one business day.
+**Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. Every night the [`network-drift`](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/network-drift.gitlab-ci.yml) job plans the Panorama root and the ACI root against the live devices with the committed code. Any change the plan would make, or any resource changed outside OpenTofu since the last apply, fails the job, and its report names each drifted resource. Splunk raises the failure to the Platform Team and the Security Team, and raises a second finding when a day passes without a successful scan of both roots. The job runs on the release runner, which F35 admits to the management interfaces, with a Panorama administrator role that commits nothing and a read-only APIC user, so the scan cannot change what it reads. An unapproved difference is reverted within one business day through the change process, and an approved one is merged. Fleet Operations' ground segment firewalls keep their own rule sets and are outside this scan.
 
 **The rule base as code.** The shared rule base is declared in [`rulebase.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml), and the [Panorama root](https://github.com/jessestarkey/Kestrel/tree/main/infra/network/panorama) builds it in the `kestrel-hubs` device group. The baseline has the following properties:
 
@@ -400,6 +414,7 @@ A check in the Validate infrastructure workflow tests each property, and a test 
 | Cloud | The hub, and ten spokes, one subscription each | 10.20.0.0/16 |
 | Mission data center | Infrastructure, Tier 0, each mission team's data lake zone, the ML training zone, shared reports, security monitoring, application hosts, backup, the IT/OT DMZ, and out-of-band management | 10.10.0.0/16 |
 | Alternate site | Infrastructure, Tier 0, backup, and out-of-band management | 10.30.0.0/16 |
+| Operating sites | Each site's five ground segment zones, one /20 for each site | 10.40.0.0/16 |
 
 Tier 0, the DMZ, and the VDI spoke are each isolated behind their own managed interface. Each mission team's data lake zone is reachable only from that team's spokes and the ML training zone. A check tests the plan for overlaps, isolation, and reachability, and confirms the rule base's addresses and the hub's spoke entries agree with it.
 
@@ -415,7 +430,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_
 
 **Hub and spoke.** The cloud hub's VM-Series pair sits at the center of the ten spokes, and every spoke peers only with it. User-defined routes send all spoke traffic through the hub. Its rules deny traffic from any dev/test spoke to any prod spoke, apart from F25's shared services. They also deny traffic between the two mission teams' spokes. A PA-Series pair fronts the data center's ACI fabric.
 
-**Zones and conduits, from Phase 3.** Each operating site's ground segment has five zones.
+**Zones and conduits.** Each operating site's ground segment has five zones, declared with their conduits in [`ot-zones.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ot-zones.yaml) under IEC 62443-3-2. Each zone takes the security level target its worst consequence sets. A zone where a compromise could cost an aircraft targets level 3, and a zone whose loss stops one site's services or corrupts recordings targets level 2.
 
 | Zone | Security level target |
 |---|---|
@@ -425,7 +440,24 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_
 | Operating site services | 2 |
 | Payload processing workstation, reserved and empty | 2 |
 
-The IT/OT DMZ carries security level target 3. Each site has its own conduit, ending on its ground segment firewall. An encrypted tunnel over DISN carries it to the IT/OT DMZ (F33). No session spans IT and OT. Fleet Operations designs and validates the zones on the spare stations and the simulator in Phase 2.
+The IT/OT DMZ carries security level target 3. Each site has its own conduit, ending on its ground segment firewall. An encrypted tunnel over DISN carries it to the IT/OT DMZ (F33), and the firewall routes only the DMZ's range into it. No session spans IT and OT. The model has six conduits:
+
+| Conduit | Between | Carries |
+|---|---|---|
+| C1 | Ground control stations and the datalinks | The command uplink and the telemetry downlink (F1, F2) |
+| C2 | Ground control stations and launch and recovery | Launch and recovery sequencing, inside the site |
+| C3 | Every zone and the site services | Name resolution, time, and network admission, inside the site |
+| C4 | Ground control stations and the payload processing workstation | Recordings, built inactive unless the AO re-dates CCSD tailoring action 3 |
+| C5 | Ground control stations, the site services, and the IT/OT DMZ | Recordings out and certified packages in over SFTP (F3, F6), logs, time, and revocation lists to the relays, and brokered maintenance from the jump hosts (F22) |
+| C6 | The payload processing workstation and the IT/OT DMZ | Recordings, built inactive with C4 |
+
+Each conduit targets the higher level of the zones it joins. The command, telemetry, and launch applications never ride C5, which is how F22 carries no command and control traffic.
+
+**Conduit allow-lists.** The [ground segment root](https://github.com/jessestarkey/Kestrel/tree/main/infra/network/ground-segment) builds one rule for each conduit rule in the model, in the `kestrel-ground-segment` device group, and ends with a rule denying the rest. Every rule logs at session end, and the logs leave each site through the DMZ's relays. The DMZ's Panorama instance pushes the group, so firewall management never crosses from IT into OT. Fleet Operations validates the rules on the spare station and the simulator in Phase 2, and each site's firewall takes them when the fleet integrates in Phase 3. A change to a conduit follows the rule base's change process above.
+
+**The IT/OT DMZ.** The DMZ holds four kinds of component and nothing else. Staging servers take recordings from the stations and write them to the payload's data lake zone, and hold counter-signed packages for the stations to collect. Relays carry the sites' logs, time, and revocation lists. Jump hosts end each maintenance session from the privileged access platform and open a second session to the station. The ground segment Panorama manages the site firewalls. The shared rule base reaches each component through one rule, and no rule names an address at an operating site.
+
+**Monitoring and validation.** A Splunk detection compares every session at a conduit and at the DMZ with the model. It raises any that matched no conduit rule, was denied, or joined an OT zone to IT directly. A second detection raises the Guardian sensors' alerts for an unlearned link, node, function code, or protocol. A check holds the model to the segment plan, the rule base, the system description, and the detection on every change. A validation matrix built from the model gives the expected result for every zone pair, which Fleet Operations runs against each firewall in every maintenance window.
 
 **Unidirectional gateways.** KESTREL uses none. The conduit carries recordings out (F3) and certified edge models in (F6), so a firewalled conduit with protocol inspection protects it instead.
 
@@ -449,9 +481,17 @@ Stations and launch equipment that cannot run a supplicant are admitted by regis
 
 ## 10. Boundary and API Protection
 
-*Traces to NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.7, NE-2.7.1, NE-2.7.2, NE-2.7.4, NE-2.7.5, NE-2.7.7, NE-2.7.9, and NE-2.13.1 to NE-2.13.4.*
+*Traces to NE-2.1.3, NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.6 to NE-2.6.8, NE-2.7.1, NE-2.7.2, NE-2.7.4 to NE-2.7.9, and NE-2.13.1 to NE-2.13.4.*
 
-**API schemas.** API Management loads each partner API's published schema as its protection policy. It rejects any call outside the schema and admits only registered partner clients. It also admits only routes in the runtime API inventory (`AP-5.7`). The schema rules catch broken object-level authorization and mass assignment by rejecting unknown fields and checking object ownership. Application Gateway WAF v2 adds managed and custom rules in front.
+**API schemas.** API Management, injected into the DMZ's apim subnet in internal mode, sits behind the edge's WAF. The [API register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/api-protection.yaml) names each API and its published schema, and the edge root imports each schema as the API's operations. The protection policy follows these rules:
+
+- A route the schema does not declare does not exist at the gateway, so it is refused. The register stands in for the runtime API inventory until `AP-5.7` builds it.
+- Every parameter and body is validated against the schema in prevent mode. A field the schema does not list is refused, which stops mass assignment.
+- The edge sets the client certificate's fingerprint and verification result in headers on every request, overwriting anything the client sent. The gateway policy admits only a verified certificate that a partner registration names.
+- Each API's policy refuses a call whose nation in the path is not the caller's own, so one partner cannot read another's objects. The backend checks ownership again.
+- Each partner system is limited to 60 calls a minute by its certificate, below the edge's limit for the whole API.
+
+Every API's policy runs the gateway policy first, so no API can skip these steps. KESTREL's only API is new and built from its own schema, so it enforces from the start instead of in report mode. Partner nations onboard in Phase 3, so until then every call is refused. A check in the Validate infrastructure workflow ties the register to the schemas, the policies, the edge, and the external trust register, and Splunk raises unrouted calls, validation refusals, unregistered clients, and throttling.
 
 **Edge listeners.** Application Gateway WAF v2 is a private deployment in the DMZ's edge subnet, with no public IP, and is built by the [`edge` root](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/edge). Its configuration follows four rules:
 
@@ -471,7 +511,17 @@ The root's tests check each rule, and reject a non-CNSA suite or a public backen
 
 A gateway-level policy in Prevention mode covers any listener added without its own. A check in the Validate infrastructure workflow ties the register to the edge's applications and the demo clock, and fails on a policy left in Detection past its 30 days without a board extension. Microsoft recommends Default Rule Set 2.2, which the Platform Team adopts after a tuning pass once the provider and Azure Government both offer it.
 
+**Bots and request limits.** Every policy also runs Microsoft's Bot Manager rule set 1.1, which blocks known bad bots, allows verified good bots, and logs unknown ones. No KESTREL automation is exempted, since the partner systems are the only machine clients outside the boundary, and API Management limits each one by its certificate. Each application carries two per-client limits counted over one minute. The whole-application limit is set with the application in the edge root. A far lower limit of 20 requests covers the paths where the application takes a credential or a sign-in response, so password spraying is throttled first. Splunk raises a client that trips the sign-in limit, and a client the bot rule set blocks 50 times in an hour.
+
 **Managed service integration.** Each managed service is injected into a dedicated subnet, delegated a subnet, or reached only through a private endpoint, as [`service-integration.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-integration.yaml) records. Each entry states the service's interface and every connection it makes out of its spoke, with the ports and the data flows each carries. A check confirms every such connection is allowed by the shared rule base for those flows, so a service cannot depend on a path the firewalls would refuse.
+
+**Private endpoint monitoring.** The [endpoint register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/private-endpoints.yaml) lists every service reached through a private endpoint, and Splunk watches each one in three ways:
+
+- A daily job on the key import host resolves each service's name through KESTREL's resolvers. A public address, an address outside the spoke's endpoint subnet, or no answer raises a high finding. The Key Vaults are resolved by the vault network job instead.
+- Each attempt Azure Policy denies to turn public access back on, and each deleted endpoint or endpoint connection, raises a high finding. Any policy exemption already raises its own.
+- Flows to an endpoint subnet that the hub denies raise a medium finding, naming the client and the endpoint.
+
+A stale job raises its own finding after 26 hours. A check in the Validate infrastructure workflow ties the register to the service register, the private DNS zones, the IL5 initiative, and the detections.
 
 **Internal connection review.** Each service's owner reviews its connections every quarter and ends any that no longer match a documented flow. The register records the date of each review, and each ended connection with its date and reason. The check fails once a service goes a quarter without review.
 
@@ -485,6 +535,15 @@ KESTREL authorizes two types of remote access, each with its own restrictions:
 - **Virtual desktops.** Every other remote task runs in a VDI host pool, one per team or party, each in its own subnet with only its own firewall rules. The desktops pass the display, keyboard, mouse, and the sign-in smart card or security key, and nothing else. Drive, clipboard, printer, USB, serial, camera, and microphone redirection are off. The host pools and their workspace refuse public network access, so the brokers are reached only through their private endpoints in the DMZ.
 
 A new use outside these two types needs a CCB decision before any connection is allowed.
+
+**Watching remote sessions.** Every host pool and the VDI workspace send their connection, error, checkpoint, management, host registration, network, and feed diagnostics to the security workspace, which exports them to Splunk. Splunk raises four patterns:
+
+- An account failing to connect five times in 15 minutes.
+- An account holding desktop sessions from two client addresses within an hour.
+- A session host registering under a name the VDI root never gives, which points to a stolen registration token.
+- No desktop checkpoint for 26 hours, which means nothing is watching.
+
+Ending a session during an incident follows IRP Section 5.
 
 **Idle connections.** Each server or gateway ends a remote session's connection itself, rather than waiting for the client. VDI sessions end after 15 idle minutes, and Windows servers end idle and disconnected RDP sessions after 15 minutes. RHEL 9 servers end SSH connections idle for 10 minutes under the STIG, and network devices end management sessions after 10 minutes.
 
@@ -537,7 +596,14 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 **Secure DNS.** Every resolver validates DNSSEC, and no zone is exempt. Resolver traffic across the circuits stays inside their IPsec tunnels, since the resolvers do not support encrypted transport between themselves. The resolvers' lookups to DoD's resolvers are cleartext DNS, protected by validation, and recorded as permitted cleartext in the insecure protocol register.
 
-**Operating sites, from Phase 3.** Each site runs its own resolver pair, answering only its own names and the IT/OT DMZ. It has no upstream path beyond them, so a lost conduit leaves resolution working.
+**Operating sites.** Each site runs its own pair of Grid members, which answer only the two zones they hold: the site's own names and the IT/OT DMZ's. The [DNS register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml) sets each pair, and the `dns_security` role applies it with these settings:
+
+- Recursion is off, and no forwarders are set, so the pair never asks anyone else.
+- The root hints name only the pair itself, so an outside name has nowhere to go even if recursion were turned on by mistake.
+- Only the site's own clients may query the pair.
+- The Grid replicates both zones to the pair, which keeps answering while the conduit is down.
+
+The pair is built and tested on the spare stations' bench in Phase 2, and at each operating site when the fleet integrates. A check in the Validate infrastructure workflow confirms each site has a pair, serves only its own clients, and holds only private names.
 
 **Releasing a blocked domain.** Infoblox Threat Defense blocks known-malicious, newly registered, and algorithmically generated domains. A team requests a release in Jira Service Management with the business reason. The Security Team checks the domain and adds a passthru rule that expires after 30 days. A release on a Tier 0 or DMZ asset needs the ISSM's approval. The request tickets are the record of each release.
 
@@ -638,7 +704,7 @@ These procedures cover maintenance of every KESTREL IT asset at the data center 
 3. Never, since it stays in the maintenance cage.
 4. Under an exemption the ISSM approved and the list records, such as a supplier laptop leaving once its escort confirms nothing was copied to it.
 
-**Repair off site.** Failed drives stay on site and are destroyed. Any other component leaving the facility has its storage sanitized with Blancco first, or removed and kept. HSMs are zeroized before shipment. The record cannot pass its post-maintenance gate until each removed component's certificate or destruction record is attached.
+**Repair off site.** Failed drives stay on site and are destroyed. Any other component leaving the facility has its storage removed and kept, since Media Protection Procedures Section 3 destroys any KESTREL drive before it leaves. HSMs are zeroized before shipment. The record cannot pass its post-maintenance gate until each removed component's certificate or destruction record is attached.
 
 **After maintenance.** A compliance scan confirms each component is back on its baseline, and the owning team confirms each control the maintenance touched still works, before the record closes. A spare used for penetration testing is reimaged and re-verified before it returns to the pool.
 
@@ -748,11 +814,11 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), and version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), and version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-06-30.
+**Approval Date:** 2028-07-18.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 
@@ -764,7 +830,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. The first review falls due within a year of the approval date, under CMP Periodic Review and Revision (DI-6.1.3).
+**Review Cadence:** Annually, as a floor, under CMP Periodic Review and Revision (DI-6.1.3). Each review compares every section with what is built, checks each section's traced activities against the board, and records its findings beside the activity's evidence. The first review was held in July 2028, early in Phase 2, and the next is due by 2029-03-27, a year after version 1.0's approval.
 
 **Revision Triggers:**
 - A change to how components are provisioned, such as a new landing zone module

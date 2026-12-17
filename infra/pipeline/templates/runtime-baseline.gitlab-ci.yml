@@ -1,0 +1,51 @@
+# The pre-deployment runtime baseline check, against the release as composed for stage
+# and as it runs there. AP-4.4.2, under the ASP's appendix.
+#
+# The job runs in the release tag's pipeline, after the release deploys to stage and the
+# stage security tests have run, and before the release gate. It has three steps.
+# First, conftest reads the manifests the stage deployment actually applied, after every
+# overlay, beside the release's copy of the baseline, since an overlay is where a
+# weakening usually enters. Second, probe.py reads the release running in stage. Third,
+# conformance.py combines the two and fails the job on any stage setting that failed
+# without a runtime waiver, or that could not be evaluated.
+#
+# The release gate needs this job, so GitLab never starts the gate while it has failed,
+# and the decision record goes into the release bundle. It runs on the protected release
+# runner, the only runner granted the probe's read-only Splunk token.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: runtime-baseline.gitlab-ci.yml
+#   runtime-baseline-stage:
+#     extends: .runtime-baseline-stage
+#     needs: [deploy-stage, dast]
+#     variables: { RENDERED: rendered/, INTAKE_RECORD: portal }
+
+.runtime-baseline-stage:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  allow_failure: false
+  variables:
+    BUNDLE_DIR: release-bundle
+    RELEASE_COPY: deploy/runtime-baseline.yaml
+    SPLUNK_URL: https://splunk-sh.plat-prod.az.kestrel.mil:8089
+  script:
+    - test -n "$RENDERED" || { echo "name the manifests the stage deployment applied in RENDERED"; exit 1; }
+    - test -n "$INTAKE_RECORD" || { echo "name the application's intake record in INTAKE_RECORD"; exit 1; }
+    - test -f "$RELEASE_COPY" || { echo "the release keeps its copy of the runtime baseline at $RELEASE_COPY"; exit 1; }
+    - APP=$(python3.12 -c 'import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))["record"])' "infra/jira/records/$INTAKE_RECORD.yaml")
+    - conftest test --combine --policy infra/policy/runtime-baseline --namespace runtime --output json --no-fail "$RENDERED" "$RELEASE_COPY" > conftest.json
+    - export SPLUNK_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod splunk-stage-probe-token)"
+    - python3.12 infra/kubernetes/runtime-baseline/probe.py --release-copy "$RELEASE_COPY" --application "$APP" --release "$CI_COMMIT_TAG" --out probe.json
+    - mkdir -p "$BUNDLE_DIR"
+    - >
+      python3.12 infra/kubernetes/runtime-baseline/conformance.py --project "$CI_PROJECT_PATH"
+      --conftest conftest.json --probe probe.json --out "$BUNDLE_DIR/runtime-baseline-result.json"
+  artifacts:
+    when: always
+    paths: ["$BUNDLE_DIR/runtime-baseline-result.json"]
+    expire_in: 1 year

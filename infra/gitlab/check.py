@@ -17,6 +17,11 @@ The rules:
       runners' image, and treats as pipeline paths only paths CODEOWNERS holds. The
       templates' release tags are protected, and Splunk keeps and alerts on the guard's
       job events.
+  (7) The guard verifies the templates it runs and includes against each release's
+      signed manifest, AP-2.23.1. The policy supplies the signing key's public half from
+      the security policy project, matching infra/crypto/signing, the integrity job checks
+      its own clone with Cosign and sha384sum before running it, the key is in an nShield
+      card set needing two officers, and published manifests cannot be replaced.
 
 Run from the repository root:
     python infra/gitlab/check.py [codeowners] [protected-branches] [policy] [integrity-template]
@@ -167,6 +172,28 @@ if not re.search(render.GUARD_JOB_REGEX, '"build_name": "pipeline-integrity",'):
     errors.append('splunk: the job event filter must keep the pipeline-integrity job')
 if 'build_name="pipeline-integrity" build_status=failed' not in det:
     errors.append('splunk: the source control detection must alert on a failed pipeline-integrity job')
+
+# (7) Signed templates.
+trust_incs = [i for i in (pep.get('content', {}).get('include', []) if pep else []) if i.get('file') == 'template-trust.gitlab-ci.yml']
+if len(trust_incs) != 1 or trust_incs[0].get('project') == guard.TEMPLATES:
+    errors.append('security policy: the guard policy must include template-trust.gitlab-ci.yml from the security policy project, not the templates project')
+trust = yaml.safe_load(open(os.path.join(HERE, 'security-policies', 'template-trust.gitlab-ci.yml'), encoding='utf-8'))
+pub = open(os.path.join(INFRA, 'crypto', 'signing', 'pipeline-template-signing.pub'), encoding='utf-8').read().strip()
+if (trust.get('variables') or {}).get('TEMPLATE_SIGNING_PUBLIC_KEY', '').strip() != pub:
+    errors.append('template trust: TEMPLATE_SIGNING_PUBLIC_KEY must match infra/crypto/signing/pipeline-template-signing.pub')
+steps = job.get('script', [])
+order = [next((n for n, s in enumerate(steps) if k in s), None) for k in ('git clone', 'cosign verify-blob', 'sha384sum --check', 'scripts/pipeline_guard.py')]
+if None in order or order != sorted(order) or not any('/packages/generic/pipeline-templates/$GUARD_REF/' in s for s in steps):
+    errors.append('integrity template: the job must verify its clone against the signed manifest of GUARD_REF before running the guard')
+if not hasattr(guard, 'check_signed'):
+    errors.append('pipeline guard: must verify included templates against their signed manifests')
+world = yaml.safe_load(open(os.path.join(INFRA, 'crypto', 'hsm', 'security-world.yaml'), encoding='utf-8'))
+cs = next((s for s in world['operator_card_sets'] if s['name'] == 'pipeline-template-signing'), None)
+if not cs or cs['quorum'] < 2 or cs['persistent'] is not False:
+    errors.append('security world: the pipeline template signing key needs a card set with a quorum of two, never left inserted')
+pk = pb.get('templates_release_packages', {})
+if pk.get('package') != 'pipeline-templates' or pk.get('generic_duplicates_allowed') is not False:
+    errors.append('package settings: a published template manifest must not be replaceable')
 
 if errors:
     print('\n'.join(errors))

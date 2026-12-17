@@ -1,4 +1,4 @@
-# The pipeline integrity guard, which runs first in every KESTREL pipeline. AP-2.23.2.
+# The pipeline integrity guard, which runs first in every KESTREL pipeline. AP-2.23.1 and AP-2.23.2.
 #
 # No project includes this file. The pipeline execution policy in
 # infra/gitlab/security-policies/policy.yml injects it into every pipeline in the KESTREL
@@ -13,6 +13,14 @@
 # access token held in Platform Prod's Key Vault, not a CI/CD variable, and the job reads
 # it at run time with its runner's workload identity. AP-2.25.2. A failure reaches Splunk
 # through the group's job event webhook, in infra/gitlab/webhooks.yaml.
+#
+# AP-2.23.1. Before it runs anything from the clone, the job checks the clone against
+# the release's signed manifest, from the templates project's generic package
+# pipeline-templates/GUARD_REF. Cosign verifies the manifest's signature against
+# TEMPLATE_SIGNING_PUBLIC_KEY, which the security policy project supplies in
+# template-trust.gitlab-ci.yml, so a change to the templates project alone cannot replace
+# the key. sha384sum then checks every file in the clone the manifest lists. The guard
+# applies the same check to every platform template the project's pipeline includes.
 
 variables:
   GUARD_REF: v1.0.0
@@ -22,5 +30,12 @@ pipeline-integrity:
   image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   script:
     - git clone --quiet --depth 1 --branch "$GUARD_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/guard
+    - |
+      for f in templates.sha384 templates.sha384.sigstore.json; do
+        curl -sSf --header "JOB-TOKEN: $CI_JOB_TOKEN" -o "/tmp/$f" "$CI_API_V4_URL/projects/platform%2Fpipeline-templates/packages/generic/pipeline-templates/$GUARD_REF/$f"
+      done
+    - printf '%s\n' "$TEMPLATE_SIGNING_PUBLIC_KEY" > /tmp/template-signing.pub
+    - cosign verify-blob --key /tmp/template-signing.pub --bundle /tmp/templates.sha384.sigstore.json --insecure-ignore-tlog /tmp/templates.sha384
+    - (cd /tmp/guard && sha384sum --check --strict --quiet /tmp/templates.sha384)
     - export PIPELINE_GUARD_TOKEN="$(python3.12 /tmp/guard/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-guard-token)"
     - python3.12 /tmp/guard/scripts/pipeline_guard.py

@@ -1,0 +1,42 @@
+# Recovery objectives held to what restores actually achieve. RC-3.1.2, under the
+# Contingency Plan's Section 3.
+#
+# Each restore test (Section 5) and each failover exercise (Section 6) adds a measurement:
+# the system restored, its objective, how long the restore took, and how much data it lost.
+# A measurement that misses its objective's recovery time or recovery point opens a gap.
+# The program manager closes each gap one of two ways, and approves it:
+#   engineering change  funds the change that brings the restore inside the objective,
+#                       named by its change request, due by the next test of that system
+#   revised objective   lowers the objective, which the business impact analysis then
+#                       carries, and accepts the exposure under the risk acceptance process
+# Once a year the program manager reviews every measurement since the last review against
+# the objectives. check_objectives.py checks this file.
+#
+# NOTIONAL: KESTREL is fictional, so the review below and every name in it are invented.
+
+owner: Dana Whitfield, program manager
+cadence_days: 365
+dispositions: [engineering change, revised objective]
+
+# One entry per restore or failover measured. Elapsed time and data lost are in minutes.
+measurements: []
+
+# One entry per measurement that missed its objective.
+gaps: []
+
+reviews:
+  - date: 2028-07-17
+    by: Dana Whitfield, program manager
+    measurements_reviewed: 0
+    gaps_open: 0
+    finding: >-
+      No restore test or failover exercise has run, so no objective is yet backed by a
+      measurement. Phase 1 built the backup policies, jobs, and immutable copies, and the
+      backup baseline check confirms every system backs up at least as often as its
+      recovery point. Nothing yet shows any restore finishes inside its recovery time.
+      The objectives stay as the program manager approved them on 2028-01-03, still
+      provisional under the full business impact analysis.
+    actions:
+      - The first quarterly restore test round under Section 5 measures one system at each objective, and its results are reviewed here when it closes
+      - The first yearly full restore of the identity provider is measured against the 4-hour recovery time, which is the objective most at risk
+      - The first alternate site failover exercise is measured against every objective it covers

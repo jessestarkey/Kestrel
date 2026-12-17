@@ -1,0 +1,32 @@
+# KESTREL's exploitability determinations. AP-2.11.3, under ASP Section 3.
+#
+# One entry per vulnerability the SBOM enrichment (AP-2.11.2) matched to a component of a
+# release image, keyed to that image's digest. A determination holds for one digest only,
+# so a new release is decided again, even when the answer is the same. An entry may name
+# the statement it repeats in carried_from, which saves the reviewer rewriting the
+# reasoning but not the decision.
+#
+# Fields, with the CycloneDX 1.6 vocabulary vex.py writes:
+#   id              VEX-NNNN
+#   image, digest   the image repository in Artifactory, and sha256:<64 hex>
+#   vulnerability   the ID Dependency-Track matched, such as a CVE or GHSA ID
+#   component       the package URL the SBOM lists
+#   state           not_affected, exploitable, resolved, or false_positive. A matched
+#                   vulnerability with no entry is published as in_triage.
+#   justification   required for not_affected: code_not_present, code_not_reachable,
+#                   requires_configuration, requires_dependency, requires_environment,
+#                   protected_by_compiler, protected_at_runtime, protected_at_perimeter,
+#                   or protected_by_mitigating_control
+#   response        required for exploitable: can_not_fix, will_not_fix, update,
+#                   rollback, or workaround_available
+#   detail          the reasoning a consumer can check
+#   ticket          required for exploitable: the VULN ticket the VPMP clock runs on
+#   decided_by      the Security Team analyst or the PMO ISSE who made the determination
+#   decided         the date
+#
+# A determination changes no remediation deadline. An exploitable entry stays on the
+# VPMP's clock, and a not_affected entry is still listed in the enriched record. The
+# register starts empty, since no first-party release has been enriched yet. check.py
+# holds every entry to these rules.
+
+statements: []

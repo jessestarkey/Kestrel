@@ -21,9 +21,19 @@ cidr,segment,site,telemetry,status,expect_traffic
 10.10.31.0/24,dc-vulnerability-scanning,data_center,firewalls network-sensors,configured,true
 10.10.40.0/22,dc-app-hosts,data_center,firewalls network-sensors,configured,true
 10.10.60.0/24,dc-backup,data_center,firewalls network-sensors,configured,true
-10.10.200.0/24,it-ot-dmz,data_center,firewalls network-sensors,waits,false
+10.10.200.0/24,it-ot-dmz,data_center,firewalls network-sensors,configured,true
 10.10.250.0/24,dc-oob-management,data_center,firewalls network-sensors,configured,false
 10.30.4.0/22,alt-infrastructure,alternate_site,firewalls,configured,true
 10.30.8.0/22,alt-tier0,alternate_site,firewalls,configured,true
 10.30.40.0/24,alt-backup,alternate_site,firewalls,configured,true
 10.30.250.0/24,alt-oob-management,alternate_site,firewalls,configured,false
+10.40.1.0/24,os1-aircraft-datalinks,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.2.0/24,os1-stations,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.3.0/24,os1-launch-recovery,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.4.0/24,os1-site-services,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.5.0/24,os1-payload-workstation,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.17.0/24,os2-aircraft-datalinks,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.18.0/24,os2-stations,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.19.0/24,os2-launch-recovery,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.20.0/24,os2-site-services,operating_sites,ground-segment-firewalls ground-segment,waits,false
+10.40.21.0/24,os2-payload-workstation,operating_sites,ground-segment-firewalls ground-segment,waits,false

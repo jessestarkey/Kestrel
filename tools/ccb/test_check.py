@@ -16,7 +16,7 @@ CASES = {
     'an unknown decision word': (r3, r3.replace('| Approved |', '| Probably |', 1)),
     'a source naming no activity': (r3, re.sub(r'\| DI-3\.1\.1, DI-3\.1\.4, and DI-3\.1\.5 \|', '| The CMP |', r3)),
     'a source naming an unknown activity': (r3, r3.replace('DI-3.1.1,', 'DI-9.9.9,', 1)),
-    'a condition neither open nor closed': ('| CCB-2027-001 | Switch the required tags policy', '| CCB-2027-999 | Switch the required tags policy'),
+    'a condition neither open nor closed': ('| CCB-2027-045 | Confirm the running GitLab version', '| CCB-2027-999 | Confirm the running GitLab version'),
 }
 
 failed = []

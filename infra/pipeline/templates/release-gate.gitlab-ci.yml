@@ -17,14 +17,16 @@
 # reads the findings dismissed in GitLab's vulnerability report, which their own gates
 # already decided, with the read_api group token the release runner holds. SCAN_REPORTS
 # names each scan job and its report, and the template default covers the program's
-# standard scans. A team that adds DAST or API fuzzing adds those jobs here.
+# standard scans, including the ASD STIG scan. A team that adds DAST or API fuzzing adds
+# those jobs here.
 #
 #   include:
 #     - project: platform/pipeline-templates
 #       ref: v1.0.0
 #       file: [sast.gitlab-ci.yml, iac-scanning.gitlab-ci.yml, dependency-review.gitlab-ci.yml,
 #              container-scanning.gitlab-ci.yml, sbom.gitlab-ci.yml, provenance.gitlab-ci.yml,
-#              release-gate.gitlab-ci.yml, image-signing.gitlab-ci.yml, bundle-integrity.gitlab-ci.yml]
+#              release-gate.gitlab-ci.yml, image-signing.gitlab-ci.yml, bundle-integrity.gitlab-ci.yml,
+#              runtime-baseline.gitlab-ci.yml, asd-stig.gitlab-ci.yml]
 #   release-gate:
 #     extends: .release-gate
 #     needs:
@@ -34,8 +36,10 @@
 #       - { job: gemnasium-dependency_scanning, artifacts: false }
 #       - { job: container_scanning, artifacts: false }
 #       - { job: secret_detection, artifacts: false }
+#       - { job: asd-stig-scan, artifacts: false }
 #       - container-gate
 #       - container-hardening-gate
+#       - runtime-baseline-stage
 #       - verify-provenance
 #       - verify-sbom
 #     variables: { INTAKE_RECORD: portal }
@@ -56,6 +60,7 @@
       gemnasium-dependency_scanning:gl-dependency-scanning-report.json
       container_scanning:gl-container-scanning-report.json
       secret_detection:gl-secret-detection-report.json
+      asd-stig-scan:gl-asd-stig-report.json
   script:
     - test -n "$INTAKE_RECORD" || { echo "name the application's intake record in INTAKE_RECORD"; exit 1; }
     - IMAGE=$(cat image-ref.txt)

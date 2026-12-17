@@ -28,6 +28,15 @@ types:
               DeveloperPortalAuditLogs: APIMDevPortalAuditDiagnosticLog, GatewayLlmLogs: ApiManagementGatewayLlmLog,
               GatewayMCPLogs: ApiManagementGatewayMCPLog }
   microsoft.storage/storageaccounts/blobservices: { mode: resource_specific, tables: { all: StorageBlobLogs } }
+  # Azure Virtual Desktop, NE-2.7.6, from Microsoft's Azure Virtual Desktop diagnostics page.
+  microsoft.desktopvirtualization/hostpools:
+    mode: resource_specific
+    tables: { Checkpoint: WVDCheckpoints, Error: WVDErrors, Management: WVDManagement, Connection: WVDConnections,
+              HostRegistration: WVDHostRegistrations, NetworkData: WVDConnectionNetworkData,
+              SessionHostManagement: WVDSessionHostManagement }
+  microsoft.desktopvirtualization/workspaces:
+    mode: resource_specific
+    tables: { Checkpoint: WVDCheckpoints, Error: WVDErrors, Management: WVDManagement, Feed: WVDFeeds }
   microsoft.storage/storageaccounts/fileservices: { mode: resource_specific, tables: { all: StorageFileLogs } }
   microsoft.storage/storageaccounts/queueservices: { mode: resource_specific, tables: { all: StorageQueueLogs } }
   microsoft.storage/storageaccounts/tableservices: { mode: resource_specific, tables: { all: StorageTableLogs } }
@@ -63,6 +72,9 @@ types:
 # The Terraform resource each diagnostic setting's target points at, and its Azure type.
 targets:
   azurerm_application_gateway: microsoft.network/applicationgateways
+  azurerm_api_management: microsoft.apimanagement/service
+  azurerm_virtual_desktop_host_pool: microsoft.desktopvirtualization/hostpools
+  azurerm_virtual_desktop_workspace: microsoft.desktopvirtualization/workspaces
   azurerm_kubernetes_cluster: microsoft.containerservice/managedclusters
   azurerm_key_vault: microsoft.keyvault/vaults
   azurerm_postgresql_flexible_server: microsoft.dbforpostgresql/flexibleservers

@@ -8,6 +8,9 @@ image_id               = "/subscriptions/00000000-0000-0000-0000-000000000002/re
 disk_encryption_set_id = "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-vdi-images/providers/Microsoft.Compute/diskEncryptionSets/des-vdi-desktops"
 agent_source           = "https://artifactory.plat-prod.az.kestrel.mil/artifactory/avd-agent"
 
+# The security workspace, NE-2.7.6.
+log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
+
 private_dns_zone_ids = {
   wvd        = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink.wvd.azure.us"
   wvd_global = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-dns/providers/Microsoft.Network/privateDnsZones/privatelink-global.wvd.azure.us"

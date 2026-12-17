@@ -1,4 +1,5 @@
-# KESTREL's web application firewall policies. NE-2.6.1 to NE-2.6.4, under CMP Section 10.
+# KESTREL's web application firewall policies. NE-2.6.1 to NE-2.6.4 and NE-2.6.6, under
+# CMP Section 10.
 #
 # Application Gateway WAF v2 in the DMZ's edge root fronts every user-facing application.
 # The edge root reads this file and builds one WAF policy per application, bound to that
@@ -17,6 +18,23 @@
 managed_rule_set:
   type: Microsoft_DefaultRuleSet
   version: "2.1"
+
+# Bot protection, NE-2.6.6. Microsoft's Bot Manager rule set runs beside the default rule
+# set on every policy, including the gateway-level one. It sorts clients by Microsoft's
+# threat intelligence: bad bots are blocked, verified good bots are allowed, and unknown
+# bots are logged. Version 1.1 is offered in Azure Government. No KESTREL automation is
+# exempted from it, since the only machine clients outside the boundary are the partner
+# systems, which API Management identifies by their certificates and limits one by one.
+bot_rule_set:
+  type: Microsoft_BotManagerRuleSet
+  version: "1.1"
+
+# Sign-in paths carry a per-client limit far below the application's own, so password
+# spraying and token guessing are throttled long before the whole-site limit is reached.
+# The limit counts each client address over one minute, as the application limit does.
+sign_in_limit:
+  requests_per_minute: 20
+  max_requests_per_minute: 60
 
 # Request inspection. The body is inspected and its size enforced, so an oversized body
 # cannot slip past inspection. Limits are Microsoft's defaults, which every application
@@ -39,33 +57,43 @@ tuning:
 
 # One entry per application in the edge root. Methods are the ones the application's
 # clients use. Blocked paths are prefixes refused from outside, since administrators work
-# from the VDI pools and the privileged access workstations, inside the boundary.
+# from the VDI pools and the privileged access workstations, inside the boundary. Sign-in
+# paths are the prefixes where the application takes a credential or a sign-in response,
+# or a reason it has none. NOTIONAL: the mission applications' paths are illustrative.
 applications:
   access-proxy:
     mode: Prevention
     methods: [GET, HEAD, POST, OPTIONS]
     blocked_paths: []
+    sign_in_paths: [/.pomerium/]
   confluence:
     mode: Prevention
     methods: [GET, HEAD, POST, PUT, DELETE]
     blocked_paths: [/admin/]
+    sign_in_paths: [/login.action, /dologin.action, /plugins/servlet/samlconsumer]
   service-desk:
     mode: Prevention
     methods: [GET, HEAD, POST, PUT, DELETE]
     blocked_paths: [/secure/admin/]
+    sign_in_paths: [/login.jsp, /rest/auth/, /plugins/servlet/samlconsumer]
   analyst-portal:
     mode: Prevention
     methods: [GET, HEAD, POST]
     blocked_paths: []
+    sign_in_paths: [/signin-oidc]
   workbench:
     mode: Prevention
     methods: [GET, HEAD, POST, PUT, DELETE]
     blocked_paths: []
+    sign_in_paths: [/signin-oidc]
   partner-api:
     mode: Prevention
     methods: [GET, POST]
     blocked_paths: []
+    sign_in_paths: []
+    no_sign_in: Partner systems present client certificates, which API Management checks and limits one by one (NE-2.6.7).
   assistant:
     mode: Prevention
     methods: [GET, HEAD, POST]
     blocked_paths: []
+    sign_in_paths: [/signin-oidc]

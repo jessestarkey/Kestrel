@@ -291,6 +291,24 @@ lifecycle:
     # carries its version and date. Fleet Operations' operations lead replaces them within
     # 5 business days of a new version and checks them against the page at each review.
     enclave_copy: ground-segment
+  # GV-2.1.3. How a document leaves force. A new version supersedes the one before it, and
+  # names it in the version history. A document retired with no successor names what ends
+  # the need for it. Either way the tier's approving authority approves, the page leaves
+  # the working space, and the archive keeps it read-only. Policy written as code changes
+  # in the same change as the document it enforces.
+  retirement:
+    supersession: A new version names the version it supersedes in its version history, and the superseded version leaves the working space the day the new one is published
+    withdrawal: A document retired with no successor names the document, decision, or change that ends the need for it
+    approved_by: tier
+    archive: KESTREL's Confluence archive space, read-only to all but the ISSM
+    retain_years: 6
+    code: Policy written as code cites the document it enforces, and changes or is removed in the same merge request as that document
+    notify: Every population the document binds is told, and Fleet Operations' operations lead collects and destroys the ground segment's printed copies within 5 business days
+
+# Documents retired from force. Each names its last version, the date it was retired, and
+# what superseded it or why it is no longer needed, with its approving authority. Its page
+# no longer exists in the working space. KESTREL has retired none yet.
+retired: []
 
 # GV-1.1.2: one statement per control family. procedures names the documents that hold
 # the family's procedures, each of which the SCTM's policy and procedures row for that

@@ -38,7 +38,7 @@ connections:
 excluded:
   - { flow: F7, reason: No analyst or partner sessions before the ATO }
   - { flow: F13, reason: Nothing is received from the IL6 enclave before the ATO }
-  - { flow: F17, reason: The CSSP's VDI access waits for its own subnet, condition C1 }
+  - { flow: F17, reason: The CSSP's VDI access waits for its host pool to be built. Its own subnet, condition C1, is in place }
 
 data:
   - The government-furnished prior collection the AO admits over F28, recorded with its provenance
@@ -62,7 +62,9 @@ conditions:
     owner: Platform Team
     due: 2028-06-30
     poam: POAM-2028-001
-    status: Open
+    status: Closed
+    # POAM-2028-001 was verified complete on 2028-06-16, and CCB-2027-116 approved the split.
+    closed: 2028-06-30
   - id: C2
     condition: Put the rebuild prerequisites in US Gov Arizona and show a spoke can be rebuilt there before the ATO package is submitted
     owner: Platform Team

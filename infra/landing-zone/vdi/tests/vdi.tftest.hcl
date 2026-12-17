@@ -91,3 +91,24 @@ run "a_pool_without_its_group_is_refused" {
   }
   expect_failures = [var.pool_user_group_ids]
 }
+
+run "every_pool_and_the_workspace_report_their_sessions" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_monitor_diagnostic_setting.pool) == length(azurerm_virtual_desktop_host_pool.pool) && alltrue([for k, d in azurerm_monitor_diagnostic_setting.pool : d.log_analytics_workspace_id == var.log_analytics_workspace_id])
+    error_message = "Every host pool sends its diagnostics to the security workspace."
+  }
+  assert {
+    condition     = alltrue([for d in azurerm_monitor_diagnostic_setting.pool : contains([for l in d.enabled_log : l.category], "Connection") && contains([for l in d.enabled_log : l.category], "HostRegistration") && contains([for l in d.enabled_log : l.category], "Error")])
+    error_message = "Every host pool reports connections, errors, and host registrations."
+  }
+  assert {
+    condition     = contains([for l in azurerm_monitor_diagnostic_setting.workspace.enabled_log : l.category], "Feed")
+    error_message = "The workspace reports feed requests."
+  }
+  assert {
+    condition     = alltrue([for k, v in azurerm_windows_virtual_machine.host : can(regex("^avd-[a-z]{2,4}-[0-9]{2}$", v.name))])
+    error_message = "Session host names match the pattern the unknown host detection expects."
+  }
+}

@@ -197,7 +197,7 @@
 
 ### AP-1.4: Application Threat Modeling
 
-**Design Intent:** Each team threat-models every application and AI use case it owns before building, using one program methodology. Rigor scales with the data handled and the exposure, so anything partner-facing, internet-reachable, or able to act on aircraft gets the full model. The PMO ISSE reviews each model at the design gate, and the models live in the program's threat model repository.
+**Design Intent:** Each team threat-models every application and AI use case it owns before building, using one program methodology. Rigor scales with the data handled and the exposure, so anything partner-facing, internet-reachable, or able to act on aircraft gets the full model. The PMO ISSE reviews each model at the design gate, and the models live in the program's threat model repository. Each finding the gate accepts becomes a backlog item with an owner and a due date, and each building team's trained champion gives its models a first pass.
 
 **NIST Control Mapping:**
 
@@ -1643,7 +1643,7 @@
 
 ### AP-3.3: Application Security and Development (ASD) STIG Compliance
 
-**Design Intent:** Every first-party application is evaluated against the ASD STIG before Certification to Field. Each applicable requirement is mapped to the control or setting that meets it, and the evaluation results are part of the release evidence. Open findings carry into STIG Risk Tracking.
+**Design Intent:** Every first-party application is evaluated against the ASD STIG before Certification to Field. Each applicable requirement is mapped to the control or setting that meets it, and the evaluation results are part of the release evidence. An open CAT I or CAT II finding blocks the release, and open findings carry into STIG Risk Tracking.
 
 **NIST Control Mapping:**
 

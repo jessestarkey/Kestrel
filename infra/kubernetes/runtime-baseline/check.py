@@ -11,6 +11,8 @@ The rules:
       rule is named by a setting, so the baseline and the rules cannot drift apart.
   (5) The ASP points to this file and states the same header, cookie, and transport
       values.
+  (6) Every stage setting has an evaluator in the pre-deployment conformance check, and
+      every evaluator names a stage setting. AP-4.4.2.
 
 Run from the repository root: python infra/kubernetes/runtime-baseline/check.py [baseline]
 """
@@ -80,9 +82,18 @@ for t in sorted(ours - theirs):
 for t in sorted(theirs - ours):
     errors.append(f'the ASP states {t}, which the baseline does not require')
 
+# (6) The stage conformance check.
+sys.path.insert(0, HERE)
+from conformance import EVALUATORS  # noqa: E402
+stage = {s.get('id') for s in settings if s.get('enforced_by', {}).get('kind') == 'stage'}
+for i in sorted(stage - set(EVALUATORS)):
+    errors.append(f'{i}: a stage setting the conformance check does not evaluate')
+for i in sorted(set(EVALUATORS) - stage):
+    errors.append(f'{i}: the conformance check evaluates it, but it is not a stage setting')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 adm = sum(1 for s in settings if s['enforced_by']['kind'] == 'admission')
 print(f"runtime baseline {b['version']}: {len(settings)} settings across {len(AREAS)} areas, "
-      f"{adm} refused at admission by rules that exist and {len(settings) - adm} for the stage check, matching the ASP")
+      f"{adm} refused at admission by rules that exist and {len(settings) - adm} for the stage check, each with an evaluator, matching the ASP")

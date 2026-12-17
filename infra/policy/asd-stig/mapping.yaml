@@ -1,0 +1,755 @@
+# KESTREL's mapping of the Application Security and Development (ASD) STIG to the
+# application controls that meet it. AP-3.3.1, with the automated subset AP-3.3.2 scans
+# and the deviation record AP-3.3.3 honors, under ASP Section 5.
+#
+# Every rule in DISA's release (asd-v6r5.json, extracted by extract.py) has one entry here,
+# with one of three statuses:
+#   met              by names the implementations that meet it: a requirement in the
+#                    baseline (APR-nnn), a runtime baseline setting (RB-nn), a coding
+#                    standard rule (CS-xnn), or an implementation listed below. check is
+#                    automated when the compliance scan decides it from the SAST and DAST
+#                    findings (sources.cwe) and the stage conformance result
+#                    (sources.runtime), and manual when a reviewer decides it in STIG
+#                    Manager for each release.
+#   not_applicable   rationale says why no first-party application can meet the rule's
+#                    condition. A new kind of application reopens it.
+#   deviation        the rule cannot be met as designed. The entry carries the
+#                    justification, the compensating control, the projects it covers,
+#                    the board decision that approved it, and an expiry no more than a
+#                    year after approval. The scan stops honoring it on its expiry date.
+#
+# The mapping covers first-party code: the mission teams' applications, the Data Team's
+# ingest code, and the Platform Team's automation. COTS products follow their own STIGs.
+# It is remapped on each new ASD STIG release and on each architecture change, and
+# check.py fails on any rule DISA publishes that this file does not map.
+
+stig: asd-v6r5.json
+version: "1.0"
+owner: PMO ISSE
+
+# How the compliance scan reports each category to the release gate. The gate's model,
+# infra/policy/release-risk/model.yaml, blocks a Critical or High from this input, so an
+# open CAT I or CAT II finding stops promotion until it is fixed or held under a
+# deviation below. A CAT III finding scores points. AP-3.3.3.
+severity: { CAT I: Critical, CAT II: High, CAT III: Low }
+
+# Each implementation a met rule names, with the file or plan that holds it.
+implementations:
+  entra-sign-in: { what: 'Users sign in only through Entra ID or Active Directory with a CAC or ECA credential, through certificate-based authentication, under the AMP', ref: infra/identity/authentication.yaml }
+  entra-sessions: { what: 'Session lifetimes, idle timeouts, and sign-in frequency for each session class, under the AMP', ref: infra/identity/sessions.yaml }
+  account-lifecycle: { what: 'Accounts provisioned through groups, disabled after 35 days without sign-in, removed at 90, and deprovisioned on departure, under the AMP', ref: tools/github/wiki/Account-Management-Plan.md }
+  access-review: { what: 'Access review campaigns in Entra ID Governance, under AMP Section 6', ref: tools/github/wiki/Account-Management-Plan.md }
+  break-glass: { what: 'Emergency accounts held outside normal lifecycle automation, with their own monitoring', ref: infra/identity/break-glass.yaml }
+  identity-audit: { what: 'Entra ID and Active Directory account and sign-in events in Splunk, with detections that alert the ISSO', ref: infra/splunk/detections/identity-threat.yaml }
+  consent-banner: { what: 'The Standard Mandatory DoD Notice and Consent Banner, accepted as a terms of use under every Conditional Access policy before access', ref: infra/identity/authentication.yaml }
+  workload-identity: { what: 'One registered workload identity per service, with only the vault grants and roles the register names', ref: infra/identity/workloads.yaml }
+  pdp: { what: 'The policy decision service decides each data access from the DMP subject and resource attributes', ref: infra/policy/abac }
+  dmp: { what: 'Data classification, labels, and handling rules under the Data Management Plan', ref: tools/github/wiki/Data-Management-Plan.md }
+  app-logging: { what: 'Application events reach Splunk through the shared logging library, under Application/API Logging (DE-2.4)', ref: infra/splunk/sources.yaml }
+  log-protection: { what: 'Splunk holds events where the applications and Platform Team administrators cannot change them, with integrity detections', ref: infra/splunk/detections/audit-integrity.yaml }
+  log-storage: { what: 'Splunk storage, retention, and ingestion alerts to the ISSO and the Platform Team', ref: infra/splunk/detections/log-storage.yaml }
+  splunk-analysis: { what: 'Central search, filtering, reporting, and reduction of audit records in Splunk, which never alters the indexed events', ref: infra/splunk/sources.yaml }
+  key-vault: { what: 'Keys and secrets held in Key Vault and read at run time through the workload identity', ref: infra/identity/secrets.yaml }
+  kmp-crypto: { what: 'FIPS 140-3 validated modules and the CNSA algorithms, under KMP Section 1', ref: infra/crypto/inventory.yaml }
+  image-signing: { what: 'Release images signed in the pipeline and verified at admission', ref: infra/pipeline/templates/image-signing.gitlab-ci.yml }
+  bundle-integrity: { what: 'Every release bundle member hashed, signed, and verified before deployment', ref: infra/pipeline/templates/bundle-integrity.gitlab-ci.yml }
+  admission-control: { what: 'Gatekeeper and Ratify admit only signed images from Artifactory, under the restricted Pod Security Standard', ref: infra/kubernetes/admission/constraint.yaml }
+  network-segmentation: { what: 'Tiered spokes and default-deny namespaces from the approved flow map, enforced by the hub firewalls', ref: infra/network/flows.yaml }
+  dmz: { what: 'The DMZ spoke and access point in front of every internet-reachable endpoint', ref: infra/network/access-point.yaml }
+  ppsm: { what: 'Ports, protocols, and services registered in the PPSM matrix before use', ref: infra/network/ppsm.yaml }
+  cmp: { what: 'Configuration management of application objects under the CMP, with changes approved by the Configuration Control Board', ref: tools/github/wiki/Configuration-Management-Plan.md }
+  branch-protection: { what: 'Protected branches, signed commits, and review rules on every repository, with a daily drift scan', ref: infra/gitlab/branch-protection.yaml }
+  sia: { what: 'A security impact analysis for every change before it is implemented', ref: infra/pipeline/scripts/sia_intake.py }
+  threat-model: { what: 'A reviewed threat model per application at the design gate, re-reviewed on change', ref: threat-models/register.yaml }
+  requirements: { what: 'The application security requirements baseline and its control trace', ref: tools/requirements/requirements.yaml }
+  coding-standard: { what: 'The secure coding standard, its prohibited and required patterns, and its error handling rules', ref: infra/policy/coding-standard/standard.yaml }
+  sast: { what: 'GitLab SAST on every merge request with the coding standard rules', ref: infra/pipeline/templates/sast.gitlab-ci.yml }
+  dependency-review: { what: 'Dependency review against the license and provenance criteria', ref: infra/pipeline/templates/dependency-review.gitlab-ci.yml }
+  sbom-monitoring: { what: 'Fielded releases watched in Dependency-Track as vulnerability data changes', ref: infra/kubernetes/dependency-track/settings.yaml }
+  vpmp: { what: 'Remediation deadlines and patching under the Vulnerability and Patch Management Plan', ref: tools/github/wiki/Vulnerability-and-Patch-Management-Plan.md }
+  release-gate: { what: 'Certification to Field go/no-go gate over every scan, under ASP Section 5', ref: infra/policy/release-risk/model.yaml }
+  asp: { what: 'The Application Security Plan, which carries the coding, review, testing, and release rules', ref: tools/github/wiki/Application-Security-Plan.md }
+  app-inventory: { what: 'Each application record with its owner, support status, and retirement', ref: infra/inventory/applications.yaml }
+  cp: { what: 'Recovery objectives and procedures under the Contingency Plan', ref: tools/github/wiki/Contingency-Plan.md }
+  backup: { what: 'Backup policies, immutability, and restore tests for every store', ref: infra/backup/policies.yaml }
+  irp: { what: 'Incident handling and reporting under the Incident Response Plan', ref: tools/github/wiki/Incident-Response-Plan.md }
+  training: { what: 'Role-based security training tracked per person, under the training procedures', ref: infra/identity/training.yaml }
+  platform-health: { what: 'Platform and workload health detections, including resource exhaustion', ref: infra/splunk/detections/platform-health.yaml }
+  dedicated-hosts: { what: 'Every node pool on Azure Dedicated Host in its own subscription', ref: infra/landing-zone/modules/dedicated-hosts/main.tf }
+  container-isolation: { what: 'Each process in its own container, under the restricted Pod Security Standard', ref: infra/kubernetes/runtime-baseline/baseline.yaml }
+  stig-tracking: { what: 'Open STIG findings bound to POA&M items, under STIG Risk Tracking', ref: tools/github/wiki/Plan-of-Action-and-Milestones.md }
+  sadd: { what: 'The design document for each release, the SADD with the application threat model', ref: docs/03-sadd/05-application.md }
+  pipeline-guard: { what: 'The pipeline integrity guard and the code-owned pipeline paths', ref: infra/pipeline/scripts/pipeline_guard.py }
+  malware-scanning: { what: 'Malware scanning of dependencies, build outputs, and images before signing', ref: infra/policy/malware/scanning.yaml }
+
+rules:
+  # CAT II: The application must provide a capability to limit the number of logon sessions per user.
+  APSC-DV-000010:
+    status: deviation
+    justification: 'Entra ID and the paved-road service templates set no per-user limit on concurrent sessions, and no requirement in the baseline asks for one.'
+    compensating_control: 'Sessions end after 15 idle minutes and 8 hours under APR-008. Entra ID Protection rates sign-ins from atypical locations, and Splunk alerts the Security Team when it rates a user high risk.'
+    projects: all
+    decision: CCB-2027-121
+    approved: 2028-07-18
+    expires: 2029-06-30
+  # CAT II: The application must clear temporary storage and cookies when the session is terminated.
+  APSC-DV-000060: { status: met, by: [entra-sessions, APR-008], check: manual }
+  # CAT II: The application must automatically terminate the non-privileged user session and log off non-privile
+  APSC-DV-000070: { status: met, by: [entra-sessions, APR-008], check: manual }
+  # CAT II: The application must automatically terminate the admin user session and log off admin users after a
+  APSC-DV-000080: { status: met, by: [entra-sessions, APR-008], check: manual }
+  # CAT II: Applications requiring user access authentication must provide a logoff capability for user initiate
+  APSC-DV-000090: { status: met, by: [entra-sessions, APR-008], check: manual }
+  # CAT III: The application must display an explicit logoff message to users indicating the reliable termination
+  APSC-DV-000100: { status: met, by: [APR-008, APR-009], check: manual }
+  # CAT II: The application must associate organization-defined types of security attributes having organization
+  APSC-DV-000110: { status: met, by: [pdp, dmp, APR-005], check: manual }
+  # CAT II: The application must associate organization-defined types of security attributes having organization
+  APSC-DV-000120: { status: met, by: [pdp, dmp, APR-005], check: manual }
+  # CAT II: The application must associate organization-defined types of security attributes having organization
+  APSC-DV-000130: { status: met, by: [pdp, dmp, APR-005], check: manual }
+  # CAT II: The application must implement DoW-approved encryption to protect the confidentiality of remote acce
+  APSC-DV-000160: { status: met, by: [APR-020, kmp-crypto], check: manual }
+  # CAT II: The application must implement cryptographic mechanisms to protect the integrity of remote access se
+  APSC-DV-000170: { status: met, by: [APR-020, kmp-crypto], check: manual }
+  # CAT II: Applications with SOAP messages requiring integrity must include the following message elements:-Mes
+  APSC-DV-000180:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT I: Messages protected with WS_Security must use time stamps with creation and expiration times.
+  APSC-DV-000190:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT I: Validity periods must be verified on all application messages using WS-Security or SAML assertions.
+  APSC-DV-000200:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT II: The application must ensure each unique asserting party provides unique assertion ID references for
+  APSC-DV-000210:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT II: The application must ensure encrypted assertions, or equivalent confidentiality protections are used
+  APSC-DV-000220:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT I: The application must use the NotOnOrAfter condition when using the SubjectConfirmation element in a
+  APSC-DV-000230:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT I: The application must use both the NotBefore and NotOnOrAfter elements or OneTimeUse element when usi
+  APSC-DV-000240:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT II: The application must ensure if a OneTimeUse element is used in an assertion, there is only one of th
+  APSC-DV-000250:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT II: The application must ensure messages are encrypted when the SessionIndex is tied to privacy data.
+  APSC-DV-000260:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT II: The application must provide automated mechanisms for supporting account management functions.
+  APSC-DV-000280: { status: met, by: [account-lifecycle, entra-sign-in], check: manual }
+  # CAT II: Shared/group account credentials must be terminated when members leave the group.
+  APSC-DV-000290: { status: met, by: [account-lifecycle, entra-sign-in], check: manual }
+  # CAT II: The application must automatically remove or disable temporary user accounts 72 hours after account
+  APSC-DV-000300: { status: met, by: [account-lifecycle, entra-sign-in], check: manual }
+  # CAT III: The application must have a process, feature or function that prevents removal or disabling of emerg
+  APSC-DV-000310: { status: met, by: [break-glass], check: manual }
+  # CAT III: The application must automatically disable accounts after a 35 day period of account inactivity.
+  APSC-DV-000320: { status: met, by: [account-lifecycle, entra-sign-in], check: manual }
+  # CAT II: Unnecessary application accounts must be disabled, or deleted.
+  APSC-DV-000330: { status: met, by: [account-lifecycle, entra-sign-in], check: manual }
+  # CAT II: The application must automatically audit account creation.
+  APSC-DV-000340: { status: met, by: [identity-audit], check: manual }
+  # CAT II: The application must automatically audit account modification.
+  APSC-DV-000350: { status: met, by: [identity-audit], check: manual }
+  # CAT II: The application must automatically audit account disabling actions.
+  APSC-DV-000360: { status: met, by: [identity-audit], check: manual }
+  # CAT II: The application must automatically audit account removal actions.
+  APSC-DV-000370: { status: met, by: [identity-audit], check: manual }
+  # CAT III: The application must notify system administrators (SAs) and information system security officers (IS
+  APSC-DV-000380: { status: met, by: [identity-audit], check: manual }
+  # CAT III: The application must notify system administrators (SAs) and information system security officers (IS
+  APSC-DV-000390: { status: met, by: [identity-audit], check: manual }
+  # CAT III: The application must notify system administrators (SAs) and information system security officers (IS
+  APSC-DV-000400: { status: met, by: [identity-audit], check: manual }
+  # CAT III: The application must notify system administrators (SAs) and information system security officers (IS
+  APSC-DV-000410: { status: met, by: [identity-audit], check: manual }
+  # CAT II: The application must automatically audit account enabling actions.
+  APSC-DV-000420: { status: met, by: [identity-audit], check: manual }
+  # CAT III: The application must notify system administrators (SAs) and information system security officers (IS
+  APSC-DV-000430: { status: met, by: [identity-audit], check: manual }
+  # CAT II: Application data protection requirements must be identified and documented.
+  APSC-DV-000440: { status: met, by: [pdp, dmp, APR-005], check: manual }
+  # CAT II: The application must utilize organization-defined data mining detection techniques for organization-
+  APSC-DV-000450: { status: met, by: [splunk-analysis, identity-audit], check: manual }
+  # CAT I: The application must enforce approved authorizations for logical access to information and system re
+  APSC-DV-000460: { status: met, by: [APR-004, APR-005, pdp], check: manual }
+  # CAT II: The application must enforce organization-defined discretionary access control policies over defined
+  APSC-DV-000470: { status: met, by: [APR-004, APR-005, pdp], check: manual }
+  # CAT II: The application must enforce approved authorizations for controlling the flow of information within
+  APSC-DV-000480: { status: met, by: [APR-005, APR-007, APR-013, pdp], check: manual }
+  # CAT II: The application must enforce approved authorizations for controlling the flow of information between
+  APSC-DV-000490: { status: met, by: [APR-005, APR-007, APR-013, pdp], check: manual }
+  # CAT II: The application must prevent non-privileged users from executing privileged functions to include dis
+  APSC-DV-000500: { status: met, by: [APR-006, APR-004], check: manual }
+  # CAT I: The application must execute without excessive account permissions.
+  APSC-DV-000510: { status: met, by: [RB-03, RB-04, RB-05, workload-identity], check: automated, sources: { runtime: [RB-01, RB-03, RB-04, RB-05] } }
+  # CAT II: The application must audit the execution of privileged functions.
+  APSC-DV-000520: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT I: The application must enforce the limit of three consecutive invalid logon attempts by a user during
+  APSC-DV-000530: { status: met, by: [entra-sign-in], check: manual }
+  # CAT II: The application administrator must follow an approved process to unlock locked user accounts.
+  APSC-DV-000540: { status: met, by: [entra-sign-in], check: manual }
+  # CAT III: The application must display the Standard Mandatory DoW Notice and Consent Banner before granting ac
+  APSC-DV-000550: { status: met, by: [consent-banner], check: manual }
+  # CAT III: The application must retain the Standard Mandatory DoW Notice and Consent Banner on the screen until
+  APSC-DV-000560: { status: met, by: [consent-banner], check: manual }
+  # CAT III: The publicly accessible application must display the Standard Mandatory DoW Notice and Consent Banne
+  APSC-DV-000570: { status: met, by: [consent-banner], check: manual }
+  # CAT III: The application must display the time and date of the users last successful logon.
+  APSC-DV-000580:
+    status: deviation
+    justification: 'Entra ID sign-in does not show the time and date of the last successful sign-in, and first-party applications hold no sign-in history of their own.'
+    compensating_control: 'Every sign-in reaches Splunk. Entra ID Protection rates unfamiliar sign-in properties and atypical travel, and Splunk alerts the Security Team when it rates a user high risk.'
+    projects: all
+    decision: CCB-2027-121
+    approved: 2028-07-18
+    expires: 2029-06-30
+  # CAT II: The application must protect against an individual (or process acting on behalf of an individual) fa
+  APSC-DV-000590: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: For applications providing audit record aggregation, the application must compile audit records from
+  APSC-DV-000600:
+    status: not_applicable
+    rationale: 'No first-party application aggregates audit records from other components. Splunk performs that aggregation as a platform service.'
+  # CAT II: The application must provide audit record generation capability for the creation of session IDs.
+  APSC-DV-000620: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must provide audit record generation capability for the destruction of session IDs.
+  APSC-DV-000630: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must provide audit record generation capability for the renewal of session IDs.
+  APSC-DV-000640: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must not write sensitive data into the application logs.
+  APSC-DV-000650: { status: met, by: [APR-019, CS-R09], check: automated, sources: { cwe: [532, 117] } }
+  # CAT II: The application must provide audit record generation capability for session timeouts.
+  APSC-DV-000660: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must record a time stamp indicating when the event occurred.
+  APSC-DV-000670: { status: met, by: [APR-018, RB-16], check: automated, sources: { runtime: [RB-16] } }
+  # CAT II: The application must provide audit record generation capability for HTTP headers including User-Agen
+  APSC-DV-000680: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must provide audit record generation capability for connecting system IP addresses.
+  APSC-DV-000690: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must record the username or user ID of the user associated with the event.
+  APSC-DV-000700: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to grant privilege
+  APSC-DV-000710: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to access security
+  APSC-DV-000720: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to access security
+  APSC-DV-000730: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to access categori
+  APSC-DV-000740: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to modify privileg
+  APSC-DV-000750: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to modify security
+  APSC-DV-000760: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to modify security
+  APSC-DV-000770: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to modify categori
+  APSC-DV-000780: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to delete privileg
+  APSC-DV-000790: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to delete security
+  APSC-DV-000800: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to delete applicat
+  APSC-DV-000810: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful attempts to delete categori
+  APSC-DV-000820: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful logon attempts occur.
+  APSC-DV-000830: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records for privileged activities or other system-level access.
+  APSC-DV-000840: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records showing starting and ending time for user access to the
+  APSC-DV-000850: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records when successful/unsuccessful accesses to objects occur.
+  APSC-DV-000860: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records for all direct access to the information system.
+  APSC-DV-000870: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records for all account creations, modifications, disabling, and
+  APSC-DV-000880: { status: met, by: [identity-audit], check: manual }
+  # CAT II: The application must initiate session auditing upon startup.
+  APSC-DV-000910: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must log application shutdown events.
+  APSC-DV-000940: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must log destination IP addresses.
+  APSC-DV-000950: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must log user actions involving access to data.
+  APSC-DV-000960: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must log user actions involving changes to data.
+  APSC-DV-000970: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must produce audit records containing information to establish when (date and time)
+  APSC-DV-000980: { status: met, by: [APR-018, RB-16], check: automated, sources: { runtime: [RB-16] } }
+  # CAT II: The application must produce audit records containing enough information to establish which componen
+  APSC-DV-000990: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: When using centralized logging; the application must include a unique identifier in order to disting
+  APSC-DV-001000: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must produce audit records that contain information to establish the outcome of the
+  APSC-DV-001010: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records containing information that establishes the identity of
+  APSC-DV-001020: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must generate audit records containing the full-text recording of privileged command
+  APSC-DV-001030: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must implement transaction recovery logs when transaction based.
+  APSC-DV-001040: { status: met, by: [backup, cp], check: manual }
+  # CAT II: The application must provide centralized management and configuration of the content to be captured
+  APSC-DV-001050: { status: met, by: [app-logging, RB-16], check: manual }
+  # CAT II: The application must off-load audit records onto a different system or media than the system being a
+  APSC-DV-001070: { status: met, by: [app-logging, log-protection], check: manual }
+  # CAT II: The application must be configured to write application logs to a centralized log repository.
+  APSC-DV-001080: { status: met, by: [app-logging, log-protection], check: manual }
+  # CAT II: The application must provide an immediate warning to the SA and ISSO (at a minimum) when allocated a
+  APSC-DV-001090: { status: met, by: [log-storage], check: manual }
+  # CAT II: Applications categorized as having a moderate or high impact must provide an immediate real-time ale
+  APSC-DV-001100: { status: met, by: [log-storage], check: manual }
+  # CAT II: The application must alert the ISSO and SA (at a minimum) in the event of an audit processing failur
+  APSC-DV-001110: { status: met, by: [log-storage], check: manual }
+  # CAT II: The application must shut down by default upon audit failure (unless availability is an overriding c
+  APSC-DV-001120: { status: met, by: [log-storage, app-logging], check: manual }
+  # CAT II: The application must provide the capability to centrally review and analyze audit records from multi
+  APSC-DV-001130: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide the capability to filter audit records for events of interest based upo
+  APSC-DV-001140: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide an audit reduction capability that supports on-demand reporting require
+  APSC-DV-001150: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide an audit reduction capability that supports on-demand audit review and
+  APSC-DV-001160: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide an audit reduction capability that supports after-the-fact investigatio
+  APSC-DV-001170: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide a report generation capability that supports on-demand audit review and
+  APSC-DV-001180: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide a report generation capability that supports on-demand reporting requir
+  APSC-DV-001190: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide a report generation capability that supports after-the-fact investigati
+  APSC-DV-001200: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide an audit reduction capability that does not alter original content or t
+  APSC-DV-001210: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The application must provide a report generation capability that does not alter original content or
+  APSC-DV-001220: { status: met, by: [splunk-analysis], check: manual }
+  # CAT II: The applications must use internal system clocks to generate time stamps for audit records.
+  APSC-DV-001250: { status: met, by: [APR-018, RB-16], check: automated, sources: { runtime: [RB-16] } }
+  # CAT II: The application must record time stamps for audit records that can be mapped to Coordinated Universa
+  APSC-DV-001260: { status: met, by: [APR-018, RB-16], check: automated, sources: { runtime: [RB-16] } }
+  # CAT II: The application must record time stamps for audit records that meet a granularity of one second for
+  APSC-DV-001270: { status: met, by: [APR-018, RB-16], check: automated, sources: { runtime: [RB-16] } }
+  # CAT II: The application must protect audit information from any type of unauthorized read access.
+  APSC-DV-001280: { status: met, by: [log-protection, APR-019], check: manual }
+  # CAT II: The application must protect audit information from unauthorized modification.
+  APSC-DV-001290: { status: met, by: [log-protection, APR-019], check: manual }
+  # CAT II: The application must protect audit information from unauthorized deletion.
+  APSC-DV-001300: { status: met, by: [log-protection, APR-019], check: manual }
+  # CAT II: The application must protect audit tools from unauthorized access.
+  APSC-DV-001310: { status: met, by: [log-protection, APR-019], check: manual }
+  # CAT II: The application must protect audit tools from unauthorized modification.
+  APSC-DV-001320: { status: met, by: [log-protection, APR-019], check: manual }
+  # CAT II: The application must protect audit tools from unauthorized deletion.
+  APSC-DV-001330: { status: met, by: [log-protection, APR-019], check: manual }
+  # CAT II: The application must back up audit records at least every seven days onto a different system or syst
+  APSC-DV-001340: { status: met, by: [log-protection, backup], check: manual }
+  # CAT II: The application must use cryptographic mechanisms to protect the integrity of audit information.
+  APSC-DV-001350: { status: met, by: [log-protection, APR-019], check: manual }
+  # CAT II: Application audit tools must be cryptographically hashed.
+  APSC-DV-001360: { status: met, by: [image-signing, admission-control], check: manual }
+  # CAT II: The integrity of the audit tools must be validated by checking the files for changes in the cryptogr
+  APSC-DV-001370: { status: met, by: [image-signing, admission-control], check: manual }
+  # CAT II: The application must prohibit user installation of software without explicit privileged status.
+  APSC-DV-001390: { status: met, by: [admission-control, container-isolation], check: manual }
+  # CAT II: The application must enforce access restrictions associated with changes to application configuratio
+  APSC-DV-001410: { status: met, by: [branch-protection, cmp, pipeline-guard], check: manual }
+  # CAT II: The application must audit who makes configuration changes to the application.
+  APSC-DV-001420: { status: met, by: [APR-018, app-logging], check: manual }
+  # CAT II: The application must have the capability to prevent the installation of patches, service packs, or a
+  APSC-DV-001430: { status: met, by: [image-signing, admission-control, malware-scanning], check: manual }
+  # CAT II: The applications must limit privileges to change the software resident within software libraries.
+  APSC-DV-001440: { status: met, by: [admission-control, container-isolation], check: manual }
+  # CAT II: An application vulnerability assessment must be conducted.
+  APSC-DV-001460: { status: met, by: [sast, release-gate, vpmp], check: manual }
+  # CAT II: The application must prevent program execution in accordance with organization-defined policies rega
+  APSC-DV-001480: { status: met, by: [admission-control, container-isolation], check: manual }
+  # CAT II: The application must employ a deny-all, permit-by-exception (whitelist) policy to allow the executio
+  APSC-DV-001490: { status: met, by: [admission-control, container-isolation], check: manual }
+  # CAT II: The application must be configured to disable non-essential capabilities.
+  APSC-DV-001500: { status: met, by: [RB-10, RB-17], check: automated, sources: { runtime: [RB-10, RB-17] } }
+  # CAT II: The application must be configured to use only functions, ports, and protocols permitted to it in th
+  APSC-DV-001510: { status: met, by: [RB-10, ppsm], check: automated, sources: { runtime: [RB-10] } }
+  # CAT II: The application must require users to reauthenticate when organization-defined circumstances or situ
+  APSC-DV-001520: { status: met, by: [APR-003, entra-sessions], check: manual }
+  # CAT II: The application must require devices to reauthenticate when organization-defined circumstances or si
+  APSC-DV-001530: { status: met, by: [APR-020, entra-sign-in], check: manual }
+  # CAT I: The application must uniquely identify and authenticate organizational users (or processes acting on
+  APSC-DV-001540: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must use multifactor (Alt. Token) authentication for network access to privileged ac
+  APSC-DV-001550: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must accept Personal Identity Verification (PIV) credentials.
+  APSC-DV-001560: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must electronically verify Personal Identity Verification (PIV) credentials.
+  APSC-DV-001570: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must use multifactor (e.g., CAC, Alt. Token) authentication for network access to no
+  APSC-DV-001580: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must use multifactor (Alt. Token) authentication for local access to privileged acco
+  APSC-DV-001590: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must use multifactor (e.g., CAC, Alt. Token) authentication for local access to nonp
+  APSC-DV-001600: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must ensure users are authenticated with an individual authenticator prior to using
+  APSC-DV-001610: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must implement replay-resistant authentication mechanisms for network access to priv
+  APSC-DV-001620: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must implement replay-resistant authentication mechanisms for network access to nonp
+  APSC-DV-001630: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must utilize mutual authentication when endpoint device non-repudiation protections
+  APSC-DV-001640: { status: met, by: [APR-020, entra-sign-in], check: manual }
+  # CAT II: The application must authenticate all network connected endpoint devices before establishing any con
+  APSC-DV-001650: { status: met, by: [APR-020, entra-sign-in], check: manual }
+  # CAT II: Service-Oriented Applications handling non-releasable data must authenticate endpoint devices via mu
+  APSC-DV-001660: { status: met, by: [APR-020, entra-sign-in], check: manual }
+  # CAT II: The application must disable device identifiers after 35 days of inactivity unless a cryptographic c
+  APSC-DV-001670:
+    status: not_applicable
+    rationale: 'Applications authenticate devices only by certificate, through mutual TLS in the mesh and device compliance in Conditional Access, so no device identifier without a certificate exists to disable.'
+  # CAT I: The application must enforce a minimum 15-character password length.
+  APSC-DV-001680:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must enforce password complexity by requiring that at least one uppercase character
+  APSC-DV-001690:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must enforce password complexity by requiring that at least one lowercase character
+  APSC-DV-001700:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must enforce password complexity by requiring that at least one numeric character be
+  APSC-DV-001710:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must enforce password complexity by requiring that at least one special character be
+  APSC-DV-001720:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must require the change of at least eight of the total number of characters when pas
+  APSC-DV-001730:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT I: The application must only store cryptographic representations of passwords.
+  APSC-DV-001740:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT I: The application must transmit only cryptographically-protected passwords.
+  APSC-DV-001750:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must enforce 24 hours/1 day as the minimum password lifetime.
+  APSC-DV-001760:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must enforce a 180-day maximum password lifetime restriction.
+  APSC-DV-001770:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must prohibit password reuse for a minimum of five generations.
+  APSC-DV-001780:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must allow the use of a temporary password for system logons with an immediate chang
+  APSC-DV-001790:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application password must not be changeable by users other than the administrator or the user wi
+  APSC-DV-001795:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT II: The application must terminate existing user sessions upon account deletion.
+  APSC-DV-001800: { status: met, by: [entra-sessions, APR-008], check: manual }
+  # CAT I: The application, when utilizing PKI-based authentication, must validate certificates by constructing
+  APSC-DV-001810: { status: met, by: [entra-sign-in, APR-002], check: manual }
+  # CAT I: The application, when using PKI-based authentication, must enforce authorized access to the correspo
+  APSC-DV-001820: { status: met, by: [entra-sign-in, APR-002], check: manual }
+  # CAT II: The application must map the authenticated identity to the individual user or group account for PKI-
+  APSC-DV-001830: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application, for PKI-based authentication, must implement a local cache of revocation data to su
+  APSC-DV-001840: { status: met, by: [entra-sign-in, APR-002], check: manual }
+  # CAT I: The application must not display passwords/PINs as clear text.
+  APSC-DV-001850:
+    status: not_applicable
+    rationale: 'No first-party application keeps accounts or passwords of its own under APR-001, so it has no password to set, store, transmit, change, or show. Sign-in uses a CAC or ECA certificate through Entra ID.'
+  # CAT I: The application must use mechanisms meeting the requirements of applicable federal laws, Executive O
+  APSC-DV-001860: { status: met, by: [kmp-crypto, image-signing, APR-022], check: manual }
+  # CAT II: The application must uniquely identify and authenticate non-organizational users (or processes actin
+  APSC-DV-001870: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must accept Personal Identity Verification (PIV) credentials from other federal agen
+  APSC-DV-001880: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must electronically verify Personal Identity Verification (PIV) credentials from oth
+  APSC-DV-001890: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must accept Federal Identity, Credential, and Access Management (FICAM)-approved thi
+  APSC-DV-001900: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: The application must conform to Federal Identity, Credential, and Access Management (FICAM)-issued p
+  APSC-DV-001910: { status: met, by: [APR-001, APR-002, entra-sign-in], check: manual }
+  # CAT II: Applications used for non-local maintenance sessions must audit non-local maintenance and diagnostic
+  APSC-DV-001930:
+    status: not_applicable
+    rationale: 'No first-party application is used for non-local maintenance or diagnostic sessions. Administrators reach the platform through the privileged access workstations and the access point, which their own baselines govern.'
+  # CAT II: Applications used for non-local maintenance sessions must implement cryptographic mechanisms to prot
+  APSC-DV-001940:
+    status: not_applicable
+    rationale: 'No first-party application is used for non-local maintenance or diagnostic sessions. Administrators reach the platform through the privileged access workstations and the access point, which their own baselines govern.'
+  # CAT II: Applications used for non-local maintenance sessions must implement cryptographic mechanisms to prot
+  APSC-DV-001950:
+    status: not_applicable
+    rationale: 'No first-party application is used for non-local maintenance or diagnostic sessions. Administrators reach the platform through the privileged access workstations and the access point, which their own baselines govern.'
+  # CAT II: Applications used for non-local maintenance sessions must verify remote disconnection at the termina
+  APSC-DV-001960:
+    status: not_applicable
+    rationale: 'No first-party application is used for non-local maintenance or diagnostic sessions. Administrators reach the platform through the privileged access workstations and the access point, which their own baselines govern.'
+  # CAT II: The application must employ strong authenticators in the establishment of non-local maintenance and
+  APSC-DV-001970:
+    status: not_applicable
+    rationale: 'No first-party application is used for non-local maintenance or diagnostic sessions. Administrators reach the platform through the privileged access workstations and the access point, which their own baselines govern.'
+  # CAT II: The application must terminate all sessions and network connections when nonlocal maintenance is com
+  APSC-DV-001980:
+    status: not_applicable
+    rationale: 'No first-party application is used for non-local maintenance or diagnostic sessions. Administrators reach the platform through the privileged access workstations and the access point, which their own baselines govern.'
+  # CAT II: The application must not be vulnerable to race conditions.
+  APSC-DV-001995: { status: met, by: [APR-024, coding-standard], check: automated, sources: { cwe: [362, 367] } }
+  # CAT II: The application must terminate all network connections associated with a communications session at t
+  APSC-DV-002000: { status: met, by: [entra-sessions, APR-008], check: manual }
+  # CAT II: The application must utilize FIPS-validated cryptographic modules when signing application component
+  APSC-DV-002020: { status: met, by: [kmp-crypto, image-signing, APR-022], check: manual }
+  # CAT II: The application must utilize FIPS-validated cryptographic modules when generating cryptographic hash
+  APSC-DV-002030: { status: met, by: [kmp-crypto, image-signing, APR-022], check: manual }
+  # CAT II: The application must utilize FIPS-validated cryptographic modules when protecting unclassified infor
+  APSC-DV-002040: { status: met, by: [kmp-crypto, image-signing, APR-022], check: manual }
+  # CAT II: Applications making SAML assertions must use FIPS-approved random numbers in the generation of Sessi
+  APSC-DV-002050:
+    status: not_applicable
+    rationale: 'First-party applications accept OpenID Connect tokens from Entra ID and exchange JSON over TLS. None produces or consumes SOAP messages, WS-Security headers, or SAML assertions. A new one is remapped before it is built.'
+  # CAT II: The application user interface must be either physically or logically separated from data storage an
+  APSC-DV-002150: { status: met, by: [network-segmentation, dmz, APR-006], check: manual }
+  # CAT II: The application must set the HTTPOnly flag on session cookies.
+  APSC-DV-002210: { status: met, by: [RB-14, APR-009], check: automated, sources: { cwe: [1004], runtime: [RB-14] } }
+  # CAT II: The application must set the secure flag on session cookies.
+  APSC-DV-002220: { status: met, by: [RB-14, APR-009], check: automated, sources: { cwe: [614], runtime: [RB-14] } }
+  # CAT I: The application must not expose session IDs.
+  APSC-DV-002230: { status: met, by: [APR-009, APR-008], check: manual }
+  # CAT I: The application must destroy the session ID value and/or cookie on logoff or browser close.
+  APSC-DV-002240: { status: met, by: [APR-009, APR-008], check: manual }
+  # CAT II: Applications must use system-generated session identifiers that protect against session fixation.
+  APSC-DV-002250: { status: met, by: [APR-009, APR-008], check: manual }
+  # CAT II: Applications must validate session identifiers.
+  APSC-DV-002260: { status: met, by: [APR-009, APR-008], check: manual }
+  # CAT II: Applications must not use URL embedded session IDs.
+  APSC-DV-002270: { status: met, by: [APR-009, coding-standard], check: automated, sources: { cwe: [598] } }
+  # CAT II: The application must not re-use or recycle session IDs.
+  APSC-DV-002280: { status: met, by: [APR-009, APR-008], check: manual }
+  # CAT II: The application must generate a unique session identifier using a FIPS 140-2/140-3 approved random n
+  APSC-DV-002290: { status: met, by: [APR-009, APR-008], check: manual }
+  # CAT II: The application must only allow the use of DoW-approved certificate authorities for verification of
+  APSC-DV-002300: { status: met, by: [entra-sign-in, APR-002], check: manual }
+  # CAT I: The application must fail to a secure state if system initialization fails, shutdown fails, or abort
+  APSC-DV-002310: { status: met, by: [CS-E05, coding-standard], check: manual }
+  # CAT II: In the event of a system failure, applications must preserve any information necessary to determine
+  APSC-DV-002320: { status: met, by: [CS-E04, app-logging], check: manual }
+  # CAT II: The application must protect the confidentiality and integrity of stored information when required b
+  APSC-DV-002330: { status: met, by: [APR-021, key-vault, kmp-crypto], check: manual }
+  # CAT I: The application must implement approved cryptographic mechanisms to prevent unauthorized modificatio
+  APSC-DV-002340: { status: met, by: [APR-021, key-vault, kmp-crypto], check: manual }
+  # CAT I: The application must use appropriate cryptography in order to protect stored DoW information when re
+  APSC-DV-002350: { status: met, by: [APR-021, key-vault, kmp-crypto], check: manual }
+  # CAT II: The application must isolate security functions from non-security functions.
+  APSC-DV-002360: { status: met, by: [container-isolation, RB-04, RB-05], check: manual }
+  # CAT II: The application must maintain a separate execution domain for each executing process.
+  APSC-DV-002370: { status: met, by: [container-isolation, RB-04, RB-05], check: manual }
+  # CAT II: Applications must prevent unauthorized and unintended information transfer via shared system resourc
+  APSC-DV-002380: { status: met, by: [container-isolation, RB-04, RB-05], check: manual }
+  # CAT II: XML-based applications must mitigate DoS attacks by using XML filters, parser options, or gateways.
+  APSC-DV-002390: { status: met, by: [APR-010, CS-R08, APR-014], check: automated, sources: { cwe: [776, 400] } }
+  # CAT II: The application must restrict the ability to launch Denial of Service (DoS) attacks against itself o
+  APSC-DV-002400: { status: met, by: [APR-014, RB-09, platform-health], check: manual }
+  # CAT II: The web service design must include redundancy mechanisms when used with high-availability systems.
+  APSC-DV-002410: { status: met, by: [cp, dedicated-hosts], check: manual }
+  # CAT I: The application must protect the confidentiality and integrity of transmitted information.
+  APSC-DV-002440: { status: met, by: [APR-020, RB-11], check: automated, sources: { cwe: [319], runtime: [RB-11] } }
+  # CAT II: The application must implement cryptographic mechanisms to prevent unauthorized disclosure of inform
+  APSC-DV-002450: { status: met, by: [APR-020, RB-11], check: automated, sources: { cwe: [319], runtime: [RB-11] } }
+  # CAT II: The application must maintain the confidentiality and integrity of information during preparation fo
+  APSC-DV-002460: { status: met, by: [APR-020, RB-11], check: automated, sources: { runtime: [RB-11] } }
+  # CAT II: The application must maintain the confidentiality and integrity of information during reception.
+  APSC-DV-002470: { status: met, by: [APR-020, RB-11], check: automated, sources: { runtime: [RB-11] } }
+  # CAT II: The application must not disclose unnecessary information to users.
+  APSC-DV-002480: { status: met, by: [APR-017, RB-17, CS-E01], check: automated, sources: { cwe: [200, 209], runtime: [RB-17] } }
+  # CAT I: The application must not store sensitive information in hidden fields.
+  APSC-DV-002485: { status: met, by: [APR-010, coding-standard], check: manual }
+  # CAT I: The application must protect from Cross-Site Scripting (XSS) vulnerabilities.
+  APSC-DV-002490: { status: met, by: [APR-015, RB-12, CS-R03], check: automated, sources: { cwe: [79], runtime: [RB-12] } }
+  # CAT II: The application must protect from Cross-Site Request Forgery (CSRF) vulnerabilities.
+  APSC-DV-002500: { status: met, by: [APR-009, RB-14], check: automated, sources: { cwe: [352], runtime: [RB-14] } }
+  # CAT I: The application must protect from command injection.
+  APSC-DV-002510: { status: met, by: [APR-011, CS-R01], check: automated, sources: { cwe: [77, 78] } }
+  # CAT II: The application must protect from canonical representation vulnerabilities.
+  APSC-DV-002520: { status: met, by: [APR-012, CS-R04], check: automated, sources: { cwe: [22, 41] } }
+  # CAT II: The application must validate all input.
+  APSC-DV-002530: { status: met, by: [APR-010, CS-R06], check: automated, sources: { cwe: [20] } }
+  # CAT I: The application must not be vulnerable to SQL Injection.
+  APSC-DV-002540: { status: met, by: [APR-011, CS-R02], check: automated, sources: { cwe: [89] } }
+  # CAT I: The application must not be vulnerable to XML-oriented attacks.
+  APSC-DV-002550: { status: met, by: [APR-010, CS-R08], check: automated, sources: { cwe: [611, 91] } }
+  # CAT I: The application must not be subject to input handling vulnerabilities.
+  APSC-DV-002560: { status: met, by: [APR-010, CS-R06], check: automated, sources: { cwe: [20, 94, 502] } }
+  # CAT II: The application must generate error messages that provide information necessary for corrective actio
+  APSC-DV-002570: { status: met, by: [APR-017, RB-17, CS-E01], check: automated, sources: { cwe: [209], runtime: [RB-17] } }
+  # CAT II: The application must reveal error messages only to the ISSO, ISSM, or SA.
+  APSC-DV-002580: { status: met, by: [APR-017, CS-E04], check: manual }
+  # CAT I: The application must not be vulnerable to overflow attacks.
+  APSC-DV-002590: { status: met, by: [CS-R10, coding-standard], check: automated, sources: { cwe: [119, 120, 121, 122, 190, 787] } }
+  # CAT II: The application must remove organization-defined software components after updated versions have bee
+  APSC-DV-002610: { status: met, by: [sbom-monitoring, vpmp, dependency-review], check: manual }
+  # CAT II: Security-relevant software updates and patches must be kept up to date.
+  APSC-DV-002630: { status: met, by: [sbom-monitoring, vpmp, dependency-review], check: manual }
+  # CAT II: The application performing organization-defined security functions must verify correct operation of
+  APSC-DV-002760: { status: met, by: [release-gate, admission-control, image-signing], check: manual }
+  # CAT II: The application must perform verification of the correct operation of security functions: upon syste
+  APSC-DV-002770: { status: met, by: [release-gate, admission-control, image-signing], check: manual }
+  # CAT III: The application must notify the ISSO and ISSM of failed security verification tests.
+  APSC-DV-002780: { status: met, by: [release-gate, irp], check: manual }
+  # CAT II: Unsigned Category 1A mobile code must not be used in the application in accordance with DoW policy.
+  APSC-DV-002870:
+    status: not_applicable
+    rationale: 'No first-party application uses Category 1A mobile code. The content security policy in RB-12 allows scripts only from the application itself.'
+  # CAT II: The ISSO must ensure an account management process is implemented, verifying only authorized users c
+  APSC-DV-002880: { status: met, by: [account-lifecycle, access-review, entra-sign-in], check: manual }
+  # CAT I: Application web servers must be on a separate network segment from the application and database serv
+  APSC-DV-002890: { status: met, by: [network-segmentation], check: manual }
+  # CAT II: The ISSO must ensure application audit trails are retained for at least 30 months (12 months active
+  APSC-DV-002900: { status: met, by: [log-protection, backup], check: manual }
+  # CAT II: The ISSO must review audit trails periodically based on system documentation recommendations or imme
+  APSC-DV-002910: { status: met, by: [splunk-analysis, irp], check: manual }
+  # CAT II: The ISSO must report all suspected violations of IA policies in accordance with DoW information syst
+  APSC-DV-002920: { status: met, by: [irp], check: manual }
+  # CAT II: The ISSO must ensure active vulnerability testing is performed.
+  APSC-DV-002930: { status: met, by: [sast, release-gate, vpmp], check: manual }
+  # CAT II: Execution flow diagrams and design documents must be created to show how deadlock and recursion issu
+  APSC-DV-002950:
+    status: not_applicable
+    rationale: 'No first-party application implements a SOAP web service with the deadlock and recursion concerns this rule addresses. REST services carry the request time limits in APR-014.'
+  # CAT II: The designer must ensure the application does not store configuration and control files in the same
+  APSC-DV-002960: { status: met, by: [RB-07, coding-standard], check: manual }
+  # CAT II: The ISSO must ensure if a DoW STIG or NSA guide is not available, a third-party product will be conf
+  APSC-DV-002970: { status: met, by: [asp, app-inventory], check: manual }
+  # CAT II: New IP addresses, data services, and associated ports used by the application must be submitted to t
+  APSC-DV-002980: { status: met, by: [ppsm, network-segmentation], check: manual }
+  # CAT II: The application must be registered with the DoW Ports and Protocols Database.
+  APSC-DV-002990: { status: met, by: [ppsm, network-segmentation], check: manual }
+  # CAT II: The Configuration Management (CM) repository must be properly patched and STIG compliant.
+  APSC-DV-002995: { status: met, by: [branch-protection, vpmp], check: manual }
+  # CAT II: Access privileges to the Configuration Management (CM) repository must be reviewed every three month
+  APSC-DV-003000:
+    status: deviation
+    justification: 'Developer and maintainer access to GitLab is reviewed semiannually in the team members campaign, not every three months.'
+    compensating_control: 'Every merge to a protected branch needs code owner approval and a second reviewer, and the build infrastructure access review runs semiannually on its own.'
+    projects: all
+    decision: CCB-2027-121
+    approved: 2028-07-18
+    expires: 2029-06-30
+  # CAT II: A Software Configuration Management (SCM) plan describing the configuration control and change manag
+  APSC-DV-003010: { status: met, by: [cmp], check: manual }
+  # CAT II: A Configuration Control Board (CCB) that meets at least every release cycle, for managing the Config
+  APSC-DV-003020: { status: met, by: [cmp], check: manual }
+  # CAT II: The application services and interfaces must be compatible with and ready for IPv6 networks.
+  APSC-DV-003030:
+    status: deviation
+    justification: 'Every KESTREL location runs IPv4 only (NE-1.2.3), so no application interface is built or tested on IPv6.'
+    compensating_control: 'The firewalls inspect IPv6 and every allow rule names an IPv4 address, so no IPv6 traffic reaches an application. A move to dual-stack goes through the CMP with its tests.'
+    projects: all
+    decision: CCB-2027-121
+    approved: 2028-07-18
+    expires: 2029-06-30
+  # CAT II: The application must not be hosted on a general purpose machine if the application is designated as
+  APSC-DV-003040: { status: met, by: [cp, dedicated-hosts], check: manual }
+  # CAT II: A contingency plan must exist in accordance with DoW policy based on the application's availability
+  APSC-DV-003050: { status: met, by: [cp, backup], check: manual }
+  # CAT II: Recovery procedures and technical system features must exist so recovery is performed in a secure an
+  APSC-DV-003060: { status: met, by: [cp, backup], check: manual }
+  # CAT II: Data backup must be performed at required intervals in accordance with DoW policy.
+  APSC-DV-003070: { status: met, by: [backup, cp], check: manual }
+  # CAT II: Back-up copies of the application software or source code must be stored in a fire-rated container o
+  APSC-DV-003080: { status: met, by: [backup, cp], check: manual }
+  # CAT II: Procedures must be in place to assure the appropriate physical and technical protection of the backu
+  APSC-DV-003090: { status: met, by: [backup, cp], check: manual }
+  # CAT II: The application must use encryption to implement key exchange and authenticate endpoints prior to es
+  APSC-DV-003100: { status: met, by: [APR-020, RB-11], check: automated, sources: { runtime: [RB-11] } }
+  # CAT I: The application must not contain embedded authentication data.
+  APSC-DV-003110: { status: met, by: [APR-023, key-vault, coding-standard], check: automated, sources: { cwe: [259, 798] } }
+  # CAT I: The application must have the capability to mark sensitive/classified output when required.
+  APSC-DV-003120: { status: met, by: [dmp], check: manual }
+  # CAT III: Prior to each release of the application, updates to system, or applying patches; tests plans and pr
+  APSC-DV-003130: { status: met, by: [release-gate, requirements], check: manual }
+  # CAT II: Application files must be cryptographically hashed prior to deploying to DoW operational networks.
+  APSC-DV-003140: { status: met, by: [bundle-integrity, image-signing], check: manual }
+  # CAT II: At least one tester must be designated to test for security flaws in addition to functional testing.
+  APSC-DV-003150: { status: met, by: [asp, release-gate], check: manual }
+  # CAT III: Test procedures must be created and at least annually executed to ensure system initialization, shut
+  APSC-DV-003160: { status: met, by: [release-gate, requirements], check: manual }
+  # CAT II: An application code review must be performed on the application.
+  APSC-DV-003170: { status: met, by: [asp, sast], check: manual }
+  # CAT III: Code coverage statistics must be maintained for each release of the application.
+  APSC-DV-003180: { status: met, by: [asp, sast], check: manual }
+  # CAT II: Flaws found during a code review must be tracked in a defect tracking system.
+  APSC-DV-003190: { status: met, by: [asp, sast], check: manual }
+  # CAT II: The changes to the application must be assessed for IA and accreditation impact prior to implementat
+  APSC-DV-003200: { status: met, by: [sia], check: manual }
+  # CAT II: Security flaws must be fixed or addressed in the project plan.
+  APSC-DV-003210: { status: met, by: [asp, sast, stig-tracking], check: manual }
+  # CAT III: The application development team must follow a set of coding standards.
+  APSC-DV-003215: { status: met, by: [coding-standard], check: manual }
+  # CAT III: The designer must create and update the Design Document for each release of the application.
+  APSC-DV-003220: { status: met, by: [sadd, threat-model], check: manual }
+  # CAT II: Threat models must be documented and reviewed for each application release and updated as required b
+  APSC-DV-003230: { status: met, by: [threat-model], check: manual }
+  # CAT II: The application must not be subject to error handling vulnerabilities.
+  APSC-DV-003235: { status: met, by: [APR-017, RB-17, CS-E01], check: automated, sources: { cwe: [209, 390, 755], runtime: [RB-17] } }
+  # CAT II: The application development team must provide an application incident response plan.
+  APSC-DV-003236: { status: met, by: [irp], check: manual }
+  # CAT I: All products must be supported by the vendor or the development team.
+  APSC-DV-003240: { status: met, by: [app-inventory, vpmp], check: manual }
+  # CAT I: The application must be decommissioned when maintenance or support is no longer available.
+  APSC-DV-003250: { status: met, by: [app-inventory, vpmp], check: manual }
+  # CAT III: Procedures must be in place to notify users when an application is decommissioned.
+  APSC-DV-003260: { status: met, by: [app-inventory, vpmp], check: manual }
+  # CAT II: Unnecessary built-in application accounts must be disabled.
+  APSC-DV-003270: { status: met, by: [account-lifecycle, entra-sign-in], check: manual }
+  # CAT I: Default passwords must be changed.
+  APSC-DV-003280: { status: met, by: [key-vault, APR-023], check: manual }
+  # CAT II: An Application Configuration Guide must be created and included with the application.
+  APSC-DV-003285: { status: met, by: [asp, RB-01], check: manual }
+  # CAT II: If the application contains classified data, a Security Classification Guide must exist containing d
+  APSC-DV-003290: { status: met, by: [dmp], check: manual }
+  # CAT II: The designer must ensure uncategorized or emerging mobile code is not used in applications.
+  APSC-DV-003300:
+    status: not_applicable
+    rationale: 'No first-party application uses uncategorized or emerging mobile code. The content security policy in RB-12 allows scripts only from the application itself.'
+  # CAT II: Production database exports must have database administration credentials and sensitive data removed
+  APSC-DV-003310: { status: met, by: [dmp], check: manual }
+  # CAT II: Protections against DoS attacks must be implemented.
+  APSC-DV-003320: { status: met, by: [APR-014, RB-09, platform-health], check: manual }
+  # CAT II: The system must alert an administrator when low resource conditions are encountered.
+  APSC-DV-003330: { status: met, by: [APR-014, RB-09, platform-health], check: manual }
+  # CAT III: At least one application administrator must be registered to receive update notifications, or securi
+  APSC-DV-003340: { status: met, by: [sbom-monitoring, vpmp, dependency-review], check: manual }
+  # CAT III: The application must provide notifications or alerts when product update and security related patche
+  APSC-DV-003345: { status: met, by: [sbom-monitoring, vpmp, dependency-review], check: manual }
+  # CAT II: Connections between the DoW enclave and the Internet or other public or commercial wide area network
+  APSC-DV-003350: { status: met, by: [dmz, network-segmentation], check: manual }
+  # CAT III: The application must generate audit records when concurrent logons from different workstations occur
+  APSC-DV-003360: { status: met, by: [identity-audit, app-logging], check: manual }
+  # CAT II: The Program Manager must verify all levels of program management, designers, developers, and testers
+  APSC-DV-003400: { status: met, by: [training], check: manual }
+  # CAT II: The application must implement NSA-approved cryptography to protect classified information in accord
+  APSC-DV-002010: { status: met, by: [kmp-crypto, image-signing, APR-022], check: manual }

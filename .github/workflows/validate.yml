@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -170,6 +170,21 @@ jobs:
           python3 tools/ai/build.py --check
           python3 tools/ai/check_catalog.py
           python3 tools/ai/test_check_catalog.py
+          python3 tools/ai/test_impact.py
+      - name: Check the SSP and ConMon plan reviews
+        run: |
+          python3 tools/ssp/check_reviews.py
+          python3 tools/ssp/test_check_reviews.py
+          python3 tools/conmon/check_reviews.py
+          python3 tools/conmon/test_check_reviews.py
+      - name: Check the risk scoring training
+        run: |
+          python3 tools/risk/check_scoring_training.py
+          python3 tools/risk/test_check_scoring_training.py
+      - name: Check the recovery objectives against measured restores
+        run: |
+          python3 infra/backup/check_objectives.py
+          python3 infra/backup/test_check_objectives.py
       - name: Check the POA&M against its procedure
         run: |
           python3 tools/poam/check.py
@@ -262,6 +277,7 @@ jobs:
         run: |
           python3 infra/identity/check_entitlements.py
           python3 infra/identity/test_check_entitlements.py
+          python3 infra/identity/test_right_size.py
       - name: Check identity threat detection and the tenant baseline
         run: |
           python3 infra/identity/check_identity_threat.py
@@ -318,6 +334,7 @@ jobs:
           python3 infra/inventory/check.py
           python3 infra/inventory/test_check.py
           python3 infra/inventory/test_reconcile.py
+          python3 infra/inventory/test_dashboard.py
       - name: Check the build runners
         run: |
           python3 infra/pipeline/render.py --check
@@ -344,6 +361,7 @@ jobs:
           python3 infra/pipeline/scripts/check_container_scanning.py
           python3 infra/pipeline/scripts/test_check_container_scanning.py
           python3 infra/pipeline/scripts/test_container_gate.py
+          python3 infra/pipeline/scripts/test_network_drift.py
       - name: Check the pipeline integrity guard
         run: python3 infra/pipeline/scripts/test_pipeline_guard.py
       - name: Check the Security Impact Analysis intake
@@ -367,6 +385,10 @@ jobs:
           python3 threat-models/models/central-security-repo/core-policies/validate_model.py
           python3 tools/threat-models/check_gate.py
           python3 tools/threat-models/test_check_gate.py
+          python3 tools/threat-models/backlog.py --check
+          python3 tools/threat-models/test_backlog.py
+          python3 tools/threat-models/check_champions.py
+          python3 tools/threat-models/test_check_champions.py
       - name: Check the SAST gate and its baseline
         run: |
           python3 infra/policy/sast/check.py
@@ -409,6 +431,16 @@ jobs:
           python3 infra/gitlab/check_merge_audit.py
           python3 infra/gitlab/test_check_merge_audit.py
           python3 infra/pipeline/scripts/test_merge_separation.py
+          python3 infra/pipeline/scripts/test_branch_protection_monthly.py
+      - name: Check the ASD STIG mapping and scan
+        run: |
+          python3 infra/policy/asd-stig/check.py
+          python3 infra/policy/asd-stig/test_check.py
+          python3 infra/pipeline/scripts/test_asd_stig_scan.py
+      - name: Check the exploitability statements
+        run: |
+          python3 infra/pipeline/vex/check.py
+          python3 infra/pipeline/vex/test_check.py
       - name: Check Dependency-Track and its fielded vulnerability tickets
         run: |
           python3 infra/kubernetes/dependency-track/check.py
@@ -430,6 +462,7 @@ jobs:
         run: |
           python3 infra/kubernetes/runtime-baseline/check.py
           python3 infra/kubernetes/runtime-baseline/test_check.py
+          python3 infra/kubernetes/runtime-baseline/test_conformance.py
       - name: Test the admission rules with Gatekeeper's own engine
         run: docker run --rm -v "$PWD/infra/kubernetes/admission:/a" -w /a openpolicyagent/gator:v3.18.0 verify policies/tests -v
       - name: Validate the runner manifests
@@ -463,9 +496,18 @@ jobs:
           python3 infra/network/test_check_time.py
           python3 infra/network/check_remote_access.py
           python3 infra/network/test_check_remote_access.py
+          python3 infra/network/test_end_sessions.py
           python3 infra/network/test_jit.py
           python3 infra/network/check_access_point.py
           python3 infra/network/test_check_access_point.py
+          python3 infra/network/check_ot_zones.py
+          python3 infra/network/test_check_ot_zones.py
+          python3 infra/network/test_ot_validation.py
+          python3 infra/network/check_private_endpoints.py
+          python3 infra/network/test_check_private_endpoints.py
+          python3 infra/network/test_endpoint_posture.py
+          python3 infra/network/check_api_protection.py
+          python3 infra/network/test_check_api_protection.py
           python3 infra/network/check_services.py
           python3 infra/network/test_check_services.py
       - name: Check the approved-flow baseline
@@ -484,6 +526,14 @@ jobs:
           python3 infra/crypto/keys/test_check_separation.py
           python3 infra/crypto/pki/check_lifecycle.py
           python3 infra/crypto/pki/test_check_lifecycle.py
+      - name: Check key escrow, the certificate estate, and non-compliant cryptography
+        run: |
+          python3 infra/crypto/keys/check_escrow.py
+          python3 infra/crypto/keys/test_check_escrow.py
+          python3 infra/crypto/pki/check_estate.py
+          python3 infra/crypto/pki/test_check_estate.py
+          python3 infra/crypto/check_noncompliance.py
+          python3 infra/crypto/test_noncompliance.py
       - name: Check single sign-on
         run: |
           python3 infra/identity/check_sso.py
@@ -572,6 +622,13 @@ jobs:
         run: |
           python3 infra/identity/check_non_privileged.py
           python3 infra/identity/test_check_non_privileged.py
+          python3 infra/identity/check_ot_authentication.py
+          python3 infra/identity/test_check_ot_authentication.py
+      - name: Check non-person entity governance
+        run: |
+          python3 infra/identity/check_npe_governance.py
+          python3 infra/identity/test_check_npe_governance.py
+          python3 infra/identity/test_rightsize.py
       - name: Check the service account inventory
         run: |
           python3 infra/identity/check_service_accounts.py
@@ -580,6 +637,8 @@ jobs:
         run: |
           python3 infra/gitlab/check_secret_detection.py
           python3 infra/gitlab/test_check_secret_detection.py
+          python3 infra/identity/check_developer_secrets.py
+          python3 infra/identity/test_check_developer_secrets.py
       - name: Check the insecure protocol register
         run: |
           python3 infra/network/check_insecure_protocols.py
@@ -622,10 +681,11 @@ jobs:
       - uses: open-policy-agent/setup-opa@v2
         with:
           version: 1.4.2
-      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network infra/policy/abac
+      - run: opa fmt --list --fail infra/policy/opa infra/policy/provenance infra/policy/network infra/policy/abac infra/policy/runtime-baseline
       - run: opa test infra/policy/opa -v
       - run: opa test infra/policy/provenance -v
       - run: opa test infra/policy/network -v
+      - run: opa test infra/policy/runtime-baseline -v
       - run: opa test infra/policy/abac -v
 
   opentofu:
@@ -639,7 +699,7 @@ jobs:
       - run: tofu fmt -check -recursive infra/landing-zone infra/identity infra/network infra/artifactory infra/xray
       - name: Validate each root
         run: |
-          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup landing-zone/vdi identity/entra network/panorama network/aci artifactory xray; do
+          for root in landing-zone/management landing-zone/spoke landing-zone/hub landing-zone/edge landing-zone/private-dns landing-zone/vdi-images landing-zone/recovery-keys landing-zone/logging landing-zone/evidence landing-zone/databases landing-zone/file-shares landing-zone/backup landing-zone/vdi identity/entra network/panorama network/aci network/ground-segment artifactory xray; do
             tofu -chdir=infra/$root init -backend=false -input=false
             tofu -chdir=infra/$root validate
           done
@@ -653,6 +713,8 @@ jobs:
         run: tofu -chdir=infra/network/panorama test
       - name: Test the data center fabric policy
         run: tofu -chdir=infra/network/aci test
+      - name: Test the ground segment conduit rules
+        run: tofu -chdir=infra/network/ground-segment test
       - name: Test the Artifactory repositories
         run: tofu -chdir=infra/artifactory test
       - name: Test the Xray dependency review policies

@@ -96,3 +96,30 @@ run "a_member_holds_only_the_default_permissions_the_amp_sets" {
     error_message = "Merging the default permissions keeps the guest settings."
   }
 }
+
+# ID-2.4.3. Each custom role is an app role on its application's registration, which has
+# no other role, requires an assignment, and is assigned only to its own team's bundle.
+run "custom_roles_are_app_roles_held_only_by_their_team" {
+  command = plan
+
+  assert {
+    condition     = toset(keys(azuread_application.custom)) == toset(["analyst-portal", "workbench"])
+    error_message = "The analyst portal and the workbench each get a registration for their custom roles."
+  }
+  assert {
+    condition     = alltrue([for a in azuread_application.custom : length(a.app_role) == 1 && alltrue([for r in a.app_role : r.allowed_member_types == toset(["User"])])])
+    error_message = "Each registration carries only its custom role, for users."
+  }
+  assert {
+    condition     = alltrue([for s in azuread_service_principal.custom : s.app_role_assignment_required])
+    error_message = "No one receives a token for the application without an assignment."
+  }
+  assert {
+    condition     = alltrue([for k, a in azuread_app_role_assignment.custom : contains(var.sso_bundle_groups[split("|", k)[1]], a.principal_object_id) && contains(["imagery-analyst", "signals-analyst"], split("|", k)[1])])
+    error_message = "Only the analyst bundles' groups are assigned a custom role."
+  }
+  assert {
+    condition     = alltrue([for k, a in azuread_app_role_assignment.custom : (split("|", k)[0] == "mt1-analyst") == (split("|", k)[1] == "imagery-analyst")])
+    error_message = "Each team's role goes only to its own team's bundle."
+  }
+}

@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.7 |
-| Date | 2028-01-08 |
+| Charter Version | 0.8 |
+| Date | 2028-07-18 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -36,6 +36,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.5 | 2027-12-16 | PMO ISSE | Every use case now reaches the board with a draft threat model, and every approval carries a finished threat model as a standing condition |
 | 0.6 | 2027-12-17 | PMO ISSE | The inventory records the board's first decisions, approving all seven use cases |
 | 0.7 | 2028-01-08 | PMO ISSE | Added Section 7 for the AI KESTREL uses in its own security work, following SABER v2.0, under decision CCB-2027-077. The Posture Report is now Section 8 |
+| 0.8 | 2028-07-18 | PMO ISSE | Linked each use case to the model versions it runs on in Section 1 |
 
 ---
 
@@ -61,7 +62,7 @@ This charter is the single reference for everyone who proposes, approves, or ove
 
 The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each vendor feature is recorded in `tools/ai/discovery.yaml` with its state and how it is kept off. A feature not in the inventory must have no vendor host allowed by the firewall. Anything found that was never submitted goes through intake, or is switched off.
 
-**What is registered.** The inventory registers the use case, meaning the decision or action the AI supports. Each entry links to the Jira Service Management Assets records of the model versions it runs on. A change to one model therefore resolves to every use case it affects. An entry survives retraining and a model swap, since only its links change.
+**What is registered.** The inventory registers the use case, meaning the decision or action the AI supports. Each entry links to the Jira Service Management Assets records of the model versions it runs on. A first-party model reads uncertified until Certification to Field registers a version, and a vendor model reads unregistered until it is registered under Section 6. The application inventory's record for each model lists the same use cases, and the inventory check fails if the two disagree. A change to one model therefore resolves to every use case it affects, through `tools/ai/impact.py`, which names each affected use case's version, tier, sponsor, and board decision. The chief engineer runs it for every model change request and model incident, and each sponsor it names is told. An entry survives retraining and a model swap, since only its links change.
 
 **Risk tiers.** A use case's tier rises with what a wrong or manipulated output could do, and with any ability to act. Model size and sophistication do not set the tier.
 

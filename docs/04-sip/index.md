@@ -98,19 +98,19 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 9 | 11 | 0 | 12 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 11 | 9 | 0 | 9 |
-| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 11 | 10 | 0 | 7 |
-| Protect | [AP: Application](05-application.md) | 55 | 152 | 24 | 11 | 0 | 20 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 9 | 5 | 0 | 18 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 11 | 7 | 0 | 11 |
+| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 10 | 5 | 0 | 13 |
+| Protect | [AP: Application](05-application.md) | 55 | 152 | 23 | 6 | 0 | 26 |
 | Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 77 | 3 | 0 | 0 |
-| Protect | [DA: Data](07-data.md) | 27 | 83 | 5 | 11 | 0 | 11 |
+| Protect | [DA: Data](07-data.md) | 27 | 83 | 5 | 5 | 0 | 17 |
 | Operate | [DE: Detection](08-detection.md) | 20 | 97 | 10 | 7 | 0 | 3 |
 | Operate | [RS: Response](09-response.md) | 20 | 62 | 18 | 2 | 0 | 0 |
-| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 11 | 3 | 0 | 2 |
-| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 10 | 11 | 0 | 13 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 9 | 2 | 0 | 3 |
-| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 7 | 2 | 0 | 1 |
-| | **Total** | **365** | **1204** | **202** | **82** | **0** | **81** |
+| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 10 | 3 | 0 | 3 |
+| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 10 | 9 | 0 | 15 |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 9 | 1 | 0 | 4 |
+| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 7 | 1 | 0 | 2 |
+| | **Total** | **365** | **1204** | **199** | **54** | **0** | **112** |
 
 ---
 

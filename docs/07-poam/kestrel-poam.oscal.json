@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-06-30T00:00:00Z",
-      "version": "2028-06-30",
+      "last-modified": "2028-07-18T00:00:00Z",
+      "version": "2028-07-18",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -129,7 +129,7 @@
                 "title": "Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona",
                 "timing": {
                   "on-date": {
-                    "date": "2028-06-30T00:00:00Z"
+                    "date": "2028-09-30T00:00:00Z"
                   }
                 }
               },
@@ -211,7 +211,7 @@
         "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2028-08-31T00:00:00Z",
+        "deadline": "2028-09-30T00:00:00Z",
         "remediations": [
           {
             "uuid": "fb297c54-2b4f-50f2-864e-213b149c2382",
@@ -222,20 +222,20 @@
               {
                 "uuid": "3b236376-aae5-5945-bf53-2b58cc98e857",
                 "type": "milestone",
-                "title": "Model GitLab",
+                "title": "Model the seven platform products due 2028-04-30 and review their gates",
                 "timing": {
                   "on-date": {
-                    "date": "2028-06-30T00:00:00Z"
+                    "date": "2028-08-31T00:00:00Z"
                   }
                 }
               },
               {
                 "uuid": "0bce8c7a-3323-504a-8efb-7ee25767a012",
                 "type": "milestone",
-                "title": "Model the seven platform products due 2028-04-30 and review their gates",
+                "title": "Model GitLab",
                 "timing": {
                   "on-date": {
-                    "date": "2028-08-31T00:00:00Z"
+                    "date": "2028-09-30T00:00:00Z"
                   }
                 }
               }

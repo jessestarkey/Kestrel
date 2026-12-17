@@ -1,0 +1,76 @@
+# Periodic reviews of the SSP. GV-5.3.3, under the SSP's Section 9.
+#
+# The ISSM reviews the SSP at least each year against what KESTREL has actually built,
+# with the PMO ISSE and each capability's team lead. A review records the SSP version it
+# read and every change it proposes. A proposed change is made in a later SSP version,
+# which the change then names, or declined with a reason. The review itself never edits the
+# SSP. check_reviews.py holds this file to the SSP's version history.
+#
+# NOTIONAL: KESTREL is fictional, so this review and its participants are invented.
+
+cadence_days: 365
+owner: Marcus Oyelaran, ISSM
+statuses: [proposed, made, declined]
+
+reviews:
+  - date: 2028-07-17
+    by: Marcus Oyelaran, ISSM
+    with: [Jordan Ellery, PMO ISSE, each capability's team lead]
+    ssp_version: '0.96'
+    scope: Every section and capability narrative, read against the registers, checks, and evidence Phase 1 built
+    result: The SSP describes Phase 1 as built, apart from the changes below. None changes a control's implementation status or the boundary.
+    changes:
+      - id: SSPR-2028-01
+        where: Section 8, AO Concurrence on Categorization
+        finding: The line names only the first concurrence of 2026-08-28. The AO concurred again on 2027-10-16 in approving CCSD 1.1, which the categorization record and Section 3 both carry.
+        proposal: Generate the line from the categorization record's latest concurrence rather than the CCSD's first one
+        file: tools/ssp/build.py
+        status: proposed
+      - id: SSPR-2028-02
+        where: Section 8, AO Concurrence on Categorization
+        finding: The line ends with two periods, because the template adds one after the CCSD's own sentence.
+        proposal: Drop the template's period, or strip the trailing period from the CCSD text before inserting it
+        file: tools/ssp/index.src.md
+        status: proposed
+      - id: SSPR-2028-03
+        where: Document Control, Board Status Snapshot
+        finding: The snapshot is dated 2026-12-13, eighteen months before the SSP's own date, so the status summary may not match the board.
+        proposal: Refresh the board snapshot with each SSP version, and fail the build when the snapshot predates the version's own date
+        file: tools/ssp/status.json
+        status: proposed
+      - id: SSPR-2028-04
+        where: Section 6, Device and Infrastructure narrative DI-2
+        finding: The narrative says the automation controller's PostgreSQL 15 moves by 2028-06-30. ACC-2028-004 was extended on 2028-06-27 to 2028-09-30.
+        proposal: State the 2028-09-30 date and the extension
+        file: tools/ssp/narrative/DI-2.md
+        status: proposed
+      - id: SSPR-2028-05
+        where: Section 6, Governance narrative GV-5
+        finding: The narrative says the partner memoranda of agreement are needed by 2028-06-10. The interconnection register moved that date to 2028-09-30 on 2028-06-30.
+        proposal: State the 2028-09-30 date, and that the gate keeps every partner user out until each is signed
+        file: tools/ssp/narrative/GV-5.md
+        status: proposed
+      - id: SSPR-2028-06
+        where: Section 6, Governance narrative GV-5
+        finding: The narrative says the first quarterly authorization status report is due by 2028-03-31, in the future tense, after that date has passed.
+        proposal: State that quarterly reports are made, and cite the latest one
+        file: tools/ssp/narrative/GV-5.md
+        status: proposed
+      - id: SSPR-2028-07
+        where: Section 6, Application narrative AP-4
+        finding: The narrative says Certification to Field will start with the first platform services in Phase 1, in the future tense, after Phase 1 closed.
+        proposal: State what passed the gate in Phase 1 in the present or past tense
+        file: tools/ssp/narrative/AP-4.md
+        status: proposed
+      - id: SSPR-2028-08
+        where: Section 6, Governance narrative GV-4
+        finding: The narrative said all seven AI use cases stay proposed until the review board decides them. The board approved all seven.
+        proposal: State that the board approved all seven. Drafted in the narrative file for the next SSP version
+        file: tools/ssp/narrative/GV-4.md
+        status: proposed
+      - id: SSPR-2028-09
+        where: Section 6, Risk narrative RK-1
+        finding: The narrative said the methodology's worked examples still come from the threat model. Scored findings now exist in the risk acceptance register.
+        proposal: State that the examples are now scored findings, and describe the training on them. Drafted in the narrative file for the next SSP version
+        file: tools/ssp/narrative/RK-1.md
+        status: proposed
