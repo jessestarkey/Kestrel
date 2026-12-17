@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-06-03, on the demo clock |
+| Story | [DE-3.2](https://github.com/jessestarkey/Kestrel/issues/1184) |
+| Issue | [#1185](https://github.com/jessestarkey/Kestrel/issues/1185) |
 | Performed by | Security Team (Logging Administrators) |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-109](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AU-4 (full) |
 
 ## What Was Done
@@ -34,6 +34,6 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The Splunk check recomputes each index's need from the source register and fails any rendered limit that cannot hold a year, any total limit that would freeze data early, and any volume too small for its limits.
+- The Splunk check recomputes each index's need from the source register. It fails any rendered limit that cannot hold a year, any total limit that would freeze data early, and any volume too small for its limits.
 - Its test rejects a hot tier longer than the year, headroom below the plan, cold volumes too small, and an index grown past its rendered limits.
 - Splunk's indexes.conf reference for 9.4 was read for the setting names and the size-based roll and freeze behavior, and for the rule that a thawed path cannot use a volume.

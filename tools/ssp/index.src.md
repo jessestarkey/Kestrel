@@ -121,6 +121,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.92 | 2028-03-01 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work across the pipeline gates, pipeline governance, key and certificate management, hosts and backups, and authorization and risk |
 | 0.93 | 2028-03-27 | KESTREL ISSM | Recorded thirteen outcomes' Phase 1 work, from single sign-on and vendor support access to platform baselines. Also recorded risk acceptance, and the approved CMP and SIP |
 | 0.94 | 2028-05-12 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work. It covers Tier 0 hardening, credentials, sessions, non-privileged access, service accounts, secret scanning, insecure protocols, the WAF, and trusted DNS. It also covers patching, storage baselines, maintenance, security requirements, the release gate, data management, and media protection |
+| 0.95 | 2028-06-03 | KESTREL ISSM | Recorded twelve outcomes' Phase 1 work: CSSP alignment, log retention, log integrity, time, identity proofing, and the personnel feeds. Also the policy framework, contract security, hardware provenance, data discovery, boot integrity, and backup immutability |
 
 ---
 

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL5 cloud provider, Azure Government support |
 | Delivered | A written confirmation, and the result of KESTREL's pilot session host |
-| Date | DATE-PENDING |
+| Date | 2028-05-22 |
 | Received by | Platform Team, with ISSO Kendra Voss |
 | Closes | The condition CCB-2027-075 set on DI-5.4.10, and the provider register's item `trusted-launch-dedicated-hosts` |
 

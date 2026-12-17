@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.3 |
-| Date | 2027-12-03 |
+| Charter Version | 0.4 |
+| Date | 2028-06-03 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -28,6 +28,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
 | 0.2 | 2027-08-04 | PMO ISSE | Recorded the approval of Sections 2 and 4. Section 4 is approved by the program manager until the steering committee first meets, since the board had to be chartered before its first decision. |
 | 0.3 | 2027-12-03 | KESTREL ISSM | Filled the appointment register, generated from the register file, after finding it had never been updated. Filed the ISSM's 2026 letter, recorded the three ISSOs' letters, and linked the Appointment Letter Template. Recorded in decision CCB-2027-053. |
+| 0.4 | 2028-06-03 | PMO ISSE | Recorded the program manager's approval of Section 1 with the KESTREL System Security Policy 1.0, set its scope, and generated the standards table from the policy framework |
 
 ---
 
@@ -242,15 +243,15 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 **The rules.** Every KESTREL user agrees to these rules:
 
-- Use KESTREL only for the work your role requires.
+- Use KESTREL only for the work the role requires.
 - Handle CUI under its markings, and never move it outside KESTREL except through an approved path.
 - Never paste classified content into KESTREL, including into a language model prompt.
 - Report a suspected incident or spill to the on-call security analyst at once.
-- Never share your CAC, PIN, or session, and never leave a session unlocked and unattended.
+- Never share a CAC, PIN, or session, and never leave a session unlocked and unattended.
 - Never reuse a KESTREL identifier or authenticator on another system or site.
 - Post nothing about KESTREL's missions, people, or design on social media or a public site.
 - Never install software, connect a device, or change a setting outside the approved path.
-- Never use an AI agent to do what you could not do yourself.
+- Never use an AI agent to do what the user could not do directly.
 
 **Where they are published.** The rules are published in Confluence. Each user signs them through a Jira Service Management form.
 
@@ -278,7 +279,7 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 | Section | Approved by | Status |
 |---|---|---|
-| 1. Policy Framework | The program manager | Approved DATE-PENDING, with the KESTREL System Security Policy 1.0 |
+| 1. Policy Framework | The program manager | Approved 2028-05-12, with the KESTREL System Security Policy 1.0 |
 | 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Approved 2027-02-10 |
 | 3. Steering Committee | The program manager, with the AO's concurrence | Pending |
 | 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06. Ratification is due when the steering committee first meets, in Phase 2. |

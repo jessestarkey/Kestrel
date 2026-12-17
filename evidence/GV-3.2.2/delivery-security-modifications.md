@@ -6,7 +6,7 @@
 |---|---|
 | Party | The performer, the aircraft manufacturer, both payload vendors, the penetration testing provider, and the circuit carriers |
 | Delivered | Signed acceptance of five bilateral security modifications, and the subcontract flow-down certifications |
-| Date | DATE-PENDING |
+| Date | 2028-05-12 |
 | Received by | The contracting officer, for the supply chain lead |
 | Unblocks | Contract Security Requirements (`GV-3.2`) |
 

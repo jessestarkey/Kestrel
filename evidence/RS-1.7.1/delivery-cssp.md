@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, KESTREL's designated cyber defense service provider |
 | Delivered | The CSSP service agreement's KESTREL annex, countersigned (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-05-19 |
 | Received by | Security Team (ISSM), Marcus Oyelaran |
 | Unblocks | RS-1.7.1, RS-1.7.2, RS-1.7.3, DE-3.2.1, DE-3.2.2, DE-3.2.3 |
 

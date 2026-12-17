@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.8 |
-| Date | 2028-03-01 |
+| CP Version | 0.9 |
+| Date | 2028-06-03 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -38,6 +38,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.6 | 2028-01-30 | Platform Team lead | Recorded the backup policies and jobs as code, and the immutable backup store in US Gov Arizona that closes the shared home's coverage gap |
 | 0.7 | 2028-01-31 | Platform Team lead | Recorded how every backup job reports to Splunk, the detections for a failed, stale, or slow job, and the owner's queue and escalation for each finding. |
 | 0.8 | 2028-03-01 | Platform Team lead | Recorded in Section 4 who may operate the backups and how every copy is encrypted, under RC-2.1.1, RC-2.2.1, and RC-2.2.2 |
+| 0.9 | 2028-06-03 | Platform Team lead | Corrected Section 4, which said every copy was held in compliance mode. Recorded each copy's lock mode, the compliance-mode copy at the alternate site, and the lock period table |
 
 ---
 
@@ -172,7 +173,7 @@ Each objective's lock period covers its longest retention, so a locked copy neve
 
 The Arizona copy of the Veeam jobs stays in governance mode because Veeam supports neither a default policy on its container nor locked per-version policies. The alternate site's object-locked bucket therefore holds every Veeam backup set's compliance-mode copy. Each quarter, and after any change to a repository, the backup operators try a privileged deletion and a shortened retention against a test restore point in each compliance-mode copy, and both must be refused. A spill caught in a locked copy is sanitized by destroying that backup set's key, under the KMP.
 
-**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, landing on its hardened repository and in its object-locked bucket, and the other over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
+**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, landing on its hardened repository and in its object-locked bucket. The other goes over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
 
 **Who operates the backups.** The Veeam backup server holds every domain controller's image, so every Veeam role is Tier 0. Three vaulted accounts carry the roles, each bound to its own directory group. The Restore Operator and Backup Operator accounts, which restore systems and run jobs, sit in the KESTREL-BackupOps safe. The Backup Administrator account, the only one that can delete copies or shorten retention, sits in KESTREL-Backup with the repositories' root accounts, and every checkout needs an ISSO's approval. The local and domain administrator groups hold no Veeam role, and the console requires MFA. The register is [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml), and Ansible applies it to the backup server.
 

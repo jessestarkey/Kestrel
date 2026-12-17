@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-3.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-03, on the demo clock |
+| Story | [GV-3.4](https://github.com/jessestarkey/Kestrel/issues/1408) |
+| Issue | [#1410](https://github.com/jessestarkey/Kestrel/issues/1410) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-111](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-10 (full), SR-11 (full), SR-11(1) (full), SR-11(2) (partial), SR-9 (partial), SR-9(1) (partial) |
 
 ## What Was Done

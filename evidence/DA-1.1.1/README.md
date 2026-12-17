@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-03, on the demo clock |
+| Story | [DA-1.1](https://github.com/jessestarkey/Kestrel/issues/962) |
+| Issue | [#963](https://github.com/jessestarkey/Kestrel/issues/963) |
 | Performed by | Data Team |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-112](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-12 (partial), CM-12(1) (full), AC-16(1) (partial) |
 
 ## What Was Done
@@ -20,7 +20,7 @@ First, the label set. Every record carries the DMP's resource attributes as labe
 
 Second, the discovery scope. It lists 23 stores with the CCSD rows each may hold and how discovery reads it. Seven in-place stores are read by OpenMetadata's content classifier, namely the four data lake zones, the two PostgreSQL databases, and the evidence repository. Their workflows are generated from the scope and never store sample rows. Each zone is read by the catalog-scan group, which its bucket policy admits with read access only. Imagery and recordings are checked by their labels, and stores that hold one kind of record carry that type as a whole. Six stores not yet built join in Phase 2 or 3. The privileged access workstations and the VDI hosts are excluded, because they hold no records.
 
-Third, reconciliation. Each sweep's results are checked against CCSD Section 2, the scope, and the label set. A store outside the scope, a type with no CCSD row, a type a store may not hold, a missing or unknown label, a label the classifier disputes, another vendor's data in a vendor's zone, and a REL TO marking outside released intelligence are each findings. Every content store starts in report-only mode, as the SADD's guidance requires, and writes labels only once the Data Team lead records its tuning.
+Third, reconciliation. Each sweep's results are checked against CCSD Section 2, the scope, and the label set. Seven kinds of result are findings. They are a store outside the scope, a type with no CCSD row, a type a store may not hold, and a missing or unknown label. The others are a label the classifier disputes, another vendor's data in a vendor's zone, and a REL TO marking outside released intelligence. Every content store starts in report-only mode, as the SADD's guidance requires, and writes labels only once the Data Team lead records its tuning.
 
 The check holds the scope to the CCSD, the DMP's retention rows, the storage baselines and bucket policies, and the customer-managed key register. A store a key protects must list every row the key protects. DMP Section 1 now describes labeling and discovery.
 

@@ -10,17 +10,17 @@ This space holds KESTREL's working documents, namely the governing plans and the
 
 | Plan | SADD outcome | Status |
 |---|---|---|
-| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.6, 2028-05-12 |
-| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Approved 1.0, 2028-03-27, amended 1.1, 2028-05-12 |
+| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.7, 2028-06-03 |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Approved 1.0, 2028-03-27, amended 1.2, 2028-06-03 |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Approved 1.0, 2027-11-29, amended 1.5, 2028-05-12 |
 | [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.13, 2028-05-12 |
 | [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17, amended 1.2, 2028-01-15 |
-| [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Approved 1.0, 2028-05-12 |
+| [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Approved 1.0, 2028-05-12, amended 1.1, 2028-06-03 |
 | [Media Protection Procedures](Media-Protection-Procedures) | DA-1.8 | Approved 1.0, 2028-05-12 |
 | [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Approved 1.0, 2028-03-01, amended 1.2, 2028-05-12 |
-| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Approved 1.0, 2028-02-03, as the interim IRP, with the full plan due in Phase 2 |
-| [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.8, for Configuration Control Board review in Phase 2 |
-| [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.4, for Configuration Control Board review in Phase 2 |
+| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Approved 1.0, 2028-02-03, as the interim IRP, amended 1.1, 2028-06-03, with the full plan due in Phase 2 |
+| [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.9, for Configuration Control Board review in Phase 2 |
+| [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.5, for Configuration Control Board review in Phase 2 |
 | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | CO-2.1 | Approved 1.0 as the interim plan, 2027-11-27, with the full plan in Phase 2 |
 | [Compliance Program Plan](Compliance-Program-Plan) | CO-1.1, CO-2.2, CO-2.3, CO-3 | Draft 0.1, sections pending their approvers |
 
@@ -28,7 +28,8 @@ This space holds KESTREL's working documents, namely the governing plans and the
 
 | Charter | SADD outcomes | Status |
 |---|---|---|
-| [Governance Program Charter](Governance-Program-Charter) | GV-1, GV-2 | Version 0.3, Sections 2 and 4 approved, the rest pending their approvers |
+| [Governance Program Charter](Governance-Program-Charter) | GV-1, GV-2 | Version 0.4, Sections 1, 2, and 4 approved, the rest pending their approvers |
+| [System Security Policy](System-Security-Policy) | GV-1.1 | Version 1.0, signed by the program manager, 2028-05-12 |
 | [Risk Management Program Charter](Risk-Management-Program-Charter) | RK-1 to RK-3 | Version 0.8, Sections 1, 2, and 6 approved, the rest pending their approvers |
 | [Risk Acceptance Process](Risk-Acceptance-Process) | RK-1.4 | Approved 1.0, 2028-03-27, four acceptances in force |
 | [AI/ML Governance Charter](AI-ML-Governance-Charter) | GV-4 | Draft 0.7, 2028-01-08, Sections 1 and 4 approved, with Section 7 added for AI used in security work |
@@ -40,12 +41,13 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | Ninety-four decisions through 2028-03-01, eighteen conditions open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | 112 decisions through 2028-06-03, 45 conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current as of 2028-01-08, twelve items open, five overdue with a follow-up and fallback recorded |
 | [Interconnection Agreement Register](Interconnection-Agreement-Register) | GV-5.6 | Seven agreements signed, two partner MOAs drafted |
 | [AI Component Catalog](AI-Component-Catalog) | AI-1.4 | Ten entries approved 2028-01-15, no guardrail model yet |
 | [Supplier Register](Supplier-Register) | GV-3.1 | Thirty-four suppliers, 28 awarded, three findings open |
-| [Plan of Action and Milestones (POA&M)](Plan-of-Action-and-Milestones) | RK-1.8 | Approved 1.1, 2027-12-03, three items open |
+| [Contract Security Register](Contract-Security-Register) | GV-3.2 | Forty-nine clauses, 28 executed contracts verified, nine CUI holders |
+| [Plan of Action and Milestones (POA&M)](Plan-of-Action-and-Milestones) | RK-1.8 | Approved 1.1, 2027-12-03, four items open |
 | [Interim Authorization to Test](Interim-Authorization-to-Test) | GV-5.7 | Granted 2028-02-04, to 2029-06-30, five conditions open |
 | [Ongoing Authorization](Ongoing-Authorization) | GV-5.10 | 1.0, agreed with the AO, first quarterly report due 2028-03-31 |
 | [Ports, Protocols, and Services Matrix](Ports-Protocols-and-Services-Matrix) | NE-2.12 | Baseline 1.0, nine entries, generated from infra/network/ppsm.yaml |

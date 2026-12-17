@@ -6,9 +6,9 @@
 |---|---|
 | Parties | The parent organization's personnel office, for its personnel system, and the performer's human resources office, for its personnel system |
 | Delivered | A signed daily full extract of KESTREL staff and a termination event for each separation, from each organization, under a feed agreement attached to each interconnection agreement (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-05-15 |
 | Received by | IT Operations, with the Program Office for the agreements |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-106](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What Each Organization Delivered
 

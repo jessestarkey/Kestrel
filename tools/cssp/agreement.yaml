@@ -12,7 +12,7 @@
 agreement:
   provider: cssp
   document: The CSSP service agreement, KESTREL annex (notional)
-  signed: DATE-PENDING
+  signed: 2028-05-19
   # The ISSM reviews the annex with the CSSP each year and on any change to KESTREL's
   # boundary, reporting obligations, or telemetry. RS-1.7.1.
   review: annual

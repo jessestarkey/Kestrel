@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-06-03, on the demo clock |
+| Story | [RS-1.7](https://github.com/jessestarkey/Kestrel/issues/1225) |
+| Issue | [#1227](https://github.com/jessestarkey/Kestrel/issues/1227) |
 | Performed by | Security Team (Logging Administrators) |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-109](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-7 (full) |
 
 ## What Was Done
 
 Every index now reaches the CSSP, not only Splunk's own audit trail. A new app on the indexers indexes what each receives and forwards a copy to the CSSP's receiver, named in the service agreement's annex. Forwarding from the indexers means one path carries cloud and on-premises records alike, after parsing. It uses the same TLS 1.2 suites, certificate checks, and acknowledgment as every other forwarding path. The audit trail copy keeps its own output group, so those events are not sent twice.
 
-A stopped feed raises no error at the CSSP, which simply sees nothing. A new High detection therefore sums what each indexer sent the CSSP every 15 minutes, and lists every indexer, so one that sent nothing still appears. The Logging Administrators restore the feed, since only they administer Splunk. The IRP said the Platform Team restored it, which DE-3.3.2's duty separation no longer allows, and Section 8 is corrected.
+A stopped feed raises no error at the CSSP, which only sees nothing arrive. A new High detection therefore sums what each indexer sent the CSSP every 15 minutes, and lists every indexer, so one that sent nothing still appears. The Logging Administrators restore the feed, since only they administer Splunk. The IRP said the Platform Team restored it, which DE-3.3.2's duty separation no longer allows, and Section 8 is corrected.
 
 The rule base already carries the feed from the security monitoring segment to the CSSP's published addresses on F11.
 

@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-03, on the demo clock |
+| Story | [ID-1.1](https://github.com/jessestarkey/Kestrel/issues/3) |
+| Issue | [#8](https://github.com/jessestarkey/Kestrel/issues/8) |
 | Performed by | IT Operations |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-110](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-2(1) (partial) |
 
 ## What Was Done
 
 A new person's account is created by automation, not by hand. The daily personnel sync stages it from the person's record, disabled, anchored, marked, and holding no group, in their team's Users OU. When the team lead approves the Account Enrollment request, one Ansible Automation Platform workflow binds the card and then runs the enrollment playbook.
 
-The playbook enables the account only if exactly one staged account carries the DoD ID number, its card is bound, and it still holds no group. The person may then sign in and reach the training and rules of behavior pages. Every role comes later through an entitlement bundle, so enrollment never grants access beyond the baseline.
+The playbook enables the account only if a single staged account carries the DoD ID number, its card is bound, and it still holds no group. The person may then sign in and reach the training and rules of behavior pages. Every role comes later through an entitlement bundle, so enrollment never grants access beyond the baseline.
 
 ## Artifacts
 

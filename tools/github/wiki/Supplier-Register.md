@@ -19,10 +19,10 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2029-01-15 |
 | Contrast Security | C19 | Mission data | 1 | Proceed with conditions | Not yet | 2028-12-06 |
 | CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2029-05-12 |
-| Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-01 |
+| Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-01 |
 | GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2028-09-20 |
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2028-09-22 |
-| Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-03 |
+| Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-02 |
 | Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2029-02-10 |
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2029-04-20 |
 | Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2029-01-25 |

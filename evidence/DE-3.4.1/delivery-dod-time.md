@@ -6,7 +6,7 @@
 |---|---|
 | Party | DoD's authoritative time service, the U.S. Naval Observatory's Network Time Protocol service |
 | Delivered | KESTREL's assignment to two of the service's stratum 1 servers, and the terms of use (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-05-19 |
 | Received by | Platform Team |
 | Unblocks | DE-3.4.1, DE-3.4.2, DE-3.4.3 |
 

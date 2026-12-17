@@ -22,7 +22,7 @@
 
 **Contracting / Procurement Reference:** [C02](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 

@@ -145,10 +145,14 @@ suppliers:
     foci: None reported
     evidence: [FIPS 140-3 Level 3 certificate, ISO/IEC 27001 certificate]
     checks: {sprs: 102, sprs_checked: 2027-05-28, exclusions_checked: 2027-05-28}
-    assessments: [2027-06-01]
+    # Reassessed 2028-06-01: the questionnaire answered again with no ownership change. The FIPS 140-3 and ISO/IEC 27001
+    # certificates are still in force and the SPRS score is unchanged. No exclusion was found.
+    assessments: [2027-06-01, 2028-06-01]
+    rechecks:
+      - {assessment: 2028-06-01, sprs: 102, sprs_checked: 2028-05-30, exclusions_checked: 2028-05-30}
     decision: proceed
     awarded: 2027-07-12
-    next_reassessment: 2028-06-01
+    next_reassessment: 2029-06-01
     findings: []
 
   keyfactor:
@@ -160,10 +164,14 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 97, sprs_checked: 2027-06-02, exclusions_checked: 2027-06-02}
-    assessments: [2027-06-03]
+    # Reassessed 2028-06-02: the questionnaire answered again with no ownership change. The SOC 2 Type II report
+    # was renewed in April and the SPRS score is unchanged. No exclusion was found.
+    assessments: [2027-06-03, 2028-06-02]
+    rechecks:
+      - {assessment: 2028-06-02, sprs: 97, sprs_checked: 2028-05-31, exclusions_checked: 2028-05-31}
     decision: proceed
     awarded: 2027-07-12
-    next_reassessment: 2028-06-03
+    next_reassessment: 2029-06-02
     findings: []
 
   red-hat:

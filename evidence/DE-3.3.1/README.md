@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-06-03, on the demo clock |
+| Story | [DE-3.3](https://github.com/jessestarkey/Kestrel/issues/1189) |
+| Issue | [#1190](https://github.com/jessestarkey/Kestrel/issues/1190) |
 | Performed by | Security Team (Logging Administrators), with the Platform Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-109](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AU-9 (partial), AU-9(2) (full), AU-9(3) (partial) |
 
 ## What Was Done

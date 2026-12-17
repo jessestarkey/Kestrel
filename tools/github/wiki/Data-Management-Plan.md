@@ -15,8 +15,8 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 1.0 |
-| Date | 2028-05-12 |
+| DMP Version | 1.1 |
+| Date | 2028-06-03 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -29,6 +29,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 |---|---|---|---|
 | 0.1 | 2026-11-26 | Data Team lead | Initial draft for Configuration Control Board review |
 | 1.0 | 2028-05-12 | Data Team lead, with the intelligence mission leads and the privacy officer | Approved by the Configuration Control Board in decision CCB-2027-104. Made the retention schedule and minimization rules a checked file, with a governing schedule for every record class. Lengthened identity records to 6 years after the account ends and code and configuration to 5 years after retirement, as GRS 3.2 item 031 and GRS 3.1 item 030 require. Named a disposition method for every class (DA-1.9.1 to DA-1.9.4) |
+| 1.1 | 2028-06-03 | Data Team lead | Added Labels and discovery to Section 1, with the label set, the store register, and the classification sweep |
 
 ---
 
@@ -75,7 +76,7 @@ One policy, in the OPA policy decision service, decides data access from these a
 
 Self-hosted OpenMetadata reads every store in the discovery scope, [`infra/catalog/stores.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/stores.yaml), over F36 with a read-only identity per store. Databases and structured files are classified by their content. Imagery and recordings are checked by their labels, since no classifier reads them. A store that holds one kind of record, such as the secrets vaults, carries that type as a whole. Each content store starts in report-only mode, where the classifier only proposes tags. It moves to labeling once the Data Team lead records that its first pass was tuned.
 
-Each sweep's results are checked against CCSD Section 2, the discovery scope, and the label set. Six kinds of result are findings: a store outside the scope, a type with no CCSD row, a type the store may not hold, a missing or unknown label, a label the classifier disputes, and another vendor's data in a vendor's zone. A REL TO marking outside released intelligence is a finding too. The Data Team works each finding in the catalog. A type with no CCSD row also goes to the PMO ISSE as a finding against the CCSD.
+Each sweep's results are checked against CCSD Section 2, the discovery scope, and the label set. Six kinds of result are findings. Three are a store outside the scope, a type with no CCSD row, and a type the store may not hold. The others are a missing or unknown label, a label the classifier disputes, and another vendor's data in a vendor's zone. A REL TO marking outside released intelligence is a finding too. The Data Team works each finding in the catalog. A type with no CCSD row also goes to the PMO ISSE as a finding against the CCSD.
 
 ---
 

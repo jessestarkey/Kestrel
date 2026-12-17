@@ -253,10 +253,12 @@ contracts:
     kinds: [service-agreement]
     carries: []
     specific: [KC-86]
-    executed: null
-    # A DoD service agreement, so the base set does not apply. KC-86 is verified when the
-    # amendment is signed under the CSSP service agreement.
-    awaiting: The CSSP service agreement amendment
+    executed: 2028-05-19
+    # A DoD service agreement, so the base set does not apply. The KESTREL annex,
+    # countersigned under RS-1.7.1, carries KC-86.
+    verified: 2028-05-19
+    modification: {id: KESTREL annex, adds: [KC-86], accepted: 2028-05-19}
+    review: {held: 2028-05-19, next: 2029-05-12, result: met}
   C32:
     supplier: trellix
     kinds: [software]

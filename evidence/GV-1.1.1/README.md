@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-03, on the demo clock |
+| Story | [GV-1.1](https://github.com/jessestarkey/Kestrel/issues/1348) |
+| Issue | [#1349](https://github.com/jessestarkey/Kestrel/issues/1349) |
 | Performed by | Program manager, Dana Whitfield, with the PMO ISSE, Jordan Ellery |
 | Approved by | Program manager, who signed the policy |
 | Controls supported | PM-1 (partial) |
@@ -30,6 +30,6 @@ Each tier cites the one above it by name and version. The policy cites the paren
 
 ## How It Was Verified
 
-- The check fails unless there are exactly three tiers, ranked in order, and only the system security policy sits in the policy tier.
+- The check fails unless there are three tiers, ranked in order, and only the system security policy sits in the policy tier.
 - It fails on a procedure that names no standard above it, and on a policy dated before the enterprise policy it sits beneath was received.
 - Its test rejects 15 broken frameworks, and the page generator fails if the policy page differs from the file.

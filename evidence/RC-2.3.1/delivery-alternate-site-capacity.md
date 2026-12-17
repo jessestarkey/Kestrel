@@ -6,7 +6,7 @@
 |---|---|
 | Party | The parent organization, which hosts KESTREL's alternate site under a facility agreement |
 | Delivered | An amendment to the facility agreement (notional), and the space, power, and network port it names |
-| Date | DATE-PENDING |
+| Date | 2028-05-22 |
 | Received by | PM Dana Whitfield, with the Platform Team |
 | Closes | The provider register's item `alt-site-backup-capacity` |
 

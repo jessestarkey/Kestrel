@@ -122,7 +122,7 @@ A clause marked for flow-down goes into every subcontract that touches KESTREL c
 | C28 | The penetration testing provider | base, service, cui, personnel | KC-84, KC-85 | 2027-11-08 | 2028-05-12 | P00001, adds KC-85, accepted 2028-05-12 | 2028-05-12, met | 2029-05-12 |
 | C29 | Tenable and GitGuardian | base, service |  | 2027-09-27 | 2027-09-27 |  | 2028-05-12, met | 2029-05-12 |
 | C30 | Blancco | base, software |  | 2027-11-15 | 2027-11-15 |  | 2028-05-12, met | 2029-05-12 |
-| C31 | The CSSP service agreement amendment | None | KC-86 | Not yet | Awaiting the CSSP service agreement amendment |  |  |  |
+| C31 | The CSSP service agreement amendment | None | KC-86 | 2028-05-19 | 2028-05-19 | KESTREL annex, adds KC-86, accepted 2028-05-19 | 2028-05-19, met | 2029-05-12 |
 | C32 | Trellix | base, software | KC-89 | Not yet | Before award |  |  |  |
 | C33 | The paging service | base, service | KC-90 | 2027-12-20 | 2027-12-20 |  | 2028-05-12, met | 2029-05-12 |
 

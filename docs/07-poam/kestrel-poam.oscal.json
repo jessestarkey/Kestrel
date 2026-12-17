@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-05-12T00:00:00Z",
-      "version": "2028-05-12",
+      "last-modified": "2028-06-03T00:00:00Z",
+      "version": "2028-06-03",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -86,7 +86,7 @@
                 "title": "Split the VDI spoke's host pool range so the CSSP pool has its own subnet",
                 "timing": {
                   "on-date": {
-                    "date": "2028-05-31T00:00:00Z"
+                    "date": "2028-06-15T00:00:00Z"
                   }
                 }
               },

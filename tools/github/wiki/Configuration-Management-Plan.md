@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.1 |
-| Date | 2028-05-12 |
+| CMP Version | 1.2 |
+| Date | 2028-06-03 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -52,6 +52,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.23 | 2028-03-01 | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2). Pointed Section 2 to the agreed reauthorization triggers, and made the approved PPS baseline a generated, checked record in the appendix (GV-5.10.2 and NE-2.12.2) |
 | 1.0 | 2028-03-27 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Approved by the Configuration Control Board in decision CCB-2027-099, after the Security Team's review. Added the roles and configuration item classes, the register of baselines under configuration control, and where the plan is stored, who receives it, and who may change it. Sent a STIG deviation that leaves residual risk to the Risk Acceptance Process (DI-6.1.1 and DI-6.1.2) |
 | 1.1 | 2028-05-12 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Added end-of-support refresh to Section 3, storage and database baselines to Section 4, and the insecure protocol register to Section 6. Added per-application WAF policies to Section 10, trusted DNS and zone signing to Section 12, and the CSSP audit copy to Section 15. Rewrote maintenance in Section 14, and recorded eight new baselines |
+| 1.2 | 2028-06-03 | Platform Team lead, with the Security Team | Set the log tiers, index sizing, the object-locked archive, and external forwarding in Section 13, and recorded the configured log lock and time synchronization to the GNSS time servers in Section 15 |
 
 ---
 
@@ -711,11 +712,11 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), and version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-05-12.
+**Approval Date:** 2028-06-03.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

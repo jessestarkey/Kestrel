@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-03, on the demo clock |
+| Story | [GV-1.1](https://github.com/jessestarkey/Kestrel/issues/1348) |
+| Issue | [#1351](https://github.com/jessestarkey/Kestrel/issues/1351) |
 | Performed by | PMO ISSE, Jordan Ellery |
 | Approved by | Program manager, who signed the policy |
 | Controls supported | PM-1 (partial) |

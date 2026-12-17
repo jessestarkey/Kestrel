@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.6 |
-| Date | 2028-05-12 |
+| AMP Version | 2.7 |
+| Date | 2028-06-03 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -49,6 +49,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.4 | 2028-03-01 | KESTREL ISSM | Moved the Veeam accounts to two Tier 0 safes under the new KESTREL Tier 0 Backup Operators group, and added Veeam's roles to the Appendix (RC-2.1.1) |
 | 2.5 | 2028-03-27 | KESTREL ISSM | Built single sign-on from a register in Section 8, with AD FS for the data center and a hardened protocol profile. Rewrote Section 12 around per-case vendor approval levels, the vendor support safes, monitoring, and automatic end of engagement. Added the KESTREL Vendor Support Engineers group to the Appendix (ID-2.3, ID-4.7) |
 | 2.6 | 2028-05-12 | KESTREL ISSM | Added card binding, revocation times, and degraded revocation checking to Section 2, and Tier 0 rotation to Section 3. Added the non-privileged baseline, the role catalog, service accounts, and unauthenticated actions to Sections 4 and 5. Set sign-in frequency, token, idle, and device lock limits in Section 7, named Gitleaks in Section 9, and added Tier 0 infrastructure hardening to Section 10 and application consent to Section 12. Corrected the cached revocation rule in Section 2 and the device-bound token claim in Section 7 |
+| 2.7 | 2028-06-03 | KESTREL ISSM | Added each population's identity assurance level, sponsorship and verification, binding to the DoD ID number, provisioning on enrollment, and the notice of proofing to Section 1, with a sixth re-proofing trigger. Added the personnel feeds and departures on termination to Section 4, and rewrote the status marking convention as attributes |
 
 ---
 
@@ -72,7 +73,7 @@ Each population's Identity Assurance Level follows from what a proofing failure 
 | Coalition partner users | IAL2 | Partner PKI or External Certificate Authority credential, with a named KESTREL sponsor | They see only products released to their own nation |
 | Vendor support engineers | IAL2 | External Certificate Authority credential, sponsored per support case | Their access is bound to one case and one maintenance window |
 
-**Sponsorship and verification.** KESTREL proofs no one itself, and never remotely. A DoD ID card office proofs each CAC holder in person through RAPIDS, against the person's DEERS record, before issuing the card. The nomination KESTREL requires is the card's sponsorship. Government staff are sponsored by their own component, performers by the program office's Trusted Agents in DMDC's Trusted Associate Sponsorship System, and CSSP analysts and penetration testers by their own organization under the service agreement or the engagement. KESTREL then verifies four pieces of evidence: the card's certificate, the DoD ID number it carries, the person's active record in their own organization's personnel extract, and an Account Enrollment request their team lead approves.
+**Sponsorship and verification.** KESTREL proofs no one itself, and never remotely. A DoD ID card office proofs each CAC holder in person through RAPIDS, against the person's DEERS record, before issuing the card. The nomination KESTREL requires is the card's sponsorship. Government staff are sponsored by their own component, and performers by the program office's Trusted Agents in DMDC's Trusted Associate Sponsorship System. CSSP analysts and penetration testers are sponsored by their own organization under the service agreement or the engagement. KESTREL then verifies four pieces of evidence: the card's certificate, the DoD ID number it carries, the person's active record in their own organization's personnel extract, and an Account Enrollment request their team lead approves.
 
 **Binding to the authoritative source.** Every CAC holder's account carries their DoD ID number in `employeeID`, written from their organization's personnel record, and Entra Connect Sync carries it to Entra ID. That number is the single anchor every credential and entitlement derives from. The `bind-cac.yml` playbook refuses a card whose principal name carries a different number, since a different number is a different identity record. CSSP analysts and penetration testers have no personnel feed, so their accounts are staged from the enrollment request with the values their agreement's roster gives.
 
@@ -116,7 +117,7 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 **Trusted certificate authorities.** Entra ID accepts a certificate only from an authority in its trust store, which [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) lists with each authority's CRL and the group allowed to use it. DoD PKI authorities serve every user, ECA authorities serve only vendors, and the break-glass CA serves only the break-glass accounts. Entra ID checks each certificate against its authority's CRL and refuses an authority without one. The offline break-glass CA is the one exemption, because a recovery may have lost the server that publishes its CRL. A CAC finds its account by the principal name in the certificate, and an ECA certificate by its subject key identifier. Each vendor certificate therefore signs in one account only.
 
-**Step-up.** A fresh certificate authentication is required for four actions. They are activating any Tier 0 or Tier 1 role, approving a release to a partner nation, approving an AI agent's action that affects a flight, and approving a change in the Configuration Control Board's queue.
+**Step-up.** A fresh certificate authentication is required for four actions. Two are activating any Tier 0 or Tier 1 role and approving a release to a partner nation. The others are approving an AI agent's action that affects a flight and approving a change in the Configuration Control Board's queue.
 
 **When a CAC fails.** A locked CAC is unlocked at a CAC PIN reset workstation at the data center or an operating site. The workstation is run by IT Operations staff appointed as CAC PIN reset trusted agents, who verify the person in person first. A lost or broken CAC is reissued by a DoD ID card office, and the user has no KESTREL access until it is. KESTREL issues no alternate credential, so an operator without a working CAC hands the station to another operator.
 

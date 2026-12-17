@@ -22,6 +22,7 @@
 
 - [AI/ML Governance Charter](AI-ML-Governance-Charter)
 - [Governance Program Charter](Governance-Program-Charter)
+- [System Security Policy](System-Security-Policy)
 - [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy)
 - [Risk Management Program Charter](Risk-Management-Program-Charter)
 - [Risk Acceptance Process](Risk-Acceptance-Process)
@@ -34,6 +35,7 @@
 - [Provider Authorization Register](Provider-Authorization-Register)
 - [Interconnection Agreement Register](Interconnection-Agreement-Register)
 - [Supplier Register](Supplier-Register)
+- [Contract Security Register](Contract-Security-Register)
 - [AI Component Catalog](AI-Component-Catalog)
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
 - [Interim Authorization to Test](Interim-Authorization-to-Test)

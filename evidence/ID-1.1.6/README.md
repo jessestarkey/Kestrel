@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-03, on the demo clock |
+| Story | [ID-1.1](https://github.com/jessestarkey/Kestrel/issues/3) |
+| Issue | [#9](https://github.com/jessestarkey/Kestrel/issues/9) |
 | Performed by | IT Operations, with Marcus Oyelaran (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-110](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-12 (partial) |
 
 ## What Was Done
 
-Six events send an identity back through proofing and binding. Moving into an operator or administrator role, a reissued credential on a new identity record, a return after more than 12 months, a partner agreement's renewal, a changed name or citizenship, and a changed affiliation or personnel category each re-proof the person. The last trigger is new, because a performer who becomes a government employee changes every mark the access model relies on.
+Six events send an identity back through proofing and binding. Three are a move into an operator or administrator role, a reissued credential on a new identity record, and a return after more than 12 months. The other three are a partner agreement's renewal, a changed name or citizenship, and a changed affiliation or personnel category. The last trigger is new, because a performer who becomes a government employee changes every mark the access model relies on.
 
 The personnel sync detects the changes in the extract and the returns, disables the account, and flags it with the reason until the person is bound again. The card binding playbook catches a card on a new identity record by its DoD ID number. A role change or an agreement renewal is caught by its own request.
 

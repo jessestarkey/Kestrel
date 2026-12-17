@@ -6,7 +6,7 @@
 |---|---|
 | Party | The parent organization, through its CIO's office |
 | Delivered | The parent organization's enterprise cybersecurity policy, notional, as issued |
-| Date | DATE-PENDING |
+| Date | 2028-05-12 |
 | Received by | Program manager, Dana Whitfield, with the PMO ISSE, Jordan Ellery |
 | Unblocks | Security Policy Framework (`GV-1.1`) |
 

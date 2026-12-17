@@ -6,7 +6,7 @@
 |---|---|
 | Party | NetApp, the StorageGRID supplier under contract C16, with KESTREL's Logging Administrators |
 | Delivered | The installed grid with S3 Object Lock enabled, the security log bucket, and the pilot's result (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-05-19 |
 | Received by | Security Team (Logging Administrators), with the Platform Team |
 | Unblocks | DE-3.3.1, DE-3.2.2 |
 

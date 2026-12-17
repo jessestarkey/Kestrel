@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-3.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-06-03, on the demo clock |
+| Story | [GV-3.2](https://github.com/jessestarkey/Kestrel/issues/1399) |
+| Issue | [#1400](https://github.com/jessestarkey/Kestrel/issues/1400) |
 | Performed by | Program Office (supply chain lead), with the contracting officer and program counsel |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-111](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-4 (partial), SA-9 (partial), SR-5 (partial), SR-8 (full), SA-4(1) (full), SA-4(2) (full), SA-4(5) (full), SA-4(9) (full), SA-4(10) (full), SA-9(2) (full), SA-15(3) (full), SA-16 (full), SA-21 (full) |
 
 ## What Was Done
 
 The supply chain lead built the clause library: 49 clauses in ten sets, each marked for flow-down or not. Fourteen are regulatory clauses, cited by number, title, and date. The other 35 are KESTREL clauses, among them the four the contracting table marked as new: path diversity, onboard trusted execution support, AI red team scope, and the CSSP containment role.
 
-The library corrects one rule in the SCRM plan's draft. DFARS 252.204-7021 now follows CUI rather than tier, since a commercial product that holds no KESTREL CUI is outside the CMMC requirement. This matches the contracting table, which already placed the clause only on the three contracts holding CUI. The personnel set carries the identity outcomes' terms for the performer: sponsorship and identity proofing through the Trusted Associate Sponsorship System before an account is enabled, and a signed daily personnel extract by 05:00 with a termination event within 4 hours of a separation.
+The library corrects one rule in the SCRM plan's draft. DFARS 252.204-7021 now follows CUI rather than tier, since a commercial product that holds no KESTREL CUI is outside the CMMC requirement. This matches the contracting table, which already placed the clause only on the three contracts holding CUI. The personnel set carries the identity outcomes' terms for the performer. Sponsorship and identity proofing go through the Trusted Associate Sponsorship System before an account is enabled. A signed daily personnel extract arrives by 05:00, with a termination event within 4 hours of a separation.
 
 ## Artifacts
 

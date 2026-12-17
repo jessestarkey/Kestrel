@@ -1,6 +1,6 @@
 # The telemetry feed to the CSSP. RS-1.7.2.
 #
-# A stopped feed raises no error at the CSSP, which simply sees nothing, so KESTREL
+# A stopped feed raises no error at the CSSP, which only sees nothing arrive, so KESTREL
 # watches what each indexer sends. Every indexer is listed, so an indexer that sends
 # nothing at all, and therefore writes no metrics row, still appears with zero.
 detections:

@@ -40,7 +40,7 @@ Every copy is also locked against change or deletion until its retention expires
 |---|---|---|---|---|
 | RC-2.1: Backup Access and Operations Security | Partially Does | AC-6(1), CP-9(7) | [RC-2.1](../04-sip/10-recovery.md#rc-21-backup-access-and-operations-security) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-2.2: Backup Data Encryption | Currently Does | CP-9(8) | [RC-2.2](../04-sip/10-recovery.md#rc-22-backup-data-encryption) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection)<br>KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#3-key-lifecycle-management) |
-| RC-2.3: Backup Immutability and Redundancy | Planned | CP-9, CP-9(3), CP-9(5) | [RC-2.3](../04-sip/10-recovery.md#rc-23-backup-immutability-and-redundancy) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-2.3: Backup Immutability and Redundancy | Partially Does | CP-9, CP-9(3), CP-9(5) | [RC-2.3](../04-sip/10-recovery.md#rc-23-backup-immutability-and-redundancy) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 
 ## RC-3: Recovery Readiness
 

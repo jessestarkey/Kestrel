@@ -6,9 +6,9 @@
 |---|---|
 | Party | DoD, through DMDC's DEERS and RAPIDS and the DoD ID card offices that use them |
 | Delivered | The CAC issuance path for KESTREL personnel: Trusted Agent appointments for the program office in DMDC's Trusted Associate Sponsorship System, and issuance of the first performer cards |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-05-15 |
 | Received by | The Program Office, with IT Operations |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-106](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What DoD Delivered
 

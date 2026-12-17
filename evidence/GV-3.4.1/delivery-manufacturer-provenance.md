@@ -6,7 +6,7 @@
 |---|---|
 | Party | The aircraft, ground control station, and launch equipment manufacturer, both payload vendors, and the data center hardware manufacturers (Entrust, Palo Alto Networks, Cisco, Microchip, NetApp, Bastille, and Yubico) |
 | Delivered | Authorized distribution channel statements, firmware signing evidence, and component bills of materials |
-| Date | DATE-PENDING |
+| Date | 2028-05-12 |
 | Received by | The supply chain lead, with the Platform Team's data center lead and Fleet Operations' operations lead |
 | Unblocks | Hardware and Firmware Provenance Verification (`GV-3.4`) |
 

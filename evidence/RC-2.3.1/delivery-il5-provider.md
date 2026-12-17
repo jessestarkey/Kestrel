@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL5 cloud provider, Azure Government support |
 | Delivered | A written confirmation of IL5 scope, and Microsoft's WORM attestation letter for immutable Blob storage |
-| Date | DATE-PENDING |
+| Date | 2028-05-22 |
 | Received by | Platform Team, with ISSM Marcus Oyelaran |
 | Closes | The provider register's item `immutable-blob-attestation` |
 
