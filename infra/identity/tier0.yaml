@@ -1,0 +1,141 @@
+# KESTREL's Tier 0 infrastructure hardening as data. ID-1.5.1 to ID-1.5.4, under AMP
+# Sections 3 and 10.
+#
+# The DISA STIGs are the inherited baseline for every Windows host (DI-3.1). This file
+# holds only the identity-role settings applied on top of it: the directory, the
+# certificate authorities, the directory synchronization servers, and the rotation of
+# Tier 0 credentials. The directory_hardening, adcs_authority, adcs_templates,
+# entra_connect_hardening, and windows_laps roles read it, the Entra root reads the
+# synchronization features, and check_tier0.py holds it to the AMP and to those roles.
+
+# ID-1.5.1. Settings on every domain controller, at both sites.
+directory:
+  # Registry values, each with the reason it is set. LDAPServerIntegrity 2 requires
+  # signing (KB4520412). LdapEnforceChannelBinding 2 always requires a channel binding
+  # token on LDAPS. StrongCertificateBindingEnforcement 2 refuses a certificate logon
+  # without a strong mapping (KB5014754), which every CAC binding writes under ID-2.2.1.
+  # LmCompatibilityLevel 5 refuses LM and NTLMv1, which the STIG also sets. Kerberos
+  # refuses DES and RC4, the STIG's value. AdminSDProtectFrequency is left at its
+  # default hour.
+  registry:
+    - { path: 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters', name: LDAPServerIntegrity, data: 2, why: LDAP binds must be signed }
+    - { path: 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters', name: LdapEnforceChannelBinding, data: 2, why: LDAPS binds must carry a channel binding token }
+    - { path: 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics', name: 16 LDAP Interface Events, data: 2, why: Event 2889 names any client still attempting an unsigned bind }
+    - { path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Kdc', name: StrongCertificateBindingEnforcement, data: 2, why: A certificate logon needs a strong mapping }
+    - { path: 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa', name: LmCompatibilityLevel, data: 5, why: LM and NTLMv1 responses are refused }
+    - { path: 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters', name: SupportedEncryptionTypes, data: 2147483640, why: Kerberos uses AES only }
+  # Services a domain controller does not need, which an attacker can use to coerce its
+  # machine account to authenticate elsewhere.
+  disabled_services: [Spooler]
+  # No computer may be joined by an ordinary user.
+  machine_account_quota: 0
+  # Only domain controllers may hold unconstrained delegation. Constrained delegation is
+  # allowed only for the accounts listed here, each with the services it may reach.
+  # KESTREL has none today: AD FS, the issuing authorities, and the sync servers need no
+  # delegation. A new entry needs an SIA.
+  unconstrained_delegation: [domain controllers]
+  constrained_delegation: []
+  # Tier 0 accounts are marked sensitive so they are never delegated, on top of Protected
+  # Users, which ad_tiering already adds them to.
+  not_delegated_ou: "OU=Accounts,OU=Tier 0"
+  # The only principals allowed an access entry on AdminSDHolder beyond the built-in
+  # defaults. SDProp copies its permissions onto every protected account and group each
+  # hour, so an extra entry here is a standing backdoor.
+  adminsdholder_extra_principals: []
+  # The forest has no trusts. Any trust added later must quarantine SIDs, so a trusted
+  # domain cannot claim a KESTREL group through SID history.
+  trusts: []
+  trust_rule: sid_filtering
+
+# ID-1.5.2. The root stays offline, and the online issuing authorities refuse the
+# settings that let a requester name someone else.
+certificate_authorities:
+  root_offline: kestrel-root-ca
+  # certutil flags. EDITF_ATTRIBUTESUBJECTALTNAME2 lets any request add a subject
+  # alternative name (ESC6), and IF_ENFORCEENCRYPTICERTREQUEST refuses unencrypted RPC
+  # requests (ESC11). Both are Defender for Identity posture assessments.
+  edit_flags_removed: [EDITF_ATTRIBUTESUBJECTALTNAME2]
+  interface_flags_set: [IF_ENFORCEENCRYPTICERTREQUEST]
+  # No web enrollment endpoint exists, so there is nothing to relay NTLM to (ESC8).
+  # Requests come over DCOM from Keyfactor Command and autoenrollment.
+  absent_features: [ADCS-Web-Enrollment, ADCS-Enroll-Web-Pol, ADCS-Enroll-Web-Svc]
+  # Who may manage the authority or approve requests (ESC7). Role separation in the
+  # adcs_authority role keeps these apart.
+  ca_managers: [KESTREL Tier 0 Key Custodians]
+  certificate_managers: [KESTREL PKI Officers]
+  # No template carries the Certificate Request Agent usage, so there are no enrollment
+  # agents (ESC3).
+  enrollment_agents: []
+
+# Each template's subject source and who may enroll. A template whose requester supplies
+# the subject may be enrolled only by an issuance service, never by a person or a broad
+# group (ESC1). Unprivileged groups never own or write a template (ESC4).
+templates:
+  KESTRELWorkloadTLS: { subject: request, enroll: [svc-keyfactor] }
+  KESTRELDevice8021X: { subject: directory, enroll: [Domain Computers], autoenroll: true }
+  KESTRELFleetDevice: { subject: request, enroll: [svc-keyfactor] }
+  KESTRELCodeSigning: { subject: request, enroll: [svc-keyfactor] }
+  KESTRELBreakGlass: { subject: request, enroll: [KESTREL Tier 0 Key Custodians], manager_approval: true }
+  KESTRELServiceAccount: { subject: request, enroll: [svc-keyfactor] }
+issuance_services: [svc-keyfactor]
+unprivileged_groups: [Authenticated Users, Domain Users, Domain Computers, Everyone]
+template_owners: [KESTREL Tier 0 Key Custodians]
+
+# ID-1.5.3. Entra Connect Sync, active at the data center and in staging mode at the
+# alternate site, both in the Tier 0 servers OU and so in the Tier 0 silo.
+synchronization:
+  servers:
+    dc-sync-01.kestrel.mil: { mode: active }
+    alt-sync-01.kestrel.mil: { mode: staging }
+  ou: "OU=Servers,OU=Tier 0"
+  # Only the Tier 0 administrators, through Domain Admins, administer the servers.
+  local_administrators: ['KESTREL\Domain Admins']
+  # The AD DS connector account gets only the read and consistency GUID permissions it
+  # needs, since KESTREL does not synchronize password hashes or write anything back, and
+  # its own object is locked down with Set-ADSyncRestrictedPermissions.
+  connector_account: svc-adsync-connector
+  connector_permissions: [Set-ADSyncBasicReadPermissions, Set-ADSyncMsDsConsistencyGuidPermissions]
+  refused_permissions: [Set-ADSyncPasswordHashSyncPermissions, Set-ADSyncPasswordWritebackPermissions, Set-ADSyncExchangeHybridPermissions, Set-ADSyncUnifiedGroupWritebackPermissions]
+  # The Entra connector authenticates as an application with a certificate, which
+  # Microsoft requires from 2027-04-07, rather than as a synchronization user.
+  entra_authentication: application
+  minimum_version: 2.6.84.0
+  # Tenant features, set through Graph. The only cloud users are the break-glass
+  # accounts, so no on-premises object should ever match a cloud one.
+  block_soft_match: true
+  block_hard_match_takeover: true
+  # Synchronization reaches Entra ID only over the ExpressRoute circuit (NE-1.2).
+  path: circuit
+  monitored_by: Defender for Identity v3.x sensor
+
+# ID-1.5.4. Rotation of the Tier 0 credentials whose compromise would survive
+# remediation. AMP Section 3 states the same cadences.
+rotation:
+  krbtgt:
+    every_days: 180
+    resets: 2
+    # Longer than the domain's ten-hour maximum ticket lifetime, as Microsoft's forest
+    # recovery guide requires between resets.
+    wait_hours: 10
+    playbook: rotate-krbtgt.yml
+  laps:
+    backup_directory: 2
+    password_age_days: 30
+    password_length: 20
+    password_complexity: 4
+    post_authentication_actions: 3
+    post_authentication_reset_hours: 8
+    encryption: true
+    # The Tier 0 hosts' passwords are readable only by the Tier 0 administrators, through
+    # Domain Admins, and every other host's by the Platform Team's server administrators.
+    readers:
+      tier0: 'KESTREL\Domain Admins'
+      tier1: 'KESTREL\KESTREL Platform Server Administrators'
+    # Restore mode passwords stay with the sealed break-glass set (AMP Section 11).
+    backup_dsrm: false
+  service_accounts:
+    - { account: ADSync service account, kind: gmsa, every_days: 30 }
+    - { account: svc-adsync-connector, kind: cyberark, safe: KESTREL-Directory, every_days: 90, why: Entra Connect does not support a group Managed Service Account for the AD DS connector }
+    - { account: Entra Connect application certificate, kind: automatic, every_days: 180, why: Entra Connect rotates its own application credential }
+    - { account: svc-keyfactor, kind: cyberark, safe: KESTREL-PKI, every_days: 90, why: Keyfactor Command runs under a named account the PKI safe holds }
+    - { account: Certificate authority service, kind: machine, every_days: 30, why: AD CS runs as the host's machine account, whose password Windows changes }

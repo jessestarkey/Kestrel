@@ -1,0 +1,21 @@
+---
+# Confirms each data lake zone's bucket policy matches its baseline. DI-3.3.3.
+#
+# Ansible Automation Platform runs this after every change to infra/storage and each day,
+# signed in with a read-only tenant identity whose S3 keys it takes from CyberArk. The
+# script compares each bucket's deployed policy with its file in
+# infra/storage/bucket-policies, and writes one result per bucket to a file the
+# universal forwarder sends to Splunk. Drift, or a bucket with no policy, fails the job.
+- name: Verify every zone's bucket policy
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    storage_dir: "{{ playbook_dir }}/../storage"
+    storagegrid_s3_endpoint: https://s3.dc.kestrel.mil
+    result_file: /var/log/kestrel/bucket-policy.json
+  tasks:
+    - name: Compare each deployed policy with its rendered file
+      ansible.builtin.command:
+        argv: [python3, "{{ storage_dir }}/verify_bucket_policies.py", "{{ result_file }}", --endpoint, "{{ storagegrid_s3_endpoint }}"]
+      changed_when: false

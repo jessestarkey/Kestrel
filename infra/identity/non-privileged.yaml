@@ -1,0 +1,186 @@
+# KESTREL's non-privileged access model, as data. ID-2.4.1, ID-2.4.2, and ID-2.4.4,
+# under AMP Sections 4 and 5 and the AMP Appendix.
+#
+# Three parts. default_permissions is what an identity holds before any role is assigned,
+# on each platform that grants something by default. platform_roles lists each
+# platform's built-in non-privileged roles, adopted or refused, with the reason for each
+# refusal. grants is the group-based baseline: each entitlement bundle in
+# entitlements.yaml reaches a platform role only through its own Active Directory group,
+# at the scope named here. Privileged roles are never here, since roles.yaml holds them.
+#
+# The Entra root builds the tenant's default permissions from this file, and
+# check_non_privileged.py tests it against the entitlement catalog, the privileged role
+# catalog, the Key Vault role separation policy, and the AMP. Role IDs are Microsoft's
+# published built-in role IDs.
+
+# What every identity holds before a role is assigned. AMP Section 4: a new identity may
+# sign in and reach the training and rules of behavior pages, and nothing else.
+default_permissions:
+  # The tenant's authorization policy. These are the defaultUserRolePermissions and
+  # top-level settings Microsoft Graph documents, set by infra/identity/entra/tenant.tf.
+  # User consent to applications (permissionGrantPoliciesAssigned) belongs to the consent
+  # gate of ID-1.6 and is set there, not here.
+  entra:
+    default_user_role:
+      allowedToCreateApps: false
+      allowedToCreateSecurityGroups: false
+      allowedToCreateTenants: false
+      allowedToReadBitlockerKeysForOwnedDevice: false
+      # Microsoft warns against false, which stops every non-administrator from reading
+      # other users and breaks people pickers in Jira, Confluence, and GitLab.
+      allowedToReadOtherUsers: true
+    tenant:
+      allowedToSignUpEmailBasedSubscriptions: false
+      allowEmailVerifiedUsersToJoinOrganization: false
+      allowedToUseSSPR: false
+      blockMsolPowerShell: true
+    # Settings a member keeps by default, and why each stays.
+    retained:
+      - { right: Read the directory's users, groups, and devices, reason: "Microsoft warns that removing it breaks reading user information in other services, and every KESTREL application resolves people through it" }
+      - { right: Manage their own profile, reason: "The source of record is Active Directory, which overwrites synchronized attributes at the next cycle" }
+  # A new Active Directory user may join no computer to the domain. Domain Users otherwise
+  # may join ten, and each joined computer is a new identity with no owner.
+  active_directory:
+    ms-DS-MachineAccountQuota: 0
+  # Azure grants no role to a new identity. Every assignment comes from a group in
+  # grants below or in roles.yaml.
+  azure: none
+  # GitLab's instance defaults, set in the Admin Area. A user who is in no group sees no
+  # project, since every project is private or internal to its group.
+  gitlab:
+    user_default_external: true
+    can_create_group: false
+    default_projects_limit: 0
+    restricted_visibility_levels: [public]
+    default_project_visibility: private
+    signup_enabled: false
+
+# Built-in non-privileged roles, by platform. adopted roles are held by at least one
+# grant below, or by every identity of their kind where by_default says so. refused
+# roles give the reason. Roles that administer anything belong in roles.yaml, never here.
+platform_roles:
+  entra:
+    - { role: User, id: a0b1b346-4d3e-4e8b-98f8-753987be4970, adopted: true, by_default: true, note: "The default member role every synchronized account holds" }
+    - { role: Restricted Guest User, id: 2af84b1e-32c8-42b7-82bc-daa82404023b, adopted: true, by_default: true, note: "The guest role, set in tenant.tf. KESTREL invites no guests today, so it is a backstop" }
+    - { role: Guest User, id: 10dae51f-b6af-4016-8d66-8c2a99b929b3, adopted: false, reason: "It lets a guest read other users' properties, which Restricted Guest User does not" }
+    - { role: Directory Readers, id: 88d8e3e3-8f55-4a1e-953a-9b9898b8876b, adopted: false, reason: "Members already read the directory through the User role, so a second grant adds nothing" }
+  azure:
+    - { role: Desktop Virtualization User, id: 1d18fff3-a72a-46b5-b4a9-0b38a3cd7e63, adopted: true, note: "Uses the desktops in one host pool's application group" }
+    - { role: Virtual Machine User Login, id: fb879df8-f326-4884-b1cf-06f3ad86be52, adopted: true, note: "Signs in to the Entra-joined session hosts of one host pool, without local administrator rights" }
+    - { role: Virtual Machine Administrator Login, id: 1c0163c0-47e6-4577-8991-ea5c82e286e4, adopted: false, reason: "It makes the user a local administrator of the session host, which no desktop user needs" }
+    - { role: Storage Blob Data Reader, id: 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1, adopted: false, reason: "People reach mission data through the applications, which apply team and release checks, never through the storage account" }
+    - { role: Key Vault Secrets User, id: 4633458b-17de-408a-b874-0445c86b69e6, adopted: false, reason: "The Key Vault role separation policy lets only a workload hold it" }
+    - { role: Reader, id: acdd72a7-3385-48ef-bd42-f606fba81ae7, adopted: false, reason: "Reading a subscription's resources is an operations need, so roles.yaml grants it to the Security Team's read group only" }
+  gitlab:
+    - { role: Reporter, adopted: true, note: "Reads a group's projects and issues, without pushing" }
+    - { role: Developer, adopted: true, note: "Pushes to unprotected branches and opens merge requests in one team's group. On the detection content project it deploys rules, so roles.yaml holds that grant" }
+    - { role: Guest, adopted: false, reason: "No KESTREL user needs to see issues without the code, so the role has no holder" }
+    - { role: Planner, adopted: false, reason: "Backlogs live in Jira, so no one plans work in GitLab" }
+  jira:
+    - { role: Service Desk Customer, adopted: true, note: "Raises requests through the KESTREL Service Desk portal, including Access Requests" }
+    - { role: jira-software-users, adopted: true, note: "Works the team's own Jira projects" }
+  confluence:
+    - { role: confluence-users, adopted: true, note: "Reads and edits the spaces each team's permissions open to it" }
+
+# Needs no built-in role fits, left for Custom Non-Privileged Roles (ID-2.4.3, Phase 2).
+gaps:
+  - { need: "Read one team's mission products in the analyst portal and workbench", reason: "Both applications go live in Phase 2 and define their own application roles", outcome: ID-2.4.3 }
+  - { need: "Read released products through the partner API, for one nation only", reason: "The partner API's application roles are defined with API Management in Phase 2", outcome: ID-2.4.3 }
+
+# The group-based baseline. Each entry ties one entitlement bundle's group to the platform
+# roles it holds, and the scope of each. A scope names one resource:
+#   vdi:<pool>              one host pool's application group and session hosts
+#   gitlab:<group path>     one GitLab group
+#   jira:<project>          one Jira project, or servicedesk for the portal
+#   confluence:<space>      one Confluence space
+#   pending:<application>   an application role that waits for ID-2.4.3
+# A team's bundle reaches only its own team's resources. A bundle that reaches every
+# team's resource uses a shared scope, and only the shared mission reports, the service desk
+# portal, and read access to the pipeline templates are shared. A team's slug is its name
+# in lower case with hyphens, such as mission-team-1.
+shared_scopes: [jira:servicedesk, confluence:mission-reports, gitlab:platform/pipeline-templates]
+
+grants:
+  - bundle: imagery-analyst
+    roles:
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-team-1 }
+      - { platform: pending, role: Mission Team 1 analyst, scope: pending:analyst-portal }
+  - bundle: signals-analyst
+    roles:
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-team-2 }
+      - { platform: pending, role: Mission Team 2 analyst, scope: pending:workbench }
+  - bundle: uas-operator
+    roles:
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
+      - { platform: confluence, role: confluence-users, scope: confluence:fleet-operations }
+  - bundle: partner-user
+    roles:
+      - { platform: pending, role: Partner nation reader, scope: pending:partner-api }
+  - bundle: developer
+    per_team: true
+    roles:
+      - { platform: gitlab, role: Developer, scope: "gitlab:kestrel/{team}" }
+      - { platform: gitlab, role: Reporter, scope: gitlab:platform/pipeline-templates }
+      - { platform: jira, role: jira-software-users, scope: "jira:{team}" }
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
+      - { platform: confluence, role: confluence-users, scope: "confluence:{team}" }
+      - { platform: azure, role: Desktop Virtualization User, scope: vdi:developer }
+      - { platform: azure, role: Virtual Machine User Login, scope: vdi:developer }
+  - bundle: data-scientist
+    roles:
+      - { platform: gitlab, role: Developer, scope: gitlab:kestrel/ml-team }
+      - { platform: jira, role: jira-software-users, scope: jira:ml-team }
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
+      - { platform: confluence, role: confluence-users, scope: confluence:ml-team }
+      - { platform: azure, role: Desktop Virtualization User, scope: vdi:ml }
+      - { platform: azure, role: Virtual Machine User Login, scope: vdi:ml }
+  - bundle: platform-operator
+    roles:
+      - { platform: gitlab, role: Developer, scope: gitlab:kestrel/platform-team }
+      - { platform: jira, role: jira-software-users, scope: jira:platform-team }
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:platform-team }
+      - { platform: azure, role: Desktop Virtualization User, scope: vdi:platform }
+      - { platform: azure, role: Virtual Machine User Login, scope: vdi:platform }
+  - bundle: security-analyst
+    roles:
+      - { platform: gitlab, role: Reporter, scope: gitlab:kestrel/security-team }
+      - { platform: jira, role: jira-software-users, scope: jira:security-team }
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:security-team }
+  - bundle: it-operations
+    roles:
+      - { platform: jira, role: jira-software-users, scope: jira:it-operations }
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:it-operations }
+  - bundle: data-engineer
+    roles:
+      - { platform: gitlab, role: Developer, scope: gitlab:kestrel/data-team }
+      - { platform: jira, role: jira-software-users, scope: jira:data-team }
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:data-team }
+  - bundle: program-office
+    roles:
+      - { platform: gitlab, role: Reporter, scope: gitlab:kestrel/program-office }
+      - { platform: jira, role: jira-software-users, scope: jira:program-office }
+      - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
+      - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
+      - { platform: confluence, role: confluence-users, scope: confluence:program-office }
+  - bundle: cssp-analyst
+    roles:
+      - { platform: azure, role: Desktop Virtualization User, scope: vdi:cssp }
+      - { platform: azure, role: Virtual Machine User Login, scope: vdi:cssp }
+  - bundle: penetration-tester
+    roles: []
+    note: Each engagement's rules of engagement name its systems, and the engagement's own group is granted them for its length.
+  - bundle: ot-maintainer
+    roles:
+      - { platform: azure, role: Desktop Virtualization User, scope: vdi:vendor }
+      - { platform: azure, role: Virtual Machine User Login, scope: vdi:vendor }

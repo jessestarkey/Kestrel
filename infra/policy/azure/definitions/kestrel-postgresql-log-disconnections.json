@@ -1,0 +1,50 @@
+{
+  "name": "kestrel-postgresql-log-disconnections",
+  "properties": {
+    "displayName": "KESTREL: PostgreSQL flexible servers log disconnections",
+    "description": "Report a PostgreSQL flexible server whose log_disconnections parameter is not set as the baseline requires. Mirrors Microsoft built-in 1d14b021-1bae-4f93-b36b-69695e14984a, Disconnections should be logged for PostgreSQL flexible servers.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.3.2",
+      "nistControls": [
+        "CM-2",
+        "AU-12"
+      ],
+      "mirrorsBuiltIn": "1d14b021-1bae-4f93-b36b-69695e14984a"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "AuditIfNotExists",
+        "allowedValues": [
+          "AuditIfNotExists",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Report each resource outside the baseline."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.DBforPostgreSQL/flexibleServers"
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.DBforPostgreSQL/flexibleServers/configurations",
+          "name": "log_disconnections",
+          "existenceCondition": {
+            "field": "Microsoft.DBforPostgreSQL/flexibleServers/configurations/value",
+            "equals": "ON"
+          }
+        }
+      }
+    }
+  }
+}

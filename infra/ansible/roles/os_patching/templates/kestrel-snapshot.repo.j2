@@ -1,0 +1,13 @@
+# The month's frozen Red Hat repositories. DI-4.8.4. Managed by Ansible from the
+# os_patching role. Packages are signed by Red Hat and checked against its key.
+{% for repo in os_patching_repos %}
+[kestrel-snapshot-{{ repo }}]
+name=KESTREL {{ os_patching_month }} snapshot of RHEL 9 {{ repo }}
+baseurl={{ os_patching_repo_base }}/{{ os_patching_month }}/{{ repo }}
+enabled=0
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+
+{% endfor %}

@@ -30,7 +30,7 @@ ad_structure_other:
   - { name: Tier 0, description: "Tier 0 administrators, break-glass accounts, and Tier 0 servers. Administered only by the Tier 0 administrators." }
   - { name: Accounts, parent: Tier 0, description: "Named Tier 0 administrator accounts and the directory break-glass account" }
   - { name: Groups, parent: Tier 0, description: "Tier 0 role groups" }
-  - { name: Service Accounts, parent: Tier 0, description: "Group Managed Service Accounts for directory services" }
+  - { name: Service Accounts, parent: Tier 0, description: "Service accounts for Tier 0 services, gMSAs wherever the service supports one" }
   - { name: Privileged Access Workstations, parent: Tier 0, description: "The physical privileged access workstations" }
   - { name: Quarantined Workstations, parent: Tier 0, description: "Workstations failing CMP Section 5, held outside the Tier 0 silo" }
   - { name: Servers, parent: Tier 0, description: "Issuing authorities, directory sync servers, and other Tier 0 servers" }
@@ -42,3 +42,9 @@ ad_structure_other:
   - { name: Data Center, parent: Servers, description: "Mission data center servers" }
   - { name: Alternate Site, parent: Servers, description: "Alternate site servers" }
   - { name: Disabled, description: "Accounts disabled at departure, held for the retention period before removal" }
+
+# No user may join a computer to the domain on their own. Domain Users may otherwise join
+# ten, and each joined computer is a new identity with no owner. Computers join only
+# through the build process's delegated account. ID-2.4.1, under
+# infra/identity/non-privileged.yaml.
+ad_structure_machine_account_quota: 0

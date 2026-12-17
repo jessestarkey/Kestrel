@@ -1,0 +1,37 @@
+---
+# KESTREL's self-hosted PostgreSQL baseline. DI-3.3.4, under the DISA Crunchy Data
+# PostgreSQL STIG and infra/storage/baselines.yaml.
+#
+# Ansible Automation Platform's database is the one self-hosted PostgreSQL engine today.
+# The listener binds to the host's own address, pg_hba.conf admits only the named
+# application hosts over TLS with SCRAM-SHA-256, the superuser signs in only locally, and
+# pgaudit records DDL and role changes, which only the engine sees.
+postgresql_hardening_data_dir: /var/lib/pgsql/data
+postgresql_hardening_service: postgresql
+postgresql_hardening_listen_address: "{{ ansible_host | default(inventory_hostname) }}"
+postgresql_hardening_port: 5432
+
+# The application's database, its owning role, and the hosts that may connect to it.
+postgresql_hardening_database: awx
+postgresql_hardening_app_role: awx
+postgresql_hardening_app_hosts: []
+
+# Server settings the drop-in sets. Values follow the STIG's logging and session checks.
+postgresql_hardening_settings:
+  listen_addresses: "'{{ postgresql_hardening_listen_address }}'"
+  port: "{{ postgresql_hardening_port }}"
+  password_encryption: "'scram-sha-256'"
+  ssl: "on"
+  ssl_min_protocol_version: "'TLSv1.2'"
+  shared_preload_libraries: "'pgaudit'"
+  pgaudit.log: "'ddl,role'"
+  pgaudit.log_catalog: "off"
+  log_connections: "on"
+  log_disconnections: "on"
+  log_line_prefix: "'%m [%p] %u@%d %h '"
+  log_destination: "'syslog'"
+  syslog_facility: "'LOCAL0'"
+  client_min_messages: "'error'"
+
+# Databases kept. Any other database is reported by the verification task for removal.
+postgresql_hardening_kept_databases: [postgres, template0, template1, awx]

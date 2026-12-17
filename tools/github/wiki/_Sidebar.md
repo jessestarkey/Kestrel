@@ -12,6 +12,7 @@
 - [Contingency Plan](Contingency-Plan)
 - [Continuous Monitoring Plan](Continuous-Monitoring-Plan)
 - [Data Management Plan](Data-Management-Plan)
+- [Media Protection Procedures](Media-Protection-Procedures)
 - [Incident Response Plan](Incident-Response-Plan)
 - [Key Management Plan](Key-Management-Plan)
 - [Supply Chain Risk Management Plan](Supply-Chain-Risk-Management-Plan)

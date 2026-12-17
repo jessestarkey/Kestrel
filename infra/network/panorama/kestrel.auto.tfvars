@@ -7,4 +7,5 @@ dynamic_list_urls = {
   cds-endpoints      = "https://lists.kestrel.mil/edl/cds.txt"
   dns-feed-endpoints = "https://lists.kestrel.mil/edl/dns-feed.txt"
   paging-endpoints   = "https://lists.kestrel.mil/edl/paging.txt"
+  dod-resolvers      = "https://lists.kestrel.mil/edl/dod-resolvers.txt"
 }

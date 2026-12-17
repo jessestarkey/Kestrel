@@ -1,0 +1,23 @@
+# Insecure protocols crossing a KESTREL firewall. NE-1.3.1, under CMP Section 6.
+#
+# The prohibited protocols and their App-IDs are listed in
+# infra/network/insecure-protocols.yaml, and check_insecure_protocols.py confirms this
+# search names every one. A denied session still shows a host trying to speak the
+# protocol, so allowed and denied sessions both raise the finding.
+detections:
+  - name: Insecure protocol seen at a KESTREL firewall
+    description: A hub or the alternate site firewall saw a prohibited cleartext or obsolete protocol, such as Telnet, FTP, TFTP, rsh, SNMP v1 or v2c, cleartext syslog, or HTTP carrying content. The owning team disables the service under CMP Section 6, within 24 hours on a DMZ-facing or Tier 0 asset, 7 days on any other production asset, and 30 days in dev/test. A session allowed rather than denied means a rule base gap, which the Platform Team closes first.
+    search: >-
+      index=pan sourcetype="pan:traffic" app IN ("telnet", "ftp", "tftp", "rsh", "rlogin", "snmpv1", "snmpv2", "syslog", "web-browsing")
+      NOT (app="web-browsing" rule="f29-revocation")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(action) AS action values(rule) AS rule values(dvc_name) AS firewall
+      BY src_ip dest_ip app dest_port
+      | table first_seen last_seen firewall rule src_ip dest_ip app dest_port action count
+    severity: medium
+    security_domain: network
+    schedule: "10 * * * *"
+    earliest: -60m
+    suppress_fields: [src_ip, dest_ip, app]
+    drilldown:
+      name: Every session between the two hosts over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" dest_ip="$dest_ip$" earliest=-24h

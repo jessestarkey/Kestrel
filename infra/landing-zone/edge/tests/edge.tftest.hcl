@@ -61,12 +61,65 @@ run "the_waf_blocks_and_rate_limits_each_app" {
 
   assert {
     condition     = azurerm_web_application_firewall_policy.edge.policy_settings[0].mode == "Prevention"
-    error_message = "The WAF blocks rather than detects."
+    error_message = "The gateway-level policy blocks rather than detects."
   }
   assert {
-    condition     = length([for r in azurerm_web_application_firewall_policy.edge.custom_rules : r if r.rule_type == "RateLimitRule"]) == length(var.apps)
-    error_message = "Each application has its own rate limit."
+    condition     = alltrue([for k, p in azurerm_web_application_firewall_policy.app : p.policy_settings[0].mode == "Prevention"])
+    error_message = "Every application's policy blocks, since none is in a tuning stage today."
   }
+  assert {
+    condition     = alltrue([for k, p in azurerm_web_application_firewall_policy.app : length([for r in p.custom_rules : r if r.rule_type == "RateLimitRule" && r.match_conditions[0].match_values == tolist([var.apps[k].host])]) == 1])
+    error_message = "Each application's policy carries its own rate limit."
+  }
+}
+
+run "every_policy_carries_the_default_rule_set_and_enforces_body_size" {
+  command = plan
+
+  assert {
+    condition = alltrue([for p in concat([azurerm_web_application_firewall_policy.edge], values(azurerm_web_application_firewall_policy.app)) :
+      p.managed_rules[0].managed_rule_set[0].type == "Microsoft_DefaultRuleSet" && p.managed_rules[0].managed_rule_set[0].version == "2.1"
+    && p.policy_settings[0].request_body_check && p.policy_settings[0].request_body_enforcement && p.policy_settings[0].file_upload_enforcement])
+    error_message = "Every policy runs DRS 2.1, inspects the body, and enforces its size and upload limits."
+  }
+}
+
+run "each_application_accepts_only_its_methods_and_refuses_admin_paths" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for k, p in azurerm_web_application_firewall_policy.app : one([for r in p.custom_rules : r if r.name == "methods"]).match_conditions[0].negation_condition && one([for r in p.custom_rules : r if r.name == "methods"]).action == "Block"])
+    error_message = "Every policy blocks any method outside its application's list."
+  }
+  assert {
+    condition     = one([for r in azurerm_web_application_firewall_policy.app["confluence"].custom_rules : r if r.name == "adminpaths"]).match_conditions[0].match_values == tolist(["/admin/"])
+    error_message = "Confluence's administration pages are refused from outside."
+  }
+  assert {
+    condition     = length([for r in azurerm_web_application_firewall_policy.app["access-proxy"].custom_rules : r if r.name == "adminpaths"]) == 0
+    error_message = "An application with no blocked paths gets no path rule."
+  }
+}
+
+run "every_listener_is_bound_to_a_policy" {
+  command = apply
+
+  assert {
+    condition     = alltrue([for l in azurerm_application_gateway.edge.http_listener : l.firewall_policy_id != null && l.firewall_policy_id != ""])
+    error_message = "Every listener, HTTPS and HTTP, is bound to its application's policy."
+  }
+  assert {
+    condition     = length(azurerm_web_application_firewall_policy.app) == length(var.apps)
+    error_message = "Each application has its own policy."
+  }
+}
+
+run "an_application_missing_from_the_waf_register_is_rejected" {
+  command = plan
+  variables {
+    apps = { unregistered = { host = "new.kestrel.mil", backend = "new.plat-prod.az.kestrel.mil", health_path = "/", requests_per_minute = 60, phase = 2 } }
+  }
+  expect_failures = [azurerm_web_application_firewall_policy.app]
 }
 
 run "a_non_cnsa_suite_is_rejected" {

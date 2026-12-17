@@ -4,7 +4,7 @@
 
 This plan sets what data KESTREL holds, how each kind is labeled and protected, who may reach it, and how long it is kept. It governs the data itself. The cryptography that protects it belongs to the [Key Management Plan](Key-Management-Plan) (KMP). This plan names which protection each label needs, and the KMP says how it is built. It carries out the design decisions in the [Data](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/07-data.md) section of the SADD. The [Security Implementation Plan](https://github.com/jessestarkey/Kestrel/blob/main/docs/04-sip/07-data.md) is the record of each product selection, and a substitution there revises this plan.
 
-**NIST Control Mapping:** SI-12 (partial), SI-12(1) (partial), and SI-12(2) (partial), held through DA-1.9.
+**NIST Control Mapping:** SI-12 (partial), SI-12(1) (partial), SI-12(2) (partial), and SA-8(33) (full), held through DA-1.9.
 
 > **Phasing.** This plan is approved in late Phase 1, before prior collection arrives over F28. The attribute schema, retention schedule, and minimization rules apply from then. Provenance checks at use, threat detection, DLP, insider risk analytics, rights protection, and encryption by label start in Phase 2. Partner rights protection is set up as each partner onboards in Phase 3.
 
@@ -15,12 +15,12 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 0.1 |
-| Date | 2026-11-26 |
+| DMP Version | 1.0 |
+| Date | 2028-05-12 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
-| Source SADD Version | 0.9 |
-| Source SIP Version | 0.7 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 1.0 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -28,12 +28,13 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-26 | Data Team lead | Initial draft for Configuration Control Board review |
+| 1.0 | 2028-05-12 | Data Team lead, with the intelligence mission leads and the privacy officer | Approved by the Configuration Control Board in decision CCB-2027-104. Made the retention schedule and minimization rules a checked file, with a governing schedule for every record class. Lengthened identity records to 6 years after the account ends and code and configuration to 5 years after retirement, as GRS 3.2 item 031 and GRS 3.1 item 030 require. Named a disposition method for every class (DA-1.9.1 to DA-1.9.4) |
 
 ---
 
 ## Purpose and Scope
 
-This DMP covers every kind of data inside KESTREL's boundary, as the CCSD's 18 information types list it. Data Discovery, Labeling, and Classification (`DA-1.1`) checks that list against what is actually stored. The privacy program governs who is accountable for personal information. This plan sets only the technical rules for it. The media marking and sanitization procedures sit with Media Protection, and this plan names which method each disposition uses.
+This DMP covers every kind of data inside KESTREL's boundary, as the CCSD's 18 information types list it. Data Discovery, Labeling, and Classification (`DA-1.1`) checks that list against what is actually stored. The privacy program governs who is accountable for personal information. This plan sets only the technical rules for it. The media marking, handling, and sanitization procedures sit in the [Media Protection Procedures](Media-Protection-Procedures), and this plan names which method each disposition uses.
 
 ---
 
@@ -145,37 +146,78 @@ The privacy officer's approved techniques already apply to training and test dat
 
 *Traces to DA-1.9.2, DA-1.9.3, and DA-2.1.1.*
 
-**Retention and disposition.** The intelligence mission leads approve these periods for mission data, and the program manager for the rest. Where another plan sets the period, this table points to it, so the two cannot disagree. Object Lock holds each record until its period ends.
+**How it is kept.** The retention schedule and the minimization rules are kept in [`tools/dmp/dmp.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/dmp.yaml), and the tables below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/wiki.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/check.py) in the Validate infrastructure workflow holds the file to the CCSD and to the records schedules it cites. It fails when an information type has no entry, or when a GRS item carries the wrong disposition authority or a shorter period than NARA sets. It also fails when a type holding personal information lacks the privacy officer's approval.
 
-| Row | Data | Kept for | Disposition |
-|---|---|---|---|
-| 1 | Raw sensor collection | 5 years | Deleted with every version purged. Drives leaving service are sanitized under the SCRM plan. |
-| 2 | Processed products and detections | 10 years | Deleted with every version purged |
-| 3 | Analyst reports and corrections | The life of the system | Transferred under the program's records schedule |
-| 4 | Released intelligence | The life of the system, for the release record | Wrapped partner copies expire on the foreign disclosure officer's terms |
-| 5 | Collection requests and mission plans | 3 years | Deleted with every version purged |
-| 6 | Command and control telemetry and flight logs | 3 years, or longer if a safety investigation holds them | Deleted with every version purged |
-| 7 | Model training data | While any certified model traces to it, as the AISP sets | Deleted with every version purged |
-| 8 | Trained models and lineage | As the AISP sets | As the AISP sets |
-| 9 | Source code, infrastructure as code, and pipeline definitions | The life of the system | Archived with the repository |
-| 10 | Signed releases and baselines | As the ASP's registry retention sets | Deleted from Artifactory and purged |
-| 11 | Configuration baselines and infrastructure state | The life of the system | Archived with the repository |
-| 12 | Credentials and security configuration | Until replaced or revoked, as the KMP sets | Destroyed as the KMP sets |
-| 13 | Command link and root signing key material | As the KMP sets | Zeroized as the KMP sets |
-| 14 | Security telemetry and audit records | 30 months, and 3 years for alert records, as the CMP sets | Deleted when the archive tier expires |
-| 15 | User identity and authentication records | 3 years after the account is removed | Deleted with every version purged |
-| 16 | Fleet and ground equipment maintenance records | The life of the aircraft or equipment, plus 3 years | Deleted with every version purged |
-| 17 | Backup and archive copies | As the CP sets for each tier | The backup set's key is destroyed |
-| 18 | Service desk records | 3 years after the ticket closes | Deleted with every version purged |
+**Retention and disposition.** Each of the CCSD's 18 information types has one or more record classes. Each class names how long it is kept, how it is disposed of, and the schedule that governs it. The intelligence mission leads approve the periods for mission data, the privacy officer approves every type that holds personal information, and the owner the CCSD names approves the rest. Object Lock holds each record until its period ends.
 
-Incident evidence follows the IRP's retention terms. A litigation hold or an investigation suspends any disposition here.
+Four kinds of schedule govern the classes:
 
-**Minimization.** KESTREL collects and keeps only what its mission and its operation need.
+1. **A General Records Schedule item.** NARA's GRS covers KESTREL's security, access, and technology management records. The items cited here were checked against GRS 3.1 (Transmittal 30, November 2019) and GRS 3.2 (Transmittal 33, January 2023). GRS 3.2 item 036 sets 30 months for cybersecurity event logs under OMB M-21-31. That memo does not bind national security systems, but the item allows them to use it, so KESTREL adopts it.
+2. **The parent component's schedule.** GRS 3.2 does not cover system data or content, so mission data falls under the component's own NARA-approved schedule. The item names here are Notional until the component records officer confirms each one. Until then, no class under them is disposed of.
+3. **Another plan.** Where another governing plan sets the period, the table points to it, so the two cannot disagree.
+4. **Not a record.** Credentials and key material are operational, and the records of each action on them are kept elsewhere.
 
-- Mission data is collected only against approved collection requests.
-- Incidental imagery of people is the only personal information in the collection. It is kept only where a detection task needs it.
-- Test, training, and research data hold no identifying text, and no imagery of people unless the AISP's privacy requirements allow it.
-- Identity and service desk records hold only the fields their process uses. KESTREL collects no Social Security numbers.
+<!-- retention:start -->
+| Row | Data | Record class | Kept for | Disposition | Governing schedule | Approved by |
+|---|---|---|---|---|---|---|
+| 1 | Raw sensor collection | Raw collection in each mission team's zone | 5 years after collection | Deleted with every version purged | Notional component schedule (Notional, pending the records officer) | Intelligence mission leads, Privacy officer |
+| 2 | Processed sensor products and detections | Processed products and detections | 10 years after creation | Deleted with every version purged | Notional component schedule (Notional, pending the records officer) | Intelligence mission leads |
+| 3 | Analyst reports and corrections | Finished reports and their corrections | The life of the system | Transferred to the component | Notional component schedule (Notional, pending the records officer) | Intelligence mission leads |
+| 4 | Released intelligence to partners | The release record and KESTREL's copy of each release | The life of the system | Transferred to the component | Notional component schedule (Notional, pending the records officer) | Intelligence mission leads |
+| | | Wrapped copies held by partners | The foreign disclosure officer's terms | Expires under rights protection | Data Management Plan Section 4 |  |
+| 5 | Collection requests and mission plans | Collection requests and approved mission plans | 3 years after the mission | Deleted with every version purged | Notional component schedule (Notional, pending the records officer) | Intelligence mission leads |
+| 6 | UAS command and control | Command and control telemetry and flight logs | 3 years after the flight | Deleted with every version purged | Notional component schedule (Notional, pending the records officer) | Operations lead |
+| 7 | Model training data | Training snapshots and curated corpora | While any certified model traces to it | Deleted with every version purged | AI/ML Security Plan | ML lead Ingrid Solberg, Privacy officer |
+| 8 | Trained models and model lineage | Models | As the AISP sets | Deleted with every version purged | AI/ML Security Plan | ML lead Ingrid Solberg |
+| 9 | Source code, infrastructure as code, and pipeline definitions | Repositories and their history | 5 years after the system is superseded or retired | Archived with the repository | GRS 3.1 item 030, DAA-GRS-2013-0005-0005 | Chief engineer Ruth Castellanos |
+| 10 | Signed releases and baselines | Release manifests and the release gate's decision records | 5 years after the system is superseded or retired | Archived with the repository | GRS 3.1 item 030, DAA-GRS-2013-0005-0005 | Chief engineer Ruth Castellanos |
+| | | Release images in the registry | As the ASP's registry retention sets | Deleted with every version purged | Application Security Plan Section 5 |  |
+| 11 | Configuration baselines and infrastructure state | Baselines | 5 years after the system is superseded or retired | Archived with the repository | GRS 3.1 item 030, DAA-GRS-2013-0005-0005 | Chief engineer Ruth Castellanos |
+| 12 | Credentials and security configuration | Credentials | Until replaced or revoked | Revoked and destroyed | Not a record: a credential is operational material | ISSM Marcus Oyelaran |
+| | | Security configuration and its documentation | 1 year after the system is superseded or retired | Archived with the repository | GRS 3.2 item 010, DAA-GRS-2013-0006-0001 |  |
+| 13 | Command link and root signing key material | Datalink keys and root signing keys | As the KMP sets | Zeroized | Not a record: key material is operational | ISSM Marcus Oyelaran |
+| 14 | Security telemetry and audit records | Security event logs | 30 months | Deleted with every version purged | GRS 3.2 item 036, DAA-GRS-2022-0005-0002 | ISSM Marcus Oyelaran |
+| | | Alert and incident records | 3 years after all follow-up actions are complete | Deleted with every version purged | GRS 3.2 item 020, DAA-GRS-2013-0006-0002 |  |
+| 15 | User identity and authentication records | Accounts | 6 years after the account is terminated | Deleted with every version purged | GRS 3.2 item 031, DAA-GRS-2013-0006-0004 | ISSM Marcus Oyelaran, Privacy officer |
+| 16 | Fleet and ground equipment maintenance records | Aircraft and ground equipment maintenance histories | The life of the aircraft or equipment plus 3 years | Deleted with every version purged | Notional component schedule (Notional, pending the records officer) | Operations lead |
+| | | Data center and IT maintenance records | 3 years after the activity is completed or superseded | Deleted with every version purged | GRS 3.1 item 020, DAA-GRS-2013-0005-0004 |  |
+| 17 | Backup and archive copies | Backup sets | As the CP sets for each recovery objective | Cryptographic erase | Contingency Plan Section 4 | ISSM Marcus Oyelaran |
+| 18 | Service desk records | Tickets and service requests | 3 years after the ticket closes | Deleted with every version purged | GRS 3.1 item 020, DAA-GRS-2013-0005-0004 | IT Operations lead, Privacy officer |
+| | | Change records | 5 years after the system is superseded or retired | Archived with the repository | GRS 3.1 item 030, DAA-GRS-2013-0005-0005 |  |
+| | | Access requests and approvals | 6 years after the account is terminated | Deleted with every version purged | GRS 3.2 item 031, DAA-GRS-2013-0006-0004 |  |
+<!-- retention:end -->
+
+**Disposition methods.** Each class names one of these methods. Media Protection carries out the ones that sanitize media, and the [Media Protection Procedures](Media-Protection-Procedures) name the same NIST SP 800-88 Rev. 2 method for each, so a disposition never names only "delete."
+
+<!-- disposition:start -->
+| Method | What it does | NIST SP 800-88 Rev. 2 method |
+|---|---|---|
+| Deleted with every version purged | Deleted when its lock ends, with every object version purged. Media leaving service later is purged under Media Protection. | None, no media is sanitized |
+| Purged on site | Purged on site with Blancco, verified, and recorded on a certificate of sanitization before the media leaves KESTREL's control. | Purge |
+| Destroyed | Purged, then shredded on site, with a certificate of destruction naming the media's serial number. | Destroy |
+| Cryptographic erase | The backup set's key is destroyed, which leaves every copy unreadable, under the KMP. | Purge |
+| Zeroized | Zeroized in the HSM or crypto module under the KMP, and the module destroyed at its end of life. | Purge |
+| Revoked and destroyed | Revoked at its source and deleted from every vault, under the KMP and the AMP. | None, no media is sanitized |
+| Transferred to the component | Transferred to the component records center or the National Archives as its schedule directs, then deleted from KESTREL. | None, no media is sanitized |
+| Archived with the repository | Archived read-only with the repository when the system is retired, then deleted when its period ends. | None, no media is sanitized |
+| Expires under rights protection | The wrapped partner copy expires on the foreign disclosure officer's terms, and KESTREL's record copy follows its own class. | None, no media is sanitized |
+<!-- disposition:end -->
+
+Incident evidence follows the IRP's retention terms. A litigation hold, an investigation, or a safety investigation suspends any disposition here until it is released. The evidence repository keeps its artifacts under GRS 3.2 items 010 and 020 as well, and the check confirms it cites them the same way.
+
+**Minimization.** KESTREL collects and keeps only what a stated purpose needs. Each rule below states what may be collected and kept, rather than what must be deleted later. Test, training, and research copies are watched most closely, since production extracts land there with weaker controls. The privacy officer approves every rule that touches personal information. Incidental imagery of people is the only personal information in mission collection, and KESTREL collects no Social Security numbers.
+
+<!-- minimization:start -->
+| Purpose | CCSD rows | Collected | Kept | Approved by |
+|---|---|---|---|---|
+| Intelligence collection against approved collection requests | 1, 2 | Only what an approved collection request covers, over the requested area and time | Incidental imagery of people only where a detection task needs it, never indexed by person | Privacy officer |
+| Model training, testing, and research | 7 | Snapshots drawn from verified collection, with no identifying text | No imagery of people unless the AISP's privacy requirements allow it, and then blurred or cropped | Privacy officer |
+| Signing in and administering access | 15 | The DoD ID number, name, organization, role, and certificate from the CAC or ECA credential | No Social Security number, birth date, or home contact detail | Privacy officer |
+| Service desk support | 18 | The requester's name, organization, and work contact, and what the request needs | No personal information in ticket text beyond the requester's work identity | Privacy officer |
+| Security monitoring | 14 | Events with the user, action, object, result, and source, as Application/API Logging sets | No record content, secret, or token in an event | ISSM Marcus Oyelaran |
+<!-- minimization:end -->
+
+A new purpose, or a new kind of personal information, is a revision to this plan before any collection starts.
 
 **Encryption by label, from Phase 2.** Every algorithm is AES-256, which CNSA 2.0 allows. The KMP sets the key ownership for each.
 
@@ -208,22 +250,28 @@ An exception is requested in Jira with the reason. The zone's data owner and the
 
 ## Approval
 
-**Approved By:** Pending. The intelligence mission leads approve the retention periods for their data, and the privacy officer approves the handling of personal information. The Configuration Control Board then approves version 0.1 in late Phase 1.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-104](Configuration-Control-Board-Decision-Log). Before it did, the intelligence mission leads approved the retention periods for their data, and the privacy officer approved the handling of personal information and every minimization rule (Notional). The Security Team reviewed the plan against the SADD's Data design. Rules marked from Phase 2 or Phase 3 take effect when their components arrive.
 
-**Circulated To:** the Data Team, the mission teams, the ML Team, the Platform Team, the Security Team, the privacy officer, the foreign disclosure officer, and the PSO.
+**Circulated To:** the Data Team, the mission teams, the ML Team, the Platform Team, the Security Team, the privacy officer, the foreign disclosure officer, the PSO, and the component records officer.
 
-**Approval Date:** Pending.
+**Approval Date:** 2028-05-12.
+
+**Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff can read. The page's version history is the record of each revision.
+
+**Distribution:** The plan is CUI, since it shows where KESTREL's data sits and how it is protected. It goes to the roles above, the SCA, and the AO, and leaves Confluence only as an export marked CUI.
+
+**Modification Rights:** Only the Data Team lead edits the page. A change to a retention period, a minimization rule, or a schedule citation goes through the same approvers as the first version. It takes effect once the Configuration Control Board approves it and its version history row is added.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor.
+**Review Cadence:** Annually, as a floor, starting one year after version 1.0's approval.
 
 **Revision Triggers:**
 - A new payload vendor, data source, or information type
 - A first dataset release outside the program
 - A change to the DLP, rights protection, or discovery tools
-- A change to a records schedule or other governing requirement
+- A change to a records schedule or other governing requirement, including the component records officer's confirmation of a schedule item
 - A finding that a retention period, a technique, or a minimization rule no longer matches what KESTREL holds
 - A product substitution recorded in the Security Implementation Plan, for any product this document names

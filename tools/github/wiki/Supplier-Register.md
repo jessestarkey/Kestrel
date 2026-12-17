@@ -24,7 +24,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2028-09-22 |
 | Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-03 |
 | Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2029-02-10 |
-| Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2028-04-20 |
+| Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2029-04-20 |
 | Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2029-01-25 |
 | Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2029-01-25 |
 | The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2028-10-04 |
@@ -32,7 +32,7 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2028-08-16 |
 | Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2029-03-08 |
 | Trellix | C32 | Mission data | 1 | Not yet assessed | Not yet | Before award, Supply chain lead |
-| Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2028-05-03 |
+| Yubico | C24 | Keys | 1 | Proceed | 2027-06-07 | 2029-05-03 |
 | Acalvio | C17 | Security configuration | 2 | Not yet assessed | Not yet | Before award, Supply chain lead |
 | Atlassian | C03 | Security configuration | 2 | Proceed | 2027-09-06 | 2030-08-01 |
 | AttackIQ | C18 | Security configuration | 2 | Not yet assessed | Not yet | Before award, Supply chain lead |
@@ -69,14 +69,14 @@ The register records what each supplier reports about its ownership as a tiering
 | Supplier | Item | Owner | Due | State |
 |---|---|---|---|---|
 | JFrog | Condition: Name the engineering sites that can push signed Artifactory and Xray releases | Supply chain lead | 2027-12-15 | Met |
-| CyberArk | SCRM-16 (Moderate): CyberArk now shares a parent with Palo Alto Networks, so one company is behind both the firewalls and privileged access. Its roadmap may change the self-hosted product's interfaces. | Supply chain lead | 2028-03-31 | Open |
+| CyberArk | SCRM-16 (Moderate): CyberArk now shares a parent with Palo Alto Networks, so one company is behind both the firewalls and privileged access. Its roadmap may change the self-hosted product's interfaces. Escalated 2028-03-31: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. The supply chain lead asks CyberArk for its roadmap for the self-hosted product at its reassessment, due 2028-05-12, and the finding stays open until the answer is recorded. | Supply chain lead | 2028-03-31 | Open |
 | Pomerium | Condition: Deliver a CycloneDX SBOM with each release, as the contract requires | Supply chain lead | 2027-11-30 | Met |
 | Contrast Security | Condition: Confirm the on-premises agents send no telemetry to Contrast's cloud | Supply chain lead | 2028-01-31 | Met |
 | The aircraft, ground control station, and launch equipment manufacturer | Condition: Name every subtier supplier of flight control and datalink firmware | Supply chain lead | 2027-06-30 | Met |
 | The aircraft, ground control station, and launch equipment manufacturer | SCRM-4 (High): The manufacturer would not deliver an SBOM for the flight control firmware before the 2028 production block. Escalated 2027-08-19: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block. | Supply chain lead | 2027-09-30 | Closed, compensating control |
 | Payload Vendor B | Condition: Complete the subtier supplier list, which omitted the sensor firmware house | Supply chain lead | 2027-09-30 | Met |
 | Payload Vendor B | SCRM-7 (High): The subtier supplier list omitted the company that writes the sensor firmware. | Supply chain lead | 2027-09-30 | Closed, vendor fix |
-| Infoblox | SCRM-11 (Moderate): The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed. | Supply chain lead | 2028-03-31 | Open |
+| Infoblox | SCRM-11 (Moderate): The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed. Escalated 2028-03-31: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding, now due 2028-06-30. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand. | Supply chain lead | 2028-03-31 | Open |
 | Nozomi Networks | SCRM-15 (Moderate): The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites. Escalated 2028-02-29: The steering committee kept the award while the PSO finishes the review with DCSA, now due 2028-05-31. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory. | PSO | 2028-02-29 | Open |
 
 ## Third-Party Applications

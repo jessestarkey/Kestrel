@@ -1,0 +1,6 @@
+---
+# Identity-role hardening on every domain controller, on top of the DISA STIGs. ID-1.5.1,
+# under infra/identity/tier0.yaml, which check_tier0.py holds to the AMP.
+directory_hardening_register_file: "{{ playbook_dir }}/../identity/tier0.yaml"
+directory_hardening_settings: "{{ (lookup('ansible.builtin.file', directory_hardening_register_file) | from_yaml).directory }}"
+directory_hardening_domain_dn: DC=kestrel,DC=mil

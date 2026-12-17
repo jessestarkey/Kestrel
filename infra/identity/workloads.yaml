@@ -241,3 +241,133 @@ identities:
       - { spoke: dmz, kind: secret, name: edge-tls, role: Key Vault Secrets User }
       - { spoke: dmz, kind: secret, name: kestrel-root-ca, role: Key Vault Secrets User }
     azure_roles: []
+
+# Directory service accounts, for data center and alternate site services that have no
+# native identity of their own. ID-3.2.1, ID-3.2.3, ID-3.2.4, and ID-3.2.5, under AMP
+# Section 4. They share this inventory with the cloud workload identities above, so
+# Non-Person Entity Account Recertification reviews both from one list.
+#
+# An account is created only through a Service Account Request in the KESTREL Service
+# Desk, which names its owner, purpose, scope, and sites, and which the Platform Team lead
+# and an ISSO both approve. The service_accounts Ansible role builds each account from
+# this list, in its owner's Service Accounts OU, and check_service_accounts.py tests the
+# list against the directory structure, the PKI, the vault, and every file that names an
+# account. Each consumer names the file that names the account and, where different, the
+# code that obtains its credential. Request keys are notional.
+#
+# Each account takes the strongest credential its service supports, in this order:
+#   gmsa         a group Managed Service Account. The domain controllers change its
+#                password every 30 days, and only the hosts in its retrievers group may
+#                read it, so no person or file ever holds it.
+#   certificate  a program PKI certificate under the service-account profile, kept where
+#                the service reads it at run time and renewed by Keyfactor.
+#   secret       a password, only where neither of the above works. It sits in a CyberArk
+#                safe, the CPM changes it, and the service obtains it at run time.
+#                delivery is cpm-usage where the CPM also updates the Windows service
+#                that runs under it, or ccp where automation retrieves it through the
+#                Central Credential Provider for each run. A password a device stores,
+#                such as an LDAP bind, rotates with-apply: the CPM changes it and the
+#                owning root's next apply pushes it in the same change.
+# A secret account states why neither stronger kind works.
+service_accounts:
+  request:
+    service_desk: KESTREL Service Desk
+    request_type: Service Account Request
+    fields: [Owner, Purpose, Scope, Sites, Kind, Justification for a secret]
+    approvers: [Platform Team lead, ISSO]
+  sites: [datacenter, alternate-site]
+  password_interval_days: 30
+  accounts:
+    - name: gmsa-adfs
+      kind: gmsa
+      request: KSD-2311
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter, alternate-site]
+      purpose: Runs the AD FS farm's service on every farm node
+      retrievers: { group: KESTREL-T0-ADFS-Hosts, hosts: adfs_servers }
+      consumer: { kind: windows-service, file: infra/ansible/roles/adfs_federation/defaults/main.yml }
+
+    - name: svc-ansible-pam
+      kind: certificate
+      request: KSD-2312
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter]
+      purpose: Builds the CyberArk safes and their members through the PVWA's REST API
+      certificate: { profile: service-account, held_in: "Ansible Automation Platform's credential, injected as files for the job only", signs_in_to: "The PVWA, through PKI logon" }
+      consumer: { kind: ansible, file: infra/ansible/inventories/datacenter/hosts.yml, code: infra/ansible/roles/cyberark_safes/tasks/main.yml }
+
+    - name: svc-keyfactor
+      kind: secret
+      request: KSD-2313
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter]
+      purpose: Runs Keyfactor Command's services and requests certificates from the issuing authorities
+      secret: { safe: KESTREL-ServiceAccountsT0, delivery: cpm-usage }
+      why_not_stronger: Keyfactor Command's services and its CA connector run under a domain account with a password, and gMSA support in the installed release is not yet confirmed.
+      consumer: { kind: windows-service, file: infra/crypto/pki/monitoring.yaml }
+
+    - name: svc-adsync-connector
+      kind: secret
+      request: KSD-2318
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter, alternate-site]
+      purpose: Reads the directory for Entra Connect Sync, as its AD DS connector account on the active and staging servers
+      secret: { safe: KESTREL-Directory, delivery: cpm-usage }
+      why_not_stronger: Entra Connect does not support a group Managed Service Account or a certificate for the AD DS connector account.
+      consumer: { kind: windows-service, file: infra/identity/tier0.yaml, code: infra/ansible/roles/entra_connect_hardening/tasks/main.yml }
+
+    - name: svc-veeam-ansible
+      kind: secret
+      request: KSD-2314
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter]
+      purpose: Applies the Veeam jobs and security settings through Veeam's PowerShell module
+      secret: { safe: KESTREL-Backup, delivery: ccp }
+      why_not_stronger: Veeam's PowerShell sign-in takes a user name and password, and the account must be marked as a Veeam service account.
+      consumer: { kind: ansible, file: infra/backup/security.yaml }
+
+    - name: svc-ansible-wapi
+      kind: secret
+      request: KSD-2315
+      owner: Platform Team
+      tier: tier1
+      sites: [datacenter]
+      purpose: Sets the Infoblox Grid's settings through the Grid Master's WAPI
+      secret: { safe: KESTREL-ServiceAccounts, delivery: ccp }
+      why_not_stronger: The WAPI takes HTTP basic authentication, and certificate sign-in for the API is not yet confirmed for the installed NIOS release.
+      consumer: { kind: ansible, file: infra/ansible/inventories/datacenter/hosts.yml, code: infra/ansible/roles/dns_logging/tasks/main.yml }
+
+    - name: svc-apic-ldap
+      kind: secret
+      request: KSD-2316
+      owner: Platform Team
+      tier: tier1
+      sites: [datacenter, alternate-site]
+      purpose: Binds the ACI fabric's controllers to the directory, read-only, to look up administrators
+      secret: { safe: KESTREL-ServiceAccounts, delivery: ccp, rotation: with-apply }
+      why_not_stronger: The controllers bind to LDAP with a distinguished name and password, and offer no certificate bind.
+      consumer: { kind: opentofu, file: infra/network/aci/variables.tf, variable: ldap_bind_password }
+
+    - name: svc-panos-ldap
+      kind: secret
+      request: KSD-2317
+      owner: Platform Team
+      tier: tier1
+      sites: [datacenter, alternate-site]
+      purpose: Binds the firewalls to the directory, read-only, to look up administrators
+      secret: { safe: KESTREL-ServiceAccounts, delivery: ccp, rotation: with-apply }
+      why_not_stronger: A PAN-OS LDAP server profile binds with a distinguished name and password, and offers no certificate bind.
+      consumer: { kind: opentofu, file: infra/network/panorama/variables.tf, variable: ldap_bind_password }
+
+  # Accounts local to one application, not in the directory. Each one's token is in the
+  # secrets register, which sets its owner and rotation.
+  application_accounts:
+    - { name: svc-dtrack, application: jira, secret: dtrack-jira-token, purpose: Dependency-Track opens Jira issues for fielded release vulnerabilities }
+    - { name: svc-assets-resource-graph, application: jira, secret: assets-resource-graph-token, purpose: Discovery writes cloud resources and their tags from Azure Resource Graph into the KESTREL Inventory schema }
+    - { name: svc-assets-defender, application: jira, secret: assets-defender-token, purpose: Discovery writes on-premises servers and workstations from the Defender for Endpoint device inventory into the KESTREL Inventory schema }
+    - { name: svc-assets-apic, application: jira, secret: assets-apic-token, purpose: Discovery writes data center fabric endpoints from the APIC into the KESTREL Inventory schema }

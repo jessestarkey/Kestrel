@@ -1,0 +1,82 @@
+# Changes that would undo the Tier 0 hardening, and consent outside intake. ID-1.5.1,
+# ID-1.5.2, ID-1.5.4, and ID-1.6.1, under infra/identity/tier0.yaml.
+#
+# The directory and certificate authority sources carry the domain controllers' and the
+# issuing authorities' Security logs into the wineventlog index. Directory change events
+# (5136) need an auditing entry on the object, which Defender for Identity's domain
+# object auditing sets for users, groups, and computers. AdminSDHolder's entry is
+# confirmed against the first records. The consent detection reads the tenant's audit log.
+detections:
+  - name: Delegation granted to an account
+    description: An account gained constrained, resource-based, or unconstrained delegation. tier0.yaml allows none beyond the domain controllers, so a Tier 0 administrator removes it unless an approved SIA added it to the register.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog"
+      ((EventCode=5136 AttributeLDAPDisplayName IN ("msDS-AllowedToDelegateTo", "msDS-AllowedToActOnBehalfOfOtherIdentity") OperationType="%%14674")
+      OR (EventCode IN (4738, 4742) UserAccountControl="*%%2093*"))
+      | stats count latest(_time) AS last_change values(EventCode) AS event values(AttributeLDAPDisplayName) AS attribute BY host SubjectUserName ObjectDN TargetUserName
+    severity: high
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [ObjectDN, TargetUserName]
+    drilldown:
+      name: Delegation changes in the last week
+      search: index=wineventlog sourcetype="XmlWinEventLog" ((EventCode=5136 AttributeLDAPDisplayName="msDS-AllowedTo*") OR (EventCode IN (4738, 4742) UserAccountControl="*%%2093*")) earliest=-7d
+
+  - name: AdminSDHolder changed
+    description: The AdminSDHolder object's permissions changed. SDProp copies them onto every protected account and group within the hour, so a Tier 0 administrator and the Security Team investigate at once and restore the register's permissions.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" EventCode=5136 ObjectDN="CN=AdminSDHolder,CN=System,*"
+      | stats count latest(_time) AS last_change values(AttributeLDAPDisplayName) AS attribute BY host SubjectUserName ObjectDN
+    severity: critical
+    security_domain: identity
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [ObjectDN]
+    drilldown:
+      name: AdminSDHolder changes in the last month
+      search: index=wineventlog sourcetype="XmlWinEventLog" EventCode=5136 ObjectDN="CN=AdminSDHolder,CN=System,*" earliest=-30d
+
+  - name: krbtgt password reset
+    description: The krbtgt account's password was reset. Resets come only from the rotation playbook, twice each 180 days or after a suspected Tier 0 compromise, so the Security Team confirms the reset against that cycle's record or an incident.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" EventCode=4724 TargetUserName="krbtgt"
+      | stats count latest(_time) AS last_reset BY host SubjectUserName
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [SubjectUserName]
+    drilldown:
+      name: krbtgt resets in the last year
+      search: index=wineventlog sourcetype="XmlWinEventLog" EventCode=4724 TargetUserName="krbtgt" earliest=-1y
+
+  # A subject alternative name in a request's attributes is honored only while
+  # EDITF_ATTRIBUTESUBJECTALTNAME2 is set, which the adcs_authority role removes.
+  - name: Certificate issued with a requester-supplied alternative name
+    description: An issuing authority issued a certificate whose request attributes named a subject alternative name. The authority should refuse these, so its edit flags have changed. A Tier 0 administrator revokes the certificate and reruns the adcs_authority role.
+    search: >-
+      index=wineventlog sourcetype="XmlWinEventLog" EventCode=4887 host IN ("dc-ca-01*", "dc-ca-02*") Attributes="*SAN:*"
+      | stats count values(Subject) AS subjects values(RequestId) AS requests latest(_time) AS last_issued BY host Requester
+    severity: critical
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [host, Requester]
+    drilldown:
+      name: The authority's issuances with request attributes over the last week
+      search: index=wineventlog sourcetype="XmlWinEventLog" EventCode=4887 host="$host$" Attributes="*SAN:*" earliest=-7d
+
+  - name: Application consent granted
+    description: An administrator consented to an application's access in Entra ID. Consent comes only through intake and the admin consent workflow, so the Security Team confirms the application against tenant-baseline.yaml's admitted services or the single sign-on register.
+    search: >-
+      index=azure Type=AuditLogs Result=success OperationName="Consent to application"
+      | stats count latest(_time) AS granted values(TargetResources{}.displayName) AS application BY InitiatedBy.user.userPrincipalName
+    severity: medium
+    security_domain: identity
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [application]
+    drilldown:
+      name: Consents in the last month
+      search: index=azure Type=AuditLogs OperationName="Consent to application" earliest=-30d

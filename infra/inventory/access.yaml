@@ -1,0 +1,39 @@
+# Who can read and change the asset inventory, its discovery, and its tags. DI-1.4.1.
+#
+# The Security Team reads all three and changes none of them, so the inventory it
+# monitors is the one the owning teams and discovery keep. The CSSP gets no direct
+# access, and sees an asset's owner, team, and mission criticality only through the
+# enrichment on each alert in Splunk. check_access.py tests this file against the role
+# catalog in infra/identity/roles.yaml.
+#
+# Jira Service Management Assets grants access by object schema role. Object Schema
+# Users can view objects, Object Schema Developers can also create and change them, and
+# Object Schema Managers also configure the schema. The role names and their rights are
+# confirmed on the live instance.
+
+assets_roles:
+  view: Object Schema Users
+  change: [Object Schema Developers, Object Schema Managers]
+
+# The KESTREL inventory schema. Discovery writes through its integration accounts, and
+# owning teams correct their own records through the service desk, not by editing.
+inventory_schema:
+  name: KESTREL Inventory
+  roles:
+    Object Schema Managers: [KESTREL Platform Cloud Administrators]
+    Object Schema Developers: [svc-assets-resource-graph, svc-assets-defender, svc-assets-apic]
+    Object Schema Users: [KESTREL Security Readers]
+
+# The discovery and tagging sources, and the read access the Security Team holds on each.
+# Each role is one the Security Readers group already holds in roles.yaml.
+sources:
+  - { what: Cloud resources and their tags, through Azure Resource Graph, read_role: azure/Reader }
+  - { what: On-premises servers and workstations, through Defender for Endpoint's device inventory, read_role: entra/Security Reader }
+  - { what: The tagging policy's compliance results, in Azure Policy, read_role: azure/Reader }
+  - { what: The inventory lookup each alert is enriched from, in Splunk, read_role: splunk/user }
+
+# Who gets no access, and why.
+excluded:
+  - { group: KESTREL CSSP Readers, reason: "The CSSP sees asset context only through the enrichment on each alert, in its own host pool" }
+
+security_team_group: KESTREL Security Readers

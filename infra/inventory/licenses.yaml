@@ -9,7 +9,7 @@
 #
 # NOTIONAL: KESTREL is fictional, so these quantities and dates are invented.
 
-reviewed: 2028-01-25
+reviewed: 2028-04-27
 
 contracts:
   C01: { kind: service, metric: consumption, quantity: annual commitment, usage: Azure Cost Management by subscription, owner: Platform Team }
@@ -21,7 +21,7 @@ contracts:
   C07: { kind: software, metric: per privileged user, quantity: 60 users, usage: CyberArk license report, owner: Platform Team (Tier 0 administrators) }
   C08: { kind: software, metric: per firewall and per Panorama, with the Threat Prevention subscription on every firewall, quantity: 2 VM-Series, 2 PA-Series pairs, 1 Panorama pair, usage: Panorama license management, owner: Platform Team }
   C09: { kind: hardware, metric: per device and per endpoint, quantity: 1 fabric, 2,000 ISE endpoints, usage: APIC and ISE license dashboards, owner: Platform Team }
-  C10: { kind: hardware, metric: per module, quantity: 3 modules, usage: The security world's module list, owner: Platform Team (Tier 0 administrators) }
+  C10: { kind: hardware, metric: per module and per KeyControl node, quantity: 3 modules and 2 KeyControl nodes, usage: The security world's module list and the KeyControl cluster's node list, owner: Platform Team (Tier 0 administrators) }
   C11: { kind: software, metric: per certificate, quantity: 20,000 certificates, usage: Keyfactor certificate inventory, owner: Platform Team (Tier 0 administrators) }
   C12: { kind: software, metric: per appliance and per query rate, quantity: 6 appliances, usage: Infoblox Grid license report, owner: Platform Team }
   C13: { kind: hardware, metric: per sensor, quantity: 8 sensors, usage: Central Management Console sensor list, owner: Fleet Operations }

@@ -23,8 +23,8 @@ CASES = {
     'unsigned commits accepted at the group': ('std', 'reject_unsigned_commits: true, commit_committer_check: true', 'reject_unsigned_commits: false, commit_committer_check: true'),
     'a subgroup owned by an unknown team': ('std', '  mt2: Mission Team 2\n', '  mt2: Mission Team 2\n  ops: Night Shift\n'),
     'an exception the ISSM did not approve': ('std', '    approved_by: ISSM\n', '    approved_by: Fleet Operations lead\n'),
-    'an exception for a year': ('std', '    expires: 2028-05-04', '    expires: 2029-02-04'),
-    'an exception already expired': ('std', '    approved: 2028-02-04\n    expires: 2028-05-04', '    approved: 2027-10-01\n    expires: 2027-12-30'),
+    'an exception for a year': ('std', '    expires: 2028-07-30', '    expires: 2029-05-01'),
+    'an exception already expired': ('std', '    approved: 2028-05-01\n    expires: 2028-07-30', '    approved: 2027-10-01\n    expires: 2027-12-30'),
     'an exception for a made-up rule': ('std', '    rules: [signed-commits]', '    rules: [signed-commits, everything]'),
 }
 failed = []

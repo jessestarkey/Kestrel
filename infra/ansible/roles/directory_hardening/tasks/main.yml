@@ -1,0 +1,96 @@
+---
+# Runs on every domain controller. The directory-wide checks run once, from the first.
+
+- name: Set the domain controller's LDAP, certificate mapping, NTLM, and Kerberos values
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop: "{{ directory_hardening_settings.registry }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Stop and disable the services a domain controller does not need
+  ansible.windows.win_service:
+    name: "{{ item }}"
+    state: stopped
+    start_mode: disabled
+  loop: "{{ directory_hardening_settings.disabled_services }}"
+
+# Delegation and the directory's own settings are objects in the domain, so one domain
+# controller sets them for all.
+- name: Remove unconstrained delegation from every account but the domain controllers, and refuse unlisted constrained delegation
+  ansible.windows.win_powershell:
+    parameters:
+      Allowed: "{{ directory_hardening_settings.constrained_delegation | map(attribute='account') | list }}"
+      Quota: "{{ directory_hardening_settings.machine_account_quota }}"
+      NotDelegatedOU: "{{ directory_hardening_settings.not_delegated_ou }},OU=KESTREL,{{ directory_hardening_domain_dn }}"
+    script: |
+      param([string[]]$Allowed, [int]$Quota, [string]$NotDelegatedOU)
+      Import-Module ActiveDirectory
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $dcs = (Get-ADDomainController -Filter *).ComputerObjectDN
+      # A domain controller holds unconstrained delegation by design. Any other account
+      # holding it can capture the ticket of whoever connects to it.
+      $loose = @(Get-ADObject -LDAPFilter '(userAccountControl:1.2.840.113556.1.4.803:=524288)' | Where-Object { $_.DistinguishedName -notin $dcs })
+      foreach ($o in $loose) {
+        Set-ADAccountControl -Identity $o.DistinguishedName -TrustedForDelegation $false
+        $Ansible.Changed = $true
+      }
+      $constrained = @(Get-ADObject -LDAPFilter '(msDS-AllowedToDelegateTo=*)' -Properties sAMAccountName | Where-Object { $_.sAMAccountName -notin $Allowed })
+      if ($constrained) { throw "Constrained delegation not in tier0.yaml: $($constrained.sAMAccountName -join ', ')" }
+      $rbcd = @(Get-ADObject -LDAPFilter '(msDS-AllowedToActOnBehalfOfOtherIdentity=*)' -Properties sAMAccountName)
+      if ($rbcd) { throw "Resource-based delegation is not allowed: $($rbcd.sAMAccountName -join ', ')" }
+      $domain = Get-ADDomain
+      if ((Get-ADObject -Identity $domain.DistinguishedName -Properties ms-DS-MachineAccountQuota).'ms-DS-MachineAccountQuota' -ne $Quota) {
+        Set-ADDomain -Identity $domain -Replace @{ 'ms-DS-MachineAccountQuota' = $Quota }
+        $Ansible.Changed = $true
+      }
+      foreach ($u in Get-ADUser -SearchBase $NotDelegatedOU -Filter 'AccountNotDelegated -eq $false') {
+        Set-ADAccountControl -Identity $u -AccountNotDelegated $true
+        $Ansible.Changed = $true
+      }
+  run_once: true
+
+# SDProp copies AdminSDHolder's permissions onto every protected account and group each
+# hour, so an entry no one approved there is a standing backdoor. The run fails rather
+# than removing it, so a Tier 0 administrator investigates first.
+- name: Refuse any AdminSDHolder entry beyond the built-in principals and the register's list
+  ansible.windows.win_powershell:
+    parameters:
+      Extra: "{{ directory_hardening_settings.adminsdholder_extra_principals }}"
+      Domain: "{{ directory_hardening_domain_dn }}"
+    script: |
+      param([string[]]$Extra, [string]$Domain)
+      Import-Module ActiveDirectory
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $netbios = (Get-ADDomain).NetBIOSName
+      $builtin = @('NT AUTHORITY\SYSTEM', 'NT AUTHORITY\SELF', 'NT AUTHORITY\Authenticated Users', 'Everyone',
+        'BUILTIN\Administrators', 'BUILTIN\Pre-Windows 2000 Compatible Access', 'BUILTIN\Windows Authorization Access Group',
+        'BUILTIN\Terminal Server License Servers', "$netbios\Domain Admins", "$netbios\Enterprise Admins", "$netbios\Cert Publishers")
+      $acl = Get-Acl -Path "AD:CN=AdminSDHolder,CN=System,$Domain"
+      $names = $acl.Access | ForEach-Object { $_.IdentityReference.Value } | Sort-Object -Unique
+      $unknown = @($names | Where-Object { $_ -notin $builtin -and $_ -notin $Extra })
+      if ($unknown) { throw "AdminSDHolder grants access to principals tier0.yaml does not list: $($unknown -join ', ')" }
+  run_once: true
+  changed_when: false
+
+- name: Refuse any trust that does not quarantine SIDs, or that the register does not list
+  ansible.windows.win_powershell:
+    parameters:
+      Listed: "{{ directory_hardening_settings.trusts | map(attribute='name') | list }}"
+    script: |
+      param([string[]]$Listed)
+      Import-Module ActiveDirectory
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      foreach ($t in Get-ADTrust -Filter *) {
+        if ($t.Name -notin $Listed) { throw "Trust $($t.Name) is not in tier0.yaml" }
+        $filtered = if ($t.ForestTransitive) { -not $t.SIDFilteringForestAware } else { $t.SIDFilteringQuarantined }
+        if (-not $filtered) { throw "Trust $($t.Name) does not filter SIDs" }
+      }
+  run_once: true
+  changed_when: false

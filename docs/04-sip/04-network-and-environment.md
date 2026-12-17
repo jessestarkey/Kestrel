@@ -65,7 +65,7 @@
 
 **Selected Tool / Product / Service:** Panorama with the PAN-OS provider for OpenTofu, Tenable Security Center (ACAS), Corelight sensors
 
-**Environment-Specific Tailoring:** The hubs' traffic logs and ACAS scans find cleartext and obsolete protocols from Phase 1. Corelight sensors on the data center's span ports join in Phase 2. Each one found is disabled through the change process. If the payload processing workstation's replacement slips past 2028-12-31, the workstation connects only after the AO re-dates CCSD tailoring action 3. Its transfer to the data lake is then the one registered exception.
+**Environment-Specific Tailoring:** A register names each prohibited protocol. The hubs' traffic logs and ACAS scans find cleartext and obsolete protocols from Phase 1, and a check keeps them out of the rule base. Corelight sensors on the data center's span ports join in Phase 2. Each one found is disabled through the change process. If the payload processing workstation's replacement slips past 2028-12-31, the workstation connects only after the AO re-dates CCSD tailoring action 3. Its transfer to the data lake is then the one registered exception.
 
 **Accountable Team:** Platform Team
 
@@ -79,7 +79,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), [C14](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -409,7 +409,7 @@
 
 **Selected Tool / Product / Service:** Azure Application Gateway WAF v2, Azure API Management
 
-**Environment-Specific Tailoring:** Application Gateway WAF v2 fronts the identity-aware proxy in blocking mode from Phase 1. The analyst portal, the signals workbench, and the partner API join it when they arrive in Phase 2, each with managed and custom rules. API Management checks every partner call against its published schema and rate-limits each partner. It admits only routes in AP-5.7's inventory. Nothing on premises faces users, so no on-premises WAF is built.
+**Environment-Specific Tailoring:** Application Gateway WAF v2 fronts the identity-aware proxy, Confluence, and the service desk in blocking mode from Phase 1. The analyst portal, the signals workbench, the assistant, and the partner API join it when they arrive in Phase 2. Each application has its own policy, with Microsoft's Default Rule Set and custom rules for its methods and administration paths. API Management checks every partner call against its published schema and rate-limits each partner. It admits only routes in AP-5.7's inventory. Nothing on premises faces users, so no on-premises WAF is built.
 
 **Accountable Team:** Platform Team, with the mission teams
 
@@ -423,7 +423,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -696,7 +696,7 @@
 
 **Selected Tool / Product / Service:** Infoblox NIOS, Infoblox NIOS virtual appliances in Azure, Azure DNS
 
-**Environment-Specific Tailoring:** Infoblox NIOS appliances resolve for the data center and the alternate site, and NIOS virtual appliances in Platform Prod resolve for the cloud. Hosts may use no other resolver, outbound queries are filtered by policy, and every resolver validates DNSSEC. KESTREL's public names sit signed under the program's DoD parent zone, and Azure DNS holds only the private zones. Resolver traffic across the circuits stays inside their IPsec tunnels.
+**Environment-Specific Tailoring:** Infoblox NIOS appliances resolve for the data center and the alternate site, and NIOS virtual appliances in Platform Prod resolve for the cloud. Hosts may use no other resolver, and every resolver validates DNSSEC. The resolvers forward only the outside zones KESTREL's rule base needs to DoD's resolvers, and a local response policy zone refuses public encrypted resolvers. KESTREL's public zone sits on a hidden primary, signed with ECDSA P-384, and DISA's secondaries serve it under the program's DoD parent zone. Azure DNS holds only the private zones. Resolver traffic across the circuits stays inside their IPsec tunnels.
 
 **Accountable Team:** Platform Team
 
@@ -710,7 +710,7 @@
 
 **Contracting / Procurement Reference:** [C12](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

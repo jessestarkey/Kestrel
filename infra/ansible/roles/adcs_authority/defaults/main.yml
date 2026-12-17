@@ -38,3 +38,13 @@ adcs_authority_crl:
 # list's own expiry, its default.
 adcs_authority_online_responder: true
 adcs_authority_ocsp_refresh_minutes: 15
+
+# The authority as a Tier 0 host. ID-1.5.2, under infra/identity/tier0.yaml, which the
+# settings test holds these to. EDITF_ATTRIBUTESUBJECTALTNAME2 would let any request add
+# its own subject alternative name (ESC6), and an unencrypted RPC request could be relayed
+# (ESC11). Web enrollment is never installed, so there is no endpoint to relay NTLM to
+# (ESC8). The groups that may never manage the authority or its certificates (ESC7).
+adcs_authority_edit_flags_removed: [EDITF_ATTRIBUTESUBJECTALTNAME2]
+adcs_authority_interface_flags_set: [IF_ENFORCEENCRYPTICERTREQUEST]
+adcs_authority_absent_features: [ADCS-Web-Enrollment, ADCS-Enroll-Web-Pol, ADCS-Enroll-Web-Svc]
+adcs_authority_unprivileged_groups: [Authenticated Users, Domain Users, Domain Computers, Everyone]

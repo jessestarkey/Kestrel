@@ -23,7 +23,7 @@ CASES = {
     'a shared home on another account': (S, 'storageAccount: stkestrelconfhomeva', 'storageAccount: stkestrelevidenceva'),
     'an unencrypted NFS mount': (S, 'encryptInTransit: "true"', 'encryptInTransit: "false"'),
     'a secret read without a grant': ('infra/identity/workloads.yaml', '      - { spoke: plat-prod, kind: secret, name: confluence-license, role: Key Vault Secrets User }\n', ''),
-    'a secret the vault does not hold': ('infra/landing-zone/spokes/plat-prod.tfvars', '  confluence-license         = ', '  confluence-licence         = '),
+    'a secret the vault does not hold': ('infra/landing-zone/spokes/plat-prod.tfvars', '  confluence-license          = ', '  confluence-licence          = '),
     'secrets read through another identity': (S, 'clientID: "00000000-0000-0000-0000-000000000219"', 'clientID: "00000000-0000-0000-0000-000000000731"'),
     'non-expiring tokens allowed': (V, '-Datlassian.pats.eternal.tokens.enabled=false', '-Datlassian.pats.eternal.tokens.enabled=true'),
     'tokens lasting a year': (V, '-Datlassian.pats.max.tokens.expiry.days=90', '-Datlassian.pats.max.tokens.expiry.days=365'),

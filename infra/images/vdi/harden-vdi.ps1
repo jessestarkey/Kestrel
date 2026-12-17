@@ -41,6 +41,19 @@ foreach ($feature in 'SMB1Protocol', 'MicrosoftWindowsPowerShellV2Root', 'Telnet
     }
 }
 
+# Remote Desktop session limits, in milliseconds, from infra/identity/sessions.yaml.
+# ID-2.6.5. A session idle for 15 minutes is disconnected, and a disconnected session or
+# one past eight hours is ended, so a VDI session never outlives AMP Section 7's limits.
+$rds = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'
+New-Item -Path $rds -Force | Out-Null
+foreach ($limit in @(
+        @{ Name = 'MaxIdleTime'; Minutes = 15 },
+        @{ Name = 'MaxConnectionTime'; Minutes = 480 },
+        @{ Name = 'MaxDisconnectionTime'; Minutes = 15 })) {
+    Set-ItemProperty -Path $rds -Name $limit.Name -Value ($limit.Minutes * 60000) -Type DWord
+}
+Set-ItemProperty -Path $rds -Name fResetBroken -Value 1 -Type DWord
+
 New-Item -Path 'HKLM:\SOFTWARE\KESTREL' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\KESTREL' -Name ImageVersion -Value "vdi-win11 $ImageVersion"
 Remove-Item -Path $dir -Recurse -Force

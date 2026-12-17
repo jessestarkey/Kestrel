@@ -10,3 +10,8 @@ adcs_templates_eku_oids:
   client_auth: 1.3.6.1.5.5.7.3.2
   code_signing: 1.3.6.1.5.5.7.3.3
   smartcard_logon: 1.3.6.1.4.1.311.20.2.2
+
+# Who may enroll in each template, where its subject comes from, and who owns it. ID-1.5.2,
+# under infra/identity/tier0.yaml.
+adcs_templates_register: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/tier0.yaml') | from_yaml }}"
+adcs_templates_config_dn: CN=Configuration,DC=kestrel,DC=mil

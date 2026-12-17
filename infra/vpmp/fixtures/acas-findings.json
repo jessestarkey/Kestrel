@@ -1,0 +1,6 @@
+[
+  {"host": "dc-splunk-idx-01", "cve": "CVE-2028-1300", "plugin": 900101, "first_seen": "2028-03-20"},
+  {"host": "dc-kvm-02-bmc", "cve": "CVE-2028-1422", "plugin": 900144, "first_seen": "2028-01-10"},
+  {"host": "dc-app-01", "cve": "CVE-2028-0001", "plugin": 900170, "first_seen": "2028-03-27"},
+  {"host": "dc-dns-02", "cve": "CVE-2028-1502", "plugin": 900188, "first_seen": "2028-03-25"}
+]

@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.93 |
-| Date | 2028-03-27 |
+| SSP Version | 0.94 |
+| Date | 2028-05-12 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -120,6 +120,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.91 | 2028-02-04 | KESTREL ISSM | Recorded the interim authorization to test, its scope and conditions, and the first POA&M items |
 | 0.92 | 2028-03-01 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work across the pipeline gates, pipeline governance, key and certificate management, hosts and backups, and authorization and risk |
 | 0.93 | 2028-03-27 | KESTREL ISSM | Recorded thirteen outcomes' Phase 1 work, from single sign-on and vendor support access to platform baselines. Also recorded risk acceptance, and the approved CMP and SIP |
+| 0.94 | 2028-05-12 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work. It covers Tier 0 hardening, credentials, sessions, non-privileged access, service accounts, secret scanning, insecure protocols, the WAF, and trusted DNS. It also covers patching, storage baselines, maintenance, security requirements, the release gate, data management, and media protection |
 
 ---
 
@@ -129,7 +130,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 239 planned, 63 partially does, 63 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 221 planned, 72 partially does, 72 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -367,7 +368,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F26 | Platform Prod | Each mission team's data lake zone | The certified person-detection model for the zone's sanitizing pipeline | Cloud to on-premises | Dedicated circuit, IPsec tunnel between the hubs, data center hub inspection, signature verified before loading |
 | F27 | Mission team dev/test spokes | ML Dev/Test | Inference calls from stage to dev/test model endpoints and the dev/test foundation model deployment | Spoke to spoke | Cloud hub inspection, workload identity, mutual TLS |
 | F28 | Government source of prior collection | Mission data lake | Government-furnished prior collection the AO admits for training before the ATO | External media into the boundary | Encrypted government media, malware scan at the data center's media intake station, provenance record, Data Team curation |
-| F29 | The cloud hub and the data center hub | Approved outside services | Revocation lists and status checks, time, DNS threat feed transfers, endpoint telemetry and policy to and from the Microsoft 365 DoD tenant, and pages to on-call staff | Authorization boundary, outbound | Cloud egress through the Boundary Cloud Access Point and data center egress over DISN, each limited to an allow-list and inspected at its hub, pages carrying only an incident ID and severity |
+| F29 | The cloud hub and the data center hub | Approved outside services | Revocation lists and status checks, time, DNS threat feed transfers, forwarded lookups of allow-listed outside names to DoD's resolvers, endpoint telemetry and policy for the Microsoft 365 DoD tenant, and on-call pages | Authorization boundary, outbound | Cloud egress through the Boundary Cloud Access Point and data center egress over DISN, each limited to an allow-list and inspected at its hub, pages carrying only an incident ID and severity |
 | F30 | Public package indexes, image sources, and vulnerability sources | Package mirror, Dependency-Track, and the VPMP tiering job in Platform Prod | Packages, base images, scanner advisory data, and the CISA KEV catalog and Vulnrichment ratings | Internet into the boundary, pulled by the mirror, Dependency-Track, and the tiering job | Boundary Cloud Access Point, cloud hub egress allow-list, digest and signature checks, malware scanning before caching |
 | F31 | Cyber defense service provider | Security monitoring platform | Threat indicators and directives | Authorization boundary, inbound | STIX over TAXII, data center hub inspection, Security Team vetting before use |
 | F32 | Security monitoring platform | Foundation model deployment | Alert content for AI-assisted triage, and summaries back | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, private endpoint, workload identity |
@@ -608,19 +609,19 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 17 | 7 | 8 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 15 | 7 | 7 | 0 |
-| [NE: Network and Environment](04-network-and-environment.md) | 28 | 17 | 7 | 4 | 0 |
-| [AP: Application](05-application.md) | 55 | 27 | 11 | 17 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 11 | 11 | 10 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 11 | 9 | 9 | 0 |
+| [NE: Network and Environment](04-network-and-environment.md) | 28 | 14 | 8 | 6 | 0 |
+| [AP: Application](05-application.md) | 55 | 24 | 11 | 20 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 77 | 3 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 10 | 6 | 11 | 0 |
+| [DA: Data](07-data.md) | 27 | 8 | 8 | 11 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
 | [RS: Response](09-response.md) | 20 | 19 | 1 | 0 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 10 | 4 | 2 | 0 |
 | [GV: Governance](11-governance.md) | 34 | 17 | 7 | 10 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 9 | 2 | 3 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **239** | **63** | **63** | **0** |
+| **Total** | **365** | **221** | **72** | **72** | **0** |
 
 ---
 

@@ -1,0 +1,104 @@
+# KESTREL's trusted DNS service. NE-3.3.1 to NE-3.3.4, under CMP Section 12.
+#
+# The Infoblox Grid resolves for every KESTREL host. The dns_security Ansible role sets
+# the Grid from this file through the Grid Master's WAPI, and check_dns.py tests the file
+# against the rule base and the edge. Field names in the role are from the WAPI 2.13.7
+# reference. NOTIONAL: member names are invented, and the DoD resolver and access point
+# addresses come from the documentation ranges in RFC 5737.
+
+# The resolution architecture (NE-3.3.1). Recursive members answer KESTREL's hosts and
+# nothing outside. The Grid Master holds the public zone as a hidden primary, answers no
+# client, and is never listed as a name server, so the authoritative and recursive roles
+# stay apart. Each location has two recursive members, except the alternate site, whose
+# one member is backed by the data center's pair across the circuit.
+grid:
+  master: dc-nios-gm-01.kestrel.mil
+  members:
+    - { name: dc-nios-gm-01.kestrel.mil, location: data center, role: hidden-primary }
+    - { name: dc-nios-01.kestrel.mil, location: data center, role: recursive }
+    - { name: dc-nios-02.kestrel.mil, location: data center, role: recursive }
+    - { name: alt-nios-01.kestrel.mil, location: alternate site, role: recursive }
+    - { name: az-nios-01.kestrel.mil, location: cloud, availability_zone: "1", role: recursive }
+    - { name: az-nios-02.kestrel.mil, location: cloud, availability_zone: "2", role: recursive }
+
+# Who may ask for recursion: KESTREL's own ranges, and no one else.
+recursion:
+  allow_from: [10.10.0.0/16, 10.20.0.0/16, 10.30.0.0/16]
+
+# Validation (NE-3.3.4). Every recursive member validates DNSSEC against the root's trust
+# anchor, which NIOS carries, and no zone is exempt.
+validation:
+  enabled: true
+  negative_trust_anchors: []
+
+# The DNS firewall (NE-3.3.2). The resolvers have no path to the internet's root servers,
+# since the hubs deny it. They answer KESTREL's own zones, the provider's private zones
+# through the cloud members, and the outside zones below, which they forward to DoD's
+# resolvers over the f29-dns-forwarding rule. Every other outside name gets no answer.
+# Each zone names the rule base rules whose destinations live under it, and the check
+# confirms every named outside destination is covered and no zone is forwarded idly.
+outside_names:
+  forward_to: dod-resolvers
+  forward_addresses: [198.51.100.53, 198.51.100.54]
+  zones:
+    - { zone: dso.mil, rules: [f30-mirror-to-package-sources] }
+    - { zone: gitlab.com, rules: [f30-mirror-to-package-sources] }
+    - { zone: docker.io, rules: [f30-mirror-to-package-sources] }
+    - { zone: docker.com, rules: [f30-mirror-to-package-sources] }
+    - { zone: ghcr.io, rules: [f30-mirror-to-package-sources] }
+    - { zone: githubusercontent.com, rules: [f30-mirror-to-package-sources, f30-dependency-track-to-advisory-feeds] }
+    - { zone: jfrog.io, rules: [f30-mirror-to-package-sources] }
+    - { zone: quay.io, rules: [f30-mirror-to-package-sources] }
+    - { zone: pypi.org, rules: [f30-mirror-to-package-sources] }
+    - { zone: pythonhosted.org, rules: [f30-mirror-to-package-sources] }
+    - { zone: npmjs.org, rules: [f30-mirror-to-package-sources] }
+    - { zone: apache.org, rules: [f30-mirror-to-package-sources] }
+    - { zone: golang.org, rules: [f30-mirror-to-package-sources] }
+    - { zone: crates.io, rules: [f30-mirror-to-package-sources] }
+    - { zone: nist.gov, rules: [f30-dependency-track-to-advisory-feeds] }
+    - { zone: github.com, rules: [f30-dependency-track-to-advisory-feeds] }
+    - { zone: googleapis.com, rules: [f30-dependency-track-to-advisory-feeds] }
+    - { zone: cisa.gov, rules: [f30-dependency-track-to-advisory-feeds] }
+    - { zone: disa.mil, rules: [f29-revocation] }
+    - { zone: usno.navy.mil, rules: [f29-time] }
+  # Services reached by an owner's published address list rather than by name. Each
+  # owner's host names are added as forwarded zones before its flow first carries
+  # traffic, and the Security Team records them here.
+  address_list_services: [m365-dod-endpoints, cssp-endpoints, cds-endpoints, dns-feed-endpoints, paging-endpoints]
+
+# Named destinations the resolvers refuse, as a local response policy zone answering
+# NXDOMAIN, so a host cannot resolve a public encrypted resolver to bypass the Grid.
+# Threat Defense's category feeds join as their own policy zones in Phase 2 (NE-3.5).
+# Every hit is logged under the response policy zone logging category DE-2.7.3 turned on.
+policy_zone:
+  name: rpz.kestrel.mil
+  policy: GIVEN
+  severity: MAJOR
+  block: [dns.google, cloudflare-dns.com, one.one.one.one, dns.quad9.net, doh.opendns.com, dns.nextdns.io, mozilla.cloudflare-dns.com]
+
+# KESTREL's public names (NE-3.3.3). The zone is held on the Grid Master as a hidden
+# primary in its own view, signed there with CNSA's P-384 curve, and served to the public
+# by DISA's DoD secondaries, which also publish its delegation and DS records in the
+# parent. Every record points at an address the access point publishes for the edge.
+public_zone:
+  name: kestrel.mil
+  view: public
+  signing:
+    ksk: { algorithm: ECDSAP384SHA384, size: 384, rollover_days: 365, auto_rollover: true }
+    zsk: { algorithm: ECDSAP384SHA384, size: 384, rollover_days: 30, mechanism: PRE_PUBLISH }
+    next_secure: NSEC3
+    signature_expiration_hours: 96
+  access_point_addresses: [203.0.113.10]
+  records:
+    - { name: access.kestrel.mil, address: 203.0.113.10 }
+    - { name: portal.kestrel.mil, address: 203.0.113.10 }
+    - { name: workbench.kestrel.mil, address: 203.0.113.10 }
+    - { name: partner-api.kestrel.mil, address: 203.0.113.10 }
+    - { name: confluence.kestrel.mil, address: 203.0.113.10 }
+    - { name: servicedesk.kestrel.mil, address: 203.0.113.10 }
+    - { name: assistant.kestrel.mil, address: 203.0.113.10 }
+  # Publication waits on DISA's approval of the access point connection (NE-2.13), which
+  # also registers the zone transfer path to DISA's secondaries and the DS submission.
+  publication:
+    status: pending
+    waits_on: NE-2.13

@@ -1,0 +1,280 @@
+---
+# Sets the trusted DNS service on the Grid through the Grid Master's WAPI. Each object is
+# read first and written only when it differs from infra/network/dns.yaml. The WAPI
+# account's password comes from CyberArk through Ansible Automation Platform.
+
+- name: Confirm the register and the WAPI account are named
+  ansible.builtin.assert:
+    that:
+      - dns_security_register.grid is defined
+      - wapi_user | length > 0
+    fail_msg: The role needs infra/network/dns.yaml and the Grid's WAPI account.
+
+# NE-3.3.4. Validation on every member, no exempt zone, and recursion only for KESTREL.
+- name: Read the Grid's DNS security settings
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/grid:dns?_return_fields={{ dns_security_grid_dns.keys() | join(',') }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_current
+  delegate_to: localhost
+  no_log: true
+
+- name: Write validation and the recursion list
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ dns_security_current.json[0]._ref }}"
+    method: PUT
+    body_format: json
+    body: "{{ dns_security_grid_dns }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  when: dns_security_current.json[0] | combine(dns_security_grid_dns) != dns_security_current.json[0]
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+# NE-3.3.2. One forward zone per allowed outside zone, sent only to DoD's resolvers.
+- name: Read the forward zones
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_forward?_return_fields=fqdn,forward_to&_max_results=1000"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_forward_zones
+  delegate_to: localhost
+  no_log: true
+
+- name: Add each missing forward zone
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_forward"
+    method: POST
+    body_format: json
+    body:
+      fqdn: "{{ item }}"
+      forward_to: "{{ dns_security_forward_to }}"
+      forwarding_servers: >-
+        {{ dns_security_forwarders | map('community.general.dict_kv', 'name')
+           | map('combine', {'forwarders_only': true, 'use_override_forwarders': false}) | list }}
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  loop: "{{ dns_security_register.outside_names.zones | map(attribute='zone') | difference(dns_security_forward_zones.json | map(attribute='fqdn')) }}"
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Remove any forward zone the register no longer names
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ item._ref }}"
+    method: DELETE
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  loop: "{{ dns_security_forward_zones.json | rejectattr('fqdn', 'in', dns_security_register.outside_names.zones | map(attribute='zone')) }}"
+  loop_control:
+    label: "{{ item.fqdn }}"
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+# The local policy zone and its NXDOMAIN rules.
+- name: Read the local policy zone
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_rp?fqdn={{ dns_security_policy_zone.fqdn }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_rpz
+  delegate_to: localhost
+  no_log: true
+
+- name: Create the local policy zone on the Grid Master
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_rp"
+    method: POST
+    body_format: json
+    body: "{{ dns_security_policy_zone | combine({'grid_primary': [{'name': dns_security_register.grid.master}]}) }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  when: dns_security_rpz.json | length == 0
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Read the policy zone's rules
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/record:rpz:cname?zone={{ dns_security_policy_zone.fqdn }}&_return_fields=name,canonical&_max_results=1000"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_rpz_rules
+  delegate_to: localhost
+  no_log: true
+
+# An empty canonical name makes a block rule answering NXDOMAIN.
+- name: Add each missing block rule
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/record:rpz:cname"
+    method: POST
+    body_format: json
+    body:
+      name: "{{ item }}.{{ dns_security_policy_zone.fqdn }}"
+      canonical: ""
+      rp_zone: "{{ dns_security_policy_zone.fqdn }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  loop: >-
+    {{ dns_security_register.policy_zone.block
+       | difference(dns_security_rpz_rules.json | map(attribute='name') | map('regex_replace', '\.' ~ dns_security_policy_zone.fqdn ~ '$', '')) }}
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+# NE-3.3.3. The public zone, a hidden primary on the Grid Master in its own view, signed.
+- name: Read the public view
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/view?name={{ dns_security_register.public_zone.view }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_view
+  delegate_to: localhost
+  no_log: true
+
+# The view answers no recursion and matches no client, so no KESTREL host resolves in it.
+- name: Create the public view
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/view"
+    method: POST
+    body_format: json
+    body:
+      name: "{{ dns_security_register.public_zone.view }}"
+      recursion: false
+      match_clients: []
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  when: dns_security_view.json | length == 0
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Read the public zone
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_auth?fqdn={{ dns_security_register.public_zone.name }}&view={{ dns_security_register.public_zone.view }}\
+      &_return_fields=fqdn,is_dnssec_signed,dnssec_key_params"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_zone
+  delegate_to: localhost
+  no_log: true
+
+- name: Create the public zone with its signing parameters, the Grid Master as stealth primary
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_auth"
+    method: POST
+    body_format: json
+    body:
+      fqdn: "{{ dns_security_register.public_zone.name }}"
+      view: "{{ dns_security_register.public_zone.view }}"
+      grid_primary: [{ name: "{{ dns_security_register.grid.master }}", stealth: true }]
+      use_dnssec_key_params: true
+      dnssec_key_params: "{{ dns_security_key_params }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  register: dns_security_zone_created
+  when: dns_security_zone.json | length == 0
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Add each public record at the access point's address
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/record:a"
+    method: POST
+    body_format: json
+    body:
+      name: "{{ item.name }}"
+      ipv4addr: "{{ item.address }}"
+      view: "{{ dns_security_register.public_zone.view }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: [201, 400]
+  loop: "{{ dns_security_register.public_zone.records }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: dns_security_records
+  changed_when: dns_security_records.status == 201
+  delegate_to: localhost
+  no_log: true
+
+- name: Sign the public zone
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ dns_security_zone_ref }}?_function=dnssec_operation"
+    method: POST
+    body_format: json
+    body:
+      operation: SIGN
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  vars:
+    dns_security_zone_ref: "{{ dns_security_zone.json[0]._ref if dns_security_zone.json | length > 0 else dns_security_zone_created.json }}"
+  when: dns_security_zone.json | length == 0 or not dns_security_zone.json[0].is_dnssec_signed
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Read the Grid object
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/grid"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_grid
+  delegate_to: localhost
+  no_log: true
+
+- name: Restart DNS only where the changes require it
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ dns_security_grid.json[0]._ref }}?_function=restartservices"
+    method: POST
+    body_format: json
+    body:
+      restart_option: RESTART_IF_NEEDED
+      services: [DNS]
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  changed_when: true
+  delegate_to: localhost
+  no_log: true

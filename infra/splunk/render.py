@@ -137,6 +137,24 @@ def render():
         files[f'kestrel_outputs_{site}/default/outputs.conf'] = HEAD + stanza('indexer_discovery:kestrel', {'manager_uri': manager_uri}) + stanza(
             'tcpout', {'defaultGroup': 'kestrel_indexers'}) + stanza('tcpout:kestrel_indexers', group)
 
+    # The platform's own operations, copied to the CSSP from every Splunk server. DE-2.2.2.
+    # Each server routes its own audit and configuration change events to the CSSP's
+    # group. Servers that index keep their copy, and the forwarding tier also sends its
+    # events to the indexers. The indexing variant goes to the peers through manager-apps,
+    # and onto the search heads, the cluster manager, and the deployment server.
+    cc = p['cssp_audit_copy']
+    cssp_group = stanza('tcpout:kestrel_cssp_audit', {
+        'server': cc['receiver'], 'useACK': str(cc['wait_for_ack']).lower(), 'clientCert': CERT,
+        'sslVerifyServerCert': str(cc['verify_receiver']).lower(), 'sslVersions': tls['version'],
+        'cipherSuite': tls['cipher_suite'], 'ecdhCurves': tls['ecdh_curves']})
+    for variant, route in (('indexing', 'kestrel_cssp_audit'), ('forwarding', 'kestrel_indexers,kestrel_cssp_audit')):
+        app = f'kestrel_cssp_audit_{variant}'
+        head = stanza('tcpout', {'indexAndForward': 'true'}) if variant == 'indexing' else ''
+        files[f'{app}/default/outputs.conf'] = HEAD + head + cssp_group
+        files[f'{app}/default/props.conf'] = HEAD + ''.join(stanza(st, {'TRANSFORMS-kestrel_cssp': 'kestrel_cssp_audit'}) for st in cc['sourcetypes'])
+        files[f'{app}/default/transforms.conf'] = HEAD + stanza('kestrel_cssp_audit', {
+            'REGEX': '.', 'DEST_KEY': '_TCP_ROUTING', 'FORMAT': route})
+
     # TLS syslog listeners on the data center's heavy forwarders, one port per source, each
     # accepting only its senders' networks. The senders present no client certificate.
     listen = HEAD + ''.join(stanza(f"tcp-ssl:{x['listen']['port']}", {
@@ -223,6 +241,7 @@ def render():
         sc += stanza(f'serverClass:hf_{site}', {f'whitelist.{n}': h for n, h in enumerate(hf['hosts'])})
         sc += stanza(f'serverClass:hf_{site}:app:kestrel_outputs_{site}', {'stateOnClient': 'enabled'})
         sc += stanza(f'serverClass:hf_{site}:app:kestrel_parsing', {'stateOnClient': 'enabled'})
+        sc += stanza(f'serverClass:hf_{site}:app:kestrel_cssp_audit_forwarding', {'stateOnClient': 'enabled'})
         if site == 'data_center':
             sc += stanza(f'serverClass:hf_{site}:app:kestrel_syslog_inputs', {'stateOnClient': 'enabled'})
     # The cloud pulls run on one forwarder only, so nothing is read twice.

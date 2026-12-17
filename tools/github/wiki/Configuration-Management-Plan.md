@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.0 |
-| Date | 2028-03-27 |
+| CMP Version | 1.1 |
+| Date | 2028-05-12 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -51,6 +51,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 0.22 | 2028-01-30 | Platform Team lead, with the Security Team | Added the browser and development tool extension allowlist to Section 7, from Phase 2, for SABER v2.0's DI-5.1.5 |
 | 0.23 | 2028-03-01 | Platform Team lead, with the Security Team | Added anti-malware and tamper protection to Section 7, and made clear that Defender Antivirus blocks known malware from Phase 1 while EDR blocking waits for Phase 2 (DI-5.2.1 and DI-5.3.2). Pointed Section 2 to the agreed reauthorization triggers, and made the approved PPS baseline a generated, checked record in the appendix (GV-5.10.2 and NE-2.12.2) |
 | 1.0 | 2028-03-27 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Approved by the Configuration Control Board in decision CCB-2027-099, after the Security Team's review. Added the roles and configuration item classes, the register of baselines under configuration control, and where the plan is stored, who receives it, and who may change it. Sent a STIG deviation that leaves residual risk to the Risk Acceptance Process (DI-6.1.1 and DI-6.1.2) |
+| 1.1 | 2028-05-12 | Platform Team lead, with Fleet Operations, IT Operations, and the Security Team | Added end-of-support refresh to Section 3, storage and database baselines to Section 4, and the insecure protocol register to Section 6. Added per-application WAF policies to Section 10, trusted DNS and zone signing to Section 12, and the CSSP audit copy to Section 15. Rewrote maintenance in Section 14, and recorded eight new baselines |
 
 ---
 
@@ -205,13 +206,21 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 
 **Orphaned resources.** A resource is orphaned when its owning team or tag no longer resolves, or when it has been idle for 60 days. Idle means no sign-ins, no traffic, and no deployments. The Platform Team finds orphans each week from Azure Resource Graph and Assets. The owning team then has 14 days to claim the resource. An unclaimed one is decommissioned.
 
-**End of support.** Refresh planning forecasts each asset's end of support at least 12 months ahead. An asset kept past end of support needs an exception under the exception process (`GV-2.2`). The exception states the reason, the compensating controls, and a replacement date. The PMO ISSE may approve Very Low exceptions, and Low ones outside CCSD rows 6, 8, 10, and 13. The AO approves the rest. The payload processing workstation is the known case, replaced by 2028-12-31. It connects only if the AO re-dates CCSD tailoring action 3.
+**End of support.** Each platform KESTREL runs itself, such as an operating system, a database engine, a hardware model, or an appliance line, has its vendor's end-of-support date in the [refresh register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/refresh.yaml). That is the date the inventory's end-of-support tag holds for each asset on the platform. Each platform also has a lead time, set from how long its refresh actually takes, 12 months unless the register says otherwise. A [forecast](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/refresh.py) runs in the Validate infrastructure workflow and on the clock's date. It fails in three cases:
+
+1. A platform is inside its lead time with no refresh plan naming its replacement, dates, owner, and change record.
+2. A refresh ends after the support it replaces, and nothing authorizes the gap.
+3. A platform past its end of support has no authority to stay.
+
+It also fails on any asset in the inventory export without an end-of-support date, since the forecast cannot see that asset.
+
+**Staying past support.** A component authorized to stay in service after its support ends has its justification, offsetting controls, end date, and approving authority recorded in the register. The authority is a risk acceptance under the [Risk Acceptance Process](Risk-Acceptance-Process), whose ladder sets who decides, or a CCSD tailoring action the AO approved. The forecast reads the acceptance through `acceptances.py`, so the authorization lapses with it. The payload processing workstation is the known case under CCSD tailoring action 3, replaced by 2028-12-31, and it connects only if the AO re-dates that action. The forecast's first run found a second one: Ansible Automation Platform's database runs PostgreSQL 15, past its community end of life on 2027-11-11, and moves with the next platform upgrade by 2028-06-30.
 
 ---
 
 ## 4. Hardening Baselines and Frameworks
 
-*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
+*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
 
 **Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
@@ -242,6 +251,14 @@ Tags audit in Phase 1 and deny from Phase 2. Every change passes the Validate in
 - **Clusters.** Every AKS cluster is built from the one [baseline module](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/modules/aks). It has a private API server, access through Entra ID and Azure RBAC only, FIPS-enabled nodes, customer-managed keys for etcd and disks, and egress through the hub. Each workload namespace starts from the [namespace baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/baseline/namespace.yaml), which enforces the restricted Pod Security Standard and denies all traffic until an application's flows are added. Each week, kube-bench checks every cluster's nodes against the CIS AKS Benchmark. Its namespace is the only exception to the restricted standard.
 - **Management controllers.** Each physical server's controller is configured through Redfish by the [`bmc_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/bmc_hardening) role. It keeps one KESTREL account whose password CyberArk holds, disables the vendor account, locks after three failures, and turns off every service but HTTPS. Its address is on its site's out-of-band network.
 - **VDI golden image.** One Windows 11 Enterprise multi-session image serves every host pool, and each pool adds only its own tools. Packer cannot place a cloud build VM on a dedicated host, so a [build script](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/vdi/build-vdi-image.sh) makes a short-lived VM on the VDI spoke's dedicated hosts, with no public address. Run Command hardens it through the Azure control plane, so the VM accepts no inbound connection. It applies the same STIG GPOs from Artifactory over flow F41, after checking each checksum. The build account is then removed, and the VM is generalized and captured as a new [gallery version](https://github.com/jessestarkey/Kestrel/tree/main/infra/landing-zone/vdi-images). The VM is deleted whatever the result.
+
+**Storage and databases.** Every storage and database service and engine follows a baseline in [`infra/storage/baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/storage/baselines.yaml), which a check holds to the platform baselines, the service register, and the segment plan.
+
+- **Cloud storage and databases.** Azure Policy denies public network access, anonymous blob access, and cross-tenant replication on storage accounts, and requires Entra-only authentication on Azure SQL. Each service takes connections only at a private endpoint in its own spoke. Access logs reach Splunk through the security export. Each PostgreSQL server also logs connections, disconnections, and checkpoints, and pgaudit records DDL and role changes, which Azure Policy reports where missing.
+- **The data lake's object store.** DISA publishes no STIG for StorageGRID, so NetApp's hardening guidance sets the grid's baseline. Its endpoints take S3 over HTTPS only, under the KMP's TLS policy, with no legacy protocol. Its management interfaces sit on the out-of-band network, platform services are off, and audit messages go to Splunk. Each data lake zone has one bucket policy, [rendered from the baseline](https://github.com/jessestarkey/Kestrel/tree/main/infra/storage/bucket-policies). A mission zone admits its own team's workloads, the Data Team, the training zone's read of the released prefix under F18, the catalog's scan identity, and the backup service. It never admits the other payload vendor's team. After every change and each day, an Ansible job compares each deployed policy with its file and reports drift to Splunk.
+- **Self-hosted databases.** Each engine KESTREL runs itself is hardened to its DISA STIG. Ansible Automation Platform's PostgreSQL takes the [`postgresql_hardening`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/postgresql_hardening) role under the Crunchy Data PostgreSQL STIG. Keyfactor Command's SQL Server 2022 takes the SQL Server 2022 Instance and Database STIGs. Each drops its default and sample accounts and databases, admits only its application's hosts, and records privileged actions in its own audit log. The ISSOs review each checklist in STIG Manager, since DISA publishes no SCAP benchmark for either.
+
+Encryption of stored data is set under the KMP, not here.
 
 **Platform services and applications.** Managed platform services follow the baselines in `infra/policy/azure/platform-baselines.yaml`, held by the Azure Policy initiatives and the plan rules. Each application follows its hosting baseline in `infra/inventory/hosting-baselines.yaml`: the runtime baseline for first-party code, and vendor guidance with a DISA STIG or SRG for each third-party product. A container or binary that departs from its hardening benchmark needs a waiver in `infra/policy/hardening/waivers.yaml`, approved by the board and expiring within a year. A waiver whose residual risk is above Very Low also needs a risk acceptance. Each managed service firewall admits only the sources `infra/network/service-firewalls.yaml` lists. These change only through Section 2.
 
@@ -293,7 +310,7 @@ The job moves the workstation back once it passes, and both moves alert the Plat
 
 ## 6. Service Restriction and Least Functionality
 
-*Traces to DI-4.2.1, DI-4.2.2, and DI-4.3.2.*
+*Traces to DI-4.2.1, DI-4.2.2, DI-4.3.2, and NE-1.3.1 to NE-1.3.3.*
 
 **The policy.** Every KESTREL host and network path denies all services, ports, and protocols except those its asset type needs. The Host Firewall Rule Baseline and the PPSM record in the appendix list what is permitted. These are prohibited everywhere:
 
@@ -301,13 +318,20 @@ The job moves the workstation back once it passes, and both moves alert the Plat
 - SMBv1, and unsigned or unsealed LDAP
 - SNMP v1 and v2c
 - TLS below 1.2, and any cleartext management protocol
-- HTTP for anything other than a redirect to HTTPS
+- HTTP for anything other than a redirect to HTTPS, or the retrieval of signed revocation data
+- Syslog without TLS, rsh, and rlogin
 
 The Security Team approves any protocol a manufacturer requires on fleet equipment, with compensating controls, confined to its conduit.
 
+**The insecure protocol register.** The [register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/insecure-protocols.yaml) names each prohibited protocol, the App-IDs the firewalls know it by, its secure replacement, and the methods that find it. It also classifies every application the shared rule base allows as encrypted, protected by the host, or permitted cleartext. A permitted cleartext application names the only rules that may carry it and the reason, such as DNS between resolvers that support no encrypted transport, or revocation data whose signatures protect it. A check in the Validate infrastructure workflow fails when a rule base change allows a prohibited protocol or an unclassified application. A protocol the firewalls cannot tell apart, such as unsigned LDAP or SMBv1, is found on the hosts that speak it, and its row names the baseline that owns it.
+
+**Disabling a protocol.** Each protocol found is a finding in the register, with an owner and a due date set by the severity table below. The owning team moves the traffic to the secure replacement, turns the protocol off, and the same method that found it confirms it is gone. Only then is the finding marked disabled.
+
+**Retaining one.** A legacy system that cannot leave an insecure protocol keeps it only as a registered exception, approved by the Configuration Control Board. The exception confines the protocol to one segment and its named peers, carries it in a tunnel where the endpoints allow one, raises monitoring on it, and cites its entry in the PPS baseline. Each exception names a review date, and the check fails once it passes. No exception exists today. The payload processing workstation would become the one exception only if the AO re-dates CCSD tailoring action 3.
+
 **Scope and enforcement.** The policy covers every spoke, every on-premises host, the privileged access workstations, and the VDI desktops. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce it on each host. The shared Panorama rule base enforces it on the network. Fleet equipment follows its manufacturer's service list, from Phase 3.
 
-**Finding a service out of policy.** ACAS scans and Defender for Cloud CSPM look for services outside the policy, and the hubs' traffic logs find prohibited protocols.
+**Finding a service out of policy.** ACAS scans and Defender for Cloud CSPM look for services outside the policy. A Splunk detection searches the hubs' traffic logs each hour for every prohibited App-ID, allowed or denied.
 
 | Where it is found | Severity | What happens |
 |---|---|---|
@@ -423,7 +447,7 @@ Stations and launch equipment that cannot run a supplicant are admitted by regis
 
 ## 10. Boundary and API Protection
 
-*Traces to NE-2.2.1 to NE-2.2.4, NE-2.6.7, NE-2.7.2, and NE-2.7.7.*
+*Traces to NE-2.2.1 to NE-2.2.4, NE-2.6.1 to NE-2.6.4, NE-2.6.7, NE-2.7.2, and NE-2.7.7.*
 
 **API schemas.** API Management loads each partner API's published schema as its protection policy. It rejects any call outside the schema and admits only registered partner clients. It also admits only routes in the runtime API inventory (`AP-5.7`). The schema rules catch broken object-level authorization and mass assignment by rejecting unknown fields and checking object ownership. Application Gateway WAF v2 adds managed and custom rules in front.
 
@@ -432,9 +456,18 @@ Stations and launch equipment that cannot run a supplicant are admitted by regis
 - Each user-facing application gets one HTTPS listener for its own host name, and plain HTTP is only ever redirected to it.
 - TLS accepts version 1.2 and later, with only the CNSA suites, AES-256-GCM with SHA-384.
 - Backends are reached over HTTPS, by internal names in their spoke's private zone.
-- The WAF blocks in Prevention mode under the OWASP 3.2 rule set, and each application has its own request rate limit.
+- Each application has its own WAF policy, bound to its listeners, with its own request rate limit.
 
 The root's tests check each rule, and reject a non-CNSA suite or a public backend.
+
+**WAF policies.** The [WAF register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/waf.yaml) sets every policy, and the edge root builds one per application from it. Each policy follows four rules:
+
+- It runs Microsoft's Default Rule Set 2.1, which scores anomalies and blocks a request scoring 5 or more.
+- It inspects every request body, and refuses a body over 128 KB or an upload over 100 MB, so nothing passes partly uninspected.
+- Its custom rules refuse any method the application's clients do not use, and any administration path from outside. Administrators work from the VDI pools and the privileged access workstations instead.
+- It blocks in Prevention mode. A new application's policy may start in Detection mode for tuning, for at most 30 days, and then moves to Prevention with the Security Team's approval. The register records the day it started.
+
+A gateway-level policy in Prevention mode covers any listener added without its own. A check in the Validate infrastructure workflow ties the register to the edge's applications and the demo clock, and fails on a policy left in Detection past its 30 days without a board extension. Microsoft recommends Default Rule Set 2.2, which the Platform Team adopts after a tuning pass once the provider and Azure Government both offer it.
 
 **Managed service integration.** Each managed service is injected into a dedicated subnet, delegated a subnet, or reached only through a private endpoint, as [`service-integration.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-integration.yaml) records. Each entry states the service's interface and every connection it makes out of its spoke, with the ports and the data flows each carries. A check confirms every such connection is allowed by the shared rule base for those flows, so a service cannot depend on a path the firewalls would refuse.
 
@@ -466,13 +499,17 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 12. DNS and Email Authentication Architecture
 
-*Traces to NE-3.3.1, NE-3.3.4, NE-3.4.3, NE-3.5.1, and NE-3.6.3.*
+*Traces to NE-3.3.1 to NE-3.3.4, NE-3.4.3, NE-3.5.1, and NE-3.6.3.*
 
-**Resolvers.** Infoblox NIOS appliances resolve for the data center and the alternate site. A pair of NIOS virtual appliances in Platform Prod, in separate availability zones, resolves for the cloud. Azure DNS holds only the private zones. Hosts may use no other resolver. The hubs block outbound DNS, DNS over HTTPS, and DNS over TLS to anywhere else.
+**Resolvers.** Infoblox NIOS appliances resolve for the data center and the alternate site. A pair of NIOS virtual appliances in Platform Prod, in separate availability zones, resolves for the cloud. Azure DNS holds only the private zones. Hosts may use no other resolver. The hubs block outbound DNS, DNS over HTTPS, and DNS over TLS to anywhere else. The [DNS register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml) names every member and its role, and the [`dns_security` role](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/dns_security) sets the Grid from it. Recursion answers only KESTREL's own ranges.
 
-**Authoritative names.** KESTREL's public names sit under the program's DoD parent zone, signed, and point only at the access point's published addresses. DoD publishes their delegation records. No KESTREL resolver answers for them publicly, so the authoritative and recursive roles stay separate.
+**Outside names.** The resolvers have no path to the internet's root servers. They forward only the outside zones the register lists, each tied to a rule base rule whose destinations live under it, to DoD's resolvers over the `f29-dns-forwarding` rule. Every other outside name gets no answer, and every query is logged. A local response policy zone answers NXDOMAIN for public encrypted resolvers, so no host can resolve one to bypass the Grid. A check in the Validate infrastructure workflow fails when a rule base destination has no forwarded zone, or a zone is forwarded with no destination under it. A new outside service therefore needs its zone added in the same change as its rule.
 
-**Secure DNS.** Every resolver validates DNSSEC. Resolver traffic across the circuits stays inside their IPsec tunnels, since the resolvers do not support encrypted transport between themselves.
+**Authoritative names.** KESTREL's public names sit in the zone `kestrel.mil`, delegated under the program's DoD parent zone, and point only at the access point's published addresses. The Grid Master holds the zone as a hidden primary in its own view, which answers no client. DISA's DoD secondaries serve it publicly, and DoD publishes its delegation and DS records. No KESTREL resolver answers for it publicly, so the authoritative and recursive roles stay separate. The zone is published once DISA approves the access point connection, which also registers its zone transfer path.
+
+**Zone signing.** The public zone is signed with ECDSA P-384 and SHA-384 for both keys, the CNSA curve, with NSEC3 so its names cannot be walked. The key signing key rolls over automatically each year, and the zone signing key every 30 days by pre-publication. The KMP governs the signing keys, which never leave the Grid Master.
+
+**Secure DNS.** Every resolver validates DNSSEC, and no zone is exempt. Resolver traffic across the circuits stays inside their IPsec tunnels, since the resolvers do not support encrypted transport between themselves. The resolvers' lookups to DoD's resolvers are cleartext DNS, protected by validation, and recorded as permitted cleartext in the insecure protocol register.
 
 **Operating sites, from Phase 3.** Each site runs its own resolver pair, answering only its own names and the IT/OT DMZ. It has no upstream path beyond them, so a lost conduit leaves resolution working.
 
@@ -541,25 +578,34 @@ Incident records follow the IRP's retention terms. Where the IRP or a POA&M item
 
 ## 14. Maintenance
 
-*Traces to DI-2.4.1.*
+*Traces to DI-2.4.1, DI-2.4.2, DI-2.4.3, and DI-2.4.4.*
 
-**Scheduling and approval.** On-premises hardware maintenance is scheduled in Jira Service Management. The owning team's lead approves it, and Tier 0 maintenance also needs the Platform Team lead. Fleet maintenance runs only in Fleet Operations' weekly windows, from Phase 3. The cloud provider maintains the cloud hardware.
+These procedures cover maintenance of every KESTREL IT asset at the data center and the alternate site. Fleet maintenance follows them from Phase 3, inside Fleet Operations' weekly windows. The cloud provider maintains the cloud hardware under its provisional authorization. IT Operations owns these procedures and reviews them each year.
 
-**Who may do it.** KESTREL's own staff do most maintenance. A vendor engineer is escorted on site at all times. Vendor remote sessions run only through the vendor host pool under Access Process for Third-Party Support (`ID-4.7`).
+**The record.** Every maintenance action is one Maintenance request in Jira Service Management, defined in [`infra/maintenance/workflow.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/maintenance/workflow.yaml). It names the assets, the work, who does it, the escort, each tool, the window, any component removed, and the post-maintenance check. It moves from Requested to Approved, In progress, Post-maintenance check, and Closed, and each step has a gate. Maintenance that changes a component's configuration also links a change record under Section 2, so its security impact is assessed there.
 
-**Tools and media.** Diagnostic tools and media are approved by the Security Team and scanned at the media intake station before use.
+**Scheduling and approval.** The owning team's lead approves each request before its window opens, and Tier 0 maintenance also needs the Platform Team lead. Work starts only inside the approved window.
 
-**Repair off site.** Failed drives stay on site for sanitization. Any other component leaving the facility has its storage sanitized with Blancco first, or removed and kept. HSMs are zeroized before shipment.
+**Who may do it.** KESTREL's own staff do most maintenance. A supplier engineer is escorted on site at all times by KESTREL staff cleared for the facility. Before an engineer without a clearance works on a component, its storage is removed or sanitized, and the record says which. Supplier remote sessions run only through the vendor host pool under Access Process for Third-Party Support (`ID-4.7`), not under a maintenance record.
 
-**After maintenance.** A compliance scan confirms the component still meets its baseline before the record closes. A spare used for penetration testing is reimaged and re-verified before it returns to the pool.
+**Tools and media.** Only a tool in the [approved tool list](https://github.com/jessestarkey/Kestrel/blob/main/infra/maintenance/tools.yaml) may be used. The Security Team approves each entry and reviews it each year. Every tool is inspected at the media intake station before each use, and media is scanned for malicious code there. A tool that can hold program information leaves the facility only in one of four ways:
 
-Maintenance runs through the change workflow in Section 2, so a maintenance action and its change share one record.
+1. Sanitized with Blancco, with the certificate on the record.
+2. Destroyed on site.
+3. Never, since it stays in the maintenance cage.
+4. Under an exemption the ISSM approved and the list records, such as a supplier laptop leaving once its escort confirms nothing was copied to it.
+
+**Repair off site.** Failed drives stay on site and are destroyed. Any other component leaving the facility has its storage sanitized with Blancco first, or removed and kept. HSMs are zeroized before shipment. The record cannot pass its post-maintenance gate until each removed component's certificate or destruction record is attached.
+
+**After maintenance.** A compliance scan confirms each component is back on its baseline, and the owning team confirms each control the maintenance touched still works, before the record closes. A spare used for penetration testing is reimaged and re-verified before it returns to the pool.
+
+**Support and spares.** Each component whose failure the mission cannot absorb has an entry in [`infra/maintenance/support.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/maintenance/support.yaml). The entry names its supplier, its support agreement's replacement time, and the spares held at each site. Its recovery objective comes from the business impact analysis, and the faster of the agreement and the spare, plus the rebuild, must fit inside that objective's recovery time. Where an agreement cannot meet it, a spare is held on site, and the alternate site holds its own. IT Operations reviews the entries each year against the agreements. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/maintenance/check.py) holds the three files to these rules on every change.
 
 ---
 
 ## 15. Audit and Accountability Procedures
 
-*Traces to DE-2.1.6, DE-3.3.2, and DE-3.3.3.*
+*Traces to DE-2.1.6, DE-2.2.2, DE-3.3.2, and DE-3.3.3.*
 
 These procedures carry out the audit and accountability policy the program manager issues, across every logging outcome. The Security Team owns them and reviews them each year, and after any change to the logging platform.
 
@@ -569,7 +615,7 @@ These procedures carry out the audit and accountability policy the program manag
 
 **Keeping it.** Records follow Section 13's tiers. An investigation, a legal hold, or a POA&M item that needs a record longer extends its retention, and the extension is recorded with the case.
 
-**Protecting it.** No Splunk role holds the delete capability, so no one can remove an indexed record through Splunk. Every index hashes each 128 KB slice of its records with SHA-256 as it writes them, so a later change shows when the integrity check runs. The Security Team runs that check with each annual restore test, and on every record an investigation relies on. A copy of every record also goes to a StorageGRID bucket under S3 Object Lock in compliance mode, held for 30 months. That copy is a pilot until StorageGRID is built and the pilot confirms Splunk can write to it. The CSSP keeps its own copy as well.
+**Protecting it.** No Splunk role holds the delete capability, so no one can remove an indexed record through Splunk. Every search, export, delete attempt, and configuration change in Splunk, retention included, is recorded and copied from every Splunk server to the CSSP, which no KESTREL administrator controls. The cloud log stores' reads, retention changes, purges, and export changes reach Splunk, which the Azure administrators do not control. A detection raises a High finding on any change to a log store's retention, deletion, or export, and the analyst matches it to its merge request. Every index hashes each 128 KB slice of its records with SHA-256 as it writes them, so a later change shows when the integrity check runs. The Security Team runs that check with each annual restore test, and on every record an investigation relies on. A copy of every record also goes to a StorageGRID bucket under S3 Object Lock in compliance mode, held for 30 months. That copy is a pilot until StorageGRID is built and the pilot confirms Splunk can write to it. The CSSP keeps its own copy as well.
 
 **Who administers it.** Only the Logging Administrators, named Security Team members, administer Splunk, its retention, and its servers' operating systems. They check out the Splunk administrator accounts from the logging safe under ISSO dual control. Every other group that administers data center or alternate site servers excludes the logging servers, and the role check enforces this. Tier 0's Owner role at the management group reaches the security workspace, which only stages Azure logs on their way to Splunk. It does not reach Splunk, which holds the record. Splunk's local admin account is the break-glass account for when sign-in through Entra ID fails, and every use raises a High finding that an ISSO reviews.
 
@@ -595,6 +641,7 @@ Each item below is living data that a system loads or checks, kept where its too
 | Security monitoring platform as code | Infrastructure and policy code | Security Team | [`infra/splunk`](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk) | `infra/splunk/render.py --check` | 13 | Built |
 | Managed platform service baselines | Infrastructure and policy code | Platform Team | [`infra/policy/azure/platform-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/azure/platform-baselines.yaml) | `infra/policy/azure/check_platform_baselines.py` | 4 | Built |
 | Single sign-on register and federation settings | Infrastructure and policy code | Platform Team | [`infra/identity/sso.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/sso.yaml), [`infra/ansible/roles/adfs_federation`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/adfs_federation) | `infra/identity/check_sso.py` | 4 | Built |
+| Storage and database baselines, with each data lake zone's bucket policy | Infrastructure and policy code | Platform Team | [`infra/storage`](https://github.com/jessestarkey/Kestrel/blob/main/infra/storage) | `infra/storage/check.py` | 4 | Built |
 | RHEL 9 and Windows Server 2022 server images | Golden images | Platform Team | [`infra/images/servers.pkr.hcl`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/servers.pkr.hcl), [`infra/images/windows`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/windows) | `packer validate` | 4 | Built |
 | Container base images | Golden images | Platform Team | [`infra/images/containers`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/containers) | `infra/images/check.py` | 4 | Built |
 | VDI golden image | Golden images | Platform Team | [`infra/images/vdi`](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/vdi), [`infra/landing-zone/vdi-images`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/vdi-images) | `infra/images/check.py` | 4 | Built |
@@ -604,17 +651,24 @@ Each item below is living data that a system loads or checks, kept where its too
 | Privileged access workstation baseline | Host configuration | Platform Team | [`infra/ansible/roles/paw_baseline`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/paw_baseline) | `tests/paw-settings.yml` | 5 | Built |
 | Device compliance register | Host configuration | Platform Team | [`infra/endpoint/device-compliance.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/device-compliance.yaml) | `infra/endpoint/check_device_compliance.py` | 5 | Built |
 | SSH and RDP hardening and file transfer paths | Host configuration | Platform Team | [`infra/ansible/roles/remote_access_hardening`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/remote_access_hardening), [`infra/transfer/paths.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/transfer/paths.yaml) | `infra/transfer/check.py` | 4 | Built |
+| Self-hosted PostgreSQL hardening role | Host configuration | Platform Team | [`infra/ansible/roles/postgresql_hardening`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/postgresql_hardening) | `tests/postgresql-hardening-settings.yml` | 4 | Built |
 | Shared firewall rule base | Network configuration | Platform Team | [`infra/network/rulebase.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml), [`infra/network/panorama`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/panorama) | `infra/network/check_rulebase.py` | 8 | Built |
 | Segment plan | Network configuration | Platform Team | [`infra/network/segments.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segments.yaml) | `infra/network/check_segments.py` | 8 | Built |
 | Approved-flow baseline | Network configuration | Platform Team | [`infra/network/flows.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/flows.yaml) | `infra/network/check_flows.py` | 8 | Built |
 | Approved PPS baseline | Network configuration | Platform Team | [`infra/network/ppsm.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ppsm.yaml) | `infra/network/check_ppsm.py` | 8 | Built |
 | Data center fabric policy | Network configuration | Platform Team | [`infra/network/aci`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/aci) | `tofu -chdir=infra/network/aci test` | 8 | Built |
+| Prohibited protocols, their replacements, and the cleartext each rule still permits | Network configuration | Platform Team | [`infra/network/insecure-protocols.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/insecure-protocols.yaml) | `infra/network/check_insecure_protocols.py` | 6 | Built |
+| Per-application web application firewall policies | Network configuration | Platform Team | [`infra/network/waf.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/waf.yaml), [`infra/landing-zone/edge`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/edge) | `infra/network/check_waf.py` | 10 | Built |
+| Recursive resolvers, response policy, and KESTREL's signed public zone | Network configuration | Platform Team | [`infra/network/dns.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml), [`infra/ansible/roles/dns_security`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/dns_security) | `infra/network/check_dns.py` | 12 | Built |
 | Network device hardening baselines, management plane, and IPv6 disposition | Network configuration | Platform Team | [`infra/network/device-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/device-baselines.yaml) | `infra/network/check_device_baselines.py` | 4 | Built |
 | Intrusion prevention rule sets and modes | Network configuration | Platform Team | [`infra/network/threat-prevention.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml), [`infra/network/panorama`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/panorama) | `infra/network/check_threat_prevention.py` | 4 | Built |
 | Managed service firewalls and the sources each admits | Network configuration | Platform Team | [`infra/network/service-firewalls.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-firewalls.yaml) | `infra/network/check_service_firewalls.py` | 4 | Built |
 | Tagging framework | Hardware and software assets | Platform Team | [`infra/inventory/tagging.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/tagging.yaml) | `infra/inventory/check_tagging.py` | 1 | Built |
 | Asset inventory schema and discovery | Hardware and software assets | Platform Team | [`infra/inventory/assets-schema.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml), [`infra/inventory/queries`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries) | `infra/inventory/check.py` | 1 | Built |
 | Application hosting baselines | Hardware and software assets | Platform Team | [`infra/inventory/hosting-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/hosting-baselines.yaml) | `infra/inventory/check_hosting.py` | 4 | Built |
+| Maintenance record, approved maintenance tools, and support agreements and spares | Hardware and software assets | IT Operations | [`infra/maintenance`](https://github.com/jessestarkey/Kestrel/blob/main/infra/maintenance) | `infra/maintenance/check.py` | 14 | Built |
+| End-of-support forecast and refresh plans | Hardware and software assets | Platform Team | [`infra/inventory/refresh.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/refresh.yaml) | `infra/inventory/refresh.py` | 3 | Built |
+| Inventory, discovery, and tagging access | Hardware and software assets | Platform Team | [`infra/inventory/access.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/access.yaml) | `infra/inventory/check_access.py` | 1 | Built |
 | Release runtime configuration baseline | Application and model releases | Platform Team | [`infra/kubernetes/runtime-baseline`](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline) | `infra/kubernetes/runtime-baseline/check.py` | 4 | Built |
 | Container hardening benchmark, native build profiles, and their waivers | Application and model releases | Platform Team | [`infra/policy/hardening`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening), [`infra/policy/coding-standard`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard) | `infra/policy/hardening/check.py` | 4 | Built |
 | Firmware version and patch-level baseline | Fleet devices and firmware | Fleet Operations | Not yet built | None yet | 4 | Pending, from Phase 2, proved on the spares before the fleet integrates in Phase 3 |
@@ -631,7 +685,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Firewall Policies and Filtering Rules** *(NE-2.4.6)*: The shared Panorama rule base, held as OpenTofu in GitLab. Each ground segment firewall's rule set sits in Fleet Operations' repository.
 
-**WAF Rule Set / Policy Configuration** *(NE-2.6.2)*: Application Gateway WAF v2's managed rule set and each application's custom rules, held as OpenTofu in GitLab.
+**WAF Rule Set / Policy Configuration** *(NE-2.6.2)*: Application Gateway WAF v2's managed rule set, settings, modes, and each application's custom rules, held in [`infra/network/waf.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/waf.yaml) and built by the edge root.
 
 **Allowed Data Flow/Protocol Definition (Diode)** *(NE-2.9.3)*: Not used. KESTREL has no unidirectional gateway, as Section 8 explains.
 
@@ -643,11 +697,11 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-03-27.
+**Approval Date:** 2028-05-12.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

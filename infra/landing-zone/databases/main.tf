@@ -7,7 +7,7 @@
 # sign in with Entra ID through the Tier 0 group, and password sign-in stays on only for
 # the application's own database role, which Dependency-Track needs. The administrator
 # password is supplied by the pipeline from Key Vault, and state is encrypted. Every server
-# sends its logs to the security workspace.
+# sends its logs to the security workspace, including pgaudit's records (DI-3.3.2).
 #
 # Today one server holds Dependency-Track's database. A later service adds its own entry
 # to servers, with its own key.
@@ -91,14 +91,21 @@ resource "azurerm_postgresql_flexible_server" "this" {
 }
 
 # TLS 1.2 or later on every connection (KMP, Section 1), and only the extensions each
-# server's application needs.
+# server's application needs, plus pgaudit. The database baseline (DI-3.3.2) logs every
+# connection and disconnection, and pgaudit records DDL and role changes, which only the
+# engine sees. pgaudit is allow-listed, loaded at start, and created in each database
+# by the Tier 0 administrator, as Microsoft's audit logging page describes.
 locals {
-  parameters = merge([for k, s in var.servers : merge({
+  parameters = merge([for k, s in var.servers : {
     "${k}/require_secure_transport" = { server = k, name = "require_secure_transport", value = "on" }
     "${k}/ssl_min_protocol_version" = { server = k, name = "ssl_min_protocol_version", value = "TLSv1.2" }
-    }, length(s.extensions) == 0 ? {} : {
-    "${k}/azure.extensions" = { server = k, name = "azure.extensions", value = join(",", s.extensions) }
-  })]...)
+    "${k}/azure.extensions"         = { server = k, name = "azure.extensions", value = join(",", concat(s.extensions, ["PGAUDIT"])) }
+    "${k}/shared_preload_libraries" = { server = k, name = "shared_preload_libraries", value = "pg_stat_statements,pgaudit" }
+    "${k}/pgaudit.log"              = { server = k, name = "pgaudit.log", value = "DDL,ROLE" }
+    "${k}/log_connections"          = { server = k, name = "log_connections", value = "on" }
+    "${k}/log_disconnections"       = { server = k, name = "log_disconnections", value = "on" }
+    "${k}/log_checkpoints"          = { server = k, name = "log_checkpoints", value = "on" }
+  }]...)
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "this" {

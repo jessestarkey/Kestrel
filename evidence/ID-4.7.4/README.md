@@ -9,7 +9,7 @@
 | Story | [ID-4.7](https://github.com/jessestarkey/Kestrel/issues/166) |
 | Issue | [#170](https://github.com/jessestarkey/Kestrel/issues/170) |
 | Performed by | Platform Team, with IT Operations for the service desk trigger |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
+| Approved by | Configuration Control Board, through AMP version 2.5 and CCB-2027-095 |
 | Controls supported | AC-2(2) (partial), MA-4 (partial) |
 
 ## What Was Done

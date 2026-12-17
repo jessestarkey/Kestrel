@@ -125,6 +125,58 @@ entries:
     owner: Platform Team
     cal: permitted-with-mitigation
     mitigation: Only from the time segment to the two named DoD servers, never from any other host
+  - id: PPS-10
+    service: DNS
+    protocol: udp
+    port: 53
+    applications: [dns]
+    boundary: bcap
+    direction: outbound
+    rules: [f29-dns-forwarding]
+    flows: [F29]
+    justification: The cloud's resolvers forward the outside names KESTREL needs, such as its package sources and revocation servers, to DoD's resolvers
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only from the resolvers to DISA's published DoD resolvers, only for the allow-listed names in infra/network/dns.yaml, with DNSSEC validation at every resolver
+  - id: PPS-11
+    service: DNS, TCP fallback
+    protocol: tcp
+    port: 53
+    applications: [dns]
+    boundary: bcap
+    direction: outbound
+    rules: [f29-dns-forwarding]
+    flows: [F29]
+    justification: Signed responses too large for UDP fall back to TCP
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only from the resolvers to DISA's published DoD resolvers, only for the allow-listed names, with DNSSEC validation at every resolver
+  - id: PPS-12
+    service: DNS
+    protocol: udp
+    port: 53
+    applications: [dns]
+    boundary: disn-dc
+    direction: outbound
+    rules: [f29-dns-forwarding]
+    flows: [F29]
+    justification: The data center's resolvers forward the outside names KESTREL needs to DoD's resolvers
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only from the resolvers to DISA's published DoD resolvers, only for the allow-listed names, with DNSSEC validation at every resolver
+  - id: PPS-13
+    service: DNS, TCP fallback
+    protocol: tcp
+    port: 53
+    applications: [dns]
+    boundary: disn-dc
+    direction: outbound
+    rules: [f29-dns-forwarding]
+    flows: [F29]
+    justification: Signed responses too large for UDP fall back to TCP
+    owner: Platform Team
+    cal: permitted-with-mitigation
+    mitigation: Only from the resolvers to DISA's published DoD resolvers, only for the allow-listed names, with DNSSEC validation at every resolver
   - id: PPS-08
     service: IKEv2
     protocol: udp

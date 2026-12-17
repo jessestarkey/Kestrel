@@ -118,7 +118,7 @@ Information at rest will be protected in every store. Each data lake zone, datab
 
 ## SC-28(1)
 
-Every store will be encrypted with AES-256 under keys KESTREL controls, as the DMP sets for each label. Each data lake zone uses its own key, personal fields use column encryption, and model artifacts are encrypted in the registry and on serving nodes. Edge models are encrypted under a key rooted in the HSMs. Reports released to partners are wrapped with Purview Information Protection.
+Every store will be encrypted with AES-256 under keys KESTREL controls, as the DMP sets for each label. Each data lake zone uses its own key, personal fields use column encryption, and model artifacts are encrypted in the registry and on serving nodes. Edge models are encrypted under a key rooted in the HSMs. Reports released to partners are wrapped with Purview Information Protection. The security workspace is the one exception today, kept under Microsoft-managed keys while the Configuration Control Board decides whether to move it to a dedicated cluster.
 
 ## SC-39
 

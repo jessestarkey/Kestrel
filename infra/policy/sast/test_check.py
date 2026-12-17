@@ -15,9 +15,9 @@ CASES = {
     'a language with no analyzer': (0, '  Rust: gitlab-advanced-sast, beta\n', ''),
     'a rule disabled with no baseline entry': (1, None, DISABLE),
     'a baseline entry for a rule still on': (0, 'disabled_rules: []', 'disabled_rules:\n  - { analyzer: semgrep, rule: gosec.G107-1, reason: test only, approved_by: Security Team, review_by: 2028-02-16 }'),
-    'a policy that allows one new finding': (2, 'vulnerabilities_allowed: 0', 'vulnerabilities_allowed: 1'),
+    'a policy that allows one new finding': (2, 'scanners: [sast]\n        vulnerabilities_allowed: 0', 'scanners: [sast]\n        vulnerabilities_allowed: 1'),
     'a policy that lets High through': (2, 'severity_levels: [critical, high]', 'severity_levels: [critical]'),
-    'a dismissal getting around the policy': (2, 'vulnerability_states: [new_needs_triage, new_dismissed]', 'vulnerability_states: [new_needs_triage]'),
+    'a dismissal getting around the policy': (2, 'scanners: [sast]\n        vulnerabilities_allowed: 0\n        severity_levels: [critical, high]\n        vulnerability_states: [new_needs_triage, new_dismissed]', 'scanners: [sast]\n        vulnerabilities_allowed: 0\n        severity_levels: [critical, high]\n        vulnerability_states: [new_needs_triage]'),
     'a team lead approving the exception': (2, 'group_approvers: [kestrel/pmo-isse]', 'group_approvers: [kestrel/mission-team-1]'),
 }
 failed = []

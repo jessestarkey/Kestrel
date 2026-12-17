@@ -124,3 +124,32 @@ acceptances:
     reviews: []
     extensions: []
     reopened: null
+
+  - id: ACC-2028-004
+    request: RACC-4
+    source:
+      kind: Other
+      ref: DI-2.3.3 refresh forecast
+      finding: PostgreSQL 15
+      file: infra/inventory/refresh.yaml
+    risk: A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the platform upgrade.
+    owner: IT Operations
+    blocks: IT Operations
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - pg_hba.conf admits only the automation controller nodes
+      - The host sits in the management segment, which no user network reaches
+      - pgaudit records every DDL and role change, and Splunk alerts on them
+    ends_when: The Ansible Automation Platform upgrade moves the database to a supported PostgreSQL release, due 2028-06-30 under CMP Section 2.
+    requested: 2028-05-12
+    granted_by: PMO ISSE
+    decided: 2028-05-12
+    expires: 2028-06-30
+    status: granted
+    reviews: []
+    extensions: []
+    reopened: null

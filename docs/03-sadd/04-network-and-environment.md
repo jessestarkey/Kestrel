@@ -1633,7 +1633,7 @@
 
 **Affected Components:** DNS Infrastructure, Compute, Device/Workstation, Application/API
 
-**External Dependencies:** DISA, which operates the DoD parent zone and publishes KESTREL's delegation records.
+**External Dependencies:** DISA, which operates the DoD parent zone, publishes KESTREL's delegation records, serves KESTREL's public zone from its secondaries, and runs the DoD resolvers that answer KESTREL's forwarded outside names.
 
 **Security Impact:** Moderate
 

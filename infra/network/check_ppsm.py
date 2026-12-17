@@ -32,9 +32,10 @@ deps = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'),
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 teams = {re.split(r',| \(', o['team'])[0] for o in deps['outcomes']}
 
-# The port each App-ID uses by default on the Panorama rule base.
-APP = {'ssl': ('tcp', 443), 'web-browsing': ('tcp', 80), 'ocsp': ('tcp', 80), 'ntp': ('udp', 123),
-       'ike': ('udp', 500), 'ipsec-esp': ('ip', 50)}
+# The ports each App-ID uses by default on the Panorama rule base. DNS falls back to TCP
+# for responses too large for UDP, which DNSSEC signatures make common.
+APP = {'ssl': {('tcp', 443)}, 'web-browsing': {('tcp', 80)}, 'ocsp': {('tcp', 80)}, 'ntp': {('udp', 123)},
+       'ike': {('udp', 500)}, 'ipsec-esp': {('ip', 50)}, 'dns': {('udp', 53), ('tcp', 53)}}
 CAL = {'permitted', 'permitted-with-mitigation', 'restricted', 'banned'}
 APPROVABLE = {'permitted', 'permitted-with-mitigation'}
 TUNNEL = ['ike', 'ipsec-esp']
@@ -74,7 +75,7 @@ def services(rule):
         if a not in APP:
             errors.append(f"{rule['name']}: {a} crosses a boundary with no registered port")
         else:
-            out.add(APP[a])
+            out |= APP[a]
     return out
 
 
@@ -103,7 +104,7 @@ for e in entries:
         errors.append(f'{eid}: IDs must be unique')
     ids.add(eid)
     for a in e['applications']:
-        if APP.get(a) != (e['protocol'], int(e['port'])):
+        if (e['protocol'], int(e['port'])) not in APP.get(a, set()):
             errors.append(f"{eid}: {a} does not use {e['protocol']}/{e['port']}")
     if not e.get('rules') and not e.get('circuits'):
         errors.append(f'{eid}: names no rule or circuit')

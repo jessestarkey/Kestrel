@@ -87,3 +87,9 @@ variable "workload_principal_ids" {
   description = "The principal ID of each workload identity with Graph roles in ../workloads.yaml, from Platform Prod's spoke output workload_principal_ids. AP-4.3.2."
   type        = map(string)
 }
+
+variable "global_admin_apply" {
+  description = "True only when the break-glass custodians apply the root as Global Administrator, for the settings no other role may change. ID-1.5.3."
+  type        = bool
+  default     = false
+}

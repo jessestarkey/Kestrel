@@ -41,7 +41,7 @@ CYCLES = {
                   'GitLab runner scope and protection in infra/pipeline/runners.yaml, and who may approve the '
                   'protected release runner. Remove anything a pipeline no longer uses, and record the review.'),
         'triggers': 'a new team, runner, or release target, or a change to Certification to Field',
-        'due': [('2028-H1', '2028-03-27', '2028-04-27')],
+        'due': [('2028-H1', '2028-03-27', '2028-04-27'), ('2028-H2', '2028-09-27', '2028-10-27')],
     },
     'GV-5.9.2': {
         'title': 'SCTM review and validation against the SSP',
@@ -53,7 +53,7 @@ CYCLES = {
                   'narrative still matches what was built, and whether each provider still offers what the row inherits. '
                   'Fix any disagreement in its source, and record the review.'),
         'triggers': 'an AO retailoring, a categorization change, or a provider changing its responsibility matrix',
-        'due': [('2028-H1', '2028-03-31', '2028-04-30')],
+        'due': [('2028-H1', '2028-03-31', '2028-04-30'), ('2028-H2', '2028-09-30', '2028-10-31')],
     },
     'DA-3.2.1': {
         'title': 'Cryptographic inventory annual review',
@@ -175,7 +175,7 @@ CYCLES = {
                   'goes back to the Configuration Control Board for approval.'),
         'triggers': ('a change to the identity platform, a new identity population such as a new partner nation, '
                      'or a change to a governing requirement'),
-        'due': [('2028', '2028-02-10', '2028-03-10')],
+        'due': [('2028', '2028-02-10', '2028-03-10'), ('2029', '2029-02-10', '2029-03-10')],
     },
     'DA-3.3.2': {
         'title': 'Vault service tier review',
@@ -188,7 +188,7 @@ CYCLES = {
                   'change of tier to the Configuration Control Board.'),
         'triggers': ('a change to the provider\'s Key Vault tiers or their validation, sustained throttling, or a new '
                      'workload whose key traffic the current tier cannot carry'),
-        'due': [('2028', '2028-03-14', '2028-04-14')],
+        'due': [('2028', '2028-03-14', '2028-04-14'), ('2029', '2029-03-14', '2029-04-14')],
     },
     'GV-5.6.3': {
         'title': 'Interconnection agreement review',
@@ -227,7 +227,8 @@ CYCLES = {
                   'chase each open provider item before its needed-by date.'),
         'triggers': ('a provider changing its authorization, scope, or responsibility matrix, or a new service '
                      'KESTREL would inherit from'),
-        'due': [('2027-Q4', '2027-09-15', '2027-10-07'), ('2028-Q1', '2027-12-15', '2028-01-07')],
+        'due': [('2027-Q4', '2027-09-15', '2027-10-07'), ('2028-Q1', '2027-12-15', '2028-01-07'), ('2028-Q2', '2028-03-15', '2028-04-07'),
+                ('2028-Q3', '2028-06-15', '2028-07-07')],
     },
     'NE-2.2.4': {
         'title': 'Internal connection review',
@@ -240,7 +241,8 @@ CYCLES = {
                   'review date and any ended connection in service-integration.yaml, and remove rule base entries '
                   'nothing uses.'),
         'triggers': 'a new managed service, a retired application, or a change to a documented data flow',
-        'due': [('2027-Q4', '2027-09-28', '2027-10-20'), ('2028-Q1', '2027-12-28', '2028-01-20')],
+        'due': [('2027-Q4', '2027-09-28', '2027-10-20'), ('2028-Q1', '2027-12-28', '2028-01-20'), ('2028-Q2', '2028-03-28', '2028-04-20'),
+                ('2028-Q3', '2028-06-28', '2028-07-20')],
     },
     'ID-4.6.5': {
         'title': 'Break-glass account test',
@@ -253,7 +255,7 @@ CYCLES = {
                   'alert arrive, confirm a directory session is logged off at four hours, then rotate and reseal every '
                   'credential used and record the result.'),
         'triggers': 'a change to a break-glass account, its custodians, its consoles, or the identity platform it recovers',
-        'due': [('2028-Q1', '2028-01-21', '2028-03-31')],
+        'due': [('2028-Q1', '2028-01-21', '2028-03-31'), ('2028-Q2', '2028-04-01', '2028-06-30')],
     },
     'RK-1.8.2': {
         'title': 'POA&M milestone review',
@@ -279,7 +281,7 @@ CYCLES = {
                   'state. Send anything found through intake or switch it off, record the sweep, and reassess any use case '
                   'whose purpose, data, autonomy, or users changed.'),
         'triggers': 'a new product or contract, a vendor release that adds an AI feature, or a change to a use case',
-        'due': [('2028-Q1', '2028-03-15', '2028-03-31')],
+        'due': [('2028-Q1', '2028-03-15', '2028-03-31'), ('2028-Q2', '2028-06-01', '2028-06-30')],
     },
     'RS-4.1.3': {
         'title': 'Incident response plan review',
@@ -315,7 +317,7 @@ CYCLES = {
                   'in licenses.yaml, and license or remove any usage outside its terms. Confirm no peer-to-peer file '
                   'sharing software has been found.'),
         'triggers': 'a new product or contract, a true-up date, or a detected peer-to-peer client',
-        'due': [('2027-Q4', '2027-10-15', '2027-11-01'), ('2028-Q1', '2028-01-15', '2028-02-01'), ('2028-Q2', '2028-04-15', '2028-05-01')],
+        'due': [('2027-Q4', '2027-10-15', '2027-11-01'), ('2028-Q1', '2028-01-15', '2028-02-01'), ('2028-Q2', '2028-04-15', '2028-05-01'), ('2028-Q3', '2028-07-15', '2028-08-01')],
     },
     'AP-2.15.2': {
         'title': 'IaC misconfiguration baseline quarterly review',
@@ -462,6 +464,76 @@ CYCLES = {
                   'in the CMK register, and confirm the platform tier still admits no spoke.'),
         'triggers': 'a CCSD change, or a new data class',
         'due': [('2029', '2029-02-27', '2029-03-27')],
+    },
+    'ID-1.5.4': {
+        'title': 'krbtgt key rotation',
+        'outcome': 'ID-1.5',
+        'conmon': 'Periodic (Semi-Annual)',
+        'team': 'Platform Team (Tier 0 administrators)',
+        'procedure': f'{WIKI}/Account-Management-Plan#3-credential-and-secret-rotation',
+        'scope': ('Run rotate-krbtgt.yml, confirm replication before each reset and ten hours between them, and record both resets. Confirm LAPS and the group Managed Service Accounts rotated on their own 30-day schedule.'),
+        'triggers': 'a suspected Tier 0 compromise, or a domain controller restored from backup',
+        'due': [('2028-H2', '2028-10-09', '2028-11-08')],
+    },
+    'ID-2.4.5': {
+        'title': 'Unauthenticated action inventory annual review',
+        'outcome': 'ID-2.4',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Security Team (ISSM)',
+        'procedure': f'{WIKI}/Account-Management-Plan#5-role-based-access-control-rbacgbac-model',
+        'scope': ('Check every action in the unauthenticated action inventory against what each service exposes without sign-in, and confirm each still has its reason and its protections.'),
+        'triggers': 'a new public endpoint, or a service that adds an anonymous feature',
+        'due': [('2029', '2029-04-12', '2029-05-12')],
+    },
+    'DI-2.4.1': {
+        'title': 'Maintenance procedures annual review',
+        'outcome': 'DI-2.4',
+        'conmon': 'Periodic (Annual)',
+        'team': 'IT Operations',
+        'procedure': f'{WIKI}/Configuration-Management-Plan#14-maintenance',
+        'scope': ('Review CMP Section 14 against the maintenance records of the past year, and re-approve each tool in infra/maintenance/tools.yaml.'),
+        'triggers': 'a new device class, a new maintenance supplier, or a maintenance incident',
+        'due': [('2029', '2029-02-28', '2029-03-31')],
+    },
+    'DI-2.4.3': {
+        'title': 'Support agreements and spare parts annual review',
+        'outcome': 'DI-2.4',
+        'conmon': 'Periodic (Annual)',
+        'team': 'IT Operations',
+        'procedure': f'{WIKI}/Configuration-Management-Plan#14-maintenance',
+        'scope': ('Confirm each support agreement in infra/maintenance/support.yaml is in force, and that its response time and the spares on hand still fit the recovery time objective.'),
+        'triggers': 'an agreement lapsing, a supplier change, or a recovery tier change',
+        'due': [('2029', '2029-02-28', '2029-03-31')],
+    },
+    'DA-1.8.1': {
+        'title': 'Media marking procedures annual review',
+        'outcome': 'DA-1.8',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Fleet Operations',
+        'procedure': f'{WIKI}/Media-Protection-Procedures#1-marking',
+        'scope': ('Review the permitted media classes and their labels against the media in custody, and reconcile the custody records.'),
+        'triggers': 'a new media class, or a marking error found in an inspection',
+        'due': [('2029', '2029-04-12', '2029-05-12')],
+    },
+    'DA-1.9.2': {
+        'title': 'Data retention and disposition schedule annual review',
+        'outcome': 'DA-1.9',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Data Team',
+        'procedure': f'{WIKI}/Data-Management-Plan#5-retention-minimization-and-encryption-requirements',
+        'scope': ('Check each retention period against the cited records schedule items, and confirm the dispositions due in the past year were carried out and recorded.'),
+        'triggers': 'a new records schedule from the records officer, or a new data class',
+        'due': [('2029', '2029-04-12', '2029-05-12')],
+    },
+    'DA-1.9.3': {
+        'title': 'Data minimization requirements annual review',
+        'outcome': 'DA-1.9',
+        'conmon': 'Periodic (Annual)',
+        'team': 'Data Team',
+        'procedure': f'{WIKI}/Data-Management-Plan#5-retention-minimization-and-encryption-requirements',
+        'scope': ('Confirm each data class collects only the fields its purpose needs, and that the minimization rules still match what the pipelines keep.'),
+        'triggers': 'a new collection source, or a change in a data class purpose',
+        'due': [('2029', '2029-04-12', '2029-05-12')],
     },
 }
 PATH = os.path.join(I.STATE, 'recurring.json')

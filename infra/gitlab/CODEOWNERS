@@ -39,6 +39,9 @@
 /infra/gitlab/
 /infra/jira/
 /infra/vpmp/
+# Secret detection rules and the pre-commit hook, AP-2.4
+/.gitleaks.toml
+/.pre-commit-config.yaml
 # Dependency manifests
 go.mod
 go.sum
@@ -86,6 +89,9 @@ AGENTS.md
 /infra/gitlab/
 /infra/jira/
 /infra/vpmp/
+# Secret detection rules and the pre-commit hook, AP-2.4
+/.gitleaks.toml
+/.pre-commit-config.yaml
 # Dependency manifests
 go.mod
 go.sum

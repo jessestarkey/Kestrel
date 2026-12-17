@@ -1,0 +1,8 @@
+---
+# Hardens each self-hosted PostgreSQL engine to KESTREL's database baseline. DI-3.3.4.
+# Run from infra/ansible: ansible-playbook harden-postgresql.yml
+- name: Harden self-hosted PostgreSQL
+  hosts: postgresql_servers
+  become: true
+  roles:
+    - postgresql_hardening

@@ -8,7 +8,7 @@ import os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml', 'detections/audit-integrity.yaml',
-         'detections/backup-health.yaml']
+         'detections/backup-health.yaml', 'detections/log-storage.yaml']
 CASES = {
     'a TLS listener allowing P-256': ('platform.yaml', 'ecdh_curves: secp384r1', 'ecdh_curves: prime256v1'),
     'a syslog listener open to every network': ('sources.yaml', 'accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.20.74.0/28]', 'accept_from: ["0.0.0.0/0"]'),
@@ -43,6 +43,10 @@ CASES = {
     'an escalation slower than routing.yaml sets': ('detections/backup-health.yaml', 'severity="high", 30', 'severity="high", 60'),
     'an escalation to a queue that does not exist': ('routing.yaml', '    to: platform-team-lead\n', '    to: nobody\n'),
     'a severity routed to no queue': ('routing.yaml', '  low: { suppress: 24h, queue: security-team-triage }', '  low: { suppress: 24h, queue: nobody }'),
+    'the platform audit kept inside KESTREL': ('platform.yaml', '  receiver: kestrel-intake.cssp.mil:9997', '  receiver: dc-splunk-hf-01.kestrel.mil:9997'),
+    'configuration changes left out of the CSSP copy': ('platform.yaml', '  indexes: [_audit, _configtracker]', '  indexes: [_audit]'),
+    'a CSSP copy without acknowledgment': ('platform.yaml', '  wait_for_ack: true', '  wait_for_ack: false'),
+    'no log store change detection': ('detections/log-storage.yaml', "  - name: Change to a log store's retention, deletion, or export", "  - name: Log store change"),
 }
 
 failed = []

@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -130,6 +130,21 @@ jobs:
           python3 tools/poam/test_check.py
           python3 tools/poam/wiki.py --check
           python3 tools/poam/oscal.py --check
+      - name: Check the application security requirements baseline
+        run: |
+          python3 tools/requirements/check.py
+          python3 tools/requirements/test_check.py
+          python3 tools/requirements/wiki.py --check
+      - name: Check the Data Management Plan
+        run: |
+          python3 tools/dmp/check.py
+          python3 tools/dmp/test_check.py
+          python3 tools/dmp/wiki.py --check
+      - name: Check the media protection procedures
+        run: |
+          python3 tools/media/check.py
+          python3 tools/media/test_check.py
+          python3 tools/media/wiki.py --check
       - name: Check the evidence records and the retention schedule
         run: |
           python3 tools/evidence/check.py
@@ -464,6 +479,63 @@ jobs:
         run: |
           python3 infra/inventory/check_hosting.py
           python3 infra/inventory/test_check_hosting.py
+      - name: Check Tier 0 hardening and credential rotation
+        run: |
+          python3 infra/identity/check_tier0.py
+          python3 infra/identity/test_check_tier0.py
+      - name: Check the session and token limits
+        run: |
+          python3 infra/identity/check_sessions.py
+          python3 infra/identity/test_check_sessions.py
+      - name: Check card binding and revocation checking
+        run: |
+          python3 infra/identity/check_credentials.py
+          python3 infra/identity/test_check_credentials.py
+      - name: Check non-privileged access
+        run: |
+          python3 infra/identity/check_non_privileged.py
+          python3 infra/identity/test_check_non_privileged.py
+      - name: Check the service account inventory
+        run: |
+          python3 infra/identity/check_service_accounts.py
+          python3 infra/identity/test_check_service_accounts.py
+      - name: Check secret scanning
+        run: |
+          python3 infra/gitlab/check_secret_detection.py
+          python3 infra/gitlab/test_check_secret_detection.py
+      - name: Check the insecure protocol register
+        run: |
+          python3 infra/network/check_insecure_protocols.py
+          python3 infra/network/test_check_insecure_protocols.py
+      - name: Check the web application firewall policies
+        run: |
+          python3 infra/network/check_waf.py
+          python3 infra/network/test_check_waf.py
+      - name: Check trusted DNS and the signed zone
+        run: |
+          python3 infra/network/check_dns.py
+          python3 infra/network/test_check_dns.py
+      - name: Check the device and storage baselines
+        run: |
+          python3 infra/storage/check.py
+          python3 infra/storage/render.py --check
+          python3 infra/storage/test_check.py
+          python3 infra/maintenance/check.py
+          python3 infra/maintenance/test_check.py
+          python3 infra/inventory/refresh.py
+          python3 infra/inventory/test_refresh.py
+          python3 infra/inventory/check_access.py
+          python3 infra/inventory/test_check_access.py
+          python3 infra/vpmp/check_rings.py
+          python3 infra/vpmp/test_check_rings.py
+          python3 infra/vpmp/check_records.py
+          python3 infra/vpmp/test_check_records.py
+          python3 infra/vpmp/test_compliance.py
+      - name: Check the release risk model and the go/no-go gate
+        run: |
+          python3 infra/policy/release-risk/check.py
+          python3 infra/policy/release-risk/test_check.py
+          python3 infra/pipeline/scripts/test_release_gate.py
 
   opa:
     name: Plan rules (OPA)
@@ -604,6 +676,21 @@ jobs:
         working-directory: infra/ansible
       - name: Test the SSH and RDP hardening
         run: ansible-playbook tests/remote-access-settings.yml
+        working-directory: infra/ansible
+      - name: Test Tier 0 directory hardening
+        run: ansible-playbook tests/directory-hardening-settings.yml
+        working-directory: infra/ansible
+      - name: Test the service account settings
+        run: ansible-playbook tests/service-accounts-settings.yml
+        working-directory: infra/ansible
+      - name: Test the DNS security settings
+        run: ansible-playbook tests/dns-security-settings.yml
+        working-directory: infra/ansible
+      - name: Test the PostgreSQL hardening
+        run: ansible-playbook tests/postgresql-hardening-settings.yml
+        working-directory: infra/ansible
+      - name: Test the patching settings
+        run: ansible-playbook tests/os-patching-settings.yml
         working-directory: infra/ansible
 
   packer:

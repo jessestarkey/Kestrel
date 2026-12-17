@@ -1,8 +1,8 @@
 """Prove check_threat_prevention.py rejects a register that breaks one of its rules.
 
 Each case edits a copy of threat-prevention.yaml and runs the check on the copy. The
-copy's alert path starts on the demo clock's date, so only the case that moves it back
-is past its window.
+copy's alert path starts on the demo clock's date, so only the cases that move it back
+are past their window, and each of those also breaks or removes the extension.
 Run from the repository root: python infra/network/test_check_threat_prevention.py
 """
 import json, os, re, subprocess, sys, tempfile
@@ -12,12 +12,14 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 CHECK = os.path.join(HERE, 'check_threat_prevention.py')
 CLOCK = json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of']
 ORIG = re.sub(r'alert_since: \S+', f'alert_since: {CLOCK}', open(os.path.join(HERE, 'threat-prevention.yaml'), encoding='utf-8').read())
+EXTENSION = re.search(r'    extension:\n(?:      .*\n)+', ORIG).group(0)
+PAST = (f'    alert_since: {CLOCK}\n', '    alert_since: 2020-01-01\n')
 CASES = {
     'a contract the license register lacks': ('  contract: C08\n', '  contract: C99\n'),
     'content installed with no threshold': ('  threshold_hours: 6\n', '  threshold_hours: 0\n'),
     'content only downloaded': ('  action: download-and-install\n', '  action: download-only\n'),
     'a rule base application in no class': ('    applications: [ssh]\n', '    applications: []\n'),
-    'an application in two classes': ('    applications: [dns, ntp, syslog, ping]\n', '    applications: [dns, ntp, syslog, ping, ssh]\n'),
+    'an application in two classes': ('    applications: [dns, ntp, ping]\n', '    applications: [dns, ntp, ping, ssh]\n'),
     'a blocking set that only alerts': ('severity: [critical, high, medium], action: reset-both', 'severity: [critical, high, medium], action: alert'),
     'an alert set that drops': ('severity: [critical, high, medium], action: alert', 'severity: [critical, high, medium], action: drop'),
     'a severity left uncovered': ('      - { name: low-informational, severity: [low, informational], action: default }\n  alert:',
@@ -25,7 +27,9 @@ CASES = {
     'circuits left in alert': ('  circuit: { mode: block }\n', '  circuit: { mode: alert }\n'),
     'an alert path with no start date': (f'    alert_since: {CLOCK}\n', '    alert_since: null\n'),
     'an alert window past 30 days': ('    promote_after_days: 30\n', '    promote_after_days: 90\n'),
-    'an alert path past its window': (f'    alert_since: {CLOCK}\n', '    alert_since: 2020-01-01\n'),
+    'an alert path past its window': [PAST, (EXTENSION, '    extension: null\n')],
+    'an extension with no board decision': [PAST, ('      decision: CCB-2027-097\n', '      decision: the ISSO\n')],
+    'an extension that has lapsed': [PAST, ('      until: 2028-07-31\n', '      until: 2020-03-01\n')],
     'a path with no mode': ('  outbound: { mode: block }\n', ''),
 }
 
@@ -35,9 +39,12 @@ with tempfile.TemporaryDirectory() as tmp:
     open(path, 'w', encoding='utf-8').write(ORIG)
     if subprocess.run([sys.executable, CHECK, path], capture_output=True).returncode:
         sys.exit('the unbroken register fails the check')
-    for name, (old, new) in CASES.items():
-        assert ORIG.count(old) == 1, f'{name}: the case no longer matches threat-prevention.yaml'
-        open(path, 'w', encoding='utf-8').write(ORIG.replace(old, new))
+    for name, edits in CASES.items():
+        text = ORIG
+        for old, new in (edits if isinstance(edits, list) else [edits]):
+            assert text.count(old) == 1, f'{name}: the case no longer matches threat-prevention.yaml'
+            text = text.replace(old, new)
+        open(path, 'w', encoding='utf-8').write(text)
         r = subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True)
         if r.returncode == 0:
             failed.append(name)

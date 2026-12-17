@@ -1,0 +1,16 @@
+---
+# KESTREL's directory service accounts. ID-3.2.1, ID-3.2.3, and ID-3.2.4.
+# Built from the service_accounts section of infra/identity/workloads.yaml, the one
+# non-person entity inventory, so no account exists that the inventory does not hold.
+service_accounts_register_file: "{{ playbook_dir }}/../identity/workloads.yaml"
+service_accounts_domain_dn: DC=kestrel,DC=mil
+service_accounts_dns_domain: kestrel.mil
+service_accounts_root: KESTREL
+
+# Every certificate and secret account joins this group, which the Windows baseline
+# denies interactive, remote desktop, and batch sign-in on every host. A gMSA cannot sign
+# in interactively at all.
+service_accounts_deny_group: KESTREL Service Accounts
+
+# Each gMSA's Kerberos tickets use AES-256 only, never RC4.
+service_accounts_gmsa_encryption: AES256

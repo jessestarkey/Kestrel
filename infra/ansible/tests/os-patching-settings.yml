@@ -1,0 +1,32 @@
+---
+# Checks the patching role and playbook without reaching a host.
+# Run from infra/ansible: ansible-playbook tests/os-patching-settings.yml
+- name: Check the patching settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/os_patching/defaults/main.yml
+  vars:
+    patch_month: 2028-04
+    repo: "{{ lookup('ansible.builtin.template', '../roles/os_patching/templates/kestrel-snapshot.repo.j2') }}"
+    plays: "{{ lookup('ansible.builtin.file', '../patch-servers.yml') | from_yaml }}"
+    rings: "{{ lookup('ansible.builtin.file', '../../vpmp/rings.yaml') | from_yaml }}"
+  tasks:
+    - name: Every ring installs the same signed monthly snapshot
+      ansible.builtin.assert:
+        that:
+          - repo is search('baseurl=https://artifactory.kestrel.mil/artifactory/rhel9-snapshots/2028-04/baseos')
+          - repo is search('baseurl=https://artifactory.kestrel.mil/artifactory/rhel9-snapshots/2028-04/appstream')
+          - repo | regex_findall('gpgcheck=1') | length == 2
+          - repo is not search('enabled=1')
+
+    - name: A failure stops the ring, and production and firmware go one host at a time
+      ansible.builtin.assert:
+        that:
+          - plays[1].max_fail_percentage == 0
+          - plays[1].serial is search('ring_2_serial')
+          - rings.linux.ring_2_serial == 1
+          - plays[2].serial == 1
+          - plays[2].max_fail_percentage == 0
+          - plays[1].roles == ['os_patching']

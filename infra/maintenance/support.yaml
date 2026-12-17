@@ -1,0 +1,99 @@
+# Support agreements and spare parts. DI-2.4.3, under CMP Section 14.
+#
+# One entry per component class whose failure the mission cannot absorb. Its recovery
+# objective comes from infra/inventory/business-impact.yaml, and the time to restore it
+# must fit inside that objective's recovery time. A component is restored one of two
+# ways, and its entry names both:
+#   agreement   the supplier replaces the failed part, within replace_hours of the call
+#   spare       a spare held on site is swapped in, within swap_hours
+# restore_hours is the faster of the two, plus rebuild_hours to bring the component back
+# into service from its baseline and backup. Where the agreement alone cannot meet the
+# objective, a spare is held. The alternate site holds its own spares, since a courier
+# cannot reach it as fast. check.py tests this file against the supplier register and the
+# recovery objectives.
+#
+# NOTIONAL: KESTREL is fictional, so these agreement terms and spare counts are invented,
+# and each is confirmed against the signed agreement.
+
+components:
+  - id: hsm
+    what: The nShield 5 HSMs, at the data center and the alternate site
+    supplier: entrust
+    objective: 4h
+    agreement: { level: "Next business day hardware replacement", replace_hours: 24 }
+    spare: { held: "1 unit at each site, uninitialized, in the Tier 0 safe", swap_hours: 1 }
+    rebuild_hours: 2
+    why: The issuing authorities and the pipeline's signing keys stop without an HSM, and the security world restores to a spare under the ceremony in the KMP
+
+  - id: hub-firewalls
+    what: The data center hub's PA-Series pair and the alternate site firewall pair
+    supplier: palo-alto
+    objective: 4h
+    agreement: { level: "Four-hour hardware replacement", replace_hours: 4 }
+    spare: { held: "1 chassis at the data center, configured from Panorama on arrival", swap_hours: 2 }
+    rebuild_hours: 1
+    redundant: true
+    why: Every flow between the data center and the cloud crosses the pair, and its peer carries traffic only while the failed unit is replaced
+
+  - id: identity-servers
+    what: The KVM hosts that run the domain controllers, AD FS, and the issuing authorities
+    supplier: red-hat
+    objective: 4h
+    agreement: { level: "Red Hat's premium software support, for the hypervisor only", replace_hours: null }
+    spare: { held: "One host's capacity kept free in each site's cluster, so guests restart on a surviving host", swap_hours: 1 }
+    rebuild_hours: 1
+    redundant: true
+    # No contract covers the server hardware itself, so a failed host stays out of the
+    # cluster until a part is bought. The free capacity carries the guests meanwhile.
+    hardware_agreement: none
+    why: Sign-in and certificate issuance stop without the directory, and the guests restart from shared storage on another host
+
+  - id: fabric
+    what: The data center's ACI leaf and spine switches and the APIC cluster
+    supplier: cisco
+    objective: 4h
+    agreement: { level: "Four-hour onsite hardware replacement", replace_hours: 4 }
+    spare: { held: "1 leaf switch at the data center", swap_hours: 1 }
+    rebuild_hours: 1
+    redundant: true
+    why: Every data center segment rides the fabric, and the APIC pushes the replacement's policy
+
+  - id: time-servers
+    what: The SyncServer S650 time servers
+    supplier: microchip
+    objective: 4h
+    agreement: { level: "Advance replacement", replace_hours: 72 }
+    spare: { held: "1 unit at the data center", swap_hours: 2 }
+    rebuild_hours: 1
+    redundant: true
+    why: Certificate validation and log correlation drift without trusted time, and the second unit holds it only until the first is replaced
+
+  - id: object-store
+    what: The StorageGRID nodes holding the data lake zones
+    supplier: netapp
+    objective: 24h
+    agreement: { level: "Four-hour parts replacement", replace_hours: 4 }
+    spare: { held: "2 drives per storage node model at the data center", swap_hours: 1 }
+    rebuild_hours: 8
+    redundant: true
+    why: Collection and analysis stop within a day without the data lake, and erasure coding rebuilds a node's objects after the swap
+
+  - id: backup-repositories
+    what: The Veeam hardened repositories at both sites
+    supplier: veeam
+    objective: 24h
+    agreement: { level: "Veeam's production support, for the software only", replace_hours: null }
+    spare: { held: "2 drives per repository at each site", swap_hours: 1 }
+    rebuild_hours: 6
+    hardware_agreement: none
+    why: Recovery of every other component depends on its backups
+
+  - id: ground-control-stations
+    what: Ground control stations and launch and recovery equipment, from Phase 3
+    supplier: aircraft-manufacturer
+    objective: 4h
+    agreement: { level: "The manufacturer's depot exchange", replace_hours: 72 }
+    spare: { held: "1 spare station at each operating site", swap_hours: 2 }
+    rebuild_hours: 1
+    phase: 3
+    why: An aircraft without its command link is a flight safety event, so the spare station takes over within the objective

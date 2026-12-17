@@ -19,7 +19,7 @@ WORK = 'infra/identity/workloads.yaml'
 ROT = 'infra/kubernetes/secret-rotation/rotator.yaml'
 CASES = {
     'a secret the vault holds but the register omits': (REG, '  - { name: dtrack-kek, vault: plat-prod, class: generated, rotation: pipeline, cadence_days: 365, owner: Platform Team }\n', ''),
-    'a registered secret the vault does not hold': (PLAT, '  confluence-license         = "Confluence Data Center\'s license key"\n', ''),
+    'a registered secret the vault does not hold': (PLAT, '  confluence-license          = "Confluence Data Center\'s license key"\n', ''),
     'a rotator secret on a yearly cadence': (REG, 'name: confluence-db-password, vault: plat-prod, class: generated, rotation: rotator, cadence_days: 30,', 'name: confluence-db-password, vault: plat-prod, class: generated, rotation: rotator, cadence_days: 365,'),
     'an issued secret given to the rotator': (REG, 'name: confluence-license, vault: plat-prod, class: issued, rotation: owner,', 'name: confluence-license, vault: plat-prod, class: issued, rotation: rotator,'),
     'an issued secret with no issuer': (REG, ', issuer: Atlassian }', ' }'),

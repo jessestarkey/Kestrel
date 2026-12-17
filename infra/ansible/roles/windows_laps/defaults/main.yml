@@ -1,0 +1,23 @@
+---
+# Windows LAPS on every Windows host but the domain controllers. ID-1.5.4, under
+# infra/identity/tier0.yaml and AMP Section 3.
+#
+# Each host's built-in Administrator gets a unique random password, kept encrypted in
+# Active Directory and readable only by its tier's administrators. The workstation
+# break-glass account stays outside LAPS (AMP Section 11). Domain controllers have no
+# local accounts, and their restore mode passwords stay sealed with the break-glass set.
+windows_laps_register_file: "{{ playbook_dir }}/../identity/tier0.yaml"
+windows_laps_settings: "{{ (lookup('ansible.builtin.file', windows_laps_register_file) | from_yaml).rotation.laps }}"
+windows_laps_domain_dn: DC=kestrel,DC=mil
+
+# The Group Policy root, which Microsoft keeps apart from the CSP root. Settings are
+# never merged across roots, so only this one is written.
+windows_laps_policy_key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
+
+# The OUs each tier's hosts sit in, below the KESTREL OU, for the directory permissions.
+windows_laps_ous:
+  tier0: ["OU=Privileged Access Workstations,OU=Tier 0", "OU=Servers,OU=Tier 0"]
+  tier1: ["OU=Servers"]
+
+# A host's tier, which picks who may read its password. Tier 0 unless a group says so.
+windows_laps_tier: tier0

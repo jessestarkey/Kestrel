@@ -9,7 +9,7 @@
 | Story | [ID-2.3](https://github.com/jessestarkey/Kestrel/issues/70) |
 | Issue | [#73](https://github.com/jessestarkey/Kestrel/issues/73) |
 | Performed by | Platform Team, with Tomás Herrera (ISSO) |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
+| Approved by | Configuration Control Board, through AMP version 2.5 and CCB-2027-095 |
 | Controls supported | SI-10 (partial), SI-10(5) (partial) |
 
 ## What Was Done

@@ -1,0 +1,58 @@
+# Security directives received and their compliance. DI-4.8.8, under VPMP Section 6.
+#
+# Each IAVM notice (IAVA, IAVB, or IAVT) and each tasking order the CSSP relays is one
+# entry, opened the day it arrives with one Jira ticket. ACAS maps a notice to the hosts it
+# affects, and the Security Team adds what ACAS cannot scan from Jira Service Management
+# Assets. The directive's own compliance date governs, unless the VPMP tier deadline of a
+# matching finding is sooner. A directive that cannot be met needs the directive
+# authority's extension and a POA&M item before its date passes.
+#
+# An entry looks like this:
+#   - id: 2028-A-0007                # the notice number, or the order's identifier
+#     kind: IAVA                     # IAVA, IAVB, IAVT, or Tasking order
+#     title: What it fixes
+#     received: 2028-02-14
+#     ticket: SEC-101
+#     cves: [CVE-...]
+#     compliance_date: 2028-03-06
+#     assets: [inventory names]      # every affected asset, empty only if none is affected
+#     status: compliant              # open, compliant, extended, or not applicable
+#     compliant_on: 2028-03-02       # for compliant
+#     extension: { by: the directive authority, until: date, poam: POAM-... }   # for extended
+#     reported: [2028-03-02]         # each report through the CSSP's channel
+#
+# NOTIONAL: KESTREL is fictional, so these notice numbers, titles, and dates are invented.
+directives:
+  - id: 2028-A-0011
+    kind: IAVA
+    title: Remote code execution in the Windows Server DNS client, fixed in the February cumulative update
+    received: 2028-02-16
+    ticket: SEC-118
+    cves: [CVE-2028-21004]
+    compliance_date: 2028-03-08
+    assets: [dc-adds-01, dc-adds-02, alt-adds-01, dc-adfs-01, dc-adfs-02, alt-adfs-01, dc-ca-01, dc-ca-02, dc-cm-01, dc-vbr-01, dc-vault-01, alt-vault-01, dc-pvwa-01]
+    status: compliant
+    compliant_on: 2028-03-04
+    reported: [2028-02-17, 2028-03-04]
+  - id: 2028-B-0004
+    kind: IAVB
+    title: Privilege escalation in the RHEL 9 polkit package
+    received: 2028-03-01
+    ticket: SEC-124
+    cves: [CVE-2028-1187]
+    compliance_date: 2028-04-12
+    assets: [dc-dns-01, dc-dns-02, alt-dns-01, dc-app-01, dc-app-02, dc-imagebuild-01, dc-aapdb-01]
+    status: compliant
+    compliant_on: 2028-03-21
+    reported: [2028-03-02, 2028-03-21]
+  - id: 2028-T-0002
+    kind: IAVT
+    title: Default credentials on a storage appliance's support account, in a product line KESTREL does not run
+    received: 2028-03-09
+    ticket: SEC-127
+    cves: []
+    compliance_date: 2028-04-30
+    assets: []
+    status: not applicable
+    reported: [2028-03-10]
+    # ACAS and the inventory found no instance of the product.

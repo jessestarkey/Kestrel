@@ -1,0 +1,59 @@
+{
+  "name": "kestrel-sql-entra-only",
+  "properties": {
+    "displayName": "KESTREL: Azure SQL servers accept only Entra ID authentication",
+    "description": "Deny turning off Microsoft Entra-only authentication on an Azure SQL logical server, so no SQL login can sign in. Mirrors Microsoft built-in b3a22bc9-66de-45fb-98fa-00f5df42f41a, Azure SQL Database should have Microsoft Entra-only authentication enabled.",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "KESTREL",
+      "version": "1.0.0",
+      "saberActivity": "DI-3.3.2",
+      "nistControls": [
+        "CM-2",
+        "IA-2"
+      ],
+      "mirrorsBuiltIn": "b3a22bc9-66de-45fb-98fa-00f5df42f41a"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Deny",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Audit while a baseline is being adopted, then Deny."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Sql/servers/azureADOnlyAuthentications"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Sql/servers/azureADOnlyAuthentications/azureADOnlyAuthentication",
+                "exists": false
+              },
+              {
+                "field": "Microsoft.Sql/servers/azureADOnlyAuthentications/azureADOnlyAuthentication",
+                "equals": false
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

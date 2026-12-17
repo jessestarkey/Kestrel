@@ -1,6 +1,6 @@
 ---
 # Builds KESTREL's AD CS certificate templates and publishes each to its issuing
-# authority. DA-3.7.1. Run against one domain controller, since templates live in the
+# authority, with the enrollment rights and subject sources ID-1.5.2 sets. DA-3.7.1. Run against one domain controller, since templates live in the
 # directory's configuration partition.
 - name: Build the certificate templates
   hosts: domain_controllers[0]

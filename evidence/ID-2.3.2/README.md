@@ -9,7 +9,7 @@
 | Story | [ID-2.3](https://github.com/jessestarkey/Kestrel/issues/70) |
 | Issue | [#72](https://github.com/jessestarkey/Kestrel/issues/72) |
 | Performed by | Platform Team, with Tier 0 administrators Owen Pritchard and Lena Marsh for the AD FS farm |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
+| Approved by | Configuration Control Board, through AMP version 2.5 and CCB-2027-095 |
 | Controls supported | IA-2(10) (full, with SSO Planning) |
 
 ## What Was Done

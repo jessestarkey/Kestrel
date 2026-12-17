@@ -1,0 +1,104 @@
+# KESTREL's secret scanning, at the four points the SADD names. AP-2.4.1 to AP-2.4.4,
+# under ASP Section 3.
+#
+#   1. pre_commit      the Gitleaks hook on performer laptops, before a commit exists
+#   2. push_protection GitLab's secret push protection, which rejects a push
+#   3. pipeline        GitLab pipeline secret detection, in every pipeline
+#   4. history         a weekly full-history scan, and a sweep of each new repository
+#
+# The rules live in gitleaks.toml and secret-detection-ruleset.toml. The policies live in
+# ../security-policies/policy.yml. check_secret_detection.py holds all of them to this
+# file and the ASP.
+
+gitlab:
+  version: "17.11"
+  tier: Ultimate
+
+pre_commit:
+  tool: gitleaks
+  version: v8.24.2
+  config: pre-commit-config.yaml
+  # The performer's developers install the hook under the interconnection agreement.
+  # Its Gitleaks binary comes from Artifactory's mirror of the GitHub release.
+  installed_by: The performer, on every laptop used for KESTREL work
+  bypass: SKIP=gitleaks skips it, so it does not enforce
+
+# Secret push protection is generally available from GitLab 17.5 and scans only the
+# pushed diff from 17.11. On 17.11 the instance setting can be Available but not
+# Enforced, which arrives in 19.0, so the Platform Team turns it on for the whole KESTREL
+# group through PUT /groups/:id/security_settings, with no project excluded.
+push_protection:
+  instance_setting: Available
+  group: kestrel
+  api: PUT /groups/:id/security_settings
+  secret_push_protection_enabled: true
+  projects_to_exclude: []
+  # GitLab uses its high-confidence default patterns at push and does not read a custom
+  # ruleset there, so KESTREL's own formats are caught at the pipeline instead.
+  custom_rules: false
+  limits: A file or diff over 1 MiB, a binary file, or a push changing more than 3,150 paths or 350,000 lines is not scanned at push, and the pipeline scans it instead.
+  # A push can skip protection with a push option or a commit message. GitLab records
+  # each skip as an audit event, and Splunk raises it.
+  skip_methods: ["git push -o secret_push_protection.skip_all", "[skip secret push protection] in a commit message"]
+  skip_detection: Secret push protection skipped
+  # Who may skip, and what a skip means. A skip is a disclosure until the Security Team
+  # adjudicates it a false positive.
+  overrides:
+    approvers: [Security Team]
+    record: The skip's justification on the project's Jira security ticket, linked from the audit event
+    default: disclosure
+
+pipeline:
+  analyzer: GitLab pipeline secret detection, from Artifactory's security-products mirror
+  every_pipeline: true
+  ruleset: secret-detection-ruleset.toml
+  # A new finding, including one dismissed in the merge request, blocks the merge until
+  # the Security Team approves it as a false positive.
+  merge_approvers: kestrel/security-team
+
+history:
+  schedule: "0 2 * * 0"
+  historic: true
+  # Re-run the full sweep for a repository when it is onboarded, after any force push,
+  # and when the analyzer's rules change.
+  rerun_on: [new repository, force push, new detector rules]
+  # A secret found in history is rotated first and removed second, since clones, forks,
+  # and backups still hold a value removed from history.
+  remediation_order: [rotate, revoke, remove]
+
+# Each KESTREL rule with a line it must find and a line it must pass. Every secret here
+# carries the notionalsample stop word or an allowlisted value, so the sample itself is
+# never reported.
+samples:
+  kestrel-bind-password:
+    finds: 'ldap_bind_password = "NotionalSample-Bind-91"'
+    passes: 'ldap_bind_password = var.ldap_bind_password'
+  kestrel-state-passphrase:
+    finds: 'state_passphrase = "NotionalSample-State-7731"'
+    passes: 'state_passphrase = "${var.state_passphrase}"'
+  kestrel-splunk-hec-token:
+    finds: 'Authorization: Splunk 5a1e0000-0000-4000-8000-00000000c0de'
+    passes: 'Authorization: Splunk <HEC token, set from Key Vault>'
+  kestrel-atlassian-pat:
+    finds: 'jira_token: NotionalSampleAbCdEfGhIjKlMnOpQrStUvWxYz0123'
+    passes: 'jira_token: $JIRA_TOKEN'
+
+# The first full-history sweep. The program's repositories stand in for KESTREL's GitLab
+# projects, and this repository's own history was swept with Gitleaks v8.24.2 and its
+# default rules. Every finding was adjudicated by the Security Team, and each false
+# positive's exact value went into the allowlist. No finding was a live credential, so
+# nothing needed rotating.
+sweeps:
+  - repository: Kestrel
+    head: f0de4273e592caf2d1b4e2a4b8343c79dbecc1c7
+    commits: 262
+    tool: gitleaks v8.24.2, default rules
+    findings:
+      - { rule: gitlab-pat, file: infra/pipeline/scripts/test_ci_variable_audit.py, verdict: false-positive, reason: "A made-up token in a test, never a credential" }
+      - { rule: gitlab-pat, file: infra/pipeline/test_check_credentials.py, verdict: false-positive, reason: "A made-up token in a test case, never a credential" }
+      - { rule: generic-api-key, file: infra/crypto/keys/check_separation.py, count: 5, verdict: false-positive, reason: "Azure built-in role IDs, which Microsoft publishes" }
+      - { rule: generic-api-key, file: infra/landing-zone/modules/aks/tests/aks.tftest.hcl, verdict: false-positive, reason: "A placeholder key version in a test" }
+      - { rule: generic-api-key, file: docs/03-sadd/02-identity.md, count: 4, verdict: false-positive, reason: "Affected Components values in generated prose" }
+      - { rule: generic-api-key, file: docs/03-sadd/07-data.md, verdict: false-positive, reason: "An Affected Components value in generated prose" }
+    rotated: []
+    rescan: Clean with gitleaks.toml, at the same head

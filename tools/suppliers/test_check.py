@@ -20,11 +20,11 @@ CASES = {
     'a recheck after its reassessment': ('{assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}', '{assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-09}'),
     'an award with no SPRS check': ('checks: {sprs: 104, sprs_checked: 2027-09-17, exclusions_checked: 2027-09-17}', 'checks: {sprs: 104, exclusions_checked: 2027-09-17}'),
     'an award under do not award': ('    decision: proceed\n    awarded: 2027-12-20\n', '    decision: do not award\n    awarded: 2027-12-20\n'),
-    'an open finding past due': ('        due: 2028-03-31\n        state: open\n        jira: SCRM-11\n', '        due: 2027-12-01\n        state: open\n        jira: SCRM-11\n'),
+    'an open finding past due': ('        due: 2028-03-31\n        state: open\n        jira: SCRM-11\n        escalated: 2028-03-31\n', '        due: 2027-12-01\n        state: open\n        jira: SCRM-11\n'),
     'a Tier 1 reassessment two years out': ('    next_reassessment: 2028-06-03\n', '    next_reassessment: 2029-06-03\n'),
     'an overdue reassessment': ('    assessments: [2026-10-05, 2027-10-04]\n    rechecks:\n      - {assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}\n    decision: proceed\n    awarded: 2026-10-30\n    next_reassessment: 2028-10-04\n',
                                 '    assessments: [2026-10-05]\n    decision: proceed\n    awarded: 2026-10-30\n    next_reassessment: 2027-10-05\n'),
-    'a past-due finding not escalated': ('        due: 2028-03-31\n        state: open\n        jira: SCRM-11\n', '        due: 2027-12-01\n        state: open\n        jira: SCRM-11\n'),
+    'a past-due finding not escalated': ('        due: 2028-03-31\n        state: open\n        jira: SCRM-11\n        escalated: 2028-03-31\n', '        due: 2027-12-01\n        state: open\n        jira: SCRM-11\n'),
     'an escalation with no decision': ("        decision: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block.\n", ''),
     'a finding with no Jira key': ('        jira: SCRM-15\n', ''),
 }

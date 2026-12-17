@@ -106,6 +106,8 @@ suppliers:
         due: 2028-03-31
         state: open
         jira: SCRM-16
+        escalated: 2028-03-31
+        decision: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. The supply chain lead asks CyberArk for its roadmap for the self-hosted product at its reassessment, due 2028-05-12, and the finding stays open until the answer is recorded.
 
   palo-alto:
     name: Palo Alto Networks
@@ -116,16 +118,21 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 108, sprs_checked: 2027-04-19, exclusions_checked: 2027-04-19}
-    assessments: [2027-04-20]
+    # Reassessed 2028-04-20: the questionnaire answered again, reporting the CyberArk
+    # acquisition that SCRM-16 already tracks and no other ownership change. The SOC 2 Type II
+    # report is still in force and the SPRS score is unchanged. No exclusion was found.
+    assessments: [2027-04-20, 2028-04-20]
+    rechecks:
+      - {assessment: 2028-04-20, sprs: 108, sprs_checked: 2028-04-18, exclusions_checked: 2028-04-18}
     decision: proceed
     awarded: 2027-05-24
-    next_reassessment: 2028-04-20
+    next_reassessment: 2029-04-20
     findings: []
 
   entrust:
     name: Entrust
     contracts: [C10]
-    products: nShield 5 HSMs
+    products: nShield 5 HSMs and KeyControl Vault for KMIP
     reach: [keys]
     tier: 1
     foci: None reported
@@ -224,10 +231,15 @@ suppliers:
     foci: Headquartered in Sweden, with its United States operations in California. Recorded as a tiering input and referred to the PSO.
     evidence: [FIPS 140-3 certificate]
     checks: {sprs: 95, sprs_checked: 2027-04-30, exclusions_checked: 2027-04-30}
-    assessments: [2027-05-03]
+    # Reassessed 2028-05-03: the questionnaire answered again with no ownership change, the
+    # FIPS 140-3 certificate still active, and the SPRS score unchanged. No exclusion was
+    # found, and the PSO's FOCI referral stands with nothing new reported.
+    assessments: [2027-05-03, 2028-05-03]
+    rechecks:
+      - {assessment: 2028-05-03, sprs: 95, sprs_checked: 2028-05-01, exclusions_checked: 2028-05-01}
     decision: proceed
     awarded: 2027-06-07
-    next_reassessment: 2028-05-03
+    next_reassessment: 2029-05-03
     findings: []
 
   aircraft-manufacturer:
@@ -437,6 +449,8 @@ suppliers:
         due: 2028-03-31
         state: open
         jira: SCRM-11
+        escalated: 2028-03-31
+        decision: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding, now due 2028-06-30. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand.
 
   nozomi:
     name: Nozomi Networks

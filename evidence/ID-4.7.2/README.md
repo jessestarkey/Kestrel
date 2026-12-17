@@ -9,7 +9,7 @@
 | Story | [ID-4.7](https://github.com/jessestarkey/Kestrel/issues/166) |
 | Issue | [#168](https://github.com/jessestarkey/Kestrel/issues/168) |
 | Performed by | Platform Team, with Kendra Voss (ISSO) |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
+| Approved by | Configuration Control Board, through AMP version 2.5 and CCB-2027-095 |
 | Controls supported | MA-4(3) (full), PS-7 (partial), MA-4 (partial) |
 
 ## What Was Done

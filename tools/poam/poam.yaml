@@ -37,11 +37,13 @@ items:
     resources: Platform Team network engineers, to split the VDI spoke's pool subnet and add the CSSP's own rule to Splunk under F17
     opened: 2028-02-04
     milestones:
-      - { due: 2028-04-30, action: Split the VDI spoke's host pool range so the CSSP pool has its own subnet }
+      - { due: 2028-05-31, action: Split the VDI spoke's host pool range so the CSSP pool has its own subnet }
       - { due: 2028-06-15, action: Add the CSSP pool's rule to Splunk under F17 and revise IRP Section 8 }
     scheduled_completion: 2028-06-30
+    # The completion date did not move, so the item stays Ongoing (RK-1.8.2, 2028-04 review).
     status: Ongoing
-    rebaselines: []
+    rebaselines:
+      - { date: 2028-04-28, field: milestone 1, from: 2028-04-30, to: 2028-05-31, reason: "The Platform Team had not started the split because its network engineers spent April on the insecure protocol, edge firewall, and DNS work. No VDI host pool is deployed yet, so the shared range exposes nothing meanwhile." }
   - id: POAM-2028-002
     weakness: US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path to a hub, and a copy of the OpenTofu state, so the cloud spokes could not be rebuilt there
     source: { kind: Requirement gap, ref: SIP 0.28, RC-3.3's rebuild prerequisites }
@@ -71,5 +73,20 @@ items:
       - { due: 2028-08-31, action: Run the DA-3.1.3 estate scan and name each use's module and certificate }
       - { due: 2028-11-30, action: Replace or reconfigure any use that has no validated module }
     scheduled_completion: 2028-12-31
+    status: Ongoing
+    rebaselines: []
+  - id: POAM-2028-004
+    weakness: Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate
+    source: { kind: Continuous monitoring, ref: RK-1.8.2 2028-04 review, the threat model register's due dates }
+    method: review
+    controls: [SA-15, RA-3]
+    severity: Medium
+    owner: Security Team
+    resources: The Platform Team and each product's owner to build the models on the register's engine, and the PMO ISSE for each design gate review
+    opened: 2028-04-28
+    milestones:
+      - { due: 2028-06-30, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
+      - { due: 2028-08-31, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
+    scheduled_completion: 2028-08-31
     status: Ongoing
     rebaselines: []

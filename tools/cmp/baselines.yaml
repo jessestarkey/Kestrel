@@ -258,6 +258,33 @@ baselines:
   # Baselines built alongside this plan's approval for network devices, storage, and
   # platform services and applications are added below, each under its class.
 
+  - id: insecure-protocols
+    name: Prohibited protocols, their replacements, and the cleartext each rule still permits
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/insecure-protocols.yaml]
+    checked_by: infra/network/check_insecure_protocols.py
+    cmp_section: 6
+    status: built
+
+  - id: waf-policies
+    name: Per-application web application firewall policies
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/waf.yaml, infra/landing-zone/edge]
+    checked_by: infra/network/check_waf.py
+    cmp_section: 10
+    status: built
+
+  - id: trusted-dns
+    name: Recursive resolvers, response policy, and KESTREL's signed public zone
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/dns.yaml, infra/ansible/roles/dns_security]
+    checked_by: infra/network/check_dns.py
+    cmp_section: 12
+    status: built
+
   - id: network-device-baselines
     name: Network device hardening baselines, management plane, and IPv6 disposition
     class: network
@@ -328,4 +355,52 @@ baselines:
     held_in: [infra/identity/sso.yaml, infra/ansible/roles/adfs_federation]
     checked_by: infra/identity/check_sso.py
     cmp_section: 4
+    status: built
+
+  # Storage, database, maintenance, end-of-support, and inventory access baselines, built
+  # with DI-3.3, DI-2.4, DI-2.3.3, and DI-1.4.1.
+
+  - id: storage-database-baselines
+    name: Storage and database baselines, with each data lake zone's bucket policy
+    class: code
+    owner: Platform Team
+    held_in: [infra/storage]
+    checked_by: infra/storage/check.py
+    cmp_section: 4
+    status: built
+
+  - id: postgresql-hardening
+    name: Self-hosted PostgreSQL hardening role
+    class: host-config
+    owner: Platform Team
+    held_in: [infra/ansible/roles/postgresql_hardening]
+    checked_by: tests/postgresql-hardening-settings.yml
+    cmp_section: 4
+    status: built
+
+  - id: maintenance
+    name: Maintenance record, approved maintenance tools, and support agreements and spares
+    class: assets
+    owner: IT Operations
+    held_in: [infra/maintenance]
+    checked_by: infra/maintenance/check.py
+    cmp_section: 14
+    status: built
+
+  - id: refresh-forecast
+    name: End-of-support forecast and refresh plans
+    class: assets
+    owner: Platform Team
+    held_in: [infra/inventory/refresh.yaml]
+    checked_by: infra/inventory/refresh.py
+    cmp_section: 3
+    status: built
+
+  - id: inventory-access
+    name: Inventory, discovery, and tagging access
+    class: assets
+    owner: Platform Team
+    held_in: [infra/inventory/access.yaml]
+    checked_by: infra/inventory/check_access.py
+    cmp_section: 1
     status: built

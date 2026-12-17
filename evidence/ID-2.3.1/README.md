@@ -9,7 +9,7 @@
 | Story | [ID-2.3](https://github.com/jessestarkey/Kestrel/issues/70) |
 | Issue | [#71](https://github.com/jessestarkey/Kestrel/issues/71) |
 | Performed by | Platform Team (Ruth Castellanos, chief engineer), with Priya Raman (ISSO) |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
+| Approved by | Configuration Control Board, through AMP version 2.5 and CCB-2027-095 |
 | Controls supported | IA-2(10) (full, with SSO Configuration) |
 
 ## What Was Done

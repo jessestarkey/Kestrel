@@ -86,7 +86,7 @@ Not applicable. This change went through normal review.
 |---|---|---|
 | SCA review | Pending | The SCA sees this record with the SADD 0.9 review |
 | AO decision | Not required | The change is not significant |
-| Reported in Periodic Authorization Status Reporting (`GV-5.10.3`) | The first quarterly report after the interim authorization to test | Pending |
+| Reported in Periodic Authorization Status Reporting (`GV-5.10.3`) | The first quarterly report after the interim authorization to test | 2028-03-31, in the 2028-Q1 report |
 
 **Documentation updates required:**
 

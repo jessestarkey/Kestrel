@@ -18,7 +18,7 @@ CASES = {
     'an allow open at both ends': ('    source: [plat-prod-runners]\n    destination: [plat-devtest, ml-devtest, mt1-devtest, mt2-devtest]', '    source: [any]\n    destination: [any]'),
     'a missing final deny': ("  - name: deny-everything-else\n    flows: []\n    from: [any]\n    to: [any]\n    source: [any]\n    destination: [any]\n    applications: [any]\n    action: deny\n", ''),
     'a spoke address that does not match its file': ('  mt2-prod: 10.20.160.0/20', '  mt2-prod: 10.20.176.0/20'),
-    'a management network sending more than logs': ('    applications: [ssl, syslog]\n    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.', '    applications: [ssl, syslog, ssh]\n    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.'),
+    'a management network sending more than logs': ('    applications: [ssl]\n    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.', '    applications: [ssl, ssh]\n    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.'),
     'a log rule left on application-default': ('    services: [kestrel-syslog-tls]\n    action: allow\n\n  # The vulnerability scanners.', '    action: allow\n\n  # The vulnerability scanners.'),
     'a Splunk listener port the log services miss': ('kestrel-syslog-tls: { protocol: tcp, port: "6514-6518" }', 'kestrel-syslog-tls: { protocol: tcp, port: "6514-6515" }'),
     'an undefined service': ('    services: [kestrel-syslog-tls, kestrel-splunk-forwarding, kestrel-splunk-hec]', '    services: [kestrel-syslog-tls, kestrel-splunk-s2s, kestrel-splunk-hec]'),

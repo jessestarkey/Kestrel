@@ -1,0 +1,96 @@
+# KESTREL's end-of-support forecast and refresh plans. DI-2.3.3, under CMP Section 3.
+#
+# One entry per platform KESTREL runs on its own: an operating system, a database
+# engine, a hardware model, or an appliance line. Managed services the provider keeps
+# current carry service-managed in the inventory and are not listed. end_of_support is
+# the date the vendor stops security updates, the same date the inventory's
+# end-of-support tag holds for each asset on that platform. refresh.py reads this file on
+# the clock's date and fails when:
+#   (1) a platform falls within lead_days of its end of support with no refresh plan,
+#   (2) a refresh plan ends after the end of support it replaces, and nothing keeps the
+#       platform in service past it,
+#   (3) a platform past its end of support is not authorized to stay, by a risk
+#       acceptance in force or a CCSD tailoring action, with its offsetting controls.
+# lead_days is how long a refresh actually takes, from funding to the last host moved,
+# so the forecast warns early enough to fund and schedule the work.
+#
+# Vendor dates were read from each vendor's lifecycle page, where cited. Hardware and
+# appliance dates are NOTIONAL, since KESTREL's models are invented, and each is confirmed
+# with the vendor when the hardware is bought.
+
+lead_days_default: 365
+
+platforms:
+  - platform: Red Hat Enterprise Linux 9
+    assets: Every RHEL server at the data center, the alternate site, and the IT/OT DMZ
+    end_of_support: 2032-05-31
+    source: Red Hat's RHEL life cycle, end of Maintenance Support
+    lead_days: 540
+    refresh: null
+
+  - platform: Windows Server 2022
+    assets: The domain controllers, AD FS, issuing authorities, Configuration Manager, Veeam, and CyberArk servers
+    end_of_support: 2031-10-14
+    source: Microsoft's Windows Server 2022 lifecycle, extended support end
+    lead_days: 540
+    refresh: null
+
+  - platform: Windows 11 Enterprise version 25H2
+    assets: The privileged access workstations and every VDI session host
+    end_of_support: 2028-10-11
+    source: Microsoft's Windows 11 Enterprise and Education lifecycle, version 25H2
+    lead_days: 180
+    refresh:
+      to: The next Windows 11 Enterprise annual release, built as a new VDI golden image and PAW baseline
+      starts: 2028-06-01
+      completes: 2028-09-15
+      owner: Platform Team
+      record: The image's build in infra/images/vdi and a change under CMP Section 2
+
+  - platform: PostgreSQL 15
+    assets: Ansible Automation Platform's database, dc-aapdb-01
+    end_of_support: 2027-11-11
+    source: The PostgreSQL Global Development Group's versioning policy, final release
+    lead_days: 180
+    refresh:
+      to: The PostgreSQL release the next Ansible Automation Platform version supports, moved with that upgrade
+      starts: 2028-04-01
+      completes: 2028-06-30
+      owner: IT Operations
+      record: A change under CMP Section 2
+    # Refresh planning found this one already past support. It is carried until the
+    # upgrade under risk acceptance ACC-2028-004.
+    kept_past_support:
+      by: ACC-2028-004
+      offsetting: [pg_hba.conf admits only the controller nodes, The host sits in the management segment, pgaudit records DDL and role changes]
+      until: 2028-06-30
+
+  - platform: Microsoft SQL Server 2022
+    assets: Keyfactor Command's database
+    end_of_support: 2033-01-11
+    source: Microsoft's SQL Server 2022 lifecycle, extended support end
+    lead_days: 540
+    refresh: null
+
+  - platform: KVM host server model
+    assets: dc-kvm-01 to dc-kvm-04, alt-kvm-01, alt-kvm-02, and their management controllers
+    end_of_support: 2032-12-31
+    source: NOTIONAL, the vendor's end-of-service-life notice for the model
+    lead_days: 540
+    refresh: null
+
+  - platform: Payload processing workstation operating system
+    assets: The legacy payload processing workstation, connected only if its replacement slips
+    end_of_support: 2025-12-31
+    source: NOTIONAL, the vendor's end of security updates for the workstation's operating system
+    lead_days: 365
+    refresh:
+      to: Payload Vendor A's replacement workstation
+      starts: 2028-01-01
+      completes: 2028-12-31
+      owner: Fleet Operations
+      record: CCSD tailoring action 3
+    kept_past_support:
+      by: CCSD tailoring action 3
+      offsetting: [Its own OT zone segment, Threat Prevention at its single conduit, Trellix Application Control, Tighter Guardian and Splunk thresholds]
+      until: 2028-12-31
