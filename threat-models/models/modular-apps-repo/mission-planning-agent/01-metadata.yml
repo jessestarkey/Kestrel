@@ -1,0 +1,79 @@
+threagile_version: 1.0.0
+
+title: Planning Agent Threat Model
+
+date: DATE-PENDING
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  The mission-planning agent drafts flight plans and collection requests for Mission Team 2's operators
+  from shared reports and open collection requests (AIUC-005, High tier). It reasons with the Azure OpenAI
+  foundation model and acts only through tools that OPA authorizes call by call. Its tools read shared
+  reports and collection requests, and write drafts into the operator approval queue. Nothing it drafts
+  reaches a station until an operator approves it, and the queue then signs the plan and sends it over F34.
+  This model covers the agent, its tools, the queue, and the path to the stations. It is modeled at full
+  rigor, since the agent's output reaches the fleet.
+
+mission_criticality: mission-critical
+
+threat_landscape:
+  description: >
+    The main threats follow the OWASP agentic threat list and MITRE ATLAS. First, goal manipulation through
+    indirect prompt injection in a shared report or collection request (AML.T0051.001, OWASP T6), which
+    could steer a draft toward a wrong area or time. Second, tool misuse and privilege compromise (T2, T3),
+    where the agent calls a tool beyond what the operator's task allowed. Third, an approval that is a
+    rubber stamp (T10, overwhelming the human in the loop), so a bad plan reaches a station. Fourth, prompts
+    and plans leaking through telemetry or the provider (AML.T0024). A direct jailbreak by an operator
+    (AML.T0054) matters less, since every operator is cleared and the tools hold no write beyond drafting.
+  images:
+
+technical_overview:
+  description: >
+    An operator signs in with a CAC through the DMZ edge (F7) and asks the agent for a draft. Mission Team 2
+    Prod's Istio gateway routes the request with the operator's identity to the agent's namespace. The agent,
+    built on Semantic Kernel, sends its system prompt, the request, and its session's working memory to the
+    Azure OpenAI deployment through its private endpoint (F9), with its workload identity. Each tool call
+    passes OPA, which checks the tool and its parameters against what the operator's task authorized, and
+    runs in its own Azure Container Instances group with hypervisor isolation. The tools read shared reports
+    and collection requests over F8, read-only, and write drafts to the operator approval queue. An operator
+    reviews and approves each draft in the queue, which signs the approved plan and sends it to the stations
+    over F34.
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml, starting from the intake
+  # record ai-mission-planning-agent.yaml. The model confirms the record's answers
+  # marked [ANSWER REQUIRED]. It adds the operator's prompts and the external content
+  # the tools return, which the record left out, and corrects the record's host, since
+  # the agent runs in Mission Team 2 Prod and only calls the foundation model in ML Prod.
+  # ==============================================================================
+
+  "Feature: Authentication mechanisms": "Enterprise IdP"
+  "Feature: Session model": "IdP-issued tokens"
+  "Feature: OAuth, OIDC, and SAML roles": "None"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Containers, Managed or serverless platform services, Workload identity for cloud or platform APIs"
+  "Feature: Users and exposure": "Internal users"
+  "Feature: Authorization boundary crossings": "None"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "Rendered in a browser, Sets cookies"
+  "Feature: Code execution and deserialization": "None"
+  "Feature: Interfaces exposed": "Internal or service-to-service API"
+  "Feature: Content handling": "None"
+  "Feature: Platform features": "None"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Custom-developed code, CI/CD pipeline the team runs, Container images the team builds"
+  "Feature: AI use and model sourcing": "Vendor-hosted model, Model served in production"
+  "Feature: AI deployment": "None"
+  "Feature: Agent capabilities": "Tool calls"
+  "Feature: AI inputs and outputs": "Prompts from end users, External content read by the model, Output used for consequential decisions, Output that can reach OT or safety-critical processes"
+  "Feature: In-use and client-side data": "None"
+  "Feature: Sensitive data handled": "None"
+  "Feature: Vendor-hosted or SaaS components": "Yes"
+  "Feature: Data that requires backup": "No"

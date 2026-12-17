@@ -57,6 +57,10 @@ isse = next((m.get('holder') for m in board.get('members', []) if m.get('positio
 
 
 def day(v):
+    # DATE-PENDING is a lane's placeholder for a review the coordinator dates. Until it is
+    # filled it reads as the clock's date.
+    if str(v).strip() == 'DATE-PENDING':
+        return clock
     return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
 
 

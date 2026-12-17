@@ -1,0 +1,214 @@
+# TM-006, cloud detection (AIUC-002). Data-flow rigor.
+# build_models.py turns this spec into the model's generated fragments.
+register: TM-006
+application: Cloud detection
+folder: cloud-detection
+
+header: |
+  The library blocks that apply to cloud detection, chosen from its feature checklist
+  (01-metadata.yml) and its technical asset tags (05-tech-assets.yml).
+
+    ARTIFICIAL INTELLIGENCE: the model serving and training technologies fire on
+      detection serving and the training cluster. No prompt reaches the models, and they
+      call no tool, keep no memory, and cite no source, so C2, C7.4, C8, C9, and C10 are
+      ruled out. Edge delivery belongs to onboard detection, TM-005.
+    DEVICE AND INFRASTRUCTURE: machine:container fires on the serving gateway and
+      detection serving, and machine:virtual on the training cluster.
+    NETWORK AND ENVIRONMENT: net:tls-terminator fires on ML Prod's Istio ingress gateway.
+      Only the TLS sections apply, since every network here is cloud-managed.
+    DETECTION: machine:container fires.
+  Identity, Application, Data, Response, and Recovery have no trigger on an in-scope
+  asset. The analysts sign in to the portal and the workbench, which call the models
+  with their own workload identities.
+
+x-devops-log: &law
+  to: law-kestrel-security
+  does: Diagnostic and container logs sent to the security workspace through Azure Monitor.
+  protocol: https
+  authn: token
+  authz: technical-user
+  sent: [security-logs]
+  ip: false
+  usage: devops
+  tags: [flow:platform-delivered]
+
+assets:
+  analyst-portal-mt1-prod:
+    out_of_scope: >
+      The analyst portal goes through Application Intake as its own application. This model covers
+      only its EO/IR inference calls and the detections it receives.
+    processed: [eo-ir-imagery, detections, workload-tokens]
+    links:
+      EO/IR Inference:
+        to: istio-ingress-ml-prod-serving
+        does: >
+          Sends EO/IR frames for inference over F16, through the cloud hub, with the portal's workload
+          identity and mutual TLS, and receives the detections.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [eo-ir-imagery, workload-tokens]
+        recv: [detections]
+  signals-workbench-mt2-prod:
+    out_of_scope: >
+      The signals workbench goes through Application Intake as its own application. This model covers
+      only its RF inference calls and the detections it receives.
+    processed: [rf-recordings, detections, workload-tokens]
+    links:
+      RF Inference:
+        to: istio-ingress-ml-prod-serving
+        does: >
+          Sends RF captures for inference over F16, through the cloud hub, with the workbench's workload
+          identity and mutual TLS, and receives the detections.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [rf-recordings, workload-tokens]
+        recv: [detections]
+  istio-ingress-ml-prod-serving:
+    processed: [eo-ir-imagery, rf-recordings, detections, workload-tokens]
+    links:
+      Detection Route:
+        to: detection-serving-ml-prod
+        does: >
+          Routes each inference request to the endpoint for its payload's model over mutual TLS, after
+          checking the caller's token against the endpoint's allowed workloads.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [eo-ir-imagery, rf-recordings]
+        recv: [detections]
+        tags: [auth:platform-issued]
+  detection-serving-ml-prod:
+    processed: [eo-ir-imagery, rf-recordings, detections, model-packages]
+    links:
+      Model Pull:
+        to: artifactory
+        does: >
+          Pulls each certified model version as a signed OCI modelcar image from the model registry
+          (F5), which Ratify verifies at admission.
+        protocol: https
+        authn: token
+        authz: technical-user
+        recv: [model-packages]
+        readonly: true
+      Serving Logs: *law
+  artifactory:
+    out_of_scope: >
+      Artifactory has its own register entry, TM-003. This model covers only the certified model versions it holds
+      for serving and receives from the release runners.
+    processed: [model-packages, signed-artifacts]
+    stored: [model-packages, signed-artifacts]
+  gitlab-runners-plat-prod:
+    out_of_scope: >
+      The runners belong to GitLab, which has its own register entry, TM-002. This model covers only the release jobs that
+      collect a trained model and publish it to the registry.
+    processed: [model-packages, signed-artifacts, workload-tokens]
+    links:
+      Trained Model Collection:
+        to: model-training-cluster
+        does: >
+          Collects each trained artifact from ML Dev/Test (F24) with the team-scoped pipeline identity,
+          to sign it with the dev/test key and bind it to its run record.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [model-packages]
+        readonly: true
+      Model Publish:
+        to: artifactory
+        does: >
+          Publishes each signed model version with its AI-BOM and certification record. Only Platform
+          Prod's release runners may write to the model registry (AISP Section 6).
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [model-packages, signed-artifacts]
+  model-training-cluster:
+    processed: [training-sets, model-packages, workload-tokens]
+    stored: [model-packages]
+    links:
+      Training Logs: *law
+  mission-data-lake:
+    out_of_scope: >
+      The mission data lake has no intake record, since the Data Team builds it as infrastructure
+      under the Data outcomes, whose controls the SSP records. This model covers the training sets the
+      ML training zone releases to ML Dev/Test.
+    processed: [training-sets]
+    stored: [training-sets]
+    links:
+      Training Release:
+        to: model-training-cluster
+        does: >
+          Releases labeled training sets and analyst corrections from the ML training zone (F4, F18),
+          with each dataset's provenance record, over the circuit and both hubs.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [training-sets]
+  law-kestrel-security:
+    processed: [security-logs]
+    stored: [security-logs]
+
+boundaries:
+  azure-government: { nested: [kestrel-cloud, azure-paas-services] }
+  kestrel-cloud: { nested: [vnet-mt1-prod, vnet-mt2-prod, vnet-ml-prod, vnet-ml-devtest, vnet-plat-prod] }
+  vnet-mt1-prod: { nested: [snet-mt1-prod-aks] }
+  snet-mt1-prod-aks: { nested: [aks-mt1-prod-prod] }
+  aks-mt1-prod-prod: { nested: [ns-mt1-prod-analyst-portal] }
+  ns-mt1-prod-analyst-portal: { inside: [analyst-portal-mt1-prod] }
+  vnet-mt2-prod: { nested: [snet-mt2-prod-aks] }
+  snet-mt2-prod-aks: { nested: [aks-mt2-prod-prod] }
+  aks-mt2-prod-prod: { nested: [ns-mt2-prod-signals-workbench] }
+  ns-mt2-prod-signals-workbench: { inside: [signals-workbench-mt2-prod] }
+  vnet-ml-prod: { nested: [snet-ml-prod-aks] }
+  snet-ml-prod-aks: { nested: [aks-ml-prod-serving-cluster] }
+  aks-ml-prod-serving-cluster: { nested: [ns-ml-prod-aks-istio-ingress, ns-ml-prod-detection-serving] }
+  ns-ml-prod-aks-istio-ingress: { inside: [istio-ingress-ml-prod-serving] }
+  ns-ml-prod-detection-serving: { inside: [detection-serving-ml-prod] }
+  vnet-ml-devtest: { nested: [snet-ml-devtest-training] }
+  snet-ml-devtest-training: { inside: [model-training-cluster] }
+  vnet-plat-prod: { nested: [snet-plat-prod-aks, snet-plat-prod-workloads] }
+  snet-plat-prod-workloads: { inside: [artifactory] }
+  snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
+  aks-plat-prod-prod: { nested: [ns-plat-prod-gitlab-runners] }
+  ns-plat-prod-gitlab-runners: { inside: [gitlab-runners-plat-prod] }
+  azure-paas-services: { inside: [law-kestrel-security] }
+  site-data-center: { nested: [seg-dc-ml-training-zone] }
+  seg-dc-ml-training-zone: { inside: [mission-data-lake] }
+
+runtimes:
+  pool-ml-prod-apps: [istio-ingress-ml-prod-serving, detection-serving-ml-prod]
+  pool-mt1-prod-apps: [analyst-portal-mt1-prod]
+  pool-mt2-prod-apps: [signals-workbench-mt2-prod]
+  pool-plat-prod-runners: [gitlab-runners-plat-prod]
+
+requirements:
+  Device and Infrastructure:
+    sections: [CM-14, CM-7, SC-7(21), SC-5, AC-6, CM-6, SI-2, SI-4, AC-17, SC-28]
+  Network and Environment:
+    sections: [ASVS V12.1, ASVS V12.3]
+  Artificial Intelligence:
+    sections: all
+    not_applicable:
+      AISVS C2.1: no prompt or natural-language content reaches the models, which read only sensor frames (see the AI inputs and outputs checklist item).
+      AISVS C2.2: no prompt or natural-language content reaches the models, which read only sensor frames (see the AI inputs and outputs checklist item).
+      AISVS C4.3: no model in this use case runs on an edge device, since onboard detection is TM-005 (see the AI deployment checklist item).
+      AISVS C5.3: the endpoints serve one program and hold no tenant data (see the Multi-tenancy checklist item).
+      AISVS C7.4: the models cite no source (see the Agent capabilities checklist item).
+      AISVS C8.1: the models keep no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.2: the models keep no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.3: the models keep no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C9.1: the models call no tools (see the Agent capabilities checklist item).
+      AISVS C9.2: the models call no tools (see the Agent capabilities checklist item).
+      AISVS C9.3: the models call no tools (see the Agent capabilities checklist item).
+      AISVS C9.4: no agent is involved (see the Agent capabilities checklist item).
+      AISVS C9.5: no agent is involved (see the Agent capabilities checklist item).
+      AISVS C9.6: no agent is involved (see the Agent capabilities checklist item).
+      AISVS C10.1: no MCP server is involved (see the Agent capabilities checklist item).
+      AISVS C10.2: no MCP server is involved (see the Agent capabilities checklist item).
+      AISVS C10.3: no MCP server is involved (see the Agent capabilities checklist item).
+      AISVS C10.4: no MCP server is involved (see the Agent capabilities checklist item).
+  Detection:
+    sections: all

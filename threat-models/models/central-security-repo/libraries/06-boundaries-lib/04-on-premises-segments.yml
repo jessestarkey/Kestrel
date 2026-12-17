@@ -151,48 +151,91 @@ trust_boundaries:
     - zone:restricted
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Alternate Site Aircraft Datalinks Segment:
+  Operating Site 1 Aircraft Datalinks Segment:
+    id: seg-os1-aircraft-datalinks
+    description: The ground data terminals and their datalink radios, and each aircraft while it is on the ground
+      network for loading. 10.40.1.0/24, as a zone on the site's ground segment firewall.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Operating Site 1 Stations Segment:
+    id: seg-os1-stations
+    description: The site's ground control stations and its spare station. 10.40.2.0/24, as a zone on the site's
+      ground segment firewall.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Operating Site 1 Launch Recovery Segment:
+    id: seg-os1-launch-recovery
+    description: The launcher and recovery equipment and their fixed controllers. 10.40.3.0/24, as a zone on the
+      site's ground segment firewall.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Operating Site 1 Site Services Segment:
+    id: seg-os1-site-services
+    description: The resolver pair, the network admission policy node, the holdover time reference, the wireless
+      sensor, and the Guardian sensor. 10.40.4.0/24, as a zone on the site's ground segment firewall.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Operating Site 1 Payload Workstation Segment:
+    id: seg-os1-payload-workstation
+    description: Nothing, unless the AO re-dates CCSD tailoring action 3. 10.40.5.0/24, as a zone on the site's
+      ground segment firewall.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Operating Site 2 Aircraft Datalinks Segment:
     id: seg-os2-aircraft-datalinks
     description: The ground data terminals and their datalink radios, and each aircraft while it is on the ground
-      network for loading. 10.40.17.0/24, as a zone on the alternate site firewall, under the hubs' shared rule
-      base.
+      network for loading. 10.40.17.0/24, as a zone on the site's ground segment firewall.
     type: network-virtual-lan
     tags:
     - zone:restricted
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Alternate Site Stations Segment:
+  Operating Site 2 Stations Segment:
     id: seg-os2-stations
-    description: The site's ground control stations and its spare station. 10.40.18.0/24, as a zone on the alternate
-      site firewall, under the hubs' shared rule base.
+    description: The site's ground control stations and its spare station. 10.40.18.0/24, as a zone on the site's
+      ground segment firewall.
     type: network-virtual-lan
     tags:
     - zone:restricted
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Alternate Site Launch Recovery Segment:
+  Operating Site 2 Launch Recovery Segment:
     id: seg-os2-launch-recovery
     description: The launcher and recovery equipment and their fixed controllers. 10.40.19.0/24, as a zone on the
-      alternate site firewall, under the hubs' shared rule base.
+      site's ground segment firewall.
     type: network-virtual-lan
     tags:
     - zone:restricted
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Alternate Site Site Services Segment:
+  Operating Site 2 Site Services Segment:
     id: seg-os2-site-services
     description: The resolver pair, the network admission policy node, the holdover time reference, the wireless
-      sensor, and the Guardian sensor. 10.40.20.0/24, as a zone on the alternate site firewall, under the hubs'
-      shared rule base.
+      sensor, and the Guardian sensor. 10.40.20.0/24, as a zone on the site's ground segment firewall.
     type: network-virtual-lan
     tags:
     - zone:restricted
     technical_assets_inside: []
     trust_boundaries_nested: []
-  Alternate Site Payload Workstation Segment:
+  Operating Site 2 Payload Workstation Segment:
     id: seg-os2-payload-workstation
-    description: Nothing, unless the AO re-dates CCSD tailoring action 3. 10.40.21.0/24, as a zone on the alternate
-      site firewall, under the hubs' shared rule base.
+    description: Nothing, unless the AO re-dates CCSD tailoring action 3. 10.40.21.0/24, as a zone on the site's
+      ground segment firewall.
     type: network-virtual-lan
     tags:
     - zone:restricted

@@ -1,0 +1,76 @@
+threagile_version: 1.0.0
+
+title: Cloud Detection Threat Model
+
+date: DATE-PENDING
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  Cloud detection runs the payload detection models in ML Prod for the analysts, who use it to find and
+  classify targets in recorded imagery and signals (AIUC-002, Moderate tier). The analyst portal and the
+  signals workbench call it with their own workload identities, and an analyst confirms each detection before
+  it goes into a report. The ML Team trains the models in ML Dev/Test, and Platform Prod's release runners
+  publish each certified version to the model registry, from which KServe pulls it. This model covers the
+  serving path, the registry pull, and the training and release steps before it. It is modeled at data-flow
+  rigor, since the service reaches no partner, no aircraft, and no agent.
+
+mission_criticality: mission-essential
+
+threat_landscape:
+  description: >
+    The main threats follow MITRE ATLAS. First, poisoning of the training data or of analyst corrections fed
+    back into retraining (AML.T0020). Second, a substituted or tampered model version in the registry
+    (AML.T0010, AML.T0018), which signature verification at admission addresses. Third, adversarial inputs
+    that evade detection or cause false targets (AML.T0015, AML.T0043). Fourth, abuse of the inference
+    endpoints to extract the model or flood them (AML.T0024, AML.T0029). The detections inform analysts, who
+    confirm each one, so a wrong detection costs analyst time and confidence rather than acting on its own.
+  images:
+
+technical_overview:
+  description: >
+    The analyst portal in Mission Team 1 Prod sends EO/IR frames, and the signals workbench in Mission Team 2
+    Prod sends RF captures, to ML Prod's Istio ingress gateway over F16, through the cloud hub. Each request
+    carries the caller's workload identity over mutual TLS. The gateway routes it to the KServe endpoint for
+    its payload's model, which returns the detections. KServe pulls each certified model version as a signed
+    OCI modelcar image from the Artifactory model registry (F5), and Ratify verifies the signature at
+    admission. The mission data lake's ML training zone releases training sets and analyst corrections to the
+    Azure ML training cluster in ML Dev/Test (F4, F18). Platform Prod's release runners collect, sign, and
+    publish each trained version (F24).
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml, starting from the intake
+  # record ai-cloud-detection.yaml. The model confirms the record's answers marked
+  # [ANSWER REQUIRED]. It adds the accelerators the serving pods use, and the workload
+  # identities the callers present, which the record left out.
+  # ==============================================================================
+
+  "Feature: Authentication mechanisms": "Certificates or hardware keys"
+  "Feature: Session model": "IdP-issued tokens"
+  "Feature: OAuth, OIDC, and SAML roles": "OAuth resource server"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Containers, Virtual machines, Managed or serverless platform services, Workload identity for cloud or platform APIs"
+  "Feature: Users and exposure": "Internal users"
+  "Feature: Authorization boundary crossings": "None"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "None"
+  "Feature: Code execution and deserialization": "None"
+  "Feature: Interfaces exposed": "Internal or service-to-service API"
+  "Feature: Content handling": "None"
+  "Feature: Platform features": "None"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Custom-developed code, CI/CD pipeline the team runs, Container images the team builds"
+  "Feature: AI use and model sourcing": "Self-hosted model, Training or fine-tuning, Model served in production"
+  "Feature: AI deployment": "Accelerators the application controls"
+  "Feature: Agent capabilities": "None"
+  "Feature: AI inputs and outputs": "Output used for consequential decisions"
+  "Feature: In-use and client-side data": "None"
+  "Feature: Sensitive data handled": "None"
+  "Feature: Vendor-hosted or SaaS components": "No"
+  "Feature: Data that requires backup": "No"

@@ -1,0 +1,235 @@
+{
+ "model": "TM-007",
+ "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
+ "run": "DATE-PENDING",
+ "risks": [
+  {
+   "id": "ai-adversarial-evasion@sanitizing-pipeline",
+   "category": "ai-adversarial-evasion",
+   "severity": "high",
+   "title": "Adversarial Evasion Against Model Decision Boundary risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "ai-improper-output-handling@sanitizing-pipeline",
+   "category": "ai-improper-output-handling",
+   "severity": "high",
+   "title": "Improper Output Handling risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "ai-inference-data-reconstruction@sanitizing-pipeline",
+   "category": "ai-inference-data-reconstruction",
+   "severity": "high",
+   "title": "Inference and Training-Data Reconstruction risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "ai-operational-control-gap@sanitizing-pipeline",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "ai-overreliance-trust-exploitation@sanitizing-pipeline",
+   "category": "ai-overreliance-trust-exploitation",
+   "severity": "high",
+   "title": "AI Overreliance Risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "ai-supply-chain-compromise@sanitizing-pipeline",
+   "category": "ai-supply-chain-compromise",
+   "severity": "high",
+   "title": "AI Supply Chain Compromise risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@sanitizing-pipeline",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "dataset-reidentification-risk@sanitizing-pipeline",
+   "category": "dataset-reidentification-risk",
+   "severity": "high",
+   "title": "Re-Identification Risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "dfars-breach-notification-gap",
+   "category": "dfars-breach-notification-gap",
+   "severity": "medium",
+   "title": "Breach Notification Gap Risk for Imagery Sanitizing System"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@sanitizing-pipeline@gitlab-runners-plat-prod@gitlab-runners-plat-prod>certified-model-delivery->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of Data Lake Sanitizing Pipeline by Platform Prod GitLab Runners via Certified Model Delivery"
+  },
+  {
+   "id": "forensic-chain-of-custody-gap",
+   "category": "forensic-chain-of-custody-gap",
+   "severity": "medium",
+   "title": "Chain-of-Custody Gap Risk for Imagery Sanitizing System"
+  },
+  {
+   "id": "hardcoded-credentials-secrets-sprawl@sanitizing-pipeline",
+   "category": "hardcoded-credentials-secrets-sprawl",
+   "severity": "high",
+   "title": "Hardcoded Credentials and Secrets Sprawl risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "insufficient-audit-logging@sanitizing-pipeline",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "media-sanitization-procedure-gap@sanitizing-pipeline",
+   "category": "media-sanitization-procedure-gap",
+   "severity": "elevated",
+   "title": "Media Sanitization Procedure Gap risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@sanitizing-pipeline",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "missing-build-infrastructure",
+   "category": "missing-build-infrastructure",
+   "severity": "none",
+   "title": "Missing Build Infrastructure in the threat model"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-mt2-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-plat-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-government",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure Government"
+  },
+  {
+   "id": "missing-cloud-hardening@kestrel-cloud",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at KESTREL Cloud Boundary"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-mt2-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-plat-prod-runners",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Runners Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-mt2-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-mt2-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-plat-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod VNet"
+  },
+  {
+   "id": "missing-data-rights-management@sanitizing-pipeline",
+   "category": "missing-data-rights-management",
+   "severity": "high",
+   "title": "Missing DRM Risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "missing-endpoint-security-agents@sanitizing-pipeline",
+   "category": "missing-endpoint-security-agents",
+   "severity": "high",
+   "title": "Missing Endpoint Security Agents risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "missing-hardening@sanitizing-pipeline",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "missing-privacy-impact-assessment",
+   "category": "missing-privacy-impact-assessment",
+   "severity": "elevated",
+   "title": "Missing PIA Risk for Imagery Sanitizing System"
+  },
+  {
+   "id": "missing-vault",
+   "category": "missing-vault",
+   "severity": "elevated",
+   "title": "Missing Vault (Secret Storage) in the threat model"
+  },
+  {
+   "id": "os-command-injection@sanitizing-pipeline",
+   "category": "os-command-injection",
+   "severity": "critical",
+   "title": "OS Command Injection risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "server-side-request-forgery@sanitizing-pipeline@mission-data-lake@sanitizing-pipeline>zone-reads-and-sanitized-writes",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Data Lake Sanitizing Pipeline server-side web-requesting the target Mission Data Lake via Zone Reads and Sanitized Writes"
+  },
+  {
+   "id": "unchecked-deployment@gitlab-runners-plat-prod",
+   "category": "unchecked-deployment",
+   "severity": "medium",
+   "title": "Unchecked Deployment risk at Platform Prod GitLab Runners"
+  },
+  {
+   "id": "undocumented-containment-disposition@sanitizing-pipeline",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "unhardened-os-missing-patch-management@sanitizing-pipeline",
+   "category": "unhardened-os-missing-patch-management",
+   "severity": "high",
+   "title": "Unhardened OS / Missing Patch Management risk at Data Lake Sanitizing Pipeline"
+  },
+  {
+   "id": "untested-incident-response-plan",
+   "category": "untested-incident-response-plan",
+   "severity": "elevated",
+   "title": "Untested IR Plan Risk for Imagery Sanitizing System"
+  },
+  {
+   "id": "vulnerable-outdated-dependency@sanitizing-pipeline",
+   "category": "vulnerable-outdated-dependency",
+   "severity": "high",
+   "title": "Vulnerable and Outdated Third-Party Dependency risk at Data Lake Sanitizing Pipeline"
+  }
+ ]
+}

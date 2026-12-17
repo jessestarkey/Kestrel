@@ -1,0 +1,241 @@
+# ==============================================================================
+# Risk Tracking
+# AI-assisted alert triage
+# The design gate under ASP Section 2, reviewed by the PMO ISSE. Critical and High
+# findings are mitigated in the design, inherited, false positives, or open with an owner
+# and a due date, which returns the gate. Elevated, Medium, and Low findings that the
+# design does not resolve carry an owner, a due date, and a Jira ticket (Notional keys).
+# ==============================================================================
+
+risk_tracking:
+
+  ai-cross-context-bleed@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  ai-improper-output-handling@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  ai-indirect-prompt-injection@alert-triage-service:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Input Screening row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  ai-operational-control-gap@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Model Monitoring row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  ai-security-tooling-compromise@alert-triage-service:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. The service
+      holds no Splunk role and no SOAR action, and returns only text, so a manipulated summary
+      can mislead an analyst but cannot close, suppress, or escalate an alert.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  ai-telemetry-prompt-log-leakage@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row. The triage service logs
+      request metadata and filter results but no prompt or response text, and the deployment's
+      abuse monitoring prompt storage is off.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  ai-unsafe-nl-data-gateway@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  data-store-audit-detection-gap@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Add Splunk detections for unusual access to the
+      triage service's stores and its log tables.
+    ticket: PLAT-1352
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  media-sanitization-procedure-gap@alert-triage-service:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Add the triage service's server disks to the
+      media sanitization procedure for the KVM hosts, under MP-6.
+    ticket: PLAT-1351
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  mishandling-exceptional-conditions@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  missing-cloud-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
+      each network, cluster, and node pool in this model.
+    ticket: PLAT-1351
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  missing-data-retention-schedule@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Set the retention schedule for the triage service's
+      logs and stores, and record it in the data inventory.
+    ticket: PLAT-1353
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  missing-endpoint-security-agents@alert-triage-service:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Virtual Machine Hardening row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  missing-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the hardening baseline each managed
+      service and server in this model follows, from the STIG or Azure Policy initiative that
+      applies to it.
+    ticket: PLAT-1351
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  missing-vault:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Key Management and Cryptography row. Each spoke has its
+      own Key Vault, reached only through its private endpoint, and the workloads read their
+      keys with their workload identities.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  security-control-tamper-resistance-gap@alert-triage-service:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record who can change the triage service's system
+      prompt, its SOAR playbook, and its host, and add the Splunk alert on each change.
+    ticket: PLAT-1352
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  security-control-tamper-resistance-gap@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record who can change the triage service's
+      diagnostic settings and log tables, and the alert on each change.
+    ticket: PLAT-1352
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  unhardened-os-missing-patch-management@alert-triage-service:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Virtual Machine Hardening row.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  unscanned-data-store@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Catalog and classify the triage service's stores and
+      log tables in OpenMetadata.
+    ticket: PLAT-1353
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
+
+  vulnerable-outdated-dependency@alert-triage-service:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. Each image
+      carries an SBOM, Dependency Review blocks a known-vulnerable component before merge, and
+      the Vulnerability and Patch Management Plan sets the fix timeframes.
+    ticket: CCB-PENDING
+    date: DATE-PENDING
+    checked_by: Jordan Ellery
