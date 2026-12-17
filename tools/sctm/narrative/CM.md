@@ -54,7 +54,7 @@ After a change is made, the controls its impact analysis identified will be chec
 
 ## CM-5
 
-Only approved people and pipelines will be able to change production. Each team's pipeline identity reaches only its own repositories and dev/test spoke. Only the release identity, on a separate protected runner, can deploy to production, and it is unlocked only by Certification to Field's approval. GitLab's group approval policy requires a second reviewer on every merge to a protected branch and closes protected branches to pushes, with no bypass for any user, role, or token. The group push rule rejects unsigned commits. A daily scan checks every repository against this standard and opens an issue in any repository that has drifted. Training identities write only to their own run's output.
+Only approved people and pipelines will be able to change production. Each team's pipeline identity reaches only its own repositories and dev/test spoke. Only the release identity, on a separate protected runner, can deploy to production, and it is unlocked only by Certification to Field's approval. GitLab's group approval policy requires a second reviewer on every merge to a protected branch and closes protected branches to pushes, with no bypass for any user, role, or token. The group push rule rejects unsigned commits. A daily scan checks every repository against this standard and opens an issue in any repository that has drifted, and a monthly report shows each deviation's age. Training identities write only to their own run's output.
 
 ## CM-5(1)
 
@@ -62,11 +62,11 @@ GitLab enforces those restrictions at the group, through an approval policy and 
 
 ## CM-6
 
-Each class of asset will be configured to its baseline's settings. Domain controllers, certificate authorities, and sync servers follow their DISA STIGs. Containers must run as non-root with a read-only filesystem, dropped capabilities, and resource limits. Fleet equipment follows its manufacturer's hardening guide. Each deviation from a STIG is recorded with its reason and approved through change control.
+Each class of asset will be configured to its baseline's settings. Domain controllers, certificate authorities, and sync servers follow their DISA STIGs. Containers must run as non-root with a read-only filesystem, dropped capabilities, and resource limits. Fleet equipment follows its manufacturer's hardening guide. First-party applications are mapped rule by rule to the ASD STIG. Each deviation from a STIG is recorded with its reason and approved through change control.
 
 ## CM-6(1)
 
-Settings will be applied and checked automatically. OpenTofu and Ansible apply them, Azure Policy and Conftest check infrastructure as code before it deploys, and Gatekeeper rejects non-compliant workloads at admission. GitLab IaC Scanning checks every infrastructure change on each merge request, and a new Critical or High finding holds the merge, with each accepted deviation recorded and reviewed each quarter. Azure Machine Configuration, Defender for Cloud CSPM, and ACAS STIG audits then check running systems continuously, and results feed compliance dashboards in Splunk.
+Settings will be applied and checked automatically. OpenTofu and Ansible apply them, Azure Policy and Conftest check infrastructure as code before it deploys, and Gatekeeper rejects non-compliant workloads at admission. GitLab IaC Scanning checks every infrastructure change on each merge request, and a new Critical or High finding holds the merge, with each accepted deviation recorded and reviewed each quarter. Azure Machine Configuration, Defender for Cloud CSPM, and ACAS STIG audits then check running systems continuously, and results feed compliance dashboards in Splunk. Each release is also scanned against the ASD STIG and checked against its runtime baseline in stage before it is signed.
 
 ## CM-6(2)
 

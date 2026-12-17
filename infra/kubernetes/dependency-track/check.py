@@ -18,6 +18,9 @@ The rules:
       VPMP relies on is on.
   (7) The release pipeline signs in with the provider, audience, and service account the
       settings define, only on protected tags, and tags the project with its VPMP clock.
+  (7a) Release candidates are enriched under a second account that may only upload,
+      read findings, and record analyses, from protected tags, and their projects are
+      tagged as candidates rather than fielded. AP-2.11.2 and AP-2.11.3.
   (8) New vulnerabilities open tickets through the KESTREL template, for fielded releases.
 
 Run from the repository root: python infra/kubernetes/dependency-track/check.py [repository-root]
@@ -146,7 +149,7 @@ if gh.get('auth') != 'github-app' or not re.search(rf'^  {re.escape(str(gh.get("
 # (7) The release pipeline's sign-in.
 wif = settings.get('workload_identity', {})
 prov, svc, bind = wif.get('provider', {}), wif.get('service_account', {}), wif.get('binding', {})
-if f"aud: {prov.get('audience')}" not in sbom:
+if f"aud: {prov.get('audience')}" not in sbom or set(re.findall(r'^\s+aud: (\S+)', sbom, re.M)) != {prov.get('audience')}:
     errors.append('the pipeline\'s ID token must carry the provider\'s audience')
 if f"workload_identity_provider={prov.get('name')}" not in sbom or f"service_account={svc.get('name')}" not in sbom:
     errors.append('the pipeline must name the provider and service account the settings define')
@@ -158,6 +161,19 @@ if set(svc.get('permissions', [])) - {'BOM_UPLOAD', 'PROJECT_CREATION_UPLOAD'}:
     errors.append('the release pipeline may only upload SBOMs and create their projects')
 if 'vpmp_clock.py' not in sbom or 'projectTags=$CLOCK,fielded' not in sbom:
     errors.append('the pipeline must tag each release with its VPMP clock and as fielded')
+
+# (7a) The candidate enrichment account, AP-2.11.2 and AP-2.11.3. It may upload, read
+# findings, and record analyses, and nothing else, and only from a protected tag.
+enr = settings.get('enrichment', {})
+esvc, ebind = enr.get('service_account', {}), enr.get('binding', {})
+if set(esvc.get('permissions', [])) - {'BOM_UPLOAD', 'PROJECT_CREATION_UPLOAD', 'VIEW_PORTFOLIO', 'VIEW_VULNERABILITY', 'VULNERABILITY_ANALYSIS'}:
+    errors.append('the enrichment account may only upload, read findings, and record analyses')
+if 'claims.ref_protected == "true"' not in ebind.get('condition', '') or 'claims.ref_type == "tag"' not in ebind.get('condition', ''):
+    errors.append('only jobs on protected tags may sign in as the enrichment account')
+if f"service_account={esvc.get('name')}" not in sbom or f"projectTags={enr.get('project_tag')}" not in sbom:
+    errors.append('the pipeline must enrich each candidate under the enrichment account, tagged as a candidate')
+if enr.get('project_tag') == 'fielded':
+    errors.append('candidate projects must not carry the fielded tag the ticket rule reads')
 
 # (8) Tickets.
 jira = settings.get('notifications', {})

@@ -51,6 +51,69 @@
     paths: [sbom-statement.json]
     expire_in: 90 days
 
+# Enrichment and exploitability statements, for every release candidate. AP-2.11.2 and
+# AP-2.11.3. In the release tag's pipeline, the verified SBOM goes to Dependency-Track
+# as a candidate project, versioned by the image digest, under the candidate-enrichment
+# account. Once Dependency-Track has correlated it against NVD, GitHub Security
+# Advisories, and OSV, the job reads the components and findings back. sbom_enrichment.py
+# joins them with the ASP's license decisions into one record, and fails when any
+# component was not correlated. vex.py then writes the CycloneDX VEX document from the
+# program's determinations for this digest, publishing every undecided match as
+# in_triage. The document is attested to the image and uploaded to Dependency-Track, and
+# both files go into the release bundle.
+#
+#   enrich-sbom: { extends: .enrich-sbom, needs: [build, verify-sbom], variables: { INTAKE_RECORD: gitlab } }
+.enrich-sbom:
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  variables:
+    DTRACK_URL: https://dtrack.plat-prod.az.kestrel.mil
+    AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+    COSIGN_YES: "true"
+    BUNDLE_DIR: release-bundle
+  id_tokens:
+    DTRACK_ID_TOKEN:
+      aud: https://dtrack.plat-prod.az.kestrel.mil
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - test -n "$INTAKE_RECORD" || { echo "name the application's intake record in INTAKE_RECORD"; exit 1; }
+    - IMAGE=$(cat image-ref.txt)
+    - DIGEST=${IMAGE#*@}
+    - APP=$(python3.12 -c 'import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))["record"])' "infra/jira/records/$INTAKE_RECORD.yaml")
+    - jq '.predicate' sbom-statement.json > sbom.cdx.json
+    - >
+      ACCESS_TOKEN=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v2/oauth/token"
+      --data-urlencode "grant_type=urn:ietf:params:oauth:grant-type:token-exchange"
+      --data-urlencode "subject_token_type=urn:ietf:params:oauth:token-type:jwt"
+      --data-urlencode "subject_token=$DTRACK_ID_TOKEN"
+      --data-urlencode "workload_identity_provider=kestrel-gitlab"
+      --data-urlencode "service_account=candidate-enrichment" | jq -r .access_token)
+    - >
+      UPLOAD=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v1/bom" -H "Authorization: Bearer $ACCESS_TOKEN"
+      --form-string "projectName=$APP" --form-string "projectVersion=$DIGEST" -F "autoCreate=true"
+      --form-string "projectTags=candidate" -F "bom=@sbom.cdx.json" | jq -r .token)
+    - >
+      for i in $(seq 1 60); do
+      curl -sSf --cacert "$KESTREL_ROOT_CA" -H "Authorization: Bearer $ACCESS_TOKEN" "$DTRACK_URL/api/v1/event/token/$UPLOAD" | jq -e '.processing == false' > /dev/null && break;
+      sleep 10; done
+    - >
+      UUID=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -G -H "Authorization: Bearer $ACCESS_TOKEN" "$DTRACK_URL/api/v1/project/lookup"
+      --data-urlencode "name=$APP" --data-urlencode "version=$DIGEST" | jq -r .uuid)
+    - curl -sSf --cacert "$KESTREL_ROOT_CA" -H "Authorization: Bearer $ACCESS_TOKEN" "$DTRACK_URL/api/v1/component/project/$UUID?pageSize=100000" > components.json
+    - curl -sSf --cacert "$KESTREL_ROOT_CA" -H "Authorization: Bearer $ACCESS_TOKEN" "$DTRACK_URL/api/v1/finding/project/$UUID?suppressed=true" > findings.json
+    - mkdir -p "$BUNDLE_DIR"
+    - >
+      python3.12 infra/pipeline/scripts/sbom_enrichment.py --sbom sbom.cdx.json --components components.json
+      --findings findings.json --image-ref image-ref.txt --out "$BUNDLE_DIR/sbom-enrichment.json"
+    - python3.12 infra/pipeline/vex/vex.py --enrichment "$BUNDLE_DIR/sbom-enrichment.json" --out "$BUNDLE_DIR/vex.cdx.json"
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type https://cyclonedx.org/vex --predicate "$BUNDLE_DIR/vex.cdx.json" --tlog-upload=false "$IMAGE"
+    - >
+      curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v1/vex" -H "Authorization: Bearer $ACCESS_TOKEN"
+      --form-string "projectName=$APP" --form-string "projectVersion=$DIGEST" -F "vex=@$BUNDLE_DIR/vex.cdx.json" > /dev/null
+  artifacts:
+    paths: ["$BUNDLE_DIR/sbom-enrichment.json", "$BUNDLE_DIR/vex.cdx.json"]
+    expire_in: 1 year
+
 # Monitoring. Once a release is signed and fielded, the release pipeline sends its
 # verified SBOM to Dependency-Track, which analyzes it again every day as vulnerability
 # data changes (AP-5.12.1). The job signs in with a GitLab ID token, which

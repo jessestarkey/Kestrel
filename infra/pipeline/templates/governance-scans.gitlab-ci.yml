@@ -1,5 +1,5 @@
 # The daily governance scans, on the infrastructure project's nightly schedule. AP-4.1.1,
-# AP-4.1.2, and AP-2.25.2.
+# AP-4.1.2, AP-4.1.3, and AP-2.25.2.
 #
 # branch-protection-scan checks every project's branch protection against
 # infra/gitlab/branch-protection.yaml and opens or closes a drift issue in each project.
@@ -12,6 +12,13 @@
 # GOVERNANCE_TOKEN, read_api at the Maintainer role, and DRIFT_TICKET_TOKEN, api at the
 # Reporter role. Neither can change a setting, so the scan reports drift and never fixes
 # it. The schedule is created once in the project's settings, daily at 05:00 UTC.
+#
+# AP-4.1.3. A second schedule, at 06:00 UTC on the first of each month, sets
+# GOVERNANCE_REPORT to monthly and runs only branch-protection-monthly-report. It reads
+# the previous month's daily scan reports from their jobs' artifacts and publishes the
+# compliance report the ASP sends the PMO ISSE: each repository's status, each open
+# deviation's age, the repositories that drifted and were restored, each exception's
+# expiry, and the days with no scan. The report is kept for three years.
 #
 #   include:
 #     - project: platform/pipeline-templates
@@ -29,7 +36,7 @@ include:
   image: artifactory.kestrel.mil/platform/build-base:2028.01.1
   tags: [platform]
   rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $GOVERNANCE_REPORT != "monthly"
 
 branch-protection-scan:
   extends: .governance-scan
@@ -51,3 +58,15 @@ ci-variable-audit:
     when: always
     paths: [ci-variable-audit.json]
     expire_in: 1 year
+
+branch-protection-monthly-report:
+  extends: .governance-scan
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $GOVERNANCE_REPORT == "monthly"
+  script:
+    - export GOVERNANCE_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-governance-token)"
+    - python3.12 infra/pipeline/scripts/branch_protection_monthly.py --month "$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)" --gitlab "$CI_PROJECT_ID"
+  artifacts:
+    when: always
+    paths: [branch-protection-monthly.json, branch-protection-monthly.md]
+    expire_in: 3 years

@@ -31,6 +31,10 @@ CASES = {
     'the guard in an ordinary stage': ('tpl', 'stage: .pipeline-policy-pre', 'stage: test'),
     'the guard script from another release': ('tpl', 'GUARD_REF: v1.0.0', 'GUARD_REF: v0.9.0'),
     'the guard in an unapproved image': ('tpl', 'build-base:2028.01.1', 'build-base:2027.11.5'),
+    'the signing key from the templates project': ('pol', '        - project: kestrel/security-policies', '        - project: platform/pipeline-templates'),
+    'the guard run from an unverified clone': ('tpl', '    - cosign verify-blob --key /tmp/template-signing.pub --bundle /tmp/templates.sha384.sigstore.json --insecure-ignore-tlog /tmp/templates.sha384\n', ''),
+    'the clone never checked against the manifest': ('tpl', '    - (cd /tmp/guard && sha384sum --check --strict --quiet /tmp/templates.sha384)\n', ''),
+    'a published manifest that can be replaced': ('pb', 'generic_duplicates_allowed: false', 'generic_duplicates_allowed: true'),
 }
 failed = []
 for name, (which, old, new) in CASES.items():

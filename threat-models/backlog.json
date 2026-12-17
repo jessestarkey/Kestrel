@@ -1,0 +1,587 @@
+{
+ "items": [
+  {
+   "ticket": "ACC-2028-001",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "acceptance",
+   "owner": "Program Office (PMO ISSE)",
+   "severity": "high",
+   "due": "2029-02-28",
+   "converted": "2028-03-27",
+   "categories": [
+    "missing-authentication"
+   ],
+   "findings": [
+    "missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: missing-authentication"
+  },
+  {
+   "ticket": "ACC-2028-002",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "acceptance",
+   "owner": "Program Office (PMO ISSE)",
+   "severity": "high",
+   "due": "2028-12-31",
+   "converted": "2028-03-27",
+   "categories": [
+    "missing-token-binding"
+   ],
+   "findings": [
+    "missing-token-binding@entra-id"
+   ],
+   "summary": "Confluence threat model: missing-token-binding"
+  },
+  {
+   "ticket": "ACC-2028-003",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "acceptance",
+   "owner": "Program Office (PMO ISSE)",
+   "severity": "high",
+   "due": "2028-09-30",
+   "converted": "2028-03-27",
+   "categories": [
+    "undocumented-containment-disposition"
+   ],
+   "findings": [
+    "undocumented-containment-disposition@agw-dmz-edge"
+   ],
+   "summary": "Confluence threat model: undocumented-containment-disposition"
+  },
+  {
+   "ticket": "PLAT-1201",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "backup-admin-privilege-separation-gap"
+   ],
+   "findings": [
+    "backup-admin-privilege-separation-gap@psql-kestrel-confluence",
+    "backup-admin-privilege-separation-gap@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: backup-admin-privilege-separation-gap"
+  },
+  {
+   "ticket": "PLAT-1202",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "backup-immutability-not-enforced"
+   ],
+   "findings": [
+    "backup-immutability-not-enforced@psql-kestrel-confluence",
+    "backup-immutability-not-enforced@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: backup-immutability-not-enforced"
+  },
+  {
+   "ticket": "PLAT-1203",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "untested-restoration-procedure"
+   ],
+   "findings": [
+    "untested-restoration-procedure@psql-kestrel-confluence",
+    "untested-restoration-procedure@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: untested-restoration-procedure"
+  },
+  {
+   "ticket": "PLAT-1204",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "recovery-objective-definition-gap"
+   ],
+   "findings": [
+    "recovery-objective-definition-gap@psql-kestrel-confluence",
+    "recovery-objective-definition-gap@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: recovery-objective-definition-gap"
+  },
+  {
+   "ticket": "PLAT-1205",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "missing-data-retention-schedule"
+   ],
+   "findings": [
+    "missing-data-retention-schedule@kv-kestrel-plat-prod",
+    "missing-data-retention-schedule@law-kestrel-security",
+    "missing-data-retention-schedule@psql-kestrel-confluence",
+    "missing-data-retention-schedule@stkestrelbackupaz",
+    "missing-data-retention-schedule@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: missing-data-retention-schedule"
+  },
+  {
+   "ticket": "PLAT-1206",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "unscanned-data-store"
+   ],
+   "findings": [
+    "unscanned-data-store@kv-kestrel-plat-prod",
+    "unscanned-data-store@law-kestrel-security",
+    "unscanned-data-store@psql-kestrel-confluence",
+    "unscanned-data-store@stkestrelbackupaz",
+    "unscanned-data-store@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: unscanned-data-store"
+  },
+  {
+   "ticket": "PLAT-1207",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "data-store-audit-detection-gap"
+   ],
+   "findings": [
+    "data-store-audit-detection-gap@kv-kestrel-plat-prod",
+    "data-store-audit-detection-gap@law-kestrel-security",
+    "data-store-audit-detection-gap@psql-kestrel-confluence",
+    "data-store-audit-detection-gap@stkestrelbackupaz",
+    "data-store-audit-detection-gap@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: data-store-audit-detection-gap"
+  },
+  {
+   "ticket": "PLAT-1208",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "insufficient-audit-logging"
+   ],
+   "findings": [
+    "insufficient-audit-logging@istio-ingress-plat-prod",
+    "insufficient-audit-logging@kv-kestrel-plat-prod",
+    "insufficient-audit-logging@psql-kestrel-confluence",
+    "insufficient-audit-logging@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: insufficient-audit-logging"
+  },
+  {
+   "ticket": "PLAT-1209",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "dangerous-container-capabilities",
+    "mutable-container-filesystem"
+   ],
+   "findings": [
+    "dangerous-container-capabilities@istio-ingress-plat-prod",
+    "dangerous-container-capabilities@secrets-csi-plat-prod",
+    "mutable-container-filesystem@istio-ingress-plat-prod",
+    "mutable-container-filesystem@secrets-csi-plat-prod"
+   ],
+   "summary": "Confluence threat model: dangerous-container-capabilities, mutable-container-filesystem"
+  },
+  {
+   "ticket": "PLAT-1210",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "deprecated-tls-weak-ciphers",
+    "fips-non-compliant-cryptography"
+   ],
+   "findings": [
+    "deprecated-tls-weak-ciphers@agw-dmz-edge",
+    "fips-non-compliant-cryptography@agw-dmz-edge"
+   ],
+   "summary": "Confluence threat model: deprecated-tls-weak-ciphers, fips-non-compliant-cryptography"
+  },
+  {
+   "ticket": "PLAT-1211",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "medium",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "dos-risky-access-across-trust-boundary"
+   ],
+   "findings": [
+    "dos-risky-access-across-trust-boundary@confluence-plat-prod@gitlab-runners-plat-prod@gitlab-runners-plat-prod>plan-publishing->",
+    "dos-risky-access-across-trust-boundary@confluence-plat-prod@service-desk-plat-prod@service-desk-plat-prod>knowledge-base-link->",
+    "dos-risky-access-across-trust-boundary@confluence-plat-prod@vm-hub-fw1@vm-hub-fw1>platform-prod-gateway->istio-ingress-plat-prod>confluence-route",
+    "dos-risky-access-across-trust-boundary@confluence-plat-prod@vm-hub-fw2@vm-hub-fw2>platform-prod-gateway->istio-ingress-plat-prod>confluence-route"
+   ],
+   "summary": "Confluence threat model: dos-risky-access-across-trust-boundary"
+  },
+  {
+   "ticket": "PLAT-1212",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team (Tier 0 administrators)",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "key-management-separation-of-duties-violation",
+    "key-rotation-escrow-neglect",
+    "key-storage-ownership-hardening-gap"
+   ],
+   "findings": [
+    "key-management-separation-of-duties-violation@kv-kestrel-plat-prod",
+    "key-rotation-escrow-neglect@kv-kestrel-plat-prod",
+    "key-storage-ownership-hardening-gap@kv-kestrel-plat-prod"
+   ],
+   "summary": "Confluence threat model: key-management-separation-of-duties-violation, key-rotation-escrow-neglect, key-storage-ownership-hardening-gap"
+  },
+  {
+   "ticket": "PLAT-1213",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "undocumented-credential-blast-radius"
+   ],
+   "findings": [
+    "undocumented-credential-blast-radius@kv-kestrel-plat-prod"
+   ],
+   "summary": "Confluence threat model: undocumented-credential-blast-radius"
+  },
+  {
+   "ticket": "PLAT-1214",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "missing-cloud-hardening",
+    "missing-hardening"
+   ],
+   "findings": [
+    "missing-cloud-hardening@aks-plat-prod-prod",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@azure-paas-services",
+    "missing-cloud-hardening@azure-tenant-services",
+    "missing-cloud-hardening@host-hub-zone1",
+    "missing-cloud-hardening@host-hub-zone2",
+    "missing-cloud-hardening@kestrel-cloud",
+    "missing-cloud-hardening@pool-plat-prod-apps",
+    "missing-cloud-hardening@pool-plat-prod-runners",
+    "missing-cloud-hardening@snet-dmz-edge",
+    "missing-cloud-hardening@snet-hub-trust",
+    "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-private-endpoints",
+    "missing-cloud-hardening@snet-recovery-keys-private-endpoints",
+    "missing-cloud-hardening@vnet-dmz",
+    "missing-cloud-hardening@vnet-hub",
+    "missing-cloud-hardening@vnet-plat-prod",
+    "missing-cloud-hardening@vnet-recovery-keys",
+    "missing-hardening@aks-plat-prod",
+    "missing-hardening@confluence-plat-prod",
+    "missing-hardening@entra-id",
+    "missing-hardening@kv-kestrel-plat-prod",
+    "missing-hardening@psql-kestrel-confluence"
+   ],
+   "summary": "Confluence threat model: missing-cloud-hardening, missing-hardening"
+  },
+  {
+   "ticket": "PLAT-1215",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "security-control-tamper-resistance-gap"
+   ],
+   "findings": [
+    "security-control-tamper-resistance-gap@agw-dmz-edge",
+    "security-control-tamper-resistance-gap@kv-kestrel-plat-prod",
+    "security-control-tamper-resistance-gap@law-kestrel-security",
+    "security-control-tamper-resistance-gap@vm-hub-fw1",
+    "security-control-tamper-resistance-gap@vm-hub-fw2"
+   ],
+   "summary": "Confluence threat model: security-control-tamper-resistance-gap"
+  },
+  {
+   "ticket": "PLAT-1217",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-03-31",
+   "converted": "2027-12-23",
+   "categories": [
+    "server-side-request-forgery"
+   ],
+   "findings": [
+    "server-side-request-forgery@secrets-csi-plat-prod@aks-plat-prod@secrets-csi-plat-prod>synced-secrets",
+    "server-side-request-forgery@secrets-csi-plat-prod@pe-kv-kestrel-plat-prod@secrets-csi-plat-prod>spoke-vault"
+   ],
+   "summary": "Confluence threat model: server-side-request-forgery"
+  },
+  {
+   "ticket": "PLAT-1218",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-09-30",
+   "converted": "2027-12-23",
+   "categories": [
+    "insufficient-audit-logging"
+   ],
+   "findings": [
+    "insufficient-audit-logging@confluence-plat-prod"
+   ],
+   "summary": "Confluence threat model: insufficient-audit-logging"
+  },
+  {
+   "ticket": "PLAT-1219",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-09-30",
+   "converted": "2028-01-10",
+   "categories": [
+    "undocumented-containment-disposition"
+   ],
+   "findings": [
+    "undocumented-containment-disposition@aks-plat-prod",
+    "undocumented-containment-disposition@confluence-backup-plat-prod",
+    "undocumented-containment-disposition@confluence-plat-prod",
+    "undocumented-containment-disposition@entra-id",
+    "undocumented-containment-disposition@istio-ingress-plat-prod",
+    "undocumented-containment-disposition@kv-kestrel-plat-prod",
+    "undocumented-containment-disposition@law-kestrel-security",
+    "undocumented-containment-disposition@lb-hub-firewalls",
+    "undocumented-containment-disposition@pe-kv-kestrel-plat-prod",
+    "undocumented-containment-disposition@pe-psql-kestrel-confluence",
+    "undocumented-containment-disposition@pe-stkestrelbackupaz",
+    "undocumented-containment-disposition@pe-stkestrelconfhomeva",
+    "undocumented-containment-disposition@psql-kestrel-confluence",
+    "undocumented-containment-disposition@secrets-csi-plat-prod",
+    "undocumented-containment-disposition@stkestrelbackupaz",
+    "undocumented-containment-disposition@stkestrelconfhomeva",
+    "undocumented-containment-disposition@vm-hub-fw1",
+    "undocumented-containment-disposition@vm-hub-fw2"
+   ],
+   "summary": "Confluence threat model: undocumented-containment-disposition"
+  },
+  {
+   "ticket": "PLAT-1220",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-09-30",
+   "converted": "2028-01-10",
+   "categories": [
+    "untested-incident-response-plan"
+   ],
+   "findings": [
+    "untested-incident-response-plan"
+   ],
+   "summary": "Confluence threat model: untested-incident-response-plan"
+  },
+  {
+   "ticket": "PLAT-1240",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "medium",
+   "due": "2028-12-26",
+   "converted": "2028-06-30",
+   "categories": [
+    "backup-integrity-recovery-gap",
+    "backup-key-rotation-retention-mismatch"
+   ],
+   "findings": [
+    "backup-integrity-recovery-gap@psql-kestrel-confluence",
+    "backup-integrity-recovery-gap@stkestrelconfhomeva",
+    "backup-key-rotation-retention-mismatch@psql-kestrel-confluence",
+    "backup-key-rotation-retention-mismatch@stkestrelconfhomeva"
+   ],
+   "summary": "Confluence threat model: backup-integrity-recovery-gap, backup-key-rotation-retention-mismatch"
+  },
+  {
+   "ticket": "PLAT-1241",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "medium",
+   "due": "2028-12-26",
+   "converted": "2028-06-30",
+   "categories": [
+    "deprecated-tls-weak-ciphers",
+    "fips-non-compliant-cryptography"
+   ],
+   "findings": [
+    "deprecated-tls-weak-ciphers@istio-ingress-plat-prod",
+    "fips-non-compliant-cryptography@istio-ingress-plat-prod"
+   ],
+   "summary": "Confluence threat model: deprecated-tls-weak-ciphers, fips-non-compliant-cryptography"
+  },
+  {
+   "ticket": "PLAT-1242",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "medium",
+   "due": "2028-12-26",
+   "converted": "2028-06-30",
+   "categories": [
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap"
+   ],
+   "findings": [
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap"
+   ],
+   "summary": "Confluence threat model: dfars-breach-notification-gap, forensic-chain-of-custody-gap"
+  },
+  {
+   "ticket": "PLAT-1243",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "medium",
+   "due": "2028-12-26",
+   "converted": "2028-06-30",
+   "categories": [
+    "dos-risky-access-across-trust-boundary"
+   ],
+   "findings": [
+    "dos-risky-access-across-trust-boundary@aks-plat-prod@secrets-csi-plat-prod@secrets-csi-plat-prod>synced-secrets->",
+    "dos-risky-access-across-trust-boundary@kv-kestrel-plat-prod@gitlab-runners-plat-prod@gitlab-runners-plat-prod>publisher-token->pe-kv-kestrel-plat-prod>vault",
+    "dos-risky-access-across-trust-boundary@kv-kestrel-plat-prod@secrets-csi-plat-prod@secrets-csi-plat-prod>spoke-vault->pe-kv-kestrel-plat-prod>vault",
+    "dos-risky-access-across-trust-boundary@stkestrelbackupaz@confluence-backup-plat-prod@confluence-backup-plat-prod>backup-copy->pe-stkestrelbackupaz>backup-store",
+    "dos-risky-access-across-trust-boundary@vm-hub-fw1@agw-dmz-edge@agw-dmz-edge>hub-inspection->lb-hub-firewalls>ha-ports-to-fw1",
+    "dos-risky-access-across-trust-boundary@vm-hub-fw2@agw-dmz-edge@agw-dmz-edge>hub-inspection->lb-hub-firewalls>ha-ports-to-fw2"
+   ],
+   "summary": "Confluence threat model: dos-risky-access-across-trust-boundary"
+  },
+  {
+   "ticket": "PLAT-1244",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "medium",
+   "due": "2028-12-26",
+   "converted": "2028-06-30",
+   "categories": [
+    "insufficient-audit-logging"
+   ],
+   "findings": [
+    "insufficient-audit-logging@lb-hub-firewalls"
+   ],
+   "summary": "Confluence threat model: insufficient-audit-logging"
+  },
+  {
+   "ticket": "PLAT-1245",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "medium",
+   "due": "2028-12-26",
+   "converted": "2028-06-30",
+   "categories": [
+    "mixed-targets-on-shared-runtime"
+   ],
+   "findings": [
+    "mixed-targets-on-shared-runtime@pool-plat-prod-apps"
+   ],
+   "summary": "Confluence threat model: mixed-targets-on-shared-runtime"
+  },
+  {
+   "ticket": "PLAT-1246",
+   "model": "TM-001",
+   "application": "Confluence",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "medium",
+   "due": "2028-12-26",
+   "converted": "2028-06-30",
+   "categories": [
+    "unchecked-deployment"
+   ],
+   "findings": [
+    "unchecked-deployment@gitlab-runners-plat-prod"
+   ],
+   "summary": "Confluence threat model: unchecked-deployment"
+  }
+ ]
+}

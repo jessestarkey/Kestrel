@@ -1,0 +1,46 @@
+# The ASD STIG compliance scan for every release candidate. AP-3.3.2 and AP-3.3.3, under
+# ASP Section 5.
+#
+# DISA publishes no SCAP content for the ASD STIG, so the scan reads what the pipeline
+# already found: the SAST and DAST reports by CWE, and the stage conformance result by
+# runtime baseline setting, under infra/policy/asd-stig/mapping.yaml. The manual rules
+# take the reviewer's decisions from STIG Manager, which the owning team exports for the
+# release's asset and merges at deploy/asd-stig-reviews.json before tagging, so the export
+# passes code owner review like any other change. A rule no source and no reviewer has
+# decided is reported as not reviewed, never as passing.
+#
+# The scan writes gl-asd-stig-report.json, which the release gate reads as its asd_stig
+# input. An open or unreviewed CAT I or CAT II blocks the release there until it is fixed
+# or held under a deviation in the mapping. asd-stig-results.json holds every rule's
+# status for STIG Risk Tracking, and asd-stig-stigman.json holds the automated results
+# for STIG Manager's importer.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: asd-stig.gitlab-ci.yml
+#   asd-stig-scan:
+#     extends: .asd-stig-scan
+#     needs: [semgrep-sast, dast, runtime-baseline-stage]
+
+.asd-stig-scan:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_COMMIT_TAG
+  allow_failure: false
+  variables:
+    MANUAL_REVIEWS: deploy/asd-stig-reviews.json
+  script:
+    - ARGS=""
+    - if [ -f gl-sast-report.json ]; then ARGS="$ARGS --sast gl-sast-report.json"; fi
+    - if [ -f gl-dast-report.json ]; then ARGS="$ARGS --dast gl-dast-report.json"; fi
+    - if [ -f release-bundle/runtime-baseline-result.json ]; then ARGS="$ARGS --runtime release-bundle/runtime-baseline-result.json"; fi
+    - if [ -f "$MANUAL_REVIEWS" ]; then ARGS="$ARGS --manual $MANUAL_REVIEWS"; fi
+    - >
+      python3.12 infra/pipeline/scripts/asd_stig_scan.py --project "$CI_PROJECT_PATH" --release "$CI_COMMIT_TAG" $ARGS
+      --results asd-stig-results.json --report gl-asd-stig-report.json --stigman asd-stig-stigman.json
+  artifacts:
+    when: always
+    paths: [gl-asd-stig-report.json, asd-stig-results.json, asd-stig-stigman.json]
+    expire_in: 1 year

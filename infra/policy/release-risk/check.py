@@ -6,8 +6,8 @@ The rules, from the AP-4.5 design and ASP Section 5:
   (2) Every input names a SADD outcome and maps each of GitLab's six severities onto the
       program's scale, or to no score. A pending input says when it joins.
   (3) The gate template runs on the protected release runner, for tags only, cannot be
-      allowed to fail, gathers its inputs without rescanning, and writes the decision
-      record into the release bundle.
+      allowed to fail, gathers its inputs without rescanning, needs every gate job the
+      model names, and writes the decision record into the release bundle.
   (4) Each override has a unique ID, names a release and the findings it carries, and
       cites an acceptance in the risk acceptance register whose source is that release,
       of kind Vulnerability, under CCSD row 10. No override names a secret.
@@ -28,7 +28,7 @@ template = open(os.path.join(ROOT, 'infra', 'pipeline', 'templates', 'release-ga
 register = yaml.safe_load(open(args[3] or os.path.join(ROOT, 'tools', 'risk', 'acceptances.yaml'), encoding='utf-8')).get('acceptances') or []
 OUTCOMES = {o['id'] for o in json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'), encoding='utf-8'))['outcomes']}
 SEVERITIES = {'Critical', 'High', 'Medium', 'Low', 'Info', 'Unknown'}
-NAMES = {'sast': 'SAST', 'dependency': 'dependency', 'container': 'container', 'dast': 'DAST'}
+NAMES = {'sast': 'SAST', 'dependency': 'dependency', 'container': 'container', 'dast': 'DAST', 'asd_stig': 'ASD STIG'}
 errors = []
 
 # (1) The ASP's numbers.
@@ -40,7 +40,7 @@ threshold = re.search(r'A release scoring (\d+) or less carries Very Low residua
 if not threshold or int(threshold[1]) != model['threshold']:
     errors.append(f'threshold {model["threshold"]} differs from the ASP\'s threshold paragraph')
 high = re.search(r'^- An open High finding from ([^\n]+?) scanning$', sec5, re.M)
-named = set(re.findall(r'SAST|dependency|container|DAST', high[1])) if high else set()
+named = set(re.findall(r'ASD STIG|SAST|dependency|container|DAST', high[1])) if high else set()
 if named != {NAMES[i] for i in model['disqualifying']['high_from']}:
     errors.append(f'high_from {model["disqualifying"]["high_from"]} differs from the ASP\'s blocking list')
 ids = [i['id'] for i in model['inputs']]
@@ -66,6 +66,9 @@ for need, why in (('tags: [release]', 'runs on the protected release runner'), (
                   ('release_gate.py', 'runs the gate'), ('--out "$BUNDLE_DIR/release-decision.json"', 'writes the decision into the bundle')):
     if need not in template:
         errors.append(f'the gate template must show it {why}: {need}')
+for job in model['disqualifying']['gate_jobs']:
+    if not re.search(rf'^#\s+- {re.escape(job)}$', template, re.M):
+        errors.append(f'the gate template must show the gate needing {job}, which the model names as a gate job')
 if re.search(r'^\s+- [^#\n]*\b(semgrep|kics|trivy|syft)\b', template, re.M):
     errors.append('the gate template must not run a scanner of its own')
 
@@ -93,5 +96,5 @@ if errors:
     print('\n'.join(errors))
     sys.exit(1)
 pending = [i['id'] for i in model['inputs'] if i.get('pending')]
-print(f'Release risk model {model["version"]}: {len(ids)} inputs ({", ".join(pending)} pending), threshold {model["threshold"]}, '
+print(f'Release risk model {model["version"]}: {len(ids)} inputs ({", ".join(pending) or "none"} pending), threshold {model["threshold"]}, '
       f'matching ASP Section 5, with {len(overrides)} override(s), each under its acceptance')

@@ -1,0 +1,3192 @@
+{
+ "stig": "Application Security and Development Security Technical Implementation Guide",
+ "version": "6",
+ "release": "5",
+ "benchmark_date": "30 Sep 2026",
+ "source": {
+  "file": "U_ASD_V6R5_STIG.zip",
+  "sha256": "b73e8a74d591982d49cdc9e0c5c0023b37ab87d91f3f3f150d6dab8baa23c435",
+  "benchmark": "U_ASD_STIG_V6R5_Manual-xccdf.xml"
+ },
+ "rules": [
+  {
+   "vid": "V-222387",
+   "rule_id": "SV-222387r960735_rule",
+   "stig_id": "APSC-DV-000010",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide a capability to limit the number of logon sessions per user.",
+   "ccis": [
+    "CCI-000054"
+   ]
+  },
+  {
+   "vid": "V-222388",
+   "rule_id": "SV-222388r1043182_rule",
+   "stig_id": "APSC-DV-000060",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must clear temporary storage and cookies when the session is terminated.",
+   "ccis": [
+    "CCI-002361"
+   ]
+  },
+  {
+   "vid": "V-222389",
+   "rule_id": "SV-222389r1043182_rule",
+   "stig_id": "APSC-DV-000070",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically terminate the non-privileged user session and log off non-privileged users after a 15 minute idle time period has elapsed.",
+   "ccis": [
+    "CCI-002361"
+   ]
+  },
+  {
+   "vid": "V-222390",
+   "rule_id": "SV-222390r1043182_rule",
+   "stig_id": "APSC-DV-000080",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically terminate the admin user session and log off admin users after a 10 minute idle time period is exceeded.",
+   "ccis": [
+    "CCI-002361"
+   ]
+  },
+  {
+   "vid": "V-222391",
+   "rule_id": "SV-222391r961224_rule",
+   "stig_id": "APSC-DV-000090",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications requiring user access authentication must provide a logoff capability for user initiated communication session.",
+   "ccis": [
+    "CCI-002363"
+   ]
+  },
+  {
+   "vid": "V-222392",
+   "rule_id": "SV-222392r961227_rule",
+   "stig_id": "APSC-DV-000100",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must display an explicit logoff message to users indicating the reliable termination of authenticated communications sessions.",
+   "ccis": [
+    "CCI-002364"
+   ]
+  },
+  {
+   "vid": "V-222393",
+   "rule_id": "SV-222393r1136904_rule",
+   "stig_id": "APSC-DV-000110",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must associate organization-defined types of security attributes having organization-defined security attribute values with information in storage.",
+   "ccis": [
+    "CCI-002262"
+   ]
+  },
+  {
+   "vid": "V-222394",
+   "rule_id": "SV-222394r1136906_rule",
+   "stig_id": "APSC-DV-000120",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must associate organization-defined types of security attributes having organization-defined security attribute values with information in process.",
+   "ccis": [
+    "CCI-002263"
+   ]
+  },
+  {
+   "vid": "V-222395",
+   "rule_id": "SV-222395r1136908_rule",
+   "stig_id": "APSC-DV-000130",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must associate organization-defined types of security attributes having organization-defined security attribute values with information in transmission.",
+   "ccis": [
+    "CCI-002264"
+   ]
+  },
+  {
+   "vid": "V-222396",
+   "rule_id": "SV-222396r1263527_rule",
+   "stig_id": "APSC-DV-000160",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must implement DoW-approved encryption to protect the confidentiality of remote access sessions.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222397",
+   "rule_id": "SV-222397r1263528_rule",
+   "stig_id": "APSC-DV-000170",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must implement cryptographic mechanisms to protect the integrity of remote access sessions.",
+   "ccis": [
+    "CCI-001453"
+   ]
+  },
+  {
+   "vid": "V-222398",
+   "rule_id": "SV-222398r960762_rule",
+   "stig_id": "APSC-DV-000180",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications with SOAP messages requiring integrity must include the following message elements:-Message ID-Service Request-Timestamp-SAML Assertion (optionally included in messages) and all elements of the message must be digitally signed.",
+   "ccis": [
+    "CCI-001453"
+   ]
+  },
+  {
+   "vid": "V-222399",
+   "rule_id": "SV-222399r960759_rule",
+   "stig_id": "APSC-DV-000190",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "Messages protected with WS_Security must use time stamps with creation and expiration times.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222400",
+   "rule_id": "SV-222400r960759_rule",
+   "stig_id": "APSC-DV-000200",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "Validity periods must be verified on all application messages using WS-Security or SAML assertions.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222401",
+   "rule_id": "SV-222401r960759_rule",
+   "stig_id": "APSC-DV-000210",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must ensure each unique asserting party provides unique assertion ID references for each SAML assertion.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222402",
+   "rule_id": "SV-222402r960759_rule",
+   "stig_id": "APSC-DV-000220",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must ensure encrypted assertions, or equivalent confidentiality protections are used when assertion data is passed through an intermediary, and confidentiality of the assertion data is required when passing through the intermediary.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222403",
+   "rule_id": "SV-222403r960759_rule",
+   "stig_id": "APSC-DV-000230",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must use the NotOnOrAfter condition when using the SubjectConfirmation element in a SAML assertion.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222404",
+   "rule_id": "SV-222404r960759_rule",
+   "stig_id": "APSC-DV-000240",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must use both the NotBefore and NotOnOrAfter elements or OneTimeUse element when using the Conditions element in a SAML assertion.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222405",
+   "rule_id": "SV-222405r960759_rule",
+   "stig_id": "APSC-DV-000250",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must ensure if a OneTimeUse element is used in an assertion, there is only one of the same used in the Conditions element portion of an assertion.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222406",
+   "rule_id": "SV-222406r960759_rule",
+   "stig_id": "APSC-DV-000260",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must ensure messages are encrypted when the SessionIndex is tied to privacy data.",
+   "ccis": [
+    "CCI-000068"
+   ]
+  },
+  {
+   "vid": "V-222407",
+   "rule_id": "SV-222407r1043176_rule",
+   "stig_id": "APSC-DV-000280",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide automated mechanisms for supporting account management functions.",
+   "ccis": [
+    "CCI-000015"
+   ]
+  },
+  {
+   "vid": "V-222408",
+   "rule_id": "SV-222408r1015683_rule",
+   "stig_id": "APSC-DV-000290",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Shared/group account credentials must be terminated when members leave the group.",
+   "ccis": [
+    "CCI-004045",
+    "CCI-002142"
+   ]
+  },
+  {
+   "vid": "V-222409",
+   "rule_id": "SV-222409r1263529_rule",
+   "stig_id": "APSC-DV-000300",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically remove or disable temporary user accounts 72 hours after account creation.",
+   "ccis": [
+    "CCI-000016"
+   ]
+  },
+  {
+   "vid": "V-222410",
+   "rule_id": "SV-222410r961863_rule",
+   "stig_id": "APSC-DV-000310",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must have a process, feature or function that prevents removal or disabling of emergency accounts.",
+   "ccis": [
+    "CCI-000366"
+   ]
+  },
+  {
+   "vid": "V-222411",
+   "rule_id": "SV-222411r960774_rule",
+   "stig_id": "APSC-DV-000320",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must automatically disable accounts after a 35 day period of account inactivity.",
+   "ccis": [
+    "CCI-000017"
+   ]
+  },
+  {
+   "vid": "V-222412",
+   "rule_id": "SV-222412r960774_rule",
+   "stig_id": "APSC-DV-000330",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Unnecessary application accounts must be disabled, or deleted.",
+   "ccis": [
+    "CCI-000017"
+   ]
+  },
+  {
+   "vid": "V-222413",
+   "rule_id": "SV-222413r960777_rule",
+   "stig_id": "APSC-DV-000340",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically audit account creation.",
+   "ccis": [
+    "CCI-000018"
+   ]
+  },
+  {
+   "vid": "V-222414",
+   "rule_id": "SV-222414r960780_rule",
+   "stig_id": "APSC-DV-000350",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically audit account modification.",
+   "ccis": [
+    "CCI-001403"
+   ]
+  },
+  {
+   "vid": "V-222415",
+   "rule_id": "SV-222415r960783_rule",
+   "stig_id": "APSC-DV-000360",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically audit account disabling actions.",
+   "ccis": [
+    "CCI-001404"
+   ]
+  },
+  {
+   "vid": "V-222416",
+   "rule_id": "SV-222416r960786_rule",
+   "stig_id": "APSC-DV-000370",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically audit account removal actions.",
+   "ccis": [
+    "CCI-001405"
+   ]
+  },
+  {
+   "vid": "V-222417",
+   "rule_id": "SV-222417r1015684_rule",
+   "stig_id": "APSC-DV-000380",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must notify system administrators (SAs) and information system security officers (ISSOs) when accounts are created.",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001683"
+   ]
+  },
+  {
+   "vid": "V-222418",
+   "rule_id": "SV-222418r1015685_rule",
+   "stig_id": "APSC-DV-000390",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must notify system administrators (SAs) and information system security officers (ISSOs) when accounts are modified.",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001684"
+   ]
+  },
+  {
+   "vid": "V-222419",
+   "rule_id": "SV-222419r1015686_rule",
+   "stig_id": "APSC-DV-000400",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must notify system administrators (SAs) and information system security officers (ISSOs) of account disabling actions.",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001685"
+   ]
+  },
+  {
+   "vid": "V-222420",
+   "rule_id": "SV-222420r1015687_rule",
+   "stig_id": "APSC-DV-000410",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must notify system administrators (SAs) and information system security officers (ISSOs) of account removal actions.",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001686"
+   ]
+  },
+  {
+   "vid": "V-222421",
+   "rule_id": "SV-222421r961290_rule",
+   "stig_id": "APSC-DV-000420",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must automatically audit account enabling actions.",
+   "ccis": [
+    "CCI-002130"
+   ]
+  },
+  {
+   "vid": "V-222422",
+   "rule_id": "SV-222422r1015688_rule",
+   "stig_id": "APSC-DV-000430",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must notify system administrators (SAs) and information system security officers (ISSOs) of account enabling actions.",
+   "ccis": [
+    "CCI-000015",
+    "CCI-002132"
+   ]
+  },
+  {
+   "vid": "V-222423",
+   "rule_id": "SV-222423r961302_rule",
+   "stig_id": "APSC-DV-000440",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Application data protection requirements must be identified and documented.",
+   "ccis": [
+    "CCI-002346"
+   ]
+  },
+  {
+   "vid": "V-222424",
+   "rule_id": "SV-222424r961305_rule",
+   "stig_id": "APSC-DV-000450",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must utilize organization-defined data mining detection techniques for organization-defined data storage objects to adequately detect data mining attempts.",
+   "ccis": [
+    "CCI-002347"
+   ]
+  },
+  {
+   "vid": "V-222425",
+   "rule_id": "SV-222425r1263530_rule",
+   "stig_id": "APSC-DV-000460",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must enforce approved authorizations for logical access to information and system resources in accordance with applicable access control policies.",
+   "ccis": [
+    "CCI-000213"
+   ]
+  },
+  {
+   "vid": "V-222426",
+   "rule_id": "SV-222426r1263531_rule",
+   "stig_id": "APSC-DV-000470",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce organization-defined discretionary access control policies over defined subjects and objects.",
+   "ccis": [
+    "CCI-002165"
+   ]
+  },
+  {
+   "vid": "V-222427",
+   "rule_id": "SV-222427r1117168_rule",
+   "stig_id": "APSC-DV-000480",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce approved authorizations for controlling the flow of information within the system based on organization-defined information flow control policies.",
+   "ccis": [
+    "CCI-001368"
+   ]
+  },
+  {
+   "vid": "V-222428",
+   "rule_id": "SV-222428r1117169_rule",
+   "stig_id": "APSC-DV-000490",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce approved authorizations for controlling the flow of information between interconnected systems based on organization-defined information flow control policies.",
+   "ccis": [
+    "CCI-001414"
+   ]
+  },
+  {
+   "vid": "V-222429",
+   "rule_id": "SV-222429r961353_rule",
+   "stig_id": "APSC-DV-000500",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must prevent non-privileged users from executing privileged functions to include disabling, circumventing, or altering implemented security safeguards/countermeasures.",
+   "ccis": [
+    "CCI-002235"
+   ]
+  },
+  {
+   "vid": "V-222430",
+   "rule_id": "SV-222430r961359_rule",
+   "stig_id": "APSC-DV-000510",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must execute without excessive account permissions.",
+   "ccis": [
+    "CCI-002233"
+   ]
+  },
+  {
+   "vid": "V-222431",
+   "rule_id": "SV-222431r961362_rule",
+   "stig_id": "APSC-DV-000520",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must audit the execution of privileged functions.",
+   "ccis": [
+    "CCI-002234"
+   ]
+  },
+  {
+   "vid": "V-222432",
+   "rule_id": "SV-222432r960840_rule",
+   "stig_id": "APSC-DV-000530",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must enforce the limit of three consecutive invalid logon attempts by a user during a 15 minute time period.",
+   "ccis": [
+    "CCI-000044"
+   ]
+  },
+  {
+   "vid": "V-222433",
+   "rule_id": "SV-222433r961368_rule",
+   "stig_id": "APSC-DV-000540",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application administrator must follow an approved process to unlock locked user accounts.",
+   "ccis": [
+    "CCI-002238"
+   ]
+  },
+  {
+   "vid": "V-222434",
+   "rule_id": "SV-222434r1263534_rule",
+   "stig_id": "APSC-DV-000550",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must display the Standard Mandatory DoW Notice and Consent Banner before granting access to the application.",
+   "ccis": [
+    "CCI-000048"
+   ]
+  },
+  {
+   "vid": "V-222435",
+   "rule_id": "SV-222435r1263537_rule",
+   "stig_id": "APSC-DV-000560",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must retain the Standard Mandatory DoW Notice and Consent Banner on the screen until users acknowledge the usage conditions and take explicit actions to log on for further access.",
+   "ccis": [
+    "CCI-000050"
+   ]
+  },
+  {
+   "vid": "V-222436",
+   "rule_id": "SV-222436r1263540_rule",
+   "stig_id": "APSC-DV-000570",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The publicly accessible application must display the Standard Mandatory DoW Notice and Consent Banner before granting access to the application.",
+   "ccis": [
+    "CCI-001384",
+    "CCI-001385",
+    "CCI-001386",
+    "CCI-001387",
+    "CCI-001388"
+   ]
+  },
+  {
+   "vid": "V-222437",
+   "rule_id": "SV-222437r987626_rule",
+   "stig_id": "APSC-DV-000580",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must display the time and date of the users last successful logon.",
+   "ccis": [
+    "CCI-000052"
+   ]
+  },
+  {
+   "vid": "V-222438",
+   "rule_id": "SV-222438r1263542_rule",
+   "stig_id": "APSC-DV-000590",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect against an individual (or process acting on behalf of an individual) falsely denying having performed organization-defined actions to be covered by non-repudiation.",
+   "ccis": [
+    "CCI-000166"
+   ]
+  },
+  {
+   "vid": "V-222439",
+   "rule_id": "SV-222439r960873_rule",
+   "stig_id": "APSC-DV-000600",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "For applications providing audit record aggregation, the application must compile audit records from organization-defined information system components into a system-wide audit trail that is time-correlated with an organization-defined level of tolerance for the relationship between time stamps of individual records in the audit trail.",
+   "ccis": [
+    "CCI-000174"
+   ]
+  },
+  {
+   "vid": "V-222441",
+   "rule_id": "SV-222441r960879_rule",
+   "stig_id": "APSC-DV-000620",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide audit record generation capability for the creation of session IDs.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222442",
+   "rule_id": "SV-222442r960879_rule",
+   "stig_id": "APSC-DV-000630",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide audit record generation capability for the destruction of session IDs.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222443",
+   "rule_id": "SV-222443r960879_rule",
+   "stig_id": "APSC-DV-000640",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide audit record generation capability for the renewal of session IDs.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222444",
+   "rule_id": "SV-222444r960879_rule",
+   "stig_id": "APSC-DV-000650",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must not write sensitive data into the application logs.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222445",
+   "rule_id": "SV-222445r1263543_rule",
+   "stig_id": "APSC-DV-000660",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide audit record generation capability for session timeouts.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222446",
+   "rule_id": "SV-222446r960879_rule",
+   "stig_id": "APSC-DV-000670",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must record a time stamp indicating when the event occurred.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222447",
+   "rule_id": "SV-222447r1263544_rule",
+   "stig_id": "APSC-DV-000680",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide audit record generation capability for HTTP headers including User-Agent, Referer, GET, and POST.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222448",
+   "rule_id": "SV-222448r960879_rule",
+   "stig_id": "APSC-DV-000690",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide audit record generation capability for connecting system IP addresses.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222449",
+   "rule_id": "SV-222449r960879_rule",
+   "stig_id": "APSC-DV-000700",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must record the username or user ID of the user associated with the event.",
+   "ccis": [
+    "CCI-000169"
+   ]
+  },
+  {
+   "vid": "V-222450",
+   "rule_id": "SV-222450r960885_rule",
+   "stig_id": "APSC-DV-000710",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to grant privileges occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222451",
+   "rule_id": "SV-222451r961791_rule",
+   "stig_id": "APSC-DV-000720",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to access security objects occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222452",
+   "rule_id": "SV-222452r961794_rule",
+   "stig_id": "APSC-DV-000730",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to access security levels occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222453",
+   "rule_id": "SV-222453r961797_rule",
+   "stig_id": "APSC-DV-000740",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to access categories of information (e.g., classification levels) occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222454",
+   "rule_id": "SV-222454r961800_rule",
+   "stig_id": "APSC-DV-000750",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to modify privileges occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222455",
+   "rule_id": "SV-222455r961803_rule",
+   "stig_id": "APSC-DV-000760",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to modify security objects occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222456",
+   "rule_id": "SV-222456r961806_rule",
+   "stig_id": "APSC-DV-000770",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to modify security levels occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222457",
+   "rule_id": "SV-222457r961809_rule",
+   "stig_id": "APSC-DV-000780",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to modify categories of information (e.g., classification levels) occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222458",
+   "rule_id": "SV-222458r961812_rule",
+   "stig_id": "APSC-DV-000790",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to delete privileges occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222459",
+   "rule_id": "SV-222459r961815_rule",
+   "stig_id": "APSC-DV-000800",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to delete security levels occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222460",
+   "rule_id": "SV-222460r961818_rule",
+   "stig_id": "APSC-DV-000810",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to delete application database security objects occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222461",
+   "rule_id": "SV-222461r961821_rule",
+   "stig_id": "APSC-DV-000820",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful attempts to delete categories of information (e.g., classification levels) occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222462",
+   "rule_id": "SV-222462r961824_rule",
+   "stig_id": "APSC-DV-000830",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful logon attempts occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222463",
+   "rule_id": "SV-222463r961827_rule",
+   "stig_id": "APSC-DV-000840",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records for privileged activities or other system-level access.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222464",
+   "rule_id": "SV-222464r961830_rule",
+   "stig_id": "APSC-DV-000850",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records showing starting and ending time for user access to the system.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222465",
+   "rule_id": "SV-222465r961836_rule",
+   "stig_id": "APSC-DV-000860",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records when successful/unsuccessful accesses to objects occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222466",
+   "rule_id": "SV-222466r961839_rule",
+   "stig_id": "APSC-DV-000870",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records for all direct access to the information system.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222467",
+   "rule_id": "SV-222467r961842_rule",
+   "stig_id": "APSC-DV-000880",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records for all account creations, modifications, disabling, and termination events.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222468",
+   "rule_id": "SV-222468r960888_rule",
+   "stig_id": "APSC-DV-000910",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must initiate session auditing upon startup.",
+   "ccis": [
+    "CCI-001464"
+   ]
+  },
+  {
+   "vid": "V-222469",
+   "rule_id": "SV-222469r960891_rule",
+   "stig_id": "APSC-DV-000940",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must log application shutdown events.",
+   "ccis": [
+    "CCI-000130"
+   ]
+  },
+  {
+   "vid": "V-222470",
+   "rule_id": "SV-222470r960891_rule",
+   "stig_id": "APSC-DV-000950",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must log destination IP addresses.",
+   "ccis": [
+    "CCI-000130"
+   ]
+  },
+  {
+   "vid": "V-222471",
+   "rule_id": "SV-222471r960891_rule",
+   "stig_id": "APSC-DV-000960",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must log user actions involving access to data.",
+   "ccis": [
+    "CCI-000130"
+   ]
+  },
+  {
+   "vid": "V-222472",
+   "rule_id": "SV-222472r960891_rule",
+   "stig_id": "APSC-DV-000970",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must log user actions involving changes to data.",
+   "ccis": [
+    "CCI-000130"
+   ]
+  },
+  {
+   "vid": "V-222473",
+   "rule_id": "SV-222473r960894_rule",
+   "stig_id": "APSC-DV-000980",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must produce audit records containing information to establish when (date and time) the events occurred.",
+   "ccis": [
+    "CCI-000131"
+   ]
+  },
+  {
+   "vid": "V-222474",
+   "rule_id": "SV-222474r960897_rule",
+   "stig_id": "APSC-DV-000990",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must produce audit records containing enough information to establish which component, feature or function of the application triggered the audit event.",
+   "ccis": [
+    "CCI-000132"
+   ]
+  },
+  {
+   "vid": "V-222475",
+   "rule_id": "SV-222475r960900_rule",
+   "stig_id": "APSC-DV-001000",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "When using centralized logging; the application must include a unique identifier in order to distinguish itself from other application logs.",
+   "ccis": [
+    "CCI-000133"
+   ]
+  },
+  {
+   "vid": "V-222476",
+   "rule_id": "SV-222476r960903_rule",
+   "stig_id": "APSC-DV-001010",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must produce audit records that contain information to establish the outcome of the events.",
+   "ccis": [
+    "CCI-000134"
+   ]
+  },
+  {
+   "vid": "V-222477",
+   "rule_id": "SV-222477r960906_rule",
+   "stig_id": "APSC-DV-001020",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records containing information that establishes the identity of any individual or process associated with the event.",
+   "ccis": [
+    "CCI-001487"
+   ]
+  },
+  {
+   "vid": "V-222478",
+   "rule_id": "SV-222478r960909_rule",
+   "stig_id": "APSC-DV-001030",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate audit records containing the full-text recording of privileged commands or the individual identities of group account users.",
+   "ccis": [
+    "CCI-000135"
+   ]
+  },
+  {
+   "vid": "V-222479",
+   "rule_id": "SV-222479r960909_rule",
+   "stig_id": "APSC-DV-001040",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must implement transaction recovery logs when transaction based.",
+   "ccis": [
+    "CCI-000135"
+   ]
+  },
+  {
+   "vid": "V-222480",
+   "rule_id": "SV-222480r985972_rule",
+   "stig_id": "APSC-DV-001050",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide centralized management and configuration of the content to be captured in audit records generated by all application components.",
+   "ccis": [
+    "CCI-000154"
+   ]
+  },
+  {
+   "vid": "V-222481",
+   "rule_id": "SV-222481r961395_rule",
+   "stig_id": "APSC-DV-001070",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must off-load audit records onto a different system or media than the system being audited.",
+   "ccis": [
+    "CCI-001851"
+   ]
+  },
+  {
+   "vid": "V-222482",
+   "rule_id": "SV-222482r961860_rule",
+   "stig_id": "APSC-DV-001080",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must be configured to write application logs to a centralized log repository.",
+   "ccis": [
+    "CCI-001851"
+   ]
+  },
+  {
+   "vid": "V-222483",
+   "rule_id": "SV-222483r961398_rule",
+   "stig_id": "APSC-DV-001090",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide an immediate warning to the SA and ISSO (at a minimum) when allocated audit record storage volume reaches 75% of repository maximum audit record storage capacity.",
+   "ccis": [
+    "CCI-001855"
+   ]
+  },
+  {
+   "vid": "V-222484",
+   "rule_id": "SV-222484r961401_rule",
+   "stig_id": "APSC-DV-001100",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications categorized as having a moderate or high impact must provide an immediate real-time alert to the SA and ISSO (at a minimum) for all audit failure events.",
+   "ccis": [
+    "CCI-001858"
+   ]
+  },
+  {
+   "vid": "V-222485",
+   "rule_id": "SV-222485r960912_rule",
+   "stig_id": "APSC-DV-001110",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must alert the ISSO and SA (at a minimum) in the event of an audit processing failure.",
+   "ccis": [
+    "CCI-000139"
+   ]
+  },
+  {
+   "vid": "V-222486",
+   "rule_id": "SV-222486r1043188_rule",
+   "stig_id": "APSC-DV-001120",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must shut down by default upon audit failure (unless availability is an overriding concern).",
+   "ccis": [
+    "CCI-000140"
+   ]
+  },
+  {
+   "vid": "V-222487",
+   "rule_id": "SV-222487r960918_rule",
+   "stig_id": "APSC-DV-001130",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide the capability to centrally review and analyze audit records from multiple components within the system.",
+   "ccis": [
+    "CCI-000154"
+   ]
+  },
+  {
+   "vid": "V-222488",
+   "rule_id": "SV-222488r960924_rule",
+   "stig_id": "APSC-DV-001140",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide the capability to filter audit records for events of interest based upon organization-defined criteria.",
+   "ccis": [
+    "CCI-000158"
+   ]
+  },
+  {
+   "vid": "V-222489",
+   "rule_id": "SV-222489r961056_rule",
+   "stig_id": "APSC-DV-001150",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide an audit reduction capability that supports on-demand reporting requirements.",
+   "ccis": [
+    "CCI-001876"
+   ]
+  },
+  {
+   "vid": "V-222490",
+   "rule_id": "SV-222490r961413_rule",
+   "stig_id": "APSC-DV-001160",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide an audit reduction capability that supports on-demand audit review and analysis.",
+   "ccis": [
+    "CCI-001875"
+   ]
+  },
+  {
+   "vid": "V-222491",
+   "rule_id": "SV-222491r1263545_rule",
+   "stig_id": "APSC-DV-001170",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide an audit reduction capability that supports after-the-fact investigations of security incidents.",
+   "ccis": [
+    "CCI-001877"
+   ]
+  },
+  {
+   "vid": "V-222492",
+   "rule_id": "SV-222492r961419_rule",
+   "stig_id": "APSC-DV-001180",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide a report generation capability that supports on-demand audit review and analysis.",
+   "ccis": [
+    "CCI-001878"
+   ]
+  },
+  {
+   "vid": "V-222493",
+   "rule_id": "SV-222493r961422_rule",
+   "stig_id": "APSC-DV-001190",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide a report generation capability that supports on-demand reporting requirements.",
+   "ccis": [
+    "CCI-001879"
+   ]
+  },
+  {
+   "vid": "V-222494",
+   "rule_id": "SV-222494r1263546_rule",
+   "stig_id": "APSC-DV-001200",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide a report generation capability that supports after-the-fact investigations of security incidents.",
+   "ccis": [
+    "CCI-001880"
+   ]
+  },
+  {
+   "vid": "V-222495",
+   "rule_id": "SV-222495r961428_rule",
+   "stig_id": "APSC-DV-001210",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide an audit reduction capability that does not alter original content or time ordering of audit records.",
+   "ccis": [
+    "CCI-001881"
+   ]
+  },
+  {
+   "vid": "V-222496",
+   "rule_id": "SV-222496r961431_rule",
+   "stig_id": "APSC-DV-001220",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must provide a report generation capability that does not alter original content or time ordering of audit records.",
+   "ccis": [
+    "CCI-001882"
+   ]
+  },
+  {
+   "vid": "V-222497",
+   "rule_id": "SV-222497r960927_rule",
+   "stig_id": "APSC-DV-001250",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The applications must use internal system clocks to generate time stamps for audit records.",
+   "ccis": [
+    "CCI-000159"
+   ]
+  },
+  {
+   "vid": "V-222498",
+   "rule_id": "SV-222498r961443_rule",
+   "stig_id": "APSC-DV-001260",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must record time stamps for audit records that can be mapped to Coordinated Universal Time (UTC) or Greenwich Mean Time (GMT).",
+   "ccis": [
+    "CCI-001890"
+   ]
+  },
+  {
+   "vid": "V-222499",
+   "rule_id": "SV-222499r961446_rule",
+   "stig_id": "APSC-DV-001270",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must record time stamps for audit records that meet a granularity of one second for a minimum degree of precision.",
+   "ccis": [
+    "CCI-001889"
+   ]
+  },
+  {
+   "vid": "V-222500",
+   "rule_id": "SV-222500r960930_rule",
+   "stig_id": "APSC-DV-001280",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect audit information from any type of unauthorized read access.",
+   "ccis": [
+    "CCI-000162"
+   ]
+  },
+  {
+   "vid": "V-222501",
+   "rule_id": "SV-222501r960933_rule",
+   "stig_id": "APSC-DV-001290",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect audit information from unauthorized modification.",
+   "ccis": [
+    "CCI-000163"
+   ]
+  },
+  {
+   "vid": "V-222502",
+   "rule_id": "SV-222502r960936_rule",
+   "stig_id": "APSC-DV-001300",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect audit information from unauthorized deletion.",
+   "ccis": [
+    "CCI-000164"
+   ]
+  },
+  {
+   "vid": "V-222503",
+   "rule_id": "SV-222503r960939_rule",
+   "stig_id": "APSC-DV-001310",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect audit tools from unauthorized access.",
+   "ccis": [
+    "CCI-001493"
+   ]
+  },
+  {
+   "vid": "V-222504",
+   "rule_id": "SV-222504r960942_rule",
+   "stig_id": "APSC-DV-001320",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect audit tools from unauthorized modification.",
+   "ccis": [
+    "CCI-001494"
+   ]
+  },
+  {
+   "vid": "V-222505",
+   "rule_id": "SV-222505r960945_rule",
+   "stig_id": "APSC-DV-001330",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect audit tools from unauthorized deletion.",
+   "ccis": [
+    "CCI-001495"
+   ]
+  },
+  {
+   "vid": "V-222506",
+   "rule_id": "SV-222506r960948_rule",
+   "stig_id": "APSC-DV-001340",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must back up audit records at least every seven days onto a different system or system component than the system or component being audited.",
+   "ccis": [
+    "CCI-001348"
+   ]
+  },
+  {
+   "vid": "V-222507",
+   "rule_id": "SV-222507r960951_rule",
+   "stig_id": "APSC-DV-001350",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must use cryptographic mechanisms to protect the integrity of audit information.",
+   "ccis": [
+    "CCI-001350"
+   ]
+  },
+  {
+   "vid": "V-222508",
+   "rule_id": "SV-222508r961206_rule",
+   "stig_id": "APSC-DV-001360",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Application audit tools must be cryptographically hashed.",
+   "ccis": [
+    "CCI-001496"
+   ]
+  },
+  {
+   "vid": "V-222509",
+   "rule_id": "SV-222509r961206_rule",
+   "stig_id": "APSC-DV-001370",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The integrity of the audit tools must be validated by checking the files for changes in the cryptographic hash value.",
+   "ccis": [
+    "CCI-001496"
+   ]
+  },
+  {
+   "vid": "V-222510",
+   "rule_id": "SV-222510r1015689_rule",
+   "stig_id": "APSC-DV-001390",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must prohibit user installation of software without explicit privileged status.",
+   "ccis": [
+    "CCI-003980",
+    "CCI-001812"
+   ]
+  },
+  {
+   "vid": "V-222511",
+   "rule_id": "SV-222511r961461_rule",
+   "stig_id": "APSC-DV-001410",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce access restrictions associated with changes to application configuration.",
+   "ccis": [
+    "CCI-001813"
+   ]
+  },
+  {
+   "vid": "V-222512",
+   "rule_id": "SV-222512r1015690_rule",
+   "stig_id": "APSC-DV-001420",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must audit who makes configuration changes to the application.",
+   "ccis": [
+    "CCI-003938",
+    "CCI-001814"
+   ]
+  },
+  {
+   "vid": "V-222513",
+   "rule_id": "SV-222513r1263547_rule",
+   "stig_id": "APSC-DV-001430",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must have the capability to prevent the installation of patches, service packs, or application components without verification the software component has been digitally signed using a certificate that is recognized and approved by the organization.",
+   "ccis": [
+    "CCI-003992",
+    "CCI-001749"
+   ]
+  },
+  {
+   "vid": "V-222514",
+   "rule_id": "SV-222514r960960_rule",
+   "stig_id": "APSC-DV-001440",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The applications must limit privileges to change the software resident within software libraries.",
+   "ccis": [
+    "CCI-001499"
+   ]
+  },
+  {
+   "vid": "V-222515",
+   "rule_id": "SV-222515r961863_rule",
+   "stig_id": "APSC-DV-001460",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "An application vulnerability assessment must be conducted.",
+   "ccis": [
+    "CCI-000366"
+   ]
+  },
+  {
+   "vid": "V-222516",
+   "rule_id": "SV-222516r961473_rule",
+   "stig_id": "APSC-DV-001480",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must prevent program execution in accordance with organization-defined policies regarding software program usage and restrictions, and/or rules authorizing the terms and conditions of software program usage.",
+   "ccis": [
+    "CCI-001764"
+   ]
+  },
+  {
+   "vid": "V-222517",
+   "rule_id": "SV-222517r961479_rule",
+   "stig_id": "APSC-DV-001490",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must employ a deny-all, permit-by-exception (whitelist) policy to allow the execution of authorized software programs.",
+   "ccis": [
+    "CCI-001774"
+   ]
+  },
+  {
+   "vid": "V-222518",
+   "rule_id": "SV-222518r960963_rule",
+   "stig_id": "APSC-DV-001500",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must be configured to disable non-essential capabilities.",
+   "ccis": [
+    "CCI-000381"
+   ]
+  },
+  {
+   "vid": "V-222519",
+   "rule_id": "SV-222519r1043177_rule",
+   "stig_id": "APSC-DV-001510",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must be configured to use only functions, ports, and protocols permitted to it in the PPSM CAL.",
+   "ccis": [
+    "CCI-000382"
+   ]
+  },
+  {
+   "vid": "V-222520",
+   "rule_id": "SV-222520r1263548_rule",
+   "stig_id": "APSC-DV-001520",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must require users to reauthenticate when organization-defined circumstances or situations require reauthentication.",
+   "ccis": [
+    "CCI-004895",
+    "CCI-002038"
+   ]
+  },
+  {
+   "vid": "V-222521",
+   "rule_id": "SV-222521r985974_rule",
+   "stig_id": "APSC-DV-001530",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must require devices to reauthenticate when organization-defined circumstances or situations requiring reauthentication.",
+   "ccis": [
+    "CCI-002038"
+   ]
+  },
+  {
+   "vid": "V-222522",
+   "rule_id": "SV-222522r1263550_rule",
+   "stig_id": "APSC-DV-001540",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must uniquely identify and authenticate organizational users (or processes acting on behalf of organizational users).",
+   "ccis": [
+    "CCI-000764"
+   ]
+  },
+  {
+   "vid": "V-222523",
+   "rule_id": "SV-222523r960972_rule",
+   "stig_id": "APSC-DV-001550",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must use multifactor (Alt. Token) authentication for network access to privileged accounts.",
+   "ccis": [
+    "CCI-000765"
+   ]
+  },
+  {
+   "vid": "V-222524",
+   "rule_id": "SV-222524r1263551_rule",
+   "stig_id": "APSC-DV-001560",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must accept Personal Identity Verification (PIV) credentials.",
+   "ccis": [
+    "CCI-001953"
+   ]
+  },
+  {
+   "vid": "V-222525",
+   "rule_id": "SV-222525r1263552_rule",
+   "stig_id": "APSC-DV-001570",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must electronically verify Personal Identity Verification (PIV) credentials.",
+   "ccis": [
+    "CCI-001954"
+   ]
+  },
+  {
+   "vid": "V-222526",
+   "rule_id": "SV-222526r1263553_rule",
+   "stig_id": "APSC-DV-001580",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must use multifactor (e.g., CAC, Alt. Token) authentication for network access to non-privileged accounts.",
+   "ccis": [
+    "CCI-000766"
+   ]
+  },
+  {
+   "vid": "V-222527",
+   "rule_id": "SV-222527r1015693_rule",
+   "stig_id": "APSC-DV-001590",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must use multifactor (Alt. Token) authentication for local access to privileged accounts.",
+   "ccis": [
+    "CCI-000765",
+    "CCI-000767"
+   ]
+  },
+  {
+   "vid": "V-222528",
+   "rule_id": "SV-222528r1263554_rule",
+   "stig_id": "APSC-DV-001600",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must use multifactor (e.g., CAC, Alt. Token) authentication for local access to nonprivileged accounts.",
+   "ccis": [
+    "CCI-000766",
+    "CCI-000768"
+   ]
+  },
+  {
+   "vid": "V-222529",
+   "rule_id": "SV-222529r1015695_rule",
+   "stig_id": "APSC-DV-001610",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must ensure users are authenticated with an individual authenticator prior to using a group authenticator.",
+   "ccis": [
+    "CCI-004045",
+    "CCI-000770"
+   ]
+  },
+  {
+   "vid": "V-222530",
+   "rule_id": "SV-222530r1263556_rule",
+   "stig_id": "APSC-DV-001620",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must implement replay-resistant authentication mechanisms for network access to privileged accounts.",
+   "ccis": [
+    "CCI-001941"
+   ]
+  },
+  {
+   "vid": "V-222531",
+   "rule_id": "SV-222531r1263558_rule",
+   "stig_id": "APSC-DV-001630",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must implement replay-resistant authentication mechanisms for network access to nonprivileged accounts.",
+   "ccis": [
+    "CCI-001941",
+    "CCI-001942"
+   ]
+  },
+  {
+   "vid": "V-222532",
+   "rule_id": "SV-222532r1263559_rule",
+   "stig_id": "APSC-DV-001640",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must utilize mutual authentication when endpoint device non-repudiation protections are required by DoW policy or by the data owner.",
+   "ccis": [
+    "CCI-000778"
+   ]
+  },
+  {
+   "vid": "V-222533",
+   "rule_id": "SV-222533r961503_rule",
+   "stig_id": "APSC-DV-001650",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must authenticate all network connected endpoint devices before establishing any connection.",
+   "ccis": [
+    "CCI-001958"
+   ]
+  },
+  {
+   "vid": "V-222534",
+   "rule_id": "SV-222534r961506_rule",
+   "stig_id": "APSC-DV-001660",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Service-Oriented Applications handling non-releasable data must authenticate endpoint devices via mutual SSL/TLS.",
+   "ccis": [
+    "CCI-001967"
+   ]
+  },
+  {
+   "vid": "V-222535",
+   "rule_id": "SV-222535r1263562_rule",
+   "stig_id": "APSC-DV-001670",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must disable device identifiers after 35 days of inactivity unless a cryptographic certificate is used for authentication.",
+   "ccis": [
+    "CCI-003627",
+    "CCI-000795"
+   ]
+  },
+  {
+   "vid": "V-222536",
+   "rule_id": "SV-222536r1263563_rule",
+   "stig_id": "APSC-DV-001680",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must enforce a minimum 15-character password length.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000205"
+   ]
+  },
+  {
+   "vid": "V-222537",
+   "rule_id": "SV-222537r1263564_rule",
+   "stig_id": "APSC-DV-001690",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce password complexity by requiring that at least one uppercase character be used.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000192"
+   ]
+  },
+  {
+   "vid": "V-222538",
+   "rule_id": "SV-222538r1263565_rule",
+   "stig_id": "APSC-DV-001700",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce password complexity by requiring that at least one lowercase character be used.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000193"
+   ]
+  },
+  {
+   "vid": "V-222539",
+   "rule_id": "SV-222539r1263566_rule",
+   "stig_id": "APSC-DV-001710",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce password complexity by requiring that at least one numeric character be used.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000194"
+   ]
+  },
+  {
+   "vid": "V-222540",
+   "rule_id": "SV-222540r1263567_rule",
+   "stig_id": "APSC-DV-001720",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce password complexity by requiring that at least one special character be used.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-001619"
+   ]
+  },
+  {
+   "vid": "V-222541",
+   "rule_id": "SV-222541r1263568_rule",
+   "stig_id": "APSC-DV-001730",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must require the change of at least eight of the total number of characters when passwords are changed.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000195"
+   ]
+  },
+  {
+   "vid": "V-222542",
+   "rule_id": "SV-222542r1263569_rule",
+   "stig_id": "APSC-DV-001740",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must only store cryptographic representations of passwords.",
+   "ccis": [
+    "CCI-004062",
+    "CCI-000196"
+   ]
+  },
+  {
+   "vid": "V-222543",
+   "rule_id": "SV-222543r1263570_rule",
+   "stig_id": "APSC-DV-001750",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must transmit only cryptographically-protected passwords.",
+   "ccis": [
+    "CCI-000197"
+   ]
+  },
+  {
+   "vid": "V-222544",
+   "rule_id": "SV-222544r1263571_rule",
+   "stig_id": "APSC-DV-001760",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce 24 hours/1 day as the minimum password lifetime.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000198"
+   ]
+  },
+  {
+   "vid": "V-222545",
+   "rule_id": "SV-222545r1263524_rule",
+   "stig_id": "APSC-DV-001770",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must enforce a 180-day maximum password lifetime restriction.",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000199"
+   ]
+  },
+  {
+   "vid": "V-222546",
+   "rule_id": "SV-222546r1263572_rule",
+   "stig_id": "APSC-DV-001780",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must prohibit password reuse for a minimum of five generations.",
+   "ccis": [
+    "CCI-004061"
+   ]
+  },
+  {
+   "vid": "V-222547",
+   "rule_id": "SV-222547r1263573_rule",
+   "stig_id": "APSC-DV-001790",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must allow the use of a temporary password for system logons with an immediate change to a permanent password.",
+   "ccis": [
+    "CCI-000366"
+   ]
+  },
+  {
+   "vid": "V-222548",
+   "rule_id": "SV-222548r1263575_rule",
+   "stig_id": "APSC-DV-001795",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application password must not be changeable by users other than the administrator or the user with which the password is associated.",
+   "ccis": [
+    "CCI-000184"
+   ]
+  },
+  {
+   "vid": "V-222549",
+   "rule_id": "SV-222549r961521_rule",
+   "stig_id": "APSC-DV-001800",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must terminate existing user sessions upon account deletion.",
+   "ccis": [
+    "CCI-002007"
+   ]
+  },
+  {
+   "vid": "V-222550",
+   "rule_id": "SV-222550r961038_rule",
+   "stig_id": "APSC-DV-001810",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application, when utilizing PKI-based authentication, must validate certificates by constructing a certification path (which includes status information) to an accepted trust anchor.",
+   "ccis": [
+    "CCI-000185"
+   ]
+  },
+  {
+   "vid": "V-222551",
+   "rule_id": "SV-222551r961041_rule",
+   "stig_id": "APSC-DV-001820",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application, when using PKI-based authentication, must enforce authorized access to the corresponding private key.",
+   "ccis": [
+    "CCI-000186"
+   ]
+  },
+  {
+   "vid": "V-222552",
+   "rule_id": "SV-222552r961044_rule",
+   "stig_id": "APSC-DV-001830",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must map the authenticated identity to the individual user or group account for PKI-based authentication.",
+   "ccis": [
+    "CCI-000187"
+   ]
+  },
+  {
+   "vid": "V-222553",
+   "rule_id": "SV-222553r1015707_rule",
+   "stig_id": "APSC-DV-001840",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application, for PKI-based authentication, must implement a local cache of revocation data to support path discovery and validation in case of the inability to access revocation information via the network.",
+   "ccis": [
+    "CCI-004068",
+    "CCI-001991"
+   ]
+  },
+  {
+   "vid": "V-222554",
+   "rule_id": "SV-222554r961047_rule",
+   "stig_id": "APSC-DV-001850",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not display passwords/PINs as clear text.",
+   "ccis": [
+    "CCI-000206"
+   ]
+  },
+  {
+   "vid": "V-222555",
+   "rule_id": "SV-222555r961050_rule",
+   "stig_id": "APSC-DV-001860",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must use mechanisms meeting the requirements of applicable federal laws, Executive Orders, directives, policies, regulations, standards, and guidance for authentication to a cryptographic module.",
+   "ccis": [
+    "CCI-000803"
+   ]
+  },
+  {
+   "vid": "V-222556",
+   "rule_id": "SV-222556r961053_rule",
+   "stig_id": "APSC-DV-001870",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must uniquely identify and authenticate non-organizational users (or processes acting on behalf of non-organizational users).",
+   "ccis": [
+    "CCI-000804"
+   ]
+  },
+  {
+   "vid": "V-222557",
+   "rule_id": "SV-222557r1263578_rule",
+   "stig_id": "APSC-DV-001880",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must accept Personal Identity Verification (PIV) credentials from other federal agencies.",
+   "ccis": [
+    "CCI-002009"
+   ]
+  },
+  {
+   "vid": "V-222558",
+   "rule_id": "SV-222558r1263581_rule",
+   "stig_id": "APSC-DV-001890",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must electronically verify Personal Identity Verification (PIV) credentials from other federal agencies.",
+   "ccis": [
+    "CCI-002010"
+   ]
+  },
+  {
+   "vid": "V-222559",
+   "rule_id": "SV-222559r1015708_rule",
+   "stig_id": "APSC-DV-001900",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must accept Federal Identity, Credential, and Access Management (FICAM)-approved third-party credentials.",
+   "ccis": [
+    "CCI-004083",
+    "CCI-002011"
+   ]
+  },
+  {
+   "vid": "V-222560",
+   "rule_id": "SV-222560r1263583_rule",
+   "stig_id": "APSC-DV-001910",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must conform to Federal Identity, Credential, and Access Management (FICAM)-issued profiles.",
+   "ccis": [
+    "CCI-004085",
+    "CCI-002014"
+   ]
+  },
+  {
+   "vid": "V-222561",
+   "rule_id": "SV-222561r961548_rule",
+   "stig_id": "APSC-DV-001930",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications used for non-local maintenance sessions must audit non-local maintenance and diagnostic sessions for organization-defined auditable events.",
+   "ccis": [
+    "CCI-002884"
+   ]
+  },
+  {
+   "vid": "V-222562",
+   "rule_id": "SV-222562r961554_rule",
+   "stig_id": "APSC-DV-001940",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications used for non-local maintenance sessions must implement cryptographic mechanisms to protect the integrity of non-local maintenance and diagnostic communications.",
+   "ccis": [
+    "CCI-002890"
+   ]
+  },
+  {
+   "vid": "V-222563",
+   "rule_id": "SV-222563r961557_rule",
+   "stig_id": "APSC-DV-001950",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications used for non-local maintenance sessions must implement cryptographic mechanisms to protect the confidentiality of non-local maintenance and diagnostic communications.",
+   "ccis": [
+    "CCI-003123"
+   ]
+  },
+  {
+   "vid": "V-222564",
+   "rule_id": "SV-222564r961560_rule",
+   "stig_id": "APSC-DV-001960",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications used for non-local maintenance sessions must verify remote disconnection at the termination of non-local maintenance and diagnostic sessions.",
+   "ccis": [
+    "CCI-002891"
+   ]
+  },
+  {
+   "vid": "V-222565",
+   "rule_id": "SV-222565r961062_rule",
+   "stig_id": "APSC-DV-001970",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must employ strong authenticators in the establishment of non-local maintenance and diagnostic sessions.",
+   "ccis": [
+    "CCI-000877"
+   ]
+  },
+  {
+   "vid": "V-222566",
+   "rule_id": "SV-222566r985978_rule",
+   "stig_id": "APSC-DV-001980",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must terminate all sessions and network connections when nonlocal maintenance is completed.",
+   "ccis": [
+    "CCI-004190"
+   ]
+  },
+  {
+   "vid": "V-222567",
+   "rule_id": "SV-222567r961863_rule",
+   "stig_id": "APSC-DV-001995",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must not be vulnerable to race conditions.",
+   "ccis": [
+    "CCI-000366",
+    "CCI-003178"
+   ]
+  },
+  {
+   "vid": "V-222568",
+   "rule_id": "SV-222568r961068_rule",
+   "stig_id": "APSC-DV-002000",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must terminate all network connections associated with a communications session at the end of the session.",
+   "ccis": [
+    "CCI-001133"
+   ]
+  },
+  {
+   "vid": "V-222570",
+   "rule_id": "SV-222570r1263585_rule",
+   "stig_id": "APSC-DV-002020",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must utilize FIPS-validated cryptographic modules when signing application components.",
+   "ccis": [
+    "CCI-002450"
+   ]
+  },
+  {
+   "vid": "V-222571",
+   "rule_id": "SV-222571r1263587_rule",
+   "stig_id": "APSC-DV-002030",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must utilize FIPS-validated cryptographic modules when generating cryptographic hashes.",
+   "ccis": [
+    "CCI-002450"
+   ]
+  },
+  {
+   "vid": "V-222572",
+   "rule_id": "SV-222572r1117181_rule",
+   "stig_id": "APSC-DV-002040",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must utilize FIPS-validated cryptographic modules when protecting unclassified information that requires cryptographic protection.",
+   "ccis": [
+    "CCI-002450"
+   ]
+  },
+  {
+   "vid": "V-222573",
+   "rule_id": "SV-222573r1117181_rule",
+   "stig_id": "APSC-DV-002050",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications making SAML assertions must use FIPS-approved random numbers in the generation of SessionIndex in the SAML element AuthnStatement.",
+   "ccis": [
+    "CCI-002450"
+   ]
+  },
+  {
+   "vid": "V-222574",
+   "rule_id": "SV-222574r1117171_rule",
+   "stig_id": "APSC-DV-002150",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application user interface must be either physically or logically separated from data storage and management interfaces.",
+   "ccis": [
+    "CCI-001082"
+   ]
+  },
+  {
+   "vid": "V-222575",
+   "rule_id": "SV-222575r1043178_rule",
+   "stig_id": "APSC-DV-002210",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must set the HTTPOnly flag on session cookies.",
+   "ccis": [
+    "CCI-001184"
+   ]
+  },
+  {
+   "vid": "V-222576",
+   "rule_id": "SV-222576r1043178_rule",
+   "stig_id": "APSC-DV-002220",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must set the secure flag on session cookies.",
+   "ccis": [
+    "CCI-001184"
+   ]
+  },
+  {
+   "vid": "V-222577",
+   "rule_id": "SV-222577r1043178_rule",
+   "stig_id": "APSC-DV-002230",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not expose session IDs.",
+   "ccis": [
+    "CCI-001184"
+   ]
+  },
+  {
+   "vid": "V-222578",
+   "rule_id": "SV-222578r1043179_rule",
+   "stig_id": "APSC-DV-002240",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must destroy the session ID value and/or cookie on logoff or browser close.",
+   "ccis": [
+    "CCI-001185"
+   ]
+  },
+  {
+   "vid": "V-222579",
+   "rule_id": "SV-222579r1043180_rule",
+   "stig_id": "APSC-DV-002250",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications must use system-generated session identifiers that protect against session fixation.",
+   "ccis": [
+    "CCI-001664"
+   ]
+  },
+  {
+   "vid": "V-222580",
+   "rule_id": "SV-222580r1043180_rule",
+   "stig_id": "APSC-DV-002260",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications must validate session identifiers.",
+   "ccis": [
+    "CCI-001664"
+   ]
+  },
+  {
+   "vid": "V-222581",
+   "rule_id": "SV-222581r1043180_rule",
+   "stig_id": "APSC-DV-002270",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications must not use URL embedded session IDs.",
+   "ccis": [
+    "CCI-001664"
+   ]
+  },
+  {
+   "vid": "V-222582",
+   "rule_id": "SV-222582r1043180_rule",
+   "stig_id": "APSC-DV-002280",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must not re-use or recycle session IDs.",
+   "ccis": [
+    "CCI-001664"
+   ]
+  },
+  {
+   "vid": "V-222583",
+   "rule_id": "SV-222583r1051270_rule",
+   "stig_id": "APSC-DV-002290",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate a unique session identifier using a FIPS 140-2/140-3 approved random number generator.",
+   "ccis": [
+    "CCI-001188"
+   ]
+  },
+  {
+   "vid": "V-222584",
+   "rule_id": "SV-222584r1263590_rule",
+   "stig_id": "APSC-DV-002300",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must only allow the use of DoW-approved certificate authorities for verification of the establishment of protected sessions.",
+   "ccis": [
+    "CCI-002470"
+   ]
+  },
+  {
+   "vid": "V-222585",
+   "rule_id": "SV-222585r961122_rule",
+   "stig_id": "APSC-DV-002310",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must fail to a secure state if system initialization fails, shutdown fails, or aborts fail.",
+   "ccis": [
+    "CCI-001190"
+   ]
+  },
+  {
+   "vid": "V-222586",
+   "rule_id": "SV-222586r961125_rule",
+   "stig_id": "APSC-DV-002320",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "In the event of a system failure, applications must preserve any information necessary to determine cause of failure and any information necessary to return to operations with least disruption to mission processes.",
+   "ccis": [
+    "CCI-001665"
+   ]
+  },
+  {
+   "vid": "V-222587",
+   "rule_id": "SV-222587r1263591_rule",
+   "stig_id": "APSC-DV-002330",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect the confidentiality and integrity of stored information when required by DoW policy or the information owner.",
+   "ccis": [
+    "CCI-001199"
+   ]
+  },
+  {
+   "vid": "V-222588",
+   "rule_id": "SV-222588r1263593_rule",
+   "stig_id": "APSC-DV-002340",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must implement approved cryptographic mechanisms to prevent unauthorized modification of organization-defined information at rest on organization-defined information system components.",
+   "ccis": [
+    "CCI-002475"
+   ]
+  },
+  {
+   "vid": "V-222589",
+   "rule_id": "SV-222589r1263595_rule",
+   "stig_id": "APSC-DV-002350",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must use appropriate cryptography in order to protect stored DoW information when required by the information owner or DoW policy.",
+   "ccis": [
+    "CCI-002476"
+   ]
+  },
+  {
+   "vid": "V-222590",
+   "rule_id": "SV-222590r961131_rule",
+   "stig_id": "APSC-DV-002360",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must isolate security functions from non-security functions.",
+   "ccis": [
+    "CCI-001084"
+   ]
+  },
+  {
+   "vid": "V-222591",
+   "rule_id": "SV-222591r1117179_rule",
+   "stig_id": "APSC-DV-002370",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must maintain a separate execution domain for each executing process.",
+   "ccis": [
+    "CCI-002530"
+   ]
+  },
+  {
+   "vid": "V-222592",
+   "rule_id": "SV-222592r1263596_rule",
+   "stig_id": "APSC-DV-002380",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Applications must prevent unauthorized and unintended information transfer via shared system resources.",
+   "ccis": [
+    "CCI-001090"
+   ]
+  },
+  {
+   "vid": "V-222593",
+   "rule_id": "SV-222593r961620_rule",
+   "stig_id": "APSC-DV-002390",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "XML-based applications must mitigate DoS attacks by using XML filters, parser options, or gateways.",
+   "ccis": [
+    "CCI-002385"
+   ]
+  },
+  {
+   "vid": "V-222594",
+   "rule_id": "SV-222594r961152_rule",
+   "stig_id": "APSC-DV-002400",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must restrict the ability to launch Denial of Service (DoS) attacks against itself or other information systems.",
+   "ccis": [
+    "CCI-001094"
+   ]
+  },
+  {
+   "vid": "V-222595",
+   "rule_id": "SV-222595r961155_rule",
+   "stig_id": "APSC-DV-002410",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The web service design must include redundancy mechanisms when used with high-availability systems.",
+   "ccis": [
+    "CCI-001095"
+   ]
+  },
+  {
+   "vid": "V-222596",
+   "rule_id": "SV-222596r961632_rule",
+   "stig_id": "APSC-DV-002440",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must protect the confidentiality and integrity of transmitted information.",
+   "ccis": [
+    "CCI-002418"
+   ]
+  },
+  {
+   "vid": "V-222597",
+   "rule_id": "SV-222597r1117180_rule",
+   "stig_id": "APSC-DV-002450",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must implement cryptographic mechanisms to prevent unauthorized disclosure of information and/or detect changes to information during transmission unless otherwise protected by alternative physical safeguards, such as, at a minimum, a Protected Distribution System (PDS).",
+   "ccis": [
+    "CCI-002421"
+   ]
+  },
+  {
+   "vid": "V-222598",
+   "rule_id": "SV-222598r961638_rule",
+   "stig_id": "APSC-DV-002460",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must maintain the confidentiality and integrity of information during preparation for transmission.",
+   "ccis": [
+    "CCI-002420"
+   ]
+  },
+  {
+   "vid": "V-222599",
+   "rule_id": "SV-222599r961641_rule",
+   "stig_id": "APSC-DV-002470",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must maintain the confidentiality and integrity of information during reception.",
+   "ccis": [
+    "CCI-002422"
+   ]
+  },
+  {
+   "vid": "V-222600",
+   "rule_id": "SV-222600r961638_rule",
+   "stig_id": "APSC-DV-002480",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must not disclose unnecessary information to users.",
+   "ccis": [
+    "CCI-002420"
+   ]
+  },
+  {
+   "vid": "V-222601",
+   "rule_id": "SV-222601r1263598_rule",
+   "stig_id": "APSC-DV-002485",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not store sensitive information in hidden fields.",
+   "ccis": [
+    "CCI-002420"
+   ]
+  },
+  {
+   "vid": "V-222602",
+   "rule_id": "SV-222602r961158_rule",
+   "stig_id": "APSC-DV-002490",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must protect from Cross-Site Scripting (XSS) vulnerabilities.",
+   "ccis": [
+    "CCI-001310"
+   ]
+  },
+  {
+   "vid": "V-222603",
+   "rule_id": "SV-222603r961158_rule",
+   "stig_id": "APSC-DV-002500",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect from Cross-Site Request Forgery (CSRF) vulnerabilities.",
+   "ccis": [
+    "CCI-001310"
+   ]
+  },
+  {
+   "vid": "V-222604",
+   "rule_id": "SV-222604r961158_rule",
+   "stig_id": "APSC-DV-002510",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must protect from command injection.",
+   "ccis": [
+    "CCI-001310"
+   ]
+  },
+  {
+   "vid": "V-222605",
+   "rule_id": "SV-222605r961158_rule",
+   "stig_id": "APSC-DV-002520",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must protect from canonical representation vulnerabilities.",
+   "ccis": [
+    "CCI-001310"
+   ]
+  },
+  {
+   "vid": "V-222606",
+   "rule_id": "SV-222606r961158_rule",
+   "stig_id": "APSC-DV-002530",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must validate all input.",
+   "ccis": [
+    "CCI-001310"
+   ]
+  },
+  {
+   "vid": "V-222607",
+   "rule_id": "SV-222607r961158_rule",
+   "stig_id": "APSC-DV-002540",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not be vulnerable to SQL Injection.",
+   "ccis": [
+    "CCI-001310"
+   ]
+  },
+  {
+   "vid": "V-222608",
+   "rule_id": "SV-222608r961158_rule",
+   "stig_id": "APSC-DV-002550",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not be vulnerable to XML-oriented attacks.",
+   "ccis": [
+    "CCI-001310"
+   ]
+  },
+  {
+   "vid": "V-222609",
+   "rule_id": "SV-222609r961656_rule",
+   "stig_id": "APSC-DV-002560",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not be subject to input handling vulnerabilities.",
+   "ccis": [
+    "CCI-002754"
+   ]
+  },
+  {
+   "vid": "V-222610",
+   "rule_id": "SV-222610r961167_rule",
+   "stig_id": "APSC-DV-002570",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries.",
+   "ccis": [
+    "CCI-001312"
+   ]
+  },
+  {
+   "vid": "V-222611",
+   "rule_id": "SV-222611r961170_rule",
+   "stig_id": "APSC-DV-002580",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must reveal error messages only to the ISSO, ISSM, or SA.",
+   "ccis": [
+    "CCI-001314"
+   ]
+  },
+  {
+   "vid": "V-222612",
+   "rule_id": "SV-222612r961665_rule",
+   "stig_id": "APSC-DV-002590",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not be vulnerable to overflow attacks.",
+   "ccis": [
+    "CCI-002824"
+   ]
+  },
+  {
+   "vid": "V-222613",
+   "rule_id": "SV-222613r961677_rule",
+   "stig_id": "APSC-DV-002610",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must remove organization-defined software components after updated versions have been installed.",
+   "ccis": [
+    "CCI-002617"
+   ]
+  },
+  {
+   "vid": "V-222614",
+   "rule_id": "SV-222614r1117151_rule",
+   "stig_id": "APSC-DV-002630",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Security-relevant software updates and patches must be kept up to date.",
+   "ccis": [
+    "CCI-002605"
+   ]
+  },
+  {
+   "vid": "V-222615",
+   "rule_id": "SV-222615r961731_rule",
+   "stig_id": "APSC-DV-002760",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application performing organization-defined security functions must verify correct operation of security functions.",
+   "ccis": [
+    "CCI-002696"
+   ]
+  },
+  {
+   "vid": "V-222616",
+   "rule_id": "SV-222616r961734_rule",
+   "stig_id": "APSC-DV-002770",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must perform verification of the correct operation of security functions: upon system startup and/or restart; upon command by a user with privileged access; and/or every 30 days.",
+   "ccis": [
+    "CCI-002699"
+   ]
+  },
+  {
+   "vid": "V-222617",
+   "rule_id": "SV-222617r961185_rule",
+   "stig_id": "APSC-DV-002780",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must notify the ISSO and ISSM of failed security verification tests.",
+   "ccis": [
+    "CCI-001294"
+   ]
+  },
+  {
+   "vid": "V-222618",
+   "rule_id": "SV-222618r1263599_rule",
+   "stig_id": "APSC-DV-002870",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Unsigned Category 1A mobile code must not be used in the application in accordance with DoW policy.",
+   "ccis": [
+    "CCI-001166"
+   ]
+  },
+  {
+   "vid": "V-222619",
+   "rule_id": "SV-222619r961863_rule",
+   "stig_id": "APSC-DV-002880",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The ISSO must ensure an account management process is implemented, verifying only authorized users can gain access to the application, and individual accounts designated as inactive, suspended, or terminated are promptly removed.",
+   "ccis": [
+    "CCI-002121"
+   ]
+  },
+  {
+   "vid": "V-222620",
+   "rule_id": "SV-222620r1263602_rule",
+   "stig_id": "APSC-DV-002890",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "Application web servers must be on a separate network segment from the application and database servers if it is a tiered application operating in the DoW DMZ.",
+   "ccis": [
+    "CCI-002225"
+   ]
+  },
+  {
+   "vid": "V-222621",
+   "rule_id": "SV-222621r1136913_rule",
+   "stig_id": "APSC-DV-002900",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The ISSO must ensure application audit trails are retained for at least 30 months (12 months active + 18 months cold storage) for applications without SAMI data and five years for applications including SAMI data.",
+   "ccis": [
+    "CCI-000167"
+   ]
+  },
+  {
+   "vid": "V-222622",
+   "rule_id": "SV-222622r961863_rule",
+   "stig_id": "APSC-DV-002910",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The ISSO must review audit trails periodically based on system documentation recommendations or immediately upon system security events.",
+   "ccis": [
+    "CCI-001872"
+   ]
+  },
+  {
+   "vid": "V-222623",
+   "rule_id": "SV-222623r1263603_rule",
+   "stig_id": "APSC-DV-002920",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The ISSO must report all suspected violations of IA policies in accordance with DoW information system IA procedures.",
+   "ccis": [
+    "CCI-000149"
+   ]
+  },
+  {
+   "vid": "V-222624",
+   "rule_id": "SV-222624r1051272_rule",
+   "stig_id": "APSC-DV-002930",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The ISSO must ensure active vulnerability testing is performed.",
+   "ccis": [
+    "CCI-000256"
+   ]
+  },
+  {
+   "vid": "V-222625",
+   "rule_id": "SV-222625r961863_rule",
+   "stig_id": "APSC-DV-002950",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Execution flow diagrams and design documents must be created to show how deadlock and recursion issues in web services are being mitigated.",
+   "ccis": [
+    "CCI-000336",
+    "CCI-000366"
+   ]
+  },
+  {
+   "vid": "V-222626",
+   "rule_id": "SV-222626r961863_rule",
+   "stig_id": "APSC-DV-002960",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The designer must ensure the application does not store configuration and control files in the same directory as user data.",
+   "ccis": [
+    "CCI-000345"
+   ]
+  },
+  {
+   "vid": "V-222627",
+   "rule_id": "SV-222627r1263605_rule",
+   "stig_id": "APSC-DV-002970",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The ISSO must ensure if a DoW STIG or NSA guide is not available, a third-party product will be configured by following available guidance.",
+   "ccis": [
+    "CCI-000363"
+   ]
+  },
+  {
+   "vid": "V-222628",
+   "rule_id": "SV-222628r1263608_rule",
+   "stig_id": "APSC-DV-002980",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "New IP addresses, data services, and associated ports used by the application must be submitted to the appropriate approving authority for the organization, which in turn will be submitted through the DoW Ports, Protocols, and Services Management (DoW PPSM)",
+   "ccis": [
+    "CCI-000388"
+   ]
+  },
+  {
+   "vid": "V-222629",
+   "rule_id": "SV-222629r1263609_rule",
+   "stig_id": "APSC-DV-002990",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must be registered with the DoW Ports and Protocols Database.",
+   "ccis": [
+    "CCI-000388"
+   ]
+  },
+  {
+   "vid": "V-222630",
+   "rule_id": "SV-222630r961863_rule",
+   "stig_id": "APSC-DV-002995",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The Configuration Management (CM) repository must be properly patched and STIG compliant.",
+   "ccis": [
+    "CCI-001795"
+   ]
+  },
+  {
+   "vid": "V-222631",
+   "rule_id": "SV-222631r961863_rule",
+   "stig_id": "APSC-DV-003000",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Access privileges to the Configuration Management (CM) repository must be reviewed every three months.",
+   "ccis": [
+    "CCI-001795"
+   ]
+  },
+  {
+   "vid": "V-222632",
+   "rule_id": "SV-222632r961863_rule",
+   "stig_id": "APSC-DV-003010",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "A Software Configuration Management (SCM) plan describing the configuration control and change management process of application objects developed by the organization and the roles and responsibilities of the organization must be created and maintained.",
+   "ccis": [
+    "CCI-001795"
+   ]
+  },
+  {
+   "vid": "V-222633",
+   "rule_id": "SV-222633r961863_rule",
+   "stig_id": "APSC-DV-003020",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "A Configuration Control Board (CCB) that meets at least every release cycle, for managing the Configuration Management (CM) process must be established.",
+   "ccis": [
+    "CCI-001795"
+   ]
+  },
+  {
+   "vid": "V-222634",
+   "rule_id": "SV-222634r1263611_rule",
+   "stig_id": "APSC-DV-003030",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application services and interfaces must be compatible with and ready for IPv6 networks.",
+   "ccis": [
+    "CCI-002853"
+   ]
+  },
+  {
+   "vid": "V-222635",
+   "rule_id": "SV-222635r961863_rule",
+   "stig_id": "APSC-DV-003040",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must not be hosted on a general purpose machine if the application is designated as critical or high availability by the ISSO.",
+   "ccis": [
+    "CCI-002828"
+   ]
+  },
+  {
+   "vid": "V-222636",
+   "rule_id": "SV-222636r1263613_rule",
+   "stig_id": "APSC-DV-003050",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "A contingency plan must exist in accordance with DoW policy based on the application's availability requirements.",
+   "ccis": [
+    "CCI-000445"
+   ]
+  },
+  {
+   "vid": "V-222637",
+   "rule_id": "SV-222637r961863_rule",
+   "stig_id": "APSC-DV-003060",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Recovery procedures and technical system features must exist so recovery is performed in a secure and verifiable manner. The ISSO will document circumstances inhibiting a trusted recovery.",
+   "ccis": [
+    "CCI-000448"
+   ]
+  },
+  {
+   "vid": "V-222638",
+   "rule_id": "SV-222638r1263615_rule",
+   "stig_id": "APSC-DV-003070",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Data backup must be performed at required intervals in accordance with DoW policy.",
+   "ccis": [
+    "CCI-000537"
+   ]
+  },
+  {
+   "vid": "V-222639",
+   "rule_id": "SV-222639r961863_rule",
+   "stig_id": "APSC-DV-003080",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Back-up copies of the application software or source code must be stored in a fire-rated container or stored separately (offsite).",
+   "ccis": [
+    "CCI-000540"
+   ]
+  },
+  {
+   "vid": "V-222640",
+   "rule_id": "SV-222640r961863_rule",
+   "stig_id": "APSC-DV-003090",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Procedures must be in place to assure the appropriate physical and technical protection of the backup and restoration of the application.",
+   "ccis": [
+    "CCI-000540"
+   ]
+  },
+  {
+   "vid": "V-222641",
+   "rule_id": "SV-222641r1263616_rule",
+   "stig_id": "APSC-DV-003100",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must use encryption to implement key exchange and authenticate endpoints prior to establishing a communication channel for key exchange.",
+   "ccis": [
+    "CCI-000201"
+   ]
+  },
+  {
+   "vid": "V-222642",
+   "rule_id": "SV-222642r961863_rule",
+   "stig_id": "APSC-DV-003110",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must not contain embedded authentication data.",
+   "ccis": [
+    "CCI-002367"
+   ]
+  },
+  {
+   "vid": "V-222643",
+   "rule_id": "SV-222643r1263526_rule",
+   "stig_id": "APSC-DV-003120",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must have the capability to mark sensitive/classified output when required.",
+   "ccis": [
+    "CCI-001010"
+   ]
+  },
+  {
+   "vid": "V-222644",
+   "rule_id": "SV-222644r961863_rule",
+   "stig_id": "APSC-DV-003130",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "Prior to each release of the application, updates to system, or applying patches; tests plans and procedures must be created and executed.",
+   "ccis": [
+    "CCI-003004"
+   ]
+  },
+  {
+   "vid": "V-222645",
+   "rule_id": "SV-222645r1263618_rule",
+   "stig_id": "APSC-DV-003140",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Application files must be cryptographically hashed prior to deploying to DoW operational networks.",
+   "ccis": [
+    "CCI-000698"
+   ]
+  },
+  {
+   "vid": "V-222646",
+   "rule_id": "SV-222646r961863_rule",
+   "stig_id": "APSC-DV-003150",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "At least one tester must be designated to test for security flaws in addition to functional testing.",
+   "ccis": [
+    "CCI-003182"
+   ]
+  },
+  {
+   "vid": "V-222647",
+   "rule_id": "SV-222647r961863_rule",
+   "stig_id": "APSC-DV-003160",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "Test procedures must be created and at least annually executed to ensure system initialization, shutdown, and aborts are configured to verify the system remains in a secure state.",
+   "ccis": [
+    "CCI-003182"
+   ]
+  },
+  {
+   "vid": "V-222648",
+   "rule_id": "SV-222648r961863_rule",
+   "stig_id": "APSC-DV-003170",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "An application code review must be performed on the application.",
+   "ccis": [
+    "CCI-003187"
+   ]
+  },
+  {
+   "vid": "V-222649",
+   "rule_id": "SV-222649r961863_rule",
+   "stig_id": "APSC-DV-003180",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "Code coverage statistics must be maintained for each release of the application.",
+   "ccis": [
+    "CCI-003188"
+   ]
+  },
+  {
+   "vid": "V-222650",
+   "rule_id": "SV-222650r961863_rule",
+   "stig_id": "APSC-DV-003190",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Flaws found during a code review must be tracked in a defect tracking system.",
+   "ccis": [
+    "CCI-003161"
+   ]
+  },
+  {
+   "vid": "V-222651",
+   "rule_id": "SV-222651r961863_rule",
+   "stig_id": "APSC-DV-003200",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The changes to the application must be assessed for IA and accreditation impact prior to implementation.",
+   "ccis": [
+    "CCI-003173"
+   ]
+  },
+  {
+   "vid": "V-222652",
+   "rule_id": "SV-222652r961863_rule",
+   "stig_id": "APSC-DV-003210",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Security flaws must be fixed or addressed in the project plan.",
+   "ccis": [
+    "CCI-003178"
+   ]
+  },
+  {
+   "vid": "V-222653",
+   "rule_id": "SV-222653r961863_rule",
+   "stig_id": "APSC-DV-003215",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application development team must follow a set of coding standards.",
+   "ccis": [
+    "CCI-003233"
+   ]
+  },
+  {
+   "vid": "V-222654",
+   "rule_id": "SV-222654r961863_rule",
+   "stig_id": "APSC-DV-003220",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The designer must create and update the Design Document for each release of the application.",
+   "ccis": [
+    "CCI-003233"
+   ]
+  },
+  {
+   "vid": "V-222655",
+   "rule_id": "SV-222655r961863_rule",
+   "stig_id": "APSC-DV-003230",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Threat models must be documented and reviewed for each application release and updated as required by design and functionality changes or when new threats are discovered.",
+   "ccis": [
+    "CCI-003256"
+   ]
+  },
+  {
+   "vid": "V-222656",
+   "rule_id": "SV-222656r961863_rule",
+   "stig_id": "APSC-DV-003235",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must not be subject to error handling vulnerabilities.",
+   "ccis": [
+    "CCI-003272"
+   ]
+  },
+  {
+   "vid": "V-222657",
+   "rule_id": "SV-222657r961863_rule",
+   "stig_id": "APSC-DV-003236",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application development team must provide an application incident response plan.",
+   "ccis": [
+    "CCI-003289"
+   ]
+  },
+  {
+   "vid": "V-222658",
+   "rule_id": "SV-222658r961863_rule",
+   "stig_id": "APSC-DV-003240",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "All products must be supported by the vendor or the development team.",
+   "ccis": [
+    "CCI-003376"
+   ]
+  },
+  {
+   "vid": "V-222659",
+   "rule_id": "SV-222659r961863_rule",
+   "stig_id": "APSC-DV-003250",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "The application must be decommissioned when maintenance or support is no longer available.",
+   "ccis": [
+    "CCI-003376"
+   ]
+  },
+  {
+   "vid": "V-222660",
+   "rule_id": "SV-222660r961863_rule",
+   "stig_id": "APSC-DV-003260",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "Procedures must be in place to notify users when an application is decommissioned.",
+   "ccis": [
+    "CCI-003374"
+   ]
+  },
+  {
+   "vid": "V-222661",
+   "rule_id": "SV-222661r1263620_rule",
+   "stig_id": "APSC-DV-003270",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Unnecessary built-in application accounts must be disabled.",
+   "ccis": [
+    "CCI-003109"
+   ]
+  },
+  {
+   "vid": "V-222662",
+   "rule_id": "SV-222662r1263622_rule",
+   "stig_id": "APSC-DV-003280",
+   "severity": "high",
+   "severity_cat": "CAT I",
+   "title": "Default passwords must be changed.",
+   "ccis": [
+    "CCI-003109"
+   ]
+  },
+  {
+   "vid": "V-222663",
+   "rule_id": "SV-222663r961863_rule",
+   "stig_id": "APSC-DV-003285",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "An Application Configuration Guide must be created and included with the application.",
+   "ccis": [
+    "CCI-003124"
+   ]
+  },
+  {
+   "vid": "V-222664",
+   "rule_id": "SV-222664r1051277_rule",
+   "stig_id": "APSC-DV-003290",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "If the application contains classified data, a Security Classification Guide must exist containing data elements and their classification.",
+   "ccis": [
+    "CCI-003124"
+   ]
+  },
+  {
+   "vid": "V-222665",
+   "rule_id": "SV-222665r961863_rule",
+   "stig_id": "APSC-DV-003300",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The designer must ensure uncategorized or emerging mobile code is not used in applications.",
+   "ccis": [
+    "CCI-001167"
+   ]
+  },
+  {
+   "vid": "V-222666",
+   "rule_id": "SV-222666r961863_rule",
+   "stig_id": "APSC-DV-003310",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Production database exports must have database administration credentials and sensitive data removed before releasing the export.",
+   "ccis": [
+    "CCI-002478"
+   ]
+  },
+  {
+   "vid": "V-222667",
+   "rule_id": "SV-222667r961863_rule",
+   "stig_id": "APSC-DV-003320",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Protections against DoS attacks must be implemented.",
+   "ccis": [
+    "CCI-002386"
+   ]
+  },
+  {
+   "vid": "V-222668",
+   "rule_id": "SV-222668r961863_rule",
+   "stig_id": "APSC-DV-003330",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The system must alert an administrator when low resource conditions are encountered.",
+   "ccis": [
+    "CCI-001274"
+   ]
+  },
+  {
+   "vid": "V-222669",
+   "rule_id": "SV-222669r961863_rule",
+   "stig_id": "APSC-DV-003340",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "At least one application administrator must be registered to receive update notifications, or security alerts, when automated alerts are available.",
+   "ccis": [
+    "CCI-001285"
+   ]
+  },
+  {
+   "vid": "V-222670",
+   "rule_id": "SV-222670r961863_rule",
+   "stig_id": "APSC-DV-003345",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must provide notifications or alerts when product update and security related patches are available.",
+   "ccis": [
+    "CCI-001286"
+   ]
+  },
+  {
+   "vid": "V-222671",
+   "rule_id": "SV-222671r1263624_rule",
+   "stig_id": "APSC-DV-003350",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "Connections between the DoW enclave and the Internet or other public or commercial wide area networks must require a DMZ.",
+   "ccis": [
+    "CCI-001119"
+   ]
+  },
+  {
+   "vid": "V-222672",
+   "rule_id": "SV-222672r961833_rule",
+   "stig_id": "APSC-DV-003360",
+   "severity": "low",
+   "severity_cat": "CAT III",
+   "title": "The application must generate audit records when concurrent logons from different workstations occur.",
+   "ccis": [
+    "CCI-000172"
+   ]
+  },
+  {
+   "vid": "V-222673",
+   "rule_id": "SV-222673r961863_rule",
+   "stig_id": "APSC-DV-003400",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The Program Manager must verify all levels of program management, designers, developers, and testers receive annual security training pertaining to their job function.",
+   "ccis": [
+    "CCI-002052"
+   ]
+  },
+  {
+   "vid": "V-265634",
+   "rule_id": "SV-265634r1117183_rule",
+   "stig_id": "APSC-DV-002010",
+   "severity": "medium",
+   "severity_cat": "CAT II",
+   "title": "The application must implement NSA-approved cryptography to protect classified information in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards.",
+   "ccis": [
+    "CCI-002450"
+   ]
+  }
+ ]
+}

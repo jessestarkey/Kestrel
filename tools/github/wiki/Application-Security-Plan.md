@@ -50,7 +50,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 
 This ASP covers every piece of software KESTREL builds or hosts inside its authorization boundary. That includes the mission teams' applications, the Data Team's ingest code, and the Platform Team's automation. It also covers the AI use cases and agents, and the COTS products KESTREL runs itself. It does not cover the provider services KESTREL inherits, though a new one still enters through Section 1. Remediation deadlines for flaws found after release belong to the Vulnerability and Patch Management Plan (VPMP). Model-specific testing belongs to the AI/ML Security Plan (AISP).
 
-Certification to Field's Branch Protection Compliance Report (`AP-4.1`) and the Unified Vulnerability Dashboard (`AP-5.6`) check practice against this plan. Their findings feed the Splunk dashboards the owning teams and the PMO ISSE work from.
+Certification to Field's Branch Protection Compliance Report (`AP-4.1`) and the Unified Vulnerability Dashboard (`AP-5.6`) check practice against this plan. The compliance report reaches the PMO ISSE each month, and the dashboard's findings reach the owning teams in Splunk.
 
 ---
 
@@ -99,7 +99,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 ## 2. Security Requirements and Threat Modeling
 
-*Traces to AP-1.3.1, AP-1.3.2, AP-1.3.3, AP-1.3.4, AP-1.4.1, AP-1.4.2, AP-1.4.3, AP-1.4.4, and AP-1.4.5.*
+*Traces to AP-1.3.1, AP-1.3.2, AP-1.3.3, AP-1.3.4, AP-1.4.1, AP-1.4.2, AP-1.4.3, AP-1.4.4, AP-1.4.5, AP-1.4.7, and AP-1.4.8.*
 
 **Where the requirements come from.** The PMO ISSE derives them from the controls in the AO-tailored baseline that an application implements. OWASP ASVS 5.0 Level 2 is the reference, the version the threat modeling library quotes. Level 3 applies to anything partner-facing, internet-reachable, or callable by an agent, as intake records. Each requirement enters the team's backlog as an acceptance criterion with the test named below. A product owner accepts no story until its security tests pass. The set is kept in the [requirement register](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/requirements.yaml), and the table below is [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/wiki.py) from it.
 
@@ -163,17 +163,21 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 |---|---|
 | Critical or High | Mitigated in the design, or accepted under Risk Acceptance Process (`RK-1.4`), before building starts |
 | Elevated | A mitigation with an owner and a date, tracked in Jira |
-| Medium or Low | Tracked by the owning team |
+| Medium or Low | A backlog item with an owner and a date within 180 days, tracked in Jira |
 
 The PMO ISSE records the review in the threat model register as cleared or returned, with the run's findings kept as the gate snapshot. A returned model lists the findings left open, and building waits until each is mitigated in the design or accepted. A check holds every model's ledger to this table, so a gate cannot read cleared while a Critical or High finding is open. A COTS product's model covers the connections KESTREL builds around it, such as its sign-in, its stores, and its network path, and not the product's internals.
 
 An accepted risk joins the Architecture Risk Tracking register (`AP-5.1`). A change that adds an interface, data flow, external connection, or agent tool makes the model stale. The pipeline catches it at merge (`AP-2.20`).
 
+**From finding to backlog.** Every finding the gate accepts as real leaves the model as a backlog item, unless the design mitigates it or the review rules it a false positive. The model's risk tracking names each item's ticket, owning team, and due date. An acceptance under Risk Acceptance Process names its expiration instead, and the PMO ISSE owns it until then. A Medium or Low finding is due within 180 days of its conversion, and an Elevated finding keeps the date the gate set. A [script](https://github.com/jessestarkey/Kestrel/blob/main/tools/threat-models/backlog.py) builds one item per ticket from every modeled application's gate run, with its owner, highest severity, due date, and findings, for import into Jira. It fails on any finding left only in the model, and lists the items past due for the PMO ISSE to raise with their owners.
+
+**Champions.** Each team that builds software designates one engineer as its threat modeling champion, in the [champion register](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/champions.yaml). A champion spends a tenth of their time facilitating the team's sessions and giving each model a first-pass review before the gate. Each champion takes the PMO ISSE's 16-hour workshop, then co-facilitates one model with the PMO ISSE, and is designated once that model clears its gate. The workshop is repeated every 12 months, and the PMO ISSE does the first pass for a team whose champion is still in training. A model whose intake answers show a new trust boundary, a new external interface, the most sensitive data, or an agent that acts goes to security engineering from its first session. The register names the intake answers behind each of those triggers, and the PMO ISSE decides every gate whichever path a model takes.
+
 ---
 
 ## 3. Secure Coding and Dependency Standards
 
-*Traces to AP-2.2.1, AP-2.2.3, AP-2.2.4, AP-2.4.1, AP-2.4.2, AP-2.4.3, AP-2.4.4, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, AP-2.11.4, AP-2.16.1, AP-2.16.2, AP-2.25.1, and AP-2.25.2.*
+*Traces to AP-2.2.1, AP-2.2.3, AP-2.2.4, AP-2.4.1, AP-2.4.2, AP-2.4.3, AP-2.4.4, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, AP-2.11.2, AP-2.11.3, AP-2.11.4, AP-2.16.1, AP-2.16.2, AP-2.23.1, AP-2.25.1, and AP-2.25.2.*
 
 **The coding standard.** The [secure coding standard](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/standard.yaml) holds this section's languages, prohibited patterns, required patterns, error handling rules, and build hardening as data a tool or reviewer can judge. Its pattern rules run in GitLab SAST beside GitLab's own, as High findings that hold a merge until the PMO ISSE approves it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/check.py) in the Validate infrastructure workflow holds the standard to this section, the rules, and the build template. The PMO ISSE reviews it each year against the flaw classes SAST and the penetration tests report.
 
@@ -244,7 +248,11 @@ Xray and GitLab Dependency Scanning check these at every merge request. A compon
 
 **Software bill of materials.** Every image a build pushes gets a CycloneDX 1.6 SBOM. Syft reads the pushed image itself by its digest, so the SBOM lists the package versions the build resolved and shipped, not the ranges a manifest declared. Cosign attaches the SBOM to the image as a signed attestation in Artifactory, keyed to the image's digest rather than a version tag. Artifactory runs no cleanup policy on KESTREL's images, so an SBOM stays as long as the image it describes. The release pipeline verifies the attestation before the release key signs, and a release without one stops (Section 5).
 
-**Distribution.** Anyone with read access to Artifactory retrieves an image's SBOM by its digest with `cosign verify-attestation`, which also proves the SBOM came from KESTREL's pipeline. The Government customer, the SCA, and other consumers without that access ask the PMO ISSE, and the Platform Team sends the verified SBOM over the approved HTTPS or SFTP transfer within five business days. The [pipeline template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/sbom.gitlab-ci.yml) does the work, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/check_sbom.py) in the Validate infrastructure workflow tests it. Packages other than images, such as the Python and Go packages KESTREL publishes, get no SBOM yet. Matching SBOMs against new vulnerability data in Dependency-Track starts in Phase 2.
+**Distribution.** Anyone with read access to Artifactory retrieves an image's SBOM by its digest with `cosign verify-attestation`, which also proves the SBOM came from KESTREL's pipeline. The Government customer, the SCA, and other consumers without that access ask the PMO ISSE, and the Platform Team sends the verified SBOM over the approved HTTPS or SFTP transfer within five business days. The [pipeline template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/sbom.gitlab-ci.yml) does the work, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/check_sbom.py) in the Validate infrastructure workflow tests it. Packages other than images, such as the Python and Go packages KESTREL publishes, get no SBOM yet.
+
+**SBOM enrichment.** In each release tag's pipeline, the verified SBOM goes to Dependency-Track as a candidate project, versioned by the image digest. Dependency-Track correlates every component against NVD, GitHub Security Advisories, and OSV. The [enrichment script](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/sbom_enrichment.py) then joins each component with its vulnerabilities and with this section's decision on its license. The job fails when any component the SBOM lists was never correlated. The enriched record goes into the release bundle beside the SBOM, so the signed manifest carries it. A fielded release stays in Dependency-Track, which analyzes it again every day under the VPMP.
+
+**Exploitability statements.** Each vulnerability the enrichment matches to a release image gets a determination in the [VEX register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/vex/statements.yaml), keyed to that image's digest. A Security Team analyst or the PMO ISSE decides it as not affected, exploitable, resolved, or a false positive, in CycloneDX's terms. Not affected needs one of CycloneDX's justifications, such as code not reachable. Exploitable needs a response and the VPMP ticket that tracks the fix. A determination holds for one digest only, so each release is decided again. The pipeline writes a CycloneDX VEX document listing every matched vulnerability, attaches it to the image as a signed attestation, and uploads it to Dependency-Track. A match with no determination is published as in triage, so a consumer never reads silence as safety. A determination changes no remediation deadline. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/vex/check.py) in the Validate infrastructure workflow holds every statement to these rules.
 
 **Install scripts.** No package's install script runs in a build. Every runner sets each job to skip npm and Yarn package scripts and to install Python packages from wheels only, so no setup.py runs. A Python package published only as source needs the Security Team's approval at dependency review. The Platform Team then builds its wheel once, in an isolated job with no credential, scans it, and publishes it to the local repository. Cargo build scripts and Maven plugins cannot be turned off, since the build needs them, so the dependency scan reads them first.
 
@@ -276,6 +284,8 @@ Push protection uses GitLab's high-confidence default patterns and reads no cust
 
 **Pipeline credentials.** A pipeline job obtains every credential it uses in one of four ways, and the [credential register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/credentials.yaml) records which. The runner's workload identity signs in to Azure, and GitLab issues an ID token for each service the job calls, scoped to that one service. A GitLab job token covers calls back to GitLab, and both kinds of token expire with the job. Any secret still needed, such as a GitLab access token or a state passphrase, is read from Key Vault at run time, and only the runners the register names may read it. No CI/CD variable holds a credential, because GitLab shows a variable to anyone who can change the pipeline. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/check_credentials.py) in the Validate infrastructure workflow fails a template that reads an unregistered credential or a secret its runner was not granted. A daily [audit](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/ci_variable_audit.py) reads every group and project variable in GitLab and reports any that is not in the register, without printing a value.
 
+**Signed pipeline templates.** Every pipeline extends the Platform Team's templates at a release tag, and each release is signed at a key ceremony, out of every runner's reach. Two of three Platform Team key officers rebuild the release's SHA-384 manifest from the tag and sign it with a key in the nShield security world, which needs both their cards. The manifest and its signature are published with the release, and the package registry refuses to replace them. The pipeline integrity guard checks its own copy of the templates against the manifest before it runs. It then refuses any pipeline that includes a template whose release is unsigned or whose file differs from the manifest. The guard reads the public key from the security policy project, which the Security Team owns, never from the templates themselves.
+
 ---
 
 ## 4. Adversarial Code Review
@@ -303,11 +313,13 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 ## 5. Release Risk and Registry Hygiene
 
-*Traces to AP-4.1.1, AP-4.1.2, AP-4.2.1, AP-4.2.2, AP-4.3.1, AP-4.3.2, AP-4.5.1, AP-4.5.2, AP-4.5.3, AP-4.7.1, AP-4.7.2, and AP-5.4.1.*
+*Traces to AP-3.3.1, AP-3.3.2, AP-3.3.3, AP-4.1.1, AP-4.1.2, AP-4.1.3, AP-4.2.1, AP-4.2.2, AP-4.3.1, AP-4.3.2, AP-4.4.2, AP-4.5.1, AP-4.5.2, AP-4.5.3, AP-4.7.1, AP-4.7.2, and AP-5.4.1.*
 
 **Branch protection.** Every repository in the KESTREL group meets the [branch protection standard](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/branch-protection.yaml). No one pushes or force pushes to a protected branch, and a merge needs a passing pipeline, the code owners' approval, and a second reviewer. Neither the author nor anyone who committed to the change may approve it, and every commit is signed. GitLab enforces the review rules at the group through an approval policy that no project can loosen and no user, role, or token can bypass. The group's push rule rejects unsigned commits.
 
 **Drift.** A daily [scan](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/branch_protection_scan.py) reads each repository's settings from GitLab and compares them with the standard. It opens an issue in a repository that has drifted, naming the settings to restore, for the team that owns the subgroup. The team restores them within five business days, and the next scan closes the issue. A repository that cannot conform, such as a vendor's mirror, needs an exception the ISSM approves. It names the rule, the compensating measure, and an expiry no more than 90 days out.
+
+**Compliance report.** On the first of each month, a [job](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/branch_protection_monthly.py) reads the previous month's daily scan reports and publishes the branch protection compliance report to the PMO ISSE. It lists each repository as conforming, deviating, or under exception, with each open deviation's start date and age in days. It also lists the repositories that drifted and were restored during the month, each exception's expiry, and any day with no scan. A day with no scan is a gap in the evidence, not a pass. The report is kept for three years, as evidence that the protection held across each assessment period.
 
 **The approval record.** GitLab streams every review, approval, dismissal, and override in the group to Splunk, which hashes each batch it writes. No Platform Team administrator holds a Splunk role that could change it. Splunk raises a finding on any bypass of the approval policy or branch protection, any merge with a policy violation, any change to the central policy, and any day the stream falls silent.
 
@@ -319,21 +331,23 @@ GitLab code owners mark these paths. The Security Team's approval is then a requ
 
 **The record's values.** Owner, mission criticality, and classification use the tagging framework's values, and a release never changes them. Mission criticality is the worse of what the application's loss and a wrong output would do, so it can differ from the segment it runs in. An AI application takes the rating the AI/ML Security Plan gives its use case, and an application's threat model carries the same rating as its record. Recovery objectives belong to the segment or backed-up system the application runs in. A retired record is kept with its date and reason. First-party and third-party records share these fields, so the inventory answers who owns what and where it runs in one place.
 
-**The scoring model.** The release gate combines what the upstream scans already found into one decision, and rescans nothing. The [model](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/release-risk/model.yaml) names each input, how its report is recognized, and how its severities map onto one scale, from Critical to Low. Each tool's scale is undone first. KICS reports its own High as GitLab Critical, so an IaC Critical scores as High, and API fuzzing reports every finding as Unknown, which scores as High. Any other unrated finding counts as High, since nothing shows it is less. Findings dismissed in GitLab, and container vulnerabilities accepted in the container gate's exception file, are left out, since their own gates already decided them. ASD STIG checks join the model in Phase 2, when ASD STIG Compliance (`AP-3.3`) maps findings to ASD IDs.
+**The scoring model.** The release gate combines what the upstream scans already found into one decision, and rescans nothing. The [model](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/release-risk/model.yaml) names each input, how its report is recognized, and how its severities map onto one scale, from Critical to Low. Each tool's scale is undone first. KICS reports its own High as GitLab Critical, so an IaC Critical scores as High, and API fuzzing reports every finding as Unknown, which scores as High. Any other unrated finding counts as High, since nothing shows it is less. Findings dismissed in GitLab, and container vulnerabilities accepted in the container gate's exception file, are left out, since their own gates already decided them. ASD STIG findings enter the model by category, with CAT I as Critical, CAT II as High, and CAT III as Low.
+
+**ASD STIG compliance.** Every rule of the Application Security and Development STIG, Version 6 Release 5, is mapped in the [ASD STIG mapping](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/asd-stig/mapping.yaml) to what meets it. That is a requirement in Section 2, a coding standard rule, a runtime baseline setting, or another named control. A rule that cannot apply to KESTREL says why. A rule KESTREL does not meet names its board decision and an expiry within a year. On each release tag, a [scan](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/asd_stig_scan.py) evaluates every applicable rule. A rule a scanner can judge is read from the SAST, DAST, and runtime baseline results. Each other rule is read from the review its owning team records in STIG Manager, exported to the repository under code owner review. Each open or unreviewed rule becomes a finding at its category in the release gate, so a CAT I or CAT II rule blocks the release until the team fixes it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/asd-stig/check.py) holds the mapping to DISA's rule list and to this section.
 
 **Conditions that block outright.** A release cannot proceed while any of these hold.
 
 - An open Critical finding from any scanner
-- An open High finding from SAST, dependency, container, or DAST scanning
+- An open High finding from SAST, dependency, container, DAST, or ASD STIG scanning
 - A secret detected in the code or its history
 - A missing signature, provenance attestation, or SBOM, or one that names another image
-- A failed container scan or hardening gate, or, from Phase 2, a failed runtime baseline check in stage (appendix)
+- A failed container scan or hardening gate, or a failed runtime baseline check in stage (appendix)
 
 **The score.** Every other open finding adds points.
 
 | Finding | Points |
 |---|---|
-| High from IaC, API fuzzing, or ASD STIG checks | 8 |
+| High from IaC or API fuzzing | 8 |
 | Medium from any scanner | 3 |
 | Low from any scanner | 1 |
 
@@ -420,7 +434,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 - **Products.** The open-source and source-available products the Security Implementation Plan selects, such as PyRIT, promptfoo, and Threagile. The Security Team admits each one after checking its license, provenance, and maintenance. It also checks for any call outside the boundary. Remote features and telemetry must be turned off, as with promptfoo and SonarQube for IDE. Each product is mirrored through Artifactory. Program counsel confirms a source-available license first. The supply chain risk management plan's review applies too.
 - **Libraries and templates.** The vetted libraries for each approved language, plus one service template per language. Each template comes with Entra ID sign-in, the platform cryptography libraries, schema input validation, and Splunk logging already wired in. Every new service starts from one.
 
-**Runtime Configuration Baseline** *(AP-4.4.1)*: The [runtime baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline/baseline.yaml) states each setting as a required value and names what enforces it. Each release keeps a versioned copy and records its own interfaces, allowed origins, and workload identities. Admission refuses a pod that breaks the image, privilege, filesystem, resource, or network policy settings. The other settings are checked against the running release in stage from Phase 2, and the owning team confirms them at Certification to Field until then. Its defaults are these:
+**Runtime Configuration Baseline** *(AP-4.4.1 and AP-4.4.2)*: The [runtime baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/kubernetes/runtime-baseline/baseline.yaml) states each setting as a required value and names what enforces it. Each release keeps a versioned copy and records its own interfaces, allowed origins, and workload identities. Admission refuses a pod that breaks the image, privilege, filesystem, resource, or network policy settings. Before the release key signs, a [stage job](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/runtime-baseline.gitlab-ci.yml) checks every other setting. Conftest reads the release's rendered manifests against its copy. A probe then tests the release running in stage for its transport, headers, cookies, CORS, debug endpoints, and the security events it sends Splunk. A failed setting blocks the release unless an unexpired runtime waiver in the hardening waiver register covers it. Its defaults are these:
 
 - **Identity:** a workload identity per service, with no shared or long-lived credential
 - **Privileges:** a non-root user, dropped capabilities, and a read-only filesystem
@@ -437,7 +451,17 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log). Version 1.1, to the appendix, went back to the board under [CCB-2027-039](Configuration-Control-Board-Decision-Log), version 1.2, to Section 3, under [CCB-2027-041](Configuration-Control-Board-Decision-Log), and version 1.3, to Section 1, under [CCB-2027-047](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, as version 1.0, after the Security Team's review. Decision [CCB-2027-035](Configuration-Control-Board-Decision-Log). Each later version went back to the board, under the decisions below.
+
+| Versions | Decisions |
+|---|---|
+| 1.1 to 1.3 | [CCB-2027-039](Configuration-Control-Board-Decision-Log), [CCB-2027-041](Configuration-Control-Board-Decision-Log), and [CCB-2027-047](Configuration-Control-Board-Decision-Log) |
+| 1.4 to 1.7 | [CCB-2027-056](Configuration-Control-Board-Decision-Log), [CCB-2027-064](Configuration-Control-Board-Decision-Log), [CCB-2027-065](Configuration-Control-Board-Decision-Log), and [CCB-2027-072](Configuration-Control-Board-Decision-Log) |
+| 1.8 to 1.10 | [CCB-2027-080](Configuration-Control-Board-Decision-Log), [CCB-2027-081](Configuration-Control-Board-Decision-Log), and [CCB-2027-084](Configuration-Control-Board-Decision-Log) |
+| 1.11 | [CCB-2027-090](Configuration-Control-Board-Decision-Log) and [CCB-2027-091](Configuration-Control-Board-Decision-Log) |
+| 1.12 | [CCB-2027-096](Configuration-Control-Board-Decision-Log) |
+| 1.13 | [CCB-2027-101](Configuration-Control-Board-Decision-Log) and [CCB-2027-104](Configuration-Control-Board-Decision-Log) |
+| The first annual review's revision | CCB-PENDING |
 
 **Circulated To:** the Platform Team, the mission teams, the Data Team, the ML Team, the Security Team, and the CSSP.
 
@@ -449,7 +473,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. The first review falls in Phase 2, due 2028-11-06.
+**Review Cadence:** Annually, as a floor. The first annual review is recorded in [its review record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2028.md), and the next falls a year after it.
 
 **Revision Triggers:**
 - A change to the coding standard, the approved languages, the hardening benchmarks, or the component catalog

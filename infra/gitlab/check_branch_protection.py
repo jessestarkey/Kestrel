@@ -1,4 +1,4 @@
-"""Check the branch protection standard, its central enforcement, and its scan. AP-4.1.1 and AP-4.1.2.
+"""Check the branch protection standard, its central enforcement, and its scan. AP-4.1.1, AP-4.1.2, and AP-4.1.3.
 
 The rules:
   (1) The standard has a rule for each requirement in the design: a second reviewer,
@@ -17,6 +17,8 @@ The rules:
       Team's runner, reads its tokens from Key Vault, and keeps its report a year.
   (7) Splunk keeps the scan's job events and alerts on a failed or missed scan and on any
       change to the central policy or push rules.
+  (8) A monthly job, on its own schedule, publishes the previous month's compliance
+      report from the daily scans' reports, keeps it three years, and the ASP names it.
 
 Run from the repository root: python infra/gitlab/check_branch_protection.py [standard] [policy]
 """
@@ -119,10 +121,27 @@ if 'branch_protection_scan.py infra/gitlab/branch-protection.yaml' not in script
     errors.append('template: branch-protection-scan must run the scan on infra/gitlab/branch-protection.yaml')
 if 'vault_secret.py kv-kestrel-plat-prod gitlab-governance-token' not in script or 'vault_secret.py kv-kestrel-plat-prod gitlab-drift-ticket-token' not in script:
     errors.append('template: the scan must read both of its tokens from Platform Prod\'s Key Vault')
-if base.get('tags') != ['platform'] or base.get('rules') != [{'if': '$CI_PIPELINE_SOURCE == "schedule"'}]:
+if base.get('tags') != ['platform'] or base.get('rules') != [{'if': '$CI_PIPELINE_SOURCE == "schedule" && $GOVERNANCE_REPORT != "monthly"'}]:
     errors.append('template: the scans must run on the Platform Team\'s runner, on the schedule')
 if 'branch-protection-report.json' not in job.get('artifacts', {}).get('paths', []) or job.get('artifacts', {}).get('expire_in') != '1 year':
     errors.append('template: the scan\'s report must be kept for a year')
+
+# (8) The monthly compliance report.
+monthly = tpl.get('branch-protection-monthly-report', {})
+mscript = '\n'.join(monthly.get('script', []))
+if monthly.get('extends') != '.governance-scan' or monthly.get('rules') != [{'if': '$CI_PIPELINE_SOURCE == "schedule" && $GOVERNANCE_REPORT == "monthly"'}]:
+    errors.append('template: the monthly report must run on the Platform Team\'s runner, on its own monthly schedule only')
+if 'branch_protection_monthly.py' not in mscript or '--gitlab "$CI_PROJECT_ID"' not in mscript or 'gitlab-governance-token' not in mscript:
+    errors.append('template: the monthly report must read the daily scans\' reports from this project with the read-only token')
+if set(monthly.get('artifacts', {}).get('paths', [])) != {'branch-protection-monthly.json', 'branch-protection-monthly.md'} \
+        or monthly.get('artifacts', {}).get('expire_in') != '3 years':
+    errors.append('template: the monthly report must be kept for three years')
+monthly_mod = module('branch_protection_monthly', 'pipeline', 'scripts', 'branch_protection_monthly.py')
+if monthly_mod.JOB != 'branch-protection-scan' or 'branch-protection-scan' not in tpl:
+    errors.append('the monthly report must read the daily branch-protection-scan job')
+asp = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-Plan.md'), encoding='utf-8').read()
+if 'branch_protection_monthly.py' not in asp.split('## 5.')[1].split('\n## 6.')[0]:
+    errors.append('ASP Section 5 must name the monthly branch protection compliance report')
 
 # (7) Splunk.
 render = module('splunk_render', 'splunk', 'render.py')

@@ -81,6 +81,16 @@ operator_card_sets:
     reason: The ingest gate and the processing pipelines sign a provenance entry for every object they write, around the clock, so the set stays inserted while the second card sits in the data center safe.
     holders: [Data Team key officer 1, Data Team key officer 2]
 
+  # AP-2.23.1. Each pipeline templates release is signed at a ceremony, so the key is
+  # never inserted for a runner, and two Platform Team key officers must both attend.
+  - name: pipeline-template-signing
+    protects: [pipeline template signing key]
+    ccsd_row: 12
+    quorum: 2
+    cards: 3
+    persistent: false
+    holders: [Platform Team key officer 1, Platform Team key officer 2, Platform Team key officer 3]
+
   - name: kek-export
     protects: [customer-managed keys wrapped for import into Key Vault]
     ccsd_row: 12
