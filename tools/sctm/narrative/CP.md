@@ -2,7 +2,7 @@
 
 ## CP-1
 
-The program manager will issue the contingency planning policy as part of KESTREL's system security policy. The Contingency Plan will hold the procedures. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the contingency planning policy as part of KESTREL's system security policy, version 1.0. The Contingency Plan will hold the procedures. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## CP-2
 

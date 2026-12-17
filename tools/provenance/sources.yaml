@@ -1,0 +1,127 @@
+# KESTREL's hardware sourcing requirements and receipt inspections. GV-3.4.1 and GV-3.4.2.
+#
+# Each manufacturer KESTREL buys hardware from, the channels it may be bought through,
+# and the provenance evidence the manufacturer delivered. Then the counterfeit and tamper
+# indicators every receipt is inspected against, the reporting path for a suspect part,
+# the staff trained to inspect, and the inspection record. tools/provenance/check.py
+# holds this file to the supplier register, the contract security record, and the
+# component classes in infra/maintenance/support.yaml. The rules are set in the Supply
+# Chain Risk Management Plan, Section 5.
+#
+# NOTIONAL: KESTREL is fictional. The resellers, authorization dates, inspection results,
+# and the Jira keys are invented.
+
+# The date the manufacturers' provenance evidence arrived. Its delivery record is
+# evidence/GV-3.4.1/delivery-manufacturer-provenance.md.
+deliveries:
+  manufacturer-provenance: 2028-05-12
+
+# GV-3.4.2: every inspection checks all four, at receipt and on return from service.
+indicators:
+  packaging: Packaging and tamper seals are intact and match the manufacturer's
+  markings: Markings and labels match the manufacturer's reference images
+  serial: Serial and lot numbers match the order and the manufacturer's records
+  physical: Weight, finish, and connectors match a known-good unit
+
+# A suspect part is quarantined and reported to each of these.
+reporting: [The source, GIDEP, The contracting officer, The ISSM]
+
+# Staff trained to recognize the indicators, with the date each team completed it.
+trained:
+  Platform Team: 2028-05-12
+
+sources:
+  entrust:
+    classes: [hsm]
+    channels:
+      - {kind: manufacturer}
+    evidence: [authorization statement, signed firmware]
+    received: manufacturer-provenance
+  palo-alto:
+    classes: [hub-firewalls]
+    channels:
+      - {kind: manufacturer}
+      - {kind: reseller, name: 'Authorized reseller A, notional', authorized_until: 2029-12-31}
+    evidence: [authorization statement, signed firmware]
+    received: manufacturer-provenance
+  cisco:
+    classes: [fabric]
+    channels:
+      - {kind: reseller, name: 'Authorized reseller B, notional', authorized_until: 2029-09-30}
+    evidence: [authorization statement, signed firmware]
+    received: manufacturer-provenance
+  microchip:
+    classes: [time-servers]
+    channels:
+      - {kind: manufacturer}
+    evidence: [authorization statement, signed firmware]
+    received: manufacturer-provenance
+  netapp:
+    classes: [object-store]
+    channels:
+      - {kind: reseller, name: 'Authorized reseller B, notional', authorized_until: 2029-09-30}
+    evidence: [authorization statement, signed firmware]
+    received: manufacturer-provenance
+  bastille:
+    classes: [rf-sensors]
+    channels:
+      - {kind: manufacturer}
+    evidence: [authorization statement, signed firmware]
+    received: manufacturer-provenance
+  yubico:
+    classes: [security-keys]
+    channels:
+      - {kind: manufacturer}
+    # YubiKey firmware cannot be updated in the field, so no firmware evidence applies.
+    evidence: [authorization statement]
+    firmware: none
+    received: manufacturer-provenance
+  aircraft-manufacturer:
+    classes: [ground-control-stations, aircraft]
+    channels:
+      - {kind: manufacturer}
+      - {kind: depot, name: "The manufacturer's depot exchange, for spares and repairs"}
+    evidence: [authorization statement, signed firmware, component BOM]
+    received: manufacturer-provenance
+    phase: 3
+  payload-vendor-a:
+    classes: [payload-a]
+    channels:
+      - {kind: manufacturer}
+    evidence: [authorization statement, signed firmware, component BOM]
+    received: manufacturer-provenance
+    phase: 3
+  payload-vendor-b:
+    classes: [payload-b]
+    channels:
+      - {kind: manufacturer}
+    evidence: [authorization statement, signed firmware, component BOM]
+    received: manufacturer-provenance
+    phase: 3
+
+# Component classes whose hardware has no supplier in the register. Each is a finding
+# against the sourcing requirement, with an owner and a date.
+gaps:
+  server-hardware:
+    classes: [identity-servers, backup-repositories]
+    finding: The KVM hosts and the Veeam repository servers were bought with no hardware supplier in the supplier register and no contract in the Security Implementation Plan. Their in-service inspection passed, but the next purchase needs an assessed supplier and an authorized channel.
+    owner: Supply chain lead
+    jira: SCRM-17
+    due: 2028-09-30
+
+# Purchases outside the approved channels, for a sole-source or obsolete part. Each needs
+# the SCRM team's approval, a risk acceptance under RK-1.4, and heightened inspection.
+exceptions: []
+
+# GV-3.4.2: inspections. A receipt or return from service is recorded the day it happens.
+# The baseline entries record the first inspection of hardware already in service when the
+# requirement took effect, against the same indicators and the manufacturers' records.
+inspections:
+  - {id: INSP-2028-001, class: hsm, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
+  - {id: INSP-2028-002, class: hub-firewalls, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
+  - {id: INSP-2028-003, class: fabric, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
+  - {id: INSP-2028-004, class: time-servers, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
+  - {id: INSP-2028-005, class: identity-servers, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
+  - {id: INSP-2028-006, class: backup-repositories, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
+  - {id: INSP-2028-007, class: rf-sensors, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}
+  - {id: INSP-2028-008, class: security-keys, event: baseline, by: Platform Team, date: 2028-05-12, result: pass}

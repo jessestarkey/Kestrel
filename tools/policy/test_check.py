@@ -1,0 +1,59 @@
+"""Prove check.py rejects a policy framework that breaks one of its rules.
+
+Each case edits a copy of framework.yaml, or of the SCTM for the retailoring cases, and
+runs the check on the copies.
+Run from the repository root: python tools/policy/test_check.py
+"""
+import os, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+ORIG = open(os.path.join(HERE, 'framework.yaml'), encoding='utf-8', newline='').read()
+SCTM = open(os.path.join(ROOT, 'docs', '05-sctm', 'index.md'), encoding='utf-8', newline='').read()
+CASES = {
+    'a family with no statement': ('  AT:\n    statement: Every user is trained', '  XX:\n    statement: Every user is trained'),
+    'a procedures document the SCTM does not name': ('  SR:\n    statement: KESTREL buys only from assessed suppliers and authorized sources, inspects what it receives, and manages supply chain risk across each component\'s life.\n    procedures: [scrm]',
+                                                    '  SR:\n    statement: KESTREL buys only from assessed suppliers and authorized sources, inspects what it receives, and manages supply chain risk across each component\'s life.\n    procedures: [cmp]'),
+    'a family held outside that the SCTM implements': ('  AC:\n    statement: Access to KESTREL is granted by role, for the least privilege the role needs, to identities that are proofed, sponsored, and reviewed on a fixed cadence.\n    procedures: [amp]',
+                                                       '  AC:\n    holder: The parent organization'),
+    'a KESTREL statement for an inherited family': ('  PS:\n    holder: The parent organization\'s enterprise policy, through the PSO\n', '  PS:\n    statement: Personnel are screened.\n    procedures: [amp]\n'),
+    'a statement naming an unknown document': ('    procedures: [irp]\n', '    procedures: [irp-v2]\n'),
+    'the policy issued before the enterprise policy arrived': ('  issued: 2028-05-12\n', '  issued: 2028-05-11\n'),
+    'a document widening the scope': ('    names: [Key Management Plan]\n    owner: Platform Team (Tier 0 administrators)\n    locations: all\n',
+                                      '    names: [Key Management Plan]\n    owner: Platform Team (Tier 0 administrators)\n    locations: [data-center, il6-enclave]\n'),
+    'the policy binding less than everything': ('    names: [system security policy]\n    locations: all\n', '    names: [system security policy]\n    locations: [il5-cloud]\n'),
+    'no control-system enclave named': ('    control-system: ground-segment\n', '    control-system: ot\n'),
+    'no air-gapped statement': ('    air-gapped: KESTREL has no air-gapped enclave. Aircraft that operate disconnected in flight are bound as part of the fleet.\n', ''),
+    'a procedure under no standard': ('    owner: ISSM\n    under: charter\n', '    owner: ISSM\n'),
+    'a second document in the policy tier': ('    title: Governance Program Charter\n    tier: standard\n', '    title: Governance Program Charter\n    tier: policy\n'),
+    'a page that does not exist': ('    page: Contingency-Plan\n', '    page: Contingency-Plan-v2\n'),
+}
+SCTM_CASES = {
+    'a retailoring that adds a family': ('### SR: Supply Chain Risk Management', '### ZZ: New Family\n\n### SR: Supply Chain Risk Management'),
+    'an SCTM row that stops naming the plan': ('The Supply Chain Risk Management Plan will hold the procedures.', 'Program office procedures will carry it out.'),
+}
+
+failed = []
+with tempfile.TemporaryDirectory() as tmp:
+    fw, sc = os.path.join(tmp, 'framework.yaml'), os.path.join(tmp, 'sctm.md')
+    for name, (old, new) in list(CASES.items()) + list(SCTM_CASES.items()):
+        src = SCTM if name in SCTM_CASES else ORIG
+        assert src.replace('\r\n', '\n').count(old) == 1, f'{name}: the case no longer matches its file'
+        f_text, s_text = ORIG.replace('\r\n', '\n'), SCTM.replace('\r\n', '\n')
+        if name in SCTM_CASES:
+            s_text = s_text.replace(old, new)
+        else:
+            f_text = f_text.replace(old, new)
+        open(fw, 'w', encoding='utf-8').write(f_text)
+        open(sc, 'w', encoding='utf-8').write(s_text)
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), fw, sc], capture_output=True, text=True)
+        if r.returncode == 0:
+            failed.append(name)
+        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+    open(fw, 'w', encoding='utf-8').write(ORIG.replace('\r\n', '\n'))
+    open(sc, 'w', encoding='utf-8').write(SCTM.replace('\r\n', '\n'))
+    if subprocess.run([sys.executable, os.path.join(HERE, 'check.py'), fw, sc], capture_output=True).returncode:
+        failed.append('the unchanged copies')
+if failed:
+    sys.exit(f'{len(failed)} cases went wrong: {", ".join(failed)}')
+print(f'{len(CASES) + len(SCTM_CASES)} broken frameworks rejected, and the unchanged copies pass')

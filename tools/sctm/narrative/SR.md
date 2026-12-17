@@ -2,7 +2,7 @@
 
 ## SR-1
 
-The program manager will issue the supply chain risk management policy as part of KESTREL's system security policy. The Supply Chain Risk Management Plan will hold the procedures. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the supply chain risk management policy as part of KESTREL's system security policy, version 1.0. The Supply Chain Risk Management Plan will hold the procedures. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## SR-2
 
@@ -18,7 +18,7 @@ Components will enter KESTREL only through controlled paths. Builds resolve pack
 
 ## SR-5
 
-KESTREL will buy hardware only from manufacturers and authorized resellers, and its contracts will carry clause sets matched to each supplier's risk. Sole-source or obsolete parts bought elsewhere need the SCRM team's approval, a stricter inspection, and a risk acceptance.
+KESTREL buys hardware only from manufacturers, named authorized resellers whose authorization dates are recorded, and the aircraft manufacturer's depot exchange. Its contracts carry clause sets matched to what each supplier delivers, and the supply chain lead verifies them before award. Sole-source or obsolete parts bought elsewhere need the SCRM team's approval, a stricter inspection, and a risk acceptance.
 
 ## SR-6
 
@@ -26,7 +26,7 @@ Every commercial supplier will answer KESTREL's security questionnaire before co
 
 ## SR-8
 
-Contracts will require suppliers to notify KESTREL of a compromise or a failed audit, as a clause in the clause library's software and Tier 1 clause sets.
+Contracts for software and firmware require the supplier to notify KESTREL within 72 hours of a compromise of its development or delivery systems, or of a failed security audit. The supply chain lead confirms each year that suppliers are meeting the obligation, and a compromise notice is handled at once as an incident.
 
 ## SR-9
 
@@ -38,7 +38,7 @@ Tamper resistance and detection will apply at more than one stage of the lifecyc
 
 ## SR-10
 
-The Platform Team will inspect data center hardware at receipt from Phase 1, and Fleet Operations will inspect fleet equipment from Phase 3. Each item is also inspected again when it returns from vendor service.
+The Platform Team inspects data center hardware at receipt, against four counterfeit and tamper indicators and the manufacturers' records, and gave the hardware already in service a baseline inspection. Fleet Operations will inspect fleet equipment from Phase 3. Each item is also inspected again when it returns from vendor service, repair, or travel.
 
 ## SR-11
 
@@ -46,7 +46,7 @@ Firmware will come only from the manufacturer or its authorized channel, and its
 
 ## SR-11(1)
 
-The staff who receive and inspect hardware, in the Platform Team and Fleet Operations, will be trained to recognize counterfeit indicators.
+The Platform Team's receiving staff are trained to recognize the counterfeit and tamper indicators. Fleet Operations' staff will take the same training before the fleet arrives in Phase 3.
 
 ## SR-11(2)
 

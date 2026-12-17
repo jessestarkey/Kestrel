@@ -2,7 +2,7 @@
 
 ## CA-1
 
-The program manager will issue the assessment, authorization, and monitoring policy as part of KESTREL's system security policy. The Continuous Monitoring Plan will hold the procedures. The AO approves the Continuous Monitoring Plan, and both are reviewed at least once a year.
+The program manager has issued the assessment, authorization, and monitoring policy as part of KESTREL's system security policy, version 1.0. The Continuous Monitoring Plan will hold the procedures. The AO approves the Continuous Monitoring Plan, and both are reviewed at least once a year.
 
 ## CA-2
 

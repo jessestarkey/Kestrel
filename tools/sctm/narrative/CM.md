@@ -2,7 +2,7 @@
 
 ## CM-1
 
-The program manager will issue the configuration management policy as part of KESTREL's system security policy. The Configuration Management Plan (CMP) holds the procedures that carry it out, and the Configuration Control Board approved it on 2028-03-27. Both are reviewed at least once a year.
+The program manager has issued the configuration management policy as part of KESTREL's system security policy, version 1.0. The Configuration Management Plan (CMP) holds the procedures that carry it out, and the Configuration Control Board approved it on 2028-03-27. Both are reviewed at least once a year.
 
 ## CM-2
 

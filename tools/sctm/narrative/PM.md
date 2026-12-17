@@ -34,7 +34,7 @@ Testing, training, and monitoring will be coordinated across the program. The pa
 
 ## PM-17
 
-Contractors and other parties that hold KESTREL's CUI on their own systems will meet DFARS 252.204-7012 and NIST SP 800-171, under their contracts. Before any CUI is shared, the supply chain lead confirms the supplier's SPRS score and its CMMC Level 2 status.
+Contractors and other parties that hold KESTREL's CUI on their own systems meet DFARS 252.204-7012 and NIST SP 800-171 Revision 2, the revision DFARS Class Deviation 2024-O0013 names, under their contracts. Before any CUI is shared, the supply chain lead confirms the party's assessment in SPRS and its current CMMC Level 2 certificate, and the same terms flow to any subcontractor that will hold it. Nine parties hold KESTREL's CUI today, four of them subcontractors.
 
 ## PM-18
 

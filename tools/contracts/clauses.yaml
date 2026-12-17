@@ -1,0 +1,322 @@
+# KESTREL's Standard Security Clause Library. GV-3.2.1.
+#
+# Every security clause a KESTREL contract can carry, grouped into the clause sets the
+# Supply Chain Risk Management Plan's Section 3 names. contracts.yaml records which sets
+# each contract carries, and tools/contracts/check.py holds both files to the supplier
+# register and to the clauses the Security Implementation Plan's contracting table names.
+#
+# Regulatory clauses are cited by number, title, and date as published on acquisition.gov
+# and in the eCFR text of 48 CFR part 252, checked in December 2026. KESTREL clauses (KC-)
+# are written by the supply chain lead with the contracting officer and program counsel,
+# and their full text is held in Confluence.
+#
+# NOTIONAL: KESTREL is fictional, so the KC clause numbers and their wording are invented.
+# The regulatory clauses are real.
+
+# The NIST SP 800-171 revision DFARS 252.204-7012 holds contractors to. The clause itself
+# names the revision "in effect at the time the solicitation is issued or as authorized by
+# the Contracting Officer", and the class deviation below authorizes Revision 2.
+nist_800_171:
+  revision: 2
+  basis: DFARS Class Deviation 2024-O0013, issued 2024-05-02, which directs contracting officers to use an alternate 252.204-7012 requiring NIST SP 800-171 Revision 2 until the deviation is rescinded
+  rev3: NIST published Revision 3 on 2024-05-14. KESTREL adopts it for a contract only when the deviation is rescinded or the contracting officer authorizes it, and the supply chain lead rechecks the deviation's status at each award and each annual review.
+
+# headline clauses are ones the Security Implementation Plan's contracting table must name
+# for every contract that carries their set.
+#
+# Each set's trigger. A contract must carry a set when its record in contracts.yaml has the
+# matching kind. The base set applies to every contract except a DoD service agreement.
+sets:
+  base: Every contract, except a DoD service agreement relied on through its own authorization
+  software: Any software, firmware, or software service
+  hardware: Any hardware or firmware delivered as a physical component
+  cloud: Any cloud computing service
+  service: Any service the provider runs on its own systems for KESTREL
+  cui: Any supplier that will process, store, or transmit KESTREL's CUI on its own systems
+  development: Any contract under which the supplier develops, integrates, or modifies components for KESTREL
+  identity: Any credential, token, or PIV product
+  personnel: Any contract whose staff will hold KESTREL accounts or work on KESTREL components
+  specific: One contract each, named in that contract's record
+
+clauses:
+  # Base set
+  DFARS 252.204-7012:
+    title: Safeguarding Covered Defense Information and Cyber Incident Reporting
+    date: MAY 2024
+    set: base
+    flowdown: true
+    catalog: DFARS 252.204-7012
+    headline: true
+    note: Carried through the alternate clause Class Deviation 2024-O0013 prescribes. Incident reports reach DoD within 72 hours of discovery.
+  FAR 52.204-21:
+    title: Basic Safeguarding of Covered Contractor Information Systems
+    date: NOV 2021
+    set: base
+    flowdown: true
+  FAR 52.204-23:
+    title: Prohibition on Contracting for Hardware, Software, and Services Developed or Provided by Kaspersky Lab Covered Entities
+    date: DEC 2023
+    set: base
+    flowdown: true
+  FAR 52.204-25:
+    title: Prohibition on Contracting for Certain Telecommunications and Video Surveillance Services or Equipment
+    date: NOV 2021
+    set: base
+    flowdown: true
+    catalog: FAR 52.204-25
+    headline: true
+  FAR 52.204-27:
+    title: Prohibition on a ByteDance Covered Application
+    date: JUN 2023
+    set: base
+    flowdown: true
+  FAR 52.204-30:
+    title: Federal Acquisition Supply Chain Security Act Orders, Prohibition
+    date: DEC 2023
+    set: base
+    flowdown: true
+    catalog: FAR 52.204-30
+    headline: true
+  KC-01:
+    title: CNSA 2.0 support, or an NSA-approved exception or AO waiver
+    set: base
+    flowdown: true
+    catalog: CNSA 2.0 support or an NSA-approved exception or AO waiver
+    headline: true
+    controls: [SA-4]
+  KC-02:
+    title: Right to audit and to assess the supplier's security, including on-site assessment by the SCA or a government team
+    set: base
+    flowdown: true
+    controls: [SA-9]
+  KC-03:
+    title: Allocation of responsibility for security, privacy, and supply chain risk management between KESTREL and the supplier, and acceptance criteria for each deliverable
+    set: base
+    flowdown: false
+    controls: [SA-4]
+
+  # Software set
+  KC-10:
+    title: SBOM delivery, in CycloneDX or SPDX with component hashes, with every release
+    set: software
+    flowdown: true
+    catalog: SBOM delivery
+    controls: [SA-4]
+  KC-11:
+    title: Vulnerability disclosure, with a published intake and a notice to KESTREL of each fixed vulnerability in a delivered product
+    set: software
+    flowdown: false
+    catalog: vulnerability disclosure
+    controls: [SA-4]
+  KC-12:
+    title: Notice within 72 hours of a compromise of the supplier's development or delivery systems, or of a failed security audit
+    set: software
+    flowdown: true
+    controls: [SR-8]
+
+  # Hardware set
+  DFARS 252.246-7007:
+    title: Contractor Counterfeit Electronic Part Detection and Avoidance System
+    date: JAN 2023
+    set: hardware
+    flowdown: true
+  DFARS 252.246-7008:
+    title: Sources of Electronic Parts
+    date: JAN 2023
+    set: hardware
+    flowdown: true
+  KC-20:
+    title: Firmware signing, with each image signed by the manufacturer and its hash published on a signed release list
+    set: hardware
+    flowdown: true
+    catalog: firmware signing
+    controls: [SR-5]
+  KC-21:
+    title: Sourcing only through the manufacturer or its authorized resellers, with the manufacturer's current authorization delivered on request
+    set: hardware
+    flowdown: true
+    controls: [SR-5]
+  KC-22:
+    title: Tamper-evident packaging and seals, and serial and lot records the program can check at receipt
+    set: hardware
+    flowdown: true
+    controls: [SR-5]
+
+  # Cloud and service sets
+  DFARS 252.239-7010:
+    title: Cloud Computing Services
+    date: JAN 2023
+    set: cloud
+    flowdown: true
+    catalog: DFARS 252.239-7010
+    headline: true
+  KC-30:
+    title: Disclosure of the functions, ports, protocols, and services the provider uses to deliver its service
+    set: service
+    flowdown: false
+    controls: [SA-9(2)]
+  KC-31:
+    title: Provider compliance with the security requirements of its contract, with the oversight roles and the monitoring evidence each year
+    set: service
+    flowdown: false
+    controls: [SA-9]
+
+  # CUI set
+  DFARS 252.204-7019:
+    title: Notice of NIST SP 800-171 DoD Assessment Requirements
+    date: NOV 2023
+    set: cui
+    flowdown: false
+    note: A provision. The offeror's assessment, no more than three years old, is posted in SPRS before award.
+  DFARS 252.204-7020:
+    title: NIST SP 800-171 DoD Assessment Requirements
+    date: NOV 2023
+    set: cui
+    flowdown: true
+  DFARS 252.204-7021:
+    title: Contractor Compliance With the Cybersecurity Maturity Model Certification Level Requirements
+    date: NOV 2025
+    set: cui
+    flowdown: true
+    catalog: DFARS 252.204-7021
+    headline: true
+    note: CMMC Level 2 with a C3PAO certificate, and an affirmation in SPRS each year.
+  DFARS 252.204-7025:
+    title: Notice of Cybersecurity Maturity Model Certification Level Requirements
+    date: NOV 2025
+    set: cui
+    flowdown: false
+    note: A provision. The offeror's CMMC status is current in SPRS before award.
+  KC-40:
+    title: CUI on external systems, requiring protection to NIST SP 800-171 at the revision the library names, verification before any CUI is shared, and the same terms in any subcontract that will hold it
+    set: cui
+    flowdown: true
+    controls: [PM-17]
+
+  # Development set
+  KC-50:
+    title: Functional properties of the security controls the supplier delivers
+    set: development
+    flowdown: true
+    controls: [SA-4(1)]
+  KC-51:
+    title: Design and implementation information for those controls
+    set: development
+    flowdown: true
+    controls: [SA-4(2)]
+  KC-52:
+    title: Delivery in a secure, documented configuration
+    set: development
+    flowdown: true
+    controls: [SA-4(5)]
+  KC-53:
+    title: Identification of the functions, ports, protocols, and services the delivered product uses, early in development
+    set: development
+    flowdown: true
+    controls: [SA-4(9)]
+  KC-54:
+    title: Criticality analysis of the delivered components, to the depth the program specifies
+    set: development
+    flowdown: true
+    controls: [SA-15(3)]
+  KC-55:
+    title: Developer training on the security functions the supplier delivers
+    set: development
+    flowdown: false
+    controls: [SA-16]
+  KC-56:
+    title: Flow-down of every clause marked for flow-down into each subcontract that touches KESTREL components or information
+    set: base
+    flowdown: true
+    controls: [SR-3(3)]
+
+  # Identity set
+  KC-60:
+    title: PIV products only from the FIPS 201 approved products list
+    set: identity
+    flowdown: true
+    controls: [SA-4(10)]
+
+  # Personnel set. Identity proofing and personnel clauses join this set as the identity
+  # outcomes name them.
+  FAR 52.204-9:
+    title: Personal Identity Verification of Contractor Personnel
+    date: JAN 2011
+    set: personnel
+    flowdown: true
+  KC-70:
+    title: Screening of the developer's personnel who work on KESTREL components, to the position designation the program sets
+    set: personnel
+    flowdown: true
+    controls: [SA-21]
+  KC-71:
+    title: Personnel and data handling terms, including return of KESTREL information and credentials at the end of work
+    set: personnel
+    flowdown: true
+  KC-72:
+    title: Sponsorship and identity proofing of each contractor person through the Trusted Associate Sponsorship System before a KESTREL account is enabled
+    set: personnel
+    flowdown: true
+    controls: [IA-12]
+  KC-73:
+    title: A signed daily full personnel extract delivered by 05:00, and a termination event within 4 hours of each separation
+    set: personnel
+    flowdown: true
+    controls: [AC-2]
+
+  # Specific clauses, one contract each
+  KC-80:
+    title: Path diversity, with each circuit on a separate physical path and meet-me point
+    set: specific
+    flowdown: true
+    catalog: path diversity
+  KC-81:
+    title: Priority restoration of each circuit
+    set: specific
+    flowdown: true
+    catalog: priority restoration
+  KC-82:
+    title: Onboard trusted execution environment support in the aircraft's mission computer
+    set: specific
+    flowdown: true
+    catalog: onboard TEE support
+  KC-83:
+    title: Payload vendor data rights, keeping each vendor's own data in its own training sets
+    set: specific
+    flowdown: false
+    catalog: data rights terms
+  KC-84:
+    title: Rules of engagement for penetration testing
+    set: specific
+    flowdown: true
+    catalog: rules of engagement
+  KC-85:
+    title: AI red team scope, naming the models, agents, and attack classes in scope
+    set: specific
+    flowdown: true
+    catalog: AI red team scope
+  KC-86:
+    title: CSSP containment role and the terms for running pre-approved containment playbooks
+    set: specific
+    flowdown: false
+    catalog: [Containment role and playbook terms, CSSP containment role]
+  KC-87:
+    title: FIPS 140-3 Level 3 validation of the delivered HSMs
+    set: specific
+    flowdown: false
+    catalog: FIPS 140-3 Level 3 validation
+  KC-88:
+    title: FIPS 140-3 validation of the delivered tokens
+    set: specific
+    flowdown: false
+    catalog: FIPS 140-3 validation
+  KC-89:
+    title: Support for the legacy workstation's operating system for the option's term
+    set: specific
+    flowdown: false
+    catalog: support for the workstation operating system
+  KC-90:
+    title: Page content limited to an incident ID and severity
+    set: specific
+    flowdown: false
+    catalog: page content limited to an incident ID and severity

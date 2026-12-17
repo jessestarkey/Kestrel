@@ -2,7 +2,7 @@
 
 ## MP-1
 
-The program manager will issue the media protection policy as part of KESTREL's system security policy. The media protection procedures, which Fleet Operations and IT Operations write, will carry it out. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the media protection policy as part of KESTREL's system security policy, version 1.0. The media protection procedures, which Fleet Operations and IT Operations write, will carry it out. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## MP-2
 

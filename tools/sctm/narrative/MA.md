@@ -2,7 +2,7 @@
 
 ## MA-1
 
-The program manager will issue the maintenance policy as part of KESTREL's system security policy. The Configuration Management Plan's maintenance section, written by IT Operations, will hold the procedures. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the maintenance policy as part of KESTREL's system security policy, version 1.0. The Configuration Management Plan's maintenance section, written by IT Operations, will hold the procedures. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## MA-2
 
