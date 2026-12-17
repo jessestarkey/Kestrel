@@ -148,7 +148,7 @@ CAP = {
 FLEET = dict(team='Fleet Operations', phase=3)
 OUT = {
 # Identity
-'ID-1.1': dict(tools=['entragov', 'jsm', 'adds'],
+'ID-1.1': dict(tools=['adds', 'ansible', 'jsm'],
                 team='IT Operations',
                 deps='ID-1.3, DoD PKI CAC issuance',
                 tailoring="Proofing binds each DoD user to the CAC record and each partner or vendor user to a sponsor's attestation. It happens once, at onboarding, so it does not vary by location."),
