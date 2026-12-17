@@ -20,3 +20,29 @@
   loop: "{{ defender_endpoint_fields.results }}"
   loop_control:
     label: "{{ item.item.key }}"
+
+# Boot integrity. DI-5.4.10. mokutil reports what the firmware enforced at this boot,
+# and the kernel reports the TPM's version. A host booted in legacy mode has neither.
+- name: Read the Secure Boot state of this boot
+  ansible.builtin.command:
+    cmd: mokutil --sb-state
+  register: defender_endpoint_secure_boot
+  changed_when: false
+  failed_when: false
+  when: defender_endpoint_require_boot_integrity
+
+- name: Read the TPM's major version
+  ansible.builtin.slurp:
+    src: /sys/class/tpm/tpm0/tpm_version_major
+  register: defender_endpoint_tpm
+  failed_when: false
+  when: defender_endpoint_require_boot_integrity
+
+- name: Fail a host that booted without Secure Boot or the required TPM
+  ansible.builtin.assert:
+    that:
+      - "'SecureBoot enabled' in defender_endpoint_secure_boot.stdout | default('')"
+      - (defender_endpoint_tpm.content | default('') | b64decode | trim) == (defender_endpoint_tpm_major_version | string)
+    fail_msg: "{{ inventory_hostname }}: Secure Boot or a TPM {{ defender_endpoint_tpm_major_version }}.0 is missing at this boot"
+    quiet: true
+  when: defender_endpoint_require_boot_integrity

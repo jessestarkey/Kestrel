@@ -6,7 +6,9 @@
 # a locked version cannot be changed or deleted until its period ends:
 #   - veeam holds the data center's copies over F20. Veeam sets each version's lock
 #     itself and manages the container's data alone, so the container has no default
-#     retention, as Veeam requires.
+#     retention, as Veeam requires. Those per-version locks are unlocked, so this copy is
+#     in governance mode, and the alternate site's object-locked bucket holds each set's
+#     compliance-mode copy (RC-2.3.1, infra/backup/immutability.yaml).
 #   - confluence-shared-home holds the copy of Confluence's NFS shared home, which the
 #     backup job in the confluence namespace syncs every 15 minutes over F49. Its default
 #     policy locks every version for the 4h policy's year, and the policy is locked.
@@ -83,12 +85,11 @@ resource "azurerm_storage_account" "backup" {
     allow_protected_append_writes = false
   }
 
+  # No blob soft delete, which Veeam does not support on its repositories (Veeam KB 4416).
+  # Every copy is a locked version, so soft delete would add nothing a lock does not.
   blob_properties {
     versioning_enabled  = true
     change_feed_enabled = true
-    delete_retention_policy {
-      days = 35
-    }
     container_delete_retention_policy {
       days = 35
     }
@@ -168,6 +169,32 @@ resource "azurerm_role_assignment" "veeam" {
   principal_id         = var.veeam_principal_id
   principal_type       = "ServicePrincipal"
   description          = "The Veeam backup server's Entra ID application"
+}
+
+# Veeam sets and extends each version's lock itself, which Azure allows only with the
+# runAsSuperUser action. RC-2.3.1. Azure creates such a per-version lock unlocked, and
+# the same action can shorten or delete an unlocked lock, so this copy is held in
+# governance mode (infra/backup/immutability.yaml). Only Veeam's application holds it,
+# on its own container.
+resource "azurerm_role_definition" "veeam_immutability" {
+  name        = "KESTREL Veeam Immutability"
+  scope       = azurerm_storage_account.backup.id
+  description = "Set and extend the immutability policy on Veeam's backup versions."
+
+  permissions {
+    actions      = []
+    data_actions = ["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/immutableStorage/runAsSuperUser/action"]
+  }
+
+  assignable_scopes = [azurerm_storage_account.backup.id]
+}
+
+resource "azurerm_role_assignment" "veeam_immutability" {
+  scope              = azurerm_storage_container.veeam.id
+  role_definition_id = azurerm_role_definition.veeam_immutability.role_definition_resource_id
+  principal_id       = var.veeam_principal_id
+  principal_type     = "ServicePrincipal"
+  description        = "The Veeam backup server's Entra ID application"
 }
 
 resource "azurerm_private_endpoint" "backup" {

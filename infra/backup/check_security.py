@@ -115,7 +115,7 @@ if not safes.get(repo.get('root_safe'), {}).get('dual_control') or repo.get('ssh
 # The account's own identity reads its key, which is not a data role on the copies.
 given = set()
 for name, custom in re.findall(r'role_definition_(?:name|id)\s*=\s*(?:"([^"]+)"|azurerm_role_definition\.(\w+))', store_tf):
-    given.add(name or {'writer': 'KESTREL Backup Writer'}.get(custom, custom))
+    given.add(name or {'writer': 'KESTREL Backup Writer', 'veeam_immutability': 'KESTREL Veeam Immutability'}.get(custom, custom))
 given -= {'Key Vault Crypto Service Encryption User'}
 if given - set((access.get('immutable_store') or {}).get('data_roles') or []):
     errors.append(f'the immutable store grants data roles {sorted(given)}, beyond the ones this file allows')

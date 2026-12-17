@@ -26,3 +26,29 @@
       {{ inventory_hostname }}: off {{ defender_endpoint_status.output[0].off }},
       signatures {{ defender_endpoint_status.output[0].age }} days old
     quiet: true
+
+# Boot integrity. DI-5.4.10. Confirm-SecureBootUEFI throws on a host booted in legacy
+# mode, which counts as Secure Boot off, and Win32_Tpm reports the TPM's spec version.
+- name: Read the Secure Boot and TPM state
+  ansible.windows.win_powershell:
+    script: |
+      param([int]$Major)
+      $Ansible.Changed = $false
+      try { $sb = [bool](Confirm-SecureBootUEFI) } catch { $sb = $false }
+      $tpm = Get-CimInstance -Namespace root\cimv2\Security\MicrosoftTpm -ClassName Win32_Tpm -ErrorAction SilentlyContinue
+      $ready = [bool]($tpm -and $tpm.IsEnabled_InitialValue -and $tpm.IsActivated_InitialValue)
+      $version = if ($tpm) { ($tpm.SpecVersion -split ',')[0].Trim() } else { '' }
+      @{ secure_boot = $sb; tpm = ($ready -and $version.StartsWith("$Major.")) }
+    parameters:
+      Major: "{{ defender_endpoint_tpm_major_version }}"
+  register: defender_endpoint_boot
+  when: defender_endpoint_require_boot_integrity
+
+- name: Fail a host that booted without Secure Boot or the required TPM
+  ansible.builtin.assert:
+    that:
+      - defender_endpoint_boot.output[0].secure_boot
+      - defender_endpoint_boot.output[0].tpm
+    fail_msg: "{{ inventory_hostname }}: Secure Boot {{ defender_endpoint_boot.output[0].secure_boot }}, TPM {{ defender_endpoint_boot.output[0].tpm }}"
+    quiet: true
+  when: defender_endpoint_require_boot_integrity

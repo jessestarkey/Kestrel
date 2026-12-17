@@ -1,0 +1,89 @@
+# Where every backup copy is locked, how, and who could release the lock. RC-2.3.1,
+# under the Contingency Plan's Section 4.
+#
+# A copy is held in compliance mode when no account, however privileged, can shorten or
+# remove its lock before the period ends. A copy is held in governance mode when some
+# account still can, and the entry names that account and what guards it. Every backup
+# set keeps at least one off-site copy in compliance mode. check_immutability.py holds
+# this file to jobs.yaml, policies.yaml, the backup store's OpenTofu, the veeam_jobs role,
+# and the Contingency Plan's lock table.
+#
+# NOTIONAL: KESTREL is fictional. The bucket, endpoint, and tenant user names are invented.
+
+# Veeam keeps extending a lock while a backup chain is active, in blocks of this many
+# days on object storage, so a copy may stay locked up to this long past its period.
+block_generation_days: 10
+
+# The lock period for each recovery objective is policies.yaml's immutable_days. Each
+# objective's period covers its longest retention, so a copy is never deleted before it
+# would have expired anyway.
+
+repositories:
+  dc-hardened:
+    site: data center
+    offsite: false
+    mode: governance
+    mechanism: Veeam's hardened repository sets the Linux immutable attribute on each backup file for the policy's period
+    released_by: Root on the repository, whose password sits in the KESTREL-Backup dual control safe, with no SSH after deployment
+    why: The data center's fast-restore copy. A compliance-mode lock on the same site adds no separation from the systems it protects, and both off-site paths carry one
+    verify: { file: infra/ansible/roles/veeam_jobs/tasks/main.yml, text: "EnableBackupImmutability = $true" }
+
+  alt-hardened:
+    site: alternate site
+    offsite: true
+    mode: governance
+    mechanism: Veeam's hardened repository sets the Linux immutable attribute on each backup file for the policy's period
+    released_by: Root on the repository, whose password sits in the KESTREL-Backup dual control safe, with no SSH after deployment
+    why: The alternate site's fast-restore copy, which the standby services restore from. The object-locked bucket at the same site holds the compliance-mode copy
+    verify: { file: infra/ansible/roles/veeam_jobs/tasks/main.yml, text: "EnableBackupImmutability = $true" }
+
+  alt-objectlock:
+    site: alternate site
+    offsite: true
+    mode: compliance
+    mechanism: StorageGRID S3 Object Lock, with Veeam setting compliance-mode retention on each object it writes
+    released_by: No account. StorageGRID refuses to shorten or remove a compliance-mode retention, including for the grid's root account
+    verify: { file: infra/ansible/roles/veeam_jobs/tasks/main.yml, text: "Add-VBRAmazonS3CompatibleRepository -Name $Name -AmazonS3Folder $folder -Connection $conn -EnableBackupImmutability" }
+    # The bucket, built by the grid administrators from this entry. Veeam requires S3
+    # Object Lock at creation and no default retention, since it sets retention per object.
+    bucket:
+      name: kestrel-backup-alt
+      object_lock: true
+      default_retention: none
+      versioning: true
+      # A compliant ILM rule keeps at least two replicated copies, and never uses a Cloud
+      # Storage Pool. This one keeps both on the alternate site's storage nodes, so the
+      # data center's grid nodes hold no copy of this bucket.
+      ilm: { copies: 2, placement: alternate site storage nodes, cloud_storage_pool: false }
+      writer: { tenant_user: kestrel-veeam-copy, safe: KESTREL-Backup }
+      # The grid's platform services stay off for this tenant, as for every other one.
+      platform_services: false
+
+  azure-arizona:
+    site: US Gov Arizona
+    offsite: true
+    mode: governance
+    mechanism: Version-level immutability on the veeam container. Veeam sets each version's policy, and Azure creates a per-version policy unlocked
+    released_by: An identity holding the runAsSuperUser data action on the container, which only Veeam's Entra ID application holds, through the KESTREL Veeam Immutability role
+    why: Veeam supports neither a default policy on the container nor locked per-version policies, so its Arizona copy cannot be compliance mode under a supported configuration. The alternate site's bucket holds every set's compliance-mode copy
+    verify: { file: infra/landing-zone/backup/main.tf, text: "immutableStorage/runAsSuperUser/action" }
+
+# Backups written outside Veeam, each to its own locked store.
+stores:
+  confluence-shared-home:
+    site: US Gov Arizona
+    offsite: true
+    mode: compliance
+    mechanism: A locked container policy, so every version inherits a locked lock for the 4h objective's period
+    released_by: No account. Azure refuses to shorten or delete a locked policy
+    verify: { file: infra/landing-zone/backup/main.tf, text: "locked                                = true" }
+
+# How the lock is proven. Each quarter, and after any change to a repository, the Platform
+# Team's backup operators try a privileged deletion against a test scope in each
+# compliance-mode copy. RC-2.3.1.
+proof:
+  cadence: quarterly, and after any change to a repository or its lock
+  team: Platform Team
+  scope: A test job's restore point in each repository, written by a test job that protects no system
+  attempt: Delete the test object and shorten its retention, using the most privileged account the store has, namely the grid root account at the alternate site and an Owner of the Arizona store's subscription
+  expect: Both requests refused in every compliance-mode copy, with each refusal recorded in the quarter's restore test record

@@ -1,0 +1,72 @@
+# KESTREL's classification label set. DA-1.1.1, under DMP Section 1.
+#
+# Every record carries these labels. The Data Team writes them at ingest, as S3 user
+# metadata on an object (x-amz-meta-<key>) or as tags in the catalog for a table or file.
+# The discovery sweep reads them back and reconcile.py checks each result against this
+# file and the store register (stores.yaml). The keys are the DMP's resource attributes,
+# plus the CUI category and its dissemination control, so the access policy and the
+# markings read the same values.
+#
+# NOTIONAL: KESTREL is fictional. The CUI categories below are names from the National CUI
+# Registry, and each row's category is Notional until the component's CUI program manager
+# confirms it.
+
+keys:
+  kestrel-info-type:
+    attribute: Information type
+    values: CCSD Section 2 rows, 1 to 18
+    required: true
+  kestrel-cui-category:
+    attribute: CUI category
+    values: The categories rows lists, one or more
+    required: true
+  kestrel-dissemination:
+    attribute: Releasability
+    values: [NOFORN, FEDCON, REL TO]
+    note: REL TO always names its nations, such as "REL TO USA, GBR", and only the foreign disclosure officer's approval sets it
+    required: true
+  kestrel-owner:
+    attribute: Owning team
+    values: [Mission Team 1, Mission Team 2, ML Team, Data Team, Platform Team, IT Operations, Security Team, Fleet Operations, Program Office]
+    required: true
+  kestrel-vendor:
+    attribute: Payload vendor
+    values: [Payload Vendor A, Payload Vendor B, none]
+    required: true
+  kestrel-provenance:
+    attribute: Provenance
+    values: [verified, unverified]
+    note: Set by the provenance ledger under DA-1.3, so an object ingested before DA-1.3 reads unverified
+    required: false
+
+# Each CCSD row's CUI categories and its default dissemination control. A record may carry
+# a narrower control than its default, never a wider one, except a REL TO the foreign
+# disclosure officer approves.
+rows:
+  1: { categories: [General Intelligence, General Privacy], dissemination: NOFORN }
+  2: { categories: [General Intelligence], dissemination: NOFORN }
+  3: { categories: [General Intelligence], dissemination: NOFORN }
+  4: { categories: [General Intelligence], dissemination: REL TO }
+  5: { categories: [General Intelligence, Operations Security], dissemination: NOFORN }
+  6: { categories: [Operations Security], dissemination: NOFORN }
+  7: { categories: [General Intelligence], dissemination: NOFORN }
+  8: { categories: [Controlled Technical Information], dissemination: NOFORN }
+  9: { categories: [Controlled Technical Information], dissemination: FEDCON }
+  10: { categories: [Controlled Technical Information], dissemination: FEDCON }
+  11: { categories: [Information Systems Vulnerability Information], dissemination: FEDCON }
+  12: { categories: [Information Systems Vulnerability Information], dissemination: FEDCON }
+  13: { categories: [Information Systems Vulnerability Information], dissemination: NOFORN }
+  14: { categories: [Information Systems Vulnerability Information], dissemination: FEDCON }
+  15: { categories: [General Privacy], dissemination: FEDCON }
+  16: { categories: [Controlled Technical Information], dissemination: FEDCON }
+  17: { categories: [As its source record], dissemination: As its source record }
+  18: { categories: [General Privacy, Information Systems Vulnerability Information], dissemination: FEDCON }
+
+# The content classifier's settings, used in every rendered OpenMetadata workflow. A
+# store starts in report-only mode, where the classifier tags columns in the catalog for
+# the Data Team to review but never stores sample rows. It moves to labeling only after
+# its first pass is tuned and the Data Team lead records the decision.
+classifier:
+  confidence: 80
+  sample_rows: 50
+  store_sample_data: false
