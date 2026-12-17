@@ -1,0 +1,58 @@
+# KESTREL's adaptive, risk-based access as data. ID-2.5.1 and ID-2.5.2, under AMP Section 7.
+#
+# Conditional Access decides each sign-in from four signals: who the user is, the
+# device's posture, the network the request comes from, and Entra ID Protection's risk.
+# The Entra root builds the named locations and the policies from this file, and
+# check_adaptive_access.py holds it to AMP Section 7's decision table, the Entra root,
+# the authentication policy, the remote access register, and the delivery records.
+
+# The signals and where each comes from.
+signals:
+  identity_risk: Entra ID Protection's user and sign-in risk, set in authentication.yaml
+  network_origin: The source address of the sign-in, which the Boundary Cloud Access Point and DISA's internet access points carry through unchanged
+  device_posture: Each party's managed egress, which admits only devices its posture check passes, as its delivery record states
+  physical_access: Badge correlation for station sign-ins, from Phase 3
+
+# Device posture from outside parties. KESTREL manages none of these devices, so
+# Conditional Access cannot read their compliance itself. Each party instead routes its
+# managed devices' KESTREL traffic through an egress that admits a device only while its
+# own posture check passes, and attests to that in its delivery record. A sign-in from
+# anywhere else is refused. The ranges are notional documentation addresses.
+parties:
+  performer:
+    group: performer_users
+    egress_ranges: [192.0.2.0/27, 198.51.100.0/27]
+    delivery: evidence/ID-2.5.1/delivery-performer-device-feed.md
+    agreement: KESTREL-ISA-2027-03
+    posture: [managed by the performer, disk encrypted, supported operating system patched within 30 days, endpoint protection running and current]
+    quarantine_within_minutes: 15
+  parent-org:
+    group: program_office_users
+    egress_ranges: [203.0.113.0/27]
+    delivery: evidence/ID-2.5.1/delivery-parent-org-devices.md
+    agreement: KESTREL-ISA-2027-04
+    posture: [managed by the parent organization, disk encrypted, supported operating system patched within 30 days, endpoint protection running and current]
+    quarantine_within_minutes: 15
+
+# The applications each party's people reach, as the remote access register's paths
+# name them. proxy is Pomerium's Entra application, and vdi is Azure Virtual Desktop and
+# the Windows sign-in it uses for the desktops.
+reach:
+  performer: [proxy, vdi]
+  parent-org: [proxy]
+vdi_app_ids:
+  - { name: Azure Virtual Desktop, app_id: 9cdead84-a844-4324-93f2-b2e6bb768d07 }
+  - { name: Windows Cloud Login, app_id: 270efc09-cd0d-444b-a71f-39af4910ec45 }
+
+# The decisions, in AMP Section 7's order. Each row names the policy or control that
+# enforces it, which the check finds in the Entra root or in the file named.
+decisions:
+  - { condition: A performer laptop that is not reporting as compliant, result: Deny, enforced_by: KESTREL performer sessions only from the performer's managed egress }
+  - { condition: A program office device outside the parent organization's managed egress, result: Deny, enforced_by: KESTREL program office sessions only from the parent organization's managed egress }
+  - { condition: A partner session from outside that nation's expected networks, result: "Step up, and deny if it persists", enforced_by: Phase 3, with each nation's memorandum of agreement }
+  - { condition: High sign-in risk from identity threat detection, result: "Deny, and alert the Security Team", enforced_by: KESTREL block high-risk sign-ins }
+  - { condition: A user rated high risk by identity threat detection, result: Deny until the Security Team dismisses or remediates the risk, enforced_by: KESTREL block high-risk users }
+  - { condition: Medium sign-in risk, result: "A fresh certificate sign-in, every time", enforced_by: KESTREL reauthenticate risky sign-ins every time }
+  - { condition: "Device code sign-in, which hands a session to another device", result: Deny, enforced_by: KESTREL block device code sign-in }
+  - { condition: An operator signed in at a station without a badge-in at that site, result: "Alert the Security Team, which investigates at once", enforced_by: Phase 3, with Physical-Logical Access Correlation }
+  - { condition: Medium sign-in risk on a privileged activation, result: Step up, enforced_by: KESTREL reauthenticate risky sign-ins every time }

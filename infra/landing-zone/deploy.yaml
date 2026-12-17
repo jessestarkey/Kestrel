@@ -51,3 +51,4 @@ roots:
   - { path: landing-zone/evidence, applied_by: paw, reason: The evidence repository's custom append role, which no identity may widen }
   - { path: landing-zone/backup, applied_by: paw, reason: The immutable backup store's custom writer role and its locked retention, which no identity may widen or shorten }
   - { path: identity/entra, applied_by: paw, reason: Entra ID itself, including Conditional Access and directory roles }
+  - { path: landing-zone/vdi, applied_by: paw, reason: Each host pool's Desktop Virtualization User grant to its pool's group, which decides who reaches a desktop }

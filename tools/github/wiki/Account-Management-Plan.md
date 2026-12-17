@@ -242,18 +242,21 @@ Entra ID Governance runs every campaign except the vaulted privileged accounts, 
 
 *Traces to ID-1.4.1, ID-2.5.2, ID-2.6.1, ID-2.6.5, ID-2.6.7, ID-2.6.8, and ID-3.3.8.*
 
-**Access decisions.** Entra Conditional Access and the Pomerium identity-aware proxy make these decisions, reading Entra ID Protection's risk and the performer's device compliance signal. Station sign-ins are checked locally, so the badge rule raises an alert in Splunk rather than a denial.
+**Access decisions.** Entra Conditional Access decides each sign-in from four signals: the user's identity, the device's posture, the network the request comes from, and Entra ID Protection's risk. The [adaptive access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/adaptive-access.yaml) holds the decisions, and the Entra root builds the policies from it. Pomerium signs each user in through Entra ID, so the same decisions govern the proxy and the desktops. Station sign-ins are checked locally, so the badge rule raises an alert in Splunk rather than a denial.
 
-| Condition | Result |
-|---|---|
-| A performer laptop that is not reporting as compliant | Deny |
-| A partner session from outside that nation's expected networks | Step up, and deny if it persists |
-| High sign-in risk from identity threat detection | Deny, and alert the Security Team |
-| A user rated high risk by identity threat detection | Deny until the Security Team dismisses or remediates the risk |
-| Medium sign-in risk | A fresh certificate sign-in, every time |
-| Device code sign-in, which hands a session to another device | Deny |
-| An operator signed in at a station without a badge-in at that site | Alert the Security Team, which investigates at once |
-| Medium sign-in risk on a privileged activation | Step up |
+| Condition | Result | Enforced by |
+|---|---|---|
+| A performer laptop that is not reporting as compliant | Deny | KESTREL performer sessions only from the performer's managed egress |
+| A program office device outside the parent organization's managed egress | Deny | KESTREL program office sessions only from the parent organization's managed egress |
+| A partner session from outside that nation's expected networks | Step up, and deny if it persists | Phase 3 |
+| High sign-in risk from identity threat detection | Deny, and alert the Security Team | KESTREL block high-risk sign-ins |
+| A user rated high risk by identity threat detection | Deny until the Security Team dismisses or remediates the risk | KESTREL block high-risk users |
+| Medium sign-in risk | A fresh certificate sign-in, every time | KESTREL reauthenticate risky sign-ins every time |
+| Device code sign-in, which hands a session to another device | Deny | KESTREL block device code sign-in |
+| An operator signed in at a station without a badge-in at that site | Alert the Security Team, which investigates at once | Phase 3 |
+| Medium sign-in risk on a privileged activation | Step up | KESTREL reauthenticate risky sign-ins every time |
+
+**Device posture from outside parties.** KESTREL manages no performer laptop and no parent organization device, so Conditional Access cannot read their compliance itself. Each party therefore sends its managed devices' KESTREL traffic through an egress that admits a device only while the party's posture check passes. The check requires a managed device with an encrypted disk, a supported operating system patched within 30 days, and running, current endpoint protection. A device that fails leaves the egress within 15 minutes. Each party attests to this in its delivery record, and KESTREL refuses any sign-in from its people that arrives from elsewhere. The parties' egress ranges change only through the CMP's change process, with the party's written notice.
 
 **Identity threat detection.** Entra ID Protection rates every cloud sign-in and user, and its risk policies are built from [`authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/authentication.yaml). Defender for Identity watches every domain controller at both sites, through the v3.x sensor activated on the Defender for Endpoint agent each one already runs. Both raise alerts in the Microsoft 365 DoD tenant, which Splunk pulls from the Graph security alerts API. A Defender for Identity alert or a high-risk user goes to the Security Team's on-call queue, and a Tier 0 administrator joins any investigation of the directory.
 

@@ -72,7 +72,7 @@ spokes:
     team: Platform
     environment: prod
     internal:
-      - { from: [host-pools, image-build], to: private-endpoints, ports: [ssl], serves: VDI host pools }
+      - { from: [pool-platform, pool-developer, pool-ml, pool-cssp, pool-vendor, image-build], to: private-endpoints, ports: [ssl], serves: VDI host pools }
     apps: []
 
   recovery-keys:

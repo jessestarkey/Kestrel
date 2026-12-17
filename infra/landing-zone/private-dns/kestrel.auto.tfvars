@@ -27,6 +27,10 @@ private_endpoint_zones = [
   "privatelink.oms.opinsights.azure.us",
   "privatelink.ods.opinsights.azure.us",
   "privatelink.agentsvc.azure-automation.us",
+  # Azure Virtual Desktop's connection and feed endpoints, and its global discovery
+  # endpoint. NE-2.7.1.
+  "privatelink.wvd.azure.us",
+  "privatelink-global.wvd.azure.us",
 ]
 
 spokes = ["dmz", "vdi", "plat-devtest", "plat-prod", "ml-devtest", "ml-prod", "mt1-devtest", "mt1-prod", "mt2-devtest", "mt2-prod"]

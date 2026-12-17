@@ -44,6 +44,11 @@
         "parameters": {}
       },
       {
+        "policyDefinitionReferenceId": "kestrel-deny-internet-paths",
+        "policyDefinitionName": "kestrel-deny-internet-paths",
+        "parameters": {}
+      },
+      {
         "policyDefinitionReferenceId": "kestrel-storage-public-network-disabled",
         "policyDefinitionName": "kestrel-storage-public-network-disabled",
         "parameters": {}

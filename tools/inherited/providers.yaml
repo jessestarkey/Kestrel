@@ -197,13 +197,11 @@ open_items:
     provider: azure
     need: Azure Virtual Desktop session hosts on dedicated hosts, as IL5 requires in the US Gov regions
     blocks: DI-3.2
-    status: open
     needed_by: 2027-12-15
     owner: Platform Team, with the ISSM
-    chased: 2028-05-12
-    follow_up: 2028-06-30
-    interim: No virtual desktop host pool is deployed, and the first one waits for this answer. Microsoft's IL5 guidance names dedicated hosts or isolated sizes for every virtual machine, but no Azure Virtual Desktop page confirms dedicated hosts, so the Platform Team chased again on 2028-01-29. Microsoft had still not answered when the Platform Team chased a third time on 2028-05-12, two weeks after its follow-up date. The next follow-up falls before Phase 2 opens on 2028-07-01.
-    fallback: Run the session hosts on isolated virtual machine sizes, which Microsoft accepts for IL5 in place of dedicated hosts, under a CCB decision.
+    status: confirmed
+    resolved: DATE-PENDING
+    result: Azure Government support confirmed in writing that session hosts may run on dedicated hosts if built by code and then registered, and that Private Link for Azure Virtual Desktop is offered in both US Gov regions (notional, evidence/NE-2.7.4/delivery-avd-dedicated-hosts.md)
 
   - id: avd-image
     provider: azure

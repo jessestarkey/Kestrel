@@ -26,8 +26,10 @@ units = {
 # The groups the sign-in policies name, synchronized from Active Directory, and the terms
 # of use agreement holding the banner. IDs are notional placeholders. ID-2.1.
 sign_in_groups = {
-  vendor_users  = "00000000-0000-0000-0000-00000000a001"
-  partner_users = "00000000-0000-0000-0000-00000000a002"
+  vendor_users         = "00000000-0000-0000-0000-00000000a001"
+  partner_users        = "00000000-0000-0000-0000-00000000a002"
+  performer_users      = "00000000-0000-0000-0000-00000000a003"
+  program_office_users = "00000000-0000-0000-0000-00000000a004"
 }
 notice_agreement_id = "00000000-0000-0000-0000-00000000a100"
 

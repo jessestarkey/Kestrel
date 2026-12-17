@@ -1,0 +1,55 @@
+---
+# Checks the JIT port access playbook without reaching Azure. NE-2.7.2.
+# Run from infra/ansible: ansible-playbook tests/jit-port-access.yml
+- name: Check the JIT port access playbook
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    playbook: "{{ lookup('ansible.builtin.file', '../jit-port-access.yml') | from_yaml }}"
+    access: "{{ lookup('ansible.builtin.file', '../../network/remote-access.yaml') | from_yaml }}"
+    names: "{{ playbook[0].tasks | map(attribute='name') | list }}"
+  tasks:
+    - name: Windows close before any opens, and every call carrying a token keeps it out of the log
+      ansible.builtin.assert:
+        that:
+          - (names | select('search', '^Close') | first) in names[:names.index(names | select('search', '^Open each') | first)]
+          - playbook[0].tasks | selectattr('ansible.builtin.uri', 'defined') | rejectattr('no_log', 'defined') | list | length == 0
+          - playbook[0].vars.arm is match('^https://management\.usgovcloudapi\.net$')
+
+    - name: The register keeps windows to three hours, one port, and a change or incident
+      ansible.builtin.assert:
+        that:
+          - access.jit.max_hours <= 3
+          - access.jit.requires_one_of | sort == ['change', 'incident']
+          - access.jit.priority_range[1] < 4096
+
+    - name: Decide a sample request as the playbook does
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../../network/jit.py", "-"]
+        stdin: "{{ sample | to_json }}"
+      vars:
+        sample:
+          now: "2028-07-10T14:00:00Z"
+          requests:
+            - key: JIT-2028-0001
+              links: [{ type: change }]
+              target: { spoke: vdi, subnet: pool-ml }
+              source: 10.20.32.15/32
+              start: "2028-07-10T13:30:00Z"
+              end: "2028-07-10T15:00:00Z"
+            - key: JIT-2028-0002
+              links: []
+              target: { spoke: vdi, subnet: pool-ml }
+              source: 10.20.32.16/32
+              start: "2028-07-10T13:30:00Z"
+              end: "2028-07-10T15:00:00Z"
+          rules: []
+      changed_when: false
+      register: sample_decision
+
+    - name: Only the request with a change opens a window
+      ansible.builtin.assert:
+        that:
+          - (sample_decision.stdout | from_json).open | length == 1
+          - (sample_decision.stdout | from_json).refused | map(attribute='key') | list == ['JIT-2028-0002']

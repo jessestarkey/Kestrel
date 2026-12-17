@@ -130,7 +130,7 @@ rulebase_review:
       ppsm: [PPS-07]
       reason: The data center's time server checks against DoD's time service, which offers no authenticated NTP to KESTREL. Between the sites, NTP stays inside the IPsec tunnels. Time integrity is held by the GNSS references and drift monitoring under DE-3.4.
     - application: dns
-      rules: [f25-devtest-to-shared-services, f41-vdi-image-build, f29-dns-forwarding]
+      rules: [f25-devtest-to-shared-services, f41-vdi-image-build, f51-session-hosts-to-shared-services, f29-dns-forwarding]
       ppsm: [PPS-10, PPS-11, PPS-12, PPS-13]
       reason: The resolvers and DoD's resolvers support no encrypted transport between them. Every resolver validates DNSSEC, and lookups across the circuits stay inside the IPsec tunnels.
     - application: ping

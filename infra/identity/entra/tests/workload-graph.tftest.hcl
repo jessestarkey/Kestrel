@@ -42,6 +42,9 @@ mock_provider "azuread" {
   mock_resource "azuread_application" {
     defaults = { client_id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", object_id = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", id = "/applications/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" }
   }
+  mock_resource "azuread_named_location" {
+    defaults = { id = "dddddddd-dddd-dddd-dddd-dddddddddddd" }
+  }
   mock_resource "azuread_service_principal" {
     defaults = { object_id = "cccccccc-cccc-cccc-cccc-cccccccccccc", id = "/servicePrincipals/cccccccc-cccc-cccc-cccc-cccccccccccc" }
   }

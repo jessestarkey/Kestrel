@@ -45,6 +45,17 @@ addresses:
   plat-prod-private-endpoints: 10.20.75.0/24
   vdi-image-build: 10.20.41.0/27
   vdi-host-pools: 10.20.32.0/21
+  # Each host pool's own subnet, from vdi.tfvars, so a rule admits one pool and no other.
+  # NE-2.7.4, under infra/network/remote-access.yaml.
+  vdi-pool-platform: 10.20.32.0/24
+  vdi-pool-developer: 10.20.33.0/24
+  vdi-pool-ml: 10.20.34.0/24
+  vdi-pool-cssp: 10.20.35.0/24
+  vdi-pool-vendor: 10.20.36.0/24
+  # Platform Prod's cluster subnet, where the coding agent's interface runs behind the
+  # cluster's ingress gateway. The runners share it.
+  plat-prod-cluster: 10.20.64.0/21
+  ml-devtest-private-endpoints: 10.20.92.0/24
   recovery-keys: 10.20.176.0/24
   # Each Key Vault's private endpoint, at a fixed address near the top of the endpoint
   # subnet it sits in, so the dynamically allocated endpoints below it never take it. Each
@@ -94,6 +105,10 @@ addresses:
   dc-vulnerability-scanning: 10.10.31.0/24
   alt-tier0: 10.30.8.0/22
   alt-paws: 10.30.9.0/27
+  # The privileged access platform's session hosts and web portal, inside each site's
+  # Tier 0 segment, as device-baselines.yaml's admin_sources name them.
+  dc-psm: 10.10.9.32/28
+  alt-psm: 10.30.9.32/28
   alternate-site: 10.30.0.0/16
   it-ot-dmz: 10.10.200.0/24
   dmz-edge: 10.20.16.0/24
@@ -168,6 +183,66 @@ rules:
     source: [vdi-image-build]
     destination: [plat-prod-shared-services, plat-prod-resolvers]
     applications: [ssl, dns]
+    action: allow
+
+  # The VDI host pools. NE-2.7.4, under infra/network/remote-access.yaml. Each pool reaches
+  # only what its people need, from its own subnet, so admitting one pool never admits
+  # another. Every pool's sessions to the privileged access platform use its HTML5
+  # gateway over HTTPS, so no pool opens RDP or SSH to anything.
+  - name: f51-session-hosts-to-shared-services
+    flows: [F51]
+    from: [vdi]
+    to: [plat-prod]
+    source: [vdi-pool-platform, vdi-pool-developer, vdi-pool-ml, vdi-pool-cssp, vdi-pool-vendor]
+    destination: [plat-prod-shared-services, plat-prod-resolvers]
+    applications: [ssl, dns]
+    action: allow
+
+  - name: f52-platform-pool-to-privileged-access
+    flows: [F52]
+    from: [vdi]
+    to: [datacenter, alternate-site]
+    source: [vdi-pool-platform]
+    destination: [dc-psm, alt-psm]
+    applications: [ssl]
+    action: allow
+
+  - name: f37-vendor-pool-to-privileged-access
+    flows: [F37]
+    from: [vdi]
+    to: [datacenter, alternate-site]
+    source: [vdi-pool-vendor]
+    destination: [dc-psm, alt-psm]
+    applications: [ssl]
+    action: allow
+
+  # The CSSP's analysts read Splunk from their own pool and nothing else on premises.
+  # POAM-2028-001 and IRP Section 8.
+  - name: f17-cssp-pool-to-monitoring
+    flows: [F17]
+    from: [vdi]
+    to: [datacenter]
+    source: [vdi-pool-cssp]
+    destination: [dc-security-monitoring]
+    applications: [ssl]
+    action: allow
+
+  - name: f53-ml-pool-to-workspaces
+    flows: [F53]
+    from: [vdi]
+    to: [ml-devtest]
+    source: [vdi-pool-ml]
+    destination: [ml-devtest-private-endpoints]
+    applications: [ssl]
+    action: allow
+
+  - name: f54-developer-pool-to-coding-agent
+    flows: [F54]
+    from: [vdi]
+    to: [plat-prod]
+    source: [vdi-pool-developer]
+    destination: [plat-prod-cluster]
+    applications: [ssl]
     action: allow
 
   # The key import host reaches each vault's endpoint and nothing else in the spokes, to
