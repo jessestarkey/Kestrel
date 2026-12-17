@@ -1,0 +1,68 @@
+---
+# Checks the training enforcement play and the enrollment gate without reaching a host.
+# GV-2.3.4.
+# Run from infra/ansible: ansible-playbook tests/training-enforcement.yml
+- name: Check the training enforcement play and the enrollment gate
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    play: "{{ lookup('ansible.builtin.file', '../enforce-training.yml') | from_yaml }}"
+    enroll: "{{ lookup('ansible.builtin.file', '../enroll-person.yml') | from_yaml }}"
+    training: "{{ lookup('ansible.builtin.file', '../../identity/training.yaml') | from_yaml }}"
+    play_tasks: "{{ play[0].tasks }}"
+    suspend: "{{ (play_tasks | selectattr('name', 'search', '^Suspend') | first)['ansible.windows.win_powershell'] }}"
+    restore: "{{ (play_tasks | selectattr('name', 'search', '^Restore') | first)['ansible.windows.win_powershell'] }}"
+    roster: "{{ (play_tasks | selectattr('name', 'search', '^List the roster') | first)['ansible.windows.win_powershell'] }}"
+    gate: "{{ (enroll[0].tasks | selectattr('name', 'search', '^Refuse enablement') | first) }}"
+    enroll_names: "{{ enroll[0].tasks | map(attribute='name') | list }}"
+  tasks:
+    - name: A lapse disables and stamps the hold, and a restore needs the stamp and skips Tier 0 and departed accounts
+      ansible.builtin.assert:
+        that:
+          - "'Disable-ADAccount' in suspend.script"
+          - suspend.parameters.Note is search('stamp')
+          - "'StartsWith($Stamp)' in restore.script"
+          - "'OU=(Tier 0|Disabled)' in restore.script"
+          - "'OU=Disabled' in roster.script"
+          - training.enforcement.grace_days == 0
+
+    - name: Every call that carries a token keeps it out of the log
+      ansible.builtin.assert:
+        that:
+          - play_tasks | selectattr('ansible.builtin.uri', 'defined') | rejectattr('no_log', 'defined') | list | length == 0
+          - gate.block | selectattr('ansible.builtin.uri', 'defined') | rejectattr('no_log', 'defined') | list | length == 0
+
+    - name: Enrollment runs the gate before it enables the account
+      ansible.builtin.assert:
+        that:
+          - gate.when == "step == 'enable'"
+          - "'--gate' in gate.block[2]['ansible.builtin.command'].argv"
+          - enroll_names.index(gate.name) < enroll_names.index('Enable the account once its card is bound')
+
+    - name: Decide a sample roster the way the play does
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../../identity/training_status.py", /dev/stdin]
+        stdin: "{{ sample | to_json }}"
+      vars:
+        sample:
+          now: "2028-07-15T07:00:00"
+          accounts:
+            - { sam: ana.vale, dod_id: "1000000001", enabled: true, tier0: false, affiliation: performer,
+                bundles: [developer], privileged_tiers: [], description: "" }
+            - { sam: ben.cole, dod_id: "1000000002", enabled: true, tier0: false, affiliation: performer,
+                bundles: [], privileged_tiers: [], description: "" }
+          jira_fields: { dod_id: customfield_10301, course: customfield_10302, completed: customfield_10303 }
+          issues:
+            - { fields: { customfield_10301: "1000000001", customfield_10302: { value: dod-cyber-awareness }, customfield_10303: "2028-03-01" } }
+            - { fields: { customfield_10301: "1000000001", customfield_10302: { value: dod-cui }, customfield_10303: "2028-03-01" } }
+            - { fields: { customfield_10301: "1000000002", customfield_10302: { value: dod-cyber-awareness }, customfield_10303: "2028-03-01" } }
+            - { fields: { customfield_10301: "1000000002", customfield_10302: { value: dod-cui }, customfield_10303: "2027-07-01" } }
+      changed_when: false
+      register: decided
+
+    - name: The developer without the briefing and the lapsed CUI course are both suspended
+      ansible.builtin.assert:
+        that:
+          - (decided.stdout | from_json).suspend | map(attribute='sam') | list == ['ana.vale', 'ben.cole']
+          - ((decided.stdout | from_json).suspend | first).courses == ['kestrel-reporting', 'secure-development']

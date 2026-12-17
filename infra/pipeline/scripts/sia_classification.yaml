@@ -56,8 +56,12 @@ elements:
     - /docs/02-ccsd.md
   categorization:
     - /docs/02-ccsd.md
+  # A change here goes to the privacy officer for screening against the PIA (CO-4.2.3).
   privacy:
     - /infra/identity/
+    - /docs/02-ccsd.md
+    - /tools/privacy/
+    - /tools/dmp/
   controls:
     - /.gitlab-ci.yml
     - /.gitlab/

@@ -74,7 +74,7 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 | [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | Standard | PT |
 | [AI/ML Governance Charter, including the responsible AI policy](AI-ML-Governance-Charter) | Standard | No 800-53 family. It sets the AI/ML Governance Review Board's criteria. |
 | [Media Protection Procedures](Media-Protection-Procedures) | Standard | MP |
-| The ISSM's training procedures | Procedure | AT |
+| [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) | Procedure | AT |
 | The Security Team's logging procedures | Procedure | AU |
 <!-- policy-map:end -->
 

@@ -34,6 +34,8 @@ ROUTES = {
     'a service with a SaaS part': (req(**{'Vendor-hosted or SaaS components': 'Yes'}), {'AP-1.4', 'GV-3.1'}, set()),
     'an AI answer still unconfirmed': (req(AI_inputs_and_outputs='Prompts from end users [ANSWER REQUIRED]'), {'AI-1.1'}, set()),
     'an exposed API': (req(Interfaces_exposed='Internal or service-to-service API'), {'AP-3.4', 'AP-5.7', 'DE-2.4'}, {'GV-5.6', 'AI-8.3'}),
+    'personal information': (req(Sensitive_data_handled='Personal information'), {'CO-4.2.1'}, set()),
+    'no personal information': (req(), set(), {'CO-4.2.1'}),
     'search alone is not an API': (req(Interfaces_exposed='Search over an index'), set(), {'AP-3.4', 'AP-5.7', 'DE-2.4'}),
     'calls to other services': (req(APIs_it_calls='Internal services, Partner or outside services, Third-party model APIs'),
                                 {'AP-5.7', 'GV-5.6', 'AI-8.3'}, {'AP-3.4'}),

@@ -139,6 +139,9 @@ routing:
     open: [GV-5.6]
   - when: { item: APIs it calls, any_of: [Third-party model APIs] }
     open: [AI-8.3]
+  # Personal information triggers the privacy officer's assessment intake (CO-4.2.1).
+  - when: { item: Sensitive data handled, any_of: [Personal information] }
+    open: [CO-4.2.1]
 
 # Threat model rigor (AP-1.4.3), from ASP Section 2. A request gets the full model when
 # any rule matches, and otherwise models only its data flows and trust boundaries.

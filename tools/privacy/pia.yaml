@@ -1,0 +1,200 @@
+# KESTREL's Privacy Impact Assessment, as data. CO-4.2.1 to CO-4.2.4, under the Privacy
+# Program Charter and Policy.
+#
+# The assessment itself is recorded on DD Form 2930 and signed by the DoD component's
+# privacy office. This file holds what the form states, so the trigger criteria, the
+# collections, the risks, the notices, and the reassessments cannot drift from the CCSD,
+# the DMP, the intake paths, and the Security Impact Analysis intake. wiki.py writes the
+# Privacy Impact Assessment page from it, and check.py holds it to those sources.
+# Names are invented. KESTREL is a notional system.
+
+form: DD Form 2930
+version: '1.0'
+approved_by: The DoD component privacy office
+delivery: evidence/CO-4.2.1/delivery-component-privacy-office.md
+
+# CO-4.2.1. What obliges an assessment. The criteria are written against the collection,
+# not only the system, since an unassessed collection is usually an addition to a system
+# already fielded.
+triggers:
+  - id: new-system
+    text: Developing or procuring a system, service, or store that will process personal information
+  - id: new-collection
+    text: Starting a new collection of personal information, including a new data element, source, or recipient on an existing system
+  - id: new-sensor
+    text: Fielding a new sensor or payload that can capture people
+  - id: ai-use-case
+    text: A new AI use case that reads data holding people, which goes to Privacy Requirements Definition instead
+  - id: partner-release
+    text: A new release to a partner that could carry personal information
+  - id: retrieval-by-person
+    text: Any change that would retrieve imagery or records by a person's identifier where they were not retrieved that way before
+  - id: purpose-or-retention
+    text: A new purpose for information already held, or a change to its retention period
+
+# The intake paths that feed a triggered assessment to the privacy officer, so no
+# trigger relies on self-report. Each path names the source it is wired into.
+intake:
+  privacy_official: Privacy officer
+  inventory: Jira Service Management Assets, each system tagged as processing personal information
+  paths:
+    - id: application-intake
+      process: Application Intake (AP-1.2)
+      wired: "infra/jira/intake.yaml routes a request answering Personal information to CO-4.2.1"
+      question: Sensitive data handled
+      answer: Personal information
+      opens: CO-4.2.1
+    - id: ai-use-case-intake
+      process: AI Use Case Intake and Onboarding (AI-1.1)
+      wired: "infra/jira/intake.yaml's AI review opens Privacy Requirements Definition on approval"
+      opens: AI-1.2
+    - id: change-control
+      process: Asset Lifecycle Change Control (DI-2.2), through the Security Impact Analysis intake
+      wired: "infra/pipeline/scripts/sia_classification.yaml's privacy element refers the change to the privacy officer"
+      element: privacy
+
+# CO-4.2.2. The assessment's findings. solicited marks information asked of the person,
+# which needs a Privacy Act statement when it is retrieved by identifier. Each collection is one row of the CCSD's
+# information types and one or more of the DMP's record classes, whose retention the
+# assessment repeats rather than restates.
+authority:
+  - 5 U.S.C. 301
+  - 10 U.S.C. 113
+  - 44 U.S.C. 3554
+authority_finding: Program legal counsel's written finding, notional, that the authorities above cover each collection below
+collections:
+  - id: accounts
+    name: User account records
+    ccsd_row: 15
+    dmp: { row: 15, what: "Accounts, profiles, and group memberships" }
+    elements: [DoD ID number, name, organization, team, organizational email address, personnel category, citizenship, CAC certificate, training completions, the coding agent's user notes from Phase 3]
+    sources: [The person's own organization's personnel system, The person's CAC]
+    purpose: To create, mark, and manage each person's account
+    retrieved_by_identifier: true
+    solicited: true
+    sorn: The DoD-wide system of records notice for user account and access records, named by the component privacy office (notional)
+    shared_with: [Entra ID and the program's other identity systems inside the boundary]
+    notice_at: [account-enrollment]
+  - id: partner-credentials
+    name: Partner credential records
+    ccsd_row: 15
+    dmp: { row: 15, what: "Accounts, profiles, and group memberships" }
+    elements: [name, nation, sponsor, ECA or partner certificate]
+    sources: [The partner nation's or vendor's sponsor]
+    purpose: To admit partner and vendor users under their sponsors
+    retrieved_by_identifier: true
+    solicited: true
+    sorn: The DoD-wide system of records notice for user account and access records, named by the component privacy office (notional)
+    shared_with: [None outside the boundary]
+    notice_at: [sponsor-request]
+  - id: service-desk
+    name: Service desk records
+    ccsd_row: 18
+    dmp: { row: 18, what: Tickets and service requests }
+    elements: [requester name, organization, work contact, request content]
+    sources: [The person, IT Operations]
+    purpose: To support users and record access requests and approvals
+    retrieved_by_identifier: true
+    solicited: true
+    sorn: The DoD-wide system of records notice for user account and access records, named by the component privacy office (notional)
+    shared_with: [None outside the boundary]
+    notice_at: [service-desk-portal]
+  - id: telemetry
+    name: User identifiers in security telemetry
+    ccsd_row: 14
+    dmp: { row: 14, what: Security event logs }
+    elements: [account name, source address, action, object, result]
+    sources: [Every KESTREL segment's logs]
+    purpose: To attribute actions for security monitoring and investigation
+    retrieved_by_identifier: true
+    # Recorded from the person's actions, not asked of them, so the logon banner's notice
+    # applies rather than a Privacy Act statement.
+    solicited: false
+    sorn: The DoD-wide system of records notice for user account and access records, named by the component privacy office (notional)
+    shared_with: [The cyber defense service provider, under its service agreement]
+    notice_at: [logon-banner]
+  - id: imagery
+    name: Incidental imagery of people
+    ccsd_row: 1
+    dmp: { row: 1, what: "Raw collection in each mission team's zone" }
+    elements: [images of people captured incidentally in sensor collection]
+    sources: [Aircraft sensor payloads]
+    purpose: None. KESTREL does not seek it, and it appears only because it is in raw collection
+    retrieved_by_identifier: false
+    solicited: false
+    sorn: None, since imagery is never retrieved by a personal identifier and forms no system of records
+    shared_with: [None. People are blurred or cropped before a partner release]
+    notice_at: []
+    no_notice_reason: The people are not asked for anything, and the collection is not retrieved by person, so no notice or Privacy Act statement applies
+
+# The risks the assessment found, and the mitigation selected against each. A risk with
+# no mitigation in place carries a Risk Acceptance Process or POA&M reference instead.
+risks:
+  - id: imagery-retrieval
+    risk: Incidental imagery could be indexed or searched by person, creating an unnoticed system of records
+    collection: imagery
+    mitigation: The DMP's minimization rule bars indexing by person, and any change that would retrieve imagery by person triggers a reassessment and a CCSD revision
+  - id: model-identification
+    risk: A model trained on collection could learn to identify individuals
+    collection: imagery
+    mitigation: Privacy Requirements Definition bars training any model to identify individuals, and lifting the bar needs the AI/ML Governance Review Board, a revised assessment, and a CCSD revision
+  - id: over-collection
+    risk: Account and service desk records could gather more than the purpose needs, such as a Social Security number or home address
+    collection: accounts
+    mitigation: The DMP's minimization rules list what is collected, and the personnel feeds carry only the agreed fields
+  - id: telemetry-misuse
+    risk: Security telemetry could be used to monitor people for purposes other than security
+    collection: telemetry
+    mitigation: The logon banner states the monitoring purpose, and only the Security Team and the CSSP read the telemetry, under the AMP's entitlements
+  - id: ticket-content
+    risk: Free text in tickets could carry personal information beyond the requester's work identity
+    collection: service-desk
+    mitigation: The DMP's minimization rule bars it, and the service desk curriculum teaches staff to redact it
+  - id: retention-overrun
+    risk: Records could be kept past their retention period
+    collection: accounts
+    mitigation: The DMP's retention schedule sets each period and disposition method
+
+# CO-4.2.4. Each point of collection and its notice. A Privacy Act statement is given
+# wherever the information is retrieved from a system of records, and its content is
+# drawn from the collection's own findings above.
+notices:
+  - id: account-enrollment
+    where: The Account Enrollment request in Jira Service Management, on the form where the request is entered
+    request_type: Account Enrollment
+    privacy_act_statement: true
+    disclosure: Voluntary, though without it no KESTREL account can be created
+  - id: sponsor-request
+    where: "The sponsor's request form for a vendor account in Jira Service Management, and from Phase 3 for a partner account"
+    request_type: Vendor Support Access
+    privacy_act_statement: true
+    disclosure: Voluntary, though without it no KESTREL account can be created
+  - id: service-desk-portal
+    where: The service desk portal's request screen
+    request_type: Any request type
+    privacy_act_statement: true
+    disclosure: Voluntary, though without it the request cannot be worked
+  - id: logon-banner
+    where: The DoD logon banner at every sign-in, which states that activity is monitored
+    request_type: None
+    privacy_act_statement: false
+    disclosure: Not applicable, since nothing is asked of the person
+
+# The routine uses every Privacy Act statement names, from the system of records notice.
+routine_uses: The DoD Blanket Routine Uses and the routine uses published in the system of records notice the component privacy office names (notional)
+
+# CO-4.2.3. When the assessment is revisited. Every change the Security Impact Analysis
+# intake classifies as touching the privacy element goes to the privacy officer, who
+# screens it. A change of purpose that no longer fits the authority returns through the
+# triggers as a new determination. The privacy officer also works through every
+# collection each year, alongside the charter's review.
+reassessment:
+  sia_element: privacy
+  sia_paths: [/infra/identity/, /docs/02-ccsd.md, /tools/privacy/, /tools/dmp/]
+  review_months: 12
+  screenings:
+    - record: SIA-2026-0001
+      change: Persistent memory for the coding agent, whose user notes carry a developer's identity and preferences
+      decision: update
+      result: The user notes are an account record kept in one more store, retrieved by the developer's identity, so the assessment covers them under the accounts collection before the change is fielded in Phase 3
+      collection: accounts
