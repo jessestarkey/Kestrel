@@ -79,6 +79,23 @@ run "only_registered_jobs_write" {
   }
 }
 
+run "only_veeam_may_set_its_locks" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_role_definition.veeam_immutability.permissions[0].data_actions) == 1 && contains(azurerm_role_definition.veeam_immutability.permissions[0].data_actions, "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/immutableStorage/runAsSuperUser/action")
+    error_message = "The immutability role carries only the action that sets a version's lock (RC-2.3.1)."
+  }
+  assert {
+    condition     = azurerm_role_assignment.veeam_immutability.principal_id == var.veeam_principal_id && azurerm_role_assignment.veeam_immutability.scope == azurerm_storage_container.veeam.id
+    error_message = "Only Veeam's application holds it, on its own container."
+  }
+  assert {
+    condition     = length(azurerm_storage_account.backup.blob_properties[0].delete_retention_policy) == 0
+    error_message = "Blob soft delete stays off, which Veeam requires (Veeam KB 4416)."
+  }
+}
+
 run "the_account_firewall_denies_by_default" {
   command = plan
 

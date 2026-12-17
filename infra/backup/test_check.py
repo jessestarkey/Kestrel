@@ -47,7 +47,7 @@ CASES = {
     'a job with the wrong full backup': ('jobs', '    schedule_minutes: 15\n    full: daily\n    repository: dc-hardened\n    note: The standby directory',
                                          '    schedule_minutes: 15\n    full: weekly\n    repository: dc-hardened\n    note: The standby directory', 'full backup'),
     'a job on a group the inventory lacks': ('jobs', '    group: cyberark_vaults', '    group: cyberark_vault', 'does not exist'),
-    'a copy to an undefined repository': ('jobs', '    targets: [alt-hardened, azure-arizona]', '    targets: [alt-hardened, azure-texas]', 'does not define'),
+    'a copy to an undefined repository': ('jobs', '    targets: [alt-hardened, alt-objectlock, azure-arizona]', '    targets: [alt-hardened, alt-objectlock, azure-texas]', 'does not define'),
     'a copy of a job that does not exist': ('jobs', 'sources: [dc-directory,', 'sources: [dc-directories,', 'copies job'),
     'HSM key files left in the backup': ('jobs', '    exclude: [C:\\ProgramData\\nCipher\\Key Management Data\\local]\n', '', 'without excluding'),
     'a manifest whose schedule differs': ('jobs', '    schedule_minutes: 15\n    full: daily\n    store:', '    schedule_minutes: 5\n    full: daily\n    store:', 'its manifest runs every 15'),

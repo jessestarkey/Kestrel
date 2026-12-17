@@ -252,3 +252,30 @@ open_items:
     status: open
     needed_by: 2028-10-01
     owner: Security Team
+
+  - id: trusted-launch-dedicated-hosts
+    provider: azure
+    need: Trusted Launch, with Secure Boot and a vTPM, on virtual machines placed on Azure Dedicated Host in the US Gov regions
+    blocks: DI-5.4
+    owner: Platform Team
+    status: confirmed
+    resolved: DATE-PENDING
+    result: Azure Government support confirmed that Trusted Launch is supported on dedicated hosts in both US Gov regions, and a pilot session host on the VDI spoke's hosts booted with Secure Boot and a vTPM. Boot attestation alerts still need Defender for Cloud
+
+  - id: immutable-blob-attestation
+    provider: azure
+    need: Confirmation that version-level immutability and locked time-based retention in US Gov Arizona sit inside the IL5 authorization, with Microsoft's WORM attestation letter
+    blocks: RC-2.3
+    owner: Platform Team
+    status: confirmed
+    resolved: DATE-PENDING
+    result: Microsoft confirmed both features inside the IL5 audit scope in US Gov Arizona and supplied its WORM attestation letter, which the Platform Team filed with the backup store's evidence
+
+  - id: alt-site-backup-capacity
+    provider: parent
+    need: Rack space, power, and a port in the alternate site's backup segment for StorageGRID storage nodes that hold the data center's object-locked backup copy
+    blocks: RC-2.3
+    owner: Platform Team
+    status: confirmed
+    resolved: DATE-PENDING
+    result: The parent organization amended the facility agreement to host three StorageGRID storage nodes in KESTREL's cage at the alternate site, on the alt-backup segment

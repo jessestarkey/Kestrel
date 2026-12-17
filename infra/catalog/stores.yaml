@@ -1,0 +1,227 @@
+# KESTREL's discovery scope: every store that holds records, what it may hold, and how
+# discovery reads it. DA-1.1.1, under DMP Section 1.
+#
+# Self-hosted OpenMetadata in the data center catalogs each store over F36, with a
+# read-only identity per store. Each store is read one of three ways:
+#   content       The content classifier samples tables and structured files and tags
+#                 what it finds. render.py writes its OpenMetadata workflow.
+#   object-label  Every object carries the label set's keys from ingest. The sweep reads
+#                 each object's labels and reconcile.py checks them. This is how imagery
+#                 and recordings are classified, since no classifier reads them.
+#   store         The store holds one kind of record, so the store carries the label and
+#                 the sweep confirms the store still holds only that.
+# rows lists the CCSD Section 2 rows the store may hold. A result outside them, or a store
+# missing from this file, is a finding against the CCSD (reconcile.py). check.py holds
+# this file to the CCSD, the label set, the storage baselines and bucket policies, and the
+# customer-managed key register.
+#
+# NOTIONAL: KESTREL is fictional. Host names and identities are invented.
+
+catalog:
+  host: The data catalog virtual machine in the data center
+  flow: F36
+  # Every content store starts here. A store moves to labeling only after its first pass
+  # is tuned and the Data Team lead records the decision under tuned_by.
+  default_mode: report-only
+
+stores:
+  # The data lake zones on StorageGRID, read by the catalog-scan group the bucket policies
+  # admit with read access only.
+  - id: kestrel-mt1-data-lake
+    what: Mission Team 1's data lake zone, Payload Vendor A's EO/IR collection and products
+    location: on-premises
+    rows: [1, 2, 3, 5]
+    methods: [object-label, content]
+    connector: Datalake
+    endpoint: https://dc-sg-s3.kestrel.mil
+    identity: { principal: catalog-scan, access: read }
+    status: in-place
+  - id: kestrel-mt2-data-lake
+    what: Mission Team 2's data lake zone, Payload Vendor B's RF collection and products
+    location: on-premises
+    rows: [1, 2, 3, 5]
+    methods: [object-label, content]
+    connector: Datalake
+    endpoint: https://dc-sg-s3.kestrel.mil
+    identity: { principal: catalog-scan, access: read }
+    status: in-place
+  - id: kestrel-ml-training
+    what: The ML training zone, holding only what each zone's owner released under F18
+    location: on-premises
+    rows: [7]
+    methods: [object-label, content]
+    connector: Datalake
+    endpoint: https://dc-sg-s3.kestrel.mil
+    identity: { principal: catalog-scan, access: read }
+    status: in-place
+  - id: kestrel-shared-reports
+    what: Both teams' finished reports and the release records
+    location: on-premises
+    rows: [3, 4]
+    methods: [object-label, content]
+    connector: Datalake
+    endpoint: https://dc-sg-s3.kestrel.mil
+    identity: { principal: catalog-scan, access: read }
+    status: in-place
+
+  # Cloud stores, reached over the circuit. Each identity reads and never writes.
+  - id: vuln-database
+    what: Dependency-Track's database, the software inventory of every fielded release
+    location: cloud
+    rows: [10]
+    methods: [content]
+    connector: Postgres
+    endpoint: psql-kestrel-dtrack.postgres.database.usgovcloudapi.net
+    database: dtrack
+    identity: { principal: kestrel_catalog_scan, access: read, grant: pg_read_all_data }
+    status: in-place
+  - id: confluence-database
+    what: Confluence's database, every team's plans, runbooks, and procedures
+    location: cloud
+    rows: [11]
+    methods: [content]
+    connector: Postgres
+    endpoint: psql-kestrel-confluence.postgres.database.usgovcloudapi.net
+    database: confluence
+    identity: { principal: kestrel_catalog_scan, access: read, grant: pg_read_all_data }
+    status: in-place
+  - id: evidence-repository
+    what: The program evidence repository
+    location: cloud
+    rows: [11, 14]
+    methods: [content]
+    connector: Datalake
+    endpoint: stkestrelevidenceva
+    identity: { principal: KESTREL Data Catalog, access: read, grant: Storage Blob Data Reader }
+    status: in-place
+  - id: confluence-shared-home
+    what: Confluence's NFS shared home, its page attachments
+    location: cloud
+    rows: [11]
+    methods: [store]
+    note: The catalog cannot mount NFS, and the attachments belong to Confluence pages, so the store carries row 11 and the database scan covers the pages
+    status: in-place
+  - id: backup-store
+    what: The immutable backup store in US Gov Arizona
+    location: cloud
+    rows: [17]
+    methods: [store]
+    note: Every backup set is labeled by the system it protects in infra/backup/jobs.yaml, and a locked copy is never rescanned
+    status: in-place
+  - id: portal-database
+    what: The analyst portal's database
+    location: cloud
+    rows: [3]
+    methods: [content]
+    connector: AzureSQL
+    identity: { principal: KESTREL Data Catalog, access: read, grant: db_datareader }
+    status: planned
+    phase: 2
+    note: The database is built in Phase 2 with the analyst portal
+  - id: report-index
+    what: The mission report index, embeddings of both teams' reports
+    location: cloud
+    rows: [3]
+    methods: [store]
+    status: planned
+    phase: 2
+    note: Built with the LLM analyst assistant. Embeddings carry the source report's labels, which the index keeps as metadata
+  - id: aml-training
+    what: The ML Dev/Test workspace's datastores and model outputs
+    location: cloud
+    rows: [7, 8]
+    methods: [object-label]
+    status: planned
+    phase: 2
+    note: Built with the training clusters. Each snapshot carries the labels of the zone it came from
+  - id: foundation-model
+    what: The foundation model deployment's fine-tuning files and model artifacts
+    location: cloud
+    rows: [3, 8]
+    methods: [object-label]
+    status: planned
+    phase: 2
+    note: Built with the deployment, whose files carry the labels of the reports they came from
+  - id: aci-agent-tools
+    what: The mission-planning agent's tool data
+    location: cloud
+    rows: [5]
+    methods: [store]
+    status: planned
+    phase: 3
+    note: Built with the mission-planning agent
+
+  # Stores that hold one kind of record.
+  - id: model-registry
+    what: The artifact and model registry, with each model's lineage and card
+    location: cloud
+    rows: [8, 10]
+    methods: [object-label]
+    note: The sweep reads each artifact's properties, where the release pipeline writes the label set's keys
+    status: in-place
+  - id: source-repository
+    what: The source repository and pipeline definitions
+    location: cloud
+    rows: [9]
+    methods: [store]
+    note: Pushes are scanned for secrets and mission data before performer laptops can clone them (DA-1.5)
+    status: in-place
+  - id: service-desk
+    what: The service desk platform, with tickets, access approvals, change records, and data center maintenance records
+    location: cloud
+    rows: [16, 18]
+    methods: [store]
+    note: Every ticket, request, and change record is a service desk record, so the platform itself carries rows 16 and 18
+    status: in-place
+  - id: security-monitoring
+    what: The security monitoring platform's indexes
+    location: on-premises
+    rows: [14]
+    methods: [store]
+    note: The index register in infra/splunk/platform.yaml names every index, and none holds mission data
+    status: in-place
+  - id: secrets-vaults
+    what: The privileged access platform and the Key Vaults
+    location: hybrid
+    rows: [12]
+    methods: [store]
+    note: The vaults hold only credentials and their settings, which the secrets register in infra/identity lists
+    status: in-place
+  - id: hsms
+    what: The HSMs, which hold the root signing and datalink keys
+    location: on-premises
+    rows: [13]
+    methods: [store]
+    note: The KMP's key register names every key, and no key leaves an HSM in the clear
+    status: in-place
+  - id: identity-provider
+    what: The identity provider and directory
+    location: hybrid
+    rows: [15]
+    methods: [store]
+    note: The directory and Entra ID hold only accounts, groups, and their sign-in records
+    status: in-place
+  - id: fleet-storage-modules
+    what: The aircraft's mission storage modules and the ground control stations
+    location: on-premises
+    rows: [1, 6, 16]
+    methods: [object-label]
+    status: planned
+    phase: 3
+    note: The fleet integrates in Phase 3. Until then each module's label comes from the Media Protection Procedures
+  - id: prior-collection
+    what: Government-furnished prior collection, held at the media intake station until curated into a zone
+    location: on-premises
+    rows: [1, 7]
+    methods: [object-label]
+    note: The Data Team labels each file at intake, before it reaches a zone over F28, and the media keeps the sender's marking
+    status: in-place
+
+# Places that hold no records, each with what keeps them that way.
+excluded:
+  - id: security-export
+    reason: A seven-day Event Hubs buffer that carries cloud logs to the security monitoring platform
+    covered_by: The security-monitoring store, which holds the same records
+  - id: endpoints
+    reason: The privileged access workstations and the VDI session hosts hold no records. The VDI desktops block downloads and the clipboard, and the workstations run only administrative tools
+    covered_by: The VDI controls under DA-1.5 and the workstation compliance policy under DI-4.1

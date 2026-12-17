@@ -152,9 +152,27 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 **The policies and jobs as code.** The three policies are kept in [`infra/backup/policies.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/policies.yaml), and the backup check fails if they differ from this table. Each job is defined in [`infra/backup/jobs.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/jobs.yaml), which names the system it protects, its schedule, and where its copies go. The check fails any job slower than its system's policy. Ansible builds the Veeam jobs from that file, and the documentation platform's shared home is copied by a job in its own namespace. In Phase 1 no cloud virtual machine sits at the `4h` objective, so the Azure Backup vaults and the binding of each machine's policy from its tag are built in Phase 2.
 
-**Immutability.** Every copy is locked until its retention ends. StorageGRID's S3 Object Lock and immutable Blob storage hold each one in compliance mode. No account can shorten or remove the lock, however privileged. A spill caught in a locked copy is sanitized by destroying that backup set's key, under the KMP.
+**Immutability.** Every copy is locked until its retention ends, and every backup set has at least one off-site copy in compliance mode. A copy is in compliance mode when no account, however privileged, can shorten or remove its lock. A copy is in governance mode when one named account still can, and the register names that account and what guards it. The register is [`infra/backup/immutability.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/immutability.yaml), and the backup check fails if a backup set loses its compliance-mode copy or if this section differs from it (RC-2.3.1).
 
-**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, and the other over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
+Each objective's lock period covers its longest retention, so a locked copy never outlives the copies it backs up by more than Veeam's 10-day block generation. Lock periods are set with the DMP's retention schedule in view, because a locked copy cannot be removed early.
+
+| Recovery objective | Locked for | Longest retention it covers |
+|---|---|---|
+| Four hours (`4h`) | 365 days | 12 monthly copies |
+| 24 hours (`24h`) | 365 days | 12 monthly copies |
+| Seven days (`7d`) | 28 days | 4 weekly copies |
+
+| Copy | Where | Lock | Mode |
+|---|---|---|---|
+| `dc-hardened` | Data center | Veeam's hardened repository, released only by its root account in a dual control safe | Governance |
+| `alt-hardened` | Alternate site | Veeam's hardened repository, released only by its root account in a dual control safe | Governance |
+| `alt-objectlock` | Alternate site | StorageGRID S3 Object Lock, compliance-mode retention on each object | Compliance |
+| `azure-arizona` | US Gov Arizona | Version-level immutability, with unlocked per-version policies only Veeam's application can change | Governance |
+| `confluence-shared-home` | US Gov Arizona | A locked container policy | Compliance |
+
+The Arizona copy of the Veeam jobs stays in governance mode because Veeam supports neither a default policy on its container nor locked per-version policies. The alternate site's object-locked bucket therefore holds every Veeam backup set's compliance-mode copy. Each quarter, and after any change to a repository, the backup operators try a privileged deletion and a shortened retention against a test restore point in each compliance-mode copy, and both must be refused. A spill caught in a locked copy is sanitized by destroying that backup set's key, under the KMP.
+
+**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, landing on its hardened repository and in its object-locked bucket, and the other over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
 
 **Who operates the backups.** The Veeam backup server holds every domain controller's image, so every Veeam role is Tier 0. Three vaulted accounts carry the roles, each bound to its own directory group. The Restore Operator and Backup Operator accounts, which restore systems and run jobs, sit in the KESTREL-BackupOps safe. The Backup Administrator account, the only one that can delete copies or shorten retention, sits in KESTREL-Backup with the repositories' root accounts, and every checkout needs an ISSO's approval. The local and domain administrator groups hold no Veeam role, and the console requires MFA. The register is [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml), and Ansible applies it to the backup server.
 

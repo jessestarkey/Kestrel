@@ -71,6 +71,12 @@ One policy, in the OPA policy decision service, decides data access from these a
 
 **Changing the schema.** A new attribute or value is a GitLab merge request to the policy repository. The Data Team lead and the Security Team approve it. The change must pass the fixed access cases (`DA-1.2.4`) before it deploys. A new attribute also goes to the Configuration Control Board.
 
+**Labels and discovery.** *Traces to DA-1.1.1.* Every record carries the resource attributes above as labels, plus its CUI category and dissemination control. The Data Team writes them at ingest, as object metadata on a data lake object and as catalog tags on a table or file. Prior collection is labeled at the media intake station, before it reaches a zone over F28. The label set and each information type's CUI categories and default control are kept in [`infra/catalog/labels.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/labels.yaml). A record may carry a narrower control than its type's default, but only the foreign disclosure officer's approval widens one to REL TO.
+
+Self-hosted OpenMetadata reads every store in the discovery scope, [`infra/catalog/stores.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/stores.yaml), over F36 with a read-only identity per store. Databases and structured files are classified by their content. Imagery and recordings are checked by their labels, since no classifier reads them. A store that holds one kind of record, such as the secrets vaults, carries that type as a whole. Each content store starts in report-only mode, where the classifier only proposes tags. It moves to labeling once the Data Team lead records that its first pass was tuned.
+
+Each sweep's results are checked against CCSD Section 2, the discovery scope, and the label set. Six kinds of result are findings: a store outside the scope, a type with no CCSD row, a type the store may not hold, a missing or unknown label, a label the classifier disputes, and another vendor's data in a vendor's zone. A REL TO marking outside released intelligence is a finding too. The Data Team works each finding in the catalog. A type with no CCSD row also goes to the PMO ISSE as a finding against the CCSD.
+
 ---
 
 ## 2. Provenance and Anomaly Detection

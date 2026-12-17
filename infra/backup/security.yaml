@@ -62,11 +62,11 @@ access:
     single_use_credentials: true
 
   # The immutable store's data roles, in infra/landing-zone/backup. Only Veeam's
-  # application manages its own container, the registered jobs write without delete, and
-  # no person holds a data role on the account.
+  # application manages its own container and sets its versions' locks, the registered
+  # jobs write without delete, and no person holds a data role on the account.
   immutable_store:
     root: infra/landing-zone/backup/main.tf
-    data_roles: [Storage Blob Data Contributor, KESTREL Backup Writer]
+    data_roles: [Storage Blob Data Contributor, KESTREL Backup Writer, KESTREL Veeam Immutability]
 
   # Azure Backup vaults arrive in Phase 2 with RC-1.2, and their Resource Guard, held by
   # the Tier 0 administrators, with RC-2.1.2.

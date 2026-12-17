@@ -1,6 +1,7 @@
 ---
 # Confirms every onboarded host still runs the behavioral engine with current signatures
-# and tamper protection. DI-5.2.1 and DI-5.3.2. Ansible Automation Platform runs it daily
+# and tamper protection, and booted with Secure Boot and a TPM 2.0. DI-5.2.1, DI-5.3.2,
+# and DI-5.4.10. Ansible Automation Platform runs it daily
 # against the hosts onboard-defender.yml reaches, and a failed host fails the job, which
 # notifies the Platform Team. The Security Team reviews the job's history each quarter
 # with the tamper protection policy in infra/endpoint/coverage.yaml.

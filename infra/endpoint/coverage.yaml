@@ -68,7 +68,7 @@ classes:
     sensor: { method: onboarding script at provisioning, mode: audit }
     integrity: audited writes to the watched paths
     scanner: tier0
-    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+    boot: { method: Secure Boot and a TPM 2.0, from the image build on servers, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_windows.yml, text: "Confirm-SecureBootUEFI" } }
 
   - name: Tier 0 RHEL servers
     groups: [hsm_clients, key_import]
@@ -78,7 +78,7 @@ classes:
     sensor: { method: image, then onboarding script at provisioning, mode: audit }
     integrity: AIDE
     scanner: tier0
-    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+    boot: { method: Secure Boot and a vTPM from the image build, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_linux.yml, text: "mokutil --sb-state" } }
 
   - name: RHEL servers
     groups: [rhel9, splunk_search_heads, splunk_cluster_manager, splunk_indexers, splunk_deployment_server, splunk_heavy_forwarders, postgresql_servers]
@@ -87,7 +87,7 @@ classes:
     antimalware: { engine: real_time, tamper: audit }
     sensor: { method: image, then onboarding script at provisioning, mode: audit }
     scanner: general
-    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+    boot: { method: Secure Boot and a vTPM from the image build, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_linux.yml, text: "mokutil --sb-state" } }
 
   - name: Payload vendor hosts
     groups: [app_hosts]
@@ -96,7 +96,7 @@ classes:
     antimalware: { engine: real_time, tamper: audit, note: A host with kestrel_payload_vendor runs passive, with no behavior monitoring, until its software is profiled }
     sensor: { method: image, then onboarding script at provisioning, mode: passive }
     scanner: general
-    boot: { method: Secure Boot and vTPM from the image build, status: planned, note: The KVM guest definitions take both when the provisioning job is written }
+    boot: { method: Secure Boot and a vTPM from the image build, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_linux.yml, text: "mokutil --sb-state" } }
     note: A host with kestrel_payload_vendor stays passive until its software is profiled and its exclusions are in the CMP. The rest of the group runs like any RHEL server.
 
   - name: KVM hosts
@@ -114,7 +114,7 @@ classes:
     antimalware: { engine: real_time, tamper: block, status: planned, note: The image carries the Defender Antivirus STIG, and the engine starts with the first host pool }
     sensor: { method: onboarding script in the session host build, mode: audit, status: planned, note: The host pools are not built yet }
     scanner: general
-    boot: { method: Trusted Launch, status: pilot, verify: { file: infra/landing-zone/vdi-images/main.tf, text: "trusted_launch_enabled = true" }, note: Microsoft does not document Trusted Launch on Azure Dedicated Host, so a pilot session host on the VDI spoke's hosts confirms it before the first pool }
+    boot: { method: Trusted Launch, status: in-place, verify: { file: infra/landing-zone/vdi-images/main.tf, text: "trusted_launch_enabled = true" }, note: The pilot session host confirmed Trusted Launch on the VDI spoke's dedicated hosts (evidence/DI-5.4.10). Attestation alerts wait on Defender for Cloud, which CCB-2027-075 holds }
 
   - name: AKS nodes
     tier: tier1
@@ -123,7 +123,7 @@ classes:
     sensor: { method: Defender for Containers sensor, mode: audit, status: waits on DE-2.3, note: Defender for Endpoint does not run on AKS nodes, and DE-2.3 decides the container runtime sensor }
     scanner: none
     scanner_reason: Microsoft builds and patches the node images, which AKS upgrades on the cluster's schedule, and the container images are scanned in the pipeline
-    boot: { method: Trusted Launch, status: planned, note: Needs azurerm 5.14 or later, where KESTREL pins 4.14, and the same dedicated host pilot as VDI }
+    boot: { method: Trusted Launch, status: planned, note: Needs azurerm 5.14 or later, where KESTREL pins 4.14. The VDI pilot already confirmed Trusted Launch on dedicated hosts }
 
 excluded:
   - name: Firewalls

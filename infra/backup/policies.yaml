@@ -30,8 +30,10 @@ policies:
     retention: { daily: 7, weekly: 4 }
     immutable_days: 28
 
-# Every copy leaves the data center on two paths: F19 to the alternate site's hardened
-# repository, and F20 to the immutable store in US Gov Arizona.
+# Every copy leaves the data center on two paths: F19 to the alternate site, where it
+# lands on the hardened repository and in the object-locked bucket, and F20 to the
+# immutable store in US Gov Arizona. infra/backup/immutability.yaml says how each is locked.
 copies:
   alternate_site: { repository: alt-hardened, flow: F19 }
+  alternate_site_locked: { repository: alt-objectlock, flow: F19 }
   second_region: { repository: azure-arizona, flow: F20 }
