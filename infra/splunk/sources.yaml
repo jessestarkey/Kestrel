@@ -192,6 +192,24 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # The daily endpoint posture job's result for each private endpoint, from the same host.
+  # NE-2.1.3, under infra/network/private-endpoints.yaml.
+  - id: endpoint-posture
+    outcome: NE-2.1
+    what: The daily endpoint posture job's result for each private endpoint, with how its name resolved and whether that address is in its spoke's endpoint subnet
+    collected_at: data_center
+    transport: A universal forwarder on the key import host reads the job's result file
+    index: azure
+    parser: { kind: kestrel-app, sourcetype: "kestrel:endpoint:posture" }
+    no_cim: Endpoint posture results fit no CIM data model
+    forward:
+      groups: [key_import]
+      inputs:
+        "monitor:///var/log/kestrel/endpoint-posture.json": { sourcetype: "kestrel:endpoint:posture" }
+    # Ten short lines a day, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: configured
+
   # Each online issuing authority's Certification Services audit events, and the Keyfactor
   # Command alerts its event logger handler writes to the same hosts' Application log.
   # DA-3.9.1 and DA-3.9.3, under infra/crypto/pki/monitoring.yaml.

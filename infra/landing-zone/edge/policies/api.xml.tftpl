@@ -1,0 +1,38 @@
+<!--
+  One API's policy. NE-2.6.7, under infra/network/api-protection.yaml.
+  It runs the gateway policy first and limits each partner system by its certificate.
+  It then refuses any parameter or body the API's schema
+  does not declare, including a field the schema does not list, which is how mass
+  assignment is attempted. It refuses a call whose nation in the path is not the caller's
+  own, so one partner cannot read another's objects. Responses are checked against the
+  schema too, and a mismatch is logged rather than refused.
+-->
+<policies>
+  <inbound>
+    <base />
+    <rate-limit-by-key calls="${calls_per_minute}" renewal-period="60" counter-key="@(context.Request.Headers.GetValueOrDefault(&quot;${fingerprint_header}&quot;, &quot;&quot;))" />
+    <validate-parameters specified-parameter-action="prevent" unspecified-parameter-action="prevent" errors-variable-name="parameterErrors" />
+    <validate-content unspecified-content-type-action="prevent" max-size="${max_body_bytes}" size-exceeded-action="prevent" errors-variable-name="bodyErrors">
+      <content type="application/json" validate-as="json" action="prevent" allow-additional-properties="false" />
+    </validate-content>
+    <choose>
+      <when condition="@(context.Request.MatchedParameters.GetValueOrDefault(&quot;nation&quot;, &quot;&quot;) != (string)context.Variables[&quot;partnerNation&quot;])">
+        <return-response>
+          <set-status code="403" reason="Another nation's objects" />
+        </return-response>
+      </when>
+    </choose>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <validate-content unspecified-content-type-action="detect" max-size="4194304" size-exceeded-action="detect" errors-variable-name="responseErrors">
+      <content type="application/json" validate-as="json" action="detect" allow-additional-properties="false" />
+    </validate-content>
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

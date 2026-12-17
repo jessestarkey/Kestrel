@@ -1,0 +1,15 @@
+# One semiannual recertification of every non-person entity. ID-3.2.6, under AMP Section 6.
+# Copy to <year>-H1.yaml or <year>-H2.yaml when the campaign closes. Every entity in
+# infra/identity/workloads.yaml appears once, attested by its team's lead from
+# npe-governance.yaml. An entity failing either test is disabled and removed from the
+# inventory in the same merge request, and its row keeps decision: disable.
+campaign: <year>-H<n>
+opened: <date>
+completed: <date>
+entities:
+  - entity: <name in the inventory>
+    attester: <the owning team's lead>
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""

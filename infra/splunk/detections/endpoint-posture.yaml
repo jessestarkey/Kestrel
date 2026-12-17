@@ -1,0 +1,89 @@
+# Private endpoint monitoring. NE-2.1.3, under CMP Section 10 and
+# infra/network/private-endpoints.yaml.
+#
+# Three views of the same promise, that every managed service is reached only through its
+# private endpoint. The daily posture job resolves each endpoint's name from inside
+# KESTREL. The activity log shows attempts to turn public access back on and deleted
+# endpoints or connections. Any policy exemption is already raised by the vault
+# protection detection in vault-threat.yaml, so it is not repeated here. Traffic analytics shows
+# flows to an endpoint subnet that the hub denied. Operation names are Azure Resource
+# Manager's, upper-cased as the activity log writes them.
+detections:
+  - name: Private endpoint name resolved wrongly
+    description: A private endpoint's name no longer resolves to an address in its spoke's private endpoint subnet, so clients reach the service some other way or not at all.
+    search: >-
+      index=azure sourcetype="kestrel:endpoint:posture" status="failed"
+      | stats latest(_time) AS checked_at latest(expected) AS expected values(resolved{}) AS resolved values(problems{}) AS problems BY service fqdn
+    severity: high
+    security_domain: network
+    schedule: "20 6 * * *"
+    earliest: -24h
+    suppress_fields: [service]
+    drilldown:
+      name: The endpoint's results over the last week
+      search: index=azure sourcetype="kestrel:endpoint:posture" service="$service$" earliest=-7d
+
+  - name: Endpoint posture check stale
+    description: No endpoint posture result has arrived in more than 26 hours, so nothing is confirming that private endpoint names still resolve inside KESTREL.
+    search: >-
+      | makeresults
+      | append [ search index=azure sourcetype="kestrel:endpoint:posture" earliest=-7d
+      | stats max(_time) AS last_result ]
+      | stats max(last_result) AS last_result
+      | eval age_hours=round((now() - coalesce(last_result, 0)) / 3600, 1)
+      | where age_hours > 26
+      | table last_result age_hours
+    severity: medium
+    security_domain: audit
+    schedule: "50 * * * *"
+    earliest: -7d
+    suppress_fields: [last_result]
+    drilldown:
+      name: The last week's results
+      search: index=azure sourcetype="kestrel:endpoint:posture" earliest=-7d
+
+  - name: Public access attempted on a private service
+    description: Azure Policy denied a change that would turn a managed service's public network access back on. The change failed, but someone tried to re-expose a service that should be reachable only through its private endpoint, so the Platform Team finds who and why within one business day.
+    search: >-
+      index=azure Type=AzureActivity CategoryValue=Policy OperationNameValue="MICROSOFT.AUTHORIZATION/POLICIES/DENY/ACTION"
+      "public-network-disabled"
+      | stats count values(_ResourceId) AS resources BY Caller SubscriptionId
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller, SubscriptionId]
+    drilldown:
+      name: The caller's policy events over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" OperationNameValue="MICROSOFT.AUTHORIZATION/*" earliest=-24h
+
+  - name: Private endpoint or connection deleted
+    description: A private endpoint, or a service's private endpoint connection, was deleted. The service is unreachable from inside KESTREL until it is rebuilt, and the deletion may precede a move to public access.
+    search: >-
+      index=azure Type=AzureActivity ActivityStatusValue=Success
+      (OperationNameValue="MICROSOFT.NETWORK/PRIVATEENDPOINTS/DELETE" OR OperationNameValue="*/PRIVATEENDPOINTCONNECTIONS/DELETE")
+      | stats count values(OperationNameValue) AS operations values(_ResourceId) AS resources BY Caller SubscriptionId
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller, SubscriptionId]
+    drilldown:
+      name: The caller's network changes over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" OperationNameValue="MICROSOFT.NETWORK/*" earliest=-24h
+
+  - name: Flows to a private endpoint subnet denied
+    description: The hub denied flows to a spoke's private endpoint subnet, so a client that should reach a service cannot, or something is probing the endpoints. The source and destination name the client and the endpoint.
+    search: >-
+      index=network sourcetype="mscs:azure:eventhub" Type=NTANetAnalytics FlowStatus="D"
+      | lookup kestrel_endpoint_subnets cidr AS DestIp OUTPUT spoke
+      | where isnotnull(spoke)
+      | stats sum(DeniedInFlows) AS denied values(DestPort) AS ports BY SrcIp DestIp spoke
+    severity: medium
+    security_domain: network
+    schedule: "*/30 * * * *"
+    earliest: -30m
+    suppress_fields: [SrcIp, DestIp]
+    drilldown:
+      name: Flows between the two over the last day
+      search: index=network Type=NTANetAnalytics SrcIp="$SrcIp$" DestIp="$DestIp$" earliest=-24h

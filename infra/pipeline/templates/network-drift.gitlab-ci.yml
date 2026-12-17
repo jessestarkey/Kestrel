@@ -1,0 +1,55 @@
+# The daily network configuration drift scan, on the infrastructure project's nightly
+# schedule. NE-1.1.4, under CMP Section 8.
+#
+# network-drift plans each network root against the live devices with the committed
+# code: Panorama's shared rule base, which reaches both hubs and the alternate site
+# firewall, and the ACI fabric's policy. network_drift.py fails the job on any change the
+# plan would make, or any resource changed outside OpenTofu since the last apply. Splunk
+# keeps the job's events from the group's job webhook, and raises a finding when it fails
+# or when a day passes without a successful run. The scan only reports: a drift is put
+# right by reverting the device through the change process or by merging the change.
+#
+# It runs on the release runner, the one identity F35 admits to the on-premises
+# management interfaces. Its Panorama key belongs to an administrator role that reads
+# configuration and commits nothing, and its APIC certificate to a read-only user, so the
+# plan can read every device and change none. Each ground segment firewall's rule set is
+# Fleet Operations' and stays outside this scan.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: network-drift.gitlab-ci.yml
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
+
+network-drift:
+  extends: .azure-workload-identity
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  parallel:
+    matrix:
+      - ROOT: [network/panorama, network/aci]
+  script:
+    - export NETWORK_STATE_PASSPHRASE="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod "net-state-${ROOT##*/}")"
+    - export PANOS_API_KEY="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod panorama-drift-api-key)"
+    - export TF_VAR_apic_private_key="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod apic-drift-private-key)"
+    - >-
+      tofu -chdir="infra/$ROOT" init -input=false
+      -backend-config=resource_group_name=rg-plat-prod-state
+      -backend-config=storage_account_name=stkestreltofustate
+      -backend-config="container_name=${ROOT##*/}"
+      -backend-config=key=terraform.tfstate
+      -backend-config=use_azuread_auth=true
+    - TF_VAR_state_passphrase="$NETWORK_STATE_PASSPHRASE" tofu -chdir="infra/$ROOT" plan -input=false -lock=false -out=drift.tfplan
+    - TF_VAR_state_passphrase="$NETWORK_STATE_PASSPHRASE" tofu -chdir="infra/$ROOT" show -json drift.tfplan > drift.json
+    - python3.12 infra/pipeline/scripts/network_drift.py "${ROOT##*/}=drift.json" --report network-drift.json
+  artifacts:
+    when: always
+    paths: [network-drift.json]
+    expire_in: 1 year

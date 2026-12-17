@@ -1,4 +1,4 @@
-"""Check KESTREL's non-privileged access model. ID-2.4.1, ID-2.4.2, ID-2.4.4, and ID-2.4.5.
+"""Check KESTREL's non-privileged access model. ID-2.4.1 to ID-2.4.5.
 
 The rules, from the SADD's ID-2.4 design and AMP Sections 4 and 5:
   (1) Default permissions. A member may register no application, create no group or
@@ -15,7 +15,9 @@ The rules, from the SADD's ID-2.4 design and AMP Sections 4 and 5:
       names a bundle. A team's bundle reaches only its own team's GitLab group, Jira
       project, and Confluence space, apart from the shared scopes. A desktop role names a
       host pool whose access package the bundle may request. A bundle kept from the shared
-      reports does not reach them. A pending role names an edge application and a gap.
+      reports does not reach them. A custom role (ID-2.4.3) fills a stated gap on an edge
+      application, with only its non-administrative permissions, and says why it leaves
+      out the rest. A team's custom role is held only by that team's bundle.
   (4) Unauthenticated actions. Each has a justification. Every edge application's health
       path and every KESTREL authority's revocation address is inventoried. Each removed
       path names a file that still holds it off. The emergency function answer is stated.
@@ -114,7 +116,38 @@ for b in sorted(set(grants) - set(bundles)):
 packages = {p['pool']: p for p in ent['cloud_only']['packages']}
 apps_block = re.search(r'^apps = \{\n(.*?)^\}', edge, re.M | re.S).group(1)
 edge_apps = dict(re.findall(r'^\s+([a-z-]+)\s*=\s*\{(.*)\}\s*$', apps_block, re.M))
-held = set()
+held, held_custom = set(), set()
+# Custom roles. ID-2.4.3. Each fills a gap no built-in role fits, on an edge application,
+# with only that application's non-administrative permissions, and says what it leaves out.
+perms = reg.get('application_permissions', {})
+custom = {c['id']: c for c in reg.get('custom_roles', [])}
+app_role_ids = [c.get('app_role_id') for c in custom.values() if c.get('enforced_by') == 'entra-app-role']
+for cid, c in custom.items():
+    app = c.get('application')
+    if app not in edge_apps or app not in perms:
+        errors.append(f'{cid}: names {app}, which is not an edge application with its permissions listed')
+        continue
+    if not c.get('gap') or not c.get('permissions'):
+        errors.append(f'{cid}: a custom role needs the gap it fills and at least one permission')
+    for x in c.get('permissions', []):
+        if x not in perms[app]:
+            errors.append(f'{cid}: {x} is not a permission {app} defines')
+        elif perms[app][x].get('admin'):
+            errors.append(f'{cid}: {x} is administrative, so only roles.yaml may hold it')
+    left = {x['permission'] for x in c.get('left_out', []) if x.get('reason')}
+    for x in sorted(set(perms[app]) - set(c.get('permissions', [])) - left):
+        if not perms[app][x].get('admin'):
+            errors.append(f'{cid}: leaves out {x} without saying why')
+    if c.get('enforced_by') == 'entra-app-role':
+        if not GUID.fullmatch(str(c.get('app_role_id', ''))) or not c.get('value') or not c.get('team'):
+            errors.append(f'{cid}: an Entra app role needs its ID, its claim value, and its team')
+    elif c.get('enforced_by') == 'api-management':
+        if not c.get('per_nation'):
+            errors.append(f'{cid}: an API Management role is one product per nation')
+    else:
+        errors.append(f"{cid}: enforced by {c.get('enforced_by')}, which is not a mechanism KESTREL builds")
+if len(app_role_ids) != len(set(app_role_ids)):
+    errors.append('two custom roles share an app role ID')
 for bid, g in grants.items():
     b = bundles.get(bid)
     if not b:
@@ -126,9 +159,13 @@ for bid, g in grants.items():
         errors.append(f'{bid}: a bundle with no grant must say how it gets access')
     for r in g['roles']:
         where, _, what = r['scope'].partition(':')
-        if r['platform'] == 'pending':
-            if where != 'pending' or what not in edge_apps or not reg.get('gaps'):
-                errors.append(f"{bid}: a pending role must name an edge application and a gap")
+        if r['platform'] == 'custom':
+            c = custom.get(r['role'])
+            if where != 'app' or not c or c['application'] != what:
+                errors.append(f"{bid}: a custom role must be defined and scoped to its own application")
+            elif c.get('team') and slug(c['team']) != team:
+                errors.append(f"{bid}: holds {r['role']}, which is another team's role")
+            held_custom.add(r['role'])
             continue
         held.add((r['platform'], r['role']))
         if (r['platform'], r['role']) not in adopted:
@@ -148,7 +185,9 @@ for bid, g in grants.items():
                 errors.append(f"{bid}: {r['scope']} is another team's resource")
 for key in sorted(adopted - held - held_by_default):
     errors.append(f'{key[0]}/{key[1]}: adopted, but no grant holds it')
-if any(r['scope'] != 'pending:partner-api' for r in grants.get('partner-user', {}).get('roles', [])):
+for cid in sorted(set(custom) - held_custom):
+    errors.append(f'{cid}: a custom role no grant holds')
+if any(r['scope'] != 'app:partner-api' for r in grants.get('partner-user', {}).get('roles', [])):
     errors.append('partner-user: partners reach only the partner API')
 
 # (4) Unauthenticated actions.

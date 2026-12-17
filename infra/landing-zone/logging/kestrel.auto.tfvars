@@ -36,6 +36,8 @@ exported_tables = [
   "AmlComputeClusterEvent", "AmlComputeCpuGpuUtilization", "AmlComputeJobEvent", "AmlRunStatusChangedEvent",
   "AmlComputeInstanceEvent", "AmlDataLabelEvent", "AmlDataSetEvent", "AmlDataStoreEvent", "AmlDeploymentEvent",
   "AmlEnvironmentEvent", "AmlInferencingEvent", "AmlModelsEvent", "AmlPipelineEvent", "AmlRunEvent",
+  "WVDCheckpoints", "WVDErrors", "WVDManagement", "WVDConnections", "WVDHostRegistrations",
+  "WVDConnectionNetworkData", "WVDSessionHostManagement", "WVDFeeds",
 ]
 
 tags = {

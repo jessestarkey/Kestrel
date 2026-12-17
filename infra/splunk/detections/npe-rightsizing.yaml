@@ -1,0 +1,48 @@
+# Idle non-person entity grants. ID-3.1.2 and ID-3.2.2, under AMP Section 6.
+#
+# The kestrel_npe_grants lookup lists every grant in the non-person entity inventory,
+# built by render.py from infra/identity/workloads.yaml and npe-governance.yaml. Each
+# daily run finds the grants Splunk can match that have gone 90 days unused, leaving out
+# those the register lists as infrequent, and routes each to the owning team's lead to
+# remove through a merge request or to list with its reason. Azure, Graph, and management
+# group roles are reviewed in the semiannual access review instead.
+detections:
+  - name: Workload identity vault grant idle for 90 days
+    description: A workload identity holds a Key Vault secret or key it has not read or used in 90 days. Its owning team removes the grant from workloads.yaml, or lists it as infrequent in npe-governance.yaml with the reason.
+    search: >-
+      | inputlookup kestrel_npe_grants where kind="vault" AND match="splunk" AND infrequent=0
+      | join type=left principal object [ search index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" ResultSignature="OK" earliest=-90d
+      | rex field=id_s "/(?:secrets|keys)/(?<object>[^/]+)"
+      | stats max(_time) AS last_used BY identity_claim_oid_g object
+      | rename identity_claim_oid_g AS principal ]
+      | where isnull(last_used)
+      | table entity owner object
+    severity: low
+    security_domain: identity
+    queue: npe-owners
+    schedule: "20 7 * * *"
+    earliest: -90d
+    suppress_fields: [entity, object]
+    drilldown:
+      name: The identity's vault use over the last 90 days
+      search: index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.KEYVAULT" identity_claim_oid_g="$principal$" earliest=-90d
+
+  - name: Service account idle for 90 days
+    description: A directory service account in the inventory has not signed in for 90 days, so its entitlements are unused. Its owning team confirms it is still needed or requests its removal through the Service Account Request.
+    search: >-
+      | inputlookup kestrel_npe_grants where kind="directory" AND match="splunk" AND infrequent=0
+      | stats values(object) AS entitlements BY entity owner
+      | join type=left entity [ search index=wineventlog EventCode IN (4624, 4769) earliest=-90d
+      | eval entity=lower(rtrim(coalesce(TargetUserName, ServiceName), "$"))
+      | stats max(_time) AS last_used BY entity ]
+      | where isnull(last_used)
+      | table entity owner entitlements
+    severity: low
+    security_domain: identity
+    queue: npe-owners
+    schedule: "25 7 * * *"
+    earliest: -90d
+    suppress_fields: [entity]
+    drilldown:
+      name: The account's sign-ins over the last 90 days
+      search: index=wineventlog EventCode IN (4624, 4769) (TargetUserName="$entity$*" OR ServiceName="$entity$*") earliest=-90d

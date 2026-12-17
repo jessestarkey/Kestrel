@@ -82,10 +82,71 @@ platform_roles:
   confluence:
     - { role: confluence-users, adopted: true, note: "Reads and edits the spaces each team's permissions open to it" }
 
-# Needs no built-in role fits, left for Custom Non-Privileged Roles (ID-2.4.3, Phase 2).
-gaps:
-  - { need: "Read one team's mission products in the analyst portal and workbench", reason: "Both applications go live in Phase 2 and define their own application roles", outcome: ID-2.4.3 }
-  - { need: "Read released products through the partner API, for one nation only", reason: "The partner API's application roles are defined with API Management in Phase 2", outcome: ID-2.4.3 }
+# Custom Non-Privileged Roles. ID-2.4.3, under AMP Section 5 and the AMP Appendix.
+#
+# A custom role exists only where no built-in role fits, and each gap below says why.
+# Each edge application that defines its own roles lists every permission it can grant,
+# and marks the administrative ones, which only roles.yaml may hold. A custom role takes
+# the fewest permissions its function needs, never an administrative one, and names the
+# permissions it leaves out on purpose. A team's role is held only by its own team's
+# bundle. Two mechanisms enforce them:
+#   - entra-app-role: an app role on the application's Entra registration, which the
+#     Entra root builds in custom-roles.tf and assigns to the bundle's group. The
+#     application reads the roles claim and refuses a token without its role.
+#   - api-management: API Management maps a partner system's certificate to its nation
+#     and admits it only to its own nation's objects (infra/network/api-protection.yaml).
+application_permissions:
+  analyst-portal:
+    products.read: { admin: false }
+    products.annotate: { admin: false }
+    reports.draft: { admin: false }
+    products.release: { admin: false }
+    products.delete: { admin: true }
+    users.manage: { admin: true }
+  workbench:
+    signals.read: { admin: false }
+    signals.annotate: { admin: false }
+    reports.draft: { admin: false }
+    products.release: { admin: false }
+    collection.retask: { admin: false }
+    users.manage: { admin: true }
+  partner-api:
+    products.read-released: { admin: false }
+    products.request: { admin: false }
+    releases.manage: { admin: true }
+
+custom_roles:
+  - id: mt1-analyst
+    application: analyst-portal
+    team: Mission Team 1
+    enforced_by: entra-app-role
+    app_role_id: 2e7e40f4-3c90-4d3b-9c10-f8556ef02fda
+    value: Analyst.MissionTeam1
+    gap: "No platform role reads one team's imagery products inside the analyst portal, which defines its own authorization"
+    permissions: [products.read, products.annotate, reports.draft]
+    left_out:
+      - { permission: products.release, reason: "Release to a partner nation is approved by the release authority with a fresh certificate sign-in, under AMP Section 2, never by an analyst role" }
+  - id: mt2-analyst
+    application: workbench
+    team: Mission Team 2
+    enforced_by: entra-app-role
+    app_role_id: 05029d36-4a20-4c04-bec1-04ce94ed3c0c
+    value: Analyst.MissionTeam2
+    gap: "No platform role reads one team's signals products inside the workbench, which defines its own authorization"
+    permissions: [signals.read, signals.annotate, reports.draft]
+    left_out:
+      - { permission: products.release, reason: "Release is approved by the release authority, as in the analyst portal" }
+      - { permission: collection.retask, reason: "Retasking a collection is an operator decision taken at the station, not in the workbench" }
+  - id: partner-nation-reader
+    application: partner-api
+    team: null
+    per_nation: true
+    enforced_by: api-management
+    value: PartnerNationReader
+    gap: "Partners authenticate with their own PKI and hold no Entra account, so the role is a per-nation product in API Management"
+    permissions: [products.read-released]
+    left_out:
+      - { permission: products.request, reason: "Partners request products through their liaison officer, outside the API, until a partner agreement adds it" }
 
 # The group-based baseline. Each entry ties one entitlement bundle's group to the platform
 # roles it holds, and the scope of each. A scope names one resource:
@@ -93,7 +154,7 @@ gaps:
 #   gitlab:<group path>     one GitLab group
 #   jira:<project>          one Jira project, or servicedesk for the portal
 #   confluence:<space>      one Confluence space
-#   pending:<application>   an application role that waits for ID-2.4.3
+#   app:<application>       one edge application, through a custom role (ID-2.4.3)
 # A team's bundle reaches only its own team's resources. A bundle that reaches every
 # team's resource uses a shared scope, and only the shared mission reports, the service desk
 # portal, and read access to the pipeline templates are shared. A team's slug is its name
@@ -106,13 +167,13 @@ grants:
       - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
       - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
       - { platform: confluence, role: confluence-users, scope: confluence:mission-team-1 }
-      - { platform: pending, role: Mission Team 1 analyst, scope: pending:analyst-portal }
+      - { platform: custom, role: mt1-analyst, scope: app:analyst-portal }
   - bundle: signals-analyst
     roles:
       - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
       - { platform: confluence, role: confluence-users, scope: confluence:mission-reports }
       - { platform: confluence, role: confluence-users, scope: confluence:mission-team-2 }
-      - { platform: pending, role: Mission Team 2 analyst, scope: pending:workbench }
+      - { platform: custom, role: mt2-analyst, scope: app:workbench }
   - bundle: uas-operator
     roles:
       - { platform: jira, role: Service Desk Customer, scope: jira:servicedesk }
@@ -120,7 +181,7 @@ grants:
       - { platform: confluence, role: confluence-users, scope: confluence:fleet-operations }
   - bundle: partner-user
     roles:
-      - { platform: pending, role: Partner nation reader, scope: pending:partner-api }
+      - { platform: custom, role: partner-nation-reader, scope: app:partner-api }
   - bundle: developer
     per_team: true
     roles:

@@ -1,0 +1,50 @@
+# How API Management protects each API KESTREL exposes. NE-2.6.7 and NE-2.6.8, under CMP
+# Section 10.
+#
+# API Management sits in the DMZ's apim subnet, behind the edge's WAF, and is built by the
+# edge root (infra/landing-zone/edge/api-management.tf) from this file. Two policy layers
+# apply to every call:
+#   - The gateway policy (policies/global.xml.tftpl) applies to every API. It admits only a
+#     call whose client certificate the edge verified, from a registered partner, and
+#     limits each client by its certificate. No API can opt out, since each API's policy
+#     must begin with <base />.
+#   - Each API's policy (policies/api.xml.tftpl) validates parameters and bodies against
+#     the API's schema and refuses anything the schema does not declare. It also refuses a
+#     call whose nation in the path is not the caller's own, so one partner cannot read
+#     another's objects.
+# A route the schema does not declare does not exist at the gateway, so it is refused.
+# The SADD allows an API adopted with traffic already flowing to start in report mode.
+# KESTREL's only API is new and built from its own schema, so it enforces from the start,
+# and the check accepts no other mode until an API needs one.
+# check_api_protection.py tests this file, the schemas, the policies, and the edge root.
+#
+# This file is the runtime API inventory until AP-5.7 builds its own, which then takes
+# over the apis list below.
+
+gateway:
+  name: apim-kestrel-dmz
+  # Headers the edge sets from the client certificate it verified, and strips from every
+  # request first, so a client cannot supply its own. NE-2.6.7.
+  fingerprint_header: X-Kestrel-Client-Fingerprint
+  verification_header: X-Kestrel-Client-Verify
+
+apis:
+  partner-products:
+    application: partner-api
+    owner: Mission Team 2
+    path: partner/v1
+    schema: apis/partner-products.openapi.yaml
+    backend: https://partner.mt2-prod.az.kestrel.mil/api
+    mode: enforce
+    # The path parameter naming the caller's nation, which every operation carries and
+    # the API's policy compares with the caller's registered nation.
+    owner_parameter: nation
+    # Per client certificate. The edge's whole-application limit stays above it.
+    calls_per_minute: 60
+    max_body_bytes: 16384
+
+# Registered partner systems, one per nation, each with the SHA-1 fingerprint the edge
+# reports for its certificate. Partner nations' PKIs join in Phase 3 under their
+# memoranda of agreement (external-trust.yaml), so none is registered yet, and every call
+# is refused until one is.
+partners: []

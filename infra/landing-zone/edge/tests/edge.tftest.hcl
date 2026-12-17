@@ -11,6 +11,9 @@ mock_provider "azurerm" {
   mock_resource "azurerm_application_gateway" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-dmz-edge/providers/Microsoft.Network/applicationGateways/agw-dmz-edge" }
   }
+  mock_resource "azurerm_api_management" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-dmz-edge/providers/Microsoft.ApiManagement/service/apim-kestrel-dmz" }
+  }
 }
 
 variables {
@@ -68,7 +71,7 @@ run "the_waf_blocks_and_rate_limits_each_app" {
     error_message = "Every application's policy blocks, since none is in a tuning stage today."
   }
   assert {
-    condition     = alltrue([for k, p in azurerm_web_application_firewall_policy.app : length([for r in p.custom_rules : r if r.rule_type == "RateLimitRule" && r.match_conditions[0].match_values == tolist([var.apps[k].host])]) == 1])
+    condition     = alltrue([for k, p in azurerm_web_application_firewall_policy.app : length([for r in p.custom_rules : r if r.name == "ratelimit" && r.rule_type == "RateLimitRule" && r.rate_limit_threshold == var.apps[k].requests_per_minute && r.match_conditions[0].match_values == tolist([var.apps[k].host])]) == 1])
     error_message = "Each application's policy carries its own rate limit."
   }
 }
@@ -98,6 +101,28 @@ run "each_application_accepts_only_its_methods_and_refuses_admin_paths" {
   assert {
     condition     = length([for r in azurerm_web_application_firewall_policy.app["access-proxy"].custom_rules : r if r.name == "adminpaths"]) == 0
     error_message = "An application with no blocked paths gets no path rule."
+  }
+}
+
+run "every_policy_manages_bots_and_throttles_sign_in" {
+  command = plan
+
+  assert {
+    condition = alltrue([for p in concat([azurerm_web_application_firewall_policy.edge], values(azurerm_web_application_firewall_policy.app)) :
+    length([for s in p.managed_rules[0].managed_rule_set : s if s.type == "Microsoft_BotManagerRuleSet" && s.version == "1.1"]) == 1])
+    error_message = "Every policy runs the Bot Manager rule set 1.1 beside the default rule set."
+  }
+  assert {
+    condition     = one([for r in azurerm_web_application_firewall_policy.app["confluence"].custom_rules : r if r.name == "signinlimit"]).rate_limit_threshold < one([for r in azurerm_web_application_firewall_policy.app["confluence"].custom_rules : r if r.name == "ratelimit"]).rate_limit_threshold
+    error_message = "Confluence's sign-in paths carry a lower limit than the whole application."
+  }
+  assert {
+    condition     = one([for r in azurerm_web_application_firewall_policy.app["confluence"].custom_rules : r if r.name == "signinlimit"]).match_conditions[1].match_values == tolist(["/login.action", "/dologin.action", "/plugins/servlet/samlconsumer"])
+    error_message = "The sign-in limit covers each of Confluence's sign-in paths."
+  }
+  assert {
+    condition     = length([for r in azurerm_web_application_firewall_policy.app["partner-api"].custom_rules : r if r.name == "signinlimit"]) == 0
+    error_message = "The partner API takes no sign-in at the edge, so it gets no sign-in limit."
   }
 }
 
@@ -170,4 +195,47 @@ run "a_pinned_root_version_is_rejected" {
     trusted_root_secret_id = "https://kv-kestrel-dmz.vault.usgovcloudapi.net/secrets/kestrel-root-ca/0123456789abcdef0123456789abcdef"
   }
   expect_failures = [var.trusted_root_secret_id]
+}
+
+run "api_management_is_internal_and_refuses_legacy_tls" {
+  command = plan
+
+  assert {
+    condition     = azurerm_api_management.gateway.virtual_network_type == "Internal" && azurerm_api_management.gateway.virtual_network_configuration[0].subnet_id == var.apim_subnet_id && !azurerm_api_management.gateway.public_network_access_enabled
+    error_message = "API Management is injected into the apim subnet in internal mode, with no public gateway."
+  }
+  assert {
+    condition     = !azurerm_api_management.gateway.security[0].frontend_tls10_enabled && !azurerm_api_management.gateway.security[0].frontend_tls11_enabled && !azurerm_api_management.gateway.security[0].backend_tls10_enabled && !azurerm_api_management.gateway.security[0].backend_tls11_enabled && !azurerm_api_management.gateway.security[0].triple_des_ciphers_enabled
+    error_message = "API Management accepts TLS 1.2 and later only, with no legacy ciphers."
+  }
+  assert {
+    condition     = azurerm_monitor_diagnostic_setting.gateway.log_analytics_destination_type == "Dedicated"
+    error_message = "Gateway logs land in their own table, so the workspace can export them."
+  }
+}
+
+run "every_api_comes_from_its_schema_and_validates_against_it" {
+  command = plan
+
+  assert {
+    condition     = azurerm_api_management_api.api["partner-products"].import[0].content_format == "openapi" && !azurerm_api_management_api.api["partner-products"].subscription_required
+    error_message = "The partner API is imported from its published schema."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_api_policy.api["partner-products"].xml_content, "action=\"prevent\" allow-additional-properties=\"false\"") && strcontains(azurerm_api_management_api_policy.api["partner-products"].xml_content, "calls=\"60\"")
+    error_message = "The partner API refuses bodies outside its schema and limits each client to 60 calls a minute."
+  }
+  assert {
+    condition     = strcontains(azurerm_api_management_policy.gateway.xml_content, "<value>SUCCESS</value>") && strcontains(azurerm_api_management_policy.gateway.xml_content, "StringComparer.OrdinalIgnoreCase) {  }")
+    error_message = "The gateway refuses unverified certificates, and with no partner registered it admits no one."
+  }
+}
+
+run "every_route_sets_the_client_identity_headers_itself" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for r in azurerm_application_gateway.edge.request_routing_rule : r.rewrite_rule_set_name == "client-identity" if startswith(r.name, "route-")])
+    error_message = "Every application's route overwrites the identity headers with what the edge verified."
+  }
 }

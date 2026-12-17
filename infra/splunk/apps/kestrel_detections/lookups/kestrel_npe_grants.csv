@@ -1,0 +1,69 @@
+entity,principal,owner,kind,object,match,infrequent
+confluence,00000000-0000-0000-0000-000000000219,Platform Team,vault,confluence-db-username,splunk,0
+confluence,00000000-0000-0000-0000-000000000219,Platform Team,vault,confluence-db-password,splunk,0
+confluence,00000000-0000-0000-0000-000000000219,Platform Team,vault,confluence-license,splunk,1
+confluence-backup,00000000-0000-0000-0000-000000000222,Platform Team,vault,splunk-hec-backup-token,splunk,0
+confluence-backup,00000000-0000-0000-0000-000000000222,Platform Team,backup,confluence-shared-home,review,0
+dependency-track,00000000-0000-0000-0000-000000000218,Platform Team,vault,dtrack-db-username,splunk,0
+dependency-track,00000000-0000-0000-0000-000000000218,Platform Team,vault,dtrack-db-password,splunk,0
+dependency-track,00000000-0000-0000-0000-000000000218,Platform Team,vault,dtrack-kek,splunk,1
+edge-gateway,00000000-0000-0000-0000-000000000217,Platform Team,vault,edge-tls,splunk,0
+edge-gateway,00000000-0000-0000-0000-000000000217,Platform Team,vault,kestrel-root-ca,splunk,0
+gmsa-adfs,gmsa-adfs,Platform Team,directory,Log on as a service on the AD FS farm nodes,splunk,0
+gmsa-adfs,gmsa-adfs,Platform Team,directory,Read the AD FS configuration container,splunk,0
+runner-data,00000000-0000-0000-0000-000000000212,Data Team,vault,devtest-signing,splunk,0
+runner-data,00000000-0000-0000-0000-000000000212,Data Team,vault,gitlab-guard-token,splunk,0
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-databases,splunk,1
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-edge,splunk,1
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-file-shares,splunk,1
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-logging,splunk,1
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-private-dns,splunk,1
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-recovery-keys,splunk,1
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,tofu-state-vdi-images,splunk,1
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,vault,gitlab-guard-token,splunk,0
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,management_group,Contributor,review,0
+runner-landing-zone,00000000-0000-0000-0000-000000000221,Platform Team,management_group,Role Based Access Control Administrator,review,1
+runner-ml,00000000-0000-0000-0000-000000000213,ML Team,vault,devtest-signing,splunk,0
+runner-ml,00000000-0000-0000-0000-000000000213,ML Team,vault,gitlab-guard-token,splunk,0
+runner-ml,00000000-0000-0000-0000-000000000213,ML Team,azure,ml-devtest/Contributor,review,0
+runner-mt1,00000000-0000-0000-0000-000000000214,Mission Team 1,vault,devtest-signing,splunk,0
+runner-mt1,00000000-0000-0000-0000-000000000214,Mission Team 1,vault,gitlab-guard-token,splunk,0
+runner-mt1,00000000-0000-0000-0000-000000000214,Mission Team 1,azure,mt1-devtest/Contributor,review,0
+runner-mt2,00000000-0000-0000-0000-000000000215,Mission Team 2,vault,devtest-signing,splunk,0
+runner-mt2,00000000-0000-0000-0000-000000000215,Mission Team 2,vault,gitlab-guard-token,splunk,0
+runner-mt2,00000000-0000-0000-0000-000000000215,Mission Team 2,azure,mt2-devtest/Contributor,review,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,devtest-signing,splunk,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,confluence-publisher-token,splunk,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,gitlab-guard-token,splunk,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,gitlab-governance-token,splunk,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,gitlab-drift-ticket-token,splunk,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,azure,plat-devtest/Contributor,review,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,evidence,append,review,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,release-signing,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,jira-assets-release,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,net-state-panorama,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,net-state-aci,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,panorama-drift-api-key,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,apic-drift-private-key,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,gitlab-guard-token,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,splunk-stage-probe-token,splunk,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,dmz/Contributor,review,1
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,plat-prod/Contributor,review,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,ml-prod/Contributor,review,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,mt1-prod/Contributor,review,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,mt2-prod/Contributor,review,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,graph,User.Read.All,review,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,graph,GroupMember.Read.All,review,0
+secret-rotator,00000000-0000-0000-0000-000000000223,Platform Team,vault,dtrack-db-username,splunk,1
+secret-rotator,00000000-0000-0000-0000-000000000223,Platform Team,vault,dtrack-db-password,splunk,1
+secret-rotator,00000000-0000-0000-0000-000000000223,Platform Team,vault,confluence-db-username,splunk,1
+secret-rotator,00000000-0000-0000-0000-000000000223,Platform Team,vault,confluence-db-password,splunk,1
+svc-adsync-connector,svc-adsync-connector,Platform Team,directory,Replicate Directory Changes and Replicate Directory Changes All,splunk,0
+svc-ansible-pam,svc-ansible-pam,Platform Team,directory,Vault Admin on the KESTREL safes only,splunk,0
+svc-ansible-wapi,svc-ansible-wapi,Platform Team,directory,DNS Admin on the Grid through WAPI,splunk,0
+svc-apic-ldap,svc-apic-ldap,Platform Team,directory,read-administrators,splunk,0
+svc-keyfactor,svc-keyfactor,Platform Team,directory,Request and Manage Certificates on the issuing authorities,splunk,0
+svc-keyfactor,svc-keyfactor,Platform Team,directory,Log on as a service on the Keyfactor servers,splunk,0
+svc-panos-ldap,svc-panos-ldap,Platform Team,directory,read-administrators,splunk,1
+svc-veeam-ansible,svc-veeam-ansible,Platform Team,directory,Veeam Backup Administrator on the backup server,splunk,0
+vpmp-tiering,00000000-0000-0000-0000-000000000220,Security Team,vault,vpmp-tiering-jira-token,splunk,0

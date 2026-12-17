@@ -1,0 +1,34 @@
+# How KESTREL watches its private endpoints. NE-2.1.3, under CMP Section 10.
+#
+# One entry for every managed service service-integration.yaml reaches through a private
+# endpoint. Three things are watched, each from where it can be seen:
+#   - resolution: the daily endpoint posture job on the key import host resolves each name
+#     through KESTREL's own resolvers, which must answer with an address in the service's
+#     spoke's private endpoint subnet, never a public one. The Key Vaults are resolved by
+#     the vault network job instead (DA-3.11), against their fixed addresses.
+#   - exposure: Azure Policy denies public network access on every service listed here
+#     (NE-2.1.2). Splunk raises each denied attempt to turn it back on, and each private
+#     endpoint or connection deleted. vault-threat.yaml already raises any exemption.
+#   - health: Splunk raises flows to a private endpoint subnet that the hub denies or that
+#     fail, from the VNet flow logs' traffic analytics.
+# check_private_endpoints.py tests this file against service-integration.yaml, the private
+# DNS zones, the spokes' subnets, the IL5 initiative, and the detections. NOTIONAL: the
+# service names are illustrative where no root builds the service yet.
+job:
+  host_group: key_import
+  playbook: infra/ansible/verify-private-endpoints.yml
+  result_file: /var/log/kestrel/endpoint-posture.json
+  sourcetype: "kestrel:endpoint:posture"
+
+endpoints:
+  - { service: foundation-model, fqdn: oai-kestrel-ml-prod.cognitiveservices.azure.us, zone: privatelink.cognitiveservices.azure.us, policy: kestrel-ai-public-network-disabled }
+  - { service: report-index, fqdn: srch-kestrel-mt1-prod.search.azure.us, zone: privatelink.search.azure.us, policy: kestrel-search-public-network-disabled }
+  - { service: portal-database, fqdn: sql-kestrel-mt1-prod.database.usgovcloudapi.net, zone: privatelink.database.usgovcloudapi.net, policy: kestrel-sql-public-network-disabled }
+  - { service: spoke-vaults, delegated_to: vault-network, policy: kestrel-keyvault-public-network-disabled }
+  - { service: security-export, fqdn: evhns-kestrel-security.servicebus.usgovcloudapi.net, zone: privatelink.servicebus.usgovcloudapi.net, policy: kestrel-eventhub-public-network-disabled }
+  - { service: vuln-database, fqdn: psql-kestrel-dtrack.postgres.database.usgovcloudapi.net, zone: privatelink.postgres.database.usgovcloudapi.net, policy: null, why_no_policy: "PostgreSQL flexible server takes public access at creation only, and the databases root builds it private" }
+  - { service: confluence-database, fqdn: psql-kestrel-confluence.postgres.database.usgovcloudapi.net, zone: privatelink.postgres.database.usgovcloudapi.net, policy: null, why_no_policy: "PostgreSQL flexible server takes public access at creation only, and the databases root builds it private" }
+  - { service: confluence-shared-home, fqdn: stkestrelconfhomeva.file.core.usgovcloudapi.net, zone: privatelink.file.core.usgovcloudapi.net, policy: kestrel-storage-public-network-disabled }
+  - { service: security-workspace, fqdn: 8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34.ods.opinsights.azure.us, zone: privatelink.ods.opinsights.azure.us, policy: null, why_no_policy: "The private link scope's access modes are set in the logging root, and the workspace refuses internet ingestion and queries there" }
+  - { service: evidence-repository, fqdn: stkestrelevidenceva.blob.core.usgovcloudapi.net, zone: privatelink.blob.core.usgovcloudapi.net, policy: kestrel-storage-public-network-disabled }
+  - { service: backup-store, fqdn: stkestrelbackupaz.blob.core.usgovcloudapi.net, zone: privatelink.blob.core.usgovcloudapi.net, policy: kestrel-storage-public-network-disabled }

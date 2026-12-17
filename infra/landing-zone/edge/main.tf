@@ -41,7 +41,7 @@ locals {
   waf = yamldecode(file("${path.module}/../../network/waf.yaml"))
   # Each application's entry, with blocking defaults, so a missing entry fails the
   # policy's precondition rather than the plan.
-  app_waf = { for k in keys(var.apps) : k => merge({ mode = "Prevention", methods = [], blocked_paths = [] }, try(local.waf.applications[k], {})) }
+  app_waf = { for k in keys(var.apps) : k => merge({ mode = "Prevention", methods = [], blocked_paths = [], sign_in_paths = [] }, try(local.waf.applications[k], {})) }
 }
 
 # The gateway-level policy. Every listener has its own application's policy, so this one
@@ -67,6 +67,11 @@ resource "azurerm_web_application_firewall_policy" "edge" {
     managed_rule_set {
       type    = local.waf.managed_rule_set.type
       version = local.waf.managed_rule_set.version
+    }
+    # Bot protection, NE-2.6.6: bad bots blocked, good bots allowed, unknown bots logged.
+    managed_rule_set {
+      type    = local.waf.bot_rule_set.type
+      version = local.waf.bot_rule_set.version
     }
   }
 }
@@ -94,6 +99,11 @@ resource "azurerm_web_application_firewall_policy" "app" {
     managed_rule_set {
       type    = local.waf.managed_rule_set.type
       version = local.waf.managed_rule_set.version
+    }
+    # Bot protection, NE-2.6.6: bad bots blocked, good bots allowed, unknown bots logged.
+    managed_rule_set {
+      type    = local.waf.bot_rule_set.type
+      version = local.waf.bot_rule_set.version
     }
   }
 
@@ -128,6 +138,38 @@ resource "azurerm_web_application_firewall_policy" "app" {
         operator     = "BeginsWith"
         transforms   = ["Lowercase", "UrlDecode"]
         match_values = local.app_waf[each.key].blocked_paths
+      }
+    }
+  }
+
+  # Sign-in paths get a far lower per-client limit than the whole application, so
+  # password spraying is throttled first. NE-2.6.6.
+  dynamic "custom_rules" {
+    for_each = length(local.app_waf[each.key].sign_in_paths) > 0 ? [1] : []
+    content {
+      name                 = "signinlimit"
+      priority             = 25
+      rule_type            = "RateLimitRule"
+      rate_limit_duration  = "OneMin"
+      rate_limit_threshold = local.waf.sign_in_limit.requests_per_minute
+      group_rate_limit_by  = "ClientAddr"
+      action               = "Block"
+
+      match_conditions {
+        match_variables {
+          variable_name = "RequestHeaders"
+          selector      = "Host"
+        }
+        operator     = "Equal"
+        match_values = [each.value.host]
+      }
+      match_conditions {
+        match_variables {
+          variable_name = "RequestUri"
+        }
+        operator     = "BeginsWith"
+        transforms   = ["Lowercase", "UrlDecode"]
+        match_values = [for s in local.app_waf[each.key].sign_in_paths : lower(s)]
       }
     }
   }
@@ -320,6 +362,26 @@ resource "azurerm_application_gateway" "edge" {
       http_listener_name         = "https-${request_routing_rule.key}"
       backend_address_pool_name  = "pool-${request_routing_rule.key}"
       backend_http_settings_name = "https-${request_routing_rule.key}"
+      rewrite_rule_set_name      = "client-identity"
+    }
+  }
+
+  # The client certificate identity API Management reads. The edge overwrites both headers
+  # on every request with what it verified itself, so a client cannot supply its own, and
+  # a request with no verified certificate reaches the backend without them. NE-2.6.7.
+  rewrite_rule_set {
+    name = "client-identity"
+    rewrite_rule {
+      name          = "client-identity"
+      rule_sequence = 100
+      request_header_configuration {
+        header_name  = local.api.gateway.fingerprint_header
+        header_value = "{var_client_certificate_fingerprint}"
+      }
+      request_header_configuration {
+        header_name  = local.api.gateway.verification_header
+        header_value = "{var_client_certificate_verification}"
+      }
     }
   }
 
