@@ -7,8 +7,9 @@
 # sync-personnel.yml from their organization's extract. CSSP analysts and penetration
 # testers have no feed, so step=stage creates theirs from the request, which carries the
 # values their agreement's roster gives. bind-cac.yml then binds the card, refusing one
-# whose DoD ID number differs from the account's. Finally step=enable refuses a request
-# without the person's signed record for every access prerequisite, confirms the binding,
+# whose DoD ID number differs from the account's. Finally step=enable refuses until DoD's
+# baseline courses are current (GV-2.3.4) and the person's signed record exists for every
+# access prerequisite, confirms the binding,
 # enables the account with nothing beyond sign-in, clears any re-proofing flag, and opens
 # the notice of proofing the Program Office sends to the address of record.
 # Credentials come from Ansible Automation Platform: jira_token for the service desk.
@@ -75,6 +76,53 @@
                 -Enabled $false -SmartcardLogonRequired $true -OtherAttributes $other `
                 -Description "Staged from $Request. Enabled by enroll-person.yml after card binding."
               $Ansible.Changed = $true
+
+    # GV-2.3.4. DoD's baseline courses come before the account, so the gate reads the
+    # person's verified Training Completion records and refuses until each is current.
+    - name: Refuse enablement until the DoD baseline courses are current
+      when: step == 'enable'
+      vars:
+        training: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/training.yaml') | from_yaml }}"
+        jira_fields: { dod_id: customfield_10301, course: customfield_10302, completed: customfield_10303 }
+      block:
+        - name: Read the person's status mark
+          ansible.windows.win_powershell:
+            parameters:
+              DodId: "{{ dod_id }}"
+              Anchor: "{{ anchor }}"
+              Affiliation: "{{ marks.affiliation }}"
+            script: |
+              param($DodId, $Anchor, $Affiliation)
+              $Ansible.Changed = $false
+              @(Get-ADUser -Filter "$Anchor -eq '$DodId'" -Properties $Affiliation |
+                Where-Object { $_.DistinguishedName -notmatch 'OU=(Tier 0|Disabled),' } | ForEach-Object { $_.$Affiliation })
+          register: gate_status
+
+        - name: Read the person's verified completion records
+          ansible.builtin.uri:
+            url: "{{ jira_url }}/rest/api/2/search"
+            method: POST
+            headers: { Authorization: "Bearer {{ jira_token }}" }
+            body_format: json
+            body:
+              jql: 'project = KSD AND "Request Type" = "{{ training.records.request_type }}" AND resolution = Done AND cf[10301] ~ "{{ dod_id }}"'
+              fields: "{{ jira_fields.values() | list }}"
+          delegate_to: localhost
+          no_log: true
+          register: gate_records
+
+        - name: Run the training gate
+          ansible.builtin.command:
+            argv: [python3, "{{ playbook_dir }}/../identity/training_status.py", --gate, /dev/stdin]
+            stdin: "{{ gate_input | to_json }}"
+          vars:
+            gate_input:
+              now: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%S') }}"
+              account: { dod_id: "{{ dod_id }}", affiliation: "{{ gate_status.output[0] | default('') }}" }
+              issues: "{{ gate_records.json.issues }}"
+              jira_fields: "{{ jira_fields }}"
+          delegate_to: localhost
+          changed_when: false
 
     - name: Enable the account once its card is bound
       when: step == 'enable'

@@ -1,0 +1,172 @@
+# Security awareness and role-based training, as data. GV-2.3.1, GV-2.3.3, and GV-2.3.4,
+# under the Security Awareness and Training Procedures (the ISSM's training procedures).
+#
+# DoD delivers the baseline cyber awareness and CUI courses, and KESTREL writes none of
+# their content. KESTREL adds a short program briefing and the role-based curricula, and
+# it tracks every completion against the access roster, which is the directory's anchored
+# accounts rather than any learning platform's enrollment list. training_status.py decides
+# from the completion records who is reminded, suspended, restored, or blocked.
+# enroll-person.yml and enforce-training.yml act on those decisions, and
+# check_training.py holds this file to the entitlement catalog, the privileged role
+# catalog, the enrollment register, the privacy charter, and the DMP.
+
+# Where completions are recorded. A person submits the course's completion certificate
+# through this request type, and IT Operations verifies it against the issuing site
+# before closing the request, which writes the completion date. KESTREL briefings and
+# curricula are recorded by their instructor in the same request type.
+records:
+  service_desk: KESTREL Service Desk
+  request_type: Training Completion
+  verified_by: IT Operations
+  fields: [DoD ID number, Course, Completed on, Certificate, Verified by]
+  # AT-4. Completion records are kept with the access requests they gate, under the DMP.
+  retention: { dmp_row: 18, what: Access requests and approvals }
+
+# Reminders and their channel. The service desk sends each reminder through the parent
+# organization's or performer's enterprise email relay, as
+# evidence/GV-2.3.1/delivery-enterprise-email.md records. A reminder is a courtesy, so a
+# failed reminder never delays a suspension.
+notices:
+  remind_days_before: [30, 7]
+  channel: enterprise-email
+  delivery: evidence/GV-2.3.1/delivery-enterprise-email.md
+  label: training-reminder
+
+# The consequence of a lapse (GV-2.3.4). A lapsed course suspends the person's accounts
+# the day after it falls due, with no grace period. The hold is stamped on the account so
+# that a later completion restores it, while a departed or Tier 0 account is never
+# restored by this process.
+enforcement:
+  playbook: enforce-training.yml
+  decider: training_status.py
+  runs: daily
+  grace_days: 0
+  hold_stamp: "Training hold:"
+  # A Tier 0 account is disabled only by the Tier 0 administrators, so its lapse opens a
+  # Tier 0 task, as a departure does.
+  tier0: task
+  # Enrollment enables an account only when every course required before the account is
+  # current, and an Access Request is provisioned only when the bundle's curricula are.
+  gates:
+    account: enroll-person.yml
+    role: Access Request
+
+# The courses. delivered_by DoD means KESTREL tracks the course and writes no content.
+# before is when the course must first be complete: before the account is enabled, or
+# before a role is provisioned. cycle_months is how often it is repeated.
+courses:
+  - id: dod-cyber-awareness
+    title: DoD Cyber Awareness Challenge
+    delivered_by: DoD
+    where: Joint Knowledge Online
+    before: account
+    cycle_months: 12
+    # AT-2(2), AT-2(3), and AT-2(4) content, as DoD's course covers it.
+    topics: [insider threat indicators, social engineering, social mining, suspicious communications, anomalous system behavior]
+  - id: dod-cui
+    title: DoD Mandatory Controlled Unclassified Information Training
+    delivered_by: DoD
+    where: Joint Knowledge Online
+    before: account
+    cycle_months: 12
+    topics: [CUI marking, CUI handling, privacy awareness]
+  # The program's own briefing, taken on the training page a newly enabled account can
+  # reach. It adds only what DoD's courses cannot know: where to report at KESTREL.
+  - id: kestrel-reporting
+    title: KESTREL Security Reporting Briefing
+    delivered_by: KESTREL
+    owner: Security Team (ISSM)
+    where: Confluence training page
+    before: role
+    cycle_months: 12
+    topics: [reporting a suspected incident or spill, reporting insider threat indicators to the PSO, reporting suspicious communications, reporting anomalous system behavior]
+
+# The role-based curricula (GV-2.3.3). Each applies to entitlement bundles from
+# entitlements.yaml, to privileged tiers from roles.yaml, or to both. A curriculum is
+# ready by the phase its first role is filled, and dcwf marks the work roles that must
+# also meet DoDM 8140.03 qualification before the role is authorized.
+curricula:
+  - id: privileged-administration
+    title: Privileged Administration at KESTREL
+    owner: Platform Team (Tier 0 administrators)
+    applies_to: { privileged_tiers: [tier0, tier1] }
+    content: [the tier model and its silos, just-in-time activation and session recording, break-glass retrieval, pretexted reset and approval requests]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: true
+  - id: security-operations
+    title: Security Roles at KESTREL
+    owner: Security Team (ISSM)
+    applies_to: { bundles: [security-analyst] }
+    content: [the IRP's roles and runbooks, the CSSP's escalation path, evidence handling, the SIA intake]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: true
+  - id: secure-development
+    title: Secure Development on the KESTREL Pipeline
+    owner: Platform Team
+    applies_to: { bundles: [developer, data-scientist] }
+    content: [the pipeline gates and what each refuses, secret handling, dependency intake, the coding agent's limits]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: false
+  - id: model-and-data
+    title: Building and Operating KESTREL's Models and Data
+    owner: ML Team
+    applies_to: { bundles: [data-scientist, data-engineer] }
+    content: [training data provenance and poisoning, the bar on identifying individuals, model release limits, curated zone handling]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: false
+  - id: service-desk
+    title: Service Desk Identity Verification
+    owner: IT Operations
+    applies_to: { bundles: [it-operations] }
+    content: [verifying a caller before a reset, refusing pretexted reset requests, escalating a suspected social engineering attempt]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: false
+  - id: privacy-handling
+    title: Handling Personal Information at KESTREL
+    owner: Program Office (privacy officer)
+    applies_to: { bundles: [imagery-analyst, signals-analyst, data-engineer, it-operations, security-analyst] }
+    content: [incidental imagery of people, the PIA's limits on use, requests to see or correct records, reporting a breach]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: false
+  - id: receiving-inspection
+    title: Counterfeit and Tamper Recognition at Receipt
+    owner: Program Office (supply chain lead)
+    applies_to: { bundles: [platform-operator, ot-maintainer] }
+    content: [the SCRM Plan's counterfeit and tamper indicators, quarantining a suspect part, reporting to GIDEP]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: false
+  - id: control-system-operation
+    title: Operating and Maintaining KESTREL's Aircraft and Stations
+    owner: Fleet Operations
+    applies_to: { bundles: [uas-operator, ot-maintainer] }
+    content: [the ground station enclave's rules, datalink key handling, removable media at the stations, reporting an aircraft or station anomaly]
+    before: role
+    cycle_months: 12
+    ready_by_phase: 1
+    dcwf: false
+
+# Statuses from enrollment.yaml's marking taxonomy that the baseline courses do not bind,
+# and why. Every other status takes every baseline course.
+baseline_exempt:
+  - { status: partner, reason: "A partner nation trains its own users under the memorandum of agreement, and the sponsor attests to it" }
+
+# Bundles with no curriculum of their own, and why. Every other bundle has at least one.
+baseline_only:
+  - { bundle: program-office, reason: Program Office staff hold no technical access beyond shared reports and the service desk }
+  - { bundle: partner-user, reason: "Partners are trained by their own nation under the memorandum of agreement, and see only released products" }
+  - { bundle: cssp-analyst, reason: The CSSP trains and qualifies its analysts under its service agreement }
+  - { bundle: penetration-tester, reason: The testing provider qualifies its testers under the engagement's contract and rules of engagement }

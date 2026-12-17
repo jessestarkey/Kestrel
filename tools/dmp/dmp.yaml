@@ -93,7 +93,7 @@ retention:
     name: UAS command and control
     approved_by: [Operations lead]
     classes:
-      - { what: Command and control telemetry and flight logs, retain: 3 years after the flight, or longer while a safety investigation holds them, method: delete, source: { kind: component, item: Notional component schedule, flight operations item } }
+      - { what: Command and control telemetry and flight logs, retain: "3 years after the flight, or longer while a safety investigation holds them", method: delete, source: { kind: component, item: Notional component schedule, flight operations item } }
   - row: 7
     name: Model training data
     approved_by: [ML lead Ingrid Solberg, Privacy officer]
@@ -103,7 +103,7 @@ retention:
     name: Trained models and model lineage
     approved_by: [ML lead Ingrid Solberg]
     classes:
-      - { what: Models, lineage, and model cards, retain: As the AISP sets, method: delete, source: { kind: plan, plan: AI/ML Security Plan } }
+      - { what: "Models, lineage, and model cards", retain: As the AISP sets, method: delete, source: { kind: plan, plan: AI/ML Security Plan } }
   - row: 9
     name: Source code, infrastructure as code, and pipeline definitions
     approved_by: [Chief engineer Ruth Castellanos]
@@ -119,12 +119,12 @@ retention:
     name: Configuration baselines and infrastructure state
     approved_by: [Chief engineer Ruth Castellanos]
     classes:
-      - { what: Baselines, state, and change records, retain: 5 years after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.1 item 030, daa: DAA-GRS-2013-0005-0005 } }
+      - { what: "Baselines, state, and change records", retain: 5 years after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.1 item 030, daa: DAA-GRS-2013-0005-0005 } }
   - row: 12
     name: Credentials and security configuration
     approved_by: [ISSM Marcus Oyelaran]
     classes:
-      - { what: Credentials, secrets, and certificates, retain: Until replaced or revoked, method: revoke, source: { kind: non-record, why: A credential is operational material, not a record of an action } }
+      - { what: "Credentials, secrets, and certificates", retain: Until replaced or revoked, method: revoke, source: { kind: non-record, why: A credential is operational material, not a record of an action } }
       - { what: Security configuration and its documentation, retain: 1 year after the system is superseded or retired, method: archive, source: { kind: grs, item: GRS 3.2 item 010, daa: DAA-GRS-2013-0006-0001 } }
   - row: 13
     name: Command link and root signing key material
@@ -135,13 +135,13 @@ retention:
     name: Security telemetry and audit records
     approved_by: [ISSM Marcus Oyelaran]
     classes:
-      - { what: Security event logs, retain: 30 months, 12 searchable and 18 archived, method: delete, source: { kind: grs, item: GRS 3.2 item 036, daa: DAA-GRS-2022-0005-0002 } }
+      - { what: Security event logs, retain: "30 months, 12 searchable and 18 archived", method: delete, source: { kind: grs, item: GRS 3.2 item 036, daa: DAA-GRS-2022-0005-0002 } }
       - { what: Alert and incident records, retain: 3 years after all follow-up actions are complete, method: delete, source: { kind: grs, item: GRS 3.2 item 020, daa: DAA-GRS-2013-0006-0002 } }
   - row: 15
     name: User identity and authentication records
     approved_by: [ISSM Marcus Oyelaran, Privacy officer]
     classes:
-      - { what: Accounts, profiles, and group memberships, retain: 6 years after the account is terminated, method: delete, source: { kind: grs, item: GRS 3.2 item 031, daa: DAA-GRS-2013-0006-0004 } }
+      - { what: "Accounts, profiles, and group memberships", retain: 6 years after the account is terminated, method: delete, source: { kind: grs, item: GRS 3.2 item 031, daa: DAA-GRS-2013-0006-0004 } }
   - row: 16
     name: Fleet and ground equipment maintenance records
     approved_by: [Operations lead]

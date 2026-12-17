@@ -219,8 +219,9 @@ documents:
     locations: all
     populations: [government, performer, vendor]
   training:
-    title: The ISSM's training procedures
+    title: Security Awareness and Training Procedures
     tier: procedure
+    page: Security-Awareness-and-Training-Procedures
     names: [training procedures]
     owner: ISSM
     under: charter
