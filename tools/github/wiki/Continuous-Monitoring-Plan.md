@@ -165,7 +165,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 *Traces to CO-2.1.3.*
 
-**When and who.** The ISSM and the PMO ISSE analyze the monitoring results as a whole every six months. The first analysis follows the full plan's approval in Phase 2.
+**When and who.** The ISSM and the PMO ISSE analyze the monitoring results as a whole every six months. The first analysis falls six months after the full plan's approval in Phase 2. Each analysis, and each yearly review of this plan, is recorded in [`reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml). A check fails when a review or an analysis falls overdue.
 
 **What they look for.**
 
@@ -176,11 +176,13 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 Relaxing a frequency is as legitimate as tightening one. Each proposed change goes to the AO for approval under Periodic Review and Revision, and nothing changes until the AO approves it.
 
+**The yearly review.** The ISSM and the PMO ISSE also read every metric against its producing outcome each year, as built. The first review, on 2028-06-30, found every Phase 1 metric reporting. It proposed six changes, which go to the AO with the full plan: two owners corrected to match the Contingency Plan and the backup routing, three metrics for Phase 2 work, and the source versions rechecked.
+
 ---
 
 ## Appendix: Live Records
 
-**Monitoring Trend Analysis Record** *(CO-2.1.3)*: Each analysis's date, the results reviewed, the changes proposed, and the AO's decision on each, held in Confluence.
+**Monitoring Trend Analysis Record** *(CO-2.1.3)*: Each analysis's and each yearly review's date, the results reviewed, the changes proposed, and the AO's decision on each, held in [`tools/conmon/reviews.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/conmon/reviews.yaml).
 
 ---
 

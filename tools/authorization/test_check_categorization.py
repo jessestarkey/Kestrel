@@ -18,6 +18,11 @@ CASES = {
     'a concurrence on a version that did not exist yet': ("  - date: 2026-08-28\n    ccsd_version: '0.1'", "  - date: 2026-08-28\n    ccsd_version: '0.2'"),
     'a concurrence after the demo clock': ('  - date: 2027-10-16\n', '  - date: 2099-10-16\n'),
     'a latest concurrence that misses row 18': ("    ccsd_version: '1.1'\n    rows: 18\n    by: the government AO", "    ccsd_version: '1.1'\n    rows: 17\n    by: the government AO"),
+    'a reassessment that skips an interconnection': ('dns-feed, paging]', 'dns-feed]'),
+    'a reassessment more than a year old': ('  - date: 2028-06-30\n    by: Jordan Ellery', '  - date: 2026-06-30\n    by: Jordan Ellery'),
+    'a reassessment over an older CCSD': ("    ccsd_version: '1.1'\n    rows: 18\n    result:", "    ccsd_version: '1.0'\n    rows: 18\n    result:"),
+    'a reassessment with no findings': ('    findings:\n      - The DNS threat feed', '    notes:\n      - The DNS threat feed'),
+    'a reassessment cadence over a year': ('  every_days: 365\n', '  every_days: 730\n'),
 }
 
 failed = []

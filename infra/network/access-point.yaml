@@ -86,6 +86,7 @@ management:
     - { rule: f35-releases-to-datacenter, reason: The release identity deploys signed releases over SSH. It is a pipeline, not an administrator, and holds no interactive session. }
     - { rule: f48-scanning, reason: The vulnerability scanner reads packages and configuration over SSH with a credential checked out for that scan. }
     - { rule: f48-tier0-scanning, reason: The Tier 0 scanner, under the same terms inside Tier 0. }
+    - { rule: f6-packages-to-staging, reason: The fleet counter-signing host sends each counter-signed package to the DMZ staging servers over SFTP. It is a release step with a transfer account, not an administrator, and holds no interactive session. }
   device_filter: infra/identity/privileged.yaml
 
 # The connection approval, NE-2.13.4. DISA's approval of the connection is a Notional

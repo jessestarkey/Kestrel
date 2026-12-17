@@ -1,4 +1,4 @@
-"""Check KESTREL's security categorization. GV-5.5.1 and GV-5.5.2.
+"""Check KESTREL's security categorization. GV-5.5.1 to GV-5.5.3.
 
 The rules:
   (1) Each objective's level is the highest value the CCSD's information types hold for
@@ -13,6 +13,10 @@ The rules:
       the CCSD records, and every concurrence names a CCSD version that existed by then.
   (6) The latest concurrence covers the version and rows evaluated, and none is dated
       after the demo clock.
+  (7) The categorization was reassessed within the reassessment cadence before the demo
+      clock, over the version and rows evaluated, and the review weighed every agreement
+      in the interconnection register signed by its date. It records its result, its
+      findings, and what it proposes (GV-5.5.3).
 
 Run from the repository root: python tools/authorization/check_categorization.py [path-to-record]
 """
@@ -112,6 +116,27 @@ for c in con:
         errors.append(f"concurrence of {c['date']}: names no instrument or concurring official")
 if str(last['ccsd_version']) != str(ev['ccsd_version']) or last['rows'] != ev['rows']:
     errors.append('the latest concurrence does not cover the version and rows evaluated, so route it to the AO')
+
+# (7) Reassessment.
+agreements = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'interconnections', 'agreements.yaml'), encoding='utf-8'))['agreements']
+rv = sorted(rec.get('reassessments') or [], key=lambda r: day(r['date']))
+every = (rec.get('reassessment') or {}).get('every_days') or 0
+if not 0 < every <= 365:
+    errors.append('the categorization must be reassessed at least each year')
+if not rv:
+    errors.append('no reassessment of the categorization is recorded')
+else:
+    r = rv[-1]
+    if day(r['date']) > clock or (clock - day(r['date'])).days > every:
+        errors.append(f"the last reassessment, {r['date']}, is not within {every} days before the demo clock {clock}")
+    if str(r.get('ccsd_version')) != str(ev['ccsd_version']) or r.get('rows') != ev['rows']:
+        errors.append('the last reassessment does not cover the CCSD version and rows evaluated')
+    signed = {k for k, a in agreements.items() if a.get('signed') and day(a['signed']) <= day(r['date'])}
+    missing = sorted(signed - set(r.get('interconnections_weighed') or []))
+    if missing:
+        errors.append(f"the {r['date']} reassessment did not weigh the interconnections {', '.join(missing)}")
+    if not r.get('by') or not r.get('result') or not r.get('findings') or 'proposed' not in r:
+        errors.append(f"the {r['date']} reassessment must record who did it, its result, its findings, and what it proposes")
 
 if errors:
     print('\n'.join(errors))

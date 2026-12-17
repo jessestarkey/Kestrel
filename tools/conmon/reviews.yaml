@@ -1,0 +1,59 @@
+# Reviews of the Continuous Monitoring Plan, and the trend analyses that feed them.
+# CO-2.1.3, under the plan's Section 5 and its Periodic Review and Revision.
+#
+# The ISSM reviews the plan at least each year against what KESTREL has built, with the
+# PMO ISSE. Each review reads every metric in Section 1 against its producing outcome and
+# records the changes it proposes. Nothing in the plan changes until the AO approves the
+# change, so each change stays proposed until the AO decides it. Every six months after
+# the full plan's approval, the ISSM and the PMO ISSE also analyze the monitoring results
+# as a whole, and record each analysis below. check_reviews.py checks this file.
+#
+# NOTIONAL: KESTREL is fictional, so this review and its findings are invented.
+
+owner: Marcus Oyelaran, ISSM
+review_days: 365
+analysis_months: 6
+decisions: [proposed, approved, declined]
+
+reviews:
+  - date: 2028-06-30
+    by: Marcus Oyelaran, ISSM
+    with: Jordan Ellery, PMO ISSE
+    plan_version: '1.0'
+    metrics_read: 36
+    result: Every metric marked Phase 1 has a producing outcome built with evidence filed, and each one reports. The interim plan stays in force until the full plan is approved, and the changes below go to the AO with it.
+    changes:
+      - id: CMR-2028-01
+        section: 1. Monitoring Strategy and Metrics
+        finding: The restore test metric names IT Operations as its owner, but the Contingency Plan's Section 5 has the Platform Team run every restore test.
+        proposal: Make the Platform Team the owner of the restore test metric
+        decision: proposed
+      - id: CMR-2028-02
+        section: 1. Monitoring Strategy and Metrics
+        finding: The backup job metric names IT Operations as its owner, but Phase 1 routes each failed job to its own system's owner and escalates to the Platform Team lead.
+        proposal: Name each backup job's owning team, with the Platform Team lead as the escalation owner
+        decision: proposed
+      - id: CMR-2028-03
+        section: 1. Monitoring Strategy and Metrics
+        finding: Phase 2 adds recorded validation of the recovery objectives, and no metric shows a restore result that missed its objective and has no decision.
+        proposal: Add a Recovery metric for restore results outside their objective with no disposition after 30 days, owned by the program manager, from Phase 2
+        decision: proposed
+      - id: CMR-2028-04
+        section: 1. Monitoring Strategy and Metrics
+        finding: Phase 2 adds the IT/OT DMZ and the ground segment conduit model, and no metric covers a session outside the conduits.
+        proposal: Add a Network and Environment metric for sessions outside the conduit model, owned by the Security Team, from Phase 2 at the DMZ and Phase 3 at the sites
+        decision: proposed
+      - id: CMR-2028-05
+        section: 1. Monitoring Strategy and Metrics
+        finding: Phase 2 adds daily proposals to remove unused access, and no metric shows proposals that pass their 14 days without removal.
+        proposal: Add an Identity metric for unused grants still in place 14 days after their proposal, owned by IT Operations, from Phase 2
+        decision: proposed
+      - id: CMR-2028-06
+        section: 2. Monitoring and Assessment Frequencies
+        finding: The Source SCTM, SIP, and SADD versions in Document Control are those of 2027-11-27, and each has since been revised.
+        proposal: Recheck the assessment tiers and the metrics against the current SCTM, SIP, and SADD, and record those versions with the full plan
+        decision: proposed
+
+# Six-monthly analyses of the monitoring results as a whole. The first falls six months
+# after the full plan's approval, which the AO has not yet given.
+analyses: []

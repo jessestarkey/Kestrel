@@ -459,6 +459,19 @@ sources:
     gb_per_day: 5
     status: Waits on the fleet, which integrates in Phase 3
 
+  # The ground segment firewalls, whose logs leave each site only through the IT/OT DMZ's
+  # relays. NE-1.6.5.
+  - id: ground-segment-firewalls
+    outcome: NE-1.6
+    what: Traffic and threat logs from each operating site's ground segment firewall, naming the conduit rule each session matched
+    collected_at: data_center
+    transport: Syslog over TLS from each firewall to the IT/OT DMZ's log relays over F22, then the relays' forwarding to the heavy forwarders over F10
+    index: pan
+    parser: { kind: vendor-addon, product: Palo Alto Networks }
+    data_models: [Network_Traffic, Intrusion_Detection]
+    gb_per_day: 3
+    status: Waits on each site's firewall, which takes the conduit rules when the fleet integrates in Phase 3
+
   - id: platform-alerts
     outcome: DE-1.1
     what: Defender for Cloud, Defender for Identity, and Entra ID Protection alerts

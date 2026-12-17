@@ -22,6 +22,10 @@ CASES = {
     'a VDI pool requested by a stranger': ('requestors: [cssp-analyst]', 'requestors: [contractor]'),
     'a yearly VDI review': ('  review: quarterly', '  review: annual'),
     'undecided members kept': ('  on_no_decision: removeAccess', '  on_no_decision: keepAccess'),
+    'unused grants kept a year': ('  unused_days: 90', '  unused_days: 365'),
+    'undecided proposals kept': ('  on_no_decision: remove\n', '  on_no_decision: keep\n'),
+    'cloud roles never analyzed': ('    cloud_role: The last write', '    cloud_roles: The last write'),
+    'a slow decision': ('  decision_days: 14', '  decision_days: 30'),
 }
 failed = []
 for name, (old, new) in CASES.items():

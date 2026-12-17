@@ -9,6 +9,8 @@ address_ranges:
   cloud: 10.20.0.0/16
   data_center: 10.10.0.0/16
   alternate_site: 10.30.0.0/16
+  # The operating sites, one /20 each, reached only through the IT/OT DMZ. NE-1.6.1.
+  operating_sites: 10.40.0.0/16
 
 # Every tunnel uses CNSA algorithms under CNSSP 15, and the firewalls run in FIPS-CC mode.
 tunnel_profile:

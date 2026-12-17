@@ -1,8 +1,8 @@
 # KESTREL's macro segments outside the cloud spokes. NE-1.4.1 to NE-1.4.4.
 #
 # The ten cloud spokes are segments of their own, built by the landing zone. These are
-# the data center's ACI endpoint groups, the alternate site's firewall zones, and the
-# out-of-band management networks. Ranges are illustrative, from the same notional plan
+# the data center's ACI endpoint groups, the alternate site's firewall zones, the
+# out-of-band management networks, and each operating site's ground segment zones. Ranges are illustrative, from the same notional plan
 # as hybrid-connectivity.yaml. check_segments.py tests the plan.
 
 high_risk_classes:
@@ -79,7 +79,7 @@ segments:
   - id: it-ot-dmz
     site: data_center
     range: 10.10.200.0/24
-    holds: Staging servers between the operating sites and the data center
+    holds: The staging servers, relays, jump hosts, and ground segment Panorama that broker every flow between the operating sites and the data center, under ot-zones.yaml
     managed_interface: data center hub PA-Series pair, and each site's ground segment firewall
 
   - id: dc-oob-management
@@ -117,3 +117,66 @@ segments:
     out_of_band: true
     reachable_from: [privileged-access-platform]
     sends_logs_to: dc-security-monitoring
+
+  # Each operating site's ground segment zones, one firewall zone each on the site's ground
+  # segment firewall. NE-1.6.1, under infra/network/ot-zones.yaml, whose check holds these
+  # entries to the zone model.
+  - id: os1-aircraft-datalinks
+    site: operating_sites
+    range: 10.40.1.0/24
+    holds: The ground data terminals and their datalink radios, and each aircraft while it is on the ground network for loading
+    managed_interface: os1 ground segment firewall
+
+  - id: os1-stations
+    site: operating_sites
+    range: 10.40.2.0/24
+    holds: The site's ground control stations and its spare station
+    managed_interface: os1 ground segment firewall
+
+  - id: os1-launch-recovery
+    site: operating_sites
+    range: 10.40.3.0/24
+    holds: The launcher and recovery equipment and their fixed controllers
+    managed_interface: os1 ground segment firewall
+
+  - id: os1-site-services
+    site: operating_sites
+    range: 10.40.4.0/24
+    holds: The resolver pair, the network admission policy node, the holdover time reference, the wireless sensor, and the Guardian sensor
+    managed_interface: os1 ground segment firewall
+
+  - id: os1-payload-workstation
+    site: operating_sites
+    range: 10.40.5.0/24
+    holds: Nothing, unless the AO re-dates CCSD tailoring action 3
+    managed_interface: os1 ground segment firewall
+
+  - id: os2-aircraft-datalinks
+    site: operating_sites
+    range: 10.40.17.0/24
+    holds: The ground data terminals and their datalink radios, and each aircraft while it is on the ground network for loading
+    managed_interface: os2 ground segment firewall
+
+  - id: os2-stations
+    site: operating_sites
+    range: 10.40.18.0/24
+    holds: The site's ground control stations and its spare station
+    managed_interface: os2 ground segment firewall
+
+  - id: os2-launch-recovery
+    site: operating_sites
+    range: 10.40.19.0/24
+    holds: The launcher and recovery equipment and their fixed controllers
+    managed_interface: os2 ground segment firewall
+
+  - id: os2-site-services
+    site: operating_sites
+    range: 10.40.20.0/24
+    holds: The resolver pair, the network admission policy node, the holdover time reference, the wireless sensor, and the Guardian sensor
+    managed_interface: os2 ground segment firewall
+
+  - id: os2-payload-workstation
+    site: operating_sites
+    range: 10.40.21.0/24
+    holds: Nothing, unless the AO re-dates CCSD tailoring action 3
+    managed_interface: os2 ground segment firewall
