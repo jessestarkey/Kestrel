@@ -183,12 +183,14 @@
 
     - name: Write a validated acknowledgment to the person's account
       when: mode == 'record'
+      vars:
+        prereq_item: "{{ prereq.prerequisites | selectattr('id', 'equalto', prerequisite) | first }}"
       ansible.windows.win_powershell:
         parameters:
           Sam: "{{ sam }}"
-          Attr: "{{ (prereq.prerequisites | selectattr('id', 'equalto', prerequisite) | first).attribute }}"
+          Attr: "{{ prereq_item.attribute }}"
           Value: "{{ version }};{{ today }};{{ request }}"
-          Current: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../' ~ (prereq.prerequisites | selectattr('id', 'equalto', prerequisite) | first).version_file) | from_yaml).version }}"
+          Current: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../' ~ prereq_item.version_file) | from_yaml).version }}"
         script: |
           param($Sam, $Attr, $Value, $Current)
           $ErrorActionPreference = 'Stop'
@@ -209,7 +211,8 @@
         script: |
           param($Sam, $Anchor, $Hold, $Name, $Request)
           $user = Get-ADUser -Identity $Sam -Properties $Anchor
-          $all = if ($user.$Anchor) { @(Get-ADUser -Filter "$Anchor -eq '$($user.$Anchor)'" -Properties $Hold) } else { @(Get-ADUser -Identity $Sam -Properties $Hold) }
+          $all = @(Get-ADUser -Identity $Sam -Properties $Hold)
+          if ($user.$Anchor) { $all = @(Get-ADUser -Filter "$Anchor -eq '$($user.$Anchor)'" -Properties $Hold) }
           foreach ($a in $all | Where-Object { $_.DistinguishedName -notmatch 'OU=Tier 0,' }) {
             $holds = @("$($a.$Hold)".Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) + $Name
             Disable-ADAccount -Identity $a

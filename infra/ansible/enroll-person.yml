@@ -99,7 +99,9 @@
               Request: "{{ request }}"
               Anchor: "{{ anchor }}"
               Flag: "{{ enrollment.binding.reproof_attribute }}"
-              Records: "{{ dict(prerequisites.prerequisites | map(attribute='attribute') | zip(prerequisites.prerequisites | map(attribute='id') | map('extract', records))) }}"
+              Records: >-
+                {{ dict(prerequisites.prerequisites | map(attribute='attribute')
+                   | zip(prerequisites.prerequisites | map(attribute='id') | map('extract', records))) }}
             script: |
               param($DodId, $Request, $Anchor, $Flag, $Records)
               $ErrorActionPreference = 'Stop'

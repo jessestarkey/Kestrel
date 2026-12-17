@@ -62,7 +62,9 @@
           Marks: "{{ enrollment.marking.attributes }}"
           Citizenship: "{{ citizenship }}"
           Prefix: "{{ vendor_prefix ~ ('' if citizenship == enrollment.marking.domestic else ' ' ~ citizenship) }}"
-          Records: "{{ dict(prerequisites.prerequisites | map(attribute='attribute') | zip(prerequisites.prerequisites | map(attribute='id') | map('extract', records))) }}"
+          Records: >-
+            {{ dict(prerequisites.prerequisites | map(attribute='attribute')
+               | zip(prerequisites.prerequisites | map(attribute='id') | map('extract', records))) }}
         script: |
           param($Sam, $Name, $Sponsor, $Case, $Expires, $Ski, $Ou, $Group, $SafeGroup, $Marks, $Citizenship, $Prefix, $Records)
           $Ansible.Changed = $false
