@@ -1,0 +1,205 @@
+# Identity proofing, enrollment, and the personnel feeds, as data. ID-1.1.1 to ID-1.1.7,
+# ID-1.8.1, and ID-1.8.2, under AMP Sections 1 and 4 and the AMP Appendix.
+#
+# KESTREL proofs no one itself. DoD proofs each CAC holder in person when DEERS and RAPIDS
+# issue the card, and KESTREL sponsors, verifies, binds, and marks. The personnel systems
+# of the parent organization and the performer are the authoritative sources for who
+# works on KESTREL, and personnel_sync.py decides from their daily extracts which accounts
+# to stage, update, flag for re-proofing, or disable. The enroll-person.yml and
+# sync-personnel.yml playbooks read this file, and check_enrollment.py holds it to the AMP,
+# the authentication policy, the credential register, and the directory structure.
+
+# ID-1.1.1. Each population's Identity Assurance Level, set from the consequence of a
+# proofing failure (NIST SP 800-63-3). The AMP's Section 1 table is checked against it.
+populations:
+  - id: staff
+    who: Government and performer staff, including analysts, developers, data scientists, IT Operations, the Security Team, and the Program Office
+    ial: IAL3
+    authentication: dod
+    proofing: cac
+    statuses: [government, performer]
+    reason: Every role reads CUI, and most can change what KESTREL fields
+  - id: operators-and-administrators
+    who: UAS operators and Tier 0 and Tier 1 administrators
+    ial: IAL3
+    authentication: dod
+    proofing: cac
+    statuses: [government, performer]
+    # The PSO confirms the investigation the role requires before the role is granted.
+    role_sponsor: PSO
+    reason: They can command aircraft or change the boundary
+  - id: outside-defenders
+    who: CSSP analysts and penetration testers
+    ial: IAL3
+    authentication: dod
+    proofing: cac
+    statuses: [cssp, penetration-tester]
+    reason: They reach KESTREL from outside its parent organization
+  - id: partners
+    who: Coalition partner users
+    ial: IAL2
+    authentication: partners
+    proofing: sponsor-attestation
+    statuses: [partner]
+    phase: 3
+    reason: They see only products released to their own nation
+  - id: vendors
+    who: Vendor support engineers
+    ial: IAL2
+    authentication: vendors
+    proofing: sponsor-attestation
+    statuses: [vendor]
+    reason: Their access is bound to one case and one maintenance window
+
+# ID-1.1.2. How each proofing route verifies a claimed identity. KESTREL never proofs
+# remotely, so every route rests on an in-person proofing event someone else performed.
+proofing:
+  cac:
+    in_person_by: A DoD ID card office, through RAPIDS, against the person's DEERS record
+    issued_by_kestrel: false
+    # The nomination IA-12(1) requires. Government staff are sponsored by their own
+    # component, performers by the program office's Trusted Agents in DMDC's Trusted
+    # Associate Sponsorship System, and the CSSP and penetration testers by their own
+    # organization under the service agreement or the engagement's contract.
+    sponsor:
+      government: The person's own DoD component, through their CAC
+      performer: The program office's Trusted Agents, in DMDC's Trusted Associate Sponsorship System
+      cssp: The CSSP, under its service agreement
+      penetration-tester: The penetration testing provider, under the engagement's contract
+    # IA-12(2) and IA-12(3). The evidence KESTREL collects and how it validates it.
+    evidence:
+      - { item: The CAC's identity certificate, validated_by: "bind-cac.yml: chain to a DoD identity authority, DoD hardware policy, online revocation check" }
+      - { item: The person's DoD ID number in the certificate, validated_by: Matched to the DoD ID number in the authoritative personnel record }
+      - { item: The authoritative personnel record, validated_by: Present and active in the day's extract from the person's own organization }
+      - { item: An Account Enrollment request in the service desk, validated_by: Approved by the person's team lead, who confirms the need for an account }
+  sponsor-attestation:
+    in_person_by: The External Certificate Authority's registration authority, or the partner nation's PKI, under its own certificate policy
+    issued_by_kestrel: false
+    sponsor:
+      vendor: Fleet Operations' operations lead, per support case
+      partner: The KESTREL sponsor named in the nation's memorandum of agreement
+    evidence:
+      - { item: The ECA or partner certificate, validated_by: Chain and revocation check in Entra ID's trust store }
+      - { item: The sponsor's signed attestation in the service desk request, validated_by: The sponsor's fresh certificate sign-in to approve it }
+
+# ID-1.1.3. The single trusted anchor every account derives from. A CAC holder's account
+# carries their DoD ID number in employeeID, which Entra Connect Sync carries to Entra ID,
+# and the card binding written by bind-cac.yml. No account is enabled until both exist.
+binding:
+  anchor_attribute: employeeID
+  anchor: DoD ID number
+  anchor_pattern: '^[0-9]{10}$'
+  card_binding: bind-cac.yml
+  # An account flagged for re-proofing carries the reason here and stays disabled until
+  # enroll-person.yml clears it after the person is proofed and bound again.
+  reproof_attribute: extensionAttribute5
+  # One person holds one user account. Each tier's administrators also hold a separate
+  # account for that tier (AMP Section 10), which carries the same anchor, so a
+  # departure finds and disables it too.
+  user_accounts_per_anchor: 1
+
+# ID-1.1.4. The status taxonomy and its marking convention. Entra Connect Sync carries
+# extensionAttribute1 to 15 to Entra ID as onPremisesExtensionAttributes, while it does
+# not carry employeeType, so the marks use extension attributes.
+marking:
+  attributes:
+    affiliation: extensionAttribute1
+    personnel_category: extensionAttribute2
+    citizenship: extensionAttribute3
+    source: extensionAttribute4
+  # affiliation: who the person works for, relative to KESTREL. non_organizational is
+  # IA-4(4)'s non-organizational user.
+  statuses:
+    - { id: government, prefix: "", non_organizational: false }
+    - { id: performer, prefix: "CTR", non_organizational: false }
+    - { id: cssp, prefix: "CSSP", non_organizational: true }
+    - { id: penetration-tester, prefix: "PEN", non_organizational: true }
+    - { id: vendor, prefix: "VND", non_organizational: true }
+    - { id: partner, prefix: "PTR", non_organizational: true }
+  # personnel_category comes from the person's DEERS record through their own personnel
+  # system. contractor is IA-4(4)'s contractor mark.
+  personnel_categories: [military, civilian, contractor, foreign]
+  # citizenship is an ISO 3166-1 alpha-3 code. A code other than USA is the foreign
+  # national mark, and a partner's display name carries the code after its prefix.
+  citizenship_pattern: '^[A-Z]{3}$'
+  domestic: USA
+  # A display name is "<prefix> <surname>, <given name>", with no prefix for government
+  # staff. A foreign national's prefix is followed by the code, such as "PTR GBR".
+  display_name: "{prefix} {surname}, {given}"
+
+# ID-1.1.5. What enrollment creates, once the request is approved and the card is bound.
+provisioning:
+  playbook: enroll-person.yml
+  request_type: Account Enrollment
+  approvals: [team lead]
+  # The account is staged disabled by sync-personnel.yml from the personnel extract, and
+  # enroll-person.yml enables it after binding. Nothing beyond sign-in is granted, since
+  # every role comes from an entitlement bundle under AMP Section 5.
+  staged_enabled: false
+  baseline_groups: []
+  ou: "OU=Users,OU={team},OU=Teams"
+
+# ID-1.1.6. The events that send an identity back through proofing and binding. A flagged
+# account is disabled until the person is proofed again, except where noted.
+reproofing:
+  - { trigger: The person moves into an operator role or a Tier 0 or Tier 1 role, detected_by: The role request in the service desk, disable: false }
+  - { trigger: "The person's CAC, partner credential, or ECA credential is reissued, rather than renewed on the same identity record", detected_by: "bind-cac.yml, when a new card's DoD ID number differs from the anchor", disable: true }
+  - { trigger: The person returns after more than 12 months without a KESTREL account, detected_by: personnel_sync.py, disable: true }
+  - { trigger: "A partner nation's agreement is renewed, which re-proofs every user from that nation", detected_by: The sponsor's agreement record, disable: false }
+  - { trigger: "The person's name or citizenship record changes", detected_by: personnel_sync.py, disable: true }
+  - { trigger: "The person's affiliation or personnel category changes", detected_by: personnel_sync.py, disable: true }
+returning_after_months: 12
+
+# ID-1.1.7. IA-12(5). Every KESTREL proofing is in person, so a notice of proofing goes to
+# the address of record, never a registration code. The address comes from the
+# authoritative source, not from anything the person gives at enrollment.
+address_confirmation:
+  remote_proofing: false
+  method: notice
+  channels:
+    - { status: [government, performer, cssp, penetration-tester], address: The organizational email address in the person's personnel record or sponsor agreement, sent_by: enroll-person.yml }
+    - { status: [vendor], address: The vendor's support contact named in its support agreement, sent_by: "The sponsor, Fleet Operations' operations lead" }
+    - { status: [partner], address: "The nation's point of contact named in its memorandum of agreement", sent_by: The sponsor, phase: 3 }
+  # Used only if the government AO ever approves remote proofing.
+  code_validity_hours: 72
+
+# ID-1.8.1 and ID-1.8.2. The authoritative personnel sources. Each sends a full extract
+# daily and a termination event when a separation is recorded. See
+# evidence/ID-1.8.1/delivery-personnel-feeds.md for what each organization agreed to send.
+feeds:
+  - id: parent-org
+    party: The parent organization's personnel system
+    statuses: [government]
+    full_extract: daily
+    event_within_hours: 4
+  - id: performer
+    party: "The performer's personnel system"
+    statuses: [performer]
+    full_extract: daily
+    event_within_hours: 4
+# Every row carries these fields, as each organization agreed.
+feed_fields: [dod_id, surname, given, team, affiliation, personnel_category, citizenship, email, state, separation_date]
+feed_states: [active, separated]
+
+# What sync-personnel.yml does with each decision.
+sync:
+  playbook: sync-personnel.yml
+  decider: personnel_sync.py
+  # A departure disables every account sharing the anchor within this many hours, which
+  # credentials.yaml's departure case also meets for the card binding.
+  disable_within_hours: 24
+  # A person missing from their source's full extract is treated as departed, so access
+  # never outlives a record. A run that would disable more than this share of a source's
+  # enabled accounts stops instead, since a truncated extract looks the same.
+  absent_means_departed: true
+  halt_share: 0.10
+  halt_minimum: 5
+  # What deprovisioning does, in order.
+  departure_steps:
+    - Disable the account and every other account sharing its DoD ID number
+    - Remove the card binding with revoke-cac-binding.yml, case departure
+    - Remove every group membership but Domain Users
+    - Move the account to the Disabled OU, stamped with the date and the reason
+    - Revoke its Entra ID sessions and remove its access package assignments
+    - Open a Tier 0 task for a Tier 0 account, which only the Tier 0 administrators may disable
+  disabled_ou: "OU=Disabled"

@@ -60,7 +60,9 @@ This AMP governs every identity inside KESTREL's authorization boundary, namely 
 
 ## 1. Identity Proofing and Population Management
 
-*Traces to ID-1.1.1, ID-1.1.6, ID-1.2.4, ID-1.2.5, and ID-1.2.6.*
+*Traces to ID-1.1.1 to ID-1.1.7, ID-1.2.4, ID-1.2.5, and ID-1.2.6.*
+
+Each population's Identity Assurance Level follows from what a proofing failure in that population would cost, as NIST SP 800-63-3's digital identity risk assessment directs. [`enrollment.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/enrollment.yaml) holds the table below with the rest of this section, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_enrollment.py) holds the two together. The authenticator assurance level is set separately, in the Appendix's Assurance-Level-to-Resource-Sensitivity Mapping.
 
 | Population | Identity Assurance Level | How proofing is met | Why this level |
 |---|---|---|---|
@@ -70,6 +72,14 @@ This AMP governs every identity inside KESTREL's authorization boundary, namely 
 | Coalition partner users | IAL2 | Partner PKI or External Certificate Authority credential, with a named KESTREL sponsor | They see only products released to their own nation |
 | Vendor support engineers | IAL2 | External Certificate Authority credential, sponsored per support case | Their access is bound to one case and one maintenance window |
 
+**Sponsorship and verification.** KESTREL proofs no one itself, and never remotely. A DoD ID card office proofs each CAC holder in person through RAPIDS, against the person's DEERS record, before issuing the card. The nomination KESTREL requires is the card's sponsorship. Government staff are sponsored by their own component, performers by the program office's Trusted Agents in DMDC's Trusted Associate Sponsorship System, and CSSP analysts and penetration testers by their own organization under the service agreement or the engagement. KESTREL then verifies four pieces of evidence: the card's certificate, the DoD ID number it carries, the person's active record in their own organization's personnel extract, and an Account Enrollment request their team lead approves.
+
+**Binding to the authoritative source.** Every CAC holder's account carries their DoD ID number in `employeeID`, written from their organization's personnel record, and Entra Connect Sync carries it to Entra ID. That number is the single anchor every credential and entitlement derives from. The `bind-cac.yml` playbook refuses a card whose principal name carries a different number, since a different number is a different identity record. CSSP analysts and penetration testers have no personnel feed, so their accounts are staged from the enrollment request with the values their agreement's roster gives.
+
+**Provisioning on enrollment.** The daily personnel sync stages each new person's account disabled, in their team's Users OU, marked and anchored but holding no group. Once the team lead approves the enrollment request, one Ansible Automation Platform workflow binds the card and then runs [`enroll-person.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/enroll-person.yml). That playbook enables the account only if its card is bound and it still holds no group. The new identity may then sign in and reach the training and rules of behavior pages, and every role comes later through Section 5.
+
+**Notice of proofing.** Every KESTREL proofing is in person, so the program sends a notice of proofing to the address of record rather than a registration code. For CAC holders, the address is the organizational email address in the person's personnel record or sponsor agreement. The enrollment playbook opens a task, and the Program Office sends the notice from the parent organization's enterprise email, a channel separate from the enrollment. The sponsor sends a vendor's notice to the support contact in its support agreement, and from Phase 3 a partner's goes to the point of contact in its nation's memorandum of agreement. If the government AO ever approves remote proofing, a registration code would replace the notice and remain valid for 72 hours.
+
 An identity is re-proofed when any of the following occurs:
 
 - The person moves into an operator role or a Tier 0 or Tier 1 role.
@@ -77,6 +87,9 @@ An identity is re-proofed when any of the following occurs:
 - The person returns after more than 12 months without a KESTREL account.
 - A partner nation's agreement is renewed, which re-proofs every user from that nation.
 - The person's name or citizenship record changes.
+- The person's affiliation or personnel category changes.
+
+A trigger the personnel sync detects disables the account and flags it in `extensionAttribute5` until the person is bound again through the same enrollment workflow. A role change or an agreement renewal is caught by its own request and re-proofs the person before the change takes effect.
 
 **External users.** Every partner and vendor account has a named KESTREL sponsor, and [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) records each population's terms. A vendor engineer's account is created only when Fleet Operations' operations lead approves the vendor's request for one support case. The account names the sponsor as its manager, expires with the case after at most 30 days, and is bound to the one ECA certificate the vendor presented. It may hold only the vendor VDI pool and that case's CyberArk session. Each month the sponsor re-attests every vendor account, and access no one re-attests is removed. Partner users follow the same terms from Phase 3, under each nation's memorandum of agreement.
 
@@ -159,11 +172,15 @@ OT and legacy devices that can hold a certificate get a constrained lifecycle. C
 
 ## 4. Account Lifecycle
 
-*Traces to ID-1.8.3, ID-3.2.1, ID-3.3.1, and ID-2.4.1.*
+*Traces to ID-1.8.1 to ID-1.8.3, ID-3.2.1, ID-3.3.1, and ID-2.4.1.*
 
 **Dormancy.** An account with no sign-in for 35 days is disabled, and one dormant for 90 days is removed. Splunk computes dormancy daily from Active Directory and Entra ID sign-ins, including sign-ins at the stations, and an Ansible Automation Platform job disables or removes the account in Active Directory, which synchronizes to Entra ID. Break-glass accounts are excluded, since they sign in only at their quarterly tests. Privileged role eligibility lapses after 35 days without an activation.
 
-**Departures.** A departure signal from the parent organization's or the performer's personnel system disables the account within 24 hours, across every segment. Ground control stations enforce it at their daily revocation refresh and before each flight. Partner accounts end with their sponsor's agreement.
+**Authoritative sources.** The parent organization's personnel system is the authoritative source for government staff, and the performer's for performer staff. Each sends a signed full extract every day and a termination event within four hours of recording a separation, as each organization's delivery record sets. Every row carries the person's DoD ID number, name, team, affiliation, personnel category, citizenship, organizational email address, state, and separation date. Ansible Automation Platform runs [`sync-personnel.yml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/sync-personnel.yml) at 06:00 daily and on each event, and [`personnel_sync.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/personnel_sync.py) decides what changes. It stages new people, writes changed names, teams, email addresses, and marks, and disables any account whose change is a re-proofing trigger under Section 1. Active Directory is the system of record, so Entra Connect Sync carries every change to Entra ID.
+
+A row that breaks the agreed format is never acted on, and it opens a service desk issue for IT Operations. A person missing from their organization's full extract is treated as departed, so access never outlives its record. Even so, a truncated file looks the same as a mass departure. A run that would disable more than 10 percent of a source's enabled accounts, or more than five, therefore holds those absences and opens an issue instead, while explicit separations still go ahead.
+
+**Departures.** A departure disables every account carrying the person's DoD ID number within 24 hours, across every segment. The sync removes the card binding by the rule of `revoke-cac-binding.yml`, removes every group but Domain Users, and moves the account to the Disabled OU stamped with the date and reason. It then revokes the person's Entra ID sessions and removes their access package assignments. A Tier 0 account is disabled by the Tier 0 administrators, from a task the sync opens, within the same 24 hours. Ground control stations enforce the departure at their daily revocation refresh and before each flight. CSSP analysts and penetration testers leave with their agreement or engagement, and partner accounts end with their sponsor's agreement.
 
 **Cloud workloads.** Every cloud workload uses the platform's own identity and holds no secret. Pods on AKS use AKS workload identity, with a managed identity federated to one cluster for one namespace's service account. Azure ML compute, Container Instances groups, and virtual machines use an attached managed identity. Each is registered in [`workloads.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/workloads.yaml) with its owning team before the spoke root builds it, and it gets no role until the outcome that needs one grants it.
 
@@ -379,7 +396,17 @@ A request beyond the ISSM's limits is refused. A request no one decides within o
 
 These are maintained as data in Entra ID, Active Directory, CyberArk, and Keyfactor, and the location of each export is given here rather than its contents.
 
-**Status Taxonomy and Marking Convention** *(ID-1.1.4)*: Directory attributes mark each identity as government, performer, partner with its nation code, CSSP, penetration tester, or vendor. Display names carry the matching prefix.
+**Status Taxonomy and Marking Convention** *(ID-1.1.4)*: Each identity is marked when it is bound to its authoritative record, in extension attributes Entra Connect Sync carries to Entra ID. Entra Connect Sync does not carry `employeeType`, so it is not used. [`enrollment.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/enrollment.yaml) holds the convention.
+
+| Attribute | Mark | Values |
+|---|---|---|
+| `extensionAttribute1` | Affiliation | government, performer, cssp, penetration-tester, vendor, or partner. The last four are non-organizational users. |
+| `extensionAttribute2` | Personnel category, from the person's DEERS record | military, civilian, contractor, or foreign |
+| `extensionAttribute3` | Citizenship | An ISO 3166-1 alpha-3 code. Any code but USA marks a foreign national. |
+| `extensionAttribute4` | Authoritative source | The personnel feed, or the enrollment request for a population with no feed |
+| `extensionAttribute5` | Re-proofing flag | The trigger's reason, cleared when the person is bound again |
+
+A display name reads "prefix surname, given name". The prefixes are CTR for performers, CSSP, PEN for penetration testers, VND for vendors, and PTR for partners, while government staff carry none. A foreign national's prefix is followed by the citizenship code, such as "PTR GBR".
 
 **Approved External Certificate Authorities** *(ID-1.2.1)*: ECA Root CA 4, with the IdenTrust ECA Component S23 and WidePoint ORC ECA 8 issuing authorities, scoped to vendor engineers. Partner PKIs join from Phase 3, as each nation's memorandum of agreement names them. [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) holds the list, and Entra ID's trust store is built from it.
 

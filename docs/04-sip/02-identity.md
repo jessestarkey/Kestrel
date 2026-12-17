@@ -6,7 +6,7 @@
 
 ### ID-1.1: Identity Proofing and Enrollment
 
-**Selected Tool / Product / Service:** Microsoft Entra ID Governance, Jira Service Management Data Center, Active Directory Domain Services
+**Selected Tool / Product / Service:** Active Directory Domain Services, Ansible Automation Platform, Jira Service Management Data Center
 
 **Environment-Specific Tailoring:** Proofing binds each DoD user to the CAC record and each partner or vendor user to a sponsor's attestation. It happens once, at onboarding, so it does not vary by location.
 
@@ -20,7 +20,7 @@
 
 **Target Date / Sprint:** 2028-06-30
 
-**Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
+**Contracting / Procurement Reference:** [C02](index.md#6-contracting-and-procurement-cross-references), [C21](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
 **Status:** Blocked
 
