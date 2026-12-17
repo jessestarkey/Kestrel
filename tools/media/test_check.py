@@ -29,6 +29,25 @@ CASES = {
 }
 
 
+def san(d, i):
+    return next(t for t in d['sanitization']['types'] if t['id'] == i)
+
+
+CASES.update({
+    'flash media purged and released': (lambda d: san(d, 'solid-state-drive').update(leaves=['purge']), 'flash media is destroyed'),
+    'drives that leave after a delete': (lambda d: san(d, 'hard-drive').update(leaves=['delete']), 'must end in a method that purges or destroys'),
+    'an HSM destroyed without zeroizing': (lambda d: san(d, 'hsm').update(leaves=['destroy']), 'zeroized and then destroyed'),
+    'a method the DMP lacks': (lambda d: san(d, 'station-disk').update(reuse=['degauss']), 'is not a DMP disposition method'),
+    'a type with no performer': (lambda d: san(d, 'key-loader').pop('performed_by'), 'who performs it'),
+    'an issued class with no sanitization': (lambda d: d['sanitization']['types'].remove(san(d, 'mission-storage-module')), 'has no sanitization type'),
+    'a record one person signs': (lambda d: d['sanitization']['record'].update(signed_by=['Performed by']), 'needs two signers'),
+    'a record without its verification': (lambda d: d['sanitization']['record']['fields'].remove('Verification'), 'Verification'),
+    'zeroizing with no verification': (lambda d: d['sanitization']['verification'].pop('zeroize'), 'zeroize has no verification'),
+    'equipment tested every two years': (lambda d: d['sanitization']['equipment'][1].update(cadence_days=730), 'at least each year'),
+    'destruction with no tested equipment': (lambda d: d['sanitization']['equipment'].pop(1), 'no tested equipment carries out destroy'),
+})
+
+
 def run(d):
     with tempfile.NamedTemporaryFile('w', suffix='.yaml', delete=False, encoding='utf-8') as f:
         yaml.safe_dump(d, f, sort_keys=False, allow_unicode=True)

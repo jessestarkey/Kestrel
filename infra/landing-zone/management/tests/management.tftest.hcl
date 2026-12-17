@@ -28,6 +28,16 @@ run "every_initiative_is_assigned_at_the_management_group" {
   }
 }
 
+# CMP Section 4: tags were audited in Phase 1 and are denied from Phase 2.
+run "missing_tags_are_denied_in_phase_2" {
+  command = plan
+
+  assert {
+    condition     = var.tag_effect == "Deny"
+    error_message = "From Phase 2 the required tags policy denies, as CMP Section 4 sets."
+  }
+}
+
 run "the_logging_assignment_can_deploy_and_remediate" {
   command = plan
 

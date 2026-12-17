@@ -71,3 +71,97 @@ rules:
   - Media leaves its controlled area only in its class's container, with its custodian, and its record shows each move.
   - A lost or unaccounted medium is reported to the Security Team at once and handled as an incident under the IRP.
   - Each class's records are reconciled against the media on hand every quarter by its issuing team.
+
+# Sanitization and destruction, DA-1.8.3, under Media Protection Procedures Section 3.
+# Each media type KESTREL retires names its method before reuse inside KESTREL and before
+# it leaves KESTREL's control, by DMP disposition method id, in the order applied. The
+# method follows the media type and the data it held together: flash media is destroyed
+# rather than purged before it leaves, and anything that held CCSD row 13 key material is
+# zeroized and then destroyed. Nothing is released outside KESTREL after a purge alone.
+sanitization:
+  types:
+    - id: hard-drive
+      name: Hard disk drives in servers and storage arrays
+      held: CUI, CCSD rows 1 to 12 and 14 to 18
+      flash: false
+      row13: false
+      reuse: [purge]
+      leaves: [destroy]
+      performed_by: IT Operations
+    - id: solid-state-drive
+      name: Solid state drives in servers, workstations, storage arrays, and the media intake station
+      held: CUI, CCSD rows 1 to 12 and 14 to 18
+      flash: true
+      row13: false
+      reuse: [purge]
+      leaves: [destroy]
+      performed_by: IT Operations
+    - id: station-disk
+      name: Ground control station internal disks
+      held: CUI, CCSD rows 1, 5, and 6
+      flash: true
+      row13: false
+      reuse: [purge]
+      leaves: [destroy]
+      performed_by: Fleet Operations
+    - id: mission-storage-module
+      name: Aircraft mission storage modules
+      held: CUI, CCSD rows 1 and 6, encrypted under the aircraft's crypto module
+      flash: true
+      row13: false
+      reuse: none, since a module stays in its class's custody and is never reissued outside it
+      leaves: [destroy]
+      performed_by: Fleet Operations
+    - id: key-loader
+      name: Datalink key loaders
+      held: CCSD row 13 key material in transit
+      flash: true
+      row13: true
+      reuse: [zeroize]
+      leaves: [zeroize, destroy]
+      performed_by: Two key custodians
+    - id: hsm
+      name: nShield HSMs
+      held: CCSD rows 12 and 13 key material
+      flash: true
+      row13: true
+      reuse: [zeroize]
+      leaves: [zeroize, destroy]
+      performed_by: Two Tier 0 administrators
+    - id: datalink-crypto-module
+      name: Datalink crypto modules in aircraft and stations
+      held: CCSD row 13 key material
+      flash: true
+      row13: true
+      reuse: [zeroize]
+      leaves: [zeroize, destroy]
+      performed_by: Two Fleet Operations key officers
+  # Media KESTREL does not sanitize, and who does.
+  not_sanitized:
+    - media: Encrypted government media
+      by: Returned to its sender, or destroyed on site as the sender directs, which the media intake log records
+    - media: Cloud storage media
+      by: Inherited from the IL5 cloud provider, which sanitizes its media under its provisional authorization
+  # What every record holds, following the certificate of sanitization in NIST SP 800-88
+  # Rev. 2. The performer and the verifier are two different people, and both sign.
+  record:
+    held_in: The asset's Assets record, as a certificate of sanitization or destruction attached to its decommissioning record
+    fields: [Media identifier, Manufacturer, Model, Serial number, Media type, Data it held, Method, Tool and version, Verification, Performed by, Verified by, Date, Destination]
+    signed_by: [Performed by, Verified by]
+  verification:
+    purge: The tool's own verification pass reads back every addressable sector, and the verifier checks a sample with a second read before signing
+    zeroize: The module reports its zeroized state, and the verifier records the reading before signing
+    destroy: The verifier watches the media enter the shredder and checks that no fragment exceeds the device's rated particle size
+  # The equipment that sanitizes, and how it is tested. This testing also serves media
+  # downgrading if KESTREL ever needs it, though DA-1.8.4 is not applicable today.
+  equipment:
+    - id: drive-eraser
+      name: Blancco Drive Eraser, run from the data center's and the alternate site's erasure stations
+      methods: [purge]
+      test: A seeded drive of each media type is purged, then read back with a forensic tool that must find none of the seeded pattern
+      cadence_days: 365
+    - id: shredder
+      name: The on-site shredders at the data center, the alternate site, and each operating site, rated for solid state media
+      methods: [destroy]
+      test: A sample of output is sieved and measured against the rated particle size, and the blades are inspected
+      cadence_days: 365

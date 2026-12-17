@@ -24,7 +24,7 @@ organization:
   fleet: Each operating site's aircraft, stations, and launch equipment are grouped by site.
     They cannot carry tags, so their tags are attributes on their inventory record.
 
-# The seven required tags. DI-1.3.2.
+# The eight required tags. DI-1.3.2.
 tags:
   owner-team:
     meaning: The team accountable for the asset, the CM-8(4) owner

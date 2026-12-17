@@ -2,13 +2,13 @@
 
 # KESTREL Media Protection Procedures
 
-These procedures set which removable media KESTREL permits, how each kind is marked, and who may hold, move, and store it. Removable media is prohibited except for the three classes below. The procedures carry out the Media Protection design in the [Data](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/07-data.md) section of the SADD, and the [Data Management Plan](Data-Management-Plan) (DMP) names the disposition method each record class uses.
+These procedures set which removable media KESTREL permits, how each kind is marked, who may hold, move, and store it, and how media is sanitized or destroyed when it leaves service. Removable media is prohibited except for the three classes below. The procedures carry out the Media Protection design in the [Data](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/07-data.md) section of the SADD, and the [Data Management Plan](Data-Management-Plan) (DMP) names the disposition method each record class uses.
 
-**NIST Control Mapping:** MP-1 (partial), MP-2 (partial), MP-3 (partial), MP-4 (partial), MP-5 (partial), MP-5(3) (partial), and MP-7 (partial), held through DA-1.8. The program manager issues the media protection policy, and these procedures carry it out.
+**NIST Control Mapping:** MP-1 (partial), MP-2 (partial), MP-3 (partial), MP-4 (partial), MP-5 (partial), MP-5(3) (partial), MP-6 (partial), MP-6(1) (partial), MP-6(2) (partial), MP-7 (partial), and SI-12(3) (partial), held through DA-1.8. The program manager issues the media protection policy, and these procedures carry it out.
 
-**How it is kept.** The permitted classes are kept in [`tools/media/media.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/media/media.yaml), and the tables below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/media/wiki.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/media/check.py) in the Validate infrastructure workflow holds the file to the system description, to the CMP's device control rule, and to the DMP's disposition methods.
+**How it is kept.** The permitted classes are kept in [`tools/media/media.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/media/media.yaml), and the tables below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/media/wiki.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/media/check.py) in the Validate infrastructure workflow holds the file to the system description, to the CMP's device control rule, and to the DMP's disposition methods, and holds Section 3's sanitization rules.
 
-> **Phasing.** Government media arrives in late Phase 1, so its class applies from then. The mission storage modules and key loaders are proven on the spare aircraft in Phase 2 and apply across the fleet in Phase 3. Sanitization and destruction of media leaving service follow in Phase 2, with the decommissioning procedures.
+> **Phasing.** Government media arrives in late Phase 1, so its class applies from then. The mission storage modules and key loaders are proven on the spare aircraft in Phase 2 and apply across the fleet in Phase 3. Sanitization and destruction of media leaving service apply from Phase 2, under Section 3.
 
 ---
 
@@ -85,9 +85,37 @@ The technical half of the prohibition belongs to Execution and Device Control (`
 
 **Media bridging into the OT zone.** The mission storage modules and key loaders are the only media that cross into the ground segment, and both are read only by OT components. No medium carries data from the IT network into the OT zone. Certified models and flight plans reach the stations over F6 and F34 instead.
 
-**Media leaving service.** A drive, module, or loader that fails or retires stays under these rules until it is sanitized. It is held in the site's locked media store, and its Assets record shows it awaiting sanitization. From Phase 2, Media Sanitization and Destruction Procedures (`DA-1.8.3`) and Secure Decommissioning Procedures (`DI-2.3`) purge, destroy, or zeroize it, using the methods the DMP names and NIST SP 800-88 Rev. 2. Each action is verified and recorded on a certificate of sanitization or destruction, which Rev. 2 lists the contents of.
+**Media leaving service.** A drive, module, or loader that fails or retires stays under these rules until it is sanitized. It is held in the site's locked media store, and its Assets record shows it awaiting sanitization. It is then purged, destroyed, or zeroized under Section 3, which Secure Decommissioning Procedures (`DI-2.3`) call on when a whole asset retires.
 
 **A lost or unaccounted medium.** The custodian reports it to the Security Team at once, and the Security Team handles it as an incident under the IRP. A key loader that is lost also starts the KMP's compromise procedure for every key it held.
+
+---
+
+## 3. Sanitization and Destruction
+
+*Traces to DA-1.8.3.*
+
+**Choosing the method.** The method follows the media type and the data it held together, and each is a disposition method the DMP names with its NIST SP 800-88 Rev. 2 category. Three rules decide it. First, media leaving KESTREL's control always ends in a purge or destruction, never a clear. Second, flash media, which includes solid state drives, station disks, and mission storage modules, is destroyed before it leaves, since a purge of flash cannot be confirmed sector by sector. KESTREL destroys its hard drives before they leave as well, so one rule covers every drive. Third, anything that held CCSD row 13 key material is zeroized and then destroyed. Media that stays inside KESTREL for reuse is purged or zeroized first.
+
+<!-- media-sanitization:start -->
+| Media | Data it held | Before reuse inside KESTREL | Before it leaves KESTREL | Performed by |
+|---|---|---|---|---|
+| Hard disk drives in servers and storage arrays | CUI, CCSD rows 1 to 12 and 14 to 18 | Purged on site | Destroyed | IT Operations |
+| Solid state drives in servers, workstations, storage arrays, and the media intake station | CUI, CCSD rows 1 to 12 and 14 to 18 | Purged on site | Destroyed | IT Operations |
+| Ground control station internal disks | CUI, CCSD rows 1, 5, and 6 | Purged on site | Destroyed | Fleet Operations |
+| Aircraft mission storage modules | CUI, CCSD rows 1 and 6, encrypted under the aircraft's crypto module | None, since a module stays in its class's custody and is never reissued outside it | Destroyed | Fleet Operations |
+| Datalink key loaders | CCSD row 13 key material in transit | Zeroized | Zeroized, then destroyed | Two key custodians |
+| nShield HSMs | CCSD rows 12 and 13 key material | Zeroized | Zeroized, then destroyed | Two Tier 0 administrators |
+| Datalink crypto modules in aircraft and stations | CCSD row 13 key material | Zeroized | Zeroized, then destroyed | Two Fleet Operations key officers |
+<!-- media-sanitization:end -->
+
+**Media KESTREL does not sanitize.** Encrypted government media is returned to its sender, or destroyed on site as the sender directs, and the media intake log records which. Cloud storage media is sanitized by the IL5 cloud provider under its provisional authorization, and KESTREL inherits that control. A drive returned to a vendor under warranty leaves only after it is destroyed, so KESTREL buys its drives with a keep-your-drive term. A supplier's maintenance tool is not KESTREL media, and CMP Section 14 sets how one that held program information may leave.
+
+**Verification and the signed record.** Every action is verified by a second person, who did not perform it. A purge is verified by the erasure tool's own read-back of every addressable sector, and the verifier checks a sample with a second read. A zeroization is verified from the module's reported state. A destruction is verified by watching the media enter the shredder and checking that no fragment exceeds its rated particle size. The performer and the verifier then both sign a certificate of sanitization or destruction. It carries the fields NIST SP 800-88 Rev. 2 lists, such as the serial number, the method, the tool and its version, and the destination. The certificate is attached to the asset's decommissioning record in Jira Service Management Assets.
+
+**Testing the equipment.** The drive erasure stations and the shredders are tested each year, as the register sets out. A seeded drive of each media type is purged and then read back with a forensic tool, which must find none of the seeded pattern. A sample of each shredder's output is measured against its rated particle size. A failed test stops that equipment's use until it is repaired and passes again, and the Security Team reviews every action taken since its last passing test.
+
+**Disposal of information itself.** A record whose retention ends is disposed of by the method its DMP class names, such as a purge of every object version or a cryptographic erase of a backup set. Media that later leaves service is sanitized under this section regardless of what it held.
 
 ---
 
@@ -114,4 +142,5 @@ The technical half of the prohibition belongs to Execution and Device Control (`
 - A change to the security classification guide or the CUI marking guidance
 - A lost or unaccounted medium
 - A change to the device control rule in CMP Section 7
+- A failed equipment test, or a new media type or sanitization tool
 - A product substitution recorded in the Security Implementation Plan, for any product this document names

@@ -38,7 +38,7 @@ Security sits on the change path itself. A change to a sensitive repository path
 
 ## CM-3(6)
 
-Changes to cryptographic mechanisms, such as algorithms, key lengths, and certificate profiles, will go through the Key Management Plan and the Configuration Control Board.
+Changes to cryptographic mechanisms, such as algorithms, key lengths, and certificate profiles, go through the Key Management Plan and the Configuration Control Board. The plan is reviewed each year and revised on any change to the algorithm baseline, a key tier, the HSMs, or the program PKI.
 
 ## CM-4
 

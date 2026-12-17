@@ -9,9 +9,9 @@ variable "management_group_id" {
 }
 
 variable "tag_effect" {
-  description = "Audit in Phase 1, Deny from Phase 2."
+  description = "Deny from Phase 2, as CMP Section 4 sets. Audit served Phase 1 while the tags were adopted."
   type        = string
-  default     = "Audit"
+  default     = "Deny"
 
   validation {
     condition     = contains(["Audit", "Deny"], var.tag_effect)

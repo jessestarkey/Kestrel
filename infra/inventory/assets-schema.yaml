@@ -1,6 +1,6 @@
 # KESTREL's asset inventory schema in Jira Service Management Assets. DI-1.1.1.
 #
-# Every asset carries the seven required tags as attributes, the same seven the spoke
+# Every asset carries the eight required tags as attributes, the same eight the spoke
 # module validates and Azure Policy requires, so an asset's record and its tags agree.
 # check.py confirms the three lists match.
 

@@ -22,15 +22,15 @@ Mission storage modules are encrypted under keys in the aircraft's crypto module
 
 ## MP-6
 
-Media will be sanitized before it leaves KESTREL's control. Failed drives and retired storage modules are purged on site with Blancco to NIST SP 800-88 and verified. Retired or repaired HSMs and datalink crypto modules are zeroized. Cloud storage media is sanitized by the provider under its authorization.
+Media is sanitized on site by a method set for its type and the data it held. A drive reused inside KESTREL is purged first with Blancco Drive Eraser, and every drive, station disk, and mission storage module is destroyed before it leaves KESTREL's control. Key loaders, HSMs, and datalink crypto modules are zeroized, then destroyed at the end of their life. Cloud storage media is sanitized by the provider under its authorization.
 
 ## MP-6(1)
 
-Each sanitization will be reviewed, approved, tracked, documented, and verified. The decommissioning record in Jira Service Management holds the method, the result, and a certificate of destruction for each item.
+Each sanitization is verified by a second person, who did not perform it. The performer and the verifier both sign a certificate of sanitization or destruction carrying the fields NIST SP 800-88 Rev. 2 lists, attached to the asset's decommissioning record in Jira Service Management.
 
 ## MP-6(2)
 
-Sanitization equipment and procedures will be tested so they keep achieving the intended result. Blancco verifies each wipe as it completes, and the equipment is checked on a schedule.
+The erasure stations and the on-site shredders are tested each year. A seeded drive of each media type is purged and read back with a forensic tool, and a sample of each shredder's output is measured against its rated particle size. A failed test stops that equipment's use until it passes again.
 
 ## MP-7
 
