@@ -1,22 +1,24 @@
 ---
-# Completes one CAC holder's enrollment. ID-1.1.2, ID-1.1.5, and ID-1.1.7, under AMP
-# Section 1 and infra/identity/enrollment.yaml.
+# Completes one CAC holder's enrollment. ID-1.1.2, ID-1.1.5, ID-1.1.7, and GV-2.4.2, under
+# AMP Section 1, infra/identity/enrollment.yaml, and infra/identity/prerequisites.yaml.
 #
 # Ansible Automation Platform runs it as a workflow when a team lead approves an Account
 # Enrollment request in the service desk. Staff accounts are already staged, disabled, by
 # sync-personnel.yml from their organization's extract. CSSP analysts and penetration
 # testers have no feed, so step=stage creates theirs from the request, which carries the
 # values their agreement's roster gives. bind-cac.yml then binds the card, refusing one
-# whose DoD ID number differs from the account's. Finally step=enable confirms the binding,
+# whose DoD ID number differs from the account's. Finally step=enable refuses a request
+# without the person's signed record for every access prerequisite, confirms the binding,
 # enables the account with nothing beyond sign-in, clears any re-proofing flag, and opens
 # the notice of proofing the Program Office sends to the address of record.
 # Credentials come from Ansible Automation Platform: jira_token for the service desk.
-# Run from infra/ansible: ansible-playbook enroll-person.yml -e step=enable -e dod_id=... -e request=KSD-...
+# Run from infra/ansible: ansible-playbook enroll-person.yml -e step=enable -e dod_id=... -e request=KSD-... -e @records.json
 - name: Enroll a CAC holder
   hosts: domain_controllers[0]
   gather_facts: false
   vars:
     enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
+    prerequisites: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/prerequisites.yaml') | from_yaml }}"
     marks: "{{ enrollment.marking.attributes }}"
     anchor: "{{ enrollment.binding.anchor_attribute }}"
     fed: "{{ enrollment.feeds | map(attribute='statuses') | flatten }}"
@@ -77,6 +79,19 @@
     - name: Enable the account once its card is bound
       when: step == 'enable'
       block:
+        # GV-2.4.2. The request carries the person's signed record for every prerequisite
+        # in prerequisites.yaml, validated by an ISSO, so no account is enabled before
+        # the person has signed the current rules of behavior.
+        - name: Refuse an enrollment without a current record for every access prerequisite
+          ansible.builtin.assert:
+            that:
+              - (records | default({}))[item.id] | default('') is match('^[^;]+;[0-9]{4}-[0-9]{2}-[0-9]{2};KSD-[0-9]+$')
+              - records[item.id].split(';')[0] == (lookup('ansible.builtin.file', playbook_dir ~ '/../../' ~ item.version_file) | from_yaml).version | string
+            fail_msg: "The request lacks a signed record of the current version for {{ item.title }}"
+          loop: "{{ prerequisites.prerequisites }}"
+          loop_control:
+            label: "{{ item.id }}"
+
         - name: Confirm the binding and enable the account with nothing beyond sign-in
           ansible.windows.win_powershell:
             parameters:
@@ -84,8 +99,9 @@
               Request: "{{ request }}"
               Anchor: "{{ anchor }}"
               Flag: "{{ enrollment.binding.reproof_attribute }}"
+              Records: "{{ dict(prerequisites.prerequisites | map(attribute='attribute') | zip(prerequisites.prerequisites | map(attribute='id') | map('extract', records))) }}"
             script: |
-              param($DodId, $Request, $Anchor, $Flag)
+              param($DodId, $Request, $Anchor, $Flag, $Records)
               $ErrorActionPreference = 'Stop'
               $Ansible.Changed = $false
               $users = @(Get-ADUser -Filter "$Anchor -eq '$DodId'" -Properties altSecurityIdentities, MemberOf, mail |
@@ -95,6 +111,7 @@
               if (-not ($user.altSecurityIdentities -match "^X509:<PN>$DodId@")) { throw 'The card is not bound yet. Run bind-cac.yml first.' }
               if ($user.MemberOf) { throw 'A staged account holds no group before enrollment' }
               if (-not $user.Enabled) {
+                Set-ADUser -Identity $user -Replace $Records
                 Enable-ADAccount -Identity $user
                 Set-ADUser -Identity $user -Clear $Flag -Description "Enrolled under $Request on $(Get-Date -Format yyyy-MM-dd)."
                 $Ansible.Changed = $true

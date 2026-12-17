@@ -1,0 +1,62 @@
+# What a person meets before an account is enabled, and keeps meeting to keep it.
+# GV-2.4.2 and GV-2.4.3, under Governance Program Charter Section 7 and AMP Section 4.
+#
+# Each prerequisite records its state on the person's account in its own extension
+# attribute, as "<version>;<date signed>;<request key>". enroll-person.yml and
+# create-vendor-account.yml refuse to create or enable an account without a current
+# record for every prerequisite here, and write the records as they enable it.
+# verify-prerequisites.yml runs daily, and prerequisites.py decides from the records who
+# is reminded and whose account is held. A held account is disabled, and the hold's name
+# goes in hold_attribute, so the account returns only when every hold has cleared.
+# check_prerequisites.py holds this file to the charter, the AMP, the enrollment
+# register, and the playbooks.
+#
+# Training is a prerequisite too (GV-2.3). It joins the list below with its own attribute
+# and version file, and the playbooks and the decider act on it unchanged.
+
+# The attribute that names an account's holds, as space-separated "<hold>:<date placed>".
+# Entra Connect Sync carries it to Entra ID with the account's disabled state.
+hold_attribute: extensionAttribute7
+
+# The accounts the sweep reads: every account under the KESTREL OU that carries an
+# affiliation mark, which is every person and no service account (ID-1.1.4).
+population:
+  search_base: OU=KESTREL
+  marked_by: affiliation
+
+prerequisites:
+  - id: rules-of-behavior
+    outcome: GV-2.4
+    title: Rules of behavior acknowledgment
+    attribute: extensionAttribute6
+    # The file whose version every record must name.
+    version_file: tools/policy/rules-of-behavior.yaml
+    # The service desk request that records a signature after enrollment.
+    request_type: Rules of Behavior Acknowledgment
+    # Signed again each year, and within revision_days of a new version taking effect.
+    every_days: 365
+    revision_days: 30
+    # Reminders go to the person and their team lead this many days before the due date.
+    remind_days: [30, 14, 7]
+    # Before a record is written, an ISSO validates the signature on the attached form:
+    # it chains to a DoD, ECA, or partner PKI root, and its identity matches the request.
+    verified_by: ISSO
+
+# The escalation path for a missed signature or a breach of the rules (GV-2.4.3). Each
+# step names who acts, and the last names where the matter leaves the security
+# organization. The charter's Section 7 states the same path.
+escalation:
+  non_acknowledgment:
+    - { when: "30, 14, and 7 days before the due date", who: The sweep, action: Reminds the person and their team lead through the service desk }
+    - { when: The due date passes unsigned, who: The sweep, action: "Holds and disables every account the person holds, and opens a task for the person's ISSO" }
+    - { when: The person signs the current version, who: The ISSO, action: "Validates the signature and records it, which clears the hold and re-enables the account if no other hold remains" }
+    - { when: The account stays held for 30 days, who: The ISSO, action: Refers it to the person's team lead and the PSO, who decide whether the person still needs access }
+  violation:
+    - { when: A breach is reported or detected, who: The ISSM, action: "Records it as a Rules of Behavior Violation in the service desk, and may hold the account at once" }
+    - { when: The breach looks deliberate, who: The ISSM, action: Hands it to the insider threat analytics under User/Entity Behavior Analytics (UEBA) / Insider Threat Detection, and to incident response if information was exposed }
+    - { when: The record is complete, who: The ISSM, action: Refers it to the PSO }
+    - { when: The PSO takes the referral, who: The PSO, action: "Decides any sanction with the person's government supervisor or performer management, which is where the matter leaves the security organization" }
+  # A lapse holds the account under the prerequisite's id. A breach holds it under this
+  # name, which no sweep clears, so only the ISSM lifts it after the PSO's decision.
+  violation_hold: rules-of-behavior-violation
+  held_referral_days: 30

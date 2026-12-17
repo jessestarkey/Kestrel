@@ -1,0 +1,271 @@
+---
+# Holds every person to the access prerequisites. GV-2.4.2 and GV-2.4.3, under Governance
+# Program Charter Section 7 and infra/identity/prerequisites.yaml.
+#
+# Ansible Automation Platform runs it in one of four modes:
+#   sweep    daily at 07:00. infra/identity/prerequisites.py decides from every marked
+#            account's records. The play reminds those coming due, holds and disables
+#            those past due, releases holds whose prerequisite is met again, and refers
+#            holds that have lasted the referral period.
+#   record   when an ISSO approves an acknowledgment request, after validating the
+#            signature on the attached form. It writes the record, and the next sweep
+#            releases any hold it clears.
+#   suspend  when the ISSM records a violation of the rules of behavior. It holds and
+#            disables every account the person holds at once.
+#   lift     when the ISSM clears a violation hold after the PSO's decision.
+# A Tier 0 account is never changed here. The play opens a Tier 0 task, since only the
+# Tier 0 administrators may change it. A held account stays in its team's OU, so
+# re-enabling it restores its groups, while a departed account in the Disabled OU or one
+# flagged for re-proofing is never re-enabled.
+# Credentials come from Ansible Automation Platform: graph_token for the Entra automation
+# identity and jira_token for the service desk.
+# Run from infra/ansible: ansible-playbook verify-prerequisites.yml -e mode=sweep
+- name: Hold every person to the access prerequisites
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    prereq: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/prerequisites.yaml') | from_yaml }}"
+    enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
+    hold_attr: "{{ prereq.hold_attribute }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    today: "{{ now(utc=true).strftime('%Y-%m-%d') }}"
+  tasks:
+    - name: Refuse a run without a known mode and the values it needs
+      ansible.builtin.assert:
+        that:
+          - mode | default('') in ['sweep', 'record', 'suspend', 'lift']
+          - mode == 'sweep' or (sam | default('') is match('^[a-z0-9][a-z0-9.-]*$') and request | default('') is match('^[A-Z]+-[0-9]+$'))
+          - mode != 'record' or (prerequisite | default('') in (prereq.prerequisites | map(attribute='id')) and version | default('') | length > 0)
+        fail_msg: Name the mode, and for a single account its name and the approved request, plus the prerequisite and version for a record
+
+    - name: List every marked account with its records and holds
+      ansible.windows.win_powershell:
+        parameters:
+          Base: "{{ prereq.population.search_base }}"
+          Mark: "{{ enrollment.marking.attributes[prereq.population.marked_by] }}"
+          Anchor: "{{ enrollment.binding.anchor_attribute }}"
+          Attrs: "{{ prereq.prerequisites | items2dict(key_name='id', value_name='attribute') }}"
+          Hold: "{{ hold_attr }}"
+        script: |
+          param($Base, $Mark, $Anchor, $Attrs, $Hold)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          $props = @($Anchor, $Mark, $Hold) + @($Attrs.Values)
+          Get-ADUser -SearchBase "$Base,$domain" -Filter "$Mark -like '*'" -Properties $props | ForEach-Object {
+            $user = $_
+            $records = @{}
+            foreach ($k in $Attrs.Keys) { $records[$k] = $user.($Attrs[$k]) }
+            [pscustomobject]@{
+              sam = $user.SamAccountName; upn = $user.UserPrincipalName; dod_id = $user.$Anchor; enabled = $user.Enabled
+              tier0 = $user.DistinguishedName -match 'OU=Tier 0,'; records = $records; holds = $user.$Hold
+            }
+          }
+      register: prereq_accounts
+
+    - name: Sweep the records
+      when: mode == 'sweep'
+      block:
+        - name: Read each prerequisite's current version and the date it took effect
+          ansible.builtin.set_fact:
+            prereq_current: "{{ prereq_current | default({}) | combine({item.id: {'version': doc.version | string, 'effective': doc.effective | string}}) }}"
+          vars:
+            doc: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../' ~ item.version_file) | from_yaml }}"
+          loop: "{{ prereq.prerequisites }}"
+          loop_control:
+            label: "{{ item.id }}"
+
+        - name: Decide who is reminded, held, released, or referred
+          ansible.builtin.command:
+            argv: [python3, "{{ playbook_dir }}/../identity/prerequisites.py", /dev/stdin]
+            stdin: "{{ prereq_input | to_json }}"
+          vars:
+            prereq_input:
+              now: "{{ today }}"
+              accounts: "{{ prereq_accounts.output }}"
+              current: "{{ prereq_current }}"
+          delegate_to: localhost
+          changed_when: false
+          register: prereq_raw
+
+        - name: Hold the decisions
+          ansible.builtin.set_fact:
+            prereq_decisions: "{{ prereq_raw.stdout | from_json }}"
+
+        - name: Hold and disable each lapsed account
+          ansible.windows.win_powershell:
+            parameters:
+              Sam: "{{ item.sam }}"
+              Hold: "{{ hold_attr }}"
+              Name: "{{ item.hold }}:{{ today }}"
+            script: |
+              param($Sam, $Hold, $Name)
+              $user = Get-ADUser -Identity $Sam -Properties $Hold
+              $holds = @("$($user.$Hold)".Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) + $Name
+              Disable-ADAccount -Identity $Sam
+              Set-ADUser -Identity $Sam -Replace @{ $Hold = ($holds -join ' ') }
+          loop: "{{ prereq_decisions.hold | rejectattr('tier0') | list }}"
+          loop_control:
+            label: "{{ item.sam }}: {{ item.reason }}"
+
+        # A cleared account returns only if nothing else keeps it out: no other hold, no
+        # re-proofing flag, and not parked in the Disabled OU on departure.
+        - name: Release each met hold, and re-enable an account no other hold keeps out
+          ansible.windows.win_powershell:
+            parameters:
+              Sam: "{{ item.sam }}"
+              Hold: "{{ hold_attr }}"
+              Remaining: "{{ item.remaining }}"
+              Enable: "{{ item.enable }}"
+              Flag: "{{ enrollment.binding.reproof_attribute }}"
+              DisabledOu: "{{ enrollment.sync.disabled_ou }}"
+            script: |
+              param($Sam, $Hold, $Remaining, $Enable, $Flag, $DisabledOu)
+              $user = Get-ADUser -Identity $Sam -Properties $Flag
+              if ($Remaining) { Set-ADUser -Identity $Sam -Replace @{ $Hold = $Remaining } } else { Set-ADUser -Identity $Sam -Clear $Hold }
+              if ($Enable -and -not $user.$Flag -and $user.DistinguishedName -notmatch "$DisabledOu,") { Enable-ADAccount -Identity $Sam }
+          loop: "{{ prereq_decisions.release | rejectattr('tier0') | list }}"
+          loop_control:
+            label: "{{ item.sam }}: {{ item.cleared | join(', ') }}"
+
+        - name: Remind each person whose record comes due
+          ansible.builtin.uri:
+            url: "{{ jira_url }}/rest/api/2/issue"
+            method: POST
+            headers: { Authorization: "Bearer {{ jira_token }}" }
+            body_format: json
+            body:
+              fields:
+                project: { key: KSD }
+                issuetype: { name: Task }
+                labels: [access-prerequisite, reminder]
+                summary: "{{ item.prerequisite }} for {{ item.sam }} is due {{ item.due }}"
+                description: >-
+                  Sign the current version through the service desk before {{ item.due }}, {{ item.days_left }} days from now.
+                  The account is disabled the day after, under Governance Program Charter Section 7. The team lead is a watcher.
+            status_code: [201]
+          loop: "{{ prereq_decisions.remind }}"
+          loop_control:
+            label: "{{ item.sam }}"
+          delegate_to: localhost
+          changed_when: true
+          no_log: true
+
+        - name: Open a task for each hold, each Tier 0 change, each referral, and each unreadable record
+          ansible.builtin.uri:
+            url: "{{ jira_url }}/rest/api/2/issue"
+            method: POST
+            headers: { Authorization: "Bearer {{ jira_token }}" }
+            body_format: json
+            body:
+              fields:
+                project: { key: KSD }
+                issuetype: { name: Task }
+                labels: "{{ ['access-prerequisite', item.0] + (['tier0'] if item.1.tier0 | default(false) else []) }}"
+                summary: "{{ item.0 }}: {{ item.1.sam }}"
+                description: "{{ item.1 | to_nice_json }}"
+            status_code: [201]
+          loop: >-
+            {{ (['hold'] | product(prereq_decisions.hold) | list) + (['release'] | product(prereq_decisions.release | selectattr('tier0') | list) | list)
+               + (['refer'] | product(prereq_decisions.refer) | list) + (['invalid'] | product(prereq_decisions.invalid) | list) }}
+          loop_control:
+            label: "{{ item.0 }}: {{ item.1.sam }}"
+          delegate_to: localhost
+          changed_when: true
+          no_log: true
+
+        - name: Pass the held accounts to the cloud step
+          ansible.builtin.set_fact:
+            prereq_held: "{{ prereq_decisions.hold | rejectattr('tier0') | map(attribute='sam') | map('extract', upns) | list }}"
+          vars:
+            upns: "{{ prereq_accounts.output | items2dict(key_name='sam', value_name='upn') }}"
+          delegate_to: localhost
+          delegate_facts: true
+
+    - name: Write a validated acknowledgment to the person's account
+      when: mode == 'record'
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ sam }}"
+          Attr: "{{ (prereq.prerequisites | selectattr('id', 'equalto', prerequisite) | first).attribute }}"
+          Value: "{{ version }};{{ today }};{{ request }}"
+          Current: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../' ~ (prereq.prerequisites | selectattr('id', 'equalto', prerequisite) | first).version_file) | from_yaml).version }}"
+        script: |
+          param($Sam, $Attr, $Value, $Current)
+          $ErrorActionPreference = 'Stop'
+          if ($Value.Split(';')[0] -ne $Current) { throw "The signed version is not the current version, $Current" }
+          $user = Get-ADUser -Identity $Sam
+          if ($user.DistinguishedName -match 'OU=Tier 0,') { throw 'Record the acknowledgment on the person''s user account, not a Tier 0 account' }
+          Set-ADUser -Identity $Sam -Replace @{ $Attr = $Value }
+
+    - name: Hold every account a person holds for a violation of the rules of behavior
+      when: mode == 'suspend'
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ sam }}"
+          Anchor: "{{ enrollment.binding.anchor_attribute }}"
+          Hold: "{{ hold_attr }}"
+          Name: "{{ prereq.escalation.violation_hold }}:{{ today }}"
+          Request: "{{ request }}"
+        script: |
+          param($Sam, $Anchor, $Hold, $Name, $Request)
+          $user = Get-ADUser -Identity $Sam -Properties $Anchor
+          $all = if ($user.$Anchor) { @(Get-ADUser -Filter "$Anchor -eq '$($user.$Anchor)'" -Properties $Hold) } else { @(Get-ADUser -Identity $Sam -Properties $Hold) }
+          foreach ($a in $all | Where-Object { $_.DistinguishedName -notmatch 'OU=Tier 0,' }) {
+            $holds = @("$($a.$Hold)".Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) + $Name
+            Disable-ADAccount -Identity $a
+            Set-ADUser -Identity $a -Replace @{ $Hold = ($holds -join ' ') }
+          }
+          @($all | Where-Object { $_.DistinguishedName -match 'OU=Tier 0,' } | ForEach-Object { $_.SamAccountName })
+      register: prereq_suspended
+
+    - name: Open a Tier 0 task for a suspended person's Tier 0 account
+      when: mode == 'suspend' and prereq_suspended.output[0] | default([]) | length > 0
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [access-prerequisite, tier0, suspend]
+            summary: "Disable Tier 0 accounts {{ prereq_suspended.output[0] | join(', ') }} under {{ request }}"
+            description: The ISSM suspended this person for a violation of the rules of behavior. Only the Tier 0 administrators may disable these accounts.
+        status_code: [201]
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Lift a violation hold after the PSO's decision
+      when: mode == 'lift'
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ sam }}"
+          Hold: "{{ hold_attr }}"
+          Name: "{{ prereq.escalation.violation_hold }}"
+          Flag: "{{ enrollment.binding.reproof_attribute }}"
+          DisabledOu: "{{ enrollment.sync.disabled_ou }}"
+        script: |
+          param($Sam, $Hold, $Name, $Flag, $DisabledOu)
+          $user = Get-ADUser -Identity $Sam -Properties $Hold, $Flag
+          $rest = @("$($user.$Hold)".Split(' ', [StringSplitOptions]::RemoveEmptyEntries) | Where-Object { $_ -notlike "${Name}:*" })
+          if ($rest) { Set-ADUser -Identity $Sam -Replace @{ $Hold = ($rest -join ' ') } } else { Set-ADUser -Identity $Sam -Clear $Hold }
+          if (-not $rest -and -not $user.$Flag -and $user.DistinguishedName -notmatch "$DisabledOu,") { Enable-ADAccount -Identity $Sam }
+
+- name: End the held accounts' cloud sessions
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    graph: https://dod-graph.microsoft.us/v1.0
+  tasks:
+    - name: Revoke each held account's Entra ID sessions and refresh tokens
+      ansible.builtin.uri:
+        url: "{{ graph }}/users/{{ item }}/revokeSignInSessions"
+        method: POST
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        status_code: [200, 204, 404]
+      loop: "{{ prereq_held | default([]) }}"
+      changed_when: true
+      no_log: true

@@ -51,11 +51,11 @@
     - name: Enrollment enables only a bound, groupless account and stages only populations without a feed
       ansible.builtin.assert:
         that:
-          - "'X509:<PN>' in enable_block[0]['ansible.windows.win_powershell'].script"
-          - "'MemberOf' in enable_block[0]['ansible.windows.win_powershell'].script"
-          - "'Enable-ADAccount' in enable_block[0]['ansible.windows.win_powershell'].script"
+          - "'X509:<PN>' in enable_block[1]['ansible.windows.win_powershell'].script"
+          - "'MemberOf' in enable_block[1]['ansible.windows.win_powershell'].script"
+          - "'Enable-ADAccount' in enable_block[1]['ansible.windows.win_powershell'].script"
           - "'person.affiliation not in fed' in stage_block[0]['ansible.builtin.assert'].that"
-          - enable_block[1]['ansible.builtin.uri'].body.fields.labels == ['notice-of-proofing']
+          - enable_block[2]['ansible.builtin.uri'].body.fields.labels == ['notice-of-proofing']
 
     - name: Build the decider's input from sample extracts the way the playbook does
       ansible.builtin.set_fact:

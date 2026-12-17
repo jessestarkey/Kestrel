@@ -27,6 +27,14 @@ CASES = {
     'a procedure under no standard': ('    owner: ISSM\n    under: charter\n', '    owner: ISSM\n'),
     'a second document in the policy tier': ('    title: Governance Program Charter\n    tier: standard\n', '    title: Governance Program Charter\n    tier: policy\n'),
     'a page that does not exist': ('    page: Contingency-Plan\n', '    page: Contingency-Plan-v2\n'),
+    'a review cadence longer than a year': ('    every_days: 365\n', '    every_days: 730\n'),
+    'a review trigger the charter does not state': ('      - a serious incident\n', '      - a serious incident\n      - a change of program manager\n'),
+    'a coordination step the charter does not state': ('      - The ISSM reviews the draft before it goes for approval\n', '      - The ISSM reviews the draft before it goes for approval\n      - Legal counsel signs the draft\n'),
+    'a tier with no drafting template': ('      procedure: The step, owner, and evidence form of the standard it carries out\n', ''),
+    'no copy for the control-system enclave': ('    enclave_copy: ground-segment\n', '    enclave_copy: fleet\n'),
+    'an overdue review with no first review scheduled': ('    review_due: 2028-09-29\n', ''),
+    'a first review scheduled in the past': ('    review_due: 2028-09-29\n', '    review_due: 2028-01-31\n'),
+    'the AO-approved rules registered as board-approved': ('    owner: ISSM\n    approved_by_ao: true\n    locations: all\n    populations: all\n', '    owner: ISSM\n    locations: all\n    populations: all\n'),
 }
 SCTM_CASES = {
     'a retailoring that adds a family': ('### SR: Supply Chain Risk Management', '### ZZ: New Family\n\n### SR: Supply Chain Risk Management'),

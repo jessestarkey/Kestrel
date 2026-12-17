@@ -2,7 +2,7 @@
 
 ## PL-1
 
-The program manager has issued the planning policy as part of KESTREL's system security policy, version 1.0. The SSP and the governing plans hold the procedures, and the Governance Program Charter holds the rules of behavior every user signs. The Configuration Control Board approves the plans, and the policy and each plan are reviewed at least once a year.
+The program manager has issued the planning policy as part of KESTREL's system security policy, version 1.0. The SSP and the governing plans hold the procedures, and the Rules of Behavior page, under the Governance Program Charter, holds the rules every user signs. The Configuration Control Board approves the plans, and the policy and each plan are reviewed at least once a year.
 
 ## PL-2
 
@@ -10,11 +10,11 @@ The ISSM will keep KESTREL's System Security Plan in OSCAL from its first versio
 
 ## PL-4
 
-Every user will sign the rules of behavior before their account is created, and each year after. A lapsed acknowledgment disables the account, and the ISSM refers violations to the PSO.
+Every user signs the KESTREL Rules of Behavior before their account is enabled, each year after, and within 30 days of a new version. The enrollment and vendor account playbooks refuse to enable an account without an ISSO-validated record of the current version. A lapsed acknowledgment holds and disables the account, and the ISSM refers violations to the PSO.
 
 ## PL-4(1)
 
-The rules of behavior will restrict what users may post about KESTREL on social media and external sites, and what external applications they may use with KESTREL information.
+The rules of behavior forbid posting about KESTREL on social media or any public site, sending KESTREL information to an outside site, application, or AI service, and using a KESTREL account name, email address, or authenticator to create or reach an account elsewhere.
 
 ## PL-8
 

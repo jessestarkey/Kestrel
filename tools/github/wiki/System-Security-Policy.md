@@ -121,6 +121,7 @@ Every document in the framework, with its tier, owner, and scope.
 | [Media Protection Procedures](Media-Protection-Procedures) | Standard | Fleet Operations and IT Operations | All | Government staff with a KESTREL account, Performer and subcontractor staff, Vendor support staff |
 | The ISSM's training procedures | Procedure | ISSM | All | All |
 | The Security Team's logging procedures | Procedure | Security Team | All | Government staff with a KESTREL account, Performer and subcontractor staff, CSSP analysts |
+| [KESTREL Rules of Behavior](Rules-of-Behavior) | Standard | ISSM | All | All |
 
 ---
 
