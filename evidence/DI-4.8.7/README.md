@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-05-12, on the demo clock |
+| Story | [DI-4.8](https://github.com/jessestarkey/Kestrel/issues/263) |
+| Issue | [#270](https://github.com/jessestarkey/Kestrel/issues/270) |
 | Performed by | Security Team, with the ISSM |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-103](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-7 (partial) |
 
 ## What Was Done

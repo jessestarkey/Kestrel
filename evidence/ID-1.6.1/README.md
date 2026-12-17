@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-1.6](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [ID-1.6](https://github.com/jessestarkey/Kestrel/issues/29) |
+| Issue | [#30](https://github.com/jessestarkey/Kestrel/issues/30) |
 | Performed by | Owen Pritchard and Lena Marsh, Tier 0 administrators |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-PENDING |
+| Approved by | Configuration Control Board, through AMP version 2.6 and CCB-2027-100 |
 | Controls supported | AC-3(12) (partial) |
 
 ## What Was Done
@@ -25,7 +25,7 @@ The tenant's default application management policy stops any application from ad
 | [The tenant baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/tenant-baseline.yaml) | Real, in this repository |
 | [The consent and application credential settings](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/entra/tenant.tf) | Real, in this repository |
 | [The Tier 0 detections](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/identity-tier0.yaml) | Real, in this repository |
-| [AMP version NEXT](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#12-third-party-and-vendor-access), Section 12 | Real, in this repository |
+| [AMP version 2.6](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#12-third-party-and-vendor-access), Section 12 | Real, in this repository |
 | The applied tenant settings and the first consent requests | Notional, would exist in a live system |
 
 ## How It Was Verified

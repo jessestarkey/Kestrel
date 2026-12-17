@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.12 |
-| Date | 2028-03-27 |
+| ASP Version | 1.13 |
+| Date | 2028-05-12 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -42,6 +42,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.10 | 2028-01-30 | PMO ISSE | Took add-ons into intake in Section 1, with a field naming the product each extends, for SABER v2.0's change to AP-1.2.1 |
 | 1.11 | 2028-03-01 | PMO ISSE, with the Platform Team | Added install script suppression, malware scanning and quarantine, base image lineage, IaC scanning with its misconfiguration baseline, and the network policy gate to Section 3, and the network policy setting to the appendix. Added pipeline credentials to Section 3, and the branch protection standard, the approval record, separation of duties, and release bundle integrity to Section 5 |
 | 1.12 | 2028-03-27 | PMO ISSE, with the Platform Team | Recorded the secure coding standard as a checked file, added the unbounded C string functions to the prohibited list. Added error handling, build hardening with its binary check, container hardening, and the hardening waiver register to Section 3 |
+| 1.13 | 2028-05-12 | PMO ISSE, with the Platform Team | Added the application security requirements baseline, its control trace, and a traceability appendix to Section 2, and secret scanning to Section 3. Added the release risk model, the go/no-go gate, and its override rule to Section 5 |
 
 ---
 
@@ -104,7 +105,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 **Control traceability.** Every control the applications implement is allocated in the register, with the requirements that stand behind it. The appendix shows the trace. The SCTM stays the record of every control in the system, and this trace is the finer grain an engineer builds against. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/check.py) reads the SCTM and fails on an allocated control outside the approved set, or on one with no active requirement. A change to the tailored baseline, or to which controls an application carries, therefore reopens the allocation before it can pass.
 
-**What a requirement must say.** A requirement is written so that a test case follows from it directly. Each names the behavior, the limit or value, and the data it applies to. A cryptographic requirement names the algorithm, the key length, where the key comes from, and the data classes it protects, never "encrypt data at rest." Requirements consume the program's own services, namely Entra ID for sign-in, the policy decision service for data access, Key Vault for keys, and the shared logging library. The logging requirement points at Application/API Logging (`DE-2.4`) rather than defining an event list per application.
+**What a requirement must say.** A requirement is written so that a test case follows from it directly. Each names the behavior, the limit or value, and the data it applies to. A cryptographic requirement names the algorithm, the key length, where the key comes from, and the data classes it protects, never a bare instruction to encrypt data at rest. Requirements consume the program's own services, namely Entra ID for sign-in, the policy decision service for data access, Key Vault for keys, and the shared logging library. The logging requirement points at Application/API Logging (`DE-2.4`) rather than defining an event list per application.
 
 **The standing requirements.**
 

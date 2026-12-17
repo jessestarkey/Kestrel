@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-1.8](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [DA-1.8](https://github.com/jessestarkey/Kestrel/issues/993) |
+| Issue | [#995](https://github.com/jessestarkey/Kestrel/issues/995) |
 | Performed by | Fleet Operations, with the Data Team and IT Operations |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-104](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | MP-2 (partial), MP-4 (partial), MP-5 (partial), MP-5(3) (partial), MP-7 (partial) |
 
 ## What Was Done

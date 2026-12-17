@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-05-12, on the demo clock |
+| Story | [DI-1.4](https://github.com/jessestarkey/Kestrel/issues/197) |
+| Issue | [#198](https://github.com/jessestarkey/Kestrel/issues/198) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-103](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-6(1) (partial) |
 
 ## What Was Done
 
 The Security Team's access to the inventory is now defined as code. Its group holds only the view role on the inventory's Assets schema. Discovery's integration accounts write records, and the Platform Team manages the schema. The CSSP gets no direct access and sees asset context only through the enrichment on each alert.
 
-For each discovery and tagging source, the file names the read role the Security Team's group already holds in the role catalog: Azure Reader for Resource Graph and tag compliance, Security Reader for Defender for Endpoint's device inventory, and the Splunk user role for the lookup. A check fails if a Security Team or CSSP group holds a role that changes the inventory, if a member is neither a catalog group nor a discovery account, or if the group holds any administrative role.
+For each discovery and tagging source, the file names the read role the Security Team's group already holds in the role catalog. These are Azure Reader for Resource Graph and tag compliance, Security Reader for Defender for Endpoint's device inventory, and the Splunk user role for the lookup. A check fails if a Security Team or CSSP group holds a role that changes the inventory, or if a member is neither a catalog group nor a discovery account. It also fails if the group holds any administrative role.
 
 Item to confirm on a live system: the Assets object schema role names and their rights.
 

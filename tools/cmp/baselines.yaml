@@ -258,6 +258,33 @@ baselines:
   # Baselines built alongside this plan's approval for network devices, storage, and
   # platform services and applications are added below, each under its class.
 
+  - id: insecure-protocols
+    name: Prohibited protocols, their replacements, and the cleartext each rule still permits
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/insecure-protocols.yaml]
+    checked_by: infra/network/check_insecure_protocols.py
+    cmp_section: 6
+    status: built
+
+  - id: waf-policies
+    name: Per-application web application firewall policies
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/waf.yaml, infra/landing-zone/edge]
+    checked_by: infra/network/check_waf.py
+    cmp_section: 10
+    status: built
+
+  - id: trusted-dns
+    name: Recursive resolvers, response policy, and KESTREL's signed public zone
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/dns.yaml, infra/ansible/roles/dns_security]
+    checked_by: infra/network/check_dns.py
+    cmp_section: 12
+    status: built
+
   - id: network-device-baselines
     name: Network device hardening baselines, management plane, and IPv6 disposition
     class: network

@@ -67,7 +67,8 @@ rule_sets:
 #
 # An alert path moves to blocking after 30 days without an unexplained false positive,
 # with the Security Team's approval (CMP Section 11). The check fails once a path has sat
-# in alert past its 30 days, unless the board has extended it.
+# in alert past its 30 days, unless an extension under the board decision that set the
+# window runs past the demo clock.
 modes:
   inbound: { mode: block }
   circuit: { mode: block }
@@ -77,4 +78,11 @@ modes:
     alert_since: 2028-03-27
     promote_after_days: 30
     approver: Security Team (ISSO, Kendra Voss)
-    extension: null
+    # No component carried traffic by the end of the first window, so the paths raised no
+    # alerts to tune. The approver extended the window under CCB-2027-097's open condition.
+    extension:
+      decision: CCB-2027-097
+      recorded: 2028-04-24
+      by: Security Team (ISSO, Kendra Voss)
+      until: 2028-07-31
+      reason: The 30 days run once the first workloads carry traffic. The promotion decision is due 2028-07-31, 30 days after Phase 2 opens on 2028-07-01, and a further extension needs its own record.

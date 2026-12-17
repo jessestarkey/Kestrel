@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-03-27T00:00:00Z",
-      "version": "2028-03-27",
+      "last-modified": "2028-05-12T00:00:00Z",
+      "version": "2028-05-12",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -51,6 +51,18 @@
           "finding"
         ],
         "collected": "2028-02-04T00:00:00Z"
+      },
+      {
+        "uuid": "16aaad61-22ae-5f09-93d9-af3f35b5f2a6",
+        "title": "POAM-2028-004: how the weakness was found",
+        "description": "Found by review from Continuous monitoring, RK-1.8.2 2028-04 review.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2028-04-28T00:00:00Z"
       }
     ],
     "risks": [
@@ -74,7 +86,7 @@
                 "title": "Split the VDI spoke's host pool range so the CSSP pool has its own subnet",
                 "timing": {
                   "on-date": {
-                    "date": "2028-04-30T00:00:00Z"
+                    "date": "2028-05-31T00:00:00Z"
                   }
                 }
               },
@@ -192,6 +204,49 @@
             "observation-uuid": "59615a0a-943e-5b01-b05e-9fa6e0e6787d"
           }
         ]
+      },
+      {
+        "uuid": "8b32dee3-df03-54eb-86cb-9a0cb5d3555a",
+        "title": "POAM-2028-004",
+        "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
+        "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Security Team.",
+        "status": "open",
+        "deadline": "2028-08-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "fb297c54-2b4f-50f2-864e-213b149c2382",
+            "lifecycle": "planned",
+            "title": "POAM-2028-004 remediation",
+            "description": "The Platform Team and each product's owner to build the models on the register's engine, and the PMO ISSE for each design gate review",
+            "tasks": [
+              {
+                "uuid": "3b236376-aae5-5945-bf53-2b58cc98e857",
+                "type": "milestone",
+                "title": "Model GitLab",
+                "timing": {
+                  "on-date": {
+                    "date": "2028-06-30T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "0bce8c7a-3323-504a-8efb-7ee25767a012",
+                "type": "milestone",
+                "title": "Model the seven platform products due 2028-04-30 and review their gates",
+                "timing": {
+                  "on-date": {
+                    "date": "2028-08-31T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "16aaad61-22ae-5f09-93d9-af3f35b5f2a6"
+          }
+        ]
       }
     ],
     "poam-items": [
@@ -255,6 +310,27 @@
         "related-risks": [
           {
             "risk-uuid": "db65bfa8-7f57-5f8a-8b89-e50351b49702"
+          }
+        ]
+      },
+      {
+        "uuid": "f6d5416f-9254-5203-a3d5-2a864b5eccba",
+        "title": "POAM-2028-004",
+        "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2028-004"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "16aaad61-22ae-5f09-93d9-af3f35b5f2a6"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "8b32dee3-df03-54eb-86cb-9a0cb5d3555a"
           }
         ]
       }

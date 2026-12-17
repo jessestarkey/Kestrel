@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [AP-2.4](https://github.com/jessestarkey/Kestrel/issues/517) |
+| Issue | [#518](https://github.com/jessestarkey/Kestrel/issues/518) |
 | Performed by | Platform Team, with the Security Team (Kendra Voss, ISSO) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-101](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-5(7) (partial) |
 
 ## What Was Done
@@ -31,7 +31,7 @@ A merge request approval policy holds any new secret finding, of any severity an
 
 ## How It Was Verified
 
-- [The secret scanning check](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/check_secret_detection.py) fails if secret detection stops running in every pipeline, if the ruleset is read from anything but a templates release, or if a dismissed or lower-severity secret could merge without the Security Team. It also fails if the pipeline ruleset and the hook's rules differ.
+- [The secret scanning check](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/check_secret_detection.py) fails if secret detection stops running in every pipeline, or if the ruleset is read from anything but a templates release. It also fails if a dismissed or lower-severity secret could merge without the Security Team. It also fails if the pipeline ruleset and the hook's rules differ.
 - [Its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/test_check_secret_detection.py) proves the check rejects 19 broken copies of the settings and the policies, each for its own reason.
 - Gitleaks v8.24.2 ran the program rules against sample files with each format and found every secret, while passing each variable reference and placeholder.
 - GitLab's pipeline secret detection, scan execution policy, and merge request approval policy documentation was read for the ruleset passthrough, the remote ruleset variable, and the secret_detection scanner value.

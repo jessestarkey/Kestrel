@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-3.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [ID-3.2](https://github.com/jessestarkey/Kestrel/issues/98) |
+| Issue | [#99](https://github.com/jessestarkey/Kestrel/issues/99) |
 | Performed by | Platform Team (Tier 0 administrators Owen Pritchard and Lena Marsh), with Tomás Herrera (ISSO) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-101](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-9 (partial) |
 
 ## What Was Done
@@ -18,7 +18,7 @@ A service account is now created only through a Service Account Request in the K
 
 The inventory holds seven directory service accounts, each in its owner's Service Accounts OU. These are the AD FS farm's gMSA, the CyberArk and Infoblox automation accounts, the Keyfactor and Veeam service accounts, and the bind accounts of the firewalls and the fabric. Each existed in the repository already, named in configuration, but none had a request, an owner, or a record. One application account, Dependency-Track's Jira user, is listed with its token in the secrets register.
 
-A new Ansible role builds every account from the inventory. It makes the forest's Key Distribution Service root key once, builds each gMSA with only its named hosts allowed to read the password, and creates the other accounts with a random password the CPM replaces at onboarding. Every non-gMSA account joins a group the Windows baseline denies interactive, remote desktop, and batch sign-in.
+A new Ansible role builds every account from the inventory. It makes the forest's Key Distribution Service root key once, and builds each gMSA so only its named hosts may read the password. It creates the other accounts with a random password the CPM replaces at onboarding. Every non-gMSA account joins a group the Windows baseline denies interactive, remote desktop, and batch sign-in.
 
 ## Artifacts
 
@@ -31,7 +31,7 @@ A new Ansible role builds every account from the inventory. It makes the forest'
 
 ## How It Was Verified
 
-- [The service account check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_service_accounts.py) fails if any file under infra names a service account the inventory does not hold, if an account lacks its request, owner OU, tier, or purpose, or if an account sits outside the data center and the alternate site.
+- [The service account check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_service_accounts.py) fails if any file under infra names a service account the inventory does not hold, or if an account lacks its request, owner OU, tier, or purpose. It also fails if an account sits outside the data center and the alternate site.
 - [Its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/test_check_service_accounts.py) proves the check rejects 17 broken copies of the inventory, each for its own reason.
 - The Ansible settings test confirms each owner has a directory OU, each gMSA's retrievers group is built from an inventory host group with hosts, and the AD FS farm runs under the registered gMSA.
 - The KDS root key and New-ADServiceAccount parameters were checked against Microsoft's gMSA getting started guide and its KDS root key page.

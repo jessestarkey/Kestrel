@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-05-12, on the demo clock |
+| Story | [NE-1.3](https://github.com/jessestarkey/Kestrel/issues/332) |
+| Issue | [#335](https://github.com/jessestarkey/Kestrel/issues/335) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-102](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None directly, since it applies the segmentation and transmission protection other outcomes hold |
 
 ## What Was Done
@@ -36,4 +36,4 @@ No exception exists today. The payload processing workstation would become the o
 
 ## How It Was Verified
 
-- The test accepts a complete sample exception, then rejects it with each condition broken in turn: a segment outside the plan, no peers, no tunnel or reason, no monitoring, no PPS entry, no board decision, a passed review date, and a protocol the register does not prohibit.
+- The test accepts a complete sample exception, then rejects it with each condition broken in turn. These are a segment outside the plan, no peers, no tunnel or reason, no monitoring, no PPS entry, no board decision, a passed review date, and a protocol the register does not prohibit.

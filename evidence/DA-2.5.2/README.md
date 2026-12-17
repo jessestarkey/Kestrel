@@ -31,7 +31,7 @@ No tier was left without a class, so none was removed. The platform-managed tier
 | [The key ownership file](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/ownership.yaml), with [its check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/check_ownership.py) and its test | Real, in this repository |
 | [The key register](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/cmk-register.yaml), with each key's classes | Real, in this repository |
 | [The encryption compliance comparison](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/encryption_compliance.py), with its test | Real, in this repository |
-| [The KMP](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan), Section 2, version NEXT | Real, in this repository |
+| [The KMP](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan), Section 2, version 1.1 | Real, in this repository |
 
 ## How It Was Verified
 

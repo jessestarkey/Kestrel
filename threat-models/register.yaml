@@ -64,21 +64,24 @@ models:
     intake: gitlab.yaml
     rigor: full
     status: pending
-    due: 2028-03-31
+    # Due 2028-03-31, re-dated under POAM-2028-004.
+    due: 2028-06-30
 
   - id: TM-003
     application: Artifactory
     intake: artifactory.yaml
     rigor: data-flow
     status: pending
-    due: 2028-03-31
+    # Due 2028-03-31, re-dated under POAM-2028-004.
+    due: 2028-06-30
 
   - id: TM-004
     application: Dependency-Track
     intake: dependency-track.yaml
     rigor: data-flow
     status: pending
-    due: 2028-03-31
+    # Due 2028-03-31, re-dated under POAM-2028-004.
+    due: 2028-06-30
 
   - id: TM-005
     application: Onboard detection
@@ -134,46 +137,53 @@ models:
     intake: jira.yaml
     rigor: data-flow
     status: pending
-    due: 2028-04-30
+    # Due 2028-04-30, re-dated under POAM-2028-004.
+    due: 2028-08-31
 
   - id: TM-013
     application: Splunk Enterprise, Enterprise Security, and SOAR
     intake: splunk.yaml
     rigor: data-flow
     status: pending
-    due: 2028-04-30
+    # Due 2028-04-30, re-dated under POAM-2028-004.
+    due: 2028-08-31
 
   - id: TM-014
     application: Privileged Access Manager
     intake: cyberark.yaml
     rigor: full
     status: pending
-    due: 2028-04-30
+    # Due 2028-04-30, re-dated under POAM-2028-004.
+    due: 2028-08-31
 
   - id: TM-015
     application: Keyfactor Command
     intake: keyfactor.yaml
     rigor: data-flow
     status: pending
-    due: 2028-04-30
+    # Due 2028-04-30, re-dated under POAM-2028-004.
+    due: 2028-08-31
 
   - id: TM-016
     application: Panorama
     intake: panorama.yaml
     rigor: data-flow
     status: pending
-    due: 2028-04-30
+    # Due 2028-04-30, re-dated under POAM-2028-004.
+    due: 2028-08-31
 
   - id: TM-017
     application: Pomerium Enterprise
     intake: pomerium.yaml
     rigor: data-flow
     status: pending
-    due: 2028-04-30
+    # Due 2028-04-30, re-dated under POAM-2028-004.
+    due: 2028-08-31
 
   - id: TM-018
     application: Ansible Automation Platform
     intake: aap.yaml
     rigor: data-flow
     status: pending
-    due: 2028-04-30
+    # Due 2028-04-30, re-dated under POAM-2028-004.
+    due: 2028-08-31

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-05-12, on the demo clock |
+| Story | [NE-2.6](https://github.com/jessestarkey/Kestrel/issues/394) |
+| Issue | [#398](https://github.com/jessestarkey/Kestrel/issues/398) |
 | Performed by | Platform Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-102](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None directly, since it binds the SI-10 policy to the endpoints in the request path |
 
 ## What Was Done

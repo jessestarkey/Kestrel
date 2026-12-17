@@ -9,7 +9,7 @@
 | Story | [ID-4.7](https://github.com/jessestarkey/Kestrel/issues/166) |
 | Issue | [#167](https://github.com/jessestarkey/Kestrel/issues/167) |
 | Performed by | Security Team (Marcus Oyelaran, ISSM), with each system-owning team lead |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-2027-095 |
+| Approved by | Configuration Control Board, through AMP version 2.5 and CCB-2027-095 |
 | Controls supported | PS-7 (partial), MA-4 (partial) |
 
 ## What Was Done

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-05-12, on the demo clock |
+| Story | [DI-2.4](https://github.com/jessestarkey/Kestrel/issues/214) |
+| Issue | [#218](https://github.com/jessestarkey/Kestrel/issues/218) |
 | Performed by | IT Operations, with the Security Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-103](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | MA-3 (full), MA-3(1) (partial), MA-3(2) (partial), MA-3(3) (full) |
 
 ## What Was Done
@@ -29,4 +29,4 @@ Fleet tools stay with Maintenance Tool and Diagnostic Equipment Inspection, as t
 
 ## How It Was Verified
 
-The maintenance check passes, and its test rejects a tool approved by its own team, one past its review, and a vendor laptop that simply leaves.
+The maintenance check passes, and its test rejects a tool approved by its own team, one past its review, and a vendor laptop that leaves.

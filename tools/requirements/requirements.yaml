@@ -274,7 +274,7 @@ baseline:
   version: '1.0'
   reviewed_by: [Security Team, Platform Team lead, mission team leads, ML lead Ingrid Solberg]
   approved_by: Configuration Control Board
-  decision: CCB-PENDING
-  date: DATE-PENDING
+  decision: CCB-2027-104
+  date: 2028-05-12
   digest: e1caabefa74bad1e9d22563d8f577087ebf040a1dda73c00d2fa51be8f53a4a4
 changes: []

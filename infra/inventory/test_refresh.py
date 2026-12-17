@@ -1,7 +1,7 @@
 """Prove refresh.py rejects a broken refresh register, on a fixed date.
 
 Each case edits a copy of refresh.yaml, or of the sample Assets export, and runs the
-forecast on 2028-03-27.
+forecast on 2028-05-12.
 Run from the repository root: python infra/inventory/test_refresh.py
 """
 import json, os, subprocess, sys, tempfile
@@ -9,13 +9,13 @@ import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'refresh.yaml'), encoding='utf-8').read()
 ASSETS = json.load(open(os.path.join(HERE, 'fixtures', 'inventory.json'), encoding='utf-8'))
-AS_OF = '2028-03-27'
+AS_OF = '2028-05-12'
 CASES = {
     'a platform inside its lead time with no plan': ('    lead_days: 540\n    refresh: null\n\n  - platform: Windows Server 2022',
                                                      '    lead_days: 2000\n    refresh: null\n\n  - platform: Windows Server 2022'),
     'a refresh finishing after support ends': ('      completes: 2028-09-15\n', '      completes: 2028-11-30\n'),
     'a platform past support with nothing authorizing it': ('    kept_past_support:\n      by: CCSD tailoring action 3\n      offsetting: [Its own OT zone segment, Threat Prevention at its single conduit, Trellix Application Control, Tighter Guardian and Splunk thresholds]\n      until: 2028-12-31\n', ''),
-    'an authority that is no acceptance in force': ('      by: ACC-PENDING\n', '      by: ACC-2028-777\n'),
+    'an authority that is no acceptance in force': ('      by: ACC-2028-004\n', '      by: ACC-2028-777\n'),
     'staying past support with no offsetting controls': ('      offsetting: [pg_hba.conf admits only the controller nodes, The host sits in the management segment, pgaudit records DDL and role changes]\n', ''),
     'an authority ending before the refresh does': ('      until: 2028-06-30\n', '      until: 2028-05-31\n'),
     'a refresh plan with no owner': ('      owner: Platform Team\n      record: The image', '      record: The image'),

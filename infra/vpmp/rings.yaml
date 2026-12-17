@@ -1,7 +1,7 @@
 # KESTREL's patch rings, and what patches each host. DI-4.8.3 and DI-4.8.4, under VPMP
 # Sections 3 and 7.
 #
-# Every host in the Ansible inventory is patched by exactly one path. Windows hosts take
+# Every host in the Ansible inventory is patched by one path, and only one. Windows hosts take
 # Configuration Manager's monthly software update group through a phased deployment, one
 # phase per ring. RHEL hosts take the month's frozen repository snapshot through
 # patch-servers.yml, one ring at a time. Vendor appliances and management controllers

@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.5 |
-| Date | 2028-03-27 |
+| AMP Version | 2.6 |
+| Date | 2028-05-12 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -48,6 +48,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.3 | 2028-02-02 | KESTREL ISSM | Rewrote Section 3's Key Vault rows by secret class, since Key Vault rotation policies cover keys only, and added the secrets register, the secret rotator, owner replacement, and expiry alerts |
 | 2.4 | 2028-03-01 | KESTREL ISSM | Moved the Veeam accounts to two Tier 0 safes under the new KESTREL Tier 0 Backup Operators group, and added Veeam's roles to the Appendix (RC-2.1.1) |
 | 2.5 | 2028-03-27 | KESTREL ISSM | Built single sign-on from a register in Section 8, with AD FS for the data center and a hardened protocol profile. Rewrote Section 12 around per-case vendor approval levels, the vendor support safes, monitoring, and automatic end of engagement. Added the KESTREL Vendor Support Engineers group to the Appendix (ID-2.3, ID-4.7) |
+| 2.6 | 2028-05-12 | KESTREL ISSM | Added card binding, revocation times, and degraded revocation checking to Section 2, and Tier 0 rotation to Section 3. Added the non-privileged baseline, the role catalog, service accounts, and unauthenticated actions to Sections 4 and 5. Set sign-in frequency, token, idle, and device lock limits in Section 7, named Gitleaks in Section 9, and added Tier 0 infrastructure hardening to Section 10 and application consent to Section 12. Corrected the cached revocation rule in Section 2 and the device-bound token claim in Section 7 |
 
 ---
 

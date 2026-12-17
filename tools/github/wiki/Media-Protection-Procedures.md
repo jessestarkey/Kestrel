@@ -18,7 +18,7 @@ These procedures set which removable media KESTREL permits, how each kind is mar
 |---|---|
 | Program / System Name | KESTREL |
 | Procedure Version | 1.0 |
-| Date | DATE-PENDING |
+| Date | 2028-05-12 |
 | Prepared By | Fleet Operations, with the Data Team for government media and IT Operations for drives leaving service |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -29,7 +29,7 @@ These procedures set which removable media KESTREL permits, how each kind is mar
 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
-| 1.0 | DATE-PENDING | Fleet Operations | Initial procedures, approved by the Configuration Control Board in decision CCB-PENDING. Sets the three permitted classes, their marking, and their handling and transport (DA-1.8.1 and DA-1.8.2) |
+| 1.0 | 2028-05-12 | Fleet Operations | Initial procedures, approved by the Configuration Control Board in decision CCB-2027-104. Sets the three permitted classes, their marking, and their handling and transport (DA-1.8.1 and DA-1.8.2) |
 
 ---
 
@@ -93,11 +93,11 @@ The technical half of the prohibition belongs to Execution and Device Control (`
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-PENDING](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD and the ISSM's review of the key loader rules (Notional).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-104](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD and the ISSM's review of the key loader rules (Notional).
 
 **Circulated To:** Fleet Operations, the Data Team, IT Operations, the Platform Team, the Security Team, the key custodians, and the PSO.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-05-12.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff can read. The page's version history is the record of each revision.
 

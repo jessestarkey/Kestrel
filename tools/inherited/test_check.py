@@ -9,15 +9,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = open(os.path.join(HERE, 'providers.yaml'), encoding='utf-8').read()
 CASES = {
     'a provider the SCTM cites is missing': ('  pki:\n    name: DoD PKI\n', '  pki-old:\n    name: DoD PKI\n'),
-    'an expired authorization': ('    expires: 2028-04-15\n', '    expires: 2027-04-15\n'),
-    'a provider not verified this quarter': ('    last_verified: 2028-01-08\n    crm: { version: 2026.1', '    last_verified: 2027-03-01\n    crm: { version: 2026.1'),
+    'an expired authorization': ('    expires: 2031-04-03\n', '    expires: 2027-04-15\n'),
+    'a provider not verified this quarter': ('    last_verified: 2028-04-07\n    crm: { version: 2026.1', '    last_verified: 2027-03-01\n    crm: { version: 2026.1'),
     'a lapsed status': ('    granted: 2026-02-20\n    expires: 2029-02-20\n    status: current', '    granted: 2026-02-20\n    expires: 2029-02-20\n    status: suspended'),
     'a cloud service with no CRM integrated': ('    crm: { version: 2027.2, integrated: 2027-07-14 }\n', ''),
     'an open item with no owner': ('    needed_by: 2028-07-01\n    owner: ML Team, with the ISSM\n', '    needed_by: 2028-07-01\n'),
     'an item blocking an unknown outcome': ('    blocks: DE-1.1\n', '    blocks: DE-9.9\n'),
     'a confirmed item with no result': ('    result: Available in both US Gov regions\n', ''),
     'an overdue item with no fallback': ('    fallback: Enforce FQDN egress only', '    plan_b: Enforce FQDN egress only'),
-    'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team, with the ISSM\n    chased: 2028-01-29\n    follow_up: 2028-04-28', '    needed_by: 2027-12-15\n    owner: Platform Team, with the ISSM\n    chased: 2028-01-29\n    follow_up: 2028-09-15'),
+    'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team, with the ISSM\n    chased: 2028-05-12\n    follow_up: 2028-06-30', '    needed_by: 2027-12-15\n    owner: Platform Team, with the ISSM\n    chased: 2028-05-12\n    follow_up: 2028-09-15'),
 }
 
 failed = []

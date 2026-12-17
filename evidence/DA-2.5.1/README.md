@@ -31,7 +31,7 @@ Items to confirm on a live system:
 | Artifact | Kind |
 |---|---|
 | [The key ownership file](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/ownership.yaml), with [its check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/check_ownership.py) and its test | Real, in this repository |
-| [The KMP](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan), Section 2, version NEXT | Real, in this repository |
+| [The KMP](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan), Section 2, version 1.1 | Real, in this repository |
 | The board's yearly review of the decision | Notional |
 
 ## How It Was Verified

@@ -16,7 +16,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 |---|---|
 | Program / System Name | KESTREL |
 | DMP Version | 1.0 |
-| Date | DATE-PENDING |
+| Date | 2028-05-12 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -28,7 +28,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 0.1 | 2026-11-26 | Data Team lead | Initial draft for Configuration Control Board review |
-| 1.0 | DATE-PENDING | Data Team lead, with the intelligence mission leads and the privacy officer | Approved by the Configuration Control Board in decision CCB-PENDING. Made the retention schedule and minimization rules a checked file, with a governing schedule for every record class. Lengthened identity records to 6 years after the account ends and code and configuration to 5 years after retirement, as GRS 3.2 item 031 and GRS 3.1 item 030 require. Named a disposition method for every class (DA-1.9.1 to DA-1.9.4) |
+| 1.0 | 2028-05-12 | Data Team lead, with the intelligence mission leads and the privacy officer | Approved by the Configuration Control Board in decision CCB-2027-104. Made the retention schedule and minimization rules a checked file, with a governing schedule for every record class. Lengthened identity records to 6 years after the account ends and code and configuration to 5 years after retirement, as GRS 3.2 item 031 and GRS 3.1 item 030 require. Named a disposition method for every class (DA-1.9.1 to DA-1.9.4) |
 
 ---
 
@@ -146,7 +146,7 @@ The privacy officer's approved techniques already apply to training and test dat
 
 *Traces to DA-1.9.2, DA-1.9.3, and DA-2.1.1.*
 
-**How it is kept.** The retention schedule and the minimization rules are kept in [`tools/dmp/dmp.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/dmp.yaml), and the tables below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/wiki.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/check.py) in the Validate infrastructure workflow holds the file to the CCSD and to the records schedules it cites. It fails when an information type has no entry, when a GRS item carries the wrong disposition authority or a shorter period than NARA sets, or when a type holding personal information lacks the privacy officer's approval.
+**How it is kept.** The retention schedule and the minimization rules are kept in [`tools/dmp/dmp.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/dmp.yaml), and the tables below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/wiki.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/dmp/check.py) in the Validate infrastructure workflow holds the file to the CCSD and to the records schedules it cites. It fails when an information type has no entry, or when a GRS item carries the wrong disposition authority or a shorter period than NARA sets. It also fails when a type holding personal information lacks the privacy officer's approval.
 
 **Retention and disposition.** Each of the CCSD's 18 information types has one or more record classes. Each class names how long it is kept, how it is disposed of, and the schedule that governs it. The intelligence mission leads approve the periods for mission data, the privacy officer approves every type that holds personal information, and the owner the CCSD names approves the rest. Object Lock holds each record until its period ends.
 
@@ -250,17 +250,17 @@ An exception is requested in Jira with the reason. The zone's data owner and the
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-PENDING](Configuration-Control-Board-Decision-Log). Before it did, the intelligence mission leads approved the retention periods for their data, and the privacy officer approved the handling of personal information and every minimization rule (Notional). The Security Team reviewed the plan against the SADD's Data design. Rules marked from Phase 2 or Phase 3 take effect when their components arrive.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-104](Configuration-Control-Board-Decision-Log). Before it did, the intelligence mission leads approved the retention periods for their data, and the privacy officer approved the handling of personal information and every minimization rule (Notional). The Security Team reviewed the plan against the SADD's Data design. Rules marked from Phase 2 or Phase 3 take effect when their components arrive.
 
 **Circulated To:** the Data Team, the mission teams, the ML Team, the Platform Team, the Security Team, the privacy officer, the foreign disclosure officer, the PSO, and the component records officer.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-05-12.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff can read. The page's version history is the record of each revision.
 
 **Distribution:** The plan is CUI, since it shows where KESTREL's data sits and how it is protected. It goes to the roles above, the SCA, and the AO, and leaves Confluence only as an export marked CUI.
 
-**Modification Rights:** Only the Data Team lead edits the page. A change to a retention period, a minimization rule, or a schedule citation goes through the same approvers as the first version, and takes effect once the Configuration Control Board approves it and its version history row is added.
+**Modification Rights:** Only the Data Team lead edits the page. A change to a retention period, a minimization rule, or a schedule citation goes through the same approvers as the first version. It takes effect once the Configuration Control Board approves it and its version history row is added.
 
 ---
 

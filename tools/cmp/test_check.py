@@ -47,7 +47,7 @@ CASES = {
     'a roles table missing a section author': (None, text(r'^\| Fleet Operations \| Writes', '| Fleet team | Writes'), 'does not name the Fleet Operations'),
     'a generated table edited by hand': (None, text(r'^\| Segment plan \|', '| Segment map |'), 'differs from baselines.yaml'),
     'an approval date that is not the version\'s': (None, text(r'^\*\*Approval Date:\*\* .*$', '**Approval Date:** 2026-01-01.'), 'approval date must be the date'),
-    'an approval with no decision': (None, text(r'approved version 1\.0 in \[CCB-[0-9A-Z-]+\]', 'approved version 1.0 in [a meeting]'), 'and its decision'),
+    'an approval with no decision': (None, text(r'^\*\*Approved By:\*\* .*$', '**Approved By:** The Configuration Control Board, chaired by the chief engineer, in a meeting.'), 'and its decision'),
     'no modification rights': (None, text(r'^\*\*Modification Rights:\*\*', '**Edits:**'), 'must set Modification Rights'),
 }
 

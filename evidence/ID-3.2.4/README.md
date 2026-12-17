@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-3.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [ID-3.2](https://github.com/jessestarkey/Kestrel/issues/98) |
+| Issue | [#102](https://github.com/jessestarkey/Kestrel/issues/102) |
 | Performed by | Platform Team (Tier 0 administrators Owen Pritchard and Lena Marsh), with Tomás Herrera (ISSO) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-101](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-9 (partial) |
 
 ## What Was Done
@@ -29,6 +29,6 @@ Each password sits in a CyberArk safe of the account's own tier, which the CPM m
 
 ## How It Was Verified
 
-- [The service account check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_service_accounts.py) fails if a secret account gives no reason, if its safe is not CPM-managed or belongs to another tier, or if a directory bind password rotates apart from the apply that pushes it.
+- [The service account check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_service_accounts.py) fails if a secret account gives no reason, or if its safe is not CPM-managed or belongs to another tier. It also fails if a directory bind password rotates apart from the apply that pushes it.
 - [Its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/test_check_service_accounts.py) proves the check rejects 17 broken copies of the inventory, each for its own reason.
 - The privileged access check and the CyberArk settings test still pass with the two new safes.

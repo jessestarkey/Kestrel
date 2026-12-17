@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-2.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [ID-2.2](https://github.com/jessestarkey/Kestrel/issues/64) |
+| Issue | [#66](https://github.com/jessestarkey/Kestrel/issues/66) |
 | Performed by | IT Operations, with the Program Office for DoD revocation requests |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-PENDING |
+| Approved by | Configuration Control Board, through AMP version 2.6 and CCB-2027-100 |
 | Controls supported | IA-5 (partial) |
 
 ## What Was Done
@@ -25,7 +25,7 @@ Expiry is DoD's to manage. A reissued card is bound again before the old binding
 | [The credential register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/credentials.yaml) | Real, in this repository |
 | [The revocation playbook](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/revoke-cac-binding.yml) | Real, in this repository |
 | [The card binding playbook](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/bind-cac.yml) | Real, in this repository |
-| [AMP version NEXT](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#2-authentication-policy), Section 2 | Real, in this repository |
+| [AMP version 2.6](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#2-authentication-policy), Section 2 | Real, in this repository |
 | Revocation runs and the DoD revocation requests | Notional, would exist in a live system |
 
 ## How It Was Verified

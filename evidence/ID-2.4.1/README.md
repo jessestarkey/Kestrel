@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [ID-2.4](https://github.com/jessestarkey/Kestrel/issues/74) |
+| Issue | [#75](https://github.com/jessestarkey/Kestrel/issues/75) |
 | Performed by | IT Operations, with the Platform Team's Tier 0 administrators (Owen Pritchard and Lena Marsh) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-101](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-6 (partial) |
 
 ## What Was Done
@@ -32,7 +32,7 @@ In Active Directory, no user may join a computer to the domain, since each joine
 
 ## How It Was Verified
 
-- [The non-privileged access check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_non_privileged.py) fails if any default permission loosens, if user consent is set here instead of in its own outcome, or if the Entra root or the directory role stop building from the file.
+- [The non-privileged access check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_non_privileged.py) fails if any default permission loosens, or if user consent is set here instead of in its own outcome. It also fails if the Entra root or the directory role stop building from the file.
 - The OpenTofu plan test confirms the authorization policy the Entra root would PATCH carries every default permission and keeps the guest settings.
 - [Its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/test_check_non_privileged.py) proves the check rejects 24 broken copies of the two files, each for its own reason.
 - Microsoft Graph's authorizationPolicy and defaultUserRolePermissions reference pages were read for each property name and Microsoft's warning about reading other users.

@@ -27,7 +27,7 @@ Having said that, the inventory is only as complete as its feeds. A host at the 
 | DI-1.1: Asset Inventory and Discovery | Partially Does | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
 | DI-1.2: OT/Legacy Passive Protocol-Aware Discovery | Planned | CM-8, CM-8(3) | [DI-1.2](../04-sip/03-device-and-infrastructure.md#di-12-otlegacy-passive-protocol-aware-discovery) |  |
 | DI-1.3: Resource Tagging and Ownership Strategy | Partially Does | CM-8(4) | [DI-1.3](../04-sip/03-device-and-infrastructure.md#di-13-resource-tagging-and-ownership-strategy) |  |
-| DI-1.4: Security Team Visibility | Planned | AC-6(1) | [DI-1.4](../04-sip/03-device-and-infrastructure.md#di-14-security-team-visibility) |  |
+| DI-1.4: Security Team Visibility | Partially Does | AC-6(1) | [DI-1.4](../04-sip/03-device-and-infrastructure.md#di-14-security-team-visibility) |  |
 
 ## DI-2: Asset Lifecycle
 
@@ -55,8 +55,8 @@ Two paths bypass the normal review, and both are reviewed afterward instead. An 
 |---|---|---|---|---|
 | DI-2.1: Secure Resource Provisioning | Currently Does | CM-6(1) | [DI-2.1](../04-sip/03-device-and-infrastructure.md#di-21-secure-resource-provisioning) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
 | DI-2.2: Asset Lifecycle Change Control | Currently Does | CM-3, CM-3(2), CM-4, CM-4(1) | [DI-2.2](../04-sip/03-device-and-infrastructure.md#di-22-asset-lifecycle-change-control) | CMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#2-change-management) |
-| DI-2.3: Resource Decommissioning Governance | Planned | MP-6, MP-6(1), CM-8, SA-22 | [DI-2.3](../04-sip/03-device-and-infrastructure.md#di-23-resource-decommissioning-governance) | CMP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#3-decommissioning-and-end-of-life) |
-| DI-2.4: Controlled Maintenance and Support | Planned | MA-1, MA-2, MA-3, MA-3(1), MA-3(2), MA-3(3), MA-6, MA-2(2), MA-5(1) | [DI-2.4](../04-sip/03-device-and-infrastructure.md#di-24-controlled-maintenance-and-support) | CMP [Section 14](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#14-maintenance) |
+| DI-2.3: Resource Decommissioning Governance | Partially Does | MP-6, MP-6(1), CM-8, SA-22 | [DI-2.3](../04-sip/03-device-and-infrastructure.md#di-23-resource-decommissioning-governance) | CMP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#3-decommissioning-and-end-of-life) |
+| DI-2.4: Controlled Maintenance and Support | Currently Does | MA-1, MA-2, MA-3, MA-3(1), MA-3(2), MA-3(3), MA-6, MA-2(2), MA-5(1) | [DI-2.4](../04-sip/03-device-and-infrastructure.md#di-24-controlled-maintenance-and-support) | CMP [Section 14](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#14-maintenance) |
 
 ## DI-3: Baseline Configuration Standards
 
@@ -94,7 +94,7 @@ However, three baselines rest on someone other than DISA. Disabling the provider
 |---|---|---|---|---|
 | DI-3.1: Secure Configurations | Currently Does | CM-2, CM-2(2), SC-24 | [DI-3.1](../04-sip/03-device-and-infrastructure.md#di-31-secure-configurations) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) |
 | DI-3.2: Secure Compute Baselines | Currently Does | CM-2, CM-6, CM-7, IA-5 | [DI-3.2](../04-sip/03-device-and-infrastructure.md#di-32-secure-compute-baselines) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) |
-| DI-3.3: Secure Storage Baselines | Planned | CM-2 | [DI-3.3](../04-sip/03-device-and-infrastructure.md#di-33-secure-storage-baselines) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) |
+| DI-3.3: Secure Storage Baselines | Currently Does | CM-2 | [DI-3.3](../04-sip/03-device-and-infrastructure.md#di-33-secure-storage-baselines) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks) |
 | DI-3.4: Secure Platform Services and Application Baselines | Currently Does | CM-2, CM-7 | [DI-3.4](../04-sip/03-device-and-infrastructure.md#di-34-secure-platform-services-and-application-baselines) |  |
 | DI-3.5: Secure OT/Legacy Device Baselines | Planned | CM-2 | [DI-3.5](../04-sip/03-device-and-infrastructure.md#di-35-secure-otlegacy-device-baselines) | CMP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#4-hardening-baselines-and-frameworks), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#appendix-reference-data-and-configuration-baselines) |
 

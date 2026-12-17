@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-05-12, on the demo clock |
+| Story | [NE-2.6](https://github.com/jessestarkey/Kestrel/issues/394) |
+| Issue | [#396](https://github.com/jessestarkey/Kestrel/issues/396) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-102](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-10 (partial), SI-10(6) (partial) |
 
 ## What Was Done
@@ -38,5 +38,5 @@ Items to confirm on a live system:
 ## How It Was Verified
 
 - The edge root's tests confirm every policy carries the rule set, inspects and enforces body size, accepts only its application's methods, and blocks its administration paths.
-- The check rejects body inspection turned off, enforcement off, a body limit above the inspection limit, an upload limit past the gateway maximum, TRACE, an empty method list, and a blocked path without its leading slash.
+- The check rejects inspection or enforcement turned off, a body limit over the inspection limit, an upload limit over the gateway maximum, TRACE, an empty method list, and a blocked path without its leading slash.
 - The policy settings, their defaults and limits, and the custom rule match variables and transforms were read from Microsoft's Application Gateway WAF documentation and the azurerm 4.x provider schema.

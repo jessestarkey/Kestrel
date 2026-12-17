@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [AP-2.4](https://github.com/jessestarkey/Kestrel/issues/517) |
+| Issue | [#519](https://github.com/jessestarkey/Kestrel/issues/519) |
 | Performed by | Platform Team, with the Security Team (Kendra Voss, ISSO) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-101](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-5(7) (partial) |
 
 ## What Was Done
@@ -32,6 +32,6 @@ From now on, a scheduled policy scans each project's full history every Sunday. 
 
 ## How It Was Verified
 
-- [The secret scanning check](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/check_secret_detection.py) fails if a sweep finding has no verdict, if a real one was not rotated before removal, if a sweep was not rescanned clean, or if the weekly scan stops covering full history.
+- [The secret scanning check](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/check_secret_detection.py) fails if a sweep finding has no verdict, or if a real one was not rotated before removal. It also fails if a sweep was not rescanned clean, or if the weekly scan stops covering full history.
 - [Its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/test_check_secret_detection.py) proves the check rejects 19 broken copies of the settings and the policies, each for its own reason.
 - The sweep and rescan were run with the gitleaks container over a clone of this repository at commit f0de4273.

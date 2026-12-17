@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.1 |
-| Date | 2028-03-27 |
+| KMP Version | 1.2 |
+| Date | 2028-05-12 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -43,6 +43,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 0.14 | 2028-02-01 | KESTREL Tier 0 administrators, with the Platform Team | Fixed each vault's endpoint address and limited it to the vault's own users in Section 2, added the daily network verification, and corrected Section 5's administrative path to the PAWs, for DA-3.11 |
 | 1.0 | 2028-03-01 | KESTREL Tier 0 administrators, with Fleet Operations and the Security Team | Approved by the Configuration Control Board. Added deletion recovery to Section 2, and certificate monitoring, the revocation runbook, and SHA-384 signing to Section 4. Added the separation register, key access monitoring, and vault threat monitoring to Section 5. Added the backup key manager to Section 2, and a key pair per Veeam job to Section 3, rotated yearly and kept as long as its copies. For DA-3.6, DA-3.9, DA-3.12, DA-3.13, RC-2.2.1, and RC-2.2.2 |
 | 1.1 | 2028-03-27 | KESTREL Tier 0 administrators, with the PMO ISSE | Published the key ownership mapping as data and added each tier's availability, rotation, recovery, and separation requirements and the services where a customer-managed key does not fit, to Section 2. Recorded SSH's CNSA 1.0 crypto policy in Section 1. For DA-2.3.2, DA-2.5.1, and DA-2.5.2 |
+| 1.2 | 2028-05-12 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the service account authentication profile to Section 4 |
 
 ---
 

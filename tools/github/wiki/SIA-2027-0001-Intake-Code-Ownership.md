@@ -82,7 +82,7 @@ Not applicable. This change went through normal review.
 |---|---|---|
 | SCA review | Not required | The change is not significant |
 | AO decision | Not required | The change is not significant |
-| Reported in Periodic Authorization Status Reporting (`GV-5.10.3`) | The first quarterly report after the interim authorization to test | Pending |
+| Reported in Periodic Authorization Status Reporting (`GV-5.10.3`) | The first quarterly report after the interim authorization to test | 2028-03-31, in the 2028-Q1 report |
 | Configuration Control Board | 2027-11-26 | Approved under CCB-2027-048 |
 
 **Documentation updates required:**

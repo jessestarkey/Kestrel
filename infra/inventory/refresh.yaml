@@ -58,10 +58,10 @@ platforms:
       completes: 2028-06-30
       owner: IT Operations
       record: A change under CMP Section 2
-    # Refresh planning found this one already past support. Carrying it until the
-    # upgrade needs a risk acceptance, which the coordinator files with this batch.
+    # Refresh planning found this one already past support. It is carried until the
+    # upgrade under risk acceptance ACC-2028-004.
     kept_past_support:
-      by: ACC-PENDING
+      by: ACC-2028-004
       offsetting: [pg_hba.conf admits only the controller nodes, The host sits in the management segment, pgaudit records DDL and role changes]
       until: 2028-06-30
 

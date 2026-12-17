@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-2.6](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [ID-2.6](https://github.com/jessestarkey/Kestrel/issues/83) |
+| Issue | [#88](https://github.com/jessestarkey/Kestrel/issues/88) |
 | Performed by | Owen Pritchard and Lena Marsh, Tier 0 administrators, with Fleet Operations for the VDI image |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-PENDING |
+| Approved by | Configuration Control Board, through AMP version 2.6 and CCB-2027-100 |
 | Controls supported | AC-12 (partial), IA-11 (partial), SC-23 (partial), AC-2(5) (partial) |
 
 ## What Was Done
@@ -26,7 +26,7 @@ AMP Section 7 had said refresh tokens are bound to the device. That binding is T
 | [The token and idle timeout policies](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/entra/sessions.tf) | Real, in this repository |
 | [The sign-in frequency settings](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/entra/authentication.tf) | Real, in this repository |
 | [The VDI hardening script](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/vdi/harden-vdi.ps1) | Real, in this repository |
-| [AMP version NEXT](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#7-session-and-risk-based-access), Section 7 | Real, in this repository |
+| [AMP version 2.6](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#7-session-and-risk-based-access), Section 7 | Real, in this repository |
 | The applied tenant policies and a rebuilt VDI image | Notional, would exist in a live system |
 
 ## How It Was Verified

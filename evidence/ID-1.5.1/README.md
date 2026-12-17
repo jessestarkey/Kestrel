@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-1.5](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-05-12, on the demo clock |
+| Story | [ID-1.5](https://github.com/jessestarkey/Kestrel/issues/24) |
+| Issue | [#25](https://github.com/jessestarkey/Kestrel/issues/25) |
 | Performed by | Owen Pritchard and Lena Marsh, Tier 0 administrators |
-| Approved by | Configuration Control Board, through AMP version NEXT and CCB-PENDING |
+| Approved by | Configuration Control Board, through AMP version 2.6 and CCB-2027-100 |
 | Controls supported | CM-6 (partial) |
 
 ## What Was Done
@@ -28,7 +28,7 @@ Splunk alerts when delegation is granted to an account or AdminSDHolder changes.
 | [The directory hardening role](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/directory_hardening/tasks/main.yml) | Real, in this repository |
 | [The Tier 0 hardening playbook](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/harden-directory.yml) | Real, in this repository |
 | [The Tier 0 detections](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/detections/identity-tier0.yaml) | Real, in this repository |
-| [AMP version NEXT](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#10-privileged-access-management), Section 10 | Real, in this repository |
+| [AMP version 2.6](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#10-privileged-access-management), Section 10 | Real, in this repository |
 | The role run against the domain controllers, and the event 2889 history it leaves | Notional, would exist in a live system |
 
 ## How It Was Verified
