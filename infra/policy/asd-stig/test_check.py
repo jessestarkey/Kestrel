@@ -27,7 +27,7 @@ CASES = {
                                                  "    compensating_control: ''\n"),
     'a deviation already expired': ('    expires: 2029-06-30\n  # CAT II: The application must not be hosted', '    expires: 2028-01-01\n  # CAT II: The application must not be hosted'),
     'a deviation running more than a year': ('    expires: 2029-06-30\n  # CAT II: The application must not be hosted', '    expires: 2031-06-30\n  # CAT II: The application must not be hosted'),
-    'a deviation on a decision the board never made': ('    decision: CCB-PENDING\n    approved: DATE-PENDING\n    expires: 2029-06-30\n  # CAT II: The application must not be hosted',
+    'a deviation on a decision the board never made': ('    decision: CCB-2027-121\n    approved: 2028-07-18\n    expires: 2029-06-30\n  # CAT II: The application must not be hosted',
                                                       '    decision: CCB-2027-999\n    approved: 2027-12-01\n    expires: 2028-11-30\n  # CAT II: The application must not be hosted'),
     'an implementation whose file is gone': ('ref: infra/identity/training.yaml }', 'ref: infra/identity/training-old.yaml }'),
     'an implementation no rule names': (TRAINING, '  APSC-DV-003400: { status: met, by: [cmp], check: manual }\n'),

@@ -165,7 +165,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.8: Dependency Review | Currently Does | RA-5, SR-3, SR-5(2) | [AP-2.8](../04-sip/05-application.md#ap-28-dependency-review) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
 | AP-2.9: External Runtime Service and Client-Side Code Governance | Planned | SA-9, SA-9(5), SI-7 | [AP-2.9](../04-sip/05-application.md#ap-29-external-runtime-service-and-client-side-code-governance) |  |
 | AP-2.10: Adversarial Code Review | Planned | SA-11(4) | [AP-2.10](../04-sip/05-application.md#ap-210-adversarial-code-review) | ASP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#4-adversarial-code-review) |
-| AP-2.11: SBOM Generation and Enrichment | Partially Does | SR-4, SR-4(1) | [AP-2.11](../04-sip/05-application.md#ap-211-sbom-generation-and-enrichment) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
+| AP-2.11: SBOM Generation and Enrichment | Currently Does | SR-4, SR-4(1) | [AP-2.11](../04-sip/05-application.md#ap-211-sbom-generation-and-enrichment) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
 | AP-2.12: Vendor SBOM Intake | Planned | SR-3, SR-4(4) | [AP-2.12](../04-sip/05-application.md#ap-212-vendor-sbom-intake) |  |
 | AP-2.13: Image Signing | Currently Does | CM-14, SI-7(15) | [AP-2.13](../04-sip/05-application.md#ap-213-image-signing) | KMP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#3-key-lifecycle-management) |
 | AP-2.14: Base Image Lineage Report | Partially Does | SR-4, SR-4(2) | [AP-2.14](../04-sip/05-application.md#ap-214-base-image-lineage-report) |  |
@@ -177,7 +177,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.20: Threat Model Staleness Check | Planned | SA-11(2) | [AP-2.20](../04-sip/05-application.md#ap-220-threat-model-staleness-check) |  |
 | AP-2.21: Ephemeral/Isolated Build Environments | Currently Does | CM-2(6), SA-3(1), SC-39 | [AP-2.21](../04-sip/05-application.md#ap-221-ephemeralisolated-build-environments) |  |
 | AP-2.22: Least-Privilege CI/Build Infrastructure Access | Currently Does | AC-6, CM-5, CM-5(5), SA-3(1) | [AP-2.22](../04-sip/05-application.md#ap-222-least-privilege-cibuild-infrastructure-access) |  |
-| AP-2.23: Signed/Verified Pipeline Definitions | Partially Does | CM-14, SA-10 | [AP-2.23](../04-sip/05-application.md#ap-223-signedverified-pipeline-definitions) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
+| AP-2.23: Signed/Verified Pipeline Definitions | Currently Does | CM-14, SA-10 | [AP-2.23](../04-sip/05-application.md#ap-223-signedverified-pipeline-definitions) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
 | AP-2.24: Build Provenance and Attestation (SLSA) | Currently Does | SR-4, SR-4(3) | [AP-2.24](../04-sip/05-application.md#ap-224-build-provenance-and-attestation-slsa) |  |
 | AP-2.25: CI Credential and Secrets Management | Currently Does | IA-5(6), IA-5(7), SA-3(1) | [AP-2.25](../04-sip/05-application.md#ap-225-ci-credential-and-secrets-management) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
 
@@ -203,7 +203,7 @@ However, two parts of this testing arrive late. Until the person-detection model
 |---|---|---|---|---|
 | AP-3.1: Test Data Management and Preproduction Data Controls | Planned | SA-3(2) | [AP-3.1](../04-sip/05-application.md#ap-31-test-data-management-and-preproduction-data-controls) |  |
 | AP-3.2: DAST | Planned | SA-11, SA-11(8), SA-11(9), RA-5 | [AP-3.2](../04-sip/05-application.md#ap-32-dast) |  |
-| AP-3.3: Application Security and Development (ASD) STIG Compliance | Planned | CM-6, CM-6(1) | [AP-3.3](../04-sip/05-application.md#ap-33-application-security-and-development-asd-stig-compliance) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
+| AP-3.3: Application Security and Development (ASD) STIG Compliance | Currently Does | CM-6, CM-6(1) | [AP-3.3](../04-sip/05-application.md#ap-33-application-security-and-development-asd-stig-compliance) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
 | AP-3.4: API Security Testing | Planned | SA-11(2), SA-11(6), SI-10, SI-10(6) | [AP-3.4](../04-sip/05-application.md#ap-34-api-security-testing) |  |
 | AP-3.5: Penetration Testing | Planned | CA-8, CA-8(1), SA-11(5) | [AP-3.5](../04-sip/05-application.md#ap-35-penetration-testing) |  |
 | AP-3.6: Fuzz Testing | Planned | SA-11(8) | [AP-3.6](../04-sip/05-application.md#ap-36-fuzz-testing) |  |
@@ -240,10 +240,10 @@ Release itself is cautious. Every production spoke keeps the previous certified 
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| AP-4.1: Branch Protection Policy Report | Partially Does | CM-5, CM-5(1) | [AP-4.1](../04-sip/05-application.md#ap-41-branch-protection-policy-report) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
+| AP-4.1: Branch Protection Policy Report | Currently Does | CM-5, CM-5(1) | [AP-4.1](../04-sip/05-application.md#ap-41-branch-protection-policy-report) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
 | AP-4.2: Artifact Bundle Integrity Verification | Currently Does | SI-7(6), CM-14 | [AP-4.2](../04-sip/05-application.md#ap-42-artifact-bundle-integrity-verification) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
 | AP-4.3: Approver and Reviewer Audit Log | Currently Does | AC-5, CM-5(4), AU-12, AU-9(3) | [AP-4.3](../04-sip/05-application.md#ap-43-approver-and-reviewer-audit-log) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
-| AP-4.4: Runtime Security Baseline | Partially Does | CM-2, CM-6(1) | [AP-4.4](../04-sip/05-application.md#ap-44-runtime-security-baseline) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#appendix-reference-catalogs-and-configuration-baselines) |
+| AP-4.4: Runtime Security Baseline | Currently Does | CM-2, CM-6(1) | [AP-4.4](../04-sip/05-application.md#ap-44-runtime-security-baseline) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#appendix-reference-catalogs-and-configuration-baselines) |
 | AP-4.5: Deployment Risk Threshold Evaluation | Currently Does | RA-3, RA-7 | [AP-4.5](../04-sip/05-application.md#ap-45-deployment-risk-threshold-evaluation) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
 | AP-4.6: Application Rollback, Progressive Delivery, and Feature Flag Governance | Planned | CP-10(4), CM-5, CM-5(1) | [AP-4.6](../04-sip/05-application.md#ap-46-application-rollback-progressive-delivery-and-feature-flag-governance) |  |
 | AP-4.7: Application Registration and Inventory Logging | Currently Does | CM-8, CM-8(1) | [AP-4.7](../04-sip/05-application.md#ap-47-application-registration-and-inventory-logging) | ASP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#5-release-risk-and-registry-hygiene) |
@@ -297,4 +297,4 @@ The Application Security Plan (ASP) holds the standards and thresholds this focu
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| AP-6.1: Application Security Plan (ASP) | Partially Does | SA-15 | [AP-6.1](../04-sip/05-application.md#ap-61-application-security-plan-asp) | [Application Security Plan](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan) |
+| AP-6.1: Application Security Plan (ASP) | Currently Does | SA-15 | [AP-6.1](../04-sip/05-application.md#ap-61-application-security-plan-asp) | [Application Security Plan](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan) |

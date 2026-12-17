@@ -17,8 +17,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.9 |
-| Date | 2028-06-03 |
+| CP Version | 0.10 |
+| Date | 2028-07-18 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -39,6 +39,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.7 | 2028-01-31 | Platform Team lead | Recorded how every backup job reports to Splunk, the detections for a failed, stale, or slow job, and the owner's queue and escalation for each finding. |
 | 0.8 | 2028-03-01 | Platform Team lead | Recorded in Section 4 who may operate the backups and how every copy is encrypted, under RC-2.1.1, RC-2.2.1, and RC-2.2.2 |
 | 0.9 | 2028-06-03 | Platform Team lead | Corrected Section 4, which said every copy was held in compliance mode. Recorded each copy's lock mode, the compliance-mode copy at the alternate site, and the lock period table |
+| 0.10 | 2028-07-18 | Platform Team lead | Added holding the recovery objectives to measured restores to Section 3 |
 
 ---
 

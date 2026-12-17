@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | [GV-4.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [GV-4.1](https://github.com/jessestarkey/Kestrel/issues/1419) |
+| Issue | [#1423](https://github.com/jessestarkey/Kestrel/issues/1423) |
 | Performed by | Ruth Castellanos, chief engineer |
-| Approved by | The AI/ML Governance Review Board, for the charter's Section 1, in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The AI/ML Governance Review Board, for the charter's Section 1, in [CCB-2027-123](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-5 (partial) |
 
 ## What Was Done
 
 Each use case now names the version of each model it runs on. A first-party model reads uncertified until Certification to Field registers a version, and then names that version's Assets record. A vendor model reads unregistered until it is registered under the charter's Section 6. Today all seven use cases run on uncertified or unregistered models, since no model has yet been certified to field.
 
-The inventory check now holds the link in both directions. Each first-party model's record in the application inventory must list exactly the current use cases that name it, and each vendor model must be listed there. `impact.py` resolves any model or version to the use cases it affects, with each one's tier, sponsor, and board decision, highest tier first. The chief engineer runs it for every model change request and model incident.
+The inventory check now holds the link in both directions. Each first-party model's record in the application inventory must list the current use cases that name it, and no others, and each vendor model must be listed there. `impact.py` resolves any model or version to the use cases it affects, with each one's tier, sponsor, and board decision, highest tier first. The chief engineer runs it for every model change request and model incident.
 
 ## Artifacts
 

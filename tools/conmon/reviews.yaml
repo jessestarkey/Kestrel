@@ -16,7 +16,7 @@ analysis_months: 6
 decisions: [proposed, approved, declined]
 
 reviews:
-  - date: 2028-06-30
+  - date: 2028-07-17
     by: Marcus Oyelaran, ISSM
     with: Jordan Ellery, PMO ISSE
     plan_version: '1.0'

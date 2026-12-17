@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.8 |
-| Date | 2028-06-30 |
+| AMP Version | 2.9 |
+| Date | 2028-07-18 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -51,6 +51,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.6 | 2028-05-12 | KESTREL ISSM | Added card binding, revocation times, and degraded revocation checking to Section 2, and Tier 0 rotation to Section 3. Added the non-privileged baseline, the role catalog, service accounts, and unauthenticated actions to Sections 4 and 5. Set sign-in frequency, token, idle, and device lock limits in Section 7, named Gitleaks in Section 9, and added Tier 0 infrastructure hardening to Section 10 and application consent to Section 12. Corrected the cached revocation rule in Section 2 and the device-bound token claim in Section 7 |
 | 2.7 | 2028-06-03 | KESTREL ISSM | Added each population's identity assurance level, sponsorship and verification, binding to the DoD ID number, provisioning on enrollment, and the notice of proofing to Section 1, with a sixth re-proofing trigger. Added the personnel feeds and departures on termination to Section 4, and rewrote the status marking convention as attributes |
 | 2.8 | 2028-06-30 | KESTREL ISSM | Named the rules of behavior gate in Section 1, and added the enforcing control and the program office to Section 7's access decisions, with device posture from outside parties |
+| 2.9 | 2028-07-18 | KESTREL ISSM | Added OT authentication to Section 2 and permissions management to Section 5, and rewrote the developer secrets workflow in Section 9 |
 
 ---
 
@@ -128,7 +129,7 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 **Degraded revocation checking.** Entra ID checks each DoD PKI and ECA authority's CRL at cloud sign-in, and refuses an authority without one. The domain controllers check DoD's OCSP responders, then its CRLs, through the revocation flow to crl.disa.mil and ocsp.disa.mil, and fail a logon whose status they cannot learn. Active Directory Certificate Services publishes revocation status for the program PKI. If a revocation service cannot be reached, each relying party uses its cached response or list until that data's own next update, and then denies. DoD sets those update periods for its own lists, while the program PKI's are set in the KMP. An outage longer than the cached data lasts falls to break-glass under Section 11. Ground control stations validate against a locally cached revocation list refreshed daily and before each flight, so a revoked credential stops working within 24 hours and revocation outages never block an operator in flight. A failure of DoD's own issuing infrastructure stops new performers from being onboarded, while existing cards keep working.
 
-**OT and legacy systems.** Ground control stations authenticate operators with a local smart card check, because the enterprise sign-in flow cannot be relied on during flight. CCSD tailoring action 2 governs only their lock behavior in flight, so the CAC remains the authenticator. Some fleet equipment cannot take a phishing-resistant authenticator at all, namely the launch and recovery equipment's maintenance interface, the aircraft's maintenance port, the datalink key loader, the local accounts on the ground segment's network devices and site services, and the legacy payload processing workstation. For each of these, [`ot-authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/ot-authentication.yaml) records why, and names at least two compensating controls, one of them monitored. The controls come from five kinds:
+**OT and legacy systems.** Ground control stations authenticate operators with a local smart card check, because the enterprise sign-in flow cannot be relied on during flight. CCSD tailoring action 2 governs only their lock behavior in flight, so the CAC remains the authenticator. Some fleet equipment cannot take a phishing-resistant authenticator at all. That covers the launch and recovery equipment's maintenance interface, the aircraft's maintenance port, and the datalink key loader. It also covers the local accounts on the ground segment's network devices and site services, and the legacy payload processing workstation. For each of these, [`ot-authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/ot-authentication.yaml) records why, and names at least two compensating controls, one of them monitored. The controls come from five kinds:
 
 - **Gateway.** The person signs in with a CAC to the site's maintenance console, or a vendor to the vendor VDI pool and its brokered session under Section 12, and reaches the equipment only from there.
 - **Network.** The equipment's sign-in interface accepts only the site's maintenance console and CyberArk's session hosts, under the zone-and-conduit rules of IT/OT Zone and Conduit Segmentation.

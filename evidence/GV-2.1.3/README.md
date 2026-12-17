@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | [GV-2.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [GV-2.1](https://github.com/jessestarkey/Kestrel/issues/1374) |
+| Issue | [#1377](https://github.com/jessestarkey/Kestrel/issues/1377) |
 | Performed by | Marcus Oyelaran, ISSM |
-| Approved by | The Configuration Control Board, for the Governance Program Charter's Section 1, in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The Configuration Control Board, for the Governance Program Charter's Section 1, in [CCB-2027-123](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-1 (partial) |
 
 ## What Was Done

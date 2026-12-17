@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | [NE-1.6](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [NE-1.6](https://github.com/jessestarkey/Kestrel/issues/348) |
+| Issue | [#351](https://github.com/jessestarkey/Kestrel/issues/351) |
 | Performed by | Fleet Operations, with the Platform Team for Panorama |
-| Approved by | The Configuration Control Board, under the CMP's rule base change process, in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The Configuration Control Board, under the CMP's rule base change process, in [CCB-2027-123](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-4 (partial), SC-7(5) (partial) |
 
 ## What Was Done

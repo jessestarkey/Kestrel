@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-07-18, on the demo clock |
+| Story | [AP-4.1](https://github.com/jessestarkey/Kestrel/issues/620) |
+| Issue | [#623](https://github.com/jessestarkey/Kestrel/issues/623) |
 | Performed by | Platform Team, reporting to the PMO ISSE |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-121](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since the outcome's CM-5 claims rest on the enforcement and the daily scan |
 
 ## What Was Done

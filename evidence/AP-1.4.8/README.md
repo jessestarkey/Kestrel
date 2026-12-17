@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-07-18, on the demo clock |
+| Story | [AP-1.4](https://github.com/jessestarkey/Kestrel/issues/494) |
+| Issue | [#502](https://github.com/jessestarkey/Kestrel/issues/502) |
 | Performed by | PMO ISSE, with each owning team |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-121](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since the outcome's claims rest on the methodology, the gate, and the backlog |
 
 ## What Was Done

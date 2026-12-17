@@ -467,7 +467,7 @@
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -787,7 +787,7 @@
 
 **Contracting / Procurement Reference:** None. Government-furnished, so no new contract is needed.
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

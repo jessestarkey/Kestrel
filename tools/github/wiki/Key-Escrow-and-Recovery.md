@@ -7,7 +7,7 @@
 | Executes | DA-3.5: Key Lifecycle Automation, under the [Key Management Plan](Key-Management-Plan), Section 3 |
 | Owner | Platform Team (Tier 0 administrators) |
 | Reviewed by | ISSM |
-| Version | 1.0, approved in CCB-PENDING |
+| Version | 1.0, approved in [CCB-2027-122](Configuration-Control-Board-Decision-Log) |
 
 ## Purpose
 
@@ -39,7 +39,7 @@ A recovery is allowed only when the operational key is in one of three condition
 2. **Destroyed.** The key was destroyed before its time, by mistake or by a failed module.
 3. **Unusable.** The key exists but cannot be used, such as a vault that cannot be reached during a regional outage.
 
-A recovery is never used to read data an approver could not otherwise read, or to bring back a key that was destroyed on purpose under the KMP, such as a backup set's key destroyed for a spill.
+A recovery is never used to read data an approver could not otherwise read. Nor does it bring back a key the KMP had destroyed, such as a backup set's key destroyed for a spill.
 
 ## Steps
 

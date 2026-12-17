@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-1.9](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [DA-1.9](https://github.com/jessestarkey/Kestrel/issues/998) |
+| Issue | [#1003](https://github.com/jessestarkey/Kestrel/issues/1003) |
 | Performed by | Data Team lead |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-122](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-12 (partial) |
 
 ## What Was Done
@@ -22,7 +22,7 @@ The Data Team lead held the DMP's first periodic review as Phase 2 opened, ahead
 |---|---|---|
 | The Document Control table named SIP version 1.0, although the SIP is at 1.2 | Document Control | Now names SIP 1.2 |
 | The phasing note still spoke of approval in late Phase 1 as a future event, and listed the labels and provenance ledger as yet to come | Phasing | Now says what applies today and what takes effect during Phase 2 as each component is built |
-| Section 2 said two feeds were active in Phase 1 | 2 | Now says two feeds are active as Phase 2 opens. The source register still lists exactly those two as active |
+| Section 2 said two feeds were active in Phase 1 | 2 | Now says two feeds are active as Phase 2 opens. The source register still lists those two, and only those, as active |
 | The purge method let media leave KESTREL after a purge alone, which the new media sanitization rule forbids | 5 | Purge is now for reuse inside KESTREL, and media leaving is destroyed. Both methods now require a signed certificate |
 | The delete method said media leaving service is purged, though the sanitization procedures now choose the method by media type | 5 | Now points to Media Protection Procedures Section 3 |
 | The plan traced none of its own authoring, approval, or review activities | Purpose, Approval, Review | Each now carries its trace |

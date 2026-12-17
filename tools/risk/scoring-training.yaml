@@ -12,7 +12,7 @@
 
 owner: Jordan Ellery, PMO ISSE
 cadence_months: 12
-applies_from: 2028-06-30
+applies_from: 2028-07-17
 audience: [The ISSM, every ISSO, every team lead]
 
 # ISSOs and team leads the audience covers, so the check can confirm each attended.
@@ -51,7 +51,7 @@ examples:
     lesson: Scored wrong at first. The scorer rated the analyst assistant's output, not the agent's tool use. A steered flight plan an operator approves could reach an aircraft, which is impact 5. Score the worst thing the component can do, not the thing it usually does.
 
 sessions:
-  - date: 2028-06-30
+  - date: 2028-07-17
     instructor: Jordan Ellery, PMO ISSE
     attendees:
       - Marcus Oyelaran

@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | [RC-3.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [RC-3.1](https://github.com/jessestarkey/Kestrel/issues/1322) |
+| Issue | [#1324](https://github.com/jessestarkey/Kestrel/issues/1324) |
 | Performed by | Dana Whitfield, program manager |
-| Approved by | The program manager, for the Contingency Plan's Section 3, in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The program manager, for the Contingency Plan's Section 3, in [CCB-2027-123](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CP-2(3) |
 
 ## What Was Done
 
 The recovery objectives are now held to measured results. Each restore test and failover exercise records the system restored, its objective, how long the restore took, and how much data it lost. A result that misses its objective opens a gap, and the program manager closes it one of two ways. An engineering change funds the work that brings the restore inside the objective. A revised objective lowers the figure, the business impact analysis carries it, and the exposure goes through risk acceptance.
 
-The program manager reviewed the objectives against Phase 1 on 2028-06-30. No restore test or failover exercise has run, so no objective is yet backed by a measurement. Phase 1 proved that every system backs up at least as often as its recovery point, but nothing yet shows a restore finishing inside its recovery time. The objectives stay as approved. The review names the first quarterly restore round, the first full identity restore, and the first failover exercise as the results to measure next.
+The program manager reviewed the objectives against Phase 1 on 2028-07-17. No restore test or failover exercise has run, so no objective is yet backed by a measurement. Phase 1 proved that every system backs up at least as often as its recovery point, but nothing yet shows a restore finishing inside its recovery time. The objectives stay as approved. The review names the first quarterly restore round, the first full identity restore, and the first failover exercise as the results to measure next.
 
 ## Artifacts
 
@@ -29,6 +29,6 @@ The program manager reviewed the objectives against Phase 1 on 2028-06-30. No re
 
 ## How It Was Verified
 
-- The check passes with no measurements and the 2028-06-30 review.
+- The check passes with no measurements and the 2028-07-17 review.
 - Its test passes 16 cases. They reject a missed objective with no gap, a revised objective the analysis never carried, a disposition someone else approved, and a review that miscounts its results.
 - The business impact check still passes, so the objectives the review kept are unchanged.

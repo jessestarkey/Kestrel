@@ -62,7 +62,7 @@ However, two parts of this recovery are not yet proven. The objectives are provi
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RC-3.1: Recovery Objective Definition (RTO/RPO) | Partially Does | CP-2(3), CP-9 | [RC-3.1](../04-sip/10-recovery.md#rc-31-recovery-objective-definition-rtorpo) | CP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#3-recovery-objectives-and-restoration-priorities) |
+| RC-3.1: Recovery Objective Definition (RTO/RPO) | Currently Does | CP-2(3), CP-9 | [RC-3.1](../04-sip/10-recovery.md#rc-31-recovery-objective-definition-rtorpo) | CP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#3-recovery-objectives-and-restoration-priorities) |
 | RC-3.2: Backup Recovery Testing | Planned | CP-9(2), CP-4 | [RC-3.2](../04-sip/10-recovery.md#rc-32-backup-recovery-testing) | CP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#5-restoration-testing-and-manualdegraded-mode-fallback) |
 | RC-3.3: Disaster Recovery Capabilities | Planned | CP-4, CP-4(1), CP-4(2), CP-9(6) | [RC-3.3](../04-sip/10-recovery.md#rc-33-disaster-recovery-capabilities) |  |
 | RC-3.4: Alternate Site and Telecommunications Readiness | Planned | CP-2(2), CP-6, CP-6(1), CP-6(2), CP-6(3), CP-7, CP-7(1), CP-7(2), CP-7(3), CP-7(4), CP-8, CP-8(1), CP-8(2), CP-8(3), CP-8(4), CP-8(5) | [RC-3.4](../04-sip/10-recovery.md#rc-34-alternate-site-and-telecommunications-readiness) | CP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#6-alternate-site-and-telecommunications-arrangements) |

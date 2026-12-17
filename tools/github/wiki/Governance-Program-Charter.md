@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.5 |
-| Date | 2028-06-30 |
+| Charter Version | 0.6 |
+| Date | 2028-07-18 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -30,6 +30,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.3 | 2027-12-03 | KESTREL ISSM | Filled the appointment register, generated from the register file, after finding it had never been updated. Filed the ISSM's 2026 letter, recorded the three ISSOs' letters, and linked the Appointment Letter Template. Recorded in decision CCB-2027-053. |
 | 0.4 | 2028-06-03 | PMO ISSE | Recorded the program manager's approval of Section 1 with the KESTREL System Security Policy 1.0, set its scope, and generated the standards table from the policy framework |
 | 0.5 | 2028-06-30 | PMO ISSE | Set the policy lifecycle in Section 1, rewrote Section 5 around the exception register, and moved the rules of behavior to their own page in Section 7. The AO approved Sections 5 and 7 |
+| 0.6 | 2028-07-18 | PMO ISSE | Expanded policy retirement and supersession in Section 1 |
 
 ---
 

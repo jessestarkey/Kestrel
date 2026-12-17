@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.96 |
-| Date | 2028-06-30 |
+| SSP Version | 0.97 |
+| Date | 2028-07-18 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -123,6 +123,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.94 | 2028-05-12 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work. It covers Tier 0 hardening, credentials, sessions, non-privileged access, service accounts, secret scanning, insecure protocols, the WAF, and trusted DNS. It also covers patching, storage baselines, maintenance, security requirements, the release gate, data management, and media protection |
 | 0.95 | 2028-06-03 | KESTREL ISSM | Recorded twelve outcomes' Phase 1 work: CSSP alignment, log retention, log integrity, time, identity proofing, and the personnel feeds. Also the policy framework, contract security, hardware provenance, data discovery, boot integrity, and backup immutability |
 | 0.96 | 2028-06-30 | KESTREL ISSM | Recorded the last twelve outcomes of Phase 1: the access point, remote access, adaptive access, host logging, and network telemetry. Also data access, provenance, the policy lifecycle, exceptions, rules of behavior, training, and the PIA |
+| 0.97 | 2028-07-18 | KESTREL ISSM | Recorded the first Phase 2 batch: platform and API monitoring, the ground segment zones, the ASD STIG gate, key escrow, and the first yearly reviews of six plans |
 
 ---
 
@@ -132,7 +133,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 199 planned, 85 partially does, 81 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 197 planned, 56 partially does, 112 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -293,7 +294,7 @@ This segment flies the missions. It is the Cyber-Physical System (OT/ICS) part o
 | Command and payload datalinks | Carry encrypted command uplink, telemetry, and payload downlink between aircraft and station | Cyber-Physical System (OT/ICS) | Wireless/RF Infrastructure |
 | Ground segment network | Connects the stations and launch equipment at each of the two operating sites, in five zones apart from the data center's IT network | Cyber-Physical System (OT/ICS) | OT/ICS Zone-Conduit Segmentation (IEC 62443), OT/ICS Passive Network Monitoring |
 | Ground segment firewall | One per operating site, separating the station and launch zones and terminating the site's conduit | Cyber-Physical System (OT/ICS) | Network Firewall, Intrusion Detection/Prevention System (IDPS), Industrial Protocol Filtering (OT DPI) |
-| IT/OT DMZ | Stages recordings leaving the ground segment and certified packages entering it, relays the sites' logs, time, and revocation lists, ends each maintenance session on a jump host, and holds the Panorama that manages the ground segment firewalls, between the ground segment firewall and the data center hub | Cyber-Physical System (OT/ICS), On-Premises | OT/ICS Zone-Conduit Segmentation (IEC 62443), Virtual Machine/Server |
+| IT/OT DMZ | Sits between the ground segment firewall and the data center hub. It stages recordings leaving the ground segment and certified packages entering it, and relays the sites' logs, time, and revocation lists. It ends each maintenance session on a jump host, and holds the Panorama that manages the ground segment firewalls | Cyber-Physical System (OT/ICS), On-Premises | OT/ICS Zone-Conduit Segmentation (IEC 62443), Virtual Machine/Server |
 | Operating site services | A resolver pair, a network admission policy node, a holdover time reference, and a wireless sensor at each operating site, so the site keeps working while its conduit is down | Cyber-Physical System (OT/ICS) | DNS Infrastructure, Network Access Control (NAC) |
 | Payload processing workstation | Converts Payload Vendor A's raw EO/IR recordings into the lake's format, and runs an operating system its vendor no longer supports | Cyber-Physical System (OT/ICS) | Legacy IT (Unpatchable, Non-Industrial) |
 
@@ -615,19 +616,19 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 8 | 12 | 12 | 0 |
-| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 11 | 9 | 9 | 0 |
-| [NE: Network and Environment](04-network-and-environment.md) | 28 | 11 | 10 | 7 | 0 |
-| [AP: Application](05-application.md) | 55 | 24 | 11 | 20 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 8 | 6 | 18 | 0 |
+| [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 11 | 7 | 11 | 0 |
+| [NE: Network and Environment](04-network-and-environment.md) | 28 | 10 | 5 | 13 | 0 |
+| [AP: Application](05-application.md) | 55 | 23 | 6 | 26 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 77 | 3 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 5 | 11 | 11 | 0 |
+| [DA: Data](07-data.md) | 27 | 5 | 5 | 17 | 0 |
 | [DE: Detection](08-detection.md) | 20 | 10 | 7 | 3 | 0 |
 | [RS: Response](09-response.md) | 20 | 18 | 2 | 0 | 0 |
-| [RC: Recovery](10-recovery.md) | 16 | 9 | 5 | 2 | 0 |
-| [GV: Governance](11-governance.md) | 34 | 10 | 11 | 13 | 0 |
-| [RK: Risk](12-risk.md) | 14 | 9 | 2 | 3 | 0 |
-| [CO: Compliance](13-compliance.md) | 10 | 7 | 2 | 1 | 0 |
-| **Total** | **365** | **199** | **85** | **81** | **0** |
+| [RC: Recovery](10-recovery.md) | 16 | 9 | 4 | 3 | 0 |
+| [GV: Governance](11-governance.md) | 34 | 10 | 9 | 15 | 0 |
+| [RK: Risk](12-risk.md) | 14 | 9 | 1 | 4 | 0 |
+| [CO: Compliance](13-compliance.md) | 10 | 7 | 1 | 2 | 0 |
+| **Total** | **365** | **197** | **56** | **112** | **0** |
 
 ---
 

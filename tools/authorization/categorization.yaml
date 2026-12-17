@@ -67,7 +67,7 @@ reassessment:
 
 # Reassessments of the categorization against the system as built. NOTIONAL.
 reassessments:
-  - date: 2028-06-30
+  - date: 2028-07-17
     by: Jordan Ellery, PMO ISSE
     ccsd_version: '1.1'
     rows: 18

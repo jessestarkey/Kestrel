@@ -89,8 +89,8 @@ rules:
     justification: 'Entra ID and the paved-road service templates set no per-user limit on concurrent sessions, and no requirement in the baseline asks for one.'
     compensating_control: 'Sessions end after 15 idle minutes and 8 hours under APR-008. Entra ID Protection rates sign-ins from atypical locations, and Splunk alerts the Security Team when it rates a user high risk.'
     projects: all
-    decision: CCB-PENDING
-    approved: DATE-PENDING
+    decision: CCB-2027-121
+    approved: 2028-07-18
     expires: 2029-06-30
   # CAT II: The application must clear temporary storage and cookies when the session is terminated.
   APSC-DV-000060: { status: met, by: [entra-sessions, APR-008], check: manual }
@@ -214,8 +214,8 @@ rules:
     justification: 'Entra ID sign-in does not show the time and date of the last successful sign-in, and first-party applications hold no sign-in history of their own.'
     compensating_control: 'Every sign-in reaches Splunk. Entra ID Protection rates unfamiliar sign-in properties and atypical travel, and Splunk alerts the Security Team when it rates a user high risk.'
     projects: all
-    decision: CCB-PENDING
-    approved: DATE-PENDING
+    decision: CCB-2027-121
+    approved: 2028-07-18
     expires: 2029-06-30
   # CAT II: The application must protect against an individual (or process acting on behalf of an individual) fa
   APSC-DV-000590: { status: met, by: [APR-018, app-logging], check: manual }
@@ -655,8 +655,8 @@ rules:
     justification: 'Developer and maintainer access to GitLab is reviewed semiannually in the team members campaign, not every three months.'
     compensating_control: 'Every merge to a protected branch needs code owner approval and a second reviewer, and the build infrastructure access review runs semiannually on its own.'
     projects: all
-    decision: CCB-PENDING
-    approved: DATE-PENDING
+    decision: CCB-2027-121
+    approved: 2028-07-18
     expires: 2029-06-30
   # CAT II: A Software Configuration Management (SCM) plan describing the configuration control and change manag
   APSC-DV-003010: { status: met, by: [cmp], check: manual }
@@ -668,8 +668,8 @@ rules:
     justification: 'Every KESTREL location runs IPv4 only (NE-1.2.3), so no application interface is built or tested on IPv6.'
     compensating_control: 'The firewalls inspect IPv6 and every allow rule names an IPv4 address, so no IPv6 traffic reaches an application. A move to dual-stack goes through the CMP with its tests.'
     projects: all
-    decision: CCB-PENDING
-    approved: DATE-PENDING
+    decision: CCB-2027-121
+    approved: 2028-07-18
     expires: 2029-06-30
   # CAT II: The application must not be hosted on a general purpose machine if the application is designated as
   APSC-DV-003040: { status: met, by: [cp, dedicated-hosts], check: manual }

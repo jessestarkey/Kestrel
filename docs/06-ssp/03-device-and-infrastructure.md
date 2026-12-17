@@ -24,7 +24,7 @@ Having said that, the inventory is only as complete as its feeds. A host at the 
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-1.1: Asset Inventory and Discovery | Partially Does | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
+| DI-1.1: Asset Inventory and Discovery | Currently Does | CM-8, CM-8(1), CM-8(2), CM-8(3), CM-10 | [DI-1.1](../04-sip/03-device-and-infrastructure.md#di-11-asset-inventory-and-discovery) | CMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#1-provisioning-and-secure-defaults) |
 | DI-1.2: OT/Legacy Passive Protocol-Aware Discovery | Planned | CM-8, CM-8(3) | [DI-1.2](../04-sip/03-device-and-infrastructure.md#di-12-otlegacy-passive-protocol-aware-discovery) |  |
 | DI-1.3: Resource Tagging and Ownership Strategy | Partially Does | CM-8(4) | [DI-1.3](../04-sip/03-device-and-infrastructure.md#di-13-resource-tagging-and-ownership-strategy) |  |
 | DI-1.4: Security Team Visibility | Partially Does | AC-6(1) | [DI-1.4](../04-sip/03-device-and-infrastructure.md#di-14-security-team-visibility) |  |
@@ -188,7 +188,7 @@ The plan is CUI, stored in Confluence where only KESTREL's staff and the CSSP ca
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| DI-6.1: Configuration Management Plan (CMP) | Partially Does | CM-1, CM-9 | [DI-6.1](../04-sip/03-device-and-infrastructure.md#di-61-configuration-management-plan-cmp) | CMP [Section Roles and Configuration Items](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#roles-and-configuration-items), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#appendix-reference-data-and-configuration-baselines) |
+| DI-6.1: Configuration Management Plan (CMP) | Currently Does | CM-1, CM-9 | [DI-6.1](../04-sip/03-device-and-infrastructure.md#di-61-configuration-management-plan-cmp) | CMP [Section Roles and Configuration Items](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#roles-and-configuration-items), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#appendix-reference-data-and-configuration-baselines) |
 
 ## DI-7: Vulnerability and Patch Management Planning
 

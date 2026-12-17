@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-3.9](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [DA-3.9](https://github.com/jessestarkey/Kestrel/issues/1055) |
+| Issue | [#1057](https://github.com/jessestarkey/Kestrel/issues/1057) |
 | Performed by | Platform Team (Tier 0 administrators) |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-122](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-17 (partial) |
 
 ## What Was Done
@@ -37,4 +37,4 @@ Items to confirm on a live system:
 ## How It Was Verified
 
 - The check passes on the committed file.
-- Its test rejects 13 broken copies. These include an optional owner, no binding location, alerts routed on a field the inventory lacks, the unmanaged count moved from first, a view with no panel, a non-compliant panel apart from the watch, and a dashboard nobody reviews.
+- Its test rejects 13 broken copies. These include an optional owner, no binding location, alerts routed on a field the inventory lacks, and the unmanaged count moved from first. They also include a view with no panel, a non-compliant panel apart from the watch, and a dashboard nobody reviews.

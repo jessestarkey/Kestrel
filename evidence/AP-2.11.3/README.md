@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-07-18, on the demo clock |
+| Story | [AP-2.11](https://github.com/jessestarkey/Kestrel/issues/544) |
+| Issue | [#547](https://github.com/jessestarkey/Kestrel/issues/547) |
 | Performed by | Platform Team, with the Security Team and the PMO ISSE for determinations |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-121](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity carries no independent claim and does not reopen RA-5 |
 
 ## What Was Done

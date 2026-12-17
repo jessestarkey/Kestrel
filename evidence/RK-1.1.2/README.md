@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | [RK-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [RK-1.1](https://github.com/jessestarkey/Kestrel/issues/1504) |
+| Issue | [#1506](https://github.com/jessestarkey/Kestrel/issues/1506) |
 | Performed by | Jordan Ellery, PMO ISSE |
-| Approved by | The ISSM, for the Risk Management Program Charter's Section 1, in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The ISSM, for the Risk Management Program Charter's Section 1, in [CCB-2027-123](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-9 (partial) |
 
 ## What Was Done
 
-The methodology's worked examples are now KESTREL's own scored findings. Three come from the risk acceptance register: the Confluence NFS share at 2 by 3, Low, the DMZ gateway's containment disposition at 2 by 4, Moderate, and PostgreSQL 15 past its end of life at 2 by 3, Low. The fourth is a prompt injection finding against the mission-planning agent that was first scored 3 by 2, Low, and should have been 3 by 5, High. The training dwells on that one.
+The methodology's worked examples are now KESTREL's own scored findings. Three come from the risk acceptance register. The Confluence NFS share scores 2 by 3, Low, and the DMZ gateway's containment disposition 2 by 4, Moderate. PostgreSQL 15 past its end of life scores 2 by 3, Low. The fourth is a prompt injection finding against the mission-planning agent that was first scored 3 by 2, Low, and should have been 3 by 5, High. The training dwells on that one.
 
-The PMO ISSE trained the ISSM, the three ISSOs, and every team lead on 2028-06-30. Each attendee scored the examples before the session, and the session worked through four Notional misses. Two attendees missed the agent's impact, one raised likelihood for end of life alone, and one missed the outage a quarantine causes. From that date nobody scores a risk for the register without this training in the last 12 months.
+The PMO ISSE trained the ISSM, the three ISSOs, and every team lead on 2028-07-17. Each attendee scored the examples before the session, and the session worked through four Notional misses. Two attendees missed the agent's impact, one raised likelihood for end of life alone, and one missed the outage a quarantine causes. From that date nobody scores a risk for the register without this training in the last 12 months.
 
 ## Artifacts
 

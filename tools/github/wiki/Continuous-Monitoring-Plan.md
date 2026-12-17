@@ -15,8 +15,8 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ConMon Version | 1.0, the interim plan |
-| Date | 2027-11-27 |
+| ConMon Version | 1.1 |
+| Date | 2028-07-18 |
 | Prepared By | KESTREL ISSM, with the Platform Team and the Security Team as owners of the monitoring tools |
 | Approved By | The AO, as the interim plan, on 2027-11-27 |
 | Source SADD Version | 1.0 |
@@ -30,6 +30,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 |---|---|---|---|
 | 0.1 | 2026-11-25 | KESTREL ISSM | Initial draft, marking the metrics that form the interim plan for Phase 1 |
 | 1.0 | 2027-11-27 | KESTREL ISSM | Re-dated the tailoring action 3 metric to 2028-12-31, started each metric in its producing outcome's phase, named who schedules checks before CO-1.2 exists, and approved by the AO as the interim plan |
+| 1.1 | 2028-07-18 | KESTREL ISSM | The first annual review. Read all 36 metrics, set the yearly review in Section 5, and proposed six changes for the full plan |
 
 ---
 
@@ -176,7 +177,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 Relaxing a frequency is as legitimate as tightening one. Each proposed change goes to the AO for approval under Periodic Review and Revision, and nothing changes until the AO approves it.
 
-**The yearly review.** The ISSM and the PMO ISSE also read every metric against its producing outcome each year, as built. The first review, on 2028-06-30, found every Phase 1 metric reporting. It proposed six changes, which go to the AO with the full plan: two owners corrected to match the Contingency Plan and the backup routing, three metrics for Phase 2 work, and the source versions rechecked.
+**The yearly review.** The ISSM and the PMO ISSE also read every metric against its producing outcome each year, as built. The first review, on 2028-07-17, found every Phase 1 metric reporting. It proposed six changes, which go to the AO with the full plan. Two correct owners to match the Contingency Plan and the backup routing, three add metrics for Phase 2 work, and one rechecks the source versions.
 
 ---
 

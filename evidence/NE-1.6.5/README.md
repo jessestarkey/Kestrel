@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | [NE-1.6](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [NE-1.6](https://github.com/jessestarkey/Kestrel/issues/348) |
+| Issue | [#353](https://github.com/jessestarkey/Kestrel/issues/353) |
 | Performed by | The Security Team, with Fleet Operations |
-| Approved by | The Configuration Control Board, under the detection content process, in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The Configuration Control Board, under the detection content process, in [CCB-2027-123](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-7(21) (partial), AC-4 (partial) |
 
 ## What Was Done
 
-Two Splunk detections watch the ground segment's flows. The first reads every session logged at a conduit or at the DMZ, and raises any that matched no conduit rule, was denied, carried a control system application outside the station's own conduits, or joined an OT zone to IT directly. The second raises the Guardian sensors' learned behavior alerts for a new link, a new node, a new function code, or an unknown protocol. Inside a zone no firewall sees the traffic, so these alerts are its only record.
+Two Splunk detections watch the ground segment's flows. The first reads every session logged at a conduit or at the DMZ. It raises any that matched no conduit rule, was denied, carried a control system application outside the station's own conduits, or joined an OT zone to IT directly. The second raises the Guardian sensors' learned behavior alerts for a new link, a new node, a new function code, or an unknown protocol. Inside a zone no firewall sees the traffic, so these alerts are its only record.
 
 The zone model names both detections and the alerts they read. The check fails when a conduit rule or hub rule is missing from the first detection, or when an alert type the model watches has no detection.
 

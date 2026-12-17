@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.13 |
-| Date | 2028-05-12 |
+| ASP Version | 1.14 |
+| Date | 2028-07-18 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -43,6 +43,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.11 | 2028-03-01 | PMO ISSE, with the Platform Team | Added install script suppression, malware scanning and quarantine, base image lineage, IaC scanning with its misconfiguration baseline, and the network policy gate to Section 3, and the network policy setting to the appendix. Added pipeline credentials to Section 3, and the branch protection standard, the approval record, separation of duties, and release bundle integrity to Section 5 |
 | 1.12 | 2028-03-27 | PMO ISSE, with the Platform Team | Recorded the secure coding standard as a checked file, added the unbounded C string functions to the prohibited list. Added error handling, build hardening with its binary check, container hardening, and the hardening waiver register to Section 3 |
 | 1.13 | 2028-05-12 | PMO ISSE, with the Platform Team | Added the application security requirements baseline, its control trace, and a traceability appendix to Section 2, and secret scanning to Section 3. Added the release risk model, the go/no-go gate, and its override rule to Section 5 |
+| 1.14 | 2028-07-18 | PMO ISSE, with the Platform Team | The first annual review. Added finding-to-backlog conversion and security champions to Section 2, and SBOM enrichment, exploitability statements, and signed templates to Section 3. Added the ASD STIG gate, branch protection reporting, and the runtime baseline check to Section 5 |
 
 ---
 
@@ -461,7 +462,7 @@ Each item below is living data that the pipeline or a team consults, kept where 
 | 1.11 | [CCB-2027-090](Configuration-Control-Board-Decision-Log) and [CCB-2027-091](Configuration-Control-Board-Decision-Log) |
 | 1.12 | [CCB-2027-096](Configuration-Control-Board-Decision-Log) |
 | 1.13 | [CCB-2027-101](Configuration-Control-Board-Decision-Log) and [CCB-2027-104](Configuration-Control-Board-Decision-Log) |
-| The first annual review's revision | CCB-PENDING |
+| The first annual review's revision | [CCB-2027-121](Configuration-Control-Board-Decision-Log) |
 
 **Circulated To:** the Platform Team, the mission teams, the Data Team, the ML Team, the Security Team, and the CSSP.
 

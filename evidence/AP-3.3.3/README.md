@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-07-18, on the demo clock |
+| Story | [AP-3.3](https://github.com/jessestarkey/Kestrel/issues/603) |
+| Issue | [#606](https://github.com/jessestarkey/Kestrel/issues/606) |
 | Performed by | Mission teams and the ML Team, on Platform Team tooling |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-121](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since the outcome's CM-6 claims rest on the mapping and the scan |
 
 ## What Was Done

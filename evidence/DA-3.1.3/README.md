@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-3.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [DA-3.1](https://github.com/jessestarkey/Kestrel/issues/1025) |
+| Issue | [#1028](https://github.com/jessestarkey/Kestrel/issues/1028) |
 | Performed by | Platform Team (Tier 0 administrators), with the Security Team |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-122](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-13 (full), in part |
 
 ## What Was Done
 
 Phase 1 enforced the baseline at deployment, through Azure Policy and Conftest, but nothing looked for what slipped past. An estate scan now does, in two parts.
 
-1. **The scan.** A script reads the approved baseline from KMP Section 1's own tables, so the scan and the plan cannot differ. It takes observations from five sources: ACAS's TLS, SSH, and certificate results, Keyfactor's weekly discovery, the key job's daily read of every vault, the weak-cryptography detections, and a survey of the module behind each inventory entry. It names the rule each use breaks, and fails on any use no finding covers.
+1. **The scan.** A script reads the approved baseline from KMP Section 1's own tables, so the scan and the plan cannot differ. It takes observations from five sources. They are ACAS's TLS, SSH, and certificate results, Keyfactor's weekly discovery, and the key job's daily read of every vault. The other two are the weak-cryptography detections and a survey of the module behind each inventory entry. It names the rule each use breaks, and fails on any use no finding covers.
 2. **The findings register.** Every use outside the baseline becomes a finding with one disposition. Either its owner remediates it within 30, 90, or 180 days by severity, or it joins the cryptographic inventory's mitigations, each with its own review date. A check fails on an overdue remediation, a mitigation for the wrong entry, or an unidentified module with no finding.
 
 The first scan, in July 2028, raised twelve findings (Notional results, recorded in the register). Seven ask an owner to record the module and FIPS mode a product runs: Splunk, Infoblox NIOS for syslog and DNSSEC, Dependency-Track's Java runtime, the mesh's proxies, cert-manager, and KeyControl. KMP Section 1 had said six such uses, but the backup key manager added a seventh. One finding extends the KESTREL-CNSA crypto policy from SSH to TLS on RHEL, which mitigation M6 had left open. The other four are uses the inventory already carries as mitigations M1, M10, M11, and M12. Every remediation is due 2028-10-12.

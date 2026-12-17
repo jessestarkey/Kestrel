@@ -16,7 +16,7 @@ CASES = {
     'one engineer championing two teams': ('champion: Samuel Okafor', 'champion: Elena Brandt'),
     'an ISSO as a champion': ('champion: Rafael Quintero', 'champion: Priya Raman'),
     'designated with no workshop': ('    champion: Wei Lin Hart\n    status: in-training', '    champion: Wei Lin Hart\n    status: designated'),
-    'designated without a cleared model': ('    status: in-training\n    workshop: DATE-PENDING\n    co_facilitated: none\n  - team: Data Team',
+    'designated without a cleared model': ('    status: in-training\n    workshop: 2028-07-17\n    co_facilitated: none\n  - team: Data Team',
                                            '    status: designated\n    workshop: 2028-06-01\n    co_facilitated: TM-002\n  - team: Data Team'),
     'a trigger on a question intake never asks': ('{ item: Reach into the fleet, any_of', '{ item: Reach into orbit, any_of'),
     'a trigger on an option intake never offers': ('any_of: [Public or B2B API, Webhook receiver, WebRTC]', 'any_of: [Public or B2B API, Carrier pigeon]'),

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING |
-| Story | [ID-1.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [ID-1.7](https://github.com/jessestarkey/Kestrel/issues/32) |
+| Issue | [#35](https://github.com/jessestarkey/Kestrel/issues/35) |
 | Performed by | IT Operations, with the Platform Team |
-| Approved by | The ISSM, for the AMP's Section 5, in [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | The ISSM, for the AMP's Section 5, in [CCB-2027-123](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-2(6), AC-6 (partial) |
 
 ## What Was Done

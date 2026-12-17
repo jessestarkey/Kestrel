@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-3.5](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-07-18, on the demo clock |
+| Story | [DA-3.5](https://github.com/jessestarkey/Kestrel/issues/1041) |
+| Issue | [#1045](https://github.com/jessestarkey/Kestrel/issues/1045) |
 | Performed by | Platform Team (Tier 0 administrators), with the ISSM |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-122](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-12(1) (full) |
 
 ## What Was Done
@@ -40,4 +40,4 @@ Items to confirm on a live system:
 ## How It Was Verified
 
 - The check passes on the committed register. It confirms each escrowed class sits away from the site it operates at, behind a card set with a quorum of two or more, and that the approvers match the separation register.
-- Its test rejects 13 broken copies. These include a recovery one approver can authorize, approvers who also perform, escrow at the same site, escrow behind a single card, backup settings that escrow elsewhere, a rehearsal every two years, and a KMP that does not link the runbook.
+- Its test rejects 13 broken copies. These include a recovery one approver can authorize, approvers who also perform, escrow at the same site, and escrow behind a single card. They also include backup settings that escrow elsewhere, a rehearsal every two years, and a KMP that does not link the runbook.

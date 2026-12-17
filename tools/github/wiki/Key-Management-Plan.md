@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.3 |
-| Date | 2028-06-30 |
+| KMP Version | 1.4 |
+| Date | 2028-07-18 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -45,6 +45,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.1 | 2028-03-27 | KESTREL Tier 0 administrators, with the PMO ISSE | Published the key ownership mapping as data and added each tier's availability, rotation, recovery, and separation requirements and the services where a customer-managed key does not fit, to Section 2. Recorded SSH's CNSA 1.0 crypto policy in Section 1. For DA-2.3.2, DA-2.5.1, and DA-2.5.2 |
 | 1.2 | 2028-05-12 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the service account authentication profile to Section 4 |
 | 1.3 | 2028-06-30 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Section 6, Remote Access Credentials |
+| 1.4 | 2028-07-18 | KESTREL Tier 0 administrators, with the PMO ISSE | The first annual review. Added the non-compliant cryptography scan to Section 1, pointed Section 3 to the escrow register and runbook, and added the certificate inventory and dashboard to Section 4. Corrected stale counts and traces |
 
 ---
 
@@ -94,7 +95,7 @@ Two services fall short of this table, and the cryptographic inventory records b
 
 **Provider endpoints.** A provider-managed endpoint presents the provider's certificates under its own minimum TLS setting. Azure Policy enforces TLS 1.2 as that minimum. Where a provider's suites fall outside the table, the cryptographic inventory records them, and the ISSM tracks them as a known exception.
 
-**Finding what slips past.** *Traces to DA-3.1.3.* An estate scan compares what each service, endpoint, certificate, key store, and module actually uses with the tables above. Five sources feed it: ACAS's TLS, SSH, and certificate plugins on every host it reaches, Keyfactor's weekly discovery, the key job's daily read of every vault, the weak-cryptography detections on the wire, and each inventory entry's module survey. A [scan script](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.py) reads the baseline from this section's tables, so the scan and the plan cannot differ, and names the rule each use breaks. Every use outside the baseline becomes a finding in [`infra/crypto/noncompliance.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.yaml), with one of two dispositions:
+**Finding what slips past.** *Traces to DA-3.1.3.* An estate scan compares what each service, endpoint, certificate, key store, and module actually uses with the tables above. Five sources feed it. ACAS's TLS, SSH, and certificate plugins cover every host it reaches, alongside Keyfactor's weekly discovery and the key job's daily read of every vault. The weak-cryptography detections on the wire and each inventory entry's module survey complete it. A [scan script](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.py) reads the baseline from this section's tables, so the scan and the plan cannot differ, and names the rule each use breaks. Every use outside the baseline becomes a finding in [`infra/crypto/noncompliance.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.yaml), with one of two dispositions:
 
 1. **Remediate.** The owner brings the use into the baseline within 30 days for a High finding, 90 days for a Moderate one, and 180 days for a Low one. High means internet-facing or mission-critical and below CNSA 1.0.
 2. **Mitigation.** A use that cannot be fixed yet, because a provider or supplier controls it, joins the cryptographic inventory's mitigations below, each with its own review date.

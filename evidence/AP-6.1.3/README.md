@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-07-18, on the demo clock |
+| Story | [AP-6.1](https://github.com/jessestarkey/Kestrel/issues/685) |
+| Issue | [#688](https://github.com/jessestarkey/Kestrel/issues/688) |
 | Performed by | PMO ISSE |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-121](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-15 (partial) |
 
 ## What Was Done
@@ -26,7 +26,7 @@ The ASP's review cadence now points to the cycle record. A change to a threshold
 |---|---|
 | [The 2028 cycle record](https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-6.1.3/2028.md) | Real, in this repository |
 | [The ASP](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan), as revised by the review | Real, in this repository |
-| The board decision on the revision, CCB-PENDING | Notional, would exist in a live system |
+| The board decision on the revision, [CCB-2027-121](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) | Notional, would exist in a live system |
 
 ## How It Was Verified
 
