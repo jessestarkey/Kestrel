@@ -27,15 +27,15 @@
 methods:
   - id: delete
     name: Deleted with every version purged
-    text: Deleted when its lock ends, with every object version purged. Media leaving service later is purged under Media Protection.
+    text: Deleted when its lock ends, with every object version purged. Media leaving service later is sanitized under Media Protection Section 3.
     sp800_88: none
   - id: purge
     name: Purged on site
-    text: Purged on site with Blancco, verified, and recorded on a certificate of sanitization before the media leaves KESTREL's control.
+    text: Purged on site with Blancco, verified, and recorded on a signed certificate of sanitization before the media is reused inside KESTREL. Media leaving KESTREL is destroyed.
     sp800_88: purge
   - id: destroy
     name: Destroyed
-    text: Purged, then shredded on site, with a certificate of destruction naming the media's serial number.
+    text: Purged, then shredded on site, with a signed certificate of destruction naming the media's serial number.
     sp800_88: destroy
   - id: crypto-erase
     name: Cryptographic erase

@@ -6093,6 +6093,13 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.13.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.13.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6962,6 +6969,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-6.1.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-6.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-6.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-6.1.3"
             }
           ],
           "by-components": [
@@ -10722,6 +10734,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-1.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-1.8.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10761,6 +10780,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-1.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-1.8.3"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -10790,6 +10816,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-1.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-1.8.3"
             }
           ],
           "by-components": [
@@ -15765,6 +15798,13 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.5.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.5.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -15806,6 +15846,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.1.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for DA-3.1.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.1.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.1.3"
             }
           ],
           "by-components": [
@@ -15895,6 +15940,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.9.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DA-3.9.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.9.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-3.9.2"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-3.9.3/README.md",
@@ -17259,6 +17309,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-1.9.4/README.md",
               "rel": "evidence",
               "text": "Evidence record for DA-1.9.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-1.9.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-1.9.5"
             }
           ],
           "by-components": [
@@ -17366,6 +17421,13 @@
               "name": "sadd-claim",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "partial"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DA-1.8.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DA-1.8.3"
             }
           ],
           "by-components": [

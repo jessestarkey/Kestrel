@@ -20,7 +20,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.29 |
+| Source SIP Version | 1.2 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -118,7 +118,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 |---|---|---|
 | No public IP address in any spoke, and public network access disabled | `secure_config.rego` | `kestrel-deny-public-ip` and each service's public network rule |
 | Key Vault purge protection on, and key authentication off where a service offers it | `secure_config.rego` | `kestrel-keyvault-purge-protection` and `kestrel-ai-local-auth-disabled` |
-| The seven required tags | `secure_config.rego` | `kestrel-required-tags` |
+| The eight required tags | `secure_config.rego` | `kestrel-required-tags` |
 | Encryption at the host, and customer-managed keys for disks, storage, and databases | `encryption.rego` | The encryption at rest initiative |
 | TLS 1.2 or later, HTTPS-only storage, and key strengths at the KMP's floor | `crypto.rego` | The cryptographic baseline initiative |
 | Resources only in the two US Gov IL5 regions | None | `kestrel-allowed-locations` |
@@ -139,7 +139,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 
 A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/check_tagging.py) confirms every landing zone root's tags are within the framework, and each spoke's mission criticality and recovery objective match its segment's. Fleet equipment cannot carry tags, so its tags are attributes on its inventory record.
 
-**Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the seven required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
+**Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the eight required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
 
 - Azure Resource Graph, hourly, for every resource in KESTREL's subscriptions.
 - Defender for Endpoint's device inventory, for every server and workstation, onboarded directly on premises under CCB-2027-075.
@@ -155,7 +155,7 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 
 ## 2. Change Management
 
-*Traces to DI-2.2.1 to DI-2.2.5, NE-1.1.3, and GV-5.11.1.*
+*Traces to DI-2.2.1 to DI-2.2.5, NE-1.1.3, and GV-5.11.1 to GV-5.11.4.*
 
 **Standard changes.** A merged GitLab merge request is the change record for anything defined as code. Jira Service Management holds the record for everything else, including fleet changes. Each change records the components it touches, its security impact note, and its test result. The [change record definition](https://github.com/jessestarkey/Kestrel/blob/main/infra/jira/change.yaml) sets those fields for both. A Change request in Jira Service Management is built from it, and every merge request opens with a [template](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/merge_request_templates/Default.md) asking the same questions. A [change note job](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/scripts/change_note.py) refuses the merge until each question is answered and the test is recorded.
 
@@ -168,7 +168,7 @@ The [reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/invento
 - Which controls does it affect, and does it weaken any of them?
 - Could it reach an aircraft, a station, or a datalink?
 
-The reviewer approves on that assessed risk, not on the change alone. Every change enters Security Impact Analysis (`GV-5.11`) through its note. A change the analysis finds significant goes to the SCA and the AO before it is built. Each analysis is recorded on its own SIA record, not in this plan.
+The reviewer approves on that assessed risk, not on the change alone. Every change enters Security Impact Analysis (`GV-5.11`) through its note. A change the analysis finds significant goes to the SCA and the AO before it is built. Each analysis is recorded on its own SIA record, not in this plan. Once the change is built, the controls its record named are verified, starting from the Validate infrastructure checks the intake lists for each area, and the result goes in the record's Section 5.
 
 **Security impact analysis intake.** An intake job runs on every merge request and classifies the change by the paths it touches, against a classification file kept with the pipeline templates. A change that touches no part of the authorization is a standard application release, and its merge request is the record. Any other change cannot merge until its description cites an SIA record from the Security Impact Analysis request type in Jira Service Management. The board also approved retraining within a model's approved envelope as a standing class, which the continuous training pipeline will classify once it is built. Service desk changes, including fleet maintenance, are raised in the same request type. Emergency changes are analyzed after the fact, within the board's two business day review.
 
@@ -200,9 +200,9 @@ The reviewer approves on that assessed risk, not on the change alone. Every chan
 | Component | How it is retired |
 |---|---|
 | Cloud resource | Destroyed by the OpenTofu that created it, which revokes its workload identities and deletes its vault secrets and keys |
-| Data center or alternate site server | Drives wiped on site with Blancco before the server leaves, and its certificates revoked |
-| HSM | Zeroized on site |
-| Aircraft or station, from Phase 3 | Keys zeroized, storage wiped, and device certificates revoked |
+| Data center or alternate site server | Drives purged on site for reuse, or destroyed on site before the server leaves, under Media Protection Procedures Section 3, and its certificates revoked |
+| HSM | Zeroized on site, and destroyed at its end of life |
+| Aircraft or station, from Phase 3 | Keys zeroized, storage destroyed under Media Protection Procedures Section 3, and device certificates revoked |
 
 The Platform Team confirms the asset is gone from Assets, DNS, and the rule base before the record closes.
 
@@ -216,13 +216,13 @@ The Platform Team confirms the asset is gone from Assets, DNS, and the rule base
 
 It also fails on any asset in the inventory export without an end-of-support date, since the forecast cannot see that asset.
 
-**Staying past support.** A component authorized to stay in service after its support ends has its justification, offsetting controls, end date, and approving authority recorded in the register. The authority is a risk acceptance under the [Risk Acceptance Process](Risk-Acceptance-Process), whose ladder sets who decides, or a CCSD tailoring action the AO approved. The forecast reads the acceptance through `acceptances.py`, so the authorization lapses with it. The payload processing workstation is the known case under CCSD tailoring action 3, replaced by 2028-12-31, and it connects only if the AO re-dates that action. The forecast's first run found a second one: Ansible Automation Platform's database runs PostgreSQL 15, past its community end of life on 2027-11-11, and moves with the next platform upgrade by 2028-06-30.
+**Staying past support.** A component authorized to stay in service after its support ends has its justification, offsetting controls, end date, and approving authority recorded in the register. The authority is a risk acceptance under the [Risk Acceptance Process](Risk-Acceptance-Process), whose ladder sets who decides, or a CCSD tailoring action the AO approved. The forecast reads the acceptance through `acceptances.py`, so the authorization lapses with it. The payload processing workstation is the known case under CCSD tailoring action 3, replaced by 2028-12-31, and it connects only if the AO re-dates that action. The forecast's first run found a second one: Ansible Automation Platform's database runs PostgreSQL 15, past its community end of life on 2027-11-11. It moves with the next platform upgrade by 2028-09-30, under risk acceptance ACC-2028-004, which was extended on 2028-06-27 when the upgrade slipped from 2028-06-30.
 
 ---
 
 ## 4. Hardening Baselines and Frameworks
 
-*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, NE-1.2.1, and NE-1.2.3.*
+*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, and NE-1.2.1 to NE-1.2.3.*
 
 **Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
@@ -243,7 +243,7 @@ It also fails on any asset in the inventory export without an end-of-support dat
 - Conftest checks each OpenTofu plan against the same rules before Azure Policy sees it.
 - The RHEL 9 STIG is applied through OpenSCAP, with each approved deviation listed in the role's tailoring file.
 
-Tags audit in Phase 1 and deny from Phase 2. Every change passes the Validate infrastructure workflow before it merges.
+Tags were audited in Phase 1 and are denied from Phase 2, so a resource missing a required tag cannot be created. Every change passes the Validate infrastructure workflow before it merges.
 
 **Compute baselines.** Each class of compute starts from a baseline built in code, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/images/check.py) in the Validate infrastructure workflow holds them together.
 
@@ -345,7 +345,7 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 
 ## 7. Endpoint Security Controls
 
-*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.2.1, DI-5.3.2, DI-5.4.6, DI-5.5.2, and DI-5.5.4.*
+*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.2.1, DI-5.3.2, DI-5.4.2, DI-5.4.6 to DI-5.4.8, DI-5.4.10, DI-5.5.2, and DI-5.5.4.*
 
 **Device control.** Across the IT estate, removable storage is blocked by policy. The one exception is the media intake station, which reads only encrypted government media. Bluetooth, cameras, and microphones are disabled on the privileged access workstations and in the VDI image. Permitted peripherals are keyboards, mice, displays, CAC readers, and the YubiKeys used for cloud break-glass. No other exception exists. A request for one is a change under Section 2, and the Security Team must approve it.
 
@@ -364,7 +364,11 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 - Credential theft, such as reading LSASS memory
 - Attack surface reduction rule violations on Windows hosts
 
-Hosts running payload vendor software stay in audit mode until the Security Team profiles that software. Fleet equipment runs no EDR sensor.
+Hosts running payload vendor software stay in audit mode until the Security Team profiles that software. Fleet equipment runs no EDR sensor. The sensor runs on every server and privileged access workstation, each onboarded when it is provisioned, and the VDI session hosts onboard in their host pool build.
+
+**File integrity.** The 13 Tier 0 and CyberArk hosts watch their own critical files, since Defender for Cloud's file integrity monitoring needs Azure Arc, which KESTREL does not use. The RHEL HSM clients run AIDE with the nShield software in its rules and check daily. The Windows hosts audit every write, deletion, and permission change on the driver store, local policy, the directory database, the domain's policies, and CyberArk's folders. Splunk alerts on each change, and an analyst matches it to a change record under Section 2 before closing it.
+
+**Boot integrity.** Every server must boot with Secure Boot and a TPM 2.0. The physical servers report both through Redfish, and the server images are built for Secure Boot firmware and a virtual TPM. The daily verification job confirms each running server booted that way, and the privileged access workstations report the same to Intune through their compliance policy.
 
 **Automated investigation.** Defender XDR investigates every alert by itself and gathers its evidence. It remediates automatically only on non-production hosts. On production hosts it recommends a remediation, and the Security Team approves it. Tier 0 hosts sit in their own device group, which automated response and CSSP playbooks never touch.
 
@@ -638,7 +642,7 @@ These procedures cover maintenance of every KESTREL IT asset at the data center 
 3. Never, since it stays in the maintenance cage.
 4. Under an exemption the ISSM approved and the list records, such as a supplier laptop leaving once its escort confirms nothing was copied to it.
 
-**Repair off site.** Failed drives stay on site and are destroyed. Any other component leaving the facility has its storage sanitized with Blancco first, or removed and kept. HSMs are zeroized before shipment. The record cannot pass its post-maintenance gate until each removed component's certificate or destruction record is attached.
+**Repair off site.** Failed drives stay on site and are destroyed. Any other component leaving the facility has its storage removed and kept, since Media Protection Procedures Section 3 destroys any KESTREL drive before it leaves. HSMs are zeroized before shipment. The record cannot pass its post-maintenance gate until each removed component's certificate or destruction record is attached.
 
 **After maintenance.** A compliance scan confirms each component is back on its baseline, and the owning team confirms each control the maintenance touched still works, before the record closes. A spare used for penetration testing is reimaged and re-verified before it returns to the pool.
 
@@ -764,7 +768,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. The first review falls due within a year of the approval date, under CMP Periodic Review and Revision (DI-6.1.3).
+**Review Cadence:** Annually, as a floor, under CMP Periodic Review and Revision (DI-6.1.3). Each review compares every section with what is built, checks each section's traced activities against the board, and records its findings beside the activity's evidence. The first review was held in July 2028, early in Phase 2, and the next is due by 2029-03-27, a year after version 1.0's approval.
 
 **Revision Triggers:**
 - A change to how components are provisioned, such as a new landing zone module

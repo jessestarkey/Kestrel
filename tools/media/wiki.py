@@ -1,7 +1,7 @@
-"""Write the Media Protection Procedures' tables from media.yaml. DA-1.8.1 and DA-1.8.2.
+"""Write the Media Protection Procedures' tables from media.yaml. DA-1.8.1 to DA-1.8.3.
 
-The page is written by hand. Only the parts between the media-marking and media-handling
-markers are generated, so the procedure and the file the check reads cannot differ.
+The page is written by hand. Only the parts between the media-marking, media-handling, and
+media-sanitization markers are generated, so the procedure and the file the check reads cannot differ.
 
 Run from the repository root: python tools/media/wiki.py [media.yaml [page.md]]
 With --check, it fails if the page differs from what it would write.
@@ -23,10 +23,20 @@ mark += [f"| {c['name']} | {c['holds']} | {c['marking']} | `{c['identifier'].spl
 hand = ['| Class | Issued by | Custodian | Accountability record | Transport | Storage | Read only at |', '|---|---|---|---|---|---|---|']
 hand += [f"| {c['name']} | {c['issued_by']} | {c['custodian']} | {c['record']} | {c['transport']} | {c['storage']} | {', '.join(c['reads_at'])} |" for c in classes]
 
+names = {m['id']: m['name'] for m in yaml.safe_load(open(os.path.join(ROOT, 'tools', 'dmp', 'dmp.yaml'), encoding='utf-8'))['methods']}
+
+
+def steps(v):
+    return ', then '.join(names[m] if i == 0 else names[m][0].lower() + names[m][1:] for i, m in enumerate(v)) if isinstance(v, list) else str(v)[0].upper() + str(v)[1:]
+
+
+san = ['| Media | Data it held | Before reuse inside KESTREL | Before it leaves KESTREL | Performed by |', '|---|---|---|---|---|']
+san += [f"| {s['name']} | {s['held']} | {steps(s['reuse'])} | {steps(s['leaves'])} | {s['performed_by']} |" for s in data['sanitization']['types']]
+
 raw = open(PAGE, encoding='utf-8', newline='').read()
 nl = '\r\n' if '\r\n' in raw else '\n'
 new = raw
-for name, rows in (('media-marking', mark), ('media-handling', hand)):
+for name, rows in (('media-marking', mark), ('media-handling', hand), ('media-sanitization', san)):
     start, end = f'<!-- {name}:start -->', f'<!-- {name}:end -->'
     if start not in raw:
         sys.exit(f'The page has no {start} marker')

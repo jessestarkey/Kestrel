@@ -74,7 +74,7 @@ Keys will be generated, stored, and managed under the Key Management Plan. The r
 
 ## SC-12(1)
 
-Keys whose loss would destroy data will stay available. Backup set keys and other such keys are escrowed in the alternate site's HSM under split knowledge. Recovering one needs two of the four administrator cards.
+Keys whose loss would destroy data stay available. The backup job keys, the HSMs' security world, and the customer-managed keys are escrowed at the alternate site or the second IL5 region, each behind a card set with a quorum of two or more. A recovery needs the ISSM's and a Tier 0 administrator's approval, is performed by two other card holders, and is rehearsed each year.
 
 ## SC-13
 

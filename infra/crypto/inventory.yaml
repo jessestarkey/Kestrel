@@ -418,7 +418,7 @@ mitigations:
     product: OpenSSH on RHEL 9
     algorithm: Key exchange curves other than P-384 that the FIPS crypto policy allows
     mission_criticality: mission-critical
-    path: Closed for SSH by DA-2.3.2's KESTREL-CNSA crypto policy module, with three STIG deviations for the narrower lists. OpenSSL's TLS on RHEL stays under the FIPS policy until DA-3.1.3's estate scan.
+    path: Closed for SSH by DA-2.3.2's KESTREL-CNSA crypto policy module, with three STIG deviations for the narrower lists. OpenSSL's TLS on RHEL stays under the FIPS policy until finding CF-2028-008 in noncompliance.yaml extends the module to it.
     review_by: 2028-08-12
   - id: M7
     entry: datalinks
