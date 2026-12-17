@@ -404,6 +404,7 @@ A check in the Validate infrastructure workflow tests each property, and a test 
 | Cloud | The hub, and ten spokes, one subscription each | 10.20.0.0/16 |
 | Mission data center | Infrastructure, Tier 0, each mission team's data lake zone, the ML training zone, shared reports, security monitoring, application hosts, backup, the IT/OT DMZ, and out-of-band management | 10.10.0.0/16 |
 | Alternate site | Infrastructure, Tier 0, backup, and out-of-band management | 10.30.0.0/16 |
+| Operating sites | Each site's five ground segment zones, one /20 for each site | 10.40.0.0/16 |
 
 Tier 0, the DMZ, and the VDI spoke are each isolated behind their own managed interface. Each mission team's data lake zone is reachable only from that team's spokes and the ML training zone. A check tests the plan for overlaps, isolation, and reachability, and confirms the rule base's addresses and the hub's spoke entries agree with it.
 
@@ -419,7 +420,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_
 
 **Hub and spoke.** The cloud hub's VM-Series pair sits at the center of the ten spokes, and every spoke peers only with it. User-defined routes send all spoke traffic through the hub. Its rules deny traffic from any dev/test spoke to any prod spoke, apart from F25's shared services. They also deny traffic between the two mission teams' spokes. A PA-Series pair fronts the data center's ACI fabric.
 
-**Zones and conduits, from Phase 3.** Each operating site's ground segment has five zones.
+**Zones and conduits.** Each operating site's ground segment has five zones, declared with their conduits in [`ot-zones.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ot-zones.yaml) under IEC 62443-3-2. Each zone takes the security level target its worst consequence sets. A zone where a compromise could cost an aircraft targets level 3, and a zone whose loss stops one site's services or corrupts recordings targets level 2.
 
 | Zone | Security level target |
 |---|---|
@@ -429,7 +430,24 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_
 | Operating site services | 2 |
 | Payload processing workstation, reserved and empty | 2 |
 
-The IT/OT DMZ carries security level target 3. Each site has its own conduit, ending on its ground segment firewall. An encrypted tunnel over DISN carries it to the IT/OT DMZ (F33). No session spans IT and OT. Fleet Operations designs and validates the zones on the spare stations and the simulator in Phase 2.
+The IT/OT DMZ carries security level target 3. Each site has its own conduit, ending on its ground segment firewall. An encrypted tunnel over DISN carries it to the IT/OT DMZ (F33), and the firewall routes only the DMZ's range into it. No session spans IT and OT. The model has six conduits:
+
+| Conduit | Between | Carries |
+|---|---|---|
+| C1 | Ground control stations and the datalinks | The command uplink and the telemetry downlink (F1, F2) |
+| C2 | Ground control stations and launch and recovery | Launch and recovery sequencing, inside the site |
+| C3 | Every zone and the site services | Name resolution, time, and network admission, inside the site |
+| C4 | Ground control stations and the payload processing workstation | Recordings, built inactive unless the AO re-dates CCSD tailoring action 3 |
+| C5 | Ground control stations, the site services, and the IT/OT DMZ | Recordings out and certified packages in over SFTP (F3, F6), logs, time, and revocation lists to the relays, and brokered maintenance from the jump hosts (F22) |
+| C6 | The payload processing workstation and the IT/OT DMZ | Recordings, built inactive with C4 |
+
+Each conduit targets the higher level of the zones it joins. The command, telemetry, and launch applications never ride C5, which is how F22 carries no command and control traffic.
+
+**Conduit allow-lists.** The [ground segment root](https://github.com/jessestarkey/Kestrel/tree/main/infra/network/ground-segment) builds one rule for each conduit rule in the model, in the `kestrel-ground-segment` device group, and ends with a rule denying the rest. Every rule logs at session end, and the logs leave each site through the DMZ's relays. The DMZ's Panorama instance pushes the group, so firewall management never crosses from IT into OT. Fleet Operations validates the rules on the spare station and the simulator in Phase 2, and each site's firewall takes them when the fleet integrates in Phase 3. A change to a conduit follows the rule base's change process above.
+
+**The IT/OT DMZ.** The DMZ holds four kinds of component and nothing else. Staging servers take recordings from the stations and write them to the payload's data lake zone, and hold counter-signed packages for the stations to collect. Relays carry the sites' logs, time, and revocation lists. Jump hosts end each maintenance session from the privileged access platform and open a second session to the station. The ground segment Panorama manages the site firewalls. The shared rule base reaches each component through one rule, and no rule names an address at an operating site.
+
+**Monitoring and validation.** A Splunk detection compares every session at a conduit and at the DMZ with the model, and raises any that matched no conduit rule, was denied, or joined an OT zone to IT directly. A second detection raises the Guardian sensors' alerts for an unlearned link, node, function code, or protocol. A check holds the model to the segment plan, the rule base, the system description, and the detection on every change. A validation matrix built from the model gives the expected result for every zone pair, which Fleet Operations runs against each firewall in every maintenance window.
 
 **Unidirectional gateways.** KESTREL uses none. The conduit carries recordings out (F3) and certified edge models in (F6), so a firewalled conduit with protocol inspection protects it instead.
 

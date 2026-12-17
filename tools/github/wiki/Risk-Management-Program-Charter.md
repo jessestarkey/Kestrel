@@ -86,19 +86,20 @@ This charter is the single reference for everyone who scores, accepts, or ranks 
 
 A likely row 13 key exposure scores 4 × 5 = 20, so the top band is reachable.
 
-**Worked examples.** KESTREL has no assessed findings yet. These examples come from its threat model and are replaced with real findings after the first assessment.
+**Worked examples.** These are KESTREL's own scored findings from the risk acceptance register, plus one threat model finding that was scored wrong at first. [`scoring-training.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/scoring-training.yaml) holds them, and a check confirms each still matches the register and the bands above.
 
-| Example | First score | Final score | Why |
-|---|---|---|---|
-| A foundation model deployment's public endpoint is re-enabled by a misconfiguration | 3 × 3 = 9, Moderate | 4 × 3 = 12, Moderate | Configuration checks find it within a day, but scanners find public endpoints faster |
-| Prompt injection through a retrieved report steers the mission-planning agent | 3 × 2 = 6, Low | 3 × 5 = 15, High | Scored wrong at first. The scorer rated the analyst assistant's output, not the agent's tool use. The agent proposes flight plan changes, and a steered proposal an operator approves could reach an aircraft. That is a score of 5. |
-| A lost aircraft's datalink keys are not superseded | 2 × 5 = 10, Moderate | 2 × 5 = 10, Moderate | Impact is top band, but the fleet-wide supersession rule makes it unlikely |
+| Example | Score | Why |
+|---|---|---|
+| ACC-2028-001: the Confluence shared home's NFS share admits any host that reaches its private endpoint | 2 × 3 = 6, Low | Reaching the endpoint already needs a foothold inside the spoke, and the attachments are CUI inside the boundary |
+| ACC-2028-003: the DMZ gateway has no recorded containment disposition | 2 × 4 = 8, Moderate | Quarantining the gateway stops every mission application behind it, so impact is 4 although nothing is exposed |
+| ACC-2028-004: the automation controller's database runs PostgreSQL 15 past its end of life | 2 × 3 = 6, Low | End of life raises no score by itself, and likelihood stays 2 until a vulnerability with a reachable path is published |
+| EX-1: prompt injection through a retrieved report steers the mission-planning agent | 3 × 2 = 6, Low at first, then 3 × 5 = 15, High | The scorer rated the analyst assistant's output, not the agent's tool use. A steered flight plan an operator approves could reach an aircraft, which is impact 5. |
 
-The second example is the one the training dwells on. Score the worst thing the component can do, not the thing it usually does.
+The last example is the one the training dwells on. Score the worst thing the component can do, not the thing it usually does.
 
 **Threat model findings.** Threat models built with the program's custom Threagile image rate each finding on that method's own scale, from Low to Critical. That severity stays in the threat model and its report, where it orders the owning team's work. A finding the PMO ISSE carries into the risk register is re-scored there under this method, from the evidence behind it. The register never holds a Threagile severity.
 
-**Training.** The Security Team, the ISSOs, and every team lead train on these examples before they score risk. The PMO ISSE runs the training.
+**Training.** The ISSM, the ISSOs, and every team lead train on these examples each year, and nobody scores a risk for the register without training in the last 12 months. The PMO ISSE runs the training. Each attendee scores every example before the session, and the session works through each miss, which the training record keeps. When a new acceptance shows a scoring lesson the examples lack, the PMO ISSE adds it before the next session.
 
 **Recalibration.** The PMO ISSE reviews the method each year. An earlier review follows if ratings cluster at one end, or if the AO or the steering committee overturns a score. A shift in the mission, categorization, or threat picture also triggers one. After any change to a scale, the ISSM re-scores every open risk, so two vintages of rating never coexist.
 

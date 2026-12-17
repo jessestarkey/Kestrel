@@ -1,4 +1,4 @@
-"""Check KESTREL's entitlement catalog and access request workflow. ID-1.7.1 and ID-1.7.2.
+"""Check KESTREL's entitlement catalog and access request workflow. ID-1.7.1 to ID-1.7.3.
 
 The rules:
   (1) Every role in the system description's People table has exactly one bundle, and
@@ -17,6 +17,9 @@ The rules:
       180-day assignment, a quarterly review that removes undecided members, and
       requestors that are bundles.
   (8) AMP Section 5 and the Appendix link this file.
+  (9) Unused permissions are proposed for removal after at most 90 days, the approver
+      decides within 14, an undecided proposal is removed, the analysis covers bundles and
+      cloud roles daily, and AMP Section 5 states the same terms (ID-1.7.3).
 
 Run from the repository root: python infra/identity/check_entitlements.py [catalog]
 """
@@ -119,6 +122,17 @@ s5 = amp.split('## 5.', 1)[1].split('\n## ', 1)[0]
 appx = amp.split('## Appendix', 1)[1].split('\n## ', 1)[0]
 if link not in s5 or link not in appx:
     errors.append('AMP Section 5 and the Appendix must link entitlements.yaml')
+
+# (9) Permissions management.
+pm = cat.get('permissions_management') or {}
+if not 0 < pm.get('unused_days', 0) <= 90 or not 0 < pm.get('decision_days', 0) <= 14:
+    errors.append('permissions management: unused grants are proposed within 90 days and decided within 14')
+if pm.get('on_no_decision') != 'remove' or pm.get('decided_by') != "the bundle's approver" or pm.get('runs') != 'daily':
+    errors.append("permissions management: runs daily, the bundle's approver decides, and an undecided proposal is removed")
+if set(pm.get('signals') or {}) != {'bundle', 'cloud_role'}:
+    errors.append('permissions management: must read both bundle use and cloud role use')
+if f"{pm.get('unused_days')} days" not in s5 or f"{pm.get('decision_days')} days" not in s5 or 'right_size.py' not in s5:
+    errors.append('AMP Section 5 must state the unused and decision periods and link the analysis')
 
 if errors:
     print('\n'.join(errors))

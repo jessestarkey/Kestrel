@@ -1,0 +1,202 @@
+# KESTREL's ground segment zones and conduits, under IEC 62443-3-2. NE-1.6.1 to NE-1.6.6,
+# under CMP Section 8.
+#
+# One model serves every operating site. Each site applies the same five zones and the same
+# conduits, with its own addresses, on its own ground segment firewall. The IT/OT DMZ sits
+# behind the data center hub and terminates every conduit, so no session spans IT and OT.
+# The ground-segment root builds each firewall's rules from this file, and
+# segments.yaml carries each site's zones. check_ot_zones.py holds this file to the
+# segment plan, the shared rule base, the system description, the transfer paths, the
+# PPSM registration, and the conduit detection. ot_validation.py turns it into the test
+# matrix each firewall is validated against.
+#
+# NOTIONAL: KESTREL is fictional, so the site count, addresses, and custom application
+# names are invented. The security level wording follows IEC 62443-3-3's definitions as
+# the IEC 62443 article summarizes them.
+
+# The security levels a zone or conduit may target (IEC 62443-3-3).
+security_levels:
+  1: Protection against unintentional or accidental misuse
+  2: Protection against intentional misuse by simple means with few resources, general skills, and low motivation
+  3: Protection against intentional misuse by sophisticated means with moderate resources, automation-specific knowledge, and moderate motivation
+  4: Protection against intentional misuse using sophisticated means with extensive resources, automation-specific knowledge, and high motivation
+
+# NE-1.6.2. A zone's target follows from the worst consequence of a compromise in it, read
+# against the threat the program plans for (IEC 62443-3-2, ZCR 5). KESTREL plans against an
+# adversary with automation-specific knowledge and moderate resources at a physically
+# guarded site, which is security level 3. Level 4 is not targeted, because each site is
+# guarded and every command is authenticated on the datalink (NE-2.8), so an attacker
+# needs physical access first. A conduit targets the higher level of the zones it joins.
+threat: An adversary with knowledge of UAS ground systems and moderate resources, who reaches the site network through a compromised IT host, a maintenance session, or removable media
+consequences:
+  aircraft: { sl_t: 3, means: A compromise could cost an aircraft or put it where it must not fly, CCSD row 6's High integrity }
+  ot-boundary: { sl_t: 3, means: A compromise opens the only network path between IT and the zones that command aircraft }
+  site-operations: { sl_t: 2, means: A compromise stops admission, resolution, or time at one site, and the aircraft fly on under lost-link procedures }
+  mission-record: { sl_t: 2, means: A compromise corrupts or exposes recordings before they reach the data lake, CCSD rows 1 and 2 at Moderate }
+
+# NE-1.6.1. Each zone's last octet within a site's range. A reserved zone exists in the
+# plan but holds nothing unless the AO re-dates CCSD tailoring action 3.
+zones:
+  aircraft-datalinks:
+    name: Aircraft and datalinks
+    holds: The ground data terminals and their datalink radios, and each aircraft while it is on the ground network for loading
+    consequence: aircraft
+    sl_t: 3
+    octet: 1
+  stations:
+    name: Ground control stations
+    holds: The site's ground control stations and its spare station
+    consequence: aircraft
+    sl_t: 3
+    octet: 2
+  launch-recovery:
+    name: Launch and recovery
+    holds: The launcher and recovery equipment and their fixed controllers
+    consequence: aircraft
+    sl_t: 3
+    octet: 3
+  site-services:
+    name: Operating site services
+    holds: The resolver pair, the network admission policy node, the holdover time reference, the wireless sensor, and the Guardian sensor
+    consequence: site-operations
+    sl_t: 2
+    octet: 4
+  payload-workstation:
+    name: Payload processing workstation, reserved
+    holds: Nothing, unless the AO re-dates CCSD tailoring action 3
+    consequence: mission-record
+    sl_t: 2
+    octet: 5
+    reserved: true
+
+# Each operating site, with its own firewall and range.
+sites:
+  - id: os1
+    name: Operating site 1
+    range: 10.40.0.0/20
+    firewall: os1-gsfw
+  - id: os2
+    name: Operating site 2
+    range: 10.40.16.0/20
+    firewall: os2-gsfw
+
+# NE-1.6.4. The IT/OT DMZ, a segment of the data center behind its hub. Each component
+# brokers the flows it names, and the DMZ has no other hosts. The IT side reaches only
+# these components, through the hub rules named, and the OT side reaches only them,
+# through conduit C5.
+dmz:
+  segment: it-ot-dmz
+  consequence: ot-boundary
+  sl_t: 3
+  components:
+    - id: it-ot-dmz-staging
+      range: 10.10.200.16/28
+      role: SFTP staging servers. Stations deposit recordings, which the staging service then writes to the payload's data lake zone. Certified packages counter-signed with the fleet key wait here for a station to collect in a maintenance window, so the staging servers also serve as the stations' update repository.
+      brokers: [F3, F6, F34]
+    - id: it-ot-dmz-relays
+      range: 10.10.200.32/28
+      role: Relays for the site's host logs and sensor reports, time, and the revocation lists the stations check
+      brokers: [F22]
+    - id: it-ot-dmz-jump
+      range: 10.10.200.48/28
+      role: Jump hosts for brokered maintenance. An administrator's session from the privileged access platform ends here, and a second session opens from here to the station.
+      brokers: [F22]
+    - id: it-ot-dmz-panorama
+      range: 10.10.200.64/28
+      role: The Panorama instance that manages the ground segment firewalls, so their management never crosses from IT into OT
+      brokers: [F35]
+  # The shared rule base's rules between the data center and the DMZ components. The
+  # other rules that reach the DMZ, for logs (F10), releases (F35), and scanning (F48),
+  # name the whole segment and carry no OT traffic.
+  hub_rules: [f3-staging-to-data-lake, f6-packages-to-staging, f22-maintenance-to-jump-hosts]
+
+# The tunnel each site's conduit rides over its DISN transport (F33), the same CNSA profile
+# as the circuits in hybrid-connectivity.yaml. The firewall routes only the DMZ's range
+# into it, so nothing else in the data center is reachable from a site.
+tunnel:
+  profile: hybrid-connectivity.yaml tunnel_profile
+  protocols: [ike, ipsec-esp]
+  routes: [10.10.200.0/24]
+  ppsm_flow: F33
+
+# Applications the ground segment firewalls carry, by what protects each. The control
+# system applications are custom App-IDs, which Industrial Protocol Filtering (NE-2.11)
+# builds from the manufacturer's protocol documentation. They never cross the conduit to
+# the DMZ, which is how F22's "no command and control traffic" is held.
+applications:
+  control_system:
+    kestrel-uas-command: The command uplink between a station and its ground data terminal
+    kestrel-uas-telemetry: Telemetry and live payload video from the ground data terminal to a station
+    kestrel-launch-control: Launch and recovery sequencing between a station and the launcher
+  encrypted: [ssl, ssh, ms-rdp]
+  cleartext_permitted:
+    dns: Resolution inside the site only, from the site's own DNSSEC-validating resolvers
+    ntp: Time from the site's holdover reference and the DMZ relay, inside the site or the tunnel
+    radius: 802.1X admission inside the site, whose EAP-TLS exchange carries the credential
+    web-browsing: Revocation lists from the DMZ relay inside the tunnel, each signed by its issuing authority
+
+# NE-1.6.3. The conduits. Each rule permits one zone-to-zone flow, and every firewall ends
+# with a rule denying the rest. A rule with dmz_component names the DMZ host it reaches,
+# and a rule from the DMZ names the one it comes from. Intra-site conduits carry flows the
+# system description leaves out, since they cross no segment boundary, and say what they
+# carry instead. A conduit marked active false is built as a disabled rule.
+conduits:
+  - id: C1
+    name: Station to datalink
+    sl_t: 3
+    rules:
+      - { name: c1-command-uplink, from: stations, to: aircraft-datalinks, applications: [kestrel-uas-command], flows: [F1] }
+      - { name: c1-telemetry-downlink, from: aircraft-datalinks, to: stations, applications: [kestrel-uas-telemetry], flows: [F2] }
+  - id: C2
+    name: Station to launch and recovery
+    sl_t: 3
+    carries: Launch and recovery sequencing between a station and the launcher, inside the site
+    rules:
+      - { name: c2-launch-control, from: stations, to: launch-recovery, applications: [kestrel-launch-control], flows: [] }
+  - id: C3
+    name: Zones to site services
+    sl_t: 3
+    carries: Name resolution, time, and network admission inside the site
+    rules:
+      - { name: c3-site-services, from: [stations, launch-recovery, aircraft-datalinks], to: site-services, applications: [dns, ntp, radius], flows: [] }
+  - id: C4
+    name: Station to payload processing workstation, reserved
+    sl_t: 3
+    active: false
+    rules:
+      - { name: c4-recordings-to-workstation, from: stations, to: payload-workstation, applications: [ssh], flows: [F3] }
+  - id: C5
+    name: Site conduit to the IT/OT DMZ
+    sl_t: 3
+    tunnel: true
+    rules:
+      - { name: c5-station-staging, from: stations, to: it-ot-dmz, dmz_component: it-ot-dmz-staging, applications: [ssh], flows: [F3, F6] }
+      - { name: c5-logs-to-relays, from: [stations, site-services], to: it-ot-dmz, dmz_component: it-ot-dmz-relays, applications: [ssl], services: [kestrel-syslog-tls], flows: [F22] }
+      - { name: c5-time-and-revocation, from: [stations, site-services], to: it-ot-dmz, dmz_component: it-ot-dmz-relays, applications: [ntp, web-browsing], flows: [F22] }
+      - { name: c5-brokered-maintenance, from: it-ot-dmz, dmz_component: it-ot-dmz-jump, to: stations, applications: [ssh, ms-rdp], flows: [F22], schedule: maintenance-window }
+  - id: C6
+    name: Payload processing workstation to the IT/OT DMZ, reserved
+    sl_t: 3
+    active: false
+    tunnel: true
+    rules:
+      - { name: c6-workstation-staging, from: payload-workstation, to: it-ot-dmz, dmz_component: it-ot-dmz-staging, applications: [ssh], flows: [F3] }
+
+# Flows the model carries later. F34's flight plans reach the staging servers when the
+# mission-planning agent's queue is built, through a hub rule added then.
+pending_flows:
+  - { flow: F34, through: it-ot-dmz-staging, when: Phase 3, with the mission-planning agent's approval queue }
+
+# NE-1.6.5. The detection that compares conduit traffic with this model, and the Guardian
+# alert types that report a link, node, or protocol the sensors have not learned.
+monitoring:
+  detection: Zone-to-zone flow outside the conduit model
+  file: infra/splunk/detections/ot-conduits.yaml
+  guardian_alerts: [VI:NEW-LINK, VI:NEW-NODE, VI:NEW-FUNC-CODE, VI:KB:UNKNOWN-PROTOCOL]
+
+# NE-1.6.6. How enforcement is validated against this model.
+validation:
+  static: check_ot_zones.py, on every change to this file, the rule base, or the segment plan
+  matrix: ot_validation.py, which writes one expected result for every zone pair and probe application
+  live: Fleet Operations runs the matrix against each firewall's policy test in every maintenance window, and on the spare station and the simulator before each site's rules change
+  compare: ot_validation.py --compare, which fails on any result that differs from the model

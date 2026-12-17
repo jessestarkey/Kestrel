@@ -204,6 +204,8 @@ paths:
     what: Full sensor recordings and federated model updates from each ground control station, staged in the IT/OT DMZ, then written to the payload's data lake zone
     protocol: SFTP
     product: SFTP from the station to the DMZ staging server, then StorageGRID's S3 interface from staging to the zone
+    # The shared rule base carries only the second leg, from the staging servers to the zone over HTTPS. NE-1.6.3.
+    hub_application: ssl
     phase: 3
     logs: [linux-hosts, object-store]
     fields:

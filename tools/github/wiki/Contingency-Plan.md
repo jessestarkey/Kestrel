@@ -101,7 +101,7 @@ One gap is open. The documentation platform's shared home is an NFS share, and A
 
 ## 3. Recovery Objectives and Restoration Priorities
 
-*Traces to RC-3.1.1 and RC-4.1.1.*
+*Traces to RC-3.1.1, RC-3.1.2, and RC-4.1.1.*
 
 **Objectives.** The program manager approved these on 2028-01-03 from the provisional business impact analysis. They stay provisional until the full analysis confirms them in Phase 2.
 
@@ -116,6 +116,8 @@ One gap is open. The documentation platform's shared home is an NFS share, and A
 The recovery points follow from how much work each objective's systems can lose. A change at the 4-hour objective is a key, a certificate, an account, a rule, or a signed release, and more than fifteen minutes of them would have to be reissued or re-signed by hand. Work at the 24-hour objective runs in daily cycles, and experiments at the 7-day objective can be rerun from a day-old snapshot. Section 1's backup frequencies are set to meet these points, and a check in the Validate infrastructure workflow fails if an objective's backups run less often than its recovery point.
 
 Raw collection has an extra safeguard. Aircraft storage modules keep each recording until the backup that holds it completes. A system that misses its objective in a test is raised to the AO.
+
+**Holding the objectives to results.** Every restore test and failover exercise records how long each restore took and how much data it lost, in [`objective-validation.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/objective-validation.yaml). A result that misses its objective opens a gap, which the program manager closes one of two ways. An engineering change funds the work that brings the restore inside the objective, due by the next test of that system. A revised objective lowers the figure, which the business impact analysis then carries, and the exposure is accepted through the risk acceptance process. The program manager reviews every result against the objectives each year, and after any failover exercise. A check fails if a missed result has no gap, or if a revised objective was never carried into the analysis.
 
 **Restoration order.** The mission owners agreed this order in advance, so nobody argues it during an event.
 

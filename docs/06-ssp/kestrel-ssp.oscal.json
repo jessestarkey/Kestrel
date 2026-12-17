@@ -1702,7 +1702,7 @@
           "uuid": "c0db3f1b-a733-5886-ac54-befdfff5435d",
           "type": "service",
           "title": "Ground segment network",
-          "description": "Connects the stations and launch equipment, zoned apart from the data center's IT network",
+          "description": "Connects the stations and launch equipment at each of the two operating sites, in five zones apart from the data center's IT network",
           "props": [
             {
               "name": "deployment-type",
@@ -1734,7 +1734,7 @@
           "uuid": "62a3a85f-f7b8-590e-aed0-bf3c3344e3a4",
           "type": "service",
           "title": "IT/OT DMZ",
-          "description": "Stages recordings leaving the ground segment and certified model packages entering it, between the ground segment firewall and the data center hub",
+          "description": "Stages recordings leaving the ground segment and certified packages entering it, relays the sites' logs, time, and revocation lists, ends each maintenance session on a jump host, and holds the Panorama that manages the ground segment firewalls, between the ground segment firewall and the data center hub",
           "props": [
             {
               "name": "deployment-type",
@@ -2451,6 +2451,21 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.5.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-1.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.5"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.6/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.6"
             }
           ],
           "by-components": [
@@ -2563,6 +2578,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.22.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.22.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-1.7.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for ID-1.7.3"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.4.1/README.md",
@@ -7288,6 +7308,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for RC-3.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RC-3.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RC-3.1.2"
             }
           ],
           "by-components": [
@@ -11766,6 +11791,11 @@
               "text": "Evidence record for GV-5.3.2"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.3.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.3.3"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.3.4/README.md",
               "rel": "evidence",
               "text": "Evidence record for GV-5.3.4"
@@ -12245,6 +12275,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.1.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for RK-1.1.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for RK-1.1.2"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RK-1.1.3/README.md",
@@ -13513,6 +13548,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.5.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for GV-5.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-5.5.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for GV-5.5.3"
             }
           ],
           "by-components": [
@@ -15179,6 +15219,21 @@
               "text": "Evidence record for NE-1.4.3"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.6/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.6"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-2.3.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-2.3.1"
@@ -15367,6 +15422,26 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.5.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-1.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.6/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.6"
             }
           ],
           "by-components": [
@@ -15532,6 +15607,26 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.4.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for NE-1.4.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.5"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/NE-1.6.6/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for NE-1.6.6"
             }
           ],
           "by-components": [

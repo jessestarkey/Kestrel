@@ -111,6 +111,13 @@ addresses:
   alt-psm: 10.30.9.32/28
   alternate-site: 10.30.0.0/16
   it-ot-dmz: 10.10.200.0/24
+  # The IT/OT DMZ's components, each the only DMZ host its flows reach, and the fleet
+  # counter-signing host, an HSM client in the Tier 0 segment. NE-1.6.4, under ot-zones.yaml.
+  it-ot-dmz-staging: 10.10.200.16/28
+  it-ot-dmz-relays: 10.10.200.32/28
+  it-ot-dmz-jump: 10.10.200.48/28
+  it-ot-dmz-panorama: 10.10.200.64/28
+  dc-fleet-signing: 10.10.8.40/32
   dmz-edge: 10.20.16.0/24
   dmz-vdi-brokers: 10.20.17.0/24
   dmz-cds-gateway: 10.20.18.0/27
@@ -631,6 +638,36 @@ rules:
     source: [dc-tier0-scanner]
     destination: [dc-tier0, alt-tier0]
     applications: [ping, ssh, ms-ds-smb, msrpc-base, ms-wmi, ssl]
+    action: allow
+
+  # The IT/OT DMZ's brokered flows. NE-1.6.4. Each session ends on a DMZ component, and the
+  # ground segment firewall opens the OT side of the flow separately, so no session spans
+  # IT and OT. ot-zones.yaml names these rules, and check_ot_zones.py holds them to it.
+  - name: f3-staging-to-data-lake
+    flows: [F3]
+    from: [it-ot-dmz]
+    to: [datacenter]
+    source: [it-ot-dmz-staging]
+    destination: [dc-mt1-data-lake, dc-mt2-data-lake]
+    applications: [ssl]
+    action: allow
+
+  - name: f6-packages-to-staging
+    flows: [F6]
+    from: [datacenter]
+    to: [it-ot-dmz]
+    source: [dc-fleet-signing]
+    destination: [it-ot-dmz-staging]
+    applications: [ssh]
+    action: allow
+
+  - name: f22-maintenance-to-jump-hosts
+    flows: [F22]
+    from: [datacenter]
+    to: [it-ot-dmz]
+    source: [dc-psm]
+    destination: [it-ot-dmz-jump]
+    applications: [ssh]
     action: allow
 
   - name: deny-everything-else

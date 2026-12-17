@@ -97,6 +97,11 @@ CASES = [
     case('a sweep older than a quarter fails', 'not within the quarter', lambda r, d: d['sweeps'][-1].update(date=ago(120))),
     case('a sweep finding left unresolved fails', 'neither inventoried nor switched off',
          lambda r, d: d['sweeps'][-1]['found'].append({'what': 'an Azure OpenAI account in Data Dev'})),
+    case('a certified version record of the model passes', None, lambda r, d: uc(r, 'AIUC-001')['runs_on'].update({'onboard-detection': 'KMOD-001-v1'})),
+    case('a use case naming a model with no linked version fails', 'links versions for', lambda r, d: uc(r, 'AIUC-004')['runs_on'].pop('embedding')),
+    case('a version record of another model fails', 'neither uncertified nor a version record', lambda r, d: uc(r, 'AIUC-002')['runs_on'].update({'cloud-detection': 'KMOD-001-v2'})),
+    case('a model the inventory does not link back fails', 'but the register links', lambda r, d: (uc(r, 'AIUC-002')['models'].append('person-detection'), uc(r, 'AIUC-002')['runs_on'].update({'person-detection': 'uncertified'}))),
+    case('a retired use case still linking versions fails', 'still links model versions', lambda r, d: (retire(r, d), uc(r, 'AIUC-006').update(models=[]))),
 ]
 
 failed = 0

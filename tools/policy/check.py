@@ -1,4 +1,4 @@
-"""Check KESTREL's policy framework against the SCTM and the wiki. GV-1.1.1 to GV-1.1.3.
+"""Check KESTREL's policy framework against the SCTM and the wiki. GV-1.1.1 to GV-1.1.3 and GV-2.1.1 to GV-2.1.4.
 
 The rules:
   (1) Tiers. There are exactly three tiers, policy, standard, and procedure, ranked 1 to 3.
@@ -25,6 +25,12 @@ The rules:
       authority, and a version history whose last row is that version and date, never
       after the clock. The approving authority is the one its tier names. The
       control-system enclave's copy is provided for.
+  (8) Retirement (GV-2.1.3). Supersession, withdrawal, the archive, its retention, policy
+      as code, and notice are each stated, and the tier's approving authority approves.
+      The charter's Section 1 states the retention. Every retired document has left the
+      register and the working space, names its last version and a retirement date no
+      later than the clock, and names a registered successor or the reason it is no
+      longer needed, with its approver.
 
 Run from the repository root: python tools/policy/check.py [framework.yaml] [sctm.md]
 """
@@ -197,6 +203,25 @@ for k, d in docs.items():
     if d['tier'] == 'standard' and not any(w in a for w in want):
         errors.append(f'{k}: is approved by "{a}", not the authority its tier names')
     review(k, day(when), d.get('review_due'))
+
+# (8) Retirement.
+ret = lc.get('retirement') or {}
+if [f for f in ('supersession', 'withdrawal', 'archive', 'code', 'notify') if not ret.get(f)] or ret.get('approved_by') != 'tier' or not isinstance(ret.get('retain_years'), int):
+    errors.append('lifecycle: retirement must state supersession, withdrawal, the archive and its retention, policy as code, and notice, approved by the tier\'s authority')
+if f"archived read-only for {ret.get('retain_years')} years" not in sec1:
+    errors.append(f"the charter's Section 1 does not state the {ret.get('retain_years')}-year archive")
+for r in fw.get('retired') or []:
+    k = r.get('id', '?')
+    if k in docs:
+        errors.append(f'retired {k}: is still in the document register')
+    if r.get('page') and os.path.exists(os.path.join(WIKI, r['page'] + '.md')):
+        errors.append(f'retired {k}: its page {r["page"]} is still in the working space')
+    if not r.get('last_version') or not r.get('retired') or day(r['retired']) > clock:
+        errors.append(f'retired {k}: needs its last version and a retirement date no later than the clock')
+    if r.get('superseded_by') not in docs and not r.get('reason'):
+        errors.append(f'retired {k}: names neither a registered successor nor the reason it is no longer needed')
+    if r.get('tier') not in tiers or r.get('approved_by') != tiers[r['tier']]['approved_by']:
+        errors.append(f'retired {k}: must be approved by the authority its tier names')
 
 if errors:
     print('\n'.join(errors))

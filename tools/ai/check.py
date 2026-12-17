@@ -1,4 +1,4 @@
-"""Check the AI/ML use case inventory and the discovery sweep. GV-4.1.1 to GV-4.1.3.
+"""Check the AI/ML use case inventory and the discovery sweep. GV-4.1.1 to GV-4.1.4.
 
 The rules, from the GV-4.1 design and the AI/ML Governance Charter's Section 1:
   (1) Every model a use case names is a row of the charter's Section 8 model inventory,
@@ -18,6 +18,11 @@ The rules, from the GV-4.1 design and the AI/ML Governance Charter's Section 1:
   (7) Every AI service the OpenTofu code declares maps to a model in the inventory.
   (8) The last discovery sweep is no more than a quarter old, and everything it found
       was inventoried or switched off.
+  (9) Every current use case links each model it names to the version it runs on, and
+      nothing else. A first-party version is uncertified or an Assets version record of
+      that model, and a vendor version is unregistered until GV-4.6.3 registers it. Each
+      first-party model's application inventory record lists exactly the current use
+      cases that name it, and each vendor model is listed there (GV-4.1.4).
 
 Run from the repository root: python tools/ai/check.py [use-cases.yaml [discovery.yaml]]
 The test points AI_CHECK_RECORDS and AI_CHECK_IAC at sample intake records and OpenTofu.
@@ -161,6 +166,31 @@ else:
         for found in s.get('found') or []:
             if found.get('use_case') not in ids and found.get('disposition') != 'switched off':
                 errors.append(f'(8) the {s["date"]} sweep found {found.get("what")}, which was neither inventoried nor switched off')
+
+# (9) Use case to model linkage.
+inv = yaml.safe_load(open(os.environ.get('AI_CHECK_APPS', os.path.join(ROOT, 'infra', 'inventory', 'applications.yaml')), encoding='utf-8'))
+first, vendor = inv.get('models') or {}, inv.get('vendor_models') or {}
+for u in reg['use_cases']:
+    links = u.get('runs_on') or {}
+    if u.get('status') == 'retired':
+        if links:
+            errors.append(f'(9) {u["id"]} is retired but still links model versions')
+        continue
+    if set(links) != set(u.get('models') or []):
+        errors.append(f'(9) {u["id"]} links versions for {sorted(links)}, but names models {sorted(u.get("models") or [])}')
+    for m, v in links.items():
+        if m in first:
+            if v != 'uncertified' and not re.fullmatch(re.escape(first[m]['assets']) + r'-v\d+', str(v)):
+                errors.append(f'(9) {u["id"]} runs {m} at {v}, which is neither uncertified nor a version record of {first[m]["assets"]}')
+        elif m in vendor:
+            if not v:
+                errors.append(f'(9) {u["id"]} names no version for vendor model {m}')
+        else:
+            errors.append(f'(9) model {m} is in neither the application inventory\'s models nor its vendor models')
+for m, rec in first.items():
+    want = sorted(u['id'] for u in reg['use_cases'] if u.get('status') != 'retired' and m in (u.get('models') or []))
+    if sorted(rec.get('use_cases') or []) != want:
+        errors.append(f'(9) the application inventory gives {m} the use cases {sorted(rec.get("use_cases") or [])}, but the register links {want}')
 
 if errors:
     sys.exit('AI use case inventory check failed:\n  ' + '\n  '.join(errors))

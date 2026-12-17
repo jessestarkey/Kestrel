@@ -171,3 +171,22 @@ cloud_only:
     - { pool: ml, requestors: [data-scientist], approver: ML Team lead }
     - { pool: cssp, requestors: [cssp-analyst], approver: ISSM }
     - { pool: vendor, requestors: [ot-maintainer], approver: Fleet Operations' operations lead }
+
+# Permissions management (ID-1.7.3, under AMP Section 5). Every day right_size.py reads
+# each bundle membership's last use and each Azure role assignment's last exercised
+# action, and proposes removing whatever has gone unused. Defender for Cloud's CIEM is not
+# available in Azure Government, so KESTREL runs this analysis itself. The bundle's
+# approver decides each proposal within decision_days, and an undecided proposal is
+# removed, through the Access Request's removal, by the provisioner. Privileged roles
+# are held just in time under roles.yaml, and break-glass accounts are never proposed.
+permissions_management:
+  runs: daily
+  unused_days: 90
+  new_grace_days: 30
+  decision_days: 14
+  on_no_decision: remove
+  decided_by: the bundle's approver
+  signals:
+    bundle: The last sign-in to any application the bundle's group is assigned to, from Entra ID sign-in logs and the access proxy's records in Splunk
+    cloud_role: The last write or action by the principal at the assignment's scope, from the Azure Activity log in Splunk
+  excluded: [break-glass accounts, privileged roles held just in time under roles.yaml]

@@ -98,9 +98,9 @@ trust_boundaries:
     trust_boundaries_nested: []
   Data Center OT DMZ Segment:
     id: seg-it-ot-dmz
-    description: Staging servers between the operating sites and the data center. 10.10.200.0/24, as an ACI endpoint
-      group in an enforced VRF, reached by other segments only through the contracts the approved-flow baseline
-      maps.
+    description: The staging servers, relays, jump hosts, and ground segment Panorama that broker every flow between
+      the operating sites and the data center, under ot-zones.yaml. 10.10.200.0/24, as an ACI endpoint group in
+      an enforced VRF, reached by other segments only through the contracts the approved-flow baseline maps.
     type: network-virtual-lan
     tags:
     - zone:dmz
@@ -145,6 +145,53 @@ trust_boundaries:
   Alternate Site OOB Management Segment:
     id: seg-alt-oob-management
     description: Management interfaces of every device at the alternate site. 10.30.250.0/24, as a zone on the alternate
+      site firewall, under the hubs' shared rule base.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Alternate Site Aircraft Datalinks Segment:
+    id: seg-os2-aircraft-datalinks
+    description: The ground data terminals and their datalink radios, and each aircraft while it is on the ground
+      network for loading. 10.40.17.0/24, as a zone on the alternate site firewall, under the hubs' shared rule
+      base.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Alternate Site Stations Segment:
+    id: seg-os2-stations
+    description: The site's ground control stations and its spare station. 10.40.18.0/24, as a zone on the alternate
+      site firewall, under the hubs' shared rule base.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Alternate Site Launch Recovery Segment:
+    id: seg-os2-launch-recovery
+    description: The launcher and recovery equipment and their fixed controllers. 10.40.19.0/24, as a zone on the
+      alternate site firewall, under the hubs' shared rule base.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Alternate Site Site Services Segment:
+    id: seg-os2-site-services
+    description: The resolver pair, the network admission policy node, the holdover time reference, the wireless
+      sensor, and the Guardian sensor. 10.40.20.0/24, as a zone on the alternate site firewall, under the hubs'
+      shared rule base.
+    type: network-virtual-lan
+    tags:
+    - zone:restricted
+    technical_assets_inside: []
+    trust_boundaries_nested: []
+  Alternate Site Payload Workstation Segment:
+    id: seg-os2-payload-workstation
+    description: Nothing, unless the AO re-dates CCSD tailoring action 3. 10.40.21.0/24, as a zone on the alternate
       site firewall, under the hubs' shared rule base.
     type: network-virtual-lan
     tags:
