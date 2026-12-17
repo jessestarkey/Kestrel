@@ -1,0 +1,127 @@
+---
+# Completes one CAC holder's enrollment. ID-1.1.2, ID-1.1.5, and ID-1.1.7, under AMP
+# Section 1 and infra/identity/enrollment.yaml.
+#
+# Ansible Automation Platform runs it as a workflow when a team lead approves an Account
+# Enrollment request in the service desk. Staff accounts are already staged, disabled, by
+# sync-personnel.yml from their organization's extract. CSSP analysts and penetration
+# testers have no feed, so step=stage creates theirs from the request, which carries the
+# values their agreement's roster gives. bind-cac.yml then binds the card, refusing one
+# whose DoD ID number differs from the account's. Finally step=enable confirms the binding,
+# enables the account with nothing beyond sign-in, clears any re-proofing flag, and opens
+# the notice of proofing the Program Office sends to the address of record.
+# Credentials come from Ansible Automation Platform: jira_token for the service desk.
+# Run from infra/ansible: ansible-playbook enroll-person.yml -e step=enable -e dod_id=... -e request=KSD-...
+- name: Enroll a CAC holder
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
+    marks: "{{ enrollment.marking.attributes }}"
+    anchor: "{{ enrollment.binding.anchor_attribute }}"
+    fed: "{{ enrollment.feeds | map(attribute='statuses') | flatten }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+  tasks:
+    - name: Refuse a request without its step, DoD ID number, and approved request
+      ansible.builtin.assert:
+        that:
+          - step | default('') in ['stage', 'enable']
+          - dod_id | default('') is match(enrollment.binding.anchor_pattern)
+          - request | default('') is match('^KSD-[0-9]+$')
+        fail_msg: Name the step, the ten-digit DoD ID number, and the approved Account Enrollment request
+
+    # Only populations without a personnel feed are staged from a request, so no one can
+    # stand in for the authoritative source of a fed population.
+    - name: Stage an outside defender's account from the request
+      when: step == 'stage'
+      block:
+        - name: Refuse a population that has a personnel feed
+          ansible.builtin.assert:
+            that:
+              - person.affiliation in ['cssp', 'penetration-tester']
+              - person.affiliation not in fed
+              - person.citizenship is match(enrollment.marking.citizenship_pattern)
+              - person.personnel_category in enrollment.marking.personnel_categories
+            fail_msg: Only the CSSP and penetration testers are staged from a request
+
+        - name: Create the account, disabled and marked, among the outside parties
+          ansible.windows.win_powershell:
+            parameters:
+              Person: "{{ person }}"
+              DodId: "{{ dod_id }}"
+              Request: "{{ request }}"
+              Marks: "{{ marks }}"
+              Anchor: "{{ anchor }}"
+              Prefix: "{{ (enrollment.marking.statuses | selectattr('id', 'equalto', person.affiliation) | first).prefix }}"
+            script: |
+              param($Person, $DodId, $Request, $Marks, $Anchor, $Prefix)
+              $Ansible.Changed = $false
+              $domain = (Get-ADDomain).DistinguishedName
+              if (Get-ADUser -Filter "$Anchor -eq '$DodId'") { return }
+              $base = ("$($Person.given).$($Person.surname)".ToLower() -replace '[^a-z0-9.-]', '')
+              $base = $base.Substring(0, [Math]::Min(18, $base.Length))
+              $sam = $base; $n = 1
+              while (Get-ADUser -Filter "SamAccountName -eq '$sam'") { $n++; $sam = "$base$n" }
+              $name = "$Prefix $($Person.surname), $($Person.given)"
+              $other = @{ $Anchor = $DodId; mail = $Person.email }
+              $other[$Marks.affiliation] = $Person.affiliation
+              $other[$Marks.personnel_category] = $Person.personnel_category
+              $other[$Marks.citizenship] = $Person.citizenship
+              $other[$Marks.source] = $Request
+              New-ADUser -Name $name -DisplayName $name -SamAccountName $sam -UserPrincipalName "$sam@kestrel.mil" `
+                -Surname $Person.surname -GivenName $Person.given -Path "OU=Support,OU=External,OU=KESTREL,$domain" `
+                -Enabled $false -SmartcardLogonRequired $true -OtherAttributes $other `
+                -Description "Staged from $Request. Enabled by enroll-person.yml after card binding."
+              $Ansible.Changed = $true
+
+    - name: Enable the account once its card is bound
+      when: step == 'enable'
+      block:
+        - name: Confirm the binding and enable the account with nothing beyond sign-in
+          ansible.windows.win_powershell:
+            parameters:
+              DodId: "{{ dod_id }}"
+              Request: "{{ request }}"
+              Anchor: "{{ anchor }}"
+              Flag: "{{ enrollment.binding.reproof_attribute }}"
+            script: |
+              param($DodId, $Request, $Anchor, $Flag)
+              $ErrorActionPreference = 'Stop'
+              $Ansible.Changed = $false
+              $users = @(Get-ADUser -Filter "$Anchor -eq '$DodId'" -Properties altSecurityIdentities, MemberOf, mail |
+                Where-Object { $_.DistinguishedName -notmatch 'OU=(Tier 0|Disabled),' })
+              if ($users.Count -ne 1) { throw "Expected one staged account for this DoD ID number, found $($users.Count)" }
+              $user = $users[0]
+              if (-not ($user.altSecurityIdentities -match "^X509:<PN>$DodId@")) { throw 'The card is not bound yet. Run bind-cac.yml first.' }
+              if ($user.MemberOf) { throw 'A staged account holds no group before enrollment' }
+              if (-not $user.Enabled) {
+                Enable-ADAccount -Identity $user
+                Set-ADUser -Identity $user -Clear $Flag -Description "Enrolled under $Request on $(Get-Date -Format yyyy-MM-dd)."
+                $Ansible.Changed = $true
+              }
+              [pscustomobject]@{ sam = $user.SamAccountName; mail = $user.mail }
+          register: enrolled
+
+        # IA-12(5). Every KESTREL proofing is in person, so a notice goes to the address of
+        # record, never a code. The Program Office sends it from the parent organization's
+        # enterprise email, which sits outside the boundary, so it reaches the person by a
+        # channel separate from the enrollment.
+        - name: Open the notice of proofing for the Program Office
+          ansible.builtin.uri:
+            url: "{{ jira_url }}/rest/api/2/issue"
+            method: POST
+            headers: { Authorization: "Bearer {{ jira_token }}" }
+            body_format: json
+            body:
+              fields:
+                project: { key: KSD }
+                issuetype: { name: Task }
+                labels: [notice-of-proofing]
+                summary: "Send the notice of proofing for {{ request }}"
+                description: >-
+                  Send the notice of proofing to {{ enrolled.output[0].mail }}, the address of record, and close this task.
+                  Account {{ enrolled.output[0].sam }} was enrolled under {{ request }}.
+            status_code: [201]
+          delegate_to: localhost
+          changed_when: true
+          no_log: true

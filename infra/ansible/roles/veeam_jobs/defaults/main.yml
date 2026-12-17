@@ -4,3 +4,7 @@
 veeam_jobs_file: "{{ playbook_dir }}/../backup/jobs.yaml"
 veeam_jobs_policies_file: "{{ playbook_dir }}/../backup/policies.yaml"
 veeam_jobs_inventory_file: "{{ playbook_dir }}/inventories/datacenter/hosts.yml"
+# The access key ID of the object-locked bucket's tenant user, RC-2.3.1. Ansible Automation
+# Platform supplies it from the KESTREL-Backup safe, where its secret key also sits, and
+# the secret is added to Veeam's credential manager under the same change.
+veeam_jobs_objectlock_access_key: ""

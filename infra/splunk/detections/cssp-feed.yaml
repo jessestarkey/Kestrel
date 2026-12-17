@@ -1,0 +1,23 @@
+# The telemetry feed to the CSSP. RS-1.7.2.
+#
+# A stopped feed raises no error at the CSSP, which only sees nothing arrive, so KESTREL
+# watches what each indexer sends. Every indexer is listed, so an indexer that sends
+# nothing at all, and therefore writes no metrics row, still appears with zero.
+detections:
+  - name: CSSP telemetry feed stalled
+    description: An indexer sent nothing to the CSSP's receiver for 15 minutes, so the CSSP cannot see what that indexer holds. The Logging Administrators restore the feed and tell the CSSP's operations center how long it was down. RS-1.7.2.
+    search: >-
+      index=_internal source=*metrics.log group=tcpout_connections name=kestrel_cssp_telemetry:*
+      | eval indexer=lower(mvindex(split(host, "."), 0))
+      | stats sum(kb) AS kb BY indexer
+      | append [| makeresults | eval indexer=split("dc-splunk-idx-01,dc-splunk-idx-02,dc-splunk-idx-03", ",") | mvexpand indexer | eval kb=0 | fields indexer kb]
+      | stats sum(kb) AS kb BY indexer
+      | where kb <= 0
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [indexer]
+    drilldown:
+      name: The indexer's forwarding errors over the last day
+      search: index=_internal sourcetype=splunkd component=TcpOutputProc host="$indexer$*" earliest=-24h

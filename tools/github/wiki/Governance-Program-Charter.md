@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.3 |
-| Date | 2027-12-03 |
+| Charter Version | 0.4 |
+| Date | 2028-06-03 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -28,6 +28,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.1 | 2026-11-25 | PMO ISSE | Initial draft |
 | 0.2 | 2027-08-04 | PMO ISSE | Recorded the approval of Sections 2 and 4. Section 4 is approved by the program manager until the steering committee first meets, since the board had to be chartered before its first decision. |
 | 0.3 | 2027-12-03 | KESTREL ISSM | Filled the appointment register, generated from the register file, after finding it had never been updated. Filed the ISSM's 2026 letter, recorded the three ISSOs' letters, and linked the Appointment Letter Template. Recorded in decision CCB-2027-053. |
+| 0.4 | 2028-06-03 | PMO ISSE | Recorded the program manager's approval of Section 1 with the KESTREL System Security Policy 1.0, set its scope, and generated the standards table from the policy framework |
 
 ---
 
@@ -51,25 +52,33 @@ This charter is the single reference for KESTREL's governance leadership. It bin
 | Standards | The governing plans: the AMP, CMP, VPMP, ASP, AISP, DMP, KMP, IRP, CP, SCRM plan, and ConMon plan, plus the privacy policy and the responsible AI policy | The Configuration Control Board, except the ConMon plan, which the AO approves |
 | Procedures | The runbooks beneath each standard, such as the break-glass retrieval runbook | The ISSM |
 
-**What each standard covers.** Each statement in the system security policy maps to the control families it satisfies. A change to the tailored control set can then be traced to the documents it touches.
+**What each standard covers.** Each statement in the [KESTREL System Security Policy](System-Security-Policy) maps to the control family it satisfies and names the documents that hold its procedures. A change to the tailored control set can then be traced to the documents it touches, and a check holds the mapping to the SCTM. The table below is generated from the same file as the policy.
 
-| Standard | Main control families |
-|---|---|
-| Account Management Plan (AMP) | AC, IA |
-| Configuration Management Plan (CMP) | CM, and parts of SC and SI |
-| Vulnerability and Patch Management Plan (VPMP) | RA, SI |
-| Application Security Plan (ASP) | SA, SI |
-| AI/ML Security Plan (AISP) | SA, SI, RA |
-| Data Management Plan (DMP) | MP, and parts of SC |
-| Key Management Plan (KMP) | SC |
-| Incident Response Plan (IRP) | IR |
-| Contingency Plan (CP) | CP |
-| Supply Chain Risk Management Plan (SCRM) | SR |
-| Continuous Monitoring Plan (ConMon) | CA |
-| Privacy policy | PT |
-| Responsible AI policy | No 800-53 family. It sets the AI/ML Governance Review Board's criteria. |
+<!-- policy-map:start -->
+| Document | Tier | Control families it carries |
+|---|---|---|
+| [KESTREL System Security Policy](System-Security-Policy) | Policy | Every family, as Section 3 of the policy maps |
+| [Governance Program Charter](Governance-Program-Charter) | Standard | PL, PM |
+| [Account Management Plan (AMP)](Account-Management-Plan) | Standard | AC, IA |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | Standard | CM, MA, SC |
+| [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | Standard | RA, SI |
+| [Risk Management Program Charter](Risk-Management-Program-Charter) | Standard | RA |
+| [Application Security Plan (ASP)](Application-Security-Plan) | Standard | SA (supporting), SI (supporting) |
+| [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | Standard | SA (supporting), SI (supporting), RA (supporting) |
+| [Data Management Plan (DMP)](Data-Management-Plan) | Standard | MP (supporting), SC (supporting) |
+| [Key Management Plan (KMP)](Key-Management-Plan) | Standard | SC |
+| [Incident Response Plan (IRP)](Incident-Response-Plan) | Standard | IR |
+| [Contingency Plan (CP)](Contingency-Plan) | Standard | CP |
+| [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | Standard | SA, SR |
+| [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | Standard | CA |
+| [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | Standard | PT |
+| [AI/ML Governance Charter, including the responsible AI policy](AI-ML-Governance-Charter) | Standard | No 800-53 family. It sets the AI/ML Governance Review Board's criteria. |
+| [Media Protection Procedures](Media-Protection-Procedures) | Standard | MP |
+| The ISSM's training procedures | Procedure | AT |
+| The Security Team's logging procedures | Procedure | AU |
+<!-- policy-map:end -->
 
-**Scope statements.** Each document names the locations, environments, and people it binds. The system security policy binds everything this charter binds. A standard may narrow its own scope but never widen it.
+**Scope statements.** Each document names the locations and populations it binds, from the values the policy defines in its Section 2. The policy names the ground segment as KESTREL's control-system enclave and records that KESTREL has no air-gapped enclave. A standard may narrow its own scope but never widen it.
 
 **Drafting.** The document's owner drafts it from its SABER template in Confluence. The owner is named in the SADD, such as the ISSM for the IRP or the Platform Team for the CMP. The owner coordinates with every team the document names, and the ISSM reviews it before it goes for approval.
 
@@ -234,15 +243,15 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 **The rules.** Every KESTREL user agrees to these rules:
 
-- Use KESTREL only for the work your role requires.
+- Use KESTREL only for the work the role requires.
 - Handle CUI under its markings, and never move it outside KESTREL except through an approved path.
 - Never paste classified content into KESTREL, including into a language model prompt.
 - Report a suspected incident or spill to the on-call security analyst at once.
-- Never share your CAC, PIN, or session, and never leave a session unlocked and unattended.
+- Never share a CAC, PIN, or session, and never leave a session unlocked and unattended.
 - Never reuse a KESTREL identifier or authenticator on another system or site.
 - Post nothing about KESTREL's missions, people, or design on social media or a public site.
 - Never install software, connect a device, or change a setting outside the approved path.
-- Never use an AI agent to do what you could not do yourself.
+- Never use an AI agent to do what the user could not do directly.
 
 **Where they are published.** The rules are published in Confluence. Each user signs them through a Jira Service Management form.
 
@@ -270,7 +279,7 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 | Section | Approved by | Status |
 |---|---|---|
-| 1. Policy Framework | The program manager | Pending |
+| 1. Policy Framework | The program manager | Approved 2028-05-12, with the KESTREL System Security Policy 1.0 |
 | 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Approved 2027-02-10 |
 | 3. Steering Committee | The program manager, with the AO's concurrence | Pending |
 | 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06. Ratification is due when the steering committee first meets, in Phase 2. |

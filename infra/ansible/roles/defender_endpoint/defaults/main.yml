@@ -78,3 +78,9 @@ defender_endpoint_windows_health:
   - IsTamperProtected
 # The oldest signatures a host may run, in days, before verification fails it.
 defender_endpoint_max_signature_age_days: 1
+# Boot integrity, checked with the sensor on every onboarded host. DI-5.4.10. A host must
+# have booted with Secure Boot on and hold a TPM of this major version, physical or
+# virtual. A server whose firmware or guest definition lacks either fails the daily
+# verification, so it surfaces for reconciliation like any other drift.
+defender_endpoint_require_boot_integrity: true
+defender_endpoint_tpm_major_version: 2

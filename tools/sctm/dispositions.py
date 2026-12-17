@@ -50,6 +50,7 @@ INHERITED = {
     'IR-6': (['cssp'], 'Reporting to the DoD reporting chain under CJCSM 6510.01B'),
     'SI-4': (['cssp'], 'Around-the-clock monitoring of forwarded telemetry'),
     'AU-6': (['cssp'], 'Review and analysis of forwarded telemetry'),
+    'IR-7': (['cssp'], 'Incident response advice and assistance under the KESTREL annex of the service agreement'),
     'AC-4(8)': (['cds'], 'Guard filtering by the cross domain solution'),
     'AC-4(12)': (['cds'], 'Data type identifiers enforced by the cross domain solution'),
     'AC-4(15)': (['cds'], 'Detection of unsanctioned information by the guard'),

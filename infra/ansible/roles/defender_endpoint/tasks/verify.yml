@@ -1,6 +1,6 @@
 ---
-# Confirms the engine, behavior monitoring, signatures, and tamper protection on a host.
-# DI-5.2.1 and DI-5.3.2. The role runs it after onboarding, and
+# Confirms the engine, behavior monitoring, signatures, tamper protection, and boot
+# integrity on a host. DI-5.2.1, DI-5.3.2, and DI-5.4.10. The role runs it after onboarding, and
 # verify-endpoint-protection.yml runs it daily, so a host that drifts fails in Ansible
 # Automation Platform.
 - name: Verify the sensor on RHEL

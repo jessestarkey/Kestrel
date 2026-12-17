@@ -1,0 +1,103 @@
+# KESTREL's time hierarchy. DE-3.4.1 to DE-3.4.3, under CMP Section 15.
+#
+# Two GNSS-disciplined time servers, one at each site, serve every on-premises host. The
+# data center's server also compares itself against DoD's authoritative time service over
+# the f29-time rule, and the alternate site's server compares itself against the data
+# center's across the circuit. The two sit at different sites, so they share no power
+# feed and no network path, which is the separation SC-45(2) asks of a secondary source.
+#
+# The time_sync Ansible role sets every Windows and RHEL host from this file, and
+# check_time.py tests it against the rule base, the segment plan, and the inventory. The
+# servers are vendor appliances configured through their own web interface, so their
+# settings are recorded here and confirmed when each is installed.
+#
+# NOTIONAL: addresses are illustrative, from the same plan as segments.yaml.
+
+# The DoD authoritative time service, as assigned to KESTREL
+# (evidence/DE-3.4.1/delivery-dod-time.md). The servers are the rule base's address
+# objects. The service offers no authenticated NTP to KESTREL, so the comparison is a
+# check on the GNSS references, never the only source.
+authoritative_source:
+  provider: DoD authoritative time service
+  servers: [dod-time-1, dod-time-2]
+  rule: f29-time
+  authenticated: false
+
+servers:
+  - name: dc-time-01.kestrel.mil
+    address: 10.10.5.4
+    address_object: dc-time
+    site: data_center
+    segment: dc-infrastructure
+    product: SyncServer S650
+    reference: GNSS
+    holdover: The appliance's oscillator, which carries time through a loss of GNSS
+    compares_against: [dod-time-1, dod-time-2]
+    serves: NTP to every on-premises host
+  - name: alt-time-01.kestrel.mil
+    address: 10.30.5.4
+    address_object: alt-time
+    site: alternate_site
+    segment: alt-infrastructure
+    product: SyncServer S650
+    reference: GNSS
+    holdover: The appliance's oscillator, which carries time through a loss of GNSS
+    compares_against: [dc-time-01.kestrel.mil]
+    serves: NTP to every on-premises host
+
+# The rule that carries NTP between the sites, so each site's hosts reach both servers.
+between_sites_rule: f19-time-between-sites
+
+# Each class of client, how it takes time, and whether it is set. A class is configured
+# (set by code here), provider (set by the provider's own service), or open (not yet set,
+# with the reason, the owner, and when it is due).
+clients:
+  # DE-3.4.1. The domain controller holding the PDC emulator role takes time from both
+  # servers in NTP client mode, and every other Windows host follows the domain hierarchy
+  # (NT5DS), as the Windows Server 2022 STIG's WN22-00-000440 requires. No Windows host
+  # takes time from a hypervisor's time provider.
+  windows:
+    status: configured
+    groups: [domain_controllers, adfs_servers, directory_sync_servers, certificate_authorities, configmgr_site_servers, veeam_backup_servers, cyberark_vaults, privileged_access_workstations]
+    pdc_emulator: dc-adds-01.kestrel.mil
+    pdc_type: NTP
+    pdc_peer_flags: "0x8"
+    pdc_announce_flags: 5
+    member_type: NT5DS
+    hypervisor_provider: disabled
+
+  # DE-3.4.2. chrony is the only time daemon on every RHEL host, pointed at both servers.
+  # maxpoll 16 compares the clock at least every 24 hours (RHEL-09-252020). port 0 and
+  # cmdport 0 stop a client serving time or taking remote commands (RHEL-09-252025 and
+  # RHEL-09-252030).
+  linux:
+    status: configured
+    groups: [rhel9, splunk_search_heads, splunk_cluster_manager, splunk_indexers, splunk_deployment_server, splunk_heavy_forwarders]
+    client: chrony
+    maxpoll: 16
+    port: 0
+    cmdport: 0
+    removed: [ntp, ntpsec, systemd-timesyncd]
+
+  # Cloud workloads take the host's time from Azure, as the design intends. Azure Linux
+  # images use chrony with the host's PTP clock, refclock PHC /dev/ptp_hyperv, and AKS
+  # manages its nodes' images. Drift between the two sides is watched by Time Drift
+  # Monitoring in Phase 2.
+  cloud:
+    status: provider
+    by: Azure's host time service
+
+  # The devices outside Ansible's reach take time once their own code sets it. The
+  # management controllers wait on a path from the out-of-band networks to the servers,
+  # which the bmc_hardening role notes.
+  network_devices:
+    status: open
+    reason: The ACI fabric, the firewalls, the Infoblox members, and the management controllers are set through their own roots, which do not yet name the time servers
+    owner: Platform Team
+    due: Phase 2
+
+  ground_segment:
+    status: open
+    reason: Ground segment devices join when the fleet integrates, falling back to each operating site's holdover reference
+    owner: Fleet Operations
+    due: Phase 3

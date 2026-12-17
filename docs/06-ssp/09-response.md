@@ -6,9 +6,9 @@
 
 KESTREL will be ready to respond before an incident starts. The Incident Response Plan (IRP) and its runbooks say who acts and how, and the team trains and exercises against them. Notification and reporting paths are set in advance.
 
-The ISSM will lead every incident in Jira Service Management. The CSSP monitors KESTREL around the clock from Phase 1 and triages alerts. It contains what cannot wait, running the pre-approved containment playbooks from its Azure Virtual Desktop host pool. Splunk forwards all telemetry to it, and a stalled feed raises an alert.
+The ISSM will lead every incident in Jira Service Management. The CSSP monitors KESTREL around the clock and triages alerts, under the KESTREL annex of its service agreement. The annex divides monitoring, triage, declaration, threat intelligence, containment, and reporting between the CSSP and the Security Team, and the IRP records the same division. The Security Team declares incidents, and its direction prevails during one. The CSSP will contain what cannot wait, running the pre-approved containment playbooks from its Azure Virtual Desktop host pool. Every Splunk indexer forwards every index to the CSSP over TLS with acknowledgment, and an indexer that sends nothing for 15 minutes raises a High finding.
 
-The ISSM tracks each CSSP directive to completion in Jira Service Management, and the CSSP's provider advisories reach KESTREL automatically. The Platform Team, IT Operations, the Data Team, and Fleet Operations each act on their own systems at the ISSM's direction. An AI incident also brings in the model's owner.
+The Security Team notifies the CSSP of every declared incident at declaration, and the CSSP reports onward to the DoD reporting chain. The ISSM acknowledges each CSSP directive within 24 hours, records it with its owner and deadline, and tracks it to completion in Jira Service Management. A directive KESTREL cannot meet goes to the CSSP and the AO before its deadline. From Phase 2, the CSSP's provider advisories will reach KESTREL's incident records automatically. The Platform Team, IT Operations, the Data Team, and Fleet Operations each act on their own systems at the ISSM's direction. An AI incident also brings in the model's owner.
 
 From Phase 2, the ISSM will maintain KESTREL's incident response runbooks in Confluence, with response steps automated in Splunk SOAR where that is safe. Cloud runbooks use the provider's native response actions. Fleet runbooks are written with Fleet Operations and follow the airborne rule, so no response step acts on an aircraft in flight. AI incidents have runbooks of their own, and a lost aircraft's datalink keys are superseded across the fleet.
 
@@ -28,7 +28,7 @@ Reporting duties are split by audience. The ISSM notifies the AO, and the CSSP r
 | RS-1.4: Security Contact Information | Planned | IR-7(2) | [RS-1.4](../04-sip/09-response.md#rs-14-security-contact-information) |  |
 | RS-1.5: Automated Notification Workflows | Planned | IR-6, IR-6(1) | [RS-1.5](../04-sip/09-response.md#rs-15-automated-notification-workflows) |  |
 | RS-1.6: Incident Reporting and External Communications | Planned | IR-6, IR-6(3), IR-4(10), IR-4(8) | [RS-1.6](../04-sip/09-response.md#rs-16-incident-reporting-and-external-communications) | IRP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#3-reporting-notification-and-external-communications) |
-| RS-1.7: Cyber Defense Service Provider Alignment | Planned | IR-7, IR-7(2), IR-7(1), SI-5(1) | [RS-1.7](../04-sip/09-response.md#rs-17-cyber-defense-service-provider-alignment) | IRP [Section 8](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#8-cyber-defense-service-provider-coordination) |
+| RS-1.7: Cyber Defense Service Provider Alignment | Partially Does | IR-7, IR-7(2), IR-7(1), SI-5(1) | [RS-1.7](../04-sip/09-response.md#rs-17-cyber-defense-service-provider-alignment) | IRP [Section 8](https://github.com/jessestarkey/Kestrel/wiki/Incident-Response-Plan#8-cyber-defense-service-provider-coordination) |
 
 ## RS-2: Incident Detection, Analysis, and Investigation
 

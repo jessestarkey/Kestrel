@@ -1,0 +1,12 @@
+# Managed by the time_sync role from infra/network/time.yaml. DE-3.4.2.
+{% for server in time_sync_servers %}
+server {{ server }} iburst maxpoll {{ time_sync_linux.maxpoll }}
+{% endfor %}
+driftfile /var/lib/chrony/drift
+makestep 1.0 3
+rtcsync
+keyfile /etc/chrony.keys
+leapsectz right/UTC
+logdir /var/log/chrony
+port {{ time_sync_linux.port }}
+cmdport {{ time_sync_linux.cmdport }}

@@ -148,7 +148,7 @@ CAP = {
 FLEET = dict(team='Fleet Operations', phase=3)
 OUT = {
 # Identity
-'ID-1.1': dict(tools=['entragov', 'jsm', 'adds'],
+'ID-1.1': dict(tools=['adds', 'ansible', 'jsm'],
                 team='IT Operations',
                 deps='ID-1.3, DoD PKI CAC issuance',
                 tailoring="Proofing binds each DoD user to the CAC record and each partner or vendor user to a sponsor's attestation. It happens once, at onboarding, so it does not vary by location."),
@@ -875,7 +875,7 @@ OUT = {
                 tailoring="Veeam encrypts each backup job under its own key pair in Entrust KeyControl, which is rooted in the nShield HSMs, since Veeam needs a KMIP key manager. Azure Backup vaults use customer-managed keys in Key Vault Premium. Each mission team's zone has its own key and vault."),
 'RC-2.3': dict(tools=['veeam', 'storagegrid', 'immblob', 'azbackup'],
                 deps="RC-1.2, DA-3.5, Parent organization's alternate site, IL5 cloud provider",
-                tailoring="StorageGRID object lock and immutable Blob storage hold every copy in compliance mode until its retention expires. Copies go to the alternate site and to US Gov Arizona. A spill in a locked copy is sanitized by destroying its backup set's key."),
+                tailoring="Every copy is locked until its retention expires. A StorageGRID bucket at the alternate site holds each backup set's copy under compliance-mode S3 Object Lock. The hardened repositories and the Veeam copy in US Gov Arizona are in governance mode, as Veeam supports them. Copies go to the alternate site and to US Gov Arizona. A spill in a locked copy is sanitized by destroying its backup set's key."),
 'RC-3.2': dict(tools=['veeam', 'azbackup', 'artifactory'],
                 team='Platform Team, with Fleet Operations for fleet captures',
                 through=3,

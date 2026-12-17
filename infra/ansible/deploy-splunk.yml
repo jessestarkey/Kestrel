@@ -35,10 +35,33 @@
         group: splunk
         mode: "0640"
 
-    - name: Stage the indexes in the bundle the manager pushes to every peer
+    # The peers' apps: the indexes and their tiers, the archive copy, and the two feeds to
+    # the CSSP. DE-3.2.1, DE-3.3.1, DE-2.2.2, and RS-1.7.2.
+    - name: Stage the peers' apps in the bundle the manager pushes to every peer
       ansible.builtin.copy:
-        src: "{{ apps }}/kestrel_indexes/"
-        dest: "{{ splunk_home }}/etc/manager-apps/kestrel_indexes/"
+        src: "{{ apps }}/{{ item }}/"
+        dest: "{{ splunk_home }}/etc/manager-apps/{{ item }}/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
+      loop: [kestrel_indexes, kestrel_archive, kestrel_cssp_audit_indexing, kestrel_cssp_telemetry]
+
+    - name: Write the archive's S3 key, which the bundle carries to the peers
+      ansible.builtin.copy:
+        dest: "{{ splunk_home }}/etc/manager-apps/kestrel_archive/local/outputs.conf"
+        content: |
+          [rfs:kestrel_archive]
+          remote.s3.access_key = {{ splunk_archive_access_key }}
+          remote.s3.secret_key = {{ splunk_archive_secret_key }}
+        owner: splunk
+        group: splunk
+        mode: "0600"
+      no_log: true
+
+    - name: Copy the manager's own audit trail to the CSSP
+      ansible.builtin.copy:
+        src: "{{ apps }}/kestrel_cssp_audit_indexing/"
+        dest: "{{ splunk_home }}/etc/apps/kestrel_cssp_audit_indexing/"
         owner: splunk
         group: splunk
         mode: "0640"
@@ -98,7 +121,7 @@
         owner: splunk
         group: splunk
         mode: "0640"
-      loop: "{{ ['kestrel_parsing'] + (['kestrel_detections'] if 'splunk_es_search_head' in group_names else []) }}"
+      loop: "{{ ['kestrel_parsing', 'kestrel_cssp_audit_indexing'] + (['kestrel_detections'] if 'splunk_es_search_head' in group_names else []) }}"
 
 - name: Configure the deployment server for the forwarders
   hosts: splunk_deployment_server
@@ -114,7 +137,15 @@
         owner: splunk
         group: splunk
         mode: "0640"
-      loop: [kestrel_outputs_data_center, kestrel_outputs_alternate_site, kestrel_parsing, kestrel_syslog_inputs]
+      loop: [kestrel_outputs_data_center, kestrel_outputs_alternate_site, kestrel_parsing, kestrel_syslog_inputs, kestrel_cssp_audit_forwarding]
+
+    - name: Copy the deployment server's own audit trail to the CSSP
+      ansible.builtin.copy:
+        src: "{{ apps }}/kestrel_cssp_audit_indexing/"
+        dest: "{{ splunk_home }}/etc/apps/kestrel_cssp_audit_indexing/"
+        owner: splunk
+        group: splunk
+        mode: "0640"
 
     - name: Install the server classes
       ansible.builtin.copy:

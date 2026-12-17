@@ -2,7 +2,7 @@
 
 ## SA-1
 
-The program manager will issue the acquisition policy as part of KESTREL's system security policy. The Supply Chain Risk Management Plan will hold the acquisition procedures, including the contract security requirements. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the acquisition policy as part of KESTREL's system security policy, version 1.0. The Supply Chain Risk Management Plan will hold the acquisition procedures, including the contract security requirements. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## SA-2
 
@@ -18,23 +18,23 @@ Each acquisition will state the security functions the product must provide, the
 
 ## SA-4(1)
 
-Contracts will require suppliers to describe the functional properties of the security controls their products provide, as a clause in the Supply Chain Risk Management Plan's clause library.
+KESTREL's contracts with developers and integrators require the supplier to describe the functional properties of the security controls it delivers. The clause sits in the development set of the clause library, which the supply chain lead verifies on each contract before award.
 
 ## SA-4(2)
 
-Contracts will require suppliers to provide design and implementation information for the security controls in their products, as a clause in the clause library.
+The same contracts require design and implementation information for the security controls the supplier delivers, through a clause in the clause library's development set.
 
 ## SA-4(5)
 
-Contracts will require suppliers to deliver their products in a secure configuration, with that configuration documented, as a clause in the clause library.
+The same contracts require delivery in a secure, documented configuration, through a clause in the clause library's development set.
 
 ## SA-4(9)
 
-Contracts will require suppliers to identify the functions, ports, protocols, and services their products use. That information feeds KESTREL's PPSM registration and the CMP's list of permitted services.
+Contracts with developers and integrators require the supplier to identify, early in development, the functions, ports, protocols, and services its product uses. That information feeds KESTREL's PPSM registration and the CMP's list of permitted services.
 
 ## SA-4(10)
 
-Products that handle PIV credentials, such as CAC readers and the identity platform, will be bought only from the products approved for FIPS 201 use.
+Contracts for any credential, token, or PIV product require products from the FIPS 201 approved products list, through the clause library's identity set. The YubiKey contract carries it today.
 
 ## SA-5
 
@@ -54,7 +54,7 @@ External services will be held to security requirements through their contracts 
 
 ## SA-9(2)
 
-Each external service will identify the functions, ports, protocols, and services it uses, as a clause in the clause library. KESTREL registers each one in the DoD PPSM registry.
+Each contract for a service run on the provider's own systems requires the provider to identify the functions, ports, protocols, and services it uses, through the clause library's service set. KESTREL registers each one in the DoD PPSM registry.
 
 ## SA-9(5)
 
@@ -74,11 +74,11 @@ KESTREL will set its development processes, standards, and tools in the ASP and 
 
 ## SA-15(3)
 
-A criticality analysis will identify the components and suppliers KESTREL's essential functions depend on. The supply chain lead maps those dependencies each year, flagging single sources and concentrations, and the contract terms for each supplier follow from that analysis.
+Contracts with developers and integrators oblige the supplier to perform a criticality analysis of the components it delivers, to the depth KESTREL specifies. The aircraft manufacturer and both payload vendors accepted the clause by modification. The supply chain lead reads the results into the yearly dependency map, which flags single sources and concentrations.
 
 ## SA-16
 
-Contracts will require suppliers of critical components to provide training on their security functions, as a clause in the clause library.
+Contracts with developers and integrators require the supplier to train KESTREL's staff on the security functions it delivers, through a clause in the clause library's development set.
 
 ## SA-17
 
@@ -86,7 +86,7 @@ Each application's security architecture will follow the SADD's design, and its 
 
 ## SA-21
 
-Contracts will require suppliers to screen the developers who work on KESTREL's components, as a clause in the clause library.
+Contracts whose staff work on KESTREL's components require the supplier to screen those staff to the position designation KESTREL sets, through the clause library's personnel set. The performer, the aircraft manufacturer, both payload vendors, and the penetration testing provider carry it.
 
 ## SA-22
 

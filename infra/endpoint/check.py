@@ -17,7 +17,9 @@ The rules:
       rule lets it scan, and lets the Tier 0 scanner reach Tier 0 only.
   (6) Every class states how its boot is verified, with a status of in-place, planned,
       or pilot. In-place and pilot name the setting, and the file holds it. Planned and
-      pilot say what remains. Both server image sources boot with Secure Boot and a vTPM.
+      pilot say what remains. Both server image sources boot with Secure Boot and a vTPM,
+      and the daily verification fails any host on either system that booted without
+      Secure Boot or a TPM 2.0. DI-5.4.10.
   (7) Every exclusion gives its reason and what covers it instead. A sensor that is
       not yet in place says why.
   (8) Every class runs the behavioral engine in real time, or says why it has none or
@@ -191,6 +193,12 @@ for c in classes:
 pkr = read('infra/images/servers.pkr.hcl')
 if len(re.findall(r'^\s*vtpm\s*=\s*true', pkr, re.M)) < 2 or len(re.findall(r'efi_firmware_code\s*=\s*var\.ovmf_code', pkr)) < 2 or 'secboot' not in pkr:
     errors.append('both server image sources must boot with Secure Boot firmware and a vTPM')
+vl = read('infra/ansible/roles/defender_endpoint/tasks/verify_linux.yml')
+vw = read('infra/ansible/roles/defender_endpoint/tasks/verify_windows.yml')
+if not ('mokutil --sb-state' in vl and 'tpm_version_major' in vl and 'Confirm-SecureBootUEFI' in vw and 'Win32_Tpm' in vw):
+    errors.append('the daily verification must check Secure Boot and the TPM on RHEL and on Windows')
+if de.get('defender_endpoint_require_boot_integrity') is not True or de.get('defender_endpoint_tpm_major_version') != 2:
+    errors.append('the sensor role must require Secure Boot and a TPM 2.0 on every host it verifies')
 
 # (7) Exclusions and sensors not yet in place.
 for x in excluded:
@@ -266,4 +274,4 @@ pilots = sum(1 for c in classes if c.get('boot', {}).get('status') == 'pilot')
 print(f'{len(classes)} endpoint classes and {len(excluded)} exclusions cover all {len(all_hosts)} inventory hosts, '
       f'{len(watched)} Tier 0 hosts under file integrity monitoring and the Tier 0 scanner, '
       f'sensors in audit or passive mode with the engine in real time and tamper protection on, '
-      f'and {pilots} boot setting awaiting its pilot')
+      f'boot integrity checked daily, and {pilots} boot setting awaiting a pilot')

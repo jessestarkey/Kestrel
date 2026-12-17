@@ -2,7 +2,7 @@
 
 ## SC-1
 
-The program manager will issue the system and communications protection policy as part of KESTREL's system security policy. The Key Management Plan holds the cryptographic procedures, and the Configuration Control Board approved it. The CMP will hold the network and boundary procedures. Each will be reviewed at least once a year.
+The program manager has issued the system and communications protection policy as part of KESTREL's system security policy, version 1.0. The Key Management Plan holds the cryptographic procedures, and the Configuration Control Board approved it. The CMP will hold the network and boundary procedures. Each will be reviewed at least once a year.
 
 ## SC-2
 

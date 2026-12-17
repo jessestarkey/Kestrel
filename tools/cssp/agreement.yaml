@@ -1,0 +1,72 @@
+# KESTREL's terms with its CSSP, and the directives the CSSP has issued. RS-1.7.1 to
+# RS-1.7.3, under IRP Section 8.
+#
+# The terms come from the CSSP service agreement's KESTREL annex
+# (evidence/RS-1.7.1/delivery-cssp.md). check.py tests them against the IRP's division
+# table, Splunk's feed to the CSSP, and the provider register, so the plan, the feed, and
+# the agreement cannot drift apart.
+#
+# NOTIONAL: KESTREL is fictional, and so is its agreement. Dates are set when the annex
+# is countersigned.
+
+agreement:
+  provider: cssp
+  document: The CSSP service agreement, KESTREL annex (notional)
+  signed: 2028-05-19
+  # The ISSM reviews the annex with the CSSP each year and on any change to KESTREL's
+  # boundary, reporting obligations, or telemetry. RS-1.7.1.
+  review: annual
+  owner: Security Team (ISSM)
+
+# Who does what. Each function names the CSSP's part and KESTREL's, and the IRP's table
+# in Section 8 must list the same functions. RS-1.7.1.
+division:
+  - function: Monitoring
+    cssp: Around the clock, from all telemetry Splunk forwards
+    kestrel: Business hours, plus the on-call analyst
+  - function: Triage
+    cssp: First triage of every alert
+    kestrel: Confirms and declares incidents
+  - function: Incident declaration
+    cssp: Recommends declaration through the incident record
+    kestrel: The Security Team declares, and its direction prevails during an incident
+  - function: Threat intelligence
+    cssp: Supplies advisories and indicators, which land on incident records automatically
+    kestrel: Vets each indicator before use
+  - function: Containment
+    cssp: Runs the pre-approved playbooks when an incident cannot wait
+    kestrel: Approves and runs every other action, or directs the owning team
+  - function: Reporting
+    cssp: Reports to the DoD reporting chain
+    kestrel: Reports to the AO
+
+# What KESTREL sends and how its health is watched. RS-1.7.2.
+telemetry:
+  receiver: kestrel-intake.cssp.mil:9997
+  scope: every index
+  format: Splunk forwarding over TLS 1.2 with acknowledgment
+  stall_alert_minutes: 15
+  # The CSSP keeps the feed for this long. KESTREL does not count it toward AU-11.
+  retention_days: 365
+
+# How incidents reach the CSSP, and how its directives come back. RS-1.7.3.
+reporting:
+  to_cssp:
+    channel: Jira Service Management notification to the CSSP's operations center
+    when: At declaration, automatically
+    fallback: Secure phone to the CSSP's operations center when the service desk is down
+  to_dod_chain:
+    by: The CSSP
+    when: The timeline CJCSM 6510.01B sets for the category
+  directives:
+    channel: The CSSP's directive notice, to the ISSM
+    acknowledge_within_hours: 24
+    tracked_in: Jira Service Management
+    # A directive that cannot be met by its deadline goes to the AO with a plan.
+    unmet: ISSM to the CSSP and the AO before the deadline
+
+# Each directive the CSSP issues, from receipt to closure. RS-1.7.3.
+# Fields: id, received, summary, deadline, owner (a team), status (open or closed), and
+# for a closed directive its closed date and evidence. One closed after its deadline also
+# records when it went to the AO.
+directives: []

@@ -267,7 +267,7 @@
 
 **Selected Tool / Product / Service:** Veeam Data Platform, NetApp StorageGRID with S3 Object Lock, Azure Blob Storage with immutability policies, Azure Backup
 
-**Environment-Specific Tailoring:** StorageGRID object lock and immutable Blob storage hold every copy in compliance mode until its retention expires. Copies go to the alternate site and to US Gov Arizona. A spill in a locked copy is sanitized by destroying its backup set's key.
+**Environment-Specific Tailoring:** Every copy is locked until its retention expires. A StorageGRID bucket at the alternate site holds each backup set's copy under compliance-mode S3 Object Lock. The hardened repositories and the Veeam copy in US Gov Arizona are in governance mode, as Veeam supports them. Copies go to the alternate site and to US Gov Arizona. A spill in a locked copy is sanitized by destroying its backup set's key.
 
 **Accountable Team:** Platform Team
 
@@ -281,7 +281,7 @@
 
 **Contracting / Procurement Reference:** [C15](index.md#6-contracting-and-procurement-cross-references), [C16](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Blocked
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 

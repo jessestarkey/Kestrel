@@ -1,0 +1,282 @@
+---
+# Applies the personnel extracts to the directory. ID-1.8.1 and ID-1.8.2, under AMP
+# Sections 1 and 4 and infra/identity/enrollment.yaml.
+#
+# Ansible Automation Platform runs it daily at 06:00 with kind=full, after both
+# organizations' extracts arrive, and with kind=event within an hour of each termination
+# event. infra/identity/personnel_sync.py decides what changes. The play stages each new
+# person's account disabled, writes changed names and marks, disables an account whose
+# change needs re-proofing, and deprovisions every departed person's accounts. Active
+# Directory is the system of record, so Entra Connect Sync carries each change to Entra
+# ID, while the second play ends cloud sessions and access packages at once. A Tier 0
+# account is never touched here: the play opens a Tier 0 task, since only the Tier 0
+# administrators may disable it. A halted source or an invalid row opens a service desk
+# issue for IT Operations and fails the job once everything else is applied.
+# Credentials come from Ansible Automation Platform: graph_token for the Entra automation
+# identity and jira_token for the service desk.
+# Run from infra/ansible: ansible-playbook sync-personnel.yml -e kind=full -e feed_dir=...
+- name: Apply the personnel extracts to Active Directory
+  hosts: domain_controllers[0]
+  gather_facts: false
+  vars:
+    enrollment: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../identity/enrollment.yaml') | from_yaml }}"
+    marks: "{{ enrollment.marking.attributes }}"
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+  tasks:
+    - name: Refuse a run without its kind and feed folder
+      ansible.builtin.assert:
+        that:
+          - kind | default('') in ['full', 'event']
+          - feed_dir is defined
+        fail_msg: Name the run's kind, full or event, and the folder the extracts arrive in
+
+    # Each organization signs its extract with its own DoD PKI certificate, as its
+    # delivery record says, so a file altered or sent by anyone else is refused.
+    - name: Verify each extract's signature
+      ansible.builtin.command:
+        argv: [openssl, cms, -verify, -binary, -inform, DER, -in, "{{ feed_dir }}/{{ item.id }}/{{ kind }}.csv.p7s",
+               -content, "{{ feed_dir }}/{{ item.id }}/{{ kind }}.csv", -CAfile, "{{ feed_ca_file }}", -purpose, any, -out, /dev/null]
+      loop: "{{ enrollment.feeds }}"
+      loop_control:
+        label: "{{ item.id }}"
+      delegate_to: localhost
+      changed_when: false
+
+    - name: Read each extract
+      community.general.read_csv:
+        path: "{{ feed_dir }}/{{ item.id }}/{{ kind }}.csv"
+      loop: "{{ enrollment.feeds }}"
+      loop_control:
+        label: "{{ item.id }}"
+      delegate_to: localhost
+      register: personnel_extracts
+
+    - name: List every account that carries a DoD ID number
+      ansible.windows.win_powershell:
+        parameters:
+          Marks: "{{ marks }}"
+          Anchor: "{{ enrollment.binding.anchor_attribute }}"
+        script: |
+          param($Marks, $Anchor)
+          $Ansible.Changed = $false
+          $domain = (Get-ADDomain).DistinguishedName
+          $props = @($Anchor, 'mail', 'Surname', 'GivenName', 'Description') + @($Marks.Values)
+          Get-ADUser -SearchBase "OU=KESTREL,$domain" -Filter "$Anchor -like '*'" -Properties $props | ForEach-Object {
+            $team = if ($_.DistinguishedName -match 'OU=Users,OU=([^,]+),OU=Teams') { $Matches[1] } else { $null }
+            $since = if ($_.Description -match '^Departed (\d{4}-\d{2}-\d{2})') { $Matches[1] } else { $null }
+            [pscustomobject]@{
+              sam = $_.SamAccountName; upn = $_.UserPrincipalName; dod_id = $_.$Anchor; enabled = $_.Enabled
+              tier0 = $_.DistinguishedName -match 'OU=Tier 0,'; team = $team; email = $_.mail
+              surname = $_.Surname; given = $_.GivenName; disabled_on = $since
+              affiliation = $_.($Marks.affiliation); personnel_category = $_.($Marks.personnel_category)
+              citizenship = $_.($Marks.citizenship); source = $_.($Marks.source)
+            }
+          }
+      register: personnel_accounts
+
+    - name: Decide what the extracts change
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../identity/personnel_sync.py", /dev/stdin]
+        stdin: "{{ sync_input | to_json }}"
+      vars:
+        sync_input:
+          now: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%S') }}"
+          accounts: "{{ personnel_accounts.output }}"
+          extracts: "{{ dict(enrollment.feeds | map(attribute='id') | zip(sync_rows)) }}"
+        sync_rows: "{{ personnel_extracts.results | map(attribute='list') | map('community.general.dict_kv', 'rows') | map('combine', {'kind': kind}) }}"
+      delegate_to: localhost
+      changed_when: false
+      register: personnel_raw
+
+    - name: Hold the decisions
+      ansible.builtin.set_fact:
+        personnel: "{{ personnel_raw.stdout | from_json }}"
+
+    - name: Stage each new person's account, disabled and marked, in their team's OU
+      ansible.windows.win_powershell:
+        parameters:
+          Person: "{{ item }}"
+          Marks: "{{ marks }}"
+          Anchor: "{{ enrollment.binding.anchor_attribute }}"
+          Ou: "{{ enrollment.provisioning.ou | replace('{team}', item.team) }}"
+        script: |
+          param($Person, $Marks, $Anchor, $Ou)
+          $domain = (Get-ADDomain).DistinguishedName
+          $base = ("$($Person.given).$($Person.surname)".ToLower() -replace '[^a-z0-9.-]', '')
+          $base = $base.Substring(0, [Math]::Min(18, $base.Length))
+          $sam = $base; $n = 1
+          while (Get-ADUser -Filter "SamAccountName -eq '$sam'") { $n++; $sam = "$base$n" }
+          $other = @{ $Anchor = $Person.dod_id; mail = $Person.email }
+          foreach ($k in 'affiliation', 'personnel_category', 'citizenship', 'source') { $other[$Marks.$k] = $Person.$k }
+          New-ADUser -Name $Person.display_name -DisplayName $Person.display_name -SamAccountName $sam `
+            -UserPrincipalName "$sam@kestrel.mil" -Surname $Person.surname -GivenName $Person.given `
+            -Path "$Ou,OU=KESTREL,$domain" -Enabled $false -SmartcardLogonRequired $true -OtherAttributes $other `
+            -Description 'Staged from the personnel extract. Enabled by enroll-person.yml after card binding.'
+      loop: "{{ personnel.stage }}"
+      loop_control:
+        label: "{{ item.dod_id }}"
+
+    - name: Write each changed name, team, email, and mark
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Set: "{{ item.set }}"
+          Marks: "{{ marks }}"
+          Ou: "{{ (enrollment.provisioning.ou | replace('{team}', item.set.team)) if 'team' in item.set else '' }}"
+        script: |
+          param($Sam, $Set, $Marks, $Ou)
+          $replace = @{ displayName = $Set.display_name }
+          if ($Set.surname) { $replace.sn = $Set.surname }
+          if ($Set.given) { $replace.givenName = $Set.given }
+          if ($Set.email) { $replace.mail = $Set.email }
+          foreach ($k in 'affiliation', 'personnel_category', 'citizenship', 'source') { if ($Set.$k) { $replace[$Marks.$k] = $Set.$k } }
+          Set-ADUser -Identity $Sam -Replace $replace
+          if ($Ou) {
+            $domain = (Get-ADDomain).DistinguishedName
+            Get-ADUser -Identity $Sam | Move-ADObject -TargetPath "$Ou,OU=KESTREL,$domain"
+          }
+      loop: "{{ personnel.update }}"
+      loop_control:
+        label: "{{ item.sam }}"
+
+    # Every trigger personnel_sync.py detects disables the account until the person is
+    # proofed and bound again, as enrollment.yaml's re-proofing list sets.
+    - name: Disable each account that must be proofed again
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Reason: "{{ item.reason }}"
+          Flag: "{{ enrollment.binding.reproof_attribute }}"
+        script: |
+          param($Sam, $Reason, $Flag)
+          Disable-ADAccount -Identity $Sam
+          Set-ADUser -Identity $Sam -Replace @{ $Flag = "Re-proof: $Reason" }
+      loop: "{{ personnel.reproof }}"
+      loop_control:
+        label: "{{ item.sam }}: {{ item.reason }}"
+
+    # The card binding is removed here by revoke-cac-binding.yml's rule, case departure,
+    # so the card no longer maps to any account whatever DoD's revocation status says.
+    - name: Deprovision each departed person's accounts
+      ansible.windows.win_powershell:
+        parameters:
+          Sam: "{{ item.sam }}"
+          Reason: "{{ item.reason }}"
+          DisabledOu: "{{ enrollment.sync.disabled_ou }}"
+        script: |
+          param($Sam, $Reason, $DisabledOu)
+          $domain = (Get-ADDomain).DistinguishedName
+          Disable-ADAccount -Identity $Sam
+          $user = Get-ADUser -Identity $Sam -Properties altSecurityIdentities, MemberOf
+          $cards = @($user.altSecurityIdentities | Where-Object { $_ -match '^X509:<(I|PN)>' })
+          if ($cards) { Set-ADUser -Identity $Sam -Remove @{ altSecurityIdentities = [string[]]$cards } }
+          foreach ($g in $user.MemberOf) { Remove-ADGroupMember -Identity $g -Members $Sam -Confirm:$false }
+          Set-ADUser -Identity $Sam -Description "Departed $(Get-Date -Format yyyy-MM-dd): $Reason"
+          $user | Move-ADObject -TargetPath "$DisabledOu,OU=KESTREL,$domain"
+      loop: "{{ personnel.disable | rejectattr('tier0') | list }}"
+      loop_control:
+        label: "{{ item.sam }}: {{ item.reason }}"
+
+    - name: Open a Tier 0 task for each departed person's Tier 0 account
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [tier0, departure]
+            summary: "Disable Tier 0 account {{ item.sam }} within {{ enrollment.sync.disable_within_hours }} hours"
+            description: "{{ item.reason }}. AMP Section 4 requires the Tier 0 administrators to disable it and remove its card binding."
+        status_code: [201]
+      loop: "{{ personnel.disable | selectattr('tier0') | list }}"
+      loop_control:
+        label: "{{ item.sam }}"
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Open an issue for IT Operations for each halted source or invalid row
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/api/2/issue"
+        method: POST
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        body_format: json
+        body:
+          fields:
+            project: { key: KSD }
+            issuetype: { name: Task }
+            labels: [personnel-feed]
+            summary: "Personnel feed needs review: {{ personnel.halt | length }} halted sources and {{ personnel.invalid | length }} invalid rows"
+            description: "{{ {'halt': personnel.halt, 'invalid': personnel.invalid} | to_nice_json }}"
+        status_code: [201]
+      when: personnel.halt or personnel.invalid
+      delegate_to: localhost
+      changed_when: true
+      no_log: true
+
+    - name: Pass the departed accounts to the cloud step
+      ansible.builtin.set_fact:
+        personnel_departed: "{{ personnel.disable | rejectattr('tier0') | map(attribute='sam') | map('extract', upns) | list }}"
+        personnel_failed: "{{ (personnel.halt | length > 0) or (personnel.invalid | length > 0) }}"
+      vars:
+        upns: "{{ personnel_accounts.output | items2dict(key_name='sam', value_name='upn') }}"
+      delegate_to: localhost
+      delegate_facts: true
+
+- name: End the departed accounts' cloud sessions and access packages
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    graph: https://dod-graph.microsoft.us/v1.0
+  tasks:
+    - name: Revoke each account's Entra ID sessions and refresh tokens
+      ansible.builtin.uri:
+        url: "{{ graph }}/users/{{ item }}/revokeSignInSessions"
+        method: POST
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        status_code: [200, 204, 404]
+      loop: "{{ personnel_departed | default([]) }}"
+      changed_when: true
+      no_log: true
+
+    - name: Look up each account's Entra ID object
+      ansible.builtin.uri:
+        url: "{{ graph }}/users/{{ item }}?$select=id"
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        status_code: [200, 404]
+      loop: "{{ personnel_departed | default([]) }}"
+      register: personnel_users
+      no_log: true
+
+    - name: Find each account's access package assignments
+      ansible.builtin.uri:
+        url: "{{ graph }}/identityGovernance/entitlementManagement/assignments?$filter=target/objectId eq '{{ item.json.id }}'"
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+      loop: "{{ personnel_users.results | default([]) | selectattr('status', 'equalto', 200) | list }}"
+      loop_control:
+        label: "{{ item.item }}"
+      register: personnel_assignments
+      no_log: true
+
+    - name: Remove each assignment
+      ansible.builtin.uri:
+        url: "{{ graph }}/identityGovernance/entitlementManagement/assignmentRequests"
+        method: POST
+        headers: { Authorization: "Bearer {{ graph_token }}" }
+        body_format: json
+        body: { requestType: adminRemove, assignment: { id: "{{ item.id }}" } }
+        status_code: [201]
+      loop: "{{ personnel_assignments.results | default([]) | map(attribute='json.value') | flatten | selectattr('state', 'equalto', 'delivered') | list }}"
+      loop_control:
+        label: "{{ item.id }}"
+      changed_when: true
+      no_log: true
+
+    - name: Fail the job when a source was halted or a row was invalid
+      ansible.builtin.assert:
+        that: not (personnel_failed | default(false) | bool)
+        fail_msg: A personnel source was halted or sent invalid rows, and its service desk issue holds the details

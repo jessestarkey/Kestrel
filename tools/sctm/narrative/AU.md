@@ -2,7 +2,7 @@
 
 ## AU-1
 
-The program manager will issue the audit and accountability policy as part of KESTREL's system security policy. The Security Team's logging procedures will carry it out. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the audit and accountability policy as part of KESTREL's system security policy, version 1.0. The Security Team's logging procedures will carry it out, and the ISSM approves them. The policy and the procedures are each reviewed at least once a year.
 
 ## AU-2
 

@@ -2,7 +2,7 @@
 
 ## SI-1
 
-The program manager will issue the system and information integrity policy as part of KESTREL's system security policy. The Vulnerability and Patch Management Plan will hold the flaw remediation procedures. The Configuration Control Board will approve both, and each will be reviewed at least once a year.
+The program manager has issued the system and information integrity policy as part of KESTREL's system security policy, version 1.0. The Vulnerability and Patch Management Plan will hold the flaw remediation procedures. The Configuration Control Board approves the procedures, and the policy and the procedures are each reviewed at least once a year.
 
 ## SI-2
 

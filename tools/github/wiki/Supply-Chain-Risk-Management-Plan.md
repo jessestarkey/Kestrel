@@ -2,7 +2,7 @@
 
 # KESTREL Supply Chain Risk Management Plan (SCRM)
 
-This plan sets who KESTREL buys from, what it requires of them, and how it checks what arrives. It is written for the contracting, procurement, and receiving staff outside the security organization, as much as for the security team. It carries out the design decisions in the [Governance](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/11-governance.md) section of the SADD. The [Security Implementation Plan](https://github.com/jessestarkey/Kestrel/blob/main/docs/04-sip/11-governance.md) is the record of each product selection, and its contracting table lists every contract this plan governs.
+This plan sets who KESTREL buys from, what it requires of them, and how it checks what arrives. It is written for the contracting, procurement, and receiving staff outside the security organization, as much as for the security team. It is a standard beneath the [KESTREL System Security Policy](System-Security-Policy) 1.0, and carries out its acquisition and supply chain statements. It also carries out the design decisions in the [Governance](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/11-governance.md) section of the SADD. The [Security Implementation Plan](https://github.com/jessestarkey/Kestrel/blob/main/docs/04-sip/11-governance.md) is the record of each product selection, and its contracting table lists every contract this plan governs.
 
 **NIST Control Mapping:** SR-1 (partial), SR-2 (full), and SR-2(1) (full), held through GV-3.5.
 
@@ -15,8 +15,8 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCRM Version | 0.4 |
-| Date | 2028-01-02 |
+| SCRM Version | 0.5 |
+| Date | 2028-06-03 |
 | Prepared By | Supply chain lead, with the SCRM team |
 | Reviewed By | ISSM and PMO ISSE |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -32,6 +32,7 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | 0.2 | 2026-11-26 | Supply chain lead | Added developer training and personnel screening clauses to the Tier 1 set |
 | 0.3 | 2027-11-03 | Supply chain lead, with the PMO ISSE | Added the post-quantum readiness questions to Section 3, under NSA advisory PP-26-4956 |
 | 0.4 | 2028-01-02 | Supply chain lead, with the PMO ISSE | Placed every contracted supplier in a tier, added carried encrypted traffic to Tier 2, and pointed Section 2 and the appendix to the Supplier Register |
+| 0.5 | 2028-06-03 | Supply chain lead, with the PMO ISSE | Cited the system security policy, and rewrote Section 3 around the clause library, the CMMC rule, flow-down, compliance monitoring, and CUI. Rewrote Section 5 around authorized channels, provenance evidence, and inspection at receipt |
 
 ---
 
@@ -109,25 +110,34 @@ A supplier moves up a tier when what it can reach grows. The AI/ML Governance Ch
 
 ## 3. Contract Security Requirements
 
-*Traces to GV-3.2.1 and GV-3.2.4.*
+*Traces to GV-3.2.1, GV-3.2.2, GV-3.2.3, and GV-3.2.4.*
 
-**The clause library.** The library holds every security clause KESTREL uses, grouped so each contract carries only what its risk needs. Its full text is in the appendix.
+**The clause library.** The library holds every security clause KESTREL uses, grouped so each contract carries only what its risk needs. Each contract's record names its kinds, such as hardware or CUI, and the kinds decide the sets it must carry. The clause index, each contract's sets, and every verification are kept in the [Contract Security Register](Contract-Security-Register). The full text of each KESTREL clause is held in Confluence with the contracting officer and program counsel.
 
 | Clause set | Applies to | Adds |
 |---|---|---|
-| Base | Every contract | DFARS 252.204-7012, FAR 52.204-25, FAR 52.204-30, and CNSA 2.0 support or an approved exception |
-| Software | Any software or software service | SBOM delivery, vulnerability disclosure, and notice of a compromise or a failed audit |
-| Hardware | Any hardware or firmware | Firmware signing, sourcing through authorized channels, and DFARS 252.246-7007 and 252.246-7008 for counterfeit parts |
-| Tier 1 | Every Tier 1 supplier | DFARS 252.204-7021, right to audit, developer training on the security functions it delivers, screening of the personnel who work on KESTREL components, personnel and data handling terms, and flow-down to subcontractors |
-| Specific | One contract each | Payload vendor data rights, path diversity and priority restoration for circuits, onboard trusted execution support, AI red team scope, and the CSSP containment role |
+| Base | Every contract, except a DoD service agreement | DFARS 252.204-7012, FAR 52.204-21, 52.204-23, 52.204-25, 52.204-27, and 52.204-30, CNSA 2.0 support or an approved exception, right to audit, allocation of responsibility and acceptance criteria, and flow-down to subcontractors |
+| Software | Any software, firmware, or software service | SBOM delivery with component hashes, vulnerability disclosure, and notice of a compromise or a failed audit |
+| Hardware | Any physical component | DFARS 252.246-7007 and 252.246-7008 for counterfeit parts, firmware signing, sourcing through authorized channels, and tamper-evident packaging with checkable serial and lot records |
+| Cloud | Any cloud computing service | DFARS 252.239-7010 |
+| Service | Any service run on the provider's own systems | Disclosure of the functions, ports, protocols, and services it uses, and yearly compliance evidence |
+| CUI | Any supplier that will hold KESTREL's CUI on its own systems | DFARS 252.204-7019, 252.204-7020, 252.204-7021, and 252.204-7025, and KESTREL's clause on CUI held on external systems |
+| Development | Any supplier that develops, integrates, or modifies KESTREL components | The functional properties and design information of the controls it delivers, a secure delivered configuration, early disclosure of ports and services, criticality analysis, and developer security training |
+| Identity | Any credential, token, or PIV product | PIV products only from the FIPS 201 approved products list |
+| Personnel | Any contract whose staff hold KESTREL accounts or work on its components | FAR 52.204-9, personnel screening, personnel and data handling terms, sponsorship and identity proofing through the Trusted Associate Sponsorship System before an account is enabled, and a signed daily personnel extract by 05:00 with a termination event within 4 hours of a separation |
+| Specific | One contract each | Payload vendor data rights, path diversity and priority restoration for circuits, onboard trusted execution support, rules of engagement and AI red team scope, the CSSP containment role, and FIPS 140-3 validation for HSMs and tokens |
+
+**CMMC follows CUI, not tier.** DFARS 252.204-7021 is carried by every supplier that will hold KESTREL's CUI, whatever its tier. A Tier 1 supplier selling a commercial product that holds no KESTREL CUI does not carry it, because the CMMC requirement does not reach commercial products bought as such. The personnel set also carries the sponsorship, proofing, and personnel feed terms the identity outcomes rely on.
 
 **Post-quantum readiness.** Every supplier of a product that uses public-key cryptography answers the post-quantum readiness questions that ASD's ACSC, CISA, and NSA published in 2026, which NSA advisory PP-26-4956 points to. The answers show which CNSA 2.0 algorithms the product supports today, which arrive in an update and when, and whether the product can run only the approved profile once upgraded. A product with no path to CNSA 2.0 is weighed at award, and the PMO ISSE records its answers against its entry in the cryptographic inventory, under KMP Section 1.
 
 **Acquisition requirements.** Each acquisition also states the security functions the product must provide and the design information the supplier must deliver. It also states the supplier's configuration and supply chain duties. The PMO ISSE writes these from the SADD.
 
-**Checking contracts.** The supply chain lead confirms each contract carries its clause sets at award, and that they flow down to subcontractors. Compliance is checked each year, not only at renewal. A gap becomes a supplier finding.
+**Checking contracts.** The supply chain lead verifies, before award and at each modification, that the contract carries every set its kinds require. The same check confirms that each subcontract holding KESTREL components or information carries the clauses marked for flow-down. A clause written after a contract was executed is added by a bilateral modification, and the verification is repeated once the supplier accepts it. A check in the Validate infrastructure workflow compares each contract's sets with the clauses the Security Implementation Plan's contracting table names.
 
-**CUI on supplier systems.** A supplier that holds KESTREL's CUI on its own systems must meet DFARS 252.204-7012 and NIST SP 800-171. Today those are the performer, whose laptops hold source code, and the penetration testing provider. Before any CUI is shared, the supply chain lead confirms the supplier's SPRS score and its CMMC Level 2 status. The same terms flow to any subcontractor that will hold the CUI.
+**Compliance monitoring.** The supply chain lead reviews every executed contract each year, in one sweep, so no contract's anniversary falls between reviews. The review collects the SPRS and CMMC affirmations, the SBOMs and disclosure notices, and any compromise notices each contract requires. A supplier that does not perform is recorded as a finding against it in the [Supplier Register](Supplier-Register). A compromise notice is handled at once as an incident under the IRP, not held for the yearly review.
+
+**CUI on supplier systems.** A supplier that holds KESTREL's CUI on its own systems must meet DFARS 252.204-7012 and NIST SP 800-171. KESTREL holds them to Revision 2, because DFARS Class Deviation 2024-O0013 directs the alternate clause that names it. The supply chain lead rechecks the deviation's status at each award and each yearly review, and Revision 3 is adopted only when the deviation is rescinded or the contracting officer authorizes it. Before any CUI is shared, the supply chain lead confirms the party's NIST SP 800-171 assessment in SPRS, no more than three years old, and its current CMMC Level 2 certificate. Today the performer, the aircraft manufacturer, both payload vendors, the penetration testing provider, and four of their subcontractors hold KESTREL's CUI.
 
 ---
 
@@ -161,16 +171,20 @@ Each finding is scored on the risk charter's scale, from likelihood and impact, 
 
 *Traces to GV-3.4.1, GV-3.4.2, and GV-3.4.4.*
 
-**Sourcing.** KESTREL buys aircraft, stations, and payloads only from their manufacturers. Data center hardware and HSMs come only from the manufacturer or an authorized reseller. A reseller proves its status with the manufacturer's current authorization. A sole-source or obsolete part bought elsewhere needs the SCRM team's approval, a stricter inspection, and a risk acceptance under Risk Acceptance Process (`RK-1.4`).
+**Sourcing.** KESTREL buys aircraft, stations, and payloads only from their manufacturers, with spares and repairs through the aircraft manufacturer's depot exchange. Data center hardware, HSMs, and security keys come only from the manufacturer or an authorized reseller. A reseller proves its status with the manufacturer's current authorization, and the authorization's end date is recorded. Each manufacturer delivers three items of evidence. These are its authorization statement naming its channels, its signed firmware or published hashes, and, for anything that reaches the fleet, a component bill of materials.
 
-**Inspection.** Every hardware item is inspected when it arrives, and again when it returns from vendor service.
+**Exceptions.** A sole-source or obsolete part bought outside these channels needs the SCRM team's approval, a risk acceptance under Risk Acceptance Process (`RK-1.4`), and heightened inspection at receipt. Each exception has an end date, and none is open today.
 
-- Packaging and tamper seals are intact
-- Markings and labels match the manufacturer's
+**The sourcing record.** Each manufacturer's channels, evidence, and the component classes it supplies are kept in [`sources.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/sources.yaml). A check in the Validate infrastructure workflow ties every hardware contract and every supported component class to a source. It fails on a lapsed reseller authorization or on missing evidence. The KVM hosts and the Veeam repository servers have no hardware supplier in the register, which is open as finding SCRM-17.
+
+**Inspection.** Every hardware item is inspected when it arrives, and again when it returns from vendor service, repair, or travel. Inspection comes before the item enters service and before its packaging is discarded. It checks four indicators:
+
+- Packaging and tamper seals are intact and match the manufacturer's
+- Markings and labels match the manufacturer's reference images
 - Serial and lot numbers match the order and the manufacturer's records
 - Weight, finish, and connectors match a known-good unit
 
-The Platform Team inspects data center hardware from Phase 1. Fleet Operations inspects fleet equipment from Phase 3.
+The Platform Team inspects data center hardware from Phase 1, and its receiving staff are trained on the indicators. Fleet Operations inspects fleet equipment from Phase 3, after the same training. Hardware already in service when this section took effect received a baseline inspection against the same indicators.
 
 **Rescans.** Under CCSD tailoring action 4, stations and aircraft avionics are rescanned for counterfeit parts each year, at a maintenance window. Parts that entered through vendor service channels since the last scan are the focus.
 
@@ -201,7 +215,7 @@ Each disposal is recorded in Jira Service Management Assets with its method and 
 
 Each item below is living data kept where the team works with it.
 
-**Standard Security Clause Library, full text** *(GV-3.2.1)*: Held in Confluence with the contracting officer and program counsel, organized by the clause sets in Section 3. The four specific clauses the contracting table marks as new are written before their awards.
+**Standard Security Clause Library, full text** *(GV-3.2.1)*: Held in Confluence with the contracting officer and program counsel, organized by the clause sets in Section 3. Its index, each contract's sets, and every verification and review are in the [Contract Security Register](Contract-Security-Register).
 
 **Critical Component/Vendor Dependency Map** *(GV-3.3.2, from Phase 2)*: Held in Confluence, with each concentration finding and its treatment.
 

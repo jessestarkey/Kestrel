@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.0 |
-| Date | 2028-02-03 |
+| IRP Version | 1.1 |
+| Date | 2028-06-03 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -32,6 +32,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 0.1 | 2026-11-24 | KESTREL ISSM | Initial draft, marking the sections that form the interim IRP for Phase 1 |
 | 0.2 | 2028-01-10 | KESTREL ISSM | Replaced the criticality tiers with the four mission criticality ratings, which count a wrong output as well as an outage, in the asset table, the severity table, and the anomaly rule |
 | 1.0 | 2028-02-03 | KESTREL ISSM | Approved Sections 1, 2, 3, 6, and 8 as the interim IRP. Added the plan's handling, linked the AO incident report template, and stated the CSSP's interim access in Section 8 |
+| 1.1 | 2028-06-03 | KESTREL ISSM | Recorded the CSSP annex in Section 8, with an incident declaration row in the division table, the telemetry feed and its stall alert, and the reporting and directive terms. Gave a stalled feed to the Logging Administrators, as DE-3.3.2 requires |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -242,9 +243,9 @@ A response metrics dashboard in Splunk Enterprise Security tracks the measures b
 
 ## 8. Cyber Defense Service Provider Coordination
 
-*Traces to RS-1.7.1.*
+*Traces to RS-1.7.1, RS-1.7.2, and RS-1.7.3.*
 
-KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks. The CSSP confirmed this split in writing on 2028-02-02.
+KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks. The CSSP confirmed this split in writing on 2028-02-02. The agreement's KESTREL annex then set the terms below, and [`tools/cssp/agreement.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/cssp/agreement.yaml) records them. A check holds that record, this table, and Splunk's feed to the CSSP to the same terms. The ISSM reviews the annex with the CSSP each year, and whenever KESTREL's boundary, reporting obligations, or telemetry change.
 
 **Interim access.** Until its analysts' VDI pool has a subnet and firewall rule of its own, the CSSP works only from the telemetry KESTREL forwards to it over F11 and F31. It has no interactive access to Splunk or to any KESTREL system in that time. The containment playbooks start in Phase 2, as the interim IRP notice above says.
 
@@ -252,13 +253,16 @@ KESTREL's CSSP works under its service agreement, which defines its detection an
 |---|---|---|
 | Monitoring | Around the clock, from all telemetry Splunk forwards | Business hours, plus the on-call analyst |
 | Triage | First triage of every alert | Confirms and declares incidents |
+| Incident declaration | Recommends declaration through the incident record | The Security Team declares, and its direction prevails during an incident |
 | Threat intelligence | Supplies advisories and indicators, which land on incident records automatically | Vets each indicator before use |
 | Containment | Runs the pre-approved playbooks when an incident cannot wait | Approves and runs every other action, or directs the owning team |
 | Reporting | Reports to the DoD reporting chain | Reports to the AO |
 
-A stalled telemetry feed to the CSSP raises an alert in Splunk, and the Platform Team restores it. The Security Team tells the CSSP of every declared incident through Jira Service Management. The CSSP tells the Security Team of what it finds through its operations center and the incident record.
+**Telemetry.** Every Splunk indexer forwards every index to the CSSP's receiver over TLS 1.2 with acknowledgment, so the CSSP sees cloud and on-premises records alike. The CSSP keeps the feed for 12 months, and KESTREL does not count that copy toward its own retention. An indexer that sends the CSSP nothing for 15 minutes raises a High finding. The Logging Administrators restore the feed, since only they administer Splunk, and tell the CSSP's operations center how long it was down.
 
-**Directives.** The ISSM receives each CSSP directive, logs it in Jira Service Management, and assigns an owner. The owner acts by the directive's deadline. The ISSM closes the directive with evidence and confirms closure to the CSSP. A directive that cannot be met by its deadline goes to the AO with a plan.
+**Reporting.** The Security Team tells the CSSP of every declared incident through Jira Service Management, at declaration. When the service desk is down, the on-call analyst calls the CSSP's operations center on the secure phone instead. The CSSP reports onward to the DoD reporting chain within the timeline CJCSM 6510.01B sets for the category. The CSSP tells the Security Team of what it finds through its operations center and the incident record.
+
+**Directives.** The ISSM receives each CSSP directive, acknowledges it to the CSSP within 24 hours, logs it in Jira Service Management, and assigns an owning team. The directive is also entered in the agreement record with its deadline, and the check fails on any entry missing an owner or a deadline. The owner acts by the directive's deadline. The ISSM closes the directive with evidence and confirms closure to the CSSP. A directive that cannot be met by its deadline goes to the CSSP and the AO with a plan before the deadline passes, and the record shows when it went.
 
 ---
 

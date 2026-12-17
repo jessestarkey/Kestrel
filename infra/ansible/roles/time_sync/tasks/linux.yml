@@ -1,0 +1,43 @@
+---
+# RHEL hosts: chrony alone, pointed at both time servers. DE-3.4.2.
+
+- name: Remove every competing time daemon
+  ansible.builtin.dnf:
+    name: "{{ time_sync_linux.removed }}"
+    state: absent
+
+- name: Install chrony
+  ansible.builtin.dnf:
+    name: chrony
+    state: present
+
+- name: Write chrony's configuration from the register
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chronyd
+
+- name: Run chronyd at boot
+  ansible.builtin.systemd_service:
+    name: chronyd
+    enabled: true
+    state: started
+
+- name: Apply a changed configuration before checking it
+  ansible.builtin.meta: flush_handlers
+
+# chronyc reads its sources over the local socket, which cmdport 0 leaves open.
+- name: Read chrony's sources
+  ansible.builtin.command: chronyc -n sources
+  register: time_sync_sources
+  changed_when: false
+
+- name: Every time server is a source, and one is selected
+  ansible.builtin.assert:
+    that:
+      - time_sync_sources.stdout_lines | select('search', '^\^\*') | list | length == 1
+      - time_sync_sources.stdout_lines | select('search', '^\^') | list | length == time_sync_servers | length
+    fail_msg: chrony does not have every time server as a source, or has selected none

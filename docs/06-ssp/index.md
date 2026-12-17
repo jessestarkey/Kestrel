@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.94 |
-| Date | 2028-05-12 |
+| SSP Version | 0.95 |
+| Date | 2028-06-03 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -121,6 +121,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.92 | 2028-03-01 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work across the pipeline gates, pipeline governance, key and certificate management, hosts and backups, and authorization and risk |
 | 0.93 | 2028-03-27 | KESTREL ISSM | Recorded thirteen outcomes' Phase 1 work, from single sign-on and vendor support access to platform baselines. Also recorded risk acceptance, and the approved CMP and SIP |
 | 0.94 | 2028-05-12 | KESTREL ISSM | Recorded twenty outcomes' Phase 1 work. It covers Tier 0 hardening, credentials, sessions, non-privileged access, service accounts, secret scanning, insecure protocols, the WAF, and trusted DNS. It also covers patching, storage baselines, maintenance, security requirements, the release gate, data management, and media protection |
+| 0.95 | 2028-06-03 | KESTREL ISSM | Recorded twelve outcomes' Phase 1 work: CSSP alignment, log retention, log integrity, time, identity proofing, and the personnel feeds. Also the policy framework, contract security, hardware provenance, data discovery, boot integrity, and backup immutability |
 
 ---
 
@@ -130,7 +131,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 221 planned, 72 partially does, 72 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 211 planned, 78 partially does, 76 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -157,7 +158,7 @@ The SCTM records inheritance control by control, and Inherited Control Validatio
 | Azure Government | MA-2, MA-4, MA-5, MA-6, MP-6, PE, SC-4 | Its IL5 provisional authorization, in both US Gov regions |
 | DISA | CP-8, SC-5, SC-7, SC-7(4) | The Boundary Cloud Access Point, the internet access points, and DISN |
 | DoD PKI | IA-12(4), IA-5(2), SC-17 | CAC issuance and the DoD certificate authorities |
-| The CSSP | AU-6, IR-4, IR-6, SI-4 | Its service agreement |
+| The CSSP | AU-6, IR-4, IR-6, IR-7, SI-4 | Its service agreement |
 | The cross domain service provider | AC-4(12), AC-4(15), AC-4(17), AC-4(26), AC-4(31), AC-4(8) | The enterprise cross domain solution and its accreditation |
 | The parent organization | PE, PM-3, PS | Its enterprise security program, including the PSO and the alternate site facility |
 | DoD enterprise services | AT-2, AT-3, PM-13, PM-8 | DoD issuances and JKO training |
@@ -358,7 +359,7 @@ The table lists every flow that crosses a spoke, segment, or boundary. Flows ins
 | F16 | Mission team prod spokes | ML Prod | Inference requests to the detection and embedding models, and responses | Spoke to spoke | Cloud hub inspection, workload identity, mutual TLS |
 | F17 | CSSP analysts | Security monitoring platform | Remote desktop display and input, with read access to the monitoring platform and the cloud's native threat protection, and pre-approved containment playbooks | Authorization boundary | Boundary Cloud Access Point, cloud hub inspection, VDI brokers with CAC, CSSP host pool, data center hub inspection, recorded sessions |
 | F18 | Mission team data lake zones | ML training zone | Data each zone's owner has released for training | Data lake zone | Data Team curation only, release approval from the zone's owner, payload vendor terms, dataset provenance record |
-| F19 | Mission data center | Alternate site | Directory replication, PKI and key backups, and backup copies | Site to site | Dedicated circuits through the cloud hub, IPsec tunnels between the firewalls, inspection at both hubs and the site firewall, TLS, key backups only as HSM-wrapped blobs |
+| F19 | Mission data center | Alternate site | Directory replication, time between the two sites' time servers and their hosts, PKI and key backups, and backup copies | Site to site | Dedicated circuits through the cloud hub, IPsec tunnels between the firewalls, inspection at both hubs and the site firewall, TLS, key backups only as HSM-wrapped blobs |
 | F20 | Mission data center's backup repository | Immutable backup store in the cloud provider's second IL5 region, through its private endpoint in the recovery network | Backup copies for immutable storage | On-premises to cloud | Dedicated circuit, IPsec tunnel between the hubs, cloud hub inspection, TLS, retention lock |
 | F21 | Data center, alternate site, and IT/OT DMZ servers | Cloud management services | Server inventory and policy state, and the policy sent back | On-premises to cloud | Dedicated circuits, IPsec tunnels between the firewalls, private endpoints, cloud hub inspection, TLS |
 | F22 | Ground segment and operating site services | Data center and IT/OT DMZ | Host logs, sensor reports, time, revocation lists, admission policy replication, and brokered maintenance sessions | OT zone to IT network | Ground segment firewall, IT/OT DMZ, data center hub inspection, TLS, no command and control traffic |
@@ -609,19 +610,19 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 
 | Focus Area | Outcomes | Planned | Partially Does | Currently Does | Does Not |
 |---|---|---|---|---|---|
-| [ID: Identity](02-identity.md) | 32 | 11 | 11 | 10 | 0 |
+| [ID: Identity](02-identity.md) | 32 | 9 | 12 | 11 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 11 | 9 | 9 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 14 | 8 | 6 | 0 |
 | [AP: Application](05-application.md) | 55 | 24 | 11 | 20 | 0 |
 | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 77 | 3 | 0 | 0 |
-| [DA: Data](07-data.md) | 27 | 8 | 8 | 11 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 13 | 6 | 1 | 0 |
-| [RS: Response](09-response.md) | 20 | 19 | 1 | 0 | 0 |
-| [RC: Recovery](10-recovery.md) | 16 | 10 | 4 | 2 | 0 |
-| [GV: Governance](11-governance.md) | 34 | 17 | 7 | 10 | 0 |
+| [DA: Data](07-data.md) | 27 | 7 | 9 | 11 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 11 | 7 | 2 | 0 |
+| [RS: Response](09-response.md) | 20 | 18 | 2 | 0 | 0 |
+| [RC: Recovery](10-recovery.md) | 16 | 9 | 5 | 2 | 0 |
+| [GV: Governance](11-governance.md) | 34 | 14 | 8 | 12 | 0 |
 | [RK: Risk](12-risk.md) | 14 | 9 | 2 | 3 | 0 |
 | [CO: Compliance](13-compliance.md) | 10 | 8 | 2 | 0 | 0 |
-| **Total** | **365** | **221** | **72** | **72** | **0** |
+| **Total** | **365** | **211** | **78** | **76** | **0** |
 
 ---
 

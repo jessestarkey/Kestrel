@@ -47,6 +47,29 @@
       Container: "{{ veeam_jobs.veeam.repositories['azure-arizona'].container }}"
       Days: "{{ veeam_policies['4h'].immutable_days }}"
 
+# RC-2.3.1. Veeam writes each object under compliance-mode S3 Object Lock, so no account,
+# Veeam's own included, can shorten or remove a lock before its period ends. The access
+# key belongs to the bucket's tenant user, and its secret sits in the KESTREL-Backup safe.
+- name: Add the alternate site's object-locked bucket, with immutability for the longest retention
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Name, [string]$Endpoint, [string]$Bucket, [string]$AccessKey, [int]$Days)
+      if (Get-VBRObjectStorageRepository -Name $Name -ErrorAction SilentlyContinue) {
+        $Ansible.Changed = $false
+      } else {
+        $cred = Get-VBRAmazonAccount -AccessKey $AccessKey
+        $conn = Connect-VBRAmazonS3CompatibleService -Account $cred -CustomRegionId us-east-1 -ServicePoint $Endpoint
+        $bucket = Get-VBRAmazonS3Bucket -Connection $conn -Name $Bucket
+        $folder = New-VBRAmazonS3Folder -Bucket $bucket -Connection $conn -Name kestrel
+        Add-VBRAmazonS3CompatibleRepository -Name $Name -AmazonS3Folder $folder -Connection $conn -EnableBackupImmutability -ImmutabilityPeriod $Days
+      }
+    parameters:
+      Name: alt-objectlock
+      Endpoint: "{{ veeam_jobs.veeam.repositories['alt-objectlock'].endpoint }}"
+      Bucket: "{{ veeam_jobs.veeam.repositories['alt-objectlock'].storagegrid_bucket }}"
+      AccessKey: "{{ veeam_jobs_objectlock_access_key }}"
+      Days: "{{ veeam_policies['4h'].immutable_days }}"
+
 - name: Add each agent and file job, on its policy's schedule
   ansible.windows.win_powershell:
     script: |

@@ -31,6 +31,10 @@ veeam:
     # The second region's copy. Version-level immutability is enabled on the container
     # with no default retention, and only Veeam manages its data, as Veeam requires.
     azure-arizona: { storage_account: stkestrelbackupaz, container: veeam }
+    # The alternate site's compliance-mode copy, RC-2.3.1. A StorageGRID bucket created
+    # with S3 Object Lock and no default retention, whose ILM keeps it on the alternate
+    # site's storage nodes. Veeam sets compliance-mode retention on each object it writes.
+    alt-objectlock: { storagegrid_bucket: kestrel-backup-alt, endpoint: https://alt-sg-s3.kestrel.mil, segment: alt-backup }
 
 jobs:
   - id: dc-directory
@@ -102,9 +106,9 @@ jobs:
     sources: [dc-directory, dc-pki, dc-cyberark-vault, dc-config-exports, dc-dns-exports]
     schedule_minutes: 0
     full: daily
-    targets: [alt-hardened, azure-arizona]
+    targets: [alt-hardened, alt-objectlock, azure-arizona]
     encryption: source
-    note: Each restore point is copied as soon as its job completes, over F19 to the alternate site and over F20 to US Gov Arizona, so no single site or region holds every copy.
+    note: Each restore point is copied as soon as its job completes, over F19 to the alternate site's hardened repository and its object-locked bucket, and over F20 to US Gov Arizona, so no single site or region holds every copy. The bucket's copy is the one no account can unlock (RC-2.3.1).
 
   - id: confluence-shared-home
     system: Documentation platform shared home

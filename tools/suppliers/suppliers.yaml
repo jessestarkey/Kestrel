@@ -94,10 +94,17 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 106, sprs_checked: 2027-05-10, exclusions_checked: 2027-05-10}
-    assessments: [2027-05-12]
+    # Reassessed 2028-05-12: the questionnaire answered again, reporting the Palo Alto
+    # Networks parent that SCRM-16 tracks and no other ownership change. CyberArk's written
+    # roadmap keeps the self-hosted Privileged Access Manager supported, with no interface
+    # change announced through 2030. The SOC 2 Type II report is still in force, the SPRS
+    # score is unchanged, and no exclusion was found.
+    assessments: [2027-05-12, 2028-05-12]
+    rechecks:
+      - {assessment: 2028-05-12, sprs: 106, sprs_checked: 2028-05-10, exclusions_checked: 2028-05-10}
     decision: proceed
     awarded: 2027-06-14
-    next_reassessment: 2028-05-12
+    next_reassessment: 2029-05-12
     findings:
       - id: SCRM-16
         severity: Moderate
@@ -107,7 +114,7 @@ suppliers:
         state: open
         jira: SCRM-16
         escalated: 2028-03-31
-        decision: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. The supply chain lead asks CyberArk for its roadmap for the self-hosted product at its reassessment, due 2028-05-12, and the finding stays open until the answer is recorded.
+        decision: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. CyberArk's roadmap, recorded at its 2028-05-12 reassessment, keeps the self-hosted product supported with no interface change announced. The finding stays open as a concentration of firewalls and privileged access under one parent, until the Phase 2 dependency map records its treatment.
 
   palo-alto:
     name: Palo Alto Networks
@@ -138,10 +145,14 @@ suppliers:
     foci: None reported
     evidence: [FIPS 140-3 Level 3 certificate, ISO/IEC 27001 certificate]
     checks: {sprs: 102, sprs_checked: 2027-05-28, exclusions_checked: 2027-05-28}
-    assessments: [2027-06-01]
+    # Reassessed 2028-06-01: the questionnaire answered again with no ownership change. The FIPS 140-3 and ISO/IEC 27001
+    # certificates are still in force and the SPRS score is unchanged. No exclusion was found.
+    assessments: [2027-06-01, 2028-06-01]
+    rechecks:
+      - {assessment: 2028-06-01, sprs: 102, sprs_checked: 2028-05-30, exclusions_checked: 2028-05-30}
     decision: proceed
     awarded: 2027-07-12
-    next_reassessment: 2028-06-01
+    next_reassessment: 2029-06-01
     findings: []
 
   keyfactor:
@@ -153,10 +164,14 @@ suppliers:
     foci: None reported
     evidence: [SOC 2 Type II report]
     checks: {sprs: 97, sprs_checked: 2027-06-02, exclusions_checked: 2027-06-02}
-    assessments: [2027-06-03]
+    # Reassessed 2028-06-02: the questionnaire answered again with no ownership change. The SOC 2 Type II report
+    # was renewed in April and the SPRS score is unchanged. No exclusion was found.
+    assessments: [2027-06-03, 2028-06-02]
+    rechecks:
+      - {assessment: 2028-06-02, sprs: 97, sprs_checked: 2028-05-31, exclusions_checked: 2028-05-31}
     decision: proceed
     awarded: 2027-07-12
-    next_reassessment: 2028-06-03
+    next_reassessment: 2029-06-02
     findings: []
 
   red-hat:

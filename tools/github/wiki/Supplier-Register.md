@@ -18,11 +18,11 @@ This register records every commercial supplier, the tier its reach puts it in, 
 |---|---|---|---|---|---|---|
 | The aircraft, ground control station, and launch equipment manufacturer | C26 | Fleet, builds | 1 | Proceed with conditions | 2027-02-22 | 2029-01-15 |
 | Contrast Security | C19 | Mission data | 1 | Proceed with conditions | Not yet | 2028-12-06 |
-| CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2028-05-12 |
-| Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-01 |
+| CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2029-05-12 |
+| Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-01 |
 | GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2028-09-20 |
 | JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2028-09-22 |
-| Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2028-06-03 |
+| Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-02 |
 | Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2029-02-10 |
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2029-04-20 |
 | Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2029-01-25 |
@@ -69,7 +69,7 @@ The register records what each supplier reports about its ownership as a tiering
 | Supplier | Item | Owner | Due | State |
 |---|---|---|---|---|
 | JFrog | Condition: Name the engineering sites that can push signed Artifactory and Xray releases | Supply chain lead | 2027-12-15 | Met |
-| CyberArk | SCRM-16 (Moderate): CyberArk now shares a parent with Palo Alto Networks, so one company is behind both the firewalls and privileged access. Its roadmap may change the self-hosted product's interfaces. Escalated 2028-03-31: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. The supply chain lead asks CyberArk for its roadmap for the self-hosted product at its reassessment, due 2028-05-12, and the finding stays open until the answer is recorded. | Supply chain lead | 2028-03-31 | Open |
+| CyberArk | SCRM-16 (Moderate): CyberArk now shares a parent with Palo Alto Networks, so one company is behind both the firewalls and privileged access. Its roadmap may change the self-hosted product's interfaces. Escalated 2028-03-31: The steering committee kept the award, since nothing yet shows a change to the self-hosted product. CyberArk's roadmap, recorded at its 2028-05-12 reassessment, keeps the self-hosted product supported with no interface change announced. The finding stays open as a concentration of firewalls and privileged access under one parent, until the Phase 2 dependency map records its treatment. | Supply chain lead | 2028-03-31 | Open |
 | Pomerium | Condition: Deliver a CycloneDX SBOM with each release, as the contract requires | Supply chain lead | 2027-11-30 | Met |
 | Contrast Security | Condition: Confirm the on-premises agents send no telemetry to Contrast's cloud | Supply chain lead | 2028-01-31 | Met |
 | The aircraft, ground control station, and launch equipment manufacturer | Condition: Name every subtier supplier of flight control and datalink firmware | Supply chain lead | 2027-06-30 | Met |

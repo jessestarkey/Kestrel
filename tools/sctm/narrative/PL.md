@@ -2,7 +2,7 @@
 
 ## PL-1
 
-The program manager will issue the planning policy as part of KESTREL's system security policy. The SSP and the governing plans hold the procedures. The Configuration Control Board will approve the policy and plans, and each will be reviewed at least once a year.
+The program manager has issued the planning policy as part of KESTREL's system security policy, version 1.0. The SSP and the governing plans hold the procedures, and the Governance Program Charter holds the rules of behavior every user signs. The Configuration Control Board approves the plans, and the policy and each plan are reviewed at least once a year.
 
 ## PL-2
 
