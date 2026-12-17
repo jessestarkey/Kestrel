@@ -53,6 +53,10 @@ external_anchor_lead_days: 180
 # certificate is found by discovery and alerted under its profile until it is registered.
 pending:
   access-proxy: discovery
+  analyst-portal: discovery
+  workbench: discovery
+  partner-api: discovery
+  assistant: discovery
 
 # Profiles no expiration alert needs, and why.
 not_alerted:

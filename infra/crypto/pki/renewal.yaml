@@ -132,6 +132,22 @@ pending:
     host: proxy.dmz.az.kestrel.mil
     reason: The identity-aware access proxy's product is not yet selected, so how it reloads a certificate is not yet known.
     monitored_by: DA-3.9
+  - id: analyst-portal
+    host: portal.mt1-prod.az.kestrel.mil
+    reason: The analyst portal goes live during Phase 2, but its application is not built yet, so how it reloads a certificate is not yet known.
+    monitored_by: DA-3.9
+  - id: workbench
+    host: workbench.mt2-prod.az.kestrel.mil
+    reason: The mission workbench goes live during Phase 2, but its application is not built yet, so how it reloads a certificate is not yet known.
+    monitored_by: DA-3.9
+  - id: partner-api
+    host: apim.dmz.az.kestrel.mil
+    reason: The partner API gateway goes live during Phase 2, but its application is not built yet, so how it reloads a certificate is not yet known.
+    monitored_by: DA-3.9
+  - id: assistant
+    host: assistant.mt1-prod.az.kestrel.mil
+    reason: The analyst assistant goes live during Phase 2, but its application is not built yet, so how it reloads a certificate is not yet known.
+    monitored_by: DA-3.9
 
 # Program PKI certificates in the cryptographic inventory that DA-3.8 does not renew.
 outside_scope:
