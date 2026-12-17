@@ -59,7 +59,7 @@ providers:
     status: current
     last_verified: 2028-04-07
     crm: { version: 2026.1, integrated: 2027-07-12 }
-    evidence: The CSSP's certification letter, and the signed service agreement
+    evidence: The CSSP's certification letter, the signed service agreement, and its KESTREL annex, recorded in tools/cssp/agreement.yaml
 
   cds:
     name: the cross domain service provider

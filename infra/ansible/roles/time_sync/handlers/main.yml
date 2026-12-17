@@ -1,0 +1,10 @@
+---
+- name: Restart chronyd
+  ansible.builtin.systemd_service:
+    name: chronyd
+    state: restarted
+
+- name: Restart w32time
+  ansible.windows.win_service:
+    name: w32time
+    state: restarted

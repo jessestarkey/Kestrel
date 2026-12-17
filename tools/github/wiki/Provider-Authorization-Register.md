@@ -20,7 +20,7 @@ This register records every provider KESTREL inherits a control from, the author
 | Microsoft 365 DoD tenant | DoD IL5 provisional authorization from DISA | 2023-11-02 | Continuous monitoring | 2028-04-07 | Version 2027.1, integrated 2027-07-14 | None yet |
 | DISA | The Boundary Cloud Access Point's and DISN's authorizations to operate, under DISA's AO | 2025-09-30 | 2028-09-30 | 2028-04-07 | Version 2025.3, integrated 2027-07-10 | CP-8, SC-5, SC-7, SC-7(4) |
 | DoD PKI | DoD PKI's authorization to operate, under DISA's AO | 2028-04-03 | 2031-04-03 | 2028-04-07 | Not applicable | IA-12(4), IA-5(2), SC-17 |
-| The CSSP | CSSP certification under DoDI 8530.01, and KESTREL's service agreement | 2026-05-01 | 2029-05-01 | 2028-04-07 | Version 2026.1, integrated 2027-07-12 | AU-6, IR-4, IR-6, SI-4 |
+| The CSSP | CSSP certification under DoDI 8530.01, and KESTREL's service agreement | 2026-05-01 | 2029-05-01 | 2028-04-07 | Version 2026.1, integrated 2027-07-12 | AU-6, IR-4, IR-6, IR-7, SI-4 |
 | The cross domain service provider | The enterprise cross domain solution's accreditation, and its entry on the NCDSMO Baseline List | 2026-02-20 | 2029-02-20 | 2028-04-07 | Version 2026.2, integrated 2027-07-12 | AC-4(12), AC-4(15), AC-4(17), AC-4(26), AC-4(31), AC-4(8) |
 | The parent organization | The parent organization's enterprise security program, including the PSO and the alternate site facility's accreditation | 2026-01-10 | 2029-01-10 | 2028-04-07 | Not applicable | PE, PM-3, PS |
 | DoD enterprise services | Relied on by DoD issuance, not by a system authorization | Not applicable | Not applicable | 2028-04-07 | Not applicable | AT-2, AT-3, PM-13, PM-8 |
@@ -53,7 +53,7 @@ This register records every provider KESTREL inherits a control from, the author
 - **Microsoft 365 DoD tenant:** The provisional authorization letter, from the provider's compliance portal.
 - **DISA:** DISA's authorization status in eMASS, and the BCAP connection approval.
 - **DoD PKI:** DoD PKI's authorization status in eMASS.
-- **The CSSP:** The CSSP's certification letter, and the signed service agreement.
+- **The CSSP:** The CSSP's certification letter, the signed service agreement, and its KESTREL annex, recorded in tools/cssp/agreement.yaml.
 - **The cross domain service provider:** The solution's accreditation letter and its Baseline List entry.
 - **The parent organization:** The facility accreditation for the alternate site, and the PSO's appointment.
 - **DoD enterprise services:** The DoD issuances the SCTM cites for each control.

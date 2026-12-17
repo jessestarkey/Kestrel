@@ -521,7 +521,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 13. Detection and Alert Data Retention
 
-*Traces to DE-2.1.1 to DE-2.1.5, DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1, DE-3.2.2, and DE-3.2.4.*
+*Traces to DE-2.1.1 to DE-2.1.5, DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1 to DE-3.2.3, and DE-3.2.4.*
 
 **The platform as code.** Splunk's layout, sources, and routing live in [`infra/splunk/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/splunk), and a renderer writes the Splunk apps each tier reads from them. A change to any of them is a merge request like any other baseline.
 
@@ -558,9 +558,15 @@ The rule base names the ports these logs use. TLS hides syslog's contents, so th
 |---|---|---|---|
 | Hot | Splunk indexers' fast storage | 90 days | Most investigations look back no further |
 | Cold | Splunk indexers' slower storage | Months 4 to 12 | Still searchable without a restore, at a slower query speed |
-| Archive | StorageGRID with S3 Object Lock | Months 13 to 30 | Restored on request, taking up to one business day |
+| Archive | StorageGRID with S3 Object Lock, in compliance mode | Months 13 to 30 | Restored on request, taking up to one business day |
 
 Security logs therefore stay searchable for 12 months and are kept for 30 in all. That is KESTREL's AU-11 parameter, with OMB M-21-31 as the benchmark. The Security Team measured cold search speed and archive restore time before setting the tier lines.
+
+**How the tiers are held.** The [platform file](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/platform.yaml) sets the tier lines, and the renderer writes each index's limits from them. Splunk moves a bucket from hot to cold storage when an index's hot path is full, not when it reaches an age. Each index's hot path is therefore sized to hold 90 days of its planned volume, and its cold path the rest of the year, with a quarter's headroom for growth. Each index's total limit is set to the sum, since Splunk deletes the oldest data once an index passes it, even inside the year. Buckets freeze at 365 days and are deleted, because the archive already holds them. The Splunk check fails any index whose limits cannot hold a year of its planned volume, and any indexer whose volumes cannot hold the limits. The quarterly sizing review measures real volume and corrects the plan.
+
+**The archive.** The archive is the object-locked copy Section 15 describes. Ingest actions on the indexers write every record to StorageGRID as it arrives, as compressed line-delimited JSON partitioned by day and sourcetype. The bucket's default retention holds each object 913 days, 30 months, in compliance mode. A restore reads the requested days and sourcetypes back into a temporary restore index, which the Logging Administrators create for that restore and remove once it is closed. Restored records count against the ingest license, so a restore is limited to the window an investigation or the annual test needs.
+
+**External forwarding.** Every index also goes from the indexers to the CSSP, under the IRP's Section 8. The CSSP keeps that copy 12 months under its service agreement. KESTREL counts no outside copy toward its retention, because a copy KESTREL cannot restore or verify cannot prove the record still exists. A forward to any other destination, such as a mission partner's archive, is added only after its owner confirms in writing how long it keeps what it receives.
 
 **Restore test.** Each year the Security Team restores an archived sample and searches it, recording the time taken. A failed test is a finding under Configuration Monitoring.
 
@@ -605,7 +611,7 @@ These procedures cover maintenance of every KESTREL IT asset at the data center 
 
 ## 15. Audit and Accountability Procedures
 
-*Traces to DE-2.1.6, DE-2.2.2, DE-3.3.2, and DE-3.3.3.*
+*Traces to DE-2.1.6, DE-2.2.2, DE-3.3.1 to DE-3.3.3, and DE-3.4.1 to DE-3.4.3.*
 
 These procedures carry out the audit and accountability policy the program manager issues, across every logging outcome. The Security Team owns them and reviews them each year, and after any change to the logging platform.
 
@@ -615,9 +621,17 @@ These procedures carry out the audit and accountability policy the program manag
 
 **Keeping it.** Records follow Section 13's tiers. An investigation, a legal hold, or a POA&M item that needs a record longer extends its retention, and the extension is recorded with the case.
 
-**Protecting it.** No Splunk role holds the delete capability, so no one can remove an indexed record through Splunk. Every search, export, delete attempt, and configuration change in Splunk, retention included, is recorded and copied from every Splunk server to the CSSP, which no KESTREL administrator controls. The cloud log stores' reads, retention changes, purges, and export changes reach Splunk, which the Azure administrators do not control. A detection raises a High finding on any change to a log store's retention, deletion, or export, and the analyst matches it to its merge request. Every index hashes each 128 KB slice of its records with SHA-256 as it writes them, so a later change shows when the integrity check runs. The Security Team runs that check with each annual restore test, and on every record an investigation relies on. A copy of every record also goes to a StorageGRID bucket under S3 Object Lock in compliance mode, held for 30 months. That copy is a pilot until StorageGRID is built and the pilot confirms Splunk can write to it. The CSSP keeps its own copy as well.
+**Protecting it.** No Splunk role holds the delete capability, so no one can remove an indexed record through Splunk. Every search, export, delete attempt, and configuration change in Splunk, retention included, is recorded and copied from every Splunk server to the CSSP, which no KESTREL administrator controls. The cloud log stores' reads, retention changes, purges, and export changes reach Splunk, which the Azure administrators do not control. A detection raises a High finding on any change to a log store's retention, deletion, or export, and the analyst matches it to its merge request. Every index hashes each 128 KB slice of its records with SHA-256 as it writes them, so a later change shows when the integrity check runs. The Security Team runs that check with each annual restore test, and on every record an investigation relies on. A copy of every record also goes to a StorageGRID bucket under S3 Object Lock in compliance mode, held for 30 months, which no account can shorten or lift, the storage administrator's included. The pilot on the built grid confirmed that Splunk's uploads meet Object Lock's checksum rule. The CSSP keeps its own copy as well.
 
 **Who administers it.** Only the Logging Administrators, named Security Team members, administer Splunk, its retention, and its servers' operating systems. They check out the Splunk administrator accounts from the logging safe under ISSO dual control. Every other group that administers data center or alternate site servers excludes the logging servers, and the role check enforces this. Tier 0's Owner role at the management group reaches the security workspace, which only stages Azure logs on their way to Splunk. It does not reach Splunk, which holds the record. Splunk's local admin account is the break-glass account for when sign-in through Entra ID fails, and every use raises a High finding that an ISSO reviews.
+
+**Keeping time.** Records from different sources correlate only if their clocks agree, so every on-premises host takes time from KESTREL's own servers. The [time register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/time.yaml) names two GNSS-disciplined SyncServer time servers, one at each site, so the secondary shares no power or network path with the primary. The data center's server compares itself against DoD's authoritative time service, and the alternate site's against the data center's. The [time_sync role](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/time_sync) sets every client from the register:
+
+- Every RHEL host runs chrony alone, pointed at both servers, comparing at least once a day, and neither serving time nor accepting remote commands.
+- The domain controller holding the PDC emulator role takes time from both servers. Every other Windows host follows the domain hierarchy, and none takes time from a hypervisor.
+- Cloud workloads take the host's time from Azure.
+
+The network devices, the management controllers, and the ground segment are not yet set, and the register names when each joins. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_time.py) holds the register to the rule base, the segment plan, and the inventory.
 
 **Reviewing it.** The detections in Splunk Enterprise Security review records as they arrive, and analysts work each finding from its queue. Log source health is checked every 5 minutes, under the Continuous Monitoring Plan.
 

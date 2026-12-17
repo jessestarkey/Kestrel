@@ -80,7 +80,7 @@ for team in ('mt1', 'mt2'):
 def inside(addr, segment_ids):
     a = ipaddress.ip_network(rb['addresses'][addr])
     return any(a.subnet_of(nets[s]) or nets[s].subnet_of(a) for s in segment_ids)
-for addr, ids in (('dc-security-monitoring', ['dc-security-monitoring']), ('dc-time', ['dc-infrastructure']),
+for addr, ids in (('dc-security-monitoring', ['dc-security-monitoring']), ('dc-time', ['dc-infrastructure']), ('alt-time', ['alt-infrastructure']),
                   ('it-ot-dmz', ['it-ot-dmz']), ('dc-mission-data-lake', ['dc-mt1-data-lake', 'dc-mt2-data-lake', 'dc-ml-training-zone'])):
     if not inside(addr, ids):
         errors.append(f'rule base address {addr} does not match its segment')

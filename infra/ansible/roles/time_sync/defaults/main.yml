@@ -1,0 +1,14 @@
+---
+# The time hierarchy, loaded by set-time-sync.yml from infra/network/time.yaml. The role
+# reads every server and setting from it, so the hosts cannot differ from the register.
+time_sync_register: {}
+
+time_sync_servers: "{{ time_sync_register.servers | map(attribute='name') | list }}"
+time_sync_linux: "{{ time_sync_register.clients.linux }}"
+time_sync_windows: "{{ time_sync_register.clients.windows }}"
+
+# The Windows Time service's keys.
+time_sync_w32time: HKLM:\SYSTEM\CurrentControlSet\Services\W32Time
+
+# The PDC emulator lists every server in client mode, space separated, as w32tm expects.
+time_sync_pdc_peers: "{{ time_sync_servers | map('regex_replace', '$', ',' + time_sync_windows.pdc_peer_flags) | join(' ') }}"

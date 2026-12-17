@@ -1,0 +1,52 @@
+---
+# Windows hosts: the PDC emulator takes time from both servers, and every other host
+# follows the domain hierarchy. DE-3.4.1.
+
+- name: Find the domain's PDC emulator
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      (Get-ADDomain).PDCEmulator.ToLower()
+  register: time_sync_pdc
+  run_once: true
+  delegate_to: "{{ time_sync_windows.pdc_emulator }}"
+
+# The register names the PDC emulator so the check can test it. If the role has moved,
+# the run stops rather than set the wrong host as the hierarchy's root.
+- name: The PDC emulator is the host the register names
+  ansible.builtin.assert:
+    that: time_sync_pdc.output[0] == time_sync_windows.pdc_emulator
+    fail_msg: The PDC emulator role has moved. Update infra/network/time.yaml before setting time.
+  run_once: true
+
+- name: Take no time from a hypervisor
+  ansible.windows.win_regedit:
+    path: "{{ time_sync_w32time }}\\TimeProviders\\VMICTimeProvider"
+    name: Enabled
+    data: 0
+    type: dword
+  notify: Restart w32time
+
+- name: Set the PDC emulator to take time from both servers in client mode
+  ansible.windows.win_regedit:
+    path: "{{ time_sync_w32time }}\\{{ item.key }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: "{{ item.type }}"
+  loop:
+    - { key: Parameters, name: Type, data: "{{ time_sync_windows.pdc_type }}", type: string }
+    - { key: Parameters, name: NtpServer, data: "{{ time_sync_pdc_peers }}", type: string }
+    - { key: Config, name: AnnounceFlags, data: "{{ time_sync_windows.pdc_announce_flags }}", type: dword }
+  loop_control:
+    label: "{{ item.name }}"
+  when: inventory_hostname == time_sync_windows.pdc_emulator
+  notify: Restart w32time
+
+- name: Set every other Windows host to follow the domain hierarchy
+  ansible.windows.win_regedit:
+    path: "{{ time_sync_w32time }}\\Parameters"
+    name: Type
+    data: "{{ time_sync_windows.member_type }}"
+    type: string
+  when: inventory_hostname != time_sync_windows.pdc_emulator
+  notify: Restart w32time
