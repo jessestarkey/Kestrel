@@ -51,6 +51,13 @@ def group_hosts(name, node=None):
     return hosts
 
 
+def forward_hosts(x):
+    """The hosts a forwarded source's app goes to: its groups' hosts, less its except groups'."""
+    f = x.get('forward') or {}
+    drop = {h for g in f.get('except', []) for h in (group_hosts(g) or [])}
+    return sorted({h for g in f.get('groups', []) for h in (group_hosts(g) or [])} - drop)
+
+
 def find_group(tree, name):
     for k, v in (tree or {}).items():
         v = v or {}
@@ -87,6 +94,32 @@ def backup_jobs():
                          'max_age_minutes': 2 * pol[obj]['schedule_minutes'],
                          'severity': BACKUP_SEVERITY[obj], 'owner_queue': j.get('owner_queue', owner)})
     return rows
+
+
+LZ = os.path.join(HERE, '..', 'landing-zone')
+SEGMENTS = os.path.join(HERE, '..', 'network', 'segments.yaml')
+
+
+def network_places(n=None):
+    """Every part of the network, with the telemetry that sees it. NE-3.1.1.
+
+    The cloud hub and its spokes come from the hub's own variables, and every other
+    segment from the segment plan. Each takes its kind's sources and status, and an
+    exception overrides them.
+    """
+    import re
+    n = n or load('network.yaml')
+    hub = open(os.path.join(LZ, 'hub', 'kestrel.auto.tfvars'), encoding='utf-8').read()
+    places = [{'segment': 'cloud-hub', 'cidr': re.search(r'^address_space\s*=\s*"([^"]+)"', hub, re.M).group(1), 'site': 'cloud', 'kind': 'cloud_hub'}]
+    body = re.search(r'^spokes\s*=\s*\{(.*?)^\}', hub, re.S | re.M).group(1)
+    places += [{'segment': m.group(1), 'cidr': m.group(2), 'site': 'cloud', 'kind': 'cloud_spoke'}
+               for m in re.finditer(r'^\s*([\w-]+)\s*=\s*\{[^}]*address_space\s*=\s*"([^"]+)"', body, re.M)]
+    places += [{'segment': s['id'], 'cidr': s['range'], 'site': s['site'], 'kind': s['site']}
+               for s in yaml.safe_load(open(SEGMENTS, encoding='utf-8'))['segments']]
+    for p in places:
+        p.update({k: v for k, v in n['kinds'][p['kind']].items()})
+        p.update((n.get('exceptions') or {}).get(p['segment'], {}))
+    return places
 
 
 def site_of(host):
@@ -233,18 +266,35 @@ def render():
              'kestrel:backup:run': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:vault:network': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:secret:expiry': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
+             'kestrel:mdatp:health': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
              'gitlab:audit': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false'},
              'gitlab:job': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false',
                             'TRANSFORMS-keep_guard': 'kestrel_gitlab_job_drop, kestrel_gitlab_job_keep'}}
-    files['kestrel_parsing/default/props.conf'] = HEAD + ''.join(stanza(st, props[st]) for st in sorted(own) if st in props)
+    # Search-time segment names on every flow record, from the network telemetry register.
+    # NE-3.1.1. The firewall and sensor add-ons name the ends src_ip and dest_ip, and
+    # traffic analytics names them SrcIp and DestIp.
+    seg = 'kestrel_network_segments'
+    flow_props = {st: {f'LOOKUP-{seg}_src': f'{seg} cidr AS {a} OUTPUT segment AS src_segment',
+                       f'LOOKUP-{seg}_dest': f'{seg} cidr AS {b} OUTPUT segment AS dest_segment'}
+                  for st, a, b in (('pan:traffic', 'src_ip', 'dest_ip'), ('pan:threat', 'src_ip', 'dest_ip'),
+                                   ('corelight_conn', 'src_ip', 'dest_ip'), ('mscs:azure:eventhub', 'SrcIp', 'DestIp'))}
+    files['kestrel_parsing/default/props.conf'] = HEAD + ''.join(stanza(st, props[st]) for st in sorted(own) if st in props) + ''.join(
+        stanza(st, v) for st, v in flow_props.items())
+    cols = ['cidr', 'segment', 'site', 'telemetry', 'status', 'expect_traffic']
+    files[f'kestrel_parsing/lookups/{seg}.csv'] = ','.join(cols) + '\n' + ''.join(
+        ','.join([p['cidr'], p['segment'], p['site'], ' '.join(p.get('sources', [])), p.get('status', ''), str(p['expect_traffic']).lower()]) + '\n'
+        for p in network_places())
+    # Shared with every app, so Enterprise Security's searches see the parsing and lookups.
+    files['kestrel_parsing/metadata/default.meta'] = HEAD + stanza('', {'export': 'system'})
     # GitLab's job events arrive for every job in the group, but only KEPT_JOBS' are kept.
     # The first transform sends every event to the null queue and
     # the second returns the kept jobs' to the index queue, so the rest are never indexed or
     # licensed. The heavy forwarders apply both, since they parse what HEC receives.
     files['kestrel_parsing/default/transforms.conf'] = HEAD + stanza('kestrel_gitlab_job_drop', {
         'REGEX': '.', 'DEST_KEY': 'queue', 'FORMAT': 'nullQueue'}) + stanza('kestrel_gitlab_job_keep', {
-        'REGEX': GUARD_JOB_REGEX, 'DEST_KEY': 'queue', 'FORMAT': 'indexQueue'})
+        'REGEX': GUARD_JOB_REGEX, 'DEST_KEY': 'queue', 'FORMAT': 'indexQueue'}) + stanza(seg, {
+        'filename': f'{seg}.csv', 'match_type': 'CIDR(cidr)', 'max_matches': 1})
 
     # Detections, each raised as a finding with its routing.
     out = HEAD + '# Each detection raises an Enterprise Security finding with its severity, queue, and records.\n\n'
@@ -289,6 +339,10 @@ def render():
         sc += stanza(f'serverClass:hf_{site}:app:kestrel_cssp_audit_forwarding', {'stateOnClient': 'enabled'})
         if site == 'data_center':
             sc += stanza(f'serverClass:hf_{site}:app:kestrel_syslog_inputs', {'stateOnClient': 'enabled'})
+        # A source the heavy forwarders collect from their own host. DE-2.5.3.
+        for x in s['sources']:
+            if 'splunk_heavy_forwarders' in (x.get('forward') or {}).get('self_collected', []):
+                sc += stanza(f"serverClass:hf_{site}:app:kestrel_uf_{x['id']}", {'stateOnClient': 'enabled'})
     # The cloud pulls run on one forwarder only, so nothing is read twice.
     sc += stanza('serverClass:hf_cloud_pull', {'whitelist.0': p['cloud_inputs']['host']})
     sc += stanza('serverClass:hf_cloud_pull:app:kestrel_cloud_inputs', {'stateOnClient': 'enabled'})
@@ -296,7 +350,7 @@ def render():
     for x in s['sources']:
         if not x.get('forward'):
             continue
-        hosts = sorted({h for g in x['forward']['groups'] for h in (group_hosts(g) or [])})
+        hosts = forward_hosts(x)
         for site in ('data_center', 'alternate_site'):
             mine = [h for h in hosts if site_of(h) == site]
             if not mine:

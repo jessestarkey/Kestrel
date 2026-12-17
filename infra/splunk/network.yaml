@@ -1,0 +1,56 @@
+# KESTREL's network telemetry, gathered in one place. NE-3.1.1.
+#
+# Splunk is the program's network telemetry and analytics platform. Every flow record,
+# firewall log, and sensor record lands there, and the CSSP receives each index through
+# the indexers' feed (platform.yaml's cssp_telemetry). This file says which telemetry
+# watches each part of the network. render.py turns it into the segment lookup, which
+# names the segment of every address in a flow record, so a cloud flow log, a firewall
+# log, and a sensor record describe the same conversation in one vocabulary. The silent
+# segment detection reads the same lookup. check.py holds this file to the segment plan,
+# the cloud hub's spokes, and the source register.
+#
+# Places come from the code that builds them: each cloud spoke from the hub's spokes map,
+# the hub from its own address space, and every other segment from
+# infra/network/segments.yaml. Each kind of place names the sources that see its traffic,
+# and a place that differs from its kind is listed under exceptions with the reason.
+# expect_traffic says whether its silence for an hour is a finding.
+
+kinds:
+  cloud_hub:
+    sources: [vnet-flows, firewalls]
+    status: configured
+    expect_traffic: true
+  cloud_spoke:
+    sources: [vnet-flows, firewalls]
+    status: configured
+    expect_traffic: true
+  data_center:
+    sources: [firewalls, network-sensors]
+    status: configured
+    expect_traffic: true
+  alternate_site:
+    sources: [firewalls]
+    status: configured
+    expect_traffic: true
+
+exceptions:
+  it-ot-dmz:
+    status: waits
+    reason: The IT/OT DMZ is built in Phase 2, and its firewall and the ground segment sensors report from then
+    expect_traffic: false
+  # The out-of-band networks carry little but syslog and controller sessions, so an hour
+  # of quiet is normal. Their boundary is still on the firewalls' logs.
+  dc-oob-management:
+    expect_traffic: false
+  alt-oob-management:
+    expect_traffic: false
+  # The recovery key network is peered to the hub but built by its own root, which sets no
+  # VNet flow log. Only the hub firewall sees its traffic, and it carries little but the
+  # recovery vaults' replication.
+  recovery-keys:
+    sources: [firewalls]
+    reason: The recovery-keys root sets no VNet flow log, so only the hub firewall sees its traffic
+    expect_traffic: false
+
+# The detection looks back this many minutes for each expected segment's traffic.
+silent_minutes: 60

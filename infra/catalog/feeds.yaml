@@ -1,0 +1,80 @@
+# KESTREL's source register: every feed, dataset, and outside source the program ingests.
+# DA-1.3.1, under DMP Section 2.
+#
+# Each feed names its owner, the flow that carries it, how it is transferred, the basis
+# that authorizes it, the stores it may land in, and the CCSD rows it may carry. The
+# ingest gate (ingest_gate.py) refuses any object whose kestrel-source label names no
+# feed here, a feed that is not active, a store the feed may not reach, or a row the feed
+# or the store may not carry. Every object it admits gets a provenance entry in the ledger
+# (ledger.yaml), so an unregistered feed is visible the first time it tries to land.
+# check_feeds.py holds this file to the system description's flows, the store register,
+# and the label set.
+#
+# status is active when the feed may land now, or planned with the phase it starts in.
+# A planned feed is refused until a merge request the Data Team lead approves makes it
+# active. NOTIONAL: KESTREL is fictional.
+
+feeds:
+  - id: prior-collection
+    what: Government-furnished prior collection over the area of operations, on encrypted government media
+    owner: Data Team
+    flow: F28
+    transfer: Encrypted media, malware-scanned and labeled at the data center's media intake station, then written to its zone by the intake job
+    authorization: The government AO's admission of prior collection for training before the ATO, and the source's transfer terms
+    stores: [prior-collection, kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-ml-training]
+    rows: [1, 7]
+    status: active
+
+  - id: training-release
+    what: Records a mission team zone's owner releases for training
+    owner: Data Team
+    flow: F18
+    transfer: Data Team curation copies each released record from its zone's released-for-training prefix into the ML training zone
+    authorization: The zone owner's release approval and the payload vendor's terms
+    stores: [kestrel-ml-training]
+    rows: [7]
+    status: active
+
+  - id: aircraft-recordings
+    what: Full EO/IR and RF sensor recordings from each aircraft after its mission
+    owner: Fleet Operations
+    flow: F3
+    transfer: The ground control station stages each recording in the IT/OT DMZ, and the transfer job writes it to the zone for that aircraft's payload
+    authorization: CCSD Section 2 row 1, under the payload vendor's data rights terms
+    stores: [kestrel-mt1-data-lake, kestrel-mt2-data-lake]
+    rows: [1]
+    status: planned
+    phase: 3
+
+  - id: federated-updates
+    what: Federated model updates computed on each aircraft
+    owner: ML Team
+    flow: F3
+    transfer: Staged in the IT/OT DMZ with the recordings, and written to the ML training zone
+    authorization: The AI/ML Security Plan's federated learning terms
+    stores: [kestrel-ml-training]
+    rows: [7]
+    status: planned
+    phase: 3
+
+  - id: analyst-reports
+    what: Mission reports and analyst corrections from the mission team portals and workbenches
+    owner: Data Team
+    flow: F8
+    transfer: Each team's applications write to its own zone, and finished reports to the shared report zone, through the data access policy
+    authorization: CCSD Section 2 row 3
+    stores: [kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-shared-reports]
+    rows: [3]
+    status: planned
+    phase: 2
+
+  - id: il6-releases
+    what: Analyst reports and model corrections the IL6 enclave releases to IL5
+    owner: Data Team
+    flow: F13
+    transfer: The enterprise cross domain solution passes each release to the cross domain transfer gateway, which writes it to the shared report zone
+    authorization: The IL6 releasing authority's approval of each release for IL5, under the interconnection agreement
+    stores: [kestrel-shared-reports]
+    rows: [3, 4]
+    status: planned
+    phase: 2

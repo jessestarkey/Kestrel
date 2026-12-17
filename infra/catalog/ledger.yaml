@@ -1,0 +1,51 @@
+# The provenance ledger: where every ingest and processing step records what it did.
+# DA-1.3.2, under DMP Section 2.
+#
+# Each entry records one step: the record, its source feed and flow, the step, the
+# SHA-384 hashes of what went in and what came out, and who ran it. Entries are chained,
+# each carrying the hash of the one before it, and each is signed with an HSM-held key,
+# so an edit, a deletion, or a reordering breaks the chain or a signature. The bucket
+# holds every entry under S3 Object Lock in compliance mode, which no administrator can
+# shorten or lift, and the pipelines may only add entries. provenance.py writes and
+# verifies entries, and check_feeds.py holds this file to its rules.
+#
+# NOTIONAL: KESTREL is fictional. The tenant account ID and the group names are invented,
+# and each setting is confirmed on the grid when the bucket is built.
+
+store:
+  product: NetApp StorageGRID
+  endpoint: https://dc-sg-s3.kestrel.mil
+  bucket: kestrel-provenance-ledger
+  account: "10000000000000000001"
+  versioning: enabled
+  # Compliance mode keeps each entry for the period no matter who asks, the grid's root
+  # account included. Ten years matches the longest fixed period in the DMP's retention
+  # schedule (row 2). Rows 3 and 4 are kept for the life of the system, so the Data Team
+  # extends the lock on their entries before it lapses (DMP Section 2). An entry is
+  # disposed of only after every record it describes has been.
+  object_lock: { mode: compliance, retention_years: 10 }
+  grants:
+    # The ingest gate and the processing pipelines add entries and never read, change, or
+    # delete one.
+    - { principal: ingest-gate, actions: ["s3:PutObject"] }
+    - { principal: processing-pipelines, actions: ["s3:PutObject"] }
+    # The consumption points (DA-1.3.3), the catalog, and the Security Team read the chain.
+    - { principal: provenance-verifiers, actions: ["s3:GetObject", "s3:GetObjectVersion", "s3:ListBucket"] }
+    - { principal: catalog-scan, actions: ["s3:GetObject", "s3:GetObjectVersion", "s3:ListBucket"] }
+
+# Actions no grant may hold, since each could remove or rewrite an entry.
+forbidden_actions: ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:PutObjectRetention", "s3:BypassGovernanceRetention",
+                    "s3:PutObjectLegalHold", "s3:PutBucketObjectLockConfiguration", "s3:PutBucketPolicy", "s3:DeleteBucket", "s3:*"]
+
+signing:
+  algorithm: ECDSA P-384 with SHA-384
+  key: provenance-ledger, generated and held in the nShield HSMs, never exported
+  inventory: provenance-ledger
+  # The public key the verifiers use is published with the security world's other
+  # public keys when the key is generated at a ceremony (HSM Security World Ceremony).
+
+entry:
+  hash: sha384
+  fields: [seq, time, record, source, flow, step, inputs, output, actor, prev]
+  # Each entry is one object, named by its sequence number, so the chain reads in order.
+  key_format: "entries/{seq:012d}.json"

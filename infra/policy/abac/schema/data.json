@@ -1,0 +1,145 @@
+{
+  "label_keys": {
+    "kestrel-cui-category": "cui_category",
+    "kestrel-dissemination": "dissemination",
+    "kestrel-info-type": "info_type",
+    "kestrel-owner": "owner",
+    "kestrel-provenance": "provenance",
+    "kestrel-source": "source",
+    "kestrel-vendor": "vendor"
+  },
+  "required_labels": [
+    "kestrel-cui-category",
+    "kestrel-dissemination",
+    "kestrel-info-type",
+    "kestrel-owner",
+    "kestrel-vendor"
+  ],
+  "values": {
+    "action": [
+      "read",
+      "write",
+      "export",
+      "release",
+      "train"
+    ],
+    "environment.segment": [
+      "alt-backup",
+      "alt-infrastructure",
+      "alt-oob-management",
+      "alt-tier0",
+      "cloud-hub",
+      "dc-app-hosts",
+      "dc-backup",
+      "dc-infrastructure",
+      "dc-ml-training-zone",
+      "dc-mt1-data-lake",
+      "dc-mt2-data-lake",
+      "dc-oob-management",
+      "dc-security-monitoring",
+      "dc-shared-reports",
+      "dc-tier0",
+      "dc-vulnerability-scanning",
+      "dmz",
+      "it-ot-dmz",
+      "ml-devtest",
+      "ml-prod",
+      "mt1-devtest",
+      "mt1-prod",
+      "mt2-devtest",
+      "mt2-prod",
+      "plat-devtest",
+      "plat-prod",
+      "recovery-keys",
+      "vdi"
+    ],
+    "environment.vdi": [
+      true,
+      false
+    ],
+    "resource.dissemination": [
+      "NOFORN",
+      "FEDCON",
+      "REL TO"
+    ],
+    "resource.info_type": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "resource.owner": [
+      "Mission Team 1",
+      "Mission Team 2",
+      "ML Team",
+      "Data Team",
+      "Platform Team",
+      "IT Operations",
+      "Security Team",
+      "Fleet Operations",
+      "Program Office"
+    ],
+    "resource.provenance": [
+      "verified",
+      "unverified"
+    ],
+    "resource.source": [
+      "aircraft-recordings",
+      "analyst-reports",
+      "federated-updates",
+      "il6-releases",
+      "prior-collection",
+      "training-release"
+    ],
+    "resource.vendor": [
+      "Payload Vendor A",
+      "Payload Vendor B",
+      "none"
+    ],
+    "subject.affiliation": [
+      "government",
+      "performer",
+      "cssp",
+      "penetration-tester",
+      "vendor",
+      "partner"
+    ],
+    "subject.role": [
+      "analyst",
+      "operator",
+      "engineer",
+      "administrator",
+      "auditor"
+    ],
+    "subject.team": [
+      "Mission Team 1",
+      "Mission Team 2",
+      "ML Team",
+      "Data Team",
+      "Platform Team",
+      "IT Operations",
+      "Security Team",
+      "Fleet Operations",
+      "Program Office"
+    ],
+    "subject.vendor_rights": [
+      "Payload Vendor A",
+      "Payload Vendor B"
+    ]
+  },
+  "version": "1.0.0"
+}

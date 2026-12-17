@@ -522,7 +522,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 13. Detection and Alert Data Retention
 
-*Traces to DE-2.1.1 to DE-2.1.5, DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1 to DE-3.2.3, and DE-3.2.4.*
+*Traces to DE-2.1.1 to DE-2.1.5, DE-2.2.1, DE-2.2.3, DE-2.2.4, DE-2.2.8, DE-2.3.1, DE-2.3.5, DE-2.5.1 to DE-2.5.4, DE-2.6.1, DE-2.7.1 to DE-2.7.3, DE-3.1.1 to DE-3.1.3, DE-3.2.1 to DE-3.2.3, DE-3.2.4, and NE-3.1.1.*
 
 **The platform as code.** Splunk's layout, sources, and routing live in [`infra/splunk/`](https://github.com/jessestarkey/Kestrel/tree/main/infra/splunk), and a renderer writes the Splunk apps each tier reads from them. A change to any of them is a merge request like any other baseline.
 
@@ -550,6 +550,17 @@ Flow logs are not sampled. They cover traffic inside each virtual network as wel
 The Splunk check fails any infrastructure or identity source marked configured without its path in code, and any forwarder whose inventory group is missing or empty. A change class a platform cannot record is listed here with the reason, and none is known today.
 
 The rule base names the ports these logs use. TLS hides syslog's contents, so the firewalls identify it as ssl, whose default port is 443. The F10 and F43 rules therefore allow Splunk's listener and receiving ports explicitly, and the rule base check confirms they cover every listener.
+
+**Network telemetry coverage.** The [network telemetry register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/network.yaml) names the sources each kind of segment must send. Cloud spokes and hubs send VNet flow logs and firewall logs, and the data center sends firewall and sensor logs. A segment that sends less, or expects no traffic, is listed there with its reason. The renderer writes a lookup that tags each flow and threat record with the segment at each end, and a detection raises any segment that expects traffic and has sent none for an hour. The Splunk check fails a segment with no telemetry, an exception with no reason, or a traffic source the lookup does not map.
+
+**Host and endpoint logging.** Every server and privileged access workstation runs a Splunk universal forwarder in FIPS mode, installed by the [forwarder role](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/splunk_forwarder). The role runs in each server image, which leaves the forwarder unenrolled, and in the enrollment playbook for every existing host. The deployment server gives each host the inputs its source classes name.
+
+- Windows hosts send their Security, System, Application, PowerShell, and Defender Antivirus operational logs. The forwarder runs under its least-privileged virtual account, in the Event Log Readers group.
+- The [Windows audit policy role](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/windows_audit_policy/defaults/main.yml) sets the subcategories the Windows Server STIG requires, with process creation and its command line. Script block logging is on for every Windows host, not only likely targets, because the STIG requires it on every host. The domain controllers' policy stays a superset of it.
+- RHEL hosts send their audit, authentication, system, and cron logs. The [audit rules role](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/linux_audit_rules/defaults/main.yml) adds rules that watch the endpoint sensor, the forwarder, time, crypto policy, and SSH settings to the STIG's rules, and confirms the STIG's keys are loaded. Removing a rule is a merge request like any other baseline change.
+- Each RHEL host writes a Defender for Endpoint health report every 15 minutes, which the forwarder sends. Detections raise an unhealthy sensor, a missing report, and a cleared audit log.
+
+The Splunk check confirms every host the sensor reaches also has a forwarder, that the inputs two source classes share agree, and that the audit policy covers what the detections read.
 
 **Identity log retention.** Entra ID keeps its own sign-in and audit logs for 30 days, and the security workspace keeps them 90. Neither is the record. Splunk holds every identity record under the tiers below, so sign-ins and identity changes stay searchable for 12 months and are kept for 30. That covers an investigation reaching back a full year, and the archive covers OMB M-21-31's 30 months. The Security Team confirms the period each year with the restore test.
 

@@ -1,0 +1,33 @@
+---
+# The audit rule set on every RHEL host. DE-2.5.3.
+#
+# The STIG role (stig_rhel9) writes the SCAP Security Guide's audit rules, which record
+# privileged command execution, authentication, and changes to accounts, permissions,
+# kernel modules, and the audit configuration. This role adds the rules only KESTREL
+# needs, and then confirms every key the host detections depend on is loaded. A rule
+# removed from either set therefore fails the run, so its removal is a change the CMP
+# reviews rather than a silent gap.
+
+# Keys the STIG's rules carry, which the Linux host detections search. The first run on a
+# newly hardened host confirms each against auditctl, and a missing key fails it.
+linux_audit_rules_required_keys:
+  - privileged
+  - identity
+  - actions
+  - logins
+  - perm_mod
+  - module_chng
+
+# KESTREL's own rules, written after the STIG's. Each watches a file or directory the
+# host's security posture rests on that the STIG does not cover: the endpoint sensor's
+# settings and files, the forwarder's settings, chrony, the crypto policy, and SSH. Each
+# key begins kestrel_ so it never collides with a STIG key.
+linux_audit_rules_kestrel:
+  - { path: /etc/opt/microsoft/mdatp, perms: wa, key: kestrel_edr_config }
+  - { path: /opt/microsoft/mdatp, perms: wa, key: kestrel_edr_binaries }
+  - { path: /opt/splunkforwarder/etc, perms: wa, key: kestrel_forwarder_config }
+  - { path: /etc/chrony.conf, perms: wa, key: kestrel_time_config }
+  - { path: /etc/crypto-policies, perms: wa, key: kestrel_crypto_policy }
+  - { path: /etc/ssh/sshd_config.d, perms: wa, key: kestrel_ssh_config }
+
+linux_audit_rules_file: /etc/audit/rules.d/90-kestrel.rules

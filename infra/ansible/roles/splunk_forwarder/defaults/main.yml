@@ -1,0 +1,43 @@
+---
+# The Splunk universal forwarder on every server and privileged access workstation
+# KESTREL builds. DE-2.5.1, under infra/splunk/sources.yaml.
+#
+# A golden image installs and configures the forwarder, then clears its instance
+# identity with clone-prep-clear-config, so no two hosts built from one image share a
+# GUID. A host enrolls when it is provisioned: its forwarder starts, takes its name, and
+# phones home to the deployment server, which serves the inputs and outputs its server
+# classes give it. Enrollment is therefore part of building the host, not a later task.
+
+# Set to false by the image builds, which install and configure but never start.
+splunk_forwarder_enroll: true
+
+# The release, from Splunk's downloads mirrored in Artifactory. It stays within the
+# indexers' version, as Splunk's forwarder compatibility requires. The checksums are
+# Notional placeholders until the mirror records the downloaded files.
+splunk_forwarder_version: "9.4.3"
+splunk_forwarder_rpm_url: https://artifactory.kestrel.mil/artifactory/splunk/universalforwarder/9.4.3/splunkforwarder-9.4.3.x86_64.rpm
+splunk_forwarder_rpm_checksum: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+splunk_forwarder_msi_url: https://artifactory.kestrel.mil/artifactory/splunk/universalforwarder/9.4.3/splunkforwarder-9.4.3-x64-release.msi
+splunk_forwarder_msi_checksum: "0000000000000000000000000000000000000000000000000000000000000000"
+
+splunk_forwarder_home_linux: /opt/splunkforwarder
+splunk_forwarder_home_windows: C:\Program Files\SplunkUniversalForwarder
+
+# Every forwarder takes its apps from the deployment server, under the server class its
+# host name matches in apps/deployment_server/serverclass.conf.
+splunk_forwarder_deployment_server: dc-splunk-ds-01.kestrel.mil:8089
+splunk_forwarder_phone_home_seconds: 60
+
+# FIPS mode, set before the first start, as on every Splunk host (deploy-splunk.yml).
+splunk_forwarder_fips: true
+
+# On Linux the forwarder runs as the least-privileged splunkfwd user, which Splunk lets
+# read any file through the CAP_DAC_READ_SEARCH capability in its systemd unit. That is
+# how it reads the root-owned audit log without loosening the STIG's log permissions.
+splunk_forwarder_linux_user: splunkfwd
+
+# On Windows the installer's least-privileged virtual account takes SeSecurityPrivilege
+# for the Security log and SeBackupPrivilege for files. Splunk's guidance adds it to Event
+# Log Readers by hand, which the role does, for the operational channels.
+splunk_forwarder_windows_account: NT SERVICE\SplunkForwarder
+splunk_forwarder_windows_groups: [Event Log Readers]

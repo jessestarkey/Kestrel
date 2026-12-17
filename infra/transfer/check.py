@@ -81,8 +81,8 @@ if any(p.get('protocol') == 'SFTP' for p in reg['paths']):
     sub = role['remote_access_hardening_sftp_subsystem']
     if '-l INFO' not in sub and '-l VERBOSE' not in sub:
         errors.append('the SFTP subsystem must log at INFO or above, or SFTP paths record no files')
-    if any(p.get('protocol') == 'SFTP' and 'hosts' not in (p.get('logs') or []) for p in reg['paths']):
-        errors.append('SFTP paths are logged by the hosts source, which carries the secure log')
+    if any(p.get('protocol') == 'SFTP' and 'linux-hosts' not in (p.get('logs') or []) for p in reg['paths']):
+        errors.append('SFTP paths are logged by the linux-hosts source, which carries the secure log')
     cfg = configparser.ConfigParser()
     cfg.read(os.path.join(INFRA, 'ansible', 'ansible.cfg'), encoding='utf-8')
     if cfg.get('ssh_connection', 'transfer_method', fallback=None) != 'sftp':

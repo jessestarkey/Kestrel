@@ -69,6 +69,18 @@ operator_card_sets:
     reason: The issuing authorities sign certificates and revocation lists around the clock, so the set stays inserted while the cards' holders keep the second card in the data center safe.
     holders: [Tier 0 administrator 4, Tier 0 administrator 5]
 
+  # DA-1.3.2. Ingest signs a ledger entry for every object it admits, so this set too
+  # stays inserted, and its holders are the Data Team's key officers.
+  - name: provenance-ledger
+    protects: [provenance ledger signing key]
+    ccsd_row: 12
+    quorum: 1
+    cards: 2
+    persistent: true
+    online: true
+    reason: The ingest gate and the processing pipelines sign a provenance entry for every object they write, around the clock, so the set stays inserted while the second card sits in the data center safe.
+    holders: [Data Team key officer 1, Data Team key officer 2]
+
   - name: kek-export
     protects: [customer-managed keys wrapped for import into Key Vault]
     ccsd_row: 12

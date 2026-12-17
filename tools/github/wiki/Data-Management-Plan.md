@@ -43,7 +43,7 @@ This DMP covers every kind of data inside KESTREL's boundary, as the CCSD's 18 i
 
 *Traces to DA-1.2.1.*
 
-One policy, in the OPA policy decision service, decides data access from these attributes. No access policy may reference an attribute that is not listed here.
+One policy, in the OPA policy decision service, decides data access from these attributes. No access policy may reference an attribute that is not listed here. The schema is kept in [`infra/catalog/attributes.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/attributes.yaml), at version 1.0.0, with each attribute's permitted values and its one authoritative source. The tables below follow it, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/check_attributes.py) in the Validate infrastructure workflow fails when they differ, or when the policy reads an attribute the schema does not define.
 
 **Subject attributes.**
 
@@ -52,6 +52,8 @@ One policy, in the OPA policy decision service, decides data access from these a
 | Team | Each KESTREL team, such as Mission Team 1, Mission Team 2, or the Data Team | Entra ID, from Active Directory groups |
 | Role | Analyst, operator, engineer, administrator, or auditor | Entra ID, from Active Directory groups |
 | Payload vendor rights | Vendor A, Vendor B, both, or none | The Data Team's catalog, from each person's signed vendor agreements |
+| Affiliation | Government, performer, CSSP, penetration tester, vendor, or partner | The personnel feeds, carried as the account's affiliation mark |
+| Citizenship | An ISO 3166-1 alpha-3 country code | The personnel feeds, carried as the account's citizenship mark |
 | Partner nation | One partner nation, for a partner client only | The partner sponsorship record |
 
 **Resource attributes.**
@@ -59,18 +61,24 @@ One policy, in the OPA policy decision service, decides data access from these a
 | Attribute | Values | Source |
 |---|---|---|
 | Information type | CCSD rows 1 to 18 | The label written at ingest |
+| CUI category | The National CUI Registry categories each row lists | The label written at ingest |
 | Owning team | The team whose zone holds the record | The label written at ingest |
 | Payload vendor | Vendor A, Vendor B, or none | The label written at ingest |
 | Releasability | Not releasable, or releasable to named nations | The foreign disclosure officer's approval |
 | Provenance | Verified or unverified | The provenance ledger |
+| Source feed | A feed in the source register | The ingest gate, from the source register |
 
 **Action attributes.** Read, write, export, release, and train.
 
-**Environment attributes.** The spoke or host the request comes from, and whether it arrives from a KESTREL VDI pool.
+**Environment attributes.** The origin segment, meaning the spoke or segment the request comes from, named by the network telemetry register (`infra/splunk/network.yaml`). The second is whether the request arrives from a KESTREL VDI pool.
+
+**Classification to attributes.** *Traces to DA-1.2.4.* Each resource attribute is read from one label in the label set, so the policy decides on the same value the record is marked with. Each dissemination control becomes a rule no grant can override. NOFORN admits only United States citizens, by the citizenship attribute. FEDCON admits only government staff and the performer, by affiliation. REL TO admits United States citizens and the partner nations it names. A record under a payload vendor's terms reaches only a subject holding that vendor's rights, and a record without verified provenance never trains a model, leaves KESTREL, or reaches a partner. A missing label or a value the schema does not admit is refused.
+
+**Testing the policy.** The policy and its fixed access cases live in [`infra/policy/abac`](https://github.com/jessestarkey/Kestrel/tree/main/infra/policy/abac). The cases deny before they allow, with at least one deny case for every dissemination control, each payload vendor, and unverified provenance. They run on every change to the policy, the schema, or the label set, in the same OPA release the decision service will run. From Phase 2 they also run against the deployed decision service before a policy bundle is promoted (`DA-1.2.2`).
 
 **The payload vendor split.** Vendor A and Vendor B data are kept apart like compartments. A person, a workload, or a training run reaches vendor data only with matching vendor rights.
 
-**Changing the schema.** A new attribute or value is a GitLab merge request to the policy repository. The Data Team lead and the Security Team approve it. The change must pass the fixed access cases (`DA-1.2.4`) before it deploys. A new attribute also goes to the Configuration Control Board.
+**Changing the schema.** A new attribute or value is a GitLab merge request to the policy repository, and it raises the schema's minor version. A removed or redefined attribute raises the major version. The Data Team lead and the Security Team approve it. The change must pass the fixed access cases (`DA-1.2.4`) before it deploys. A new attribute also goes to the Configuration Control Board.
 
 **Labels and discovery.** *Traces to DA-1.1.1.* Every record carries the resource attributes above as labels, plus its CUI category and dissemination control. The Data Team writes them at ingest, as object metadata on a data lake object and as catalog tags on a table or file. Prior collection is labeled at the media intake station, before it reaches a zone over F28. The label set and each information type's CUI categories and default control are kept in [`infra/catalog/labels.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/labels.yaml). A record may carry a narrower control than its type's default, but only the foreign disclosure officer's approval widens one to REL TO.
 
@@ -82,7 +90,15 @@ Each sweep's results are checked against CCSD Section 2, the discovery scope, an
 
 ## 2. Provenance and Anomaly Detection
 
-*Traces to DA-1.3.3 and DA-1.4.2.*
+*Traces to DA-1.3.1, DA-1.3.2, DA-1.3.3, and DA-1.4.2.*
+
+**The source register.** *Traces to DA-1.3.1.* Every feed KESTREL ingests is registered in [`infra/catalog/feeds.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/feeds.yaml). Each entry names the feed's owner, the flow that carries it, its transfer, the basis that authorizes it, the stores it may land in, and the CCSD rows it may carry. Two feeds are active in Phase 1. The first is `prior-collection`, the government's prior collection over F28. The second is `training-release`, the records each zone's owner releases to the ML training zone over F18. Aircraft recordings, federated updates, analyst reports and corrections, and IL6 releases are registered as planned, with the phase each starts in. A planned feed becomes active only through a merge request the Data Team lead approves.
+
+**The ingest gate.** Every ingest job, the media intake station's included, asks the [ingest gate](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/ingest_gate.py) before it writes an object. The job writes the feed's id as the object's `kestrel-source` label. The gate refuses an object from an unregistered or planned feed, one bound for a store its feed may not reach, or one whose row the feed or the store may not carry. It also refuses an object missing a required label. Each refusal is logged and goes to the Data Team, and the object stays in staging.
+
+**The provenance ledger.** *Traces to DA-1.3.2.* Every object the gate admits, and every processing step that changes a record, adds an entry to the ledger that [`infra/catalog/ledger.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/ledger.yaml) defines. An entry names the record, its feed and flow, the step, the SHA-384 hashes of its inputs and its output, and the identity that ran it. Each entry carries the hash of the entry before it, and the provenance-ledger key in the nShield HSMs signs it. An edit, a deletion, or a reordering therefore breaks the chain or a signature, whoever makes it. The ledger sits in its own StorageGRID bucket under compliance-mode Object Lock, and the writers may only add objects. A record's `kestrel-provenance` label reads verified only once its entries verify.
+
+**Keeping the ledger.** Each entry is locked for 10 years, the longest fixed period in the retention schedule. Entries for rows 3 and 4 describe records kept for the life of the system, so the Data Team extends their locks before they lapse. An entry is disposed of only after every record it describes has been.
 
 **Provenance at each point of use, from Phase 2.** Every record's origin is in the provenance ledger from ingest. Where its record cannot be verified, each point of use either blocks it or flags it.
 

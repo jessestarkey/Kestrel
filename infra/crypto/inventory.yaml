@@ -278,6 +278,21 @@ entries:
     pqc_path: { route: update, depends_on: Veeam supporting SHA-384 OAEP and ML-KEM-1024 key wrap with its key managers }
     mitigation: M11
 
+  # The provenance ledger's entries are signed so that an edit by any administrator is
+  # detectable, DA-1.3.2 (infra/catalog/ledger.yaml).
+  - id: provenance-ledger
+    use: Signing each provenance ledger entry, DA-1.3.2
+    protocol: ECDSA signatures over hash-chained ledger entries
+    product: Entrust nShield 5 HSMs, key provenance-ledger in the security world
+    module: nshield-5
+    owner: Data
+    key_establishment: none
+    signature: ECDSA P-384 with SHA-384
+    certificate: none
+    flags: [long-term]
+    status: cnsa1
+    pqc_path: { route: replace, depends_on: nShield support for ML-DSA-87, then re-signing the chain's head under the new key }
+
   # The remote_access_hardening role narrows the STIG's FIPS policy to CNSA 1.0 for SSH,
   # and check_inventory.py reads its settings. DA-2.3.2 closed mitigation M6.
   - id: rhel-ssh

@@ -1,0 +1,91 @@
+# KESTREL's attribute and policy schema. DA-1.2.1, under DMP Section 1.
+#
+# These are the only attributes a data access policy may reference. Each has its
+# permitted values and one authoritative source that keeps it current. A subject
+# attribute comes from the identity provider, whose values the personnel feeds and the
+# directory groups set. A resource attribute comes from a label in labels.yaml, written at
+# ingest, so the classification a record carries and the attribute the policy reads are
+# the same value. check_attributes.py holds this file to the label set, the personnel
+# feeds, the network places, the DMP, and the policy in infra/policy/abac, and
+# render_attributes.py writes the policy's copy of it (infra/policy/abac/schema.json).
+#
+# The schema is versioned. A new attribute or value raises the minor version, and a
+# removed or redefined one raises the major version, because a policy written against
+# one vocabulary cannot be reasoned about under another. Every change is a merge request
+# the Data Team lead and the Security Team approve, a new attribute also goes to the
+# Configuration Control Board, and the change passes the fixed access cases (DA-1.2.4)
+# before it deploys (DMP Section 1).
+
+version: 1.0.0
+changes:
+  - { version: 1.0.0, change: The first schema, from DMP Section 1, adding affiliation and citizenship for the dissemination controls, and the source feed for provenance }
+
+subject:
+  team:
+    title: Team
+    values: { from_label: kestrel-owner }
+    source: Entra ID group membership, synchronized from the Active Directory team groups
+  role:
+    title: Role
+    values: [analyst, operator, engineer, administrator, auditor]
+    source: Entra ID group membership, synchronized from the Active Directory role groups
+  affiliation:
+    title: Affiliation
+    values: { from_enrollment: statuses }
+    source: The personnel feeds, carried as the account's affiliation mark
+    feed_field: affiliation
+  citizenship:
+    title: Citizenship
+    values: ISO 3166-1 alpha-3 code
+    source: The personnel feeds, carried as the account's citizenship mark
+    feed_field: citizenship
+  vendor_rights:
+    title: Payload vendor rights
+    values: [Payload Vendor A, Payload Vendor B]
+    many: true
+    source: The Data Team's catalog, from each person's signed payload vendor agreements
+  partner_nation:
+    title: Partner nation
+    values: ISO 3166-1 alpha-3 code
+    source: The partner sponsorship record, for a partner client only
+    phase: 3
+
+resource:
+  info_type:
+    title: Information type
+    label: kestrel-info-type
+  cui_category:
+    title: CUI category
+    label: kestrel-cui-category
+  dissemination:
+    title: Releasability
+    label: kestrel-dissemination
+    source: The foreign disclosure officer's approval, for REL TO
+  owner:
+    title: Owning team
+    label: kestrel-owner
+  vendor:
+    title: Payload vendor
+    label: kestrel-vendor
+  provenance:
+    title: Provenance
+    label: kestrel-provenance
+    source: The provenance ledger (DA-1.3)
+  source:
+    title: Source feed
+    label: kestrel-source
+    source: The ingest gate, from the source register in feeds.yaml (DA-1.3.1)
+
+action:
+  title: Action
+  values: [read, write, export, release, train]
+
+environment:
+  segment:
+    title: Origin segment
+    values: { from_network: places }
+    source: The segment the request comes from, by its address and infra/splunk/network.yaml
+  vdi:
+    title: Arrives from a KESTREL VDI pool
+    values: [true, false]
+    source: Whether the request arrives from a KESTREL VDI host pool's addresses
