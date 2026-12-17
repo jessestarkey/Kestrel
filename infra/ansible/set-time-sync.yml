@@ -1,0 +1,33 @@
+---
+# Sets every Windows and RHEL host's time client from infra/network/time.yaml.
+# DE-3.4.1 and DE-3.4.2.
+# Run from infra/ansible: ansible-playbook -i inventories/datacenter set-time-sync.yml
+- name: Point the RHEL hosts at both time servers
+  hosts:
+    - rhel9
+    - splunk_search_heads
+    - splunk_cluster_manager
+    - splunk_indexers
+    - splunk_deployment_server
+    - splunk_heavy_forwarders
+  become: true
+  serial: "50%"
+  vars:
+    time_sync_register: "{{ lookup('ansible.builtin.file', '../network/time.yaml') | from_yaml }}"
+  roles:
+    - time_sync
+
+- name: Set the Windows domain's time hierarchy
+  hosts:
+    - domain_controllers
+    - adfs_servers
+    - directory_sync_servers
+    - certificate_authorities
+    - configmgr_site_servers
+    - veeam_backup_servers
+    - cyberark_vaults
+    - privileged_access_workstations
+  vars:
+    time_sync_register: "{{ lookup('ansible.builtin.file', '../network/time.yaml') | from_yaml }}"
+  roles:
+    - time_sync

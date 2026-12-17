@@ -87,6 +87,7 @@ addresses:
   dc-shared-reports: 10.10.23.0/24
   dc-security-monitoring: 10.10.30.0/24
   dc-time: 10.10.5.0/28
+  alt-time: 10.30.5.0/28
   dc-resolvers: 10.10.4.0/28
   dc-tier0: 10.10.8.0/22
   dc-tier0-scanner: 10.10.8.30/32
@@ -324,6 +325,17 @@ rules:
     destination: [any]
     url_category: kestrel-revocation
     applications: [ocsp, web-browsing]
+    action: allow
+
+  # Each site's hosts reach both time servers, and the alternate site's server compares
+  # itself against the data center's. DE-3.4.2 and DE-3.4.3, under infra/network/time.yaml.
+  - name: f19-time-between-sites
+    flows: [F19]
+    from: [datacenter, alternate-site]
+    to: [datacenter, alternate-site]
+    source: [datacenter, alternate-site]
+    destination: [dc-time, alt-time]
+    applications: [ntp]
     action: allow
 
   - name: f29-time

@@ -30,6 +30,14 @@ The rules:
   (9) Splunk's own audit and configuration change records go to a receiver outside
       KESTREL, over verified TLS with acknowledgment, and a detection watches every log
       store's retention, deletion, and export settings. DE-2.2.2.
+  (10) Every index stays searchable for the 12-month AU-11 period: its hot and cold
+      limits hold that many days of its planned volume, its total limit does not freeze
+      data sooner, and every indexer's volumes hold the limits. The archive is the
+      object-locked copy, configured, held at least 30 months, and readable back as
+      line-delimited JSON. DE-3.2.1 and DE-3.2.2.
+  (11) Every index goes from the indexers to the CSSP's receiver outside KESTREL, over
+      verified TLS with acknowledgment, and the stall detection names every indexer.
+      The CSSP's copy is not counted toward AU-11. RS-1.7.2 and DE-3.2.3.
 
 Run from the repository root: python infra/splunk/check.py [platform] [sources] [routing] [detections-dir]
 """
@@ -174,8 +182,8 @@ if not p.get('integrity', {}).get('data_integrity_control'):
 lock = p.get('immutable_copy', {})
 if lock.get('object_lock', {}).get('mode') != 'compliance' or lock.get('object_lock', {}).get('retention_days', 0) < 913 or lock.get('indexes') != 'all':
     errors.append('every record needs a copy under a compliance-mode object lock held at least 913 days, the 30-month retention')
-if lock.get('status') not in ('pilot', 'configured'):
-    errors.append('the object-locked copy must be a pilot or configured')
+if lock.get('status') != 'configured':
+    errors.append('the object-locked copy must be configured, since it is the archive tier')
 if not p.get('disk', {}).get('min_free_mb') or not 50 <= p['disk'].get('warn_percent_used', 0) < 95:
     errors.append('indexers need a free space floor and a capacity warning below it')
 names = {}
@@ -199,6 +207,49 @@ if not cc.get('verify_receiver') or not cc.get('wait_for_ack'):
     errors.append("the CSSP copy must verify the receiver and wait for acknowledgment")
 if 'Change to a log store' + chr(39) + 's retention, deletion, or export' not in names:
     errors.append('missing the detection: Change to a log store' + chr(39) + 's retention, deletion, or export')
+
+# (10) Retention tiers.
+ret = p.get('retention') or {}
+from render import index_sizes
+if ret.get('searchable_days') != 365 or not 0 < ret.get('hot_days', 0) < 365:
+    errors.append('records must stay searchable 365 days, the AU-11 parameter, with the hot tier inside that year')
+elif ret.get('headroom', 0) < 1:
+    errors.append('the retention headroom must not shrink the planned volume')
+else:
+    sizes = index_sizes(p, s)
+    conf = open(os.path.join(HERE, 'apps', 'kestrel_indexes', 'default', 'indexes.conf'), encoding='utf-8').read()
+    for i, z in sizes.items():
+        body = re.search(rf'^\[{re.escape(i)}\]\n(.*?)(?:\n\n|\Z)', conf, re.S | re.M)
+        body = body.group(1) if body else ''
+        val = lambda k: int((re.search(rf'^{re.escape(k)} = (\d+)$', body, re.M) or [0, 0])[1])
+        if val('homePath.maxDataSizeMB') < z['hot_mb'] or val('coldPath.maxDataSizeMB') < z['cold_mb']:
+            errors.append(f'{i}: its hot and cold limits do not hold a year of its planned volume')
+        if val('maxTotalDataSizeMB') < z['hot_mb'] + z['cold_mb']:
+            errors.append(f'{i}: its total limit would freeze data before the year is out')
+        if val('frozenTimePeriodInSecs') != 365 * 86400:
+            errors.append(f'{i}: does not freeze at 365 days')
+    tb = ret.get('volume_tb', {})
+    floor = p['disk']['min_free_mb']
+    for v, key in (('hot', 'hot_mb'), ('cold', 'cold_mb')):
+        if sum(z[key] for z in sizes.values()) + floor > tb.get(v, 0) * 1024 * 1024:
+            errors.append(f'the {v} volume on each indexer cannot hold its indexes' + chr(39) + ' limits and the free space floor')
+if lock.get('object_lock', {}).get('retention_days', 0) < 913 or lock.get('format') != 'ndjson' or lock.get('partition_by', '').split(',')[0].strip() not in ('day', 'month', 'year'):
+    errors.append('the archive must be held 30 months as line-delimited JSON partitioned by date, so a restore can find and read a window')
+
+# (11) The CSSP feed.
+ct = p.get('cssp_telemetry') or {}
+if ct.get('indexes') != 'all' or ct.get('from') != 'indexers':
+    errors.append('every index must go from the indexers to the CSSP')
+if not ct.get('receiver') or 'kestrel.mil' in ct['receiver'] or not ct.get('verify_receiver') or not ct.get('wait_for_ack'):
+    errors.append('the CSSP feed must reach a receiver outside KESTREL over verified TLS with acknowledgment')
+if ct.get('counts_toward_au11') is not False:
+    errors.append('the CSSP' + chr(39) + 's copy is not KESTREL' + chr(39) + 's record and must not count toward AU-11')
+stall = names.get('CSSP telemetry feed stalled', {})
+peers = [h.split('.')[0] for h in p['cluster']['peers']]
+if not stall or any(h not in stall.get('search', '') for h in peers):
+    errors.append('the CSSP telemetry feed stalled detection must name every indexer')
+elif stall.get('earliest') != f"-{ct.get('stall_minutes')}m":
+    errors.append('the stall detection must look back the stall_minutes platform.yaml sets')
 
 if errors:
     print('\n'.join(errors))

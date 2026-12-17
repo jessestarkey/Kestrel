@@ -10,7 +10,7 @@ Usage (from the repository root):
     python infra/splunk/render.py          write apps/
     python infra/splunk/render.py --check  fail if apps/ differs from what would be written
 """
-import glob, json, os, sys
+import glob, json, math, os, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -94,6 +94,24 @@ def site_of(host):
     return 'alternate_site' if host.startswith('alt-') else 'data_center'
 
 
+def index_sizes(p, s):
+    """Each index's hot and cold size limits on one indexer, in MB. DE-3.2.1.
+
+    A day of an index's volume takes raw data plus index files on each searchable copy,
+    and raw data alone on each copy that is not searchable, spread across the peers.
+    """
+    ret, c = p['retention'], p['cluster']
+    per_gb = (c['search_factor'] * (ret['rawdata_ratio'] + ret['index_ratio'])
+              + (c['replication_factor'] - c['search_factor']) * ret['rawdata_ratio']) / len(c['peers'])
+    sizes = {}
+    for i in s['indexes']:
+        daily = max(sum(x['gb_per_day'] for x in s['sources'] if x['index'] == i), ret['min_index_gb_per_day'])
+        mb_per_day = daily * per_gb * 1024 * ret['headroom']
+        sizes[i] = {'hot_mb': math.ceil(mb_per_day * ret['hot_days']),
+                    'cold_mb': math.ceil(mb_per_day * (ret['searchable_days'] - ret['hot_days']))}
+    return sizes
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
@@ -105,13 +123,40 @@ def render():
     tls = p['tls']
     files = {}
 
-    # Indexes, deployed to every peer through the manager. DE-3.2 sets their tiers.
-    files['kestrel_indexes/default/indexes.conf'] = HEAD + '# Searchable for 12 months, the AU-11 parameter. DE-3.2 adds the archive tier.\n\n' + ''.join(
-        stanza(i, {'homePath': f'$SPLUNK_DB/{i}/db', 'coldPath': f'$SPLUNK_DB/{i}/colddb',
+    # Indexes, deployed to every peer through the manager, each sized for its tiers.
+    # DE-3.2.1 and DE-3.2.2. Splunk does not allow a volume in thawedPath.
+    ret = p['retention']
+    sizes = index_sizes(p, s)
+    files['kestrel_indexes/default/indexes.conf'] = HEAD + (
+        f"# Hot for {ret['hot_days']} days, then cold, and searchable for {ret['searchable_days']}, the AU-11 parameter.\n"
+        '# The archive tier is the object-locked copy in kestrel_archive.\n\n') + ''.join(
+        stanza(f'volume:{v}', {'path': path}) for v, path in ret['volumes'].items()) + ''.join(
+        stanza(i, {'homePath': f'volume:hot/{i}/db', 'coldPath': f'volume:cold/{i}/colddb',
                    'thawedPath': f'$SPLUNK_DB/{i}/thaweddb', 'repFactor': 'auto',
-                   'frozenTimePeriodInSecs': 31536000,
+                   'homePath.maxDataSizeMB': sizes[i]['hot_mb'], 'coldPath.maxDataSizeMB': sizes[i]['cold_mb'],
+                   'maxTotalDataSizeMB': sizes[i]['hot_mb'] + sizes[i]['cold_mb'],
+                   'frozenTimePeriodInSecs': ret['searchable_days'] * 86400,
                    'enableDataIntegrityControl': str(p['integrity']['data_integrity_control']).lower()})
         for i in s['indexes'])
+
+    # The object-locked copy, which is also the archive tier, on every peer. DE-3.3.1 and
+    # DE-3.2.2. The clone ruleset that sends every event here is built on the cluster
+    # manager's ingest actions page, which writes it into this app's props and transforms.
+    # Ansible writes the S3 access key into local/ from CyberArk.
+    ic = p['immutable_copy']
+    files['kestrel_archive/default/outputs.conf'] = HEAD + stanza('rfs', {
+        'format': ic['format'], 'compression': ic['compression'], 'partitionBy': ic['partition_by']}) + stanza(
+        'rfs:kestrel_archive', {'path': f"s3://{ic['bucket']}/", 'remote.s3.endpoint': ic['endpoint'],
+                                'remote.s3.signature_version': 'v4',
+                                'description': 'KESTREL archive under S3 Object Lock in compliance mode'})
+
+    # Every index forwarded from the peers to the CSSP. RS-1.7.2 and DE-3.2.3.
+    ct = p['cssp_telemetry']
+    files['kestrel_cssp_telemetry/default/outputs.conf'] = HEAD + stanza('tcpout', {
+        'defaultGroup': 'kestrel_cssp_telemetry', 'indexAndForward': 'true'}) + stanza('tcpout:kestrel_cssp_telemetry', {
+        'server': ct['receiver'], 'useACK': str(ct['wait_for_ack']).lower(), 'clientCert': CERT,
+        'sslVerifyServerCert': str(ct['verify_receiver']).lower(), 'sslVersions': tls['version'],
+        'cipherSuite': tls['cipher_suite'], 'ecdhCurves': tls['ecdh_curves']})
 
     files['kestrel_cluster_manager/default/server.conf'] = HEAD + stanza('clustering', {
         'mode': 'manager', 'replication_factor': c['replication_factor'], 'search_factor': c['search_factor'],

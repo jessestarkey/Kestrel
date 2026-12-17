@@ -110,18 +110,66 @@ integrity:
 # A copy of every record also goes, on arrival, to a StorageGRID bucket under S3 Object
 # Lock in compliance mode, which no account can shorten or lift, the storage
 # administrator's included. Ingest actions on the indexers clone each event to the S3
-# destination, so the indexed copy is unchanged. StorageGRID is built with the Data
-# Team's storage baselines, so this copy is a pilot. The pilot confirms that ingest
-# actions accept StorageGRID's endpoint, and that its uploads meet Object Lock's
-# checksum rule, before the copy is relied on. NOTIONAL: the endpoint is invented.
+# destination, so the indexed copy is unchanged. The pilot on the built grid confirmed
+# that ingest actions accept StorageGRID's endpoint and that its uploads meet Object
+# Lock's checksum rule (evidence/DE-3.3.1/delivery-storagegrid-pilot.md). The same copy
+# is the archive tier under retention below, so it is written as one gzip-compressed
+# JSON object per line, partitioned by day and sourcetype, which a restore reads back.
+# NOTIONAL: the endpoint is invented.
 immutable_copy:
-  status: pilot
+  status: configured
   store: NetApp StorageGRID
   endpoint: https://dc-sgws-01.kestrel.mil:10443
   bucket: kestrel-security-logs
   object_lock: { mode: compliance, retention_days: 913 }
   route: ingest-actions-clone
   indexes: all
+  format: ndjson
+  compression: gzip
+  partition_by: day, sourcetype
+# Log retention tiers. DE-3.2.1 and DE-3.2.2, under CMP Section 13.
+#
+# Records stay searchable in Splunk for 12 months, the AU-11 parameter, and the archive
+# is the object-locked copy above, held 30 months from arrival. Because that copy is
+# written on arrival, nothing is lost when Splunk freezes a bucket at 12 months and
+# deletes it. Splunk moves a bucket from hot to cold storage by size, not by age, so
+# render.py sizes each index's home path to hold hot_days of its planned volume, and its
+# cold path to hold the rest of the year. maxTotalDataSizeMB is set to the sum, because
+# Splunk freezes the oldest data once an index passes it, even before the year is out.
+# The ratios are Splunk's planning figures for compressed raw data and index files. A
+# copy that is not searchable keeps only raw data. headroom covers growth between the
+# quarterly sizing reviews.
+retention:
+  hot_days: 90
+  searchable_days: 365
+  volumes:
+    hot: /opt/splunk/var/lib/splunk-hot
+    cold: /opt/splunk/var/lib/splunk-cold
+  # Usable capacity of each volume on one indexer, which the index limits must fit inside
+  # with the disk floor to spare. NOTIONAL: sizes are planning figures.
+  volume_tb: { hot: 24, cold: 72 }
+  rawdata_ratio: 0.15
+  index_ratio: 0.35
+  headroom: 1.25
+  # An index with no planned volume still gets this much on each indexer.
+  min_index_gb_per_day: 1
+# All security telemetry also goes to the CSSP. RS-1.7.2 and DE-3.2.3.
+#
+# Every indexer indexes what it receives and forwards a copy to the CSSP's receiver, so
+# the feed carries every index the forwarders send, cloud and on-premises alike. The
+# audit trail copy above keeps its own group, so those events are not sent twice. The
+# CSSP keeps the feed 12 months under its service agreement. KESTREL does not count that
+# copy toward AU-11, since its own tiers already meet it. A feed that sends nothing for
+# stall_minutes raises the CSSP telemetry feed stalled finding.
+cssp_telemetry:
+  receiver: kestrel-intake.cssp.mil:9997
+  from: indexers
+  indexes: all
+  verify_receiver: true
+  wait_for_ack: true
+  stall_minutes: 15
+  receiver_retention_days: 365
+  counts_toward_au11: false
 # When an indexer's disk falls below this free space, it stops indexing rather than
 # overwriting anything. Forwarders then hold new records in their disk queues, so the
 # systems being audited keep running and no record is lost. A warning fires well before.

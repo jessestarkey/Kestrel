@@ -242,9 +242,9 @@ A response metrics dashboard in Splunk Enterprise Security tracks the measures b
 
 ## 8. Cyber Defense Service Provider Coordination
 
-*Traces to RS-1.7.1.*
+*Traces to RS-1.7.1, RS-1.7.2, and RS-1.7.3.*
 
-KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks. The CSSP confirmed this split in writing on 2028-02-02.
+KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks. The CSSP confirmed this split in writing on 2028-02-02. The agreement's KESTREL annex then set the terms below, and [`tools/cssp/agreement.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/cssp/agreement.yaml) records them. A check holds that record, this table, and Splunk's feed to the CSSP to the same terms. The ISSM reviews the annex with the CSSP each year, and whenever KESTREL's boundary, reporting obligations, or telemetry change.
 
 **Interim access.** Until its analysts' VDI pool has a subnet and firewall rule of its own, the CSSP works only from the telemetry KESTREL forwards to it over F11 and F31. It has no interactive access to Splunk or to any KESTREL system in that time. The containment playbooks start in Phase 2, as the interim IRP notice above says.
 
@@ -252,13 +252,16 @@ KESTREL's CSSP works under its service agreement, which defines its detection an
 |---|---|---|
 | Monitoring | Around the clock, from all telemetry Splunk forwards | Business hours, plus the on-call analyst |
 | Triage | First triage of every alert | Confirms and declares incidents |
+| Incident declaration | Recommends declaration through the incident record | The Security Team declares, and its direction prevails during an incident |
 | Threat intelligence | Supplies advisories and indicators, which land on incident records automatically | Vets each indicator before use |
 | Containment | Runs the pre-approved playbooks when an incident cannot wait | Approves and runs every other action, or directs the owning team |
 | Reporting | Reports to the DoD reporting chain | Reports to the AO |
 
-A stalled telemetry feed to the CSSP raises an alert in Splunk, and the Platform Team restores it. The Security Team tells the CSSP of every declared incident through Jira Service Management. The CSSP tells the Security Team of what it finds through its operations center and the incident record.
+**Telemetry.** Every Splunk indexer forwards every index to the CSSP's receiver over TLS 1.2 with acknowledgment, so the CSSP sees cloud and on-premises records alike. The CSSP keeps the feed for 12 months, and KESTREL does not count that copy toward its own retention. An indexer that sends the CSSP nothing for 15 minutes raises a High finding. The Logging Administrators restore the feed, since only they administer Splunk, and tell the CSSP's operations center how long it was down.
 
-**Directives.** The ISSM receives each CSSP directive, logs it in Jira Service Management, and assigns an owner. The owner acts by the directive's deadline. The ISSM closes the directive with evidence and confirms closure to the CSSP. A directive that cannot be met by its deadline goes to the AO with a plan.
+**Reporting.** The Security Team tells the CSSP of every declared incident through Jira Service Management, at declaration. When the service desk is down, the on-call analyst calls the CSSP's operations center on the secure phone instead. The CSSP reports onward to the DoD reporting chain within the timeline CJCSM 6510.01B sets for the category. The CSSP tells the Security Team of what it finds through its operations center and the incident record.
+
+**Directives.** The ISSM receives each CSSP directive, acknowledges it to the CSSP within 24 hours, logs it in Jira Service Management, and assigns an owning team. The directive is also entered in the agreement record with its deadline, and the check fails on any entry missing an owner or a deadline. The owner acts by the directive's deadline. The ISSM closes the directive with evidence and confirms closure to the CSSP. A directive that cannot be met by its deadline goes to the CSSP and the AO with a plan before the deadline passes, and the record shows when it went.
 
 ---
 

@@ -1,0 +1,9 @@
+---
+# Sets each host's time client from infra/network/time.yaml. DE-3.4.1 and DE-3.4.2.
+- name: Set a Windows host's time client
+  ansible.builtin.include_tasks: windows.yml
+  when: ansible_facts['os_family'] == 'Windows'
+
+- name: Set a RHEL host's time client
+  ansible.builtin.include_tasks: linux.yml
+  when: ansible_facts['os_family'] == 'RedHat'

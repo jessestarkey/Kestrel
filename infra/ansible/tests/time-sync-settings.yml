@@ -1,0 +1,45 @@
+---
+# Checks what the time_sync role writes, without a host.
+# Run from infra/ansible: ansible-playbook tests/time-sync-settings.yml
+- name: Check the time client settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/time_sync/defaults/main.yml
+  vars:
+    play: "{{ lookup('ansible.builtin.file', playbook_dir + '/../set-time-sync.yml') | from_yaml }}"
+    servers:
+      - server dc-time-01.kestrel.mil iburst maxpoll 16
+      - server alt-time-01.kestrel.mil iburst maxpoll 16
+  tasks:
+    # The role's defaults hold an empty register, and vars_files outranks play vars, so
+    # the register loads as a fact here.
+    - name: Load the time register
+      ansible.builtin.set_fact:
+        time_sync_register: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../network/time.yaml') | from_yaml }}"
+
+    - name: Render chrony's configuration
+      ansible.builtin.set_fact:
+        chrony: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/time_sync/templates/chrony.conf.j2').splitlines() }}"
+
+    - name: Chrony uses every time server, compares daily, and neither serves time nor takes remote commands
+      ansible.builtin.assert:
+        that:
+          - chrony | select('match', '^server ') | list == servers
+          - "'port 0' in chrony"
+          - "'cmdport 0' in chrony"
+          - chrony | select('match', '^(pool|peer|allow) ') | list | length == 0
+
+    - name: The PDC emulator takes time from both servers in client mode
+      ansible.builtin.assert:
+        that:
+          - time_sync_pdc_peers == 'dc-time-01.kestrel.mil,0x8 alt-time-01.kestrel.mil,0x8'
+          - time_sync_windows.pdc_type == 'NTP'
+          - time_sync_windows.member_type == 'NT5DS'
+
+    - name: Each play covers the groups the register names
+      ansible.builtin.assert:
+        that:
+          - play[0].hosts == time_sync_register.clients.linux.groups
+          - play[1].hosts == time_sync_register.clients.windows.groups

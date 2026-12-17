@@ -1,0 +1,19 @@
+---
+galaxy_info:
+  role_name: time_sync
+  namespace: kestrel
+  author: KESTREL Platform Team
+  description: >-
+    Points every RHEL host's chrony at KESTREL's time servers, and sets the Windows
+    domain's PDC emulator to take time from them while every other Windows host follows
+    the domain hierarchy.
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+    - name: Windows
+      versions:
+        - "2022"
+dependencies: []

@@ -8,7 +8,7 @@ import os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml', 'detections/audit-integrity.yaml',
-         'detections/backup-health.yaml', 'detections/log-storage.yaml']
+         'detections/backup-health.yaml', 'detections/log-storage.yaml', 'detections/cssp-feed.yaml']
 CASES = {
     'a TLS listener allowing P-256': ('platform.yaml', 'ecdh_curves: secp384r1', 'ecdh_curves: prime256v1'),
     'a syslog listener open to every network': ('sources.yaml', 'accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.20.74.0/28]', 'accept_from: ["0.0.0.0/0"]'),
@@ -43,9 +43,21 @@ CASES = {
     'an escalation slower than routing.yaml sets': ('detections/backup-health.yaml', 'severity="high", 30', 'severity="high", 60'),
     'an escalation to a queue that does not exist': ('routing.yaml', '    to: platform-team-lead\n', '    to: nobody\n'),
     'a severity routed to no queue': ('routing.yaml', '  low: { suppress: 24h, queue: security-team-triage }', '  low: { suppress: 24h, queue: nobody }'),
-    'the platform audit kept inside KESTREL': ('platform.yaml', '  receiver: kestrel-intake.cssp.mil:9997', '  receiver: dc-splunk-hf-01.kestrel.mil:9997'),
+    'the platform audit kept inside KESTREL': ('platform.yaml', '  receiver: kestrel-intake.cssp.mil:9997\n  sourcetypes:', '  receiver: dc-splunk-hf-01.kestrel.mil:9997\n  sourcetypes:'),
     'configuration changes left out of the CSSP copy': ('platform.yaml', '  indexes: [_audit, _configtracker]', '  indexes: [_audit]'),
-    'a CSSP copy without acknowledgment': ('platform.yaml', '  wait_for_ack: true', '  wait_for_ack: false'),
+    'a CSSP copy without acknowledgment': ('platform.yaml', '_configtracker]\n  verify_receiver: true\n  wait_for_ack: true', '_configtracker]\n  verify_receiver: true\n  wait_for_ack: false'),
+    'a CSSP feed without acknowledgment': ('platform.yaml', '  wait_for_ack: true\n  stall_minutes', '  wait_for_ack: false\n  stall_minutes'),
+    'an object-locked copy still a pilot': ('platform.yaml', '  status: configured\n  store: NetApp StorageGRID', '  status: pilot\n  store: NetApp StorageGRID'),
+    'an archive written as raw events': ('platform.yaml', '  format: ndjson', '  format: raw'),
+    'logs searchable for six months': ('platform.yaml', '  searchable_days: 365', '  searchable_days: 180'),
+    'a hot tier longer than the year': ('platform.yaml', '  hot_days: 90', '  hot_days: 400'),
+    'headroom that shrinks the plan': ('platform.yaml', '  headroom: 1.25', '  headroom: 0.8'),
+    'cold volumes too small for the year': ('platform.yaml', 'volume_tb: { hot: 24, cold: 72 }', 'volume_tb: { hot: 24, cold: 40 }'),
+    'an index grown past its rendered limits': ('sources.yaml', '    gb_per_day: 35\n', '    gb_per_day: 45\n'),
+    'the CSSP feed kept inside KESTREL': ('platform.yaml', '  receiver: kestrel-intake.cssp.mil:9997\n  from: indexers', '  receiver: dc-splunk-hf-01.kestrel.mil:9997\n  from: indexers'),
+    'the CSSP feed limited to some indexes': ('platform.yaml', '  from: indexers\n  indexes: all', '  from: indexers\n  indexes: [azure, os]'),
+    'the CSSP copy counted toward AU-11': ('platform.yaml', '  counts_toward_au11: false', '  counts_toward_au11: true'),
+    'a stall detection missing an indexer': ('detections/cssp-feed.yaml', 'dc-splunk-idx-01,dc-splunk-idx-02,dc-splunk-idx-03', 'dc-splunk-idx-01,dc-splunk-idx-02'),
     'no log store change detection': ('detections/log-storage.yaml', "  - name: Change to a log store's retention, deletion, or export", "  - name: Log store change"),
 }
 
