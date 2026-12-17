@@ -55,7 +55,7 @@ CASES = {
     'an entry the inventory lacks': (REG, 'inventory: splunk-forwarding', 'inventory: splunk', 'an inventory entry'),
     'a remediation later than its severity allows': (REG, '    owner: Security\n    due: 2028-10-12', '    owner: Security\n    due: 2028-12-31', 'later than its Moderate severity allows'),
     'a remediation with no owner': (REG, '    owner: Security\n', '', 'names its owner'),
-    'a mitigation the inventory lacks': (REG, 'mitigation: M12', 'mitigation: M13', 'does not hold'),
+    'a mitigation the inventory lacks': (REG, 'mitigation: M12', 'mitigation: M99', 'does not hold'),
     'a mitigation for another entry': (REG, 'mitigation: M10', 'mitigation: M11', 'not advisory-feeds'),
     'no disposition': (REG, '    disposition: mitigation\n    mitigation: M1', '    disposition: accepted\n    mitigation: M1', 'must be remediate or mitigation'),
     'an unidentified module with no finding': (REG, '    rule: module-unlisted\n    inventory: workload-certs', '    rule: tls-group\n    inventory: workload-certs', 'with no open finding'),

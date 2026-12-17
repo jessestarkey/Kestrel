@@ -2,6 +2,9 @@
 # policy files in infra/policy/azure. Run from infra/landing-zone/management: tofu test
 
 mock_provider "azurerm" {
+  mock_resource "azurerm_management_group" {
+    defaults = { id = "/providers/Microsoft.Management/managementGroups/quarantine-unsanctioned" }
+  }
   mock_resource "azurerm_policy_set_definition" {
     defaults = { id = "/providers/Microsoft.Management/managementGroups/kestrel/providers/Microsoft.Authorization/policySetDefinitions/kestrel" }
   }
@@ -100,5 +103,23 @@ run "the_landing_zone_runner_can_grant_only_the_delegate_roles" {
   assert {
     condition     = azurerm_role_assignment.landing_zone_contributor.scope == var.management_group_id && azurerm_role_assignment.landing_zone_state.role_definition_name == "Storage Blob Data Contributor"
     error_message = "The runner holds Contributor at the management group and data access to the pipeline state account only."
+  }
+}
+
+# NE-3.7.2. A subscription that lands outside the KESTREL management group can run nothing.
+run "unsanctioned_subscriptions_land_in_a_deny_all_quarantine" {
+  command = plan
+
+  assert {
+    condition     = azurerm_management_group.quarantine.parent_management_group_id == var.tenant_root_management_group_id && !strcontains(azurerm_management_group.quarantine.name, "kestrel")
+    error_message = "The quarantine sits under the tenant root, and its name leaves out kestrel so the unsanctioned subscription query still reports it."
+  }
+  assert {
+    condition     = jsondecode(azurerm_policy_definition.quarantine_deny_all.policy_rule).then.effect == "deny" && jsondecode(azurerm_policy_definition.quarantine_deny_all.policy_rule).if.like == "*"
+    error_message = "The quarantine's policy denies every resource type."
+  }
+  assert {
+    condition     = azurerm_management_group_policy_assignment.quarantine_deny_all.enforce
+    error_message = "The deny policy is enforced, not audited."
   }
 }

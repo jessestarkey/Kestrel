@@ -1,0 +1,8 @@
+direction,transport,dest_port,registered
+inbound,tcp,443,yes
+outbound,tcp,53,yes
+outbound,tcp,80,yes
+outbound,tcp,443,yes
+outbound,tcp,9997,yes
+outbound,udp,53,yes
+outbound,udp,123,yes

@@ -1,0 +1,145 @@
+# The exposure intake job, in Dependency-Track's namespace on Platform Prod's prod cluster.
+# NE-3.7.1, NE-3.7.3, and NE-3.7.4, under infra/network/attack-surface.yaml.
+#
+# Each hour the job runs infra/network/exposure.py, which reads the attack surface and
+# leak services' findings and opens a ticket in the service desk's EXPO project for each
+# new one, due on its VPMP tier. It runs here beside the VPMP tiering job, since the
+# namespace already reaches the service desk through the internal gateway. The job has its
+# own service account, identity, and tokens. The policies below let only its pods reach
+# the two services, under F30, and the service desk.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: exposure-intake
+  namespace: dependency-track
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000735"
+---
+# The job's three tokens, read from Platform Prod's vault with the job's workload identity
+# and mounted as files.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: exposure-intake
+  namespace: dependency-track
+spec:
+  provider: azure
+  parameters:
+    clientID: "00000000-0000-0000-0000-000000000735"
+    keyvaultName: kv-kestrel-plat-prod
+    tenantId: "00000000-0000-0000-0000-000000000000"
+    cloudName: AzureUSGovernmentCloud
+    objects: |
+      array:
+        - |
+          objectName: exposure-asm-token
+          objectType: secret
+        - |
+          objectName: exposure-gitguardian-token
+          objectType: secret
+        - |
+          objectName: exposure-intake-jira-token
+          objectType: secret
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: exposure-intake
+  namespace: dependency-track
+spec:
+  schedule: "40 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: exposure-intake
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: exposure-intake
+          automountServiceAccountToken: true
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: intake
+              image: artifactory.kestrel.mil/platform/exposure-intake@sha256:4444444444444444444444444444444444444444444444444444444444444444
+              command: [python3.12, /opt/exposure/exposure.py]
+              env:
+                - { name: JIRA_URL, value: https://servicedesk.plat-prod.az.kestrel.mil }
+                - { name: JIRA_TOKEN_FILE, value: /mnt/secrets/exposure-intake-jira-token }
+                - { name: ASM_TOKEN_FILE, value: /mnt/secrets/exposure-asm-token }
+                - { name: LEAKS_TOKEN_FILE, value: /mnt/secrets/exposure-gitguardian-token }
+                - { name: VPMP_DIR, value: /opt/exposure }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - { name: secrets, mountPath: /mnt/secrets, readOnly: true }
+          volumes:
+            - name: secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: exposure-intake
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: exposure-intake-service-desk
+  namespace: dependency-track
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: exposure-intake
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aks-istio-ingress
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+# The two exposure services, by name. Cilium learns their addresses from the pod's own DNS
+# answers, as the tiering job's policy does.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: exposure-intake-services
+  namespace: dependency-track
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: exposure-intake
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: ANY }
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: asm.cloud.tenable.com
+        - matchName: api.gitguardian.com
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

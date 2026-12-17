@@ -286,6 +286,7 @@ Recovering an escrowed key needs the quorum of the card set that guards it, two 
 | Issuing CA 2 | Online, in AD CS | Device certificates for 802.1X, and aircraft and station certificates |
 | Break-glass CA | Offline, in AD CS | Break-glass smart card certificates only |
 | Mesh CA | Intermediate, key in Key Vault | Mesh workload identities, through istiod |
+| Cloud hub and data center hub decryption CAs | Intermediates, one per hub pair, each key generated on its pair and never exported | Only the certificates its pair presents to KESTREL's clients for outside servers it inspects, under CMP Section 8 (NE-2.4.8) |
 | DoD PKI | External | User authentication and edge server TLS |
 | ECA | External | Vendor and partner authentication |
 | Partner nation PKIs | External | Partner API mutual TLS, each under its memorandum of agreement |

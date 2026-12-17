@@ -1,0 +1,99 @@
+# KESTREL's external attack surface management. NE-3.7.1 to NE-3.7.4.
+#
+# The Security Team watches what anyone outside can see of KESTREL: its public names and
+# addresses, any cloud subscription stood up outside the landing zone, and its secrets and
+# code on public sites. The exposure intake job reads the two services' findings each
+# hour, sorts each into a class below, and opens one ticket per finding in the service
+# desk's EXPO project with an owner and a due date from the VPMP's tiers. exposure.py is
+# the job, and check_attack_surface.py holds this file to the DNS zone, the PPS baseline,
+# the rule base, the VPMP, and the job's deployment.
+#
+# KESTREL is notional, so its public zone and its one access point address are invented.
+# Every seed below must be a name in the public zone or an address in an RFC 5737
+# documentation range, and the check refuses any other, so nothing real is ever scanned.
+
+services:
+  # Outside-in discovery of names, addresses, certificates, and open services. NE-3.7.1.
+  asm:
+    product: Tenable Attack Surface Management
+    api: https://asm.cloud.tenable.com
+    token_secret: exposure-asm-token
+    # The service's own discovery runs continuously from these seeds. KESTREL runs no
+    # scanner of its own against the internet.
+    seeds:
+      domains: [kestrel.mil]
+      addresses: [203.0.113.10/32]
+  # Secrets and code on public code hosting. NE-3.7.3.
+  leaks:
+    product: GitGuardian Public Monitoring
+    api: https://api.gitguardian.com
+    token_secret: exposure-gitguardian-token
+    # The perimeter GitGuardian matches commits against. Changes go through GitGuardian's
+    # support, so this is the record of what was asked for.
+    perimeter:
+      email_domains: [kestrel.mil]
+      company_names: [KESTREL]
+    covers: [public GitHub commits, public GitHub gists, public Docker Hub image layers]
+
+# Sources neither service watches, and who covers them. GitGuardian's public monitoring
+# reads public GitHub and Docker Hub only, so paste sites and breach dumps come from the
+# CSSP's threat intelligence, as its service agreement provides.
+other_sources:
+  - covers: [paste sites, breach and combolist dumps, criminal marketplaces]
+    by: The CSSP, whose reports of KESTREL credentials reach the Security Team over F31
+    intake: The Security Team opens the EXPO ticket by hand, as a leaked-credential finding
+
+# The tenant settings that keep cloud resources inside the landing zone. NE-3.7.2. Each is
+# set by a Tier 0 administrator from a privileged access workstation, since the provider
+# for OpenTofu does not manage them. The quarantine group itself is code, in
+# infra/landing-zone/management/quarantine.tf, and infra/inventory/queries/
+# unsanctioned-subscriptions.kql reports every subscription outside KESTREL's group.
+tenant_settings:
+  - setting: Default management group for new subscriptions
+    value: quarantine-unsanctioned
+  - setting: Require write permissions for creating new management groups
+    value: on
+  - setting: Subscriptions entering the directory
+    value: Allow no users
+  - setting: Subscriptions leaving the directory
+    value: Allow no users
+
+# Each class of finding, its owning team, and the VPMP tier that sets its due date. A
+# leaked credential takes the forensic triage tier, since it may already have been used,
+# and is revoked and rotated within a day under the KMP before the triage finishes.
+classes:
+  leaked-credential:
+    what: A KESTREL secret, token, key, or password found on a public site
+    owner: Security Team
+    tier: 3-day-triage
+    revoke_within_hours: 24
+  unregistered-service:
+    what: A port or service reachable on a KESTREL public address that the PPS baseline does not register inbound
+    owner: Platform Team
+    tier: 3-day
+  unrecorded-asset:
+    what: A name or address attributable to KESTREL that is not in the public zone or the access point's addresses
+    owner: Platform Team
+    tier: 14-day
+  certificate:
+    what: A public name presenting a certificate that does not chain to DoD PKI, or that has expired
+    owner: Platform Team
+    tier: 14-day
+  shadow-cloud:
+    what: A cloud subscription or resource stood up outside the KESTREL management group
+    owner: Platform Team
+    tier: 14-day
+
+# Tracking and escalation. NE-3.7.4. A finding past its due date is labeled overdue and
+# goes to the ISSM, and it needs an exception under VPMP Section 5 and a POA&M item.
+tracking:
+  project: EXPO
+  overdue_label: exposure-overdue
+  escalate_to: ISSM
+
+# The job's schedule, and the Security Team's monthly review of what the services found
+# against the inventory. Each review is a record in attack-surface-reviews/, named for
+# its month.
+schedule:
+  intake: { cron: "40 * * * *", deployment: infra/kubernetes/dependency-track/exposure-intake.yaml }
+  review: { cadence: monthly, owner: Security Team, records: attack-surface-reviews }

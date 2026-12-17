@@ -192,6 +192,20 @@ entries:
     pqc_path: { route: configure, depends_on: Istio's key exchange settings, then ML-KEM-1024 support }
     mitigation: M4
 
+  - id: tls-inspection
+    use: Outbound TLS inspection on both hubs, which re-signs each outside server's certificate under the hub pair's forward trust authority
+    protocol: TLS 1.2 or later, and X.509
+    product: PAN-OS SSL Forward Proxy on the hub pairs, with the kestrel-forward-proxy decryption profile
+    module: panos
+    owner: Platform
+    key_establishment: ECDHE only, on both legs
+    signature: RSA-3072 forward trust authorities, and the outside servers' own certificates
+    certificate: program PKI toward KESTREL's clients, and the outside servers' public CAs beyond the hub
+    flags: [widely-depended]
+    status: below-cnsa1
+    pqc_path: { route: update, depends_on: PAN-OS support for ML-KEM-1024 in TLS, and the outside services' own roadmaps }
+    mitigation: M13
+
   - id: workload-certs
     use: Workload and service certificates issued by cert-manager through Keyfactor
     protocol: X.509
@@ -462,3 +476,10 @@ mitigations:
     mission_criticality: mission-critical
     path: RDP is reached only through CyberArk's session manager inside the data center, and NLA over TLS with a program PKI certificate is enforced. Set the SSL cipher suite order and ECC curve order policies to KMP Section 1's suites and P-384, tested against the Windows Server 2022 STIG first.
     review_by: 2028-09-01
+  - id: M13
+    entry: tls-inspection
+    product: PAN-OS SSL Forward Proxy
+    algorithm: AES-128-GCM and SHA-256 suites, which the profile allows because outside services choose their own suites
+    mission_criticality: mission-support
+    path: The profile already refuses 3DES, RC4, CBC suites, SHA-1, and TLS before 1.2. Drop AES-128-GCM and SHA-256 once the decryption logs show every decrypted destination negotiating AES-256-GCM with SHA-384.
+    review_by: 2029-02-28

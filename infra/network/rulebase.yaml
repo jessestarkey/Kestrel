@@ -141,6 +141,11 @@ url_categories:
   kestrel-revocation:
     flows: [F29]
     urls: [crl.disa.mil, ocsp.disa.mil]
+  # The two exposure monitoring services the exposure intake job reads findings from.
+  # NE-3.7, under infra/network/attack-surface.yaml, which names the same hosts.
+  kestrel-exposure-services:
+    flows: [F30]
+    urls: [asm.cloud.tenable.com, api.gitguardian.com]
 
 dynamic_lists:
   m365-dod-endpoints:
@@ -172,6 +177,77 @@ fqdn_addresses:
 # denied by the rules below rather than by category.
 url_filtering:
   block: [malware, phishing, command-and-control, grayware, newly-registered-domain, dynamic-dns, proxy-avoidance-and-anonymizers]
+
+# Outbound TLS inspection on both hubs. NE-2.4.8, under CMP Section 8.
+#
+# Each hub pair decrypts outbound TLS as a forward proxy, re-signing each server's
+# certificate with its own forward trust authority, which KESTREL's root signs. Every
+# KESTREL host already trusts that root, so nothing new is pushed to clients. Every allow
+# rule that reaches outside over ssl is either decrypted or exempt with a reason, and
+# check_decryption.py confirms each one is listed exactly once. Mutual TLS between
+# workload identities inside KESTREL is never decrypted, since the firewall would break
+# the identity it carries. The first rule says so, ahead of any rule that decrypts.
+decryption:
+  # Each hub pair's forward trust authority, in infra/crypto/pki/certificate-profiles.yaml.
+  # Its key is generated on the pair and never leaves it.
+  forward_trust:
+    cloud-hub: kestrel-decrypt-cloud-ca
+    datacenter-hub: kestrel-decrypt-dc-ca
+  profile:
+    name: kestrel-forward-proxy
+    # A server KESTREL could not trust directly is refused, never passed on re-signed.
+    forward_proxy:
+      block_expired_certificate: true
+      block_untrusted_issuer: true
+      block_unknown_cert: true
+      block_timeout_cert: true
+      block_unsupported_version: true
+      block_unsupported_cipher: true
+      block_if_sni_mismatch: true
+      block_if_no_resource: true
+      block_client_cert: true
+      restrict_cert_exts: true
+    # The KMP's TLS baseline: TLS 1.2 or later with AES-GCM and SHA-2 only.
+    protocol:
+      min_version: tls1-2
+      max_version: max
+      keyxchg_algo_rsa: false
+      keyxchg_algo_dhe: false
+      keyxchg_algo_ecdhe: true
+      enc_algo_3des: false
+      enc_algo_rc4: false
+      enc_algo_aes_128_cbc: false
+      enc_algo_aes_256_cbc: false
+      enc_algo_aes_128_gcm: true
+      enc_algo_aes_256_gcm: true
+      enc_algo_chacha20_poly1305: false
+      auth_algo_md5: false
+      auth_algo_sha1: false
+      auth_algo_sha256: true
+      auth_algo_sha384: true
+  workload_exemption:
+    name: no-decrypt-workload-mtls
+    reason: Mutual TLS between workload identities inside KESTREL. The receiving service checks the caller's certificate, which a forward proxy cannot present.
+  # The outbound rules whose TLS each hub decrypts and inspects.
+  decrypt:
+    - f30-mirror-to-package-sources
+    - f30-dependency-track-to-advisory-feeds
+    - f30-exposure-intake
+    - f29-dns-threat-feed
+    - f29-paging
+    - f11-f31-cssp
+  # The outbound rules left encrypted, each with its reason. Each class of reason is one
+  # the check accepts: client-authentication, or owner-guidance with the owner's source.
+  exempt:
+    - rule: f29-m365-dod
+      class: owner-guidance
+      reason: Microsoft asks that Microsoft 365 domains bypass TLS decryption and packet inspection, in its Microsoft 365 network connectivity principles. The tenant applies its own data loss prevention.
+    - rule: f11-cssp-telemetry-forwarding
+      class: client-authentication
+      reason: The CSSP's receiver authenticates each indexer by its forwarding certificate, which a forward proxy cannot pass on. The data center hub still limits the destination to the CSSP's published list.
+    - rule: f12-f13-cds-provider
+      class: client-authentication
+      reason: The gateway and the enterprise cross domain solution authenticate each other by certificate, and the solution's guard inspects every transfer.
 
 rules:
   - name: f25-devtest-to-shared-services
@@ -458,6 +534,18 @@ rules:
     applications: [ssl]
     action: allow
 
+  # The indexers' copy of every index to the CSSP's receiver, on Splunk's forwarding port
+  # rather than 443, as infra/splunk/platform.yaml sets. RS-1.7.2.
+  - name: f11-cssp-telemetry-forwarding
+    flows: [F11]
+    from: [datacenter]
+    to: [outside]
+    source: [dc-security-monitoring]
+    destination: [cssp-endpoints]
+    applications: [ssl]
+    services: [kestrel-splunk-forwarding]
+    action: allow
+
   # The gateway opens every session with the enterprise cross domain solution, both to
   # send baselines up and to collect releases coming down, so no inbound rule is needed.
   - name: f12-f13-cds-provider
@@ -486,6 +574,19 @@ rules:
     to: [outside]
     source: [dc-security-monitoring]
     destination: [paging-endpoints]
+    applications: [ssl]
+    action: allow
+
+  # The exposure intake job pulls the exposure services' findings into the service desk.
+  # It runs on Platform Prod's cluster, and a Cilium policy lets only its pods reach these
+  # hosts. NE-3.7, under infra/network/attack-surface.yaml.
+  - name: f30-exposure-intake
+    flows: [F30]
+    from: [plat-prod]
+    to: [outside]
+    source: [plat-prod-cluster]
+    destination: [any]
+    url_category: kestrel-exposure-services
     applications: [ssl]
     action: allow
 

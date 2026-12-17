@@ -1,0 +1,14 @@
+# One month's attack surface review. NE-3.7.1 and NE-3.7.2, under infra/network/attack-surface.yaml.
+#
+# Copy this file to <year>-<month>.yaml. The Security Team compares what the attack
+# surface service found that month with the public zone, the PPS baseline, and the
+# inventory, and runs the unsanctioned subscription query. Each difference names its
+# EXPO ticket. A month with no differences says so.
+month: 2028-09
+reviewed: DATE-PENDING
+reviewed_by: Priya Raman, ISSO, for the Security Team
+assets_found: 0
+compared_with: [infra/network/dns.yaml public_zone, infra/network/ppsm.yaml, Jira Service Management Assets, infra/inventory/queries/unsanctioned-subscriptions.kql]
+differences:
+  - finding: none
+    ticket: none

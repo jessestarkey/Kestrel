@@ -1,0 +1,16 @@
+# The exposure intake job's image. NE-3.7.1, NE-3.7.3, and NE-3.7.4.
+#
+# It adds only the job and the files it reads to the pipeline's job image, which already
+# carries Python 3.12 and PyYAML, pinned by digest, and keeps the non-root user. The image
+# is rebuilt whenever one of those files changes, so the job always classifies against
+# the zone, the PPS baseline, and the VPMP tiers the checks approved.
+FROM artifactory.kestrel.mil/platform/build-base@sha256:2222222222222222222222222222222222222222222222222222222222222222
+
+ARG IMAGE_VERSION
+LABEL mil.kestrel.image="exposure-intake" \
+      mil.kestrel.version="${IMAGE_VERSION}" \
+      mil.kestrel.baseline="DI-3.2.3"
+
+COPY infra/network/exposure.py infra/network/attack-surface.yaml infra/network/dns.yaml infra/network/ppsm.yaml infra/vpmp/tiers.yaml /opt/exposure/
+
+USER 10001

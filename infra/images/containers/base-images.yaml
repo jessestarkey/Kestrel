@@ -25,5 +25,9 @@ images:
     containerfile: vpmp-tiering/Containerfile
     published: artifactory.kestrel.mil/platform/vpmp-tiering
     rebuild: when its base is rebuilt, and when infra/vpmp/ changes
+  exposure-intake:
+    containerfile: exposure-intake/Containerfile
+    published: artifactory.kestrel.mil/platform/exposure-intake
+    rebuild: when its base is rebuilt, and when a file it copies changes
 
 non_root_uid: 10001

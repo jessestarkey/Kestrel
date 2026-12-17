@@ -47,6 +47,8 @@ authority_alerts:
   - { authority: kestrel-issuing-ca-2, lead_days: 365 }
   - { authority: kestrel-breakglass-ca, lead_days: 365 }
   - { authority: kestrel-mesh-ca, lead_days: 180 }
+  - { authority: kestrel-decrypt-cloud-ca, lead_days: 180 }
+  - { authority: kestrel-decrypt-dc-ca, lead_days: 180 }
 external_anchor_lead_days: 180
 
 # Endpoints renewal.yaml lists as pending, whose product is not yet selected. Each one's

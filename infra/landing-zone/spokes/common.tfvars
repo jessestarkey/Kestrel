@@ -49,4 +49,5 @@ workload_principal_ids = {
   runner-landing-zone = "00000000-0000-0000-0000-000000000221"
   confluence-backup   = "00000000-0000-0000-0000-000000000222"
   secret-rotator      = "00000000-0000-0000-0000-000000000223"
+  exposure-intake     = "00000000-0000-0000-0000-000000000224"
 }

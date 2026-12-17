@@ -783,7 +783,7 @@
 
 **Selected Tool / Product / Service:** Tenable Attack Surface Management, GitGuardian public monitoring, Jira Service Management Data Center
 
-**Environment-Specific Tailoring:** Tenable Attack Surface Management watches KESTREL's public names and services continuously from outside. The Security Team reviews its findings against the inventory each month. GitGuardian watches public code hosting and paste sites for KESTREL's code, secrets, and credentials, since source code lives on performer laptops. Each finding opens a Jira Service Management ticket to the owning team.
+**Environment-Specific Tailoring:** Tenable Attack Surface Management watches KESTREL's public names and services continuously from outside. The Security Team reviews its findings against the inventory each month. GitGuardian watches public GitHub and Docker Hub for KESTREL's secrets, since source code lives on performer laptops. Paste sites and breach dumps come from the CSSP's threat intelligence. Each finding opens a Jira Service Management ticket to the owning team.
 
 **Accountable Team:** Security Team
 

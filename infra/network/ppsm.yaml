@@ -28,10 +28,22 @@ registry:
   record: The PPSM Registry entry for KESTREL, whose tracking identifier DISA's connection approval requires
 
 baseline:
-  version: '1.0'
+  version: '1.1'
   approved_by: Configuration Control Board, with the ISSM's concurrence
-  decision: CCB-2027-094
+  decision: CCB-PENDING
   cmp: Configuration Management Plan, appendix, Approved PPS Baseline
+
+# The yearly recertification. NE-2.12.4, under the CMP's appendix. The Security Team
+# revalidates every entry with its owning team: still required, still meeting its CAL
+# category's mitigation, and still approved. An entry no longer justified is retired from
+# this file in the same merge request as its record. Each cycle's record is a file in
+# ppsm-recertification/, named for the year, and check_ppsm.py holds it to the baseline.
+# The baseline's registration starts the first year.
+recertification:
+  cadence_days: 365
+  last: 2028-03-01
+  next_due: 2029-02-28
+  records: ppsm-recertification
 
 entries:
   - id: PPS-01
@@ -67,9 +79,9 @@ entries:
     applications: [ssl]
     boundary: bcap
     direction: outbound
-    rules: [f30-mirror-to-package-sources, f30-dependency-track-to-advisory-feeds, f29-m365-dod, f29-dns-threat-feed, f12-f13-cds-provider]
+    rules: [f30-mirror-to-package-sources, f30-dependency-track-to-advisory-feeds, f30-exposure-intake, f29-m365-dod, f29-dns-threat-feed, f12-f13-cds-provider]
     flows: [F12, F13, F29, F30]
-    justification: Package and advisory pulls, the Microsoft 365 DoD tenant, the DNS threat feed, and the cross domain gateway's sessions with the enterprise solution
+    justification: Package and advisory pulls, exposure monitoring findings, the Microsoft 365 DoD tenant, the DNS threat feed, and the cross domain gateway's sessions with the enterprise solution
     owner: Platform Team
     cal: permitted-with-mitigation
     mitigation: Only to named URL categories or the owners' published address lists, with Threat Prevention and URL filtering at the cloud hub
@@ -99,6 +111,20 @@ entries:
     owner: Security Team
     cal: permitted-with-mitigation
     mitigation: Only to the owners' published address lists, with TLS under the KMP's baseline and inspection at the data center hub
+  - id: PPS-14
+    service: Splunk forwarding over TLS
+    protocol: tcp
+    port: 9997
+    applications: [ssl]
+    service_object: kestrel-splunk-forwarding
+    boundary: disn-dc
+    direction: outbound
+    rules: [f11-cssp-telemetry-forwarding]
+    flows: [F11]
+    justification: Every indexer forwards a copy of every index to the CSSP's receiver, which keeps it under the service agreement
+    owner: Security Team
+    cal: permitted-with-mitigation
+    mitigation: Only from the security monitoring segment to the CSSP's published addresses, with TLS under the KMP's baseline and the receiver's certificate verified
   - id: PPS-06
     service: HTTP, for certificate revocation
     protocol: tcp

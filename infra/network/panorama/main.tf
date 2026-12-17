@@ -266,3 +266,69 @@ resource "panos_security_policy" "shared" {
   }]
   depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel, panos_security_profile_group.kestrel]
 }
+
+# Outbound TLS inspection, from the decryption section of ../rulebase.yaml. NE-2.4.8.
+# The profile refuses any server KESTREL could not trust directly, under the KMP's TLS
+# baseline. The rules run in order: the workload exemption, then each exempt outbound
+# rule, then each decrypted one. Each mirrors its security rule's zones, addresses, and
+# category, so decryption follows exactly the traffic the rule base admits.
+locals {
+  dx    = local.rb.decryption
+  rule  = { for r in local.rb.rules : r.name => r }
+  inner = concat(local.rb.zones.spokes, local.rb.zones.sites)
+  decryption_rules = concat(
+    [{
+      name                  = local.dx.workload_exemption.name
+      description           = local.dx.workload_exemption.reason
+      source_zones          = local.inner
+      destination_zones     = local.inner
+      source_addresses      = ["any"]
+      destination_addresses = ["any"]
+      category              = ["any"]
+      services              = ["any"]
+      action                = "no-decrypt"
+    }],
+    [for x in local.dx.exempt : {
+      name                  = "no-decrypt-${x.rule}"
+      description           = x.reason
+      source_zones          = local.rule[x.rule].from
+      destination_zones     = local.rule[x.rule].to
+      source_addresses      = local.rule[x.rule].source
+      destination_addresses = local.rule[x.rule].destination
+      category              = [try(local.rule[x.rule].url_category, "any")]
+      services              = try(local.rule[x.rule].services, ["service-https"])
+      action                = "no-decrypt"
+    }],
+    [for n in local.dx.decrypt : {
+      name                  = "decrypt-${n}"
+      description           = "Decrypts and inspects ${join(", ", local.rule[n].flows)}"
+      source_zones          = local.rule[n].from
+      destination_zones     = local.rule[n].to
+      source_addresses      = local.rule[n].source
+      destination_addresses = local.rule[n].destination
+      category              = [try(local.rule[n].url_category, "any")]
+      services              = try(local.rule[n].services, ["service-https"])
+      action                = "decrypt"
+    }],
+  )
+}
+
+resource "panos_decryption_profile" "forward_proxy" {
+  location              = { device_group = { name = local.rb.device_group } }
+  name                  = local.dx.profile.name
+  ssl_forward_proxy     = local.dx.profile.forward_proxy
+  ssl_protocol_settings = local.dx.profile.protocol
+  depends_on            = [panos_device_group.hubs]
+}
+
+resource "panos_decryption_policy" "outbound" {
+  location = { device_group = { name = local.rb.device_group, rulebase = "pre-rulebase" } }
+  rules = [for r in local.decryption_rules : merge(r, {
+    type        = { ssl_forward_proxy = {} }
+    profile     = r.action == "decrypt" ? panos_decryption_profile.forward_proxy.name : null
+    log_success = true
+    log_fail    = true
+    log_setting = panos_log_forwarding_profile.splunk.name
+  })]
+  depends_on = [panos_addresses.kestrel, panos_external_dynamic_list.owners, panos_custom_url_category.allowed, panos_service.kestrel]
+}
