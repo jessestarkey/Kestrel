@@ -310,19 +310,27 @@ Mission Team 2 builds the approval gate, and Fleet Operations keeps the boundary
 
 ## 6. Training Infrastructure Configuration
 
-*Traces to AI-4.8.2.*
+*Traces to AI-4.8.1 and AI-4.8.2.*
 
-**The baseline.** The training cluster, its snapshots, and the model registry meet the policy every infrastructure module meets, plus these rules. GitLab IaC Scanning and Conftest check each one in the pipeline.
+**The baseline.** The training cluster, its snapshots, and the model registry meet the policy every infrastructure module meets, plus the rules below. Generic rules do not cover them, since each concerns how training exposes accelerators, notebooks, data, or the registry. The [training pipeline register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) lists them, and Conftest checks the plan rules on every OpenTofu plan through [`training.rego`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/opa/training.rego). GitLab IaC Scanning runs beside it with the same KICS rules as every other repository.
 
-- Training compute is isolated as IL5 requires, in ML Dev/Test, with customer-managed keys and no public address.
-- Training reaches only the model registry, the package mirror, and the ML training zone. It has no other egress.
-- Each run's identity reads only the snapshots it declares and writes only to its own output.
-- Snapshots are read-only once taken.
-- Only Platform Prod's release runners write to the model registry.
+| Rule | What it requires | Checked by |
+|---|---|---|
+| `TR-01` | Training nodes have no public IP address | The plan |
+| `TR-02` | Local authentication is off on every compute cluster | The plan |
+| `TR-03` | Every compute cluster is injected into the training subnet with public SSH off | The plan |
+| `TR-04` | Every compute cluster runs under a user-assigned training identity | The plan |
+| `TR-05` | No compute instance exposes a notebook endpoint, since notebooks run in the experimentation workspaces | The plan |
+| `TR-06` | No dataset or checkpoint store allows anonymous reads | The plan |
+| `TR-07` | A blob data role is granted on one container and never on a whole store | The plan |
+| `TR-08` | Accelerator node pools carry the accelerator taint | The plan |
+| `TR-09` | Only the experimentation workspaces' namespace schedules onto accelerators | Gatekeeper, at admission |
 
-**Blocking.** A template change that breaks a rule at High severity or above is blocked. A Medium or Low finding is reported to the ML Team and tracked.
+Four further rules are held by mechanisms outside the plan. First, training reaches only the model registry, the package mirror, and the ML training zone, through the flow map's rules. Second, each run's identity reads only the snapshots it declares and writes only to its own output (`AI-4.2`). Third, snapshots are read-only once taken, in lakeFS. Fourth, only Platform Prod's release runners write to the model registry, through Artifactory's permissions.
 
-**Deviations.** None are accepted today. A deviation is listed here with its reason and expiry date.
+**Blocking.** A plan that breaks any rule above fails the policy gate and is not applied. A KICS finding at High severity or above blocks the merge request until the PMO ISSE approves it. A Medium or Low finding is reported to the ML Team and tracked.
+
+**Deviations.** None are accepted today. A deviation is recorded in the register with its rule, its resource, the reason, the ISSO who approved it, and an expiry no more than 180 days after approval. An expired deviation fails the check, so an exception taken during a capacity shortage is reviewed rather than left in place.
 
 ---
 

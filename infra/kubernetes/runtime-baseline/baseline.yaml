@@ -79,6 +79,11 @@ settings:
     setting: Limits
     required: Every container sets CPU and memory limits
     enforced_by: { kind: admission, rule: kestrel-resource-limits }
+  - id: RB-19
+    area: resources
+    setting: Accelerators
+    required: No container requests a GPU outside the namespaces AISP Section 6 allows, today only the experimentation workspaces
+    enforced_by: { kind: admission, rule: kestrel-accelerator-scope }
 
   # Interfaces and transport
   - id: RB-10

@@ -276,27 +276,35 @@ This section covers the AI KESTREL uses for its own security work, as distinct f
 
 **NIST Control Mapping:** PM-6 (partial).
 
-**Takes effect in Phase 2.** The PMO ISSE exports this section each quarter for the steering committee and the AO. It draws on the other sections' tracking and the model registries, and recomputes nothing.
+**In effect from Phase 2.** The tables below are generated on every change from the registers that own each figure, so this section is the AI/ML estate's governance record, and it recomputes nothing. Each quarter the PMO ISSE exports the section with the demo clock's date (`tools/ai/posture.py`). The dated record lets the AO and the steering committee read it without access to any register, and it also feeds the leadership posture dashboard.
 
-**Posture as of 2026-11-25.**
+The measures come from four sources. First, use cases and tiers come from the inventory in Section 1. Second, decisions, conditions, and escalations come from the board's decision record in Section 4. Third, supplier tiers come from Section 6. Fourth, the regulatory gaps come from Section 5.
 
+<!-- ai-posture-measures:start -->
 | Measure | Value |
 |---|---|
 | Use cases by tier | High 3, Moderate 3, Low 1 |
-| Use cases approved | None yet. The board was chartered on 2027-12-13, and its first decisions follow AI use case intake. |
-| Open board conditions | None |
-| Open AI supplier findings | None yet. Section 6's tiers are proposed. |
-| Open regulatory gaps | The 3 permanent gaps in Section 5 |
+| Use cases approved | 7 of 7, each under a recorded decision |
+| Board decision backlog | 0 use cases awaiting a decision |
+| Board conditions | 10 open of 10, the earliest due 2028-09-30 |
+| Threat model conditions | 7 open of 7 |
+| Escalations to the steering committee | 0 |
+| AI suppliers by tier | High 1, Moderate 2, Low 0 |
+| Open AI supplier findings | Not yet tracked, since Section 6's tiers are still proposed |
+| Open regulatory gaps | 3, all permanent, in Section 5 |
+<!-- ai-posture-measures:end -->
 
-**Model inventory.** Both registries are summarized here, self-hosted models from Artifactory and vendor-hosted ones from Assets. Technical fields, such as artifact digests and training runs, stay in the registries.
+**Model inventory.** Each model's governance fields come from its Assets record, which Model Registration and Inventory Logging completes at certification. Vendor-hosted models are listed here until GV-4.6.3 registers them. Technical fields, such as artifact digests and training runs, stay in the model registry.
 
-| Model | Vendor or publisher | Where it runs | Owner | Criticality | Classification | AI tier | Status |
-|---|---|---|---|---|---|---|---|
-| Onboard EO/IR and RF detection models | KESTREL, from public backbones | Aircraft | ML Team | Tier 1 | CUI | Moderate | Not yet certified |
-| Cloud EO/IR and RF detection models | KESTREL, from public backbones | ML Prod | ML Team | Tier 2 | CUI | Moderate | Not yet certified |
-| Person-detection model | KESTREL, from a public backbone | Data lake sanitizing pipeline | ML Team | Tier 2 | CUI | Moderate | Not yet certified |
-| Embedding model | KESTREL | ML Prod | ML Team | Tier 2 | CUI | Moderate | Not yet certified |
-| Foundation model deployment | Microsoft | Azure OpenAI in KESTREL's tenant | ML Team | Tier 2 | CUI | High | Not yet registered |
+<!-- ai-posture-models:start -->
+| Model | Vendor or publisher | Assets record | Approved environments | Accountable owner | Mission criticality | Classification | Use cases | Status |
+|---|---|---|---|---|---|---|---|---|
+| Onboard EO/IR and RF detection models | KESTREL | KMOD-001 | Ground segment configuration | ML Team lead | mission-critical | CUI | AIUC-001 | In development, not yet certified |
+| Cloud EO/IR and RF detection models | KESTREL | KMOD-002 | ML Prod | ML Team lead | mission-essential | CUI | AIUC-002 | In development, not yet certified |
+| Person-detection model | KESTREL | KMOD-003 | Mission data lake | Data Team lead | mission-essential | CUI | AIUC-003 | In development, not yet certified |
+| Foundation model deployment | Microsoft | None until registered | Azure OpenAI in KESTREL's tenant | ML Team lead | From its registration | CUI | AIUC-004, AIUC-005, AIUC-006, AIUC-007 | Not yet registered, pending GV-4.6.3 |
+| Embedding model | Microsoft | None until registered | Azure OpenAI in KESTREL's tenant | ML Team lead | From its registration | CUI | AIUC-004 | Not yet registered, pending GV-4.6.3 |
+<!-- ai-posture-models:end -->
 
 ---
 

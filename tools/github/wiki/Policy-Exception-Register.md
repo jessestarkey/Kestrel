@@ -46,6 +46,7 @@ Each tool register stays where its tool reads it. The outcome named beside it se
 | File transfer exception | DA-2.3 | [`infra/transfer/paths.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/transfer/paths.yaml) | 0 | 1 | None |
 | Hardware sourcing exceptions | GV-3.4 | [`tools/provenance/sources.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/provenance/sources.yaml) | 0 | 0 | None |
 | Threat prevention promotion extensions | NE-3.2 | [`infra/network/threat-prevention.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml) | 1 | 0 | None |
+| Training platform rule deviations | AI-4.8 | [`infra/pipeline/training.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) | 0 | 0 | 180 days |
 | Policy exceptions | GV-2.2 | [`tools/exceptions/register.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/exceptions/register.yaml) | 0 | 0 | None |
 
 ---
@@ -70,6 +71,7 @@ These lists look like exception registers but hold something else, so the common
 | `infra/policy/iac/baseline.yaml` | `file_suppressions` | Scanner tuning, reviewed each quarter under the IaC scanning baseline |
 | `infra/policy/iac/baseline.yaml` | `dismissed` | False positives, reviewed each quarter under the IaC scanning baseline |
 | `infra/policy/sast/baseline.yaml` | `disabled_rules` | Scanner tuning, reviewed under the SAST false-positive baseline |
+| `infra/pipeline/training.yaml` | `sast.tuning.disabled_rules` | Scanner tuning for the training rules, reviewed each quarter, and never a strict rule |
 | `infra/gitlab/secret-detection/settings.yaml` | `push_protection.overrides` | Who may adjudicate a skipped push, not a standing permission |
 | `infra/policy/dependencies/criteria.yaml` | `licenses.accepted` | The licenses the standard allows |
 | `tools/risk/acceptances.yaml` | `acceptances[].extensions` | Risk acceptance extensions, held to the Risk Acceptance Process by its own check |

@@ -1,0 +1,38 @@
+# Detections over the training pipeline's definitions. AI-4.12.2, under
+# infra/pipeline/training.yaml.
+#
+# A training job should reach Azure Machine Learning only from the ML Team's runner,
+# tagged with the digest of the signed definition it ran. A job written by anyone else is
+# a fix made in place through the studio or the API, and the hourly drift job catches a
+# job changed after submission. The activity log's operation name for a job write, and
+# that the studio's writes appear under it, are confirmed against the first jobs the
+# training workspace runs.
+detections:
+  - name: Training job written outside the training pipeline
+    description: An Azure Machine Learning job in ML Dev/Test was created or changed by an identity other than the ML Team runner's. The ML Team confirms within one business day whether the run used a definition from an approved merge, and the ISSO reviews the count each week, since it shows how often the reviewed path is bypassed.
+    search: >-
+      index=azure Type=AzureActivity OperationNameValue="MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE" ActivityStatusValue=Success
+      SubscriptionId="00000000-0000-0000-0000-000000000005" Caller!="00000000-0000-0000-0000-000000000213"
+      | stats count latest(_time) AS last_write values(_ResourceId) AS job BY Caller
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller]
+    drilldown:
+      name: The caller's writes to the training workspace over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" OperationNameValue="MICROSOFT.MACHINELEARNINGSERVICES/*" earliest=-24h
+
+  - name: Training job differs from its signed definition
+    description: The hourly training-drift job failed, so a job the workspace ran carries no signed definition digest, or one of its fields differs from the definition merged at its commit. The ML Team stops the run's output from promotion until the difference is explained, and an unexplained change is handled as an incident under the IRP.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="training-drift" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's training-drift runs over the last day
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="training-drift" earliest=-24h

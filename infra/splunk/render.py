@@ -22,7 +22,7 @@ CERT = '$SPLUNK_HOME/etc/auth/kestrel/server.pem'
 # release gate's merge separation check, AP-4.3.2, the malware quarantine, AP-2.6.2, and
 # each bundle verification before a deployment, AP-4.2.2, named verify-bundle-<target>, and
 # the network drift scan, NE-1.1.4, whose matrix names each job network-drift: [<root>].
-KEPT_JOBS = ['pipeline-integrity', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*']
+KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*']
 GUARD_JOB_REGEX = r'"build_name"\s*:\s*"(?:' + '|'.join(KEPT_JOBS) + ')"'
 
 

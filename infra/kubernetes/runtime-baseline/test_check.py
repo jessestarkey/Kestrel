@@ -16,7 +16,7 @@ CASES = {
                                    '    required: Debug endpoints, profilers, and stack traces in responses are off\n    enforced_by: { kind: someday }'),
     'an admission setting naming a rule no cluster runs': ('rule: kestrel-read-only-root }', 'rule: kestrel-read-only-root-v2 }'),
     'an admission rule no setting names': ('    enforced_by: { kind: admission, rule: kestrel-resource-limits }', '    enforced_by: { kind: stage }'),
-    'a stage setting with no evaluator': ('  - id: RB-17\n', '  - id: RB-19\n'),
+    'a stage setting with no evaluator': ('  - id: RB-17\n', '  - id: RB-90\n'),
     'an evaluated setting moved to admission': ('    required: Strict-Transport-Security set, and X-Content-Type-Options nosniff\n    enforced_by: { kind: stage }',
                                                 '    required: Strict-Transport-Security set, and X-Content-Type-Options nosniff\n    enforced_by: { kind: admission, rule: kestrel-resource-limits }'),
     'a cookie value the ASP does not state': ('Secure, HttpOnly, and SameSite=Strict on every cookie', 'Secure, HttpOnly, and SameSite=Lax on every cookie, and never SameSite=None'),
