@@ -51,6 +51,12 @@ deadlines = {n: int(d) for n, d in re.findall(r'^\| `([a-z0-9-]+)` \| (\d+) days
 want_days = {n: v['days'] for n, v in tiers['tiers'].items()}
 if deadlines != want_days:
     errors.append(f"timeframes: the plan sets {deadlines}, but the tiering job sets {want_days}")
+fielded = s1.split('**Fielded application dependencies.**', 1)[-1].split('**AI training dependencies', 1)[0]
+fielded_days = {n: int(d) for n, d in re.findall(r'^\| `([a-z0-9-]+)` \| (\d+) days', fielded, re.M)}
+if fielded_days != want_days:
+    errors.append(f"timeframes: the plan sets {fielded_days} for fielded application dependencies, but the tiering job sets {want_days}")
+if 'met when the rebuilt release is running' not in fielded:
+    errors.append('timeframes: a fielded dependency deadline must be met only when the rebuilt release is running')
 if list(deadlines.values()) != sorted(deadlines.values()):
     errors.append('timeframes: deadlines must lengthen from the first tier to the last')
 triage = [n for n, v in tiers['tiers'].items() if v.get('forensic_triage')]

@@ -9,21 +9,36 @@
 # A 4h system also takes a daily full. Retention counts copies kept on disk at the data
 # center or in the cloud store. immutable_days is how long the copy off site stays
 # locked: at the alternate site's hardened repository, and in the second IL5 region.
+#
+# RC-1.5.2 makes these the program's backup standard, recorded in the Contingency Plan's
+# Section 4. guarantees states what a system on the policy can count on, not what a backup
+# platform offers, and captures states what every backup on it must hold. binding.py holds
+# the binding rules and the plan to them, and monitor.py measures each protected resource
+# against them. Three tiers, one per recovery objective, keep the policies easy to tell
+# apart. A fourth would need its own objective in the business impact analysis first.
+
+review_cycle: Periodic (Annual)
 
 policies:
   4h:
+    guarantees: Every system on this policy can be restored to a point no more than 15 minutes old, from a locked copy at the data center, the alternate site, or US Gov Arizona, for a year
+    captures: [data, configuration, runbook]
     schedule: Continuous replication or log shipping where the system supports it, otherwise every 15 minutes or more often, plus a daily full backup
     schedule_minutes: 15
     full: daily
     retention: { daily: 35, monthly: 12 }
     immutable_days: 365
   24h:
+    guarantees: Every system on this policy can be restored to the previous day's copy, from a locked copy at the data center, the alternate site, or US Gov Arizona, for a year
+    captures: [data, configuration, runbook]
     schedule: Daily
     schedule_minutes: 1440
     full: daily
     retention: { daily: 35, monthly: 12 }
     immutable_days: 365
   7d:
+    guarantees: Every system on this policy can be restored to the previous day's copy for a week, and to a weekly full for four weeks, from a locked copy off site
+    captures: [data, configuration, runbook]
     schedule: Daily incremental, with a weekly full backup
     schedule_minutes: 1440
     full: weekly

@@ -1,0 +1,111 @@
+# How each resource is bound to its backup policy. RC-1.5.1, under the Contingency Plan's
+# Section 4.
+#
+# A resource's recovery-objective tag names its policy in policies.yaml. These rules say
+# which mechanism applies that policy to it, chosen by what the resource is and where it
+# sits, never by a list of resource names, so a new resource of a known kind is bound the
+# moment it is tagged. The required-tags policy and the spoke module refuse an untagged
+# resource, so none can be deployed without a policy (DI-3.1.3). binding.py checks these
+# rules against the code and reports every resource that matches no rule, rather than
+# leaving it silently unbound.
+#
+# Each mechanism names where the code applies the policy. enforced means that code does it
+# today. planned means no resource yet needs it, and it names its due date.
+
+mechanisms:
+  veeam-agent:
+    how: A Veeam agent or file job on the policy's schedule, built by the veeam_jobs role from jobs.yaml for every host in the job's inventory group
+    status: enforced
+    enforced_in: { file: infra/ansible/roles/veeam_jobs/tasks/main.yml, has: [Add-VBRComputerBackupJob, Get-VBRProtectionGroup -Name $Group] }
+  service-export:
+    how: The service's own export, or a custom one, staged for a Veeam file job under exports.yaml
+    status: enforced
+    enforced_in: { file: infra/backup/exports.yaml, has: ['lands_in: D:\Exports\'] }
+  postgresql-pitr:
+    how: Point-in-time restore keeping the policy's daily copies, which the service holds between 7 and 35 days
+    status: enforced
+    enforced_in: { file: infra/landing-zone/databases/main.tf, has: ['policies[var.tags["recovery-objective"]]', 'backup_retention_days         = local.backup_retention_days'] }
+  blob-versioning:
+    how: Blob versioning under a time-based immutability policy longer than any policy's retention
+    status: enforced
+    enforced_in: { file: infra/landing-zone/evidence/main.tf, has: ['versioning_enabled  = true'] }
+  keyvault-soft-delete:
+    how: Ninety days of soft delete with purge protection, longer than any policy's daily copies
+    status: enforced
+    enforced_in: { file: infra/landing-zone/modules/key-vault/main.tf, has: ['purge_protection_enabled      = true', 'soft_delete_retention_days    = 90'] }
+  share-copy-job:
+    how: The share's own copy job into the immutable backup store, listed in jobs.yaml
+    status: enforced
+    enforced_in: { file: infra/backup/jobs.yaml, has: ['id: confluence-shared-home'] }
+  backup-store:
+    how: The immutable backup store is the copy itself, its versions locked for the 4h policy's year
+    status: enforced
+    enforced_in: { file: infra/landing-zone/backup/main.tf, has: ['versioning_enabled  = true'] }
+  azure-backup-vm:
+    how: The spoke's Recovery Services vault, with one virtual machine policy per objective named kestrel-<objective>, assigned from the tag
+    status: planned
+    # No cloud virtual machine holds state today. The firewalls and the pooled desktops are
+    # rebuilt from code, so the vault is built with the first stateful machine.
+    due: 2028-12-31
+  rebuilt-from-code:
+    how: Configuration only, rebuilt from the source repository, which the 4h policy protects
+    status: enforced
+  logs:
+    how: Logs, kept under DE-3's retention and archive rather than a backup policy
+    status: enforced
+
+# Cloud resources, as the asset inventory's export names them. The first rule that
+# matches a resource binds it. type is the resource type, and may end in a wildcard. name
+# and segment narrow a rule. azurerm lists the OpenTofu types the rule stands for.
+cloud:
+  - { type: microsoft.dbforpostgresql/flexibleservers, mechanism: postgresql-pitr,
+      azurerm: [azurerm_postgresql_flexible_server, azurerm_postgresql_flexible_server_database, azurerm_postgresql_flexible_server_configuration, azurerm_postgresql_flexible_server_active_directory_administrator] }
+  - { type: microsoft.keyvault/vaults, mechanism: keyvault-soft-delete, azurerm: [azurerm_key_vault, azurerm_key_vault_key] }
+  - { type: microsoft.storage/storageaccounts, name: ^stkestrelevidence, mechanism: blob-versioning,
+      azurerm: [azurerm_storage_container, azurerm_storage_container_immutability_policy] }
+  - { type: microsoft.storage/storageaccounts, name: ^stkestrelconfhome, mechanism: share-copy-job, azurerm: [azurerm_storage_account, azurerm_storage_share] }
+  - { type: microsoft.storage/storageaccounts, name: ^stkestrelbackup, mechanism: backup-store }
+  - { type: microsoft.storage/storageaccounts, name: ^stkestrelflowlogs, mechanism: logs }
+  - { type: microsoft.compute/virtualmachines, segment: VDI, mechanism: rebuilt-from-code }
+  - { type: microsoft.compute/virtualmachines, name: ^vm-hub-, mechanism: rebuilt-from-code }
+  - { type: microsoft.compute/virtualmachines, mechanism: azure-backup-vm }
+  - { type: microsoft.apimanagement/*, mechanism: rebuilt-from-code, azurerm: [azurerm_api_management, azurerm_api_management_api, azurerm_api_management_api_policy, azurerm_api_management_policy] }
+  - { type: microsoft.network/*, mechanism: rebuilt-from-code, azurerm: [azurerm_application_gateway, azurerm_web_application_firewall_policy] }
+  - { type: microsoft.containerservice/managedclusters, mechanism: rebuilt-from-code }
+  - { type: microsoft.managedidentity/*, mechanism: rebuilt-from-code }
+  - { type: microsoft.compute/galleries*, mechanism: rebuilt-from-code }
+  - { type: microsoft.compute/diskencryptionsets, mechanism: rebuilt-from-code }
+  - { type: microsoft.compute/hostgroups*, mechanism: rebuilt-from-code }
+  - { type: microsoft.desktopvirtualization/*, mechanism: rebuilt-from-code }
+  - { type: microsoft.operationalinsights/*, mechanism: logs }
+  - { type: microsoft.insights/*, mechanism: logs }
+  - { type: microsoft.eventhub/*, mechanism: logs }
+
+# Data center and alternate site hosts, by their Ansible inventory group. A host matches
+# when any group it belongs to has a rule. system names its coverage baseline entry, whose
+# objective sets the policy. rebuilt says why a host needs no backup of its own.
+datacenter:
+  - { group: domain_controllers, system: Identity provider and directory }
+  - { group: hsm_clients, system: PKI and HSMs }
+  - { group: cyberark_vaults, system: Privileged access platform }
+  - { group: keycontrol_vaults, system: Backup key manager }
+  - { group: veeam_backup_servers, system: Backup repository }
+  - { group: veeam_hardened_repositories, system: Backup repository }
+  - { group: infoblox_grid_master, system: Data center DNS }
+  - { group: splunk_search_heads, system: Security monitoring platform }
+  - { group: splunk_cluster_manager, system: Security monitoring platform }
+  - { group: splunk_indexers, system: Security monitoring platform }
+  - { group: splunk_deployment_server, system: Security monitoring platform }
+  - { group: splunk_heavy_forwarders, system: Security monitoring platform }
+  - { group: app_hosts, system: Data center application hosts }
+  - { group: configmgr_site_servers, system: Configuration manager site }
+  - { group: postgresql_servers, system: Automation platform }
+  - { group: adfs_servers, rebuilt: "Ansible rebuilds the farm, and its signing certificates come from the PKI" }
+  - { group: directory_sync_servers, rebuilt: "Ansible rebuilds the sync servers, which hold no data the directory does not" }
+  - { group: cyberark_pvwa, rebuilt: "The web access servers hold no vault data, and Ansible rebuilds them" }
+  - { group: privileged_access_workstations, rebuilt: "Each workstation is rebuilt from its hardened image and keeps no data" }
+  - { group: kvm_hosts, rebuilt: "The hypervisors are rebuilt from their image, and each guest has its own job" }
+  - { group: image_builders, rebuilt: "The image builder is rebuilt from code, and its images are rebuilt by the pipeline" }
+  - { group: bmcs, rebuilt: "Each management controller's settings are reapplied by the bmc_hardening role" }
+  - { group: datacenter, rebuilt: "The RHEL resolvers hold no zone data, and Ansible rebuilds them" }
+  - { group: alternate_site, rebuilt: "The standby resolvers replicate from the data center's, and Ansible rebuilds them" }

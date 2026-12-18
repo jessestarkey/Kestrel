@@ -223,7 +223,7 @@ A tie goes to the older finding. Effort is in the score because a ranking that i
 
 ## 6. Business Impact Analysis Methodology and Impact Ratings
 
-*Traces to RK-3.2.1 and RK-3.2.3.*
+*Traces to RK-3.2.1, RK-3.2.2, and RK-3.2.3.*
 
 **NIST Control Mapping:** PM-11 (partial).
 
@@ -264,9 +264,18 @@ Mission consequence drives the score, not cost alone.
 | Mission-support | Intolerable within 24 hours | Affects only the program's own work |
 | Administrative | Tolerable for a week | Affects no mission function |
 
-The method exists in Phase 1, so backups at the 4-hour objective start on provisional objectives. The [provisional scores](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/business-impact.yaml) give flying the aircraft and signing and releasing the 4-hour objective, collection, analysis, and partner release 24 hours, and retraining 7 days. Flying and signing rate mission-critical, the three daily processes mission-essential, and retraining mission-support. A check confirms each objective and rating follows from the scores and matches the Contingency Plan. It also confirms each landing zone segment carries the most critical rating and the fastest objective of the processes that need it. The full analysis in Phase 2 confirms the scores with the mission leads and Fleet Operations' operations lead.
+The method existed in Phase 1, so backups at the 4-hour objective started on provisional objectives. The [scores](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/business-impact.yaml) give flying the aircraft and signing and releasing the 4-hour objective, collection, analysis, and partner release 24 hours, and retraining 7 days. Flying and signing rate mission-critical, the three daily processes mission-essential, and retraining mission-support. A check confirms each objective and rating follows from the scores and matches the Contingency Plan. It also confirms each landing zone segment carries the most critical rating and the fastest objective of the processes that need it. The full analysis in Phase 2 confirmed the scores with the mission leads and Fleet Operations' operations lead.
 
-**Review.** The analysis is rerun each year, and for a process that takes on or retires a function. A significant change triggers a rerun too, such as a new partner nation or payload. Results are recorded as tags in Jira Service Management Assets, which set the recovery objectives and incident severity.
+**The full analysis.** The program manager worked each process through the method with its mission owner, not its system owner. Fleet Operations' operations lead owns flying the aircraft, the chief engineer owns signing and releasing, and the intelligence mission leads own the rest. Each record names the essential functions the process supports and the systems it cannot run without. It also names the derivative dependencies owners tend to omit, such as identity, the hubs' rule base, and the security monitoring platform. Every dependency is a system in the backup coverage baseline, and a system a process cannot run without must recover at least as fast as the process. The check fails a process with no such record, a dependency the backups do not know, or a dependency slower than its process. Every score and every result held, so the objectives the program manager approved are now confirmed.
+
+**Review.** The program manager reviews every process each year, so no rating is older than the estate it describes. An affected process is also rerun whenever one of four triggers occurs:
+
+1. A mission lead reports a change to the mission the process supports, which no configuration process would notice.
+2. An intake request adds or retires an application or AI use case the process runs on.
+3. A Configuration Control Board decision changes a system the process depends on.
+4. A new partner nation, payload, or operating site.
+
+The register records each trigger, the processes it affects, and when each was rerun. A rerun that moves a process's objective or rating also reruns Recovery Objective Definition, the Contingency Plan's Section 1, and the asset criticality tags. The check fails a review older than a year, a trigger with no rerun, or a moved rating whose follow-ups are incomplete. Results are recorded as tags in Jira Service Management Assets, which set the recovery objectives and incident severity.
 
 ---
 

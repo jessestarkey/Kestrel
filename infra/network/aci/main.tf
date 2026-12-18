@@ -233,6 +233,36 @@ resource "aci_global_security" "kestrel" {
   block_duration             = tostring(local.mp.lockout.lockout_minutes)
 }
 
+# The fabric's configuration, exported every night as JSON to the remote location the
+# backup server stages exports in, where the dc-apic-exports Veeam job copies it under the
+# 24h policy. RC-1.3.1, under infra/backup/exports.yaml. The remote location and its SFTP
+# credential are set once at build under a change record, like the L3Out, so the export
+# names it by DN. Secure fields are left out, since the fabric's credentials are restored
+# from CyberArk rather than from a file.
+resource "aci_trigger_scheduler" "config_export" {
+  name        = "kestrel-nightly-export"
+  description = "Nightly configuration export, RC-1.3.1"
+}
+
+resource "aci_recurring_window" "config_export" {
+  scheduler_dn = aci_trigger_scheduler.config_export.id
+  name         = "nightly"
+  day          = "every-day"
+  hour         = "1"
+  minute       = "0"
+}
+
+resource "aci_configuration_export_policy" "nightly" {
+  name                                = "kestrel-nightly-export"
+  description                         = "Nightly fabric export to the backup server, RC-1.3.1"
+  format                              = "json"
+  snapshot                            = "no"
+  include_secure_fields               = "no"
+  admin_st                            = "untriggered"
+  relation_config_rs_remote_path      = var.export_remote_path_dn
+  relation_config_rs_export_scheduler = aci_trigger_scheduler.config_export.id
+}
+
 output "endpoint_groups" {
   value = { for k, v in aci_application_epg.segment : k => v.id }
 }

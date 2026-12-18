@@ -63,6 +63,8 @@ service_account_entitlements:
       - { right: Replicate Directory Changes and Replicate Directory Changes All, granted_by: "Delegation on the domain root, the minimum Entra Connect Sync documents for password hash synchronization", needed_for: "Reads the directory for synchronization" }
     svc-veeam-ansible:
       - { right: Veeam Backup Administrator on the backup server, granted_by: "Veeam's role assignment", needed_for: "Applies the Veeam jobs and security settings", privileged_reason: "Veeam's PowerShell module has no narrower role that may change job and security settings" }
+    svc-kestrel-export:
+      - { right: Write to its own folders in the staging share over SFTP, confined to the share, granted_by: "The backup server's OpenSSH ChrootDirectory and the share's folder permissions", needed_for: "Receives the fabric controller's and the automation platform's exports" }
     svc-ansible-wapi:
       - { right: DNS Admin on the Grid through WAPI, granted_by: "An Infoblox admin group holding DNS permissions only", needed_for: "Sets the Grid's DNS settings" }
     svc-apic-ldap:

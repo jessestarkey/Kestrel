@@ -1,0 +1,20 @@
+---
+# RC-1.3.1. Configuration Manager's own site backup, the native export Microsoft supports
+# for a site recovery, written straight to the staging share. The site server's computer
+# account holds write on its own folder there and nothing else. Setting the task again
+# with the same values changes nothing, so the play is safe to rerun.
+- name: Run the Backup Site Server task every night into the staging share
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$SiteCode, [string]$Path, [string[]]$Days, [string]$Begin)
+      Import-Module (Join-Path $env:SMS_ADMIN_UI_PATH '..\ConfigurationManager.psd1')
+      Set-Location "$($SiteCode):"
+      $days = $Days
+      $start = Get-Date $Begin
+      Set-CMSiteMaintenanceTask -SiteCode $SiteCode -MaintenanceTask BackupSiteServer -Enabled $true `
+        -SiteBackupPath $Path -DaysOfWeek $days -BeginTime $start
+    parameters:
+      SiteCode: "{{ service_exports_configmgr_site_code }}"
+      Path: "\\\\{{ service_exports.share.host }}\\Exports$\\configmgr"
+      Days: "{{ service_exports_configmgr_days }}"
+      Begin: "{{ service_exports_configmgr_begin }}"

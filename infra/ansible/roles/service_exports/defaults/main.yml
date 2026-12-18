@@ -1,0 +1,21 @@
+---
+# The exports come from infra/backup/exports.yaml, so the export check and this role read
+# the same file. RC-1.3.1 and RC-1.3.2.
+service_exports_file: "{{ playbook_dir }}/../backup/exports.yaml"
+service_exports_verifier: "{{ playbook_dir }}/../backup/scripts/verify_export.py"
+
+# Configuration Manager's site code, and the nights its site backup runs. Every night, so
+# the export meets the 24h policy's daily schedule.
+service_exports_configmgr_site_code: KST
+service_exports_configmgr_days: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+service_exports_configmgr_begin: "01:30"
+
+# The automation platform's database, and where its dump is written before it is sent.
+service_exports_aap_database: awx
+service_exports_aap_dir: /var/lib/kestrel-exports/aap
+service_exports_aap_time: "*-*-* 02:00:00"
+
+# The SFTP account's private key for the Linux exports. Ansible Automation Platform
+# supplies it from the KESTREL-BackupOps safe at run time, so it is never in the
+# repository, and a rotation in CyberArk is applied by the next run.
+service_exports_sftp_key: ""

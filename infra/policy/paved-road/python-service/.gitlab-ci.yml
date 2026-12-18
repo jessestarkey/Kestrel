@@ -1,0 +1,53 @@
+# A KESTREL Python service's pipeline, from the paved road. AP-2.2.2.
+#
+# It includes the Platform Team's signed templates at one release tag, the integrity
+# guard first, so a new service starts with every gate a fielded one runs. Change the
+# tag only when the Platform Team publishes a new release of the templates.
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file:
+      - pipeline-integrity.gitlab-ci.yml
+      - sast.gitlab-ci.yml
+      - dependency-review.gitlab-ci.yml
+      - malware-scanning.gitlab-ci.yml
+      - base-image-lineage.gitlab-ci.yml
+      - provenance.gitlab-ci.yml
+      - image-signing.gitlab-ci.yml
+      - container-hardening.gitlab-ci.yml
+      - container-scanning.gitlab-ci.yml
+      - sbom.gitlab-ci.yml
+      - sia-intake.gitlab-ci.yml
+
+# The scanning templates' jobs run in test, so the image is built before them.
+stages: [build, test, sign]
+
+unit-tests:
+  stage: build
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - python3 -m pip install --only-binary=:all: -r requirements.txt -r requirements-test.txt
+    - python3 -m pytest -q tests
+
+build:
+  stage: build
+  extends: .build-provenance
+  script:
+    - !reference [.build-provenance, script]
+    - echo "$IMAGE" > image-ref.txt
+
+lineage:
+  stage: build
+  extends: .record-lineage
+  needs: [build]
+
+sbom:
+  stage: test
+  extends: .generate-sbom
+  needs: [build]
+
+sign:
+  stage: sign
+  extends: .sign-image
+  needs: [build, lineage, sbom, container-hardening-gate, container-gate]

@@ -94,6 +94,15 @@ def backup_jobs():
             rows.append({'job': n, 'system': j['system'], 'objective': obj,
                          'max_age_minutes': 2 * pol[obj]['schedule_minutes'],
                          'severity': BACKUP_SEVERITY[obj], 'owner_queue': j.get('owner_queue', owner)})
+    # A custom service export reports each run under its own name, so its failure alerts
+    # like a failed job. RC-1.3.2, under infra/backup/exports.yaml.
+    exports = yaml.safe_load(open(os.path.join(BACKUP, 'exports.yaml'), encoding='utf-8'))['exports']
+    for e in exports:
+        if e['path'] == 'custom' and e['status'] == 'in-place':
+            obj = systems[e['system']]['recovery_objective']
+            rows.append({'job': e['signal']['job'], 'system': e['system'], 'objective': obj,
+                         'max_age_minutes': 2 * pol[obj]['schedule_minutes'],
+                         'severity': BACKUP_SEVERITY[obj], 'owner_queue': owner})
     return rows
 
 
