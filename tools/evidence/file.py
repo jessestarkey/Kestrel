@@ -64,15 +64,16 @@ def put(path, meta, bearer):
         return r.headers.get('x-ms-version-id')
 
 
-dry = '--dry-run' in sys.argv
-paths = [p.replace(os.sep, '/') for p in sys.argv[1:] if not p.startswith('--')]
-paths = [p for p in paths if p.startswith('evidence/') and p.count('/') >= 2 and os.path.exists(os.path.join(ROOT, p))]
-manifest = tags()
-planned = [(p, metadata(p, manifest)) for p in paths]
-bearer = None if dry or not planned else token()
-for p, meta in planned:
-    if dry:
-        print(f"would file {p}: {'; '.join(f'{k}={v}' for k, v in meta.items())}")
-    else:
-        print(f'filed {p} as version {put(p, meta, bearer)}')
-print(f"{len(planned)} evidence files {'to file' if dry else 'filed'}")
+if __name__ == '__main__':
+    dry = '--dry-run' in sys.argv
+    paths = [p.replace(os.sep, '/') for p in sys.argv[1:] if not p.startswith('--')]
+    paths = [p for p in paths if p.startswith('evidence/') and p.count('/') >= 2 and os.path.exists(os.path.join(ROOT, p))]
+    manifest = tags()
+    planned = [(p, metadata(p, manifest)) for p in paths]
+    bearer = None if dry or not planned else token()
+    for p, meta in planned:
+        if dry:
+            print(f"would file {p}: {'; '.join(f'{k}={v}' for k, v in meta.items())}")
+        else:
+            print(f'filed {p} as version {put(p, meta, bearer)}')
+    print(f"{len(planned)} evidence files {'to file' if dry else 'filed'}")

@@ -744,6 +744,8 @@ Security logs therefore stay searchable for 12 months and are kept for 30 in all
 
 Incident records follow the IRP's retention terms. Where the IRP or a POA&M item requires longer, the longer period governs. All telemetry also goes to the CSSP, which keeps its own copy under its service agreement.
 
+**How alert records are kept.** *Traces to DE-3.2.4.* The [platform file](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/platform.yaml) sets the alert period, and the renderer gives Enterprise Security's notable and risk indexes, and KESTREL's alert record index, 3 years before they freeze. Each detection's findings carry the version of its rule, a hash of the rule's definition, so a record names the rule as it stood when it fired. Each night a report writes every finding an analyst dispositioned the day before to the alert record index, with the five items above. The object-locked copy takes these indexes as it takes every other. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/check_alert_retention.py) fails if the period falls below 3 years or the logs' year, if an index freezes sooner, or if a record would lose one of the five items. The Security Team reviews the period each year with the restore test, against the IRP's terms and any POA&M item still open.
+
 ---
 
 ## 14. Maintenance

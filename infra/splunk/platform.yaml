@@ -170,6 +170,32 @@ retention:
   headroom: 1.25
   # An index with no planned volume still gets this much on each indexer.
   min_index_gb_per_day: 1
+# Alert and detection records, kept apart from the telemetry. DE-3.2.4, under CMP Section 13.
+#
+# Findings, risk events, and analyst dispositions outlive the logs that produced them, so
+# they stay searchable for searchable_days, three years, against the logs' one. They are
+# small, so the longer period costs little. Enterprise Security writes findings to its
+# notable index and risk events to its risk index. Each day the archive report writes every
+# finding an analyst dispositioned the day before to records_index as one record that
+# stands alone, with the fields below, so it still reads once its logs age out. render.py
+# stamps each detection's findings with kestrel_rule_version, the hash of its definition,
+# so a record names the rule as it stood when it fired. Incident records follow the IRP,
+# which keeps them for the life of the system, and the longer period governs. The object-
+# locked copy takes these indexes too, under indexes: all above.
+alert_retention:
+  searchable_days: 1095
+  # Enterprise Security's own indexes, whose retention KESTREL sets here, and the archive.
+  indexes: [notable, risk]
+  records_index: kestrel_alert_records
+  # NOTIONAL: planning figures for the daily volume of each index.
+  gb_per_day: { notable: 1, risk: 1, kestrel_alert_records: 1 }
+  # What every archived record carries: the rule and its version, the asset's owner, team,
+  # and criticality from the asset lookup, the time window that matched, the analyst's
+  # disposition and its reason, and the incident record it led to, if any. The matched
+  # fields travel with the finding's own fields, which the archive keeps whole.
+  record_fields: [rule_name, kestrel_rule_version, asset_owner, asset_team, asset_criticality, window_start, window_end, disposition, disposition_reason, analyst, incident_record]
+  archive_schedule: "15 1 * * *"
+  review: Periodic (Annual)
 # All security telemetry also goes to the CSSP. RS-1.7.2 and DE-3.2.3.
 #
 # Every indexer indexes what it receives and forwards a copy to the CSSP's receiver, so

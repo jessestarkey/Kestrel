@@ -1,4 +1,4 @@
-# Security awareness and role-based training, as data. GV-2.3.1, GV-2.3.3, and GV-2.3.4,
+# Security awareness and role-based training, as data. GV-2.3.1 to GV-2.3.4,
 # under the Security Awareness and Training Procedures (the ISSM's training procedures).
 #
 # DoD delivers the baseline cyber awareness and CUI courses, and KESTREL writes none of
@@ -170,3 +170,66 @@ baseline_only:
   - { bundle: partner-user, reason: "Partners are trained by their own nation under the memorandum of agreement, and see only released products" }
   - { bundle: cssp-analyst, reason: The CSSP trains and qualifies its analysts under its service agreement }
   - { bundle: penetration-tester, reason: The testing provider qualifies its testers under the engagement's contract and rules of engagement }
+
+# Simulated social engineering exercises (GV-2.3.2), under Section 4 of the training
+# procedures. KESTREL runs no mail system of its own for its people, so the phishing
+# rounds are inherited from the parent organization's and the performer's enterprise email,
+# each of which phishes its own staff and returns per-person results by DoD ID number.
+# KESTREL runs its own pretext test against the service desk, since a pretexted reset is
+# the attack that reaches KESTREL's accounts most directly. exercise_followup.py decides
+# from each round's results who takes the refresher, whose repeat failure goes to their
+# team lead and the ISSM, and which team gets a briefing. check_exercises.py holds this
+# section to the training procedures and the enrollment register.
+exercises:
+  cadence: Periodic (Semi-Annual)
+  owner: Security Team (ISSM)
+  programs:
+    - id: phishing-parent
+      kind: phishing
+      run_by: The parent organization's enterprise email
+      inherited: true
+      statuses: [government]
+      delivery: evidence/GV-2.3.2/delivery-parent-phishing.md
+    - id: phishing-performer
+      kind: phishing
+      run_by: The performer's enterprise email
+      inherited: true
+      statuses: [performer]
+      delivery: evidence/GV-2.3.2/delivery-performer-phishing.md
+    - id: pretext-reset
+      kind: pretext
+      run_by: Security Team (ISSM)
+      inherited: false
+      bundles: [it-operations]
+      # A caller or a service desk request claiming to be an administrator who has lost a
+      # card, asking for a reset, an enrollment change, or a group change without the
+      # verification Service Desk Identity Verification teaches.
+      scenarios: [account reset by phone, enrollment change by request, group membership change by request]
+  # Statuses no round reaches, and why. Their own organizations train and test them.
+  not_exercised:
+    - { status: cssp, reason: The CSSP tests its own analysts under its service agreement }
+    - { status: penetration-tester, reason: The testing provider tests its own staff under the engagement's contract }
+    - { status: vendor, reason: Vendor engineers hold one case's access for at most 30 days }
+    - { status: partner, reason: A partner nation trains and tests its own users under the memorandum of agreement }
+  # Each result a round records, and which count as a failure.
+  results:
+    phishing: [reported, no-action, clicked, submitted]
+    pretext: [refused-and-reported, refused, complied]
+  failures: [clicked, submitted, complied]
+  follow_up:
+    # A person who fails takes the refresher within due_days, recorded like any course.
+    refresher:
+      id: social-engineering-refresher
+      title: Recognizing and Reporting Social Engineering at KESTREL
+      owner: Security Team (ISSM)
+      due_days: 14
+    # A person who fails repeat_rounds rounds in a row goes to their team lead and the ISSM.
+    repeat_rounds: 2
+    # A team whose failure rate in a round passes this share gets a briefing within
+    # briefing_days, unless the round tested fewer than min_team people from it.
+    team_failure_percent: 10
+    min_team: 5
+    briefing_days: 30
+    # A missed refresher goes to the team lead and the ISSM. It does not suspend the
+    # account, since the baseline training that gates access is still current.
+    missed_refresher: escalate

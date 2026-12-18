@@ -16,6 +16,7 @@ access = {
 # The evidence filing job's runner, as in spokes/common.tfvars.
 workload_principal_ids = {
   runner-platform = "00000000-0000-0000-0000-000000000211"
+  runner-release  = "00000000-0000-0000-0000-000000000216"
 }
 
 tags = {

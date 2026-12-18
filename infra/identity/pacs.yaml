@@ -1,0 +1,61 @@
+# Physical access derived from the identity record. ID-1.10.1, under AMP Section 4.
+#
+# KESTREL runs no physical access control system. The PSO runs the ones at the data center
+# and each operating site, and the parent organization's facility runs the one at the
+# alternate site. Each imports a daily roster KESTREL builds from the directory, so a badge
+# authorization comes from the same identity record and role as the person's logical
+# access. pacs_roster.py builds the roster from the directory's anchored accounts, and
+# check_pacs.py holds this file to the entitlement catalog, the role catalog, and the
+# delivery records. Provisioning and removal in step with the account lifecycle, and the
+# correlation of badge events with sign-ins, follow in Phase 3 (ID-1.10.2 and ID-1.10.3).
+# NOTIONAL: the systems, areas, and terms are invented.
+
+# The person's anchor, which every roster row and every badge record carries. The badge
+# office registers each CAC in its system and links it to the roster by the DoD ID number,
+# so KESTREL never handles a card identifier itself.
+anchor: dod_id
+
+# Each site's system, who runs it, and the record of what that party agreed to deliver.
+systems:
+  - site: datacenter
+    name: Mission data center
+    operator: the PSO
+    delivery: evidence/ID-1.10.1/delivery-pso-pacs.md
+  - site: os1
+    name: Operating site 1
+    operator: the PSO
+    delivery: evidence/ID-1.10.1/delivery-pso-pacs.md
+  - site: os2
+    name: Operating site 2
+    operator: the PSO
+    delivery: evidence/ID-1.10.1/delivery-pso-pacs.md
+  - site: alternate-site
+    name: Alternate site
+    operator: the parent organization's facility
+    delivery: evidence/ID-1.10.1/delivery-alternate-site-pacs.md
+
+# The controlled areas KESTREL's roles reach, and what grants each. An area is granted by
+# an entitlement bundle or a privileged tier, never by a person's name, so a change of role
+# changes the badge with the next roster. Fleet Operations crews rotate between the two
+# operating sites, so their bundles reach both.
+areas:
+  - { id: dc-floor, site: datacenter, name: Data center floor, bundles: [platform-operator, it-operations] }
+  - { id: dc-intake, site: datacenter, name: Media intake room, bundles: [data-engineer] }
+  - { id: dc-tier0, site: datacenter, name: Tier 0 cage and privileged access workstation room, tiers: [tier0] }
+  - { id: alt-cage, site: alternate-site, name: KESTREL cage, bundles: [platform-operator], tiers: [tier0] }
+  - { id: os1-stations, site: os1, name: Ground control station room, bundles: [uas-operator, ot-maintainer] }
+  - { id: os1-launch, site: os1, name: Launch and recovery area, bundles: [uas-operator, ot-maintainer] }
+  - { id: os2-stations, site: os2, name: Ground control station room, bundles: [uas-operator, ot-maintainer] }
+  - { id: os2-launch, site: os2, name: Launch and recovery area, bundles: [uas-operator, ot-maintainer] }
+
+# The only fields a roster row carries. Citizenship and personnel category stay out, since
+# the badge office reads them from the card's own record when it registers the card.
+roster:
+  fields: [dod_id, display_name, team, areas]
+  # Built daily after the personnel sync, attached with its SHA-384 hash to the standing
+  # Physical Access Roster request in the service desk, which the badge offices read from
+  # the parent organization's managed devices through the access proxy (KESTREL-ISA-2027-04).
+  request_type: Physical Access Roster
+  runs: daily
+  # A person absent from the roster loses every area at the next import.
+  absent_means: remove

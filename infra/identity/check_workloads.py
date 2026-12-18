@@ -120,8 +120,8 @@ ROTATED = {s['name'] for s in yaml.safe_load(open(os.path.join(INFRA, 'identity'
 USER_ROLES = {'Key Vault Crypto User', 'Key Vault Crypto Service Encryption User', 'Key Vault Secrets User'}
 for w in reg['identities']:
     grants, roles, evidence = w.get('vault_grants', []), w.get('azure_roles', []), w.get('evidence_grants', [])
-    if evidence and (evidence != ['append'] or w['name'] != 'runner-platform'):
-        errors.append(f"{w['name']}: only the evidence filing job's runner may hold an evidence grant, and only append, not {evidence}")
+    if evidence and (evidence != ['append'] or w['name'] not in ('runner-platform', 'runner-release')):
+        errors.append(f"{w['name']}: only the evidence filing and collection jobs' runners may hold an evidence grant, and only append, not {evidence}")
     mg = w.get('management_group_roles', [])
     if mg and (w['name'] != 'runner-landing-zone' or set(mg) - {'Contributor', 'Role Based Access Control Administrator'}):
         errors.append(f"{w['name']}: only the landing zone runner may hold management group roles, and only Contributor and the limited delegate role, not {mg}")

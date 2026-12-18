@@ -59,6 +59,7 @@ runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,mt1-prod
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,azure,mt2-prod/Contributor,review,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,graph,User.Read.All,review,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,graph,GroupMember.Read.All,review,0
+runner-release,00000000-0000-0000-0000-000000000216,Platform Team,evidence,append,review,0
 secret-rotator,00000000-0000-0000-0000-000000000223,Platform Team,vault,dtrack-db-username,splunk,1
 secret-rotator,00000000-0000-0000-0000-000000000223,Platform Team,vault,dtrack-db-password,splunk,1
 secret-rotator,00000000-0000-0000-0000-000000000223,Platform Team,vault,confluence-db-username,splunk,1

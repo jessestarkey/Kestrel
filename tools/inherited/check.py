@@ -13,10 +13,16 @@ The rules:
   (6) An open item past its needed-by date records when its owner chased the provider,
       a follow-up date no more than a quarter ahead, what KESTREL does meanwhile, and the
       fallback if the provider says no.
+  (7) Every provider KESTREL inherits from, other than a policy source, and every
+      interconnection agreement that names another AO, has reciprocity terms. Each
+      entry names the authority, an instrument that exists, what each side accepts,
+      the conditions each imposes, and how a change reaches each side, and records
+      when the terms were confirmed. A joint entry gives notice before a change takes
+      effect on either side. GV-5.12.4.
 
 Run from the repository root: python tools/inherited/check.py [path-to-register]
 """
-import datetime as dt, json, os, sys
+import datetime as dt, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +88,38 @@ for item in reg['open_items']:
     if item['status'] not in ('open', 'confirmed', 'refused'):
         errors.append(f'{iid}: status must be open, confirmed, or refused')
 
+# (7) Reciprocity and joint authorization terms.
+agreements = yaml.safe_load(open(os.path.join(ROOT, 'tools', 'interconnections', 'agreements.yaml'), encoding='utf-8'))['agreements']
+numbers = {a['number'] for a in agreements.values()}
+terms = reg.get('reciprocity') or []
+covered = {t.get('provider') for t in terms}
+for pid, p in providers.items():
+    if p.get('kind') != 'policy' and pid in cited and pid not in covered:
+        errors.append(f'{pid}: KESTREL inherits from it, and no reciprocity terms record what the AO accepts')
+for aid, a in agreements.items():
+    if re.search(r'\bAO\b', a['party']) and not any(t.get('kind') == 'joint' and a['number'] in str(t.get('instrument')) for t in terms):
+        errors.append(f"{aid}: its agreement names another AO, and no joint terms cite {a['number']}")
+for t in terms:
+    tid = t.get('id')
+    if t.get('provider') and t['provider'] not in providers:
+        errors.append(f'{tid}: names a provider not in the register')
+    if t.get('kind') not in ('reciprocity', 'joint'):
+        errors.append(f'{tid}: kind must be reciprocity or joint')
+    missing = [f for f in ('authority', 'instrument', 'kestrel_accepts', 'they_accept', 'recorded') if not t.get(f)]
+    cond, path = t.get('conditions') or {}, t.get('change_path') or {}
+    missing += [f'conditions.{s}' for s in ('kestrel_ao', 'other') if not cond.get(s)]
+    missing += [f'change_path.{s}' for s in ('from_them', 'to_them') if not path.get(s)]
+    if missing:
+        errors.append(f"{tid}: records no {', '.join(missing)}")
+    for n in re.findall(r'KESTREL-[A-Z]+-\d{4}-\d{2}', str(t.get('instrument'))):
+        if n not in numbers:
+            errors.append(f'{tid}: cites {n}, which is not in the interconnection agreement register')
+    if t.get('kind') == 'joint' and (not isinstance(t.get('notice_days'), int) or t['notice_days'] < 1 or str(path.get('to_them', '')).startswith('None')):
+        errors.append(f'{tid}: joint terms give notice before a change takes effect on either side')
+    rec = str(t.get('recorded', ''))
+    if rec != 'DATE-PENDING' and (not re.fullmatch(r'\d{4}-\d{2}-\d{2}', rec) or day(rec) > clock):
+        errors.append(f'{tid}: recorded must be a date on or before the demo clock')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
@@ -89,4 +127,5 @@ n = sum(len(v) for v in cited.values())
 openn = sum(i['status'] == 'open' for i in reg['open_items'])
 late = sum(i['status'] == 'open' and day(i['needed_by']) < clock for i in reg['open_items'])
 print(f"{len(providers)} providers current as of {clock}, covering {n} inherited control citations, "
-      f"{len(reg['open_items'])} provider items ({openn} open, {late} overdue with a follow-up and fallback)")
+      f"{len(reg['open_items'])} provider items ({openn} open, {late} overdue with a follow-up and fallback), "
+      f"{len(terms)} reciprocity and joint terms")

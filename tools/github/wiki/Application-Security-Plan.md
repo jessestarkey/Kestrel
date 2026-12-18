@@ -388,7 +388,7 @@ Candidate builds, the images a release tag names, are kept for 90 days, and deve
 
 ## 6. Runtime Protection and Vulnerability Disclosure
 
-*Traces to AP-5.8.1, AP-5.8.2, AP-5.9.2, and AP-5.10.1.*
+*Traces to AP-5.8.1, AP-5.8.2, AP-5.9.2, AP-5.10.1, and AP-5.11.1 to AP-5.11.3.*
 
 **Runtime secrets.** The same daily audit enumerates the secrets in each production cluster: values written into pod definitions, Kubernetes Secrets the pods mount, and secrets in each running image's layers, which Trivy scans. The [audit](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/runtime_secrets.py) reconciles them with the spoke's Key Vault and the [secrets register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/secrets.yaml). It also reads each vault secret's last read from the vault's audit log. A mounted Secret passes only when a SecretProviderClass syncs it from the vault or a cert-manager Certificate in the repository issues it. A vault secret nobody has read since a rotation more than 30 days old is idle.
 
@@ -410,6 +410,12 @@ Every event goes to Splunk. No application deviates from this default yet. A dev
 - **Allowed testing.** What the DoD program's policy permits. Denial of service, social engineering, and physical testing are never allowed.
 - **Response times.** DC3 acknowledges each report and sets disclosure timing. The Security Team triages each relayed report within 3 business days, and the fix follows the VPMP's deadlines.
 - **Intake.** DC3 relays reports to the Security Team's monitored Jira queue, which the Security Team lead owns. Each report is tracked to closure like a penetration test finding.
+
+**Evidence collection.** *Traces to AP-5.11.1.* The pipeline files its own evidence as each artifact is produced. The [evidence register](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/pipeline.yaml) names each artifact type, the job that writes it, and the activity whose work it records. At the end of each release pipeline, a collection job on the release runner fetches each type from its job and files it in the program evidence repository under the release's tag. A second job files each night's runtime audit results under the day's date. Each artifact carries its activity, outcome, and controls as metadata, with the release, environment, pipeline, production time, and SHA-384 hash. The controls come from the outcome's claims in the SADD, so no one tags an artifact by hand. A release pipeline missing a job the register names fails the collection, so a release never ships with a gap in its evidence.
+
+**Evidence freshness.** *Traces to AP-5.11.2.* A [freshness report](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/freshness.py) runs each night after the runtime audit's collection. A release's artifacts stay current while that release is the newest for its project, up to one year. The runtime audit's results stay current for two days, since the audit runs every night. An evidence record stays current for its activity's ConMon period plus 14 days of grace. The report places every control the Application focus area claims in one of three states: current, stale, or missing. Missing controls are listed first, since nothing supports them at all. Stale and missing controls go to the Platform Team's queue.
+
+**Evidence export.** *Traces to AP-5.11.3.* Each quarter, and on demand before an assessment, the Platform Team runs the [export](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/export.py). It writes the current evidence set as OSCAL 1.1.2 assessment results, with one observation per artifact or record and a link to it in the repository. The stale and missing controls travel with it as properties. The export records no findings, since a finding is the SCA's judgment in the traceability artifact. The flow is one way, so a correction is made at the source and reaches the next export.
 
 ---
 

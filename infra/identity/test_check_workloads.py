@@ -15,7 +15,7 @@ CASES = {
     'a name registered twice': ('  - name: runner-release\n', '  - name: runner-mt1\n'),
     'a team pipeline reaching a prod spoke': ('azure_roles: [{ spoke: mt1-devtest, role: Contributor }]', 'azure_roles: [{ spoke: mt1-prod, role: Contributor }]'),
     'a role broader than a pipeline needs': ('azure_roles: [{ spoke: ml-devtest, role: Contributor }]', 'azure_roles: [{ spoke: ml-devtest, role: Owner }]'),
-    'an evidence grant that could delete': ('evidence_grants: [append]', 'evidence_grants: [append, delete]'),
+    'an evidence grant that could delete': ("    azure_roles: [{ spoke: plat-devtest, role: Contributor }]\n    evidence_grants: [append]", "    azure_roles: [{ spoke: plat-devtest, role: Contributor }]\n    evidence_grants: [append, delete]"),
     'an evidence grant on a team runner': ('    azure_roles: [{ spoke: mt1-devtest, role: Contributor }]\n', '    azure_roles: [{ spoke: mt1-devtest, role: Contributor }]\n    evidence_grants: [append]\n'),
     'a vault administrator grant': ('{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Crypto User }', '{ spoke: plat-prod, kind: key, name: release-signing, role: Key Vault Administrator }'),
     'a grant on a key the vault does not hold': ('{ spoke: plat-prod, kind: key, name: release-signing,', '{ spoke: plat-prod, kind: key, name: release-signing-old,'),
