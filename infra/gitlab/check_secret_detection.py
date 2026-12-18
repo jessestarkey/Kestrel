@@ -58,6 +58,13 @@ allow = leaks.get('allowlist', {})
 stopwords = [w.lower() for w in allow.get('stopwords', [])]
 allowed = [re.compile(r) for r in allow.get('regexes', [])]
 samples = cfg.get('samples', {})
+
+
+def expand(text):
+    """Expand {repeat:X:N} into N copies of X, so a full-length sample need not be committed."""
+    return re.sub(r'\{repeat:(.):(\d+)\}', lambda m: m.group(1) * int(m.group(2)), text)
+
+
 for rule in leaks.get('rules', []):
     rid = rule['id']
     if not rid.startswith('kestrel-'):
@@ -70,11 +77,11 @@ for rule in leaks.get('rules', []):
         errors.append(f'{rid}: Gitleaks cannot run a lookaround')
         continue
     rx = re.compile(rule['regex'])
-    m = rx.search(s['finds'])
+    m = rx.search(expand(s['finds']))
     if not m:
         errors.append(f'{rid}: does not find its sample')
         continue
-    if rx.search(s['passes']):
+    if rx.search(expand(s['passes'])):
         errors.append(f'{rid}: flags its harmless sample')
     secret = m.group(rule.get('secretGroup', 0))
     if not any(w in secret.lower() for w in stopwords) and not any(a.search(secret) for a in allowed):

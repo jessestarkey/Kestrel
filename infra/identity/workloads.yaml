@@ -246,6 +246,51 @@ identities:
       - { spoke: dmz, kind: secret, name: edge-tls, role: Key Vault Secrets User }
       - { spoke: dmz, kind: secret, name: kestrel-root-ca, role: Key Vault Secrets User }
     azure_roles: []
+  # The training compute clusters' identity. Every training job authenticates as it, so no
+  # job holds a stored secret. AI-4.19.1, under infra/pipeline/training.yaml. Its data
+  # roles are granted per container by Training Environment Access Controls, and the
+  # clusters that carry it wait on provider item gpu-quota.
+  - name: ml-training
+    spoke: ml-devtest
+    mechanism: user-assigned-managed-identity
+    owner: ML Team
+    purpose: Training jobs on Azure Machine Learning compute clusters read their declared snapshots and write their run's output
+    vault_grants: []
+    azure_roles: []
+  # Each experimentation workspace's identity, one per data scientist, so a server reads
+  # only its own user's granted datasets. AI-3.1.1 and AI-3.1.2, under
+  # infra/kubernetes/jupyterhub/workspaces.yaml, whose check requires one per workspace.
+  # The container-scoped data roles come from each workspace's grants.
+  - name: ws-ingrid-solberg
+    spoke: ml-devtest
+    cluster: dev
+    mechanism: aks-workload-identity
+    namespace: experimentation-workspaces
+    service_account: ws-ingrid-solberg
+    owner: ML Team
+    purpose: Ingrid Solberg's experimentation workspace server
+    vault_grants: []
+    azure_roles: []
+  - name: ws-ana-ruiz
+    spoke: ml-devtest
+    cluster: dev
+    mechanism: aks-workload-identity
+    namespace: experimentation-workspaces
+    service_account: ws-ana-ruiz
+    owner: ML Team
+    purpose: Ana Ruiz's experimentation workspace server
+    vault_grants: []
+    azure_roles: []
+  - name: ws-sam-whitaker
+    spoke: ml-devtest
+    cluster: dev
+    mechanism: aks-workload-identity
+    namespace: experimentation-workspaces
+    service_account: ws-sam-whitaker
+    owner: ML Team
+    purpose: Sam Whitaker's experimentation workspace server
+    vault_grants: []
+    azure_roles: []
 
 # Directory service accounts, for data center and alternate site services that have no
 # native identity of their own. ID-3.2.1, ID-3.2.3, ID-3.2.4, and ID-3.2.5, under AMP

@@ -1,0 +1,160 @@
+# The training pipeline, for every training, data-loader, and feature-engineering
+# repository. AI-4.4.1, AI-4.5.1, AI-4.6.1, AI-4.6.2, AI-4.8.1, AI-4.9.1, AI-4.12.1,
+# AI-4.12.2, AI-4.15.1, AI-4.15.2, and AI-4.19.2, under infra/pipeline/training.yaml.
+#
+# Training code uses the same scanners as application code, so a training repository
+# includes the shared templates beside this one, and installs the training ruleset from
+# infra/gitlab/training/ as .gitlab/sast-ruleset.toml. The group's policies add the
+# pipeline integrity guard and secret detection to every pipeline without an include.
+# This file adds only what ML code needs:
+#   notebook-export         notebooks written as Python for SAST, refusing saved outputs
+#   training-job-gate       every job definition runs only scanned code, with no credential
+#   training-fuzz           coverage-guided fuzzing of each loader on change
+#   training-definitions    the definitions signed on the default branch after a merge
+#   .training-submit        verify, check pins and overrides, then submit with its digest
+#   training-drift          hourly, compare each job the workspace ran with its definition
+#   .ai-bom                 the AI-BOM from the finished run, attested to the model
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [training.gitlab-ci.yml, sast.gitlab-ci.yml, iac-scanning.gitlab-ci.yml,
+#              dependency-review.gitlab-ci.yml, container-scanning.gitlab-ci.yml,
+#              image-signing.gitlab-ci.yml, sbom.gitlab-ci.yml, policy-gate.gitlab-ci.yml]
+#   submit:  { extends: .training-submit, variables: { JOB: definitions/jobs/train.yml } }
+#   ai-bom:  { extends: .ai-bom, needs: [submit] }
+
+variables:
+  TRAINING_DEFINITIONS: definitions
+  NOTEBOOK_EXPORT_DIR: notebooks-sast
+  TRAINING_OVERRIDES: display_name,experiment_name,tags.kestrel.request
+  AML_WORKSPACE: mlw-kestrel-ml-devtest
+  AML_RESOURCE_GROUP: rg-kestrel-ml-devtest-training
+  AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+
+# AI-4.4.1. Runs before the SAST jobs, which scan its artifacts with the checkout.
+notebook-export:
+  stage: .pre
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - python3 infra/pipeline/scripts/notebook_export.py . "$NOTEBOOK_EXPORT_DIR"
+  artifacts:
+    paths: [notebooks-sast/]
+    expire_in: 30 days
+
+# AI-4.4.1 and AI-4.19.2.
+training-job-gate:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - test -d "$TRAINING_DEFINITIONS"
+    - fail=0; for job in $(find "$TRAINING_DEFINITIONS" -name '*.yml' -o -name '*.yaml'); do python3 infra/pipeline/scripts/training_job_gate.py . "$job" "$SAST_EXCLUDED_PATHS" || fail=1; done; exit $fail
+
+# AI-4.9.1. Each harness under fuzz/ runs for ten minutes on a change to the code it
+# covers, and the nightly schedule runs each for four hours. A crash saves its input as an
+# artifact for triage under AI-4.9.2.
+training-fuzz:
+  stage: test
+  image: artifactory.kestrel.mil/platform/ml-fuzz-base:2028.07.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      variables: { FUZZ_SECONDS: "14400" }
+    - changes: ["src/**/*", "fuzz/**/*"]
+      variables: { FUZZ_SECONDS: "600" }
+  script:
+    - fail=0; for h in fuzz/fuzz_*.py; do python3 "$h" -max_total_time="$FUZZ_SECONDS" -artifact_prefix=crashes/ "fuzz/corpus/$(basename "$h" .py)" || fail=1; done; exit $fail
+  artifacts:
+    when: always
+    paths: [crashes/]
+    expire_in: 90 days
+
+# AI-4.12.1. On the default branch after a merge, the manifest of every definition is
+# signed with the dev/test key through Key Vault, and published as a generic package the
+# project refuses to overwrite.
+training-definitions:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$AZURE_CLIENT_ID" && test -r "$AZURE_FEDERATED_TOKEN_FILE"
+    - python3 infra/pipeline/scripts/training_definition.py manifest "$TRAINING_DEFINITIONS" "$CI_PROJECT_PATH" "$CI_COMMIT_SHA" definitions.json
+    - cosign sign-blob --key "$DEVTEST_SIGNING_KEY" --tlog-upload=false --output-signature definitions.json.sig definitions.json
+    - for f in definitions.json definitions.json.sig; do curl -sSf --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$f" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/training-definitions/$CI_COMMIT_SHA/$f"; done
+
+# AI-4.6.2, AI-4.12.1, and AI-4.12.2. A project's submit job extends this. It verifies
+# the signed manifest for this commit, holds the run to the pin clock, refuses any
+# override outside the allowed list, and tags the job with its definition's digest.
+.training-submit:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - test -n "$JOB" && test -n "$AZURE_CLIENT_ID" && test -r "$AZURE_FEDERATED_TOKEN_FILE"
+    - for f in definitions.json definitions.json.sig; do curl -sSf --header "JOB-TOKEN: $CI_JOB_TOKEN" -o "$f" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/training-definitions/$CI_COMMIT_SHA/$f"; done
+    - cosign verify-blob --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --signature definitions.json.sig definitions.json
+    - DIGEST=$(python3 infra/pipeline/scripts/training_definition.py verify definitions.json "$TRAINING_DEFINITIONS" "$JOB")
+    - python3 infra/pipeline/scripts/training_definition.py overrides "$TRAINING_OVERRIDES" $SUBMIT_SETS
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - jf rt dl "vpmp-exports/training/$(cat training-image-digest.txt).json" training-findings.json --flat
+    - python3 infra/pipeline/scripts/training_pins.py "$(dirname "$JOB")/../environment/requirements.lock" training-findings.json "$(date -u +%F)"
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+    - az ml job create --file "$JOB" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" --set "tags.kestrel.definition_sha384=$DIGEST" "tags.kestrel.commit=$CI_COMMIT_SHA" "tags.kestrel.pipeline=$CI_PIPELINE_ID" $SUBMIT_SETS -o json > submitted.json
+  artifacts:
+    paths: [submitted.json]
+    expire_in: 1 year
+
+# AI-4.12.2. Each hour, every job the workspace started is compared with the signed
+# definition its tag names. A job with no tag, an unknown digest, or a field changed after
+# submission fails this job, which Splunk raises.
+training-drift:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $TRAINING_DRIFT == "true"
+  script:
+    - test -n "$AZURE_CLIENT_ID" && test -r "$AZURE_FEDERATED_TOKEN_FILE"
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+    - az ml job list -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" --max-results 200 -o json > jobs.json
+    - |
+      fail=0
+      for name in $(jq -r '.[] | select(.creation_context.created_at > (now - 7200 | todate)) | .name' jobs.json); do
+        az ml job show -n "$name" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" -o json > live.json
+        sha=$(jq -r '.tags["kestrel.commit"] // empty' live.json)
+        want=$(jq -r '.tags["kestrel.definition_sha384"] // empty' live.json)
+        def=""
+        if [ -n "$sha" ] && [ -n "$want" ]; then
+          for f in $(git ls-tree -r --name-only "$sha" "$TRAINING_DEFINITIONS"); do
+            [ "$(git show "$sha:$f" | sha384sum | cut -d' ' -f1)" = "$want" ] && def="$f"
+          done
+        fi
+        if [ -z "$def" ]; then echo "$name: no signed definition matches its tags"; fail=1; continue; fi
+        git show "$sha:$def" > record.yml
+        python3 infra/pipeline/scripts/training_definition.py compare record.yml live.json || { echo "$name: differs from $def"; fail=1; }
+      done
+      exit $fail
+
+# AI-4.15.1 and AI-4.15.2. A project's AI-BOM job extends this once the run's artifact is
+# collected. The AI-BOM comes from the run's own record, and is attested to the model's
+# OCI artifact by digest, beside its signature.
+.ai-bom:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$MODEL_ARTIFACT" && test -r run-record.json && test -r model.safetensors
+    - 'case "$MODEL_ARTIFACT" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "describe only a model in Artifactory, by digest: $MODEL_ARTIFACT"; exit 1;; esac'
+    - python3 infra/pipeline/scripts/ai_bom.py generate run-record.json environment/requirements.lock model.safetensors ai-bom.cdx.json
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type cyclonedx --predicate ai-bom.cdx.json --tlog-upload=false "$MODEL_ARTIFACT"
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$MODEL_ARTIFACT" > /dev/null
+  artifacts:
+    paths: [ai-bom.cdx.json]
+    expire_in: 1 year

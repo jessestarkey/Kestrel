@@ -349,7 +349,7 @@
 
 **Selected Tool / Product / Service:** JupyterHub on AKS, Azure Kubernetes Service, Azure Virtual Desktop
 
-**Environment-Specific Tailoring:** JupyterHub spawns an individual notebook server per data scientist on an isolated-size node pool in ML Dev/Test. It is reached only from the ML host pool in Azure Virtual Desktop, so notebook output stays in the session. Each server sees only its user's approved datasets, and downloads are disabled.
+**Environment-Specific Tailoring:** JupyterHub spawns an individual notebook server per data scientist on ML Dev/Test's dev cluster, whose nodes run on the spoke's dedicated hosts. It is reached only from the ML host pool in Azure Virtual Desktop, so notebook output stays in the session. Each server sees only its user's approved datasets, and downloads are disabled.
 
 **Accountable Team:** ML Team
 
@@ -675,7 +675,7 @@
 
 **Selected Tool / Product / Service:** Fuzzing harnesses (libFuzzer, AFL++, Jazzer)
 
-**Environment-Specific Tailoring:** libFuzzer, AFL++, and Jazzer fuzz the data loaders for each payload vendor's raw formats, federated updates, and IL6 releases on each change. These are the inputs the pipeline did not produce itself.
+**Environment-Specific Tailoring:** libFuzzer, through Atheris for Python loaders, AFL++, and Jazzer fuzz the data loaders for each payload vendor's raw formats, federated updates, and IL6 releases on each change. These are the inputs the pipeline did not produce itself.
 
 **Accountable Team:** ML Team, on Platform Team tooling
 

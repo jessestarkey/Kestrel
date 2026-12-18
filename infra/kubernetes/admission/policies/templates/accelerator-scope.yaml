@@ -1,0 +1,63 @@
+# Only the namespaces the AISP names may schedule onto accelerators, so a GPU node never
+# runs a workload outside the ML estate. AI-4.8.2, under AISP Section 6. Pod Security's
+# restricted profile already refuses privileged pods and host paths, including the
+# device nodes under /dev, so a pod reaches a GPU only through the device plugin's
+# resource, which this rule scopes.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: kestrelacceleratorscope
+spec:
+  crd:
+    spec:
+      names:
+        kind: KestrelAcceleratorScope
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            resources:
+              type: array
+              items: { type: string }
+            namespaces:
+              type: array
+              items: { type: string }
+            exemptions:
+              type: array
+              items:
+                type: object
+                properties:
+                  image: { type: string }
+                  decision: { type: string }
+                  expires: { type: string }
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package kestrelacceleratorscope
+
+        containers[c] { c := input.review.object.spec.containers[_] }
+        containers[c] { c := input.review.object.spec.initContainers[_] }
+
+        namespace := ns {
+          ns := input.review.object.metadata.namespace
+        } else := ns {
+          ns := input.review.namespace
+        }
+
+        allowed { namespace == input.parameters.namespaces[_] }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          r := input.parameters.resources[_]
+          object.get(c, ["resources", "limits", r], null) != null
+          not allowed
+          msg := sprintf("container %v: requests %v outside the namespaces AISP Section 6 allows onto accelerators", [c.name, r])
+        }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          r := input.parameters.resources[_]
+          object.get(c, ["resources", "requests", r], null) != null
+          not allowed
+          msg := sprintf("container %v: requests %v outside the namespaces AISP Section 6 allows onto accelerators", [c.name, r])
+        }

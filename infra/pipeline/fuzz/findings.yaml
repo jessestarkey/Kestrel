@@ -1,0 +1,19 @@
+# Training pipeline fuzz findings, as triaged. AI-4.9.2, under infra/pipeline/training.yaml.
+#
+# Each crash, hang, or sanitizer report from the training-fuzz job is triaged here, with
+# its reproducing input attached by digest. Exploitability is judged before priority, and
+# priority comes from training.yaml's triage table: whether an approved source could
+# deliver the input, and whether it corrupts memory or runs code. Each finding goes to the
+# owning team with a remediation date. Most close as an upstream report plus a local
+# mitigation, usually a format restriction or a check before the parse, and the
+# disposition records both. check_training.py holds each finding to the table.
+#
+# Each entry:
+#   id, target (an FZ- target), kind (crash, hang, or sanitizer), found (date),
+#   reproducer (sha256 of the input, stored with the job's artifacts and in the ML
+#   project's issue), approved_source_reachable (true or false) with reasoning,
+#   exploitability, priority, owner, due, disposition { upstream, local_mitigation },
+#   status (open or closed), closed (date, when closed).
+#
+# The harnesses start running as each loader is built, so nothing has been triaged yet.
+findings: []

@@ -1,0 +1,95 @@
+# KESTREL's experimentation workspaces. AI-3.1.1 and AI-3.1.2.
+#
+# JupyterHub on ML Dev/Test's dev cluster gives each data scientist an individual
+# notebook server in the experimentation-workspaces namespace, reached only through the
+# ML host pool in Azure Virtual Desktop. render.py writes the hub's Helm values from this
+# file, and check.py holds it to the AISP, the flow map, and the admission rules.
+#
+# Workspace. A workspace is opened for one line of work and lasts until that line of work
+# ends, at most max_days. The server itself is culled after an idle hour and restarts on
+# the next login with its home volume intact, so a researcher keeps a week of state. When
+# the line of work ends or expires, reclaim.py lists the server and its volume, and the
+# hub's administrator deletes both.
+#
+# Data. Each workspace is granted only the working copies its line of work names. A
+# working copy is a de-identified or subset copy of a training snapshot, with the handling
+# of the snapshot it came from. A raw pre-transformation store is granted only with a
+# recorded need and the ML Team lead's approval. Grants are re-attested each quarter by
+# the ML Team lead, and a grant not re-attested by its due date is removed.
+#
+# Each opened and attested date is the day this batch is recorded on the demo clock.
+#
+# NOTIONAL: KESTREL is fictional, so the people, datasets, and dates are invented. The
+# image digests are placeholders until the images are built and signed.
+
+hub:
+  chart: jupyterhub/jupyterhub
+  chart_version: 4.2.0
+  namespace: experimentation-workspaces
+  cluster: ml-devtest-dev
+  # The ML host pool's session hosts are the only clients, through the cluster's internal
+  # ingress gateway.
+  reached_from: ML host pool in Azure Virtual Desktop
+  authenticator: Entra ID, through the ML workspaces app registration
+  images:
+    hub: artifactory.kestrel.mil/platform/jupyterhub-hub:4.2.0@sha256:1111111111111111111111111111111111111111111111111111111111111111
+    proxy: artifactory.kestrel.mil/platform/configurable-http-proxy:4.6.3@sha256:2222222222222222222222222222222222222222222222222222222222222222
+    notebook: artifactory.kestrel.mil/platform/ml-notebook:2028.07.1@sha256:3333333333333333333333333333333333333333333333333333333333333333
+
+workspace:
+  idle_cull_seconds: 3600
+  # The longest a server runs before it is stopped, idle or not. The home volume stays.
+  max_server_seconds: 43200
+  # The longest a line of work, and so a workspace and its volume, may last.
+  max_days: 120
+  home_gi: 50
+  cpu_limit: 8
+  memory_limit_gi: 64
+  # GPU notebook profiles wait on provider item gpu-quota. Until then, every server runs
+  # on the CPU node pool.
+  gpu: false
+  # Downloads are turned off in JupyterLab through page_config.json, which the notebook
+  # image carries in its read-only system configuration. The browser runs inside
+  # the VDI session, whose drive and clipboard redirection are off, which is the boundary
+  # that keeps output off the laptop.
+  disabled_plugins:
+    - "@jupyterlab/docmanager-extension:download"
+    - "@jupyterlab/filebrowser-extension:download"
+
+attestation:
+  cadence: Periodic (Quarterly)
+  attester: ML Team lead
+  next_due: 2028-12-31
+
+# Datasets a workspace may be granted. kind is working-copy or raw. A working copy names
+# the snapshot it came from and how it was reduced.
+datasets:
+  - { id: eoir-2028q2-deid, kind: working-copy, source: eoir-2028q2, reduction: "People blurred, positions coarsened to 1 km", container: wc-eoir-2028q2-deid }
+  - { id: rf-2028q2-subset, kind: working-copy, source: rf-2028q2, reduction: "One week of captures, emitter identifiers hashed", container: wc-rf-2028q2-subset }
+  - { id: eoir-2028q2, kind: raw, container: raw-eoir-2028q2 }
+  - { id: rf-2028q2, kind: raw, container: raw-rf-2028q2 }
+
+# Each researcher's open line of work, with the grants it needs.
+workspaces:
+  - user: ingrid.solberg
+    line_of_work: Backbone comparison for cloud detection
+    opened: DATE-PENDING
+    ends: 2028-11-30
+    grants:
+      - { dataset: eoir-2028q2-deid, approved_by: ML Team lead, attested: DATE-PENDING }
+  - user: ana.ruiz
+    line_of_work: RF emitter classifier features
+    opened: DATE-PENDING
+    ends: 2028-11-15
+    grants:
+      - { dataset: rf-2028q2-subset, approved_by: ML Team lead, attested: DATE-PENDING }
+  - user: sam.whitaker
+    line_of_work: Label noise study on raw EO/IR frames
+    opened: DATE-PENDING
+    ends: 2028-12-01
+    grants:
+      - { dataset: eoir-2028q2-deid, approved_by: ML Team lead, attested: DATE-PENDING }
+      - dataset: eoir-2028q2
+        approved_by: ML Team lead
+        attested: DATE-PENDING
+        need: Label errors cluster in frames the de-identification blurred, so the study must compare against the unblurred originals

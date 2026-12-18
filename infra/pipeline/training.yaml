@@ -1,0 +1,188 @@
+# KESTREL's training pipeline. AI-4.4, AI-4.5, AI-4.6, AI-4.8, AI-4.9, AI-4.12, AI-4.15,
+# and AI-4.19, under AISP Section 6.
+#
+# Training code goes through the same pipeline templates as application code, on the ML
+# Team's runner, with the additions only ML code needs. Every training repository
+# includes templates/training.gitlab-ci.yml, which in turn includes the shared SAST, IaC
+# scanning, dependency review, and image signing templates, so there is no second
+# toolchain. This file records what the training pipeline adds: the scanned set, the
+# training rules, the ML secret formats, the pin clock, the training platform baseline,
+# the fuzz targets, the signed definitions, the AI-BOM, and the training credentials.
+# check_training.py ties it to the template, the scripts, the rules, the plans, and the
+# identity registers.
+#
+# Training itself waits on the GPU clusters (provider item gpu-quota in
+# tools/inherited/providers.yaml), so the jobs that submit to Azure Machine Learning are
+# built and tested here and confirmed on the clusters when they exist.
+#
+# NOTIONAL: KESTREL is fictional, so the repositories, people, and dates are invented.
+
+template: infra/pipeline/templates/training.gitlab-ci.yml
+runner: ml
+
+# The training, data-loader, and feature-engineering repositories. A repository joins
+# this list when it is created, and its first full-history sweep runs that week.
+repositories:
+  - { project: ml/detection-training, owner: ML Team, holds: [training, data-loader], models: [onboard-detection, cloud-detection] }
+  - { project: ml/person-detection-training, owner: ML Team, holds: [training, data-loader], models: [person-detection] }
+  - { project: ml/feature-engineering, owner: ML Team, holds: [feature-engineering] }
+  - { project: ml/federated-aggregation, owner: ML Team, holds: [data-loader] }
+
+# AI-4.4.1. The scanned set is every file a training job may run. The job gate refuses a
+# job whose code directory reaches outside it, and notebooks reach SAST only as the
+# Python notebook_export.py writes from them.
+scanned_set:
+  definitions_dir: definitions
+  sast_excluded_paths: "spec, test, tests, tmp"
+  notebook_export_dir: notebooks-sast
+  gate: infra/pipeline/scripts/training_job_gate.py
+  export: infra/pipeline/scripts/notebook_export.py
+
+# AI-4.4.1 and AI-4.4.2. The shared SAST template with the training ruleset, which passes
+# the coding standard's rules and the training rules as one file.
+sast:
+  ruleset: infra/gitlab/training/sast-ruleset.toml
+  rules: infra/gitlab/training/kestrel-training-rules.yml
+  sources: [infra/gitlab/semgrep/coding-standard.yml, infra/gitlab/semgrep/ml-training.yml]
+  # The approval policy blocks these, as for application code.
+  blocking: [critical, high]
+  # Rules the quarterly tuning may never turn off or dismiss in bulk: deserialization,
+  # dynamic execution, subprocess, and import-time network fetches.
+  strict_rules: [kestrel-python-pickle, kestrel-python-eval, kestrel-python-shell, kestrel-ml-numpy-pickle,
+                 kestrel-ml-pandas-pickle, kestrel-ml-remote-code, kestrel-ml-torch-hub,
+                 kestrel-ml-import-time-fetch, kestrel-ml-notebook-shell, kestrel-ml-notebook-install]
+  # AI-4.4.2. Generic rules turned off for training code, and findings accepted in
+  # training code, each with its reason, approver, and review date. Generic numeric and
+  # array rules are the expected candidates. None is turned off before the first quarter
+  # of findings shows which ones raise noise in tensor code.
+  tuning:
+    review_cycle: Periodic (Quarterly)
+    disabled_rules: []
+    accepted_findings: []
+
+# AI-4.5.1 and AI-4.5.2. Training repositories are in the KESTREL group, so the four
+# secret scanning points in infra/gitlab/secret-detection/ already cover them. These are
+# the ML formats the program's rules add to Gitleaks' defaults.
+secret_detection:
+  settings: infra/gitlab/secret-detection/settings.yaml
+  ml_rules: [kestrel-wandb-api-key, kestrel-mlflow-token, kestrel-storage-account-key, kestrel-s3-secret-key]
+  default_ml_rules: [huggingface-access-token, huggingface-organization-api-token]
+  # The first sweep of each training repository's history, with the ML rules. The
+  # training repositories are created in Phase 2, so this repository's own history stands
+  # in for them, as it did for AP-2.4.2, and each training repository is swept the week
+  # it is created. A credential found is rotated first, since removing it from history
+  # leaves every clone holding it.
+  sweeps:
+    - repository: Kestrel, standing in for the training repositories
+      tool: gitleaks v8.24.2, with gitleaks.toml
+      notebooks_scanned: true
+      # Run over a clone at commit 9fe01d57, 287 commits, with the ML rules added. The ML
+      # rules matched nothing. Two matches from the default and program rules were test
+      # values added after the AP-2.4.2 sweep. The repository holds no notebook yet, and
+      # Gitleaks reads a notebook's JSON as text, outputs included.
+      commit: 9fe01d57
+      findings:
+        - rule: hashicorp-tf-password
+          file: infra/landing-zone/vdi/tests/vdi.tftest.hcl
+          verdict: false-positive
+          reason: A test-only build password in a mocked OpenTofu test, now allowlisted by exact value
+        - rule: kestrel-splunk-hec-token
+          file: infra/gitlab/test_check_secret_detection.py
+          verdict: false-positive
+          reason: A made-up token the secret detection test uses to prove an unallowlisted sample is reported, so it is not allowlisted
+      rotated: []
+
+# AI-4.6.1. The resolved set is scanned, never the declared one.
+dependencies:
+  merge_request: infra/pipeline/templates/dependency-review.gitlab-ci.yml
+  image_scan: jf docker scan, against Xray's training watch, on the pushed training image by digest
+  daily_rescan: "0 4 * * *"
+  covers: [Python packages from the lock file, native libraries in the image, the accelerator toolkit]
+  pins: infra/pipeline/scripts/training_pins.py
+
+# AI-4.6.2. VPMP Section 1's clock for AI training dependencies, by remediation tier.
+# check_training.py holds it to the VPMP's table.
+pin_clock:
+  3-day-triage: { stop_new_runs: true }
+  3-day: { stop_new_runs: true }
+  14-day: { days: 30 }
+  60-day: { days: 90 }
+  next-upgrade: { days: 180, until_refresh: true }
+pin_report:
+  cadence: Periodic (Monthly)
+  owner: ML Team
+  reader: ISSO
+
+# AI-4.8.1 and AI-4.8.2. The training platform's rules on top of the IL5 secure
+# configuration and KMP rules every module meets. Conftest runs the plan rules on every
+# plan, and admission runs the cluster rule on every pod.
+iac:
+  scanner: GitLab IaC Scanning with KICS, from infra/pipeline/templates/iac-scanning.gitlab-ci.yml
+  plan_rules: infra/policy/opa/training.rego
+  blocking: [critical, high]
+  accelerator_namespaces: [experimentation-workspaces]
+  rules:
+    - { id: TR-01, rule: Training nodes have no public IP address, enforced_by: plan }
+    - { id: TR-02, rule: Local authentication is off on every compute cluster, enforced_by: plan }
+    - { id: TR-03, rule: Every compute cluster is injected into the training subnet with public SSH off, enforced_by: plan }
+    - { id: TR-04, rule: Every compute cluster runs under a user-assigned training identity, enforced_by: plan }
+    - { id: TR-05, rule: No compute instance exposes a notebook endpoint, enforced_by: plan }
+    - { id: TR-06, rule: No dataset or checkpoint store allows anonymous reads, enforced_by: plan }
+    - { id: TR-07, rule: A blob data role is granted on one container and never a whole store, enforced_by: plan }
+    - { id: TR-08, rule: Accelerator node pools carry the accelerator taint, enforced_by: plan }
+    - { id: TR-09, rule: Only the namespaces listed here schedule onto accelerators, enforced_by: admission }
+  # An accepted deviation names its rule, resource, reason, compensating measures,
+  # approver, approval date, and expiry, at most 180 days out. The policy exception
+  # register reads them in place. None is accepted.
+  deviations: []
+
+# AI-4.9.1 and AI-4.9.2. Coverage-guided fuzzing of the loaders for inputs the pipeline
+# did not produce. Python harnesses run under Atheris, libFuzzer's Python engine, and
+# native decoders under libFuzzer and AFL++ with sanitizer builds. Each target's harness
+# calls the loader as the pipeline configures it.
+fuzz:
+  schedule: on every change to a target's code, and nightly for 4 hours per target
+  findings: infra/pipeline/fuzz/findings.yaml
+  targets:
+    - { id: FZ-01, input: Payload Vendor A's EO/IR frame files, loader: ml/detection-training, engine: libFuzzer through Atheris, native: the vendor SDK's frame decoder, under AddressSanitizer }
+    - { id: FZ-02, input: Payload Vendor B's RF capture files, loader: ml/detection-training, engine: libFuzzer through Atheris, native: the vendor SDK's capture reader, under AddressSanitizer }
+    - { id: FZ-03, input: Federated model updates from aircraft, loader: ml/federated-aggregation, engine: libFuzzer through Atheris, native: none }
+    - { id: FZ-04, input: Products released from the IL6 enclave, loader: ml/feature-engineering, engine: libFuzzer through Atheris, native: the archive and image readers, under AddressSanitizer }
+    - { id: FZ-05, input: Checkpoints entering as starting points, loader: ml/detection-training, engine: AFL++, native: the safetensors header parser }
+  # Priority from exploitability and reachability, with the days to a fix.
+  triage:
+    critical: { when: reproducible from a file an approved source could deliver, and memory corruption or code execution, days: 14 }
+    high: { when: reproducible from a file an approved source could deliver, days: 30 }
+    moderate: { when: reproducible only from a file no approved source produces, days: 90 }
+    low: { when: a hang or resource exhaustion with no corruption, days: 180 }
+
+# AI-4.12.1 and AI-4.12.2. Every Azure ML job and pipeline file under the definitions
+# directory is signed when it merges and verified before it is submitted.
+definitions:
+  script: infra/pipeline/scripts/training_definition.py
+  signing_key: devtest-signing
+  public_key: infra/crypto/signing/devtest-signing.pub
+  allowed_overrides: [display_name, experiment_name, tags.kestrel.request]
+  drift_schedule: "17 * * * *"
+  detections: infra/splunk/detections/training-pipeline.yaml
+
+# AI-4.15.1 and AI-4.15.2.
+ai_bom:
+  format: CycloneDX 1.6 JSON
+  script: infra/pipeline/scripts/ai_bom.py
+  fields: [dataset snapshot identifiers and content hashes, base model and its digest, hyperparameters, pinned packages, image digest, definition digest, environment hash, weights digest]
+  # CycloneDX has no field for these, so they are properties under the kestrel: prefix.
+  added_properties: [kestrel:hyperparameter:<name>, kestrel:payload-vendor-terms, kestrel:zone, kestrel:run-id, kestrel:definition-sha384, kestrel:environment-sha256, kestrel:registry-path]
+  storage: Attested with Cosign to the model's OCI artifact in Artifactory's model registry, keyed to its digest
+  readers: [the serving platforms' pull identities, the Certification to Field validation jobs, the Security Team and the SCA through Artifactory's read group]
+
+# AI-4.19.1 and AI-4.19.2. Training jobs authenticate as the compute cluster's
+# user-assigned identity. Any remaining secret comes from ML Dev/Test's Key Vault at run
+# time, and none does today.
+credentials:
+  identity: ml-training
+  mechanism: user-assigned-managed-identity
+  token: Entra access tokens from the cluster's managed identity endpoint, which the Azure SDK refreshes in-run before each expires
+  attribution: Every storage and registry client sets its user agent to the run ID, so each access log names the run
+  vault: kv-kestrel-ml-devtest
+  vault_secrets: []

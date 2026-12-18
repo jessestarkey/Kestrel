@@ -1,0 +1,18 @@
+# Applies accelerator scoping to every pod outside kube-system and gatekeeper-system, in
+# deny mode. The namespaces match infra/pipeline/training.yaml's iac.accelerator_namespaces.
+# AI-4.8.2.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KestrelAcceleratorScope
+metadata:
+  name: kestrel-accelerator-scope
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: [Pod]
+    excludedNamespaces: [kube-system, gatekeeper-system]
+  parameters:
+    resources: [nvidia.com/gpu, amd.com/gpu]
+    namespaces: [experimentation-workspaces]
+    exemptions: []

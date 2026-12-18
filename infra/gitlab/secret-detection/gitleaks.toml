@@ -47,6 +47,40 @@ regex = '''(?i)(?:jira|confluence|atlassian)[\w.-]{0,20}(?:token|pat)\w*\s*[:=]\
 secretGroup = 1
 keywords = ["jira", "confluence", "atlassian"]
 
+# ML platform credentials, which training and feature-engineering repositories hold the
+# names of. AI-4.5.1. Gitleaks' defaults cover Hugging Face tokens. These cover the rest of
+# the ML stack: a Weights and Biases key, which has no prefix, an MLflow tracking token,
+# an Azure storage account key in a connection string, and a lakeFS or StorageGRID secret
+# key, which the default AWS rule misses because it matches only the key ID.
+[[rules]]
+id = "kestrel-wandb-api-key"
+description = "Weights and Biases API key"
+regex = '''(?i)wandb[\w.-]{0,20}key\w*\s*[:=]\s*["']?([0-9a-f]{40})\b'''
+secretGroup = 1
+keywords = ["wandb"]
+
+[[rules]]
+id = "kestrel-mlflow-token"
+description = "Literal MLflow tracking token or password"
+regex = '''(?i)mlflow_tracking_(?:token|password)\s*[:=]\s*["']?([^\s"'$]{8,})'''
+secretGroup = 1
+keywords = ["mlflow_tracking"]
+
+[[rules]]
+id = "kestrel-storage-account-key"
+description = "Azure storage account key in a connection string"
+regex = '''AccountKey=([A-Za-z0-9+/]{86}==)'''
+secretGroup = 1
+keywords = ["accountkey"]
+
+[[rules]]
+id = "kestrel-s3-secret-key"
+description = "lakeFS or StorageGRID S3 secret access key"
+regex = '''(?i)(?:lakefs|storagegrid|s3)[\w.-]{0,30}secret[\w.-]{0,20}\s*[:=]\s*["']?([A-Za-z0-9/+]{40})\b'''
+secretGroup = 1
+keywords = ["lakefs", "storagegrid", "s3"]
+
+
 # Findings adjudicated as false positives by the Security Team, from the history sweep
 # in settings.yaml. Each regex matches one value exactly, so a real secret near it is
 # still found. Rule samples in settings.yaml carry the notionalsample stop word.
@@ -60,5 +94,7 @@ regexes = [
   '''^(?:00482a5a-887f-4fb3-b363-3b7fe8e74483|8b54135c-b56d-4d72-a534-26097cfdc8d8|12338af0-0e69-4776-bea7-57ae8d297424|b86a8fe4-44ce-4948-aee5-eccb2c155cd7|4633458b-17de-408a-b874-0445c86b69e6)$''',
   '''^test-only-passphrase$''',
   '''^5a1e0000-0000-4000-8000-00000000c0de$''',
+  '''^0{34}c0ffee$''',
+  '''^Test-only-passw0rd$''',
 ]
 stopwords = ["notionalsample"]

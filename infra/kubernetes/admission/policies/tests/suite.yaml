@@ -49,3 +49,10 @@ tests:
       - { name: a namespace that lost its default-deny policy, object: samples/portal-pod.yaml, inventory: [inventory/no-default-deny.yaml], assertions: [{ violations: 1 }] }
       - { name: a default-deny policy loosened to admit any caller, object: samples/portal-pod.yaml, inventory: [inventory/loosened-default-deny.yaml], assertions: [{ violations: 1 }] }
       - { name: a namespace outside the workload namespaces, object: samples/portal-pod.yaml, inventory: [inventory/not-a-workload-namespace.yaml], assertions: [{ violations: no }] }
+  - name: accelerator-scope
+    template: ../templates/accelerator-scope.yaml
+    constraint: ../constraints/accelerator-scope.yaml
+    cases:
+      - { name: a pod with no accelerator, object: samples/good.yaml, assertions: [{ violations: no }] }
+      - { name: a notebook server on a GPU in the workspaces, object: samples/gpu-notebook.yaml, assertions: [{ violations: no }] }
+      - { name: a GPU requested and limited in a mission namespace, reported once, object: samples/gpu-elsewhere.yaml, assertions: [{ violations: 1 }] }
