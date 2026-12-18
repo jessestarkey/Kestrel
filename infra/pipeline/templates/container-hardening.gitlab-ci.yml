@@ -1,5 +1,5 @@
 # Container hardening checks on every image and its runtime configuration, before it is
-# signed. AP-2.16.1 and AP-2.16.2.
+# signed. AP-2.16.1, AP-2.16.2, and ID-3.5.2.
 #
 # The scan job runs Trivy from its pinned image in Artifactory, with only its embedded
 # misconfiguration checks, so it needs no vulnerability database and no route outside
@@ -7,6 +7,10 @@
 #   - the pushed image's configuration, by digest, where its user is set
 #   - the release's Kubernetes manifests, rendered into MANIFESTS, where privilege,
 #     host access, capabilities, seccomp, and limits are set
+# The scan job also runs Trivy's secret scanner over every layer of the image, with its
+# built-in rules, and fails on any secret it finds, so an image holding a secret never
+# reaches the gate or a signature. Splunk keeps the job's events and raises the failure,
+# under infra/gitlab/secret-detection/surfaces.yaml.
 # The gate job then applies infra/policy/hardening/benchmark.yaml, and refuses the image
 # when a required check fails and no unexpired waiver covers it. The signing job needs the
 # gate, so a failing image is never signed, and admission refuses an unsigned image.
@@ -39,9 +43,10 @@ container-hardening-scan:
     - 'case "$IMAGE" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "check only an image in Artifactory, by digest: $IMAGE"; exit 1;; esac'
     - trivy image --skip-check-update --scanners misconfig --image-config-scanners misconfig --format json --output hardening-image.json "$IMAGE"
     - trivy config --skip-check-update --format json --output hardening-manifests.json "$MANIFESTS"
+    - trivy image --skip-check-update --scanners secret --exit-code 1 --format json --output secrets-image.json "$IMAGE"
   artifacts:
     when: always
-    paths: [hardening-image.json, hardening-manifests.json]
+    paths: [hardening-image.json, hardening-manifests.json, secrets-image.json]
     expire_in: 90 days
 
 container-hardening-gate:

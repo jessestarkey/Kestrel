@@ -1,0 +1,51 @@
+[
+ {
+  "ip": "10.10.4.11",
+  "dnsName": "dc-dns-01.kestrel.mil",
+  "port": "53",
+  "protocol": "UDP",
+  "pluginID": "34220"
+ },
+ {
+  "ip": "10.10.4.11",
+  "dnsName": "dc-dns-01.kestrel.mil",
+  "port": "22",
+  "protocol": "TCP",
+  "pluginID": "14272"
+ },
+ {
+  "ip": "10.10.8.11",
+  "dnsName": "dc-adds-01.kestrel.mil",
+  "port": "23",
+  "protocol": "TCP",
+  "pluginID": "11219"
+ },
+ {
+  "ip": "10.10.8.11",
+  "dnsName": "dc-adds-01.kestrel.mil",
+  "port": "50123",
+  "protocol": "TCP",
+  "pluginID": "34220"
+ },
+ {
+  "ip": "10.10.40.11",
+  "dnsName": "dc-app-01.kestrel.mil",
+  "port": "8080",
+  "protocol": "TCP",
+  "pluginID": "14272"
+ },
+ {
+  "ip": "10.20.120.30",
+  "dnsName": "",
+  "port": "9000",
+  "protocol": "TCP",
+  "pluginID": "11219"
+ },
+ {
+  "ip": "10.10.40.11",
+  "dnsName": "dc-app-01.kestrel.mil",
+  "port": "8080",
+  "protocol": "TCP",
+  "pluginID": "10180"
+ }
+]

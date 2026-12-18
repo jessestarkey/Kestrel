@@ -1,0 +1,40 @@
+# Where the inventory's asset context reaches security operations. DI-1.4.2.
+#
+# The asset inventory and its tags are kept by discovery and the owning teams (DI-1.1 to
+# DI-1.3). Each workflow below reads the context it needs from them where it acts, rather
+# than asking the asset-management tooling. check_operations.py confirms each named path
+# exists in this repository, and that each workflow reads the tags its decisions need.
+#
+#   reads     the inventory fields the workflow uses
+#   through   how it gets them
+#   built_in  the file that does it, or the plan section that sets the step
+#   decides   what the context changes in the workflow
+
+workflows:
+  - id: soc-monitoring
+    owner: Security Team
+    reads: [owner-team, segment, environment, exposure, mission-criticality]
+    through: Enterprise Security's kestrel_assets asset lookup, written each hour from the Assets export, which adds the asset's priority, business unit, and category to every finding
+    built_in: infra/inventory/assets_export.py
+    decides: The finding's urgency and who works it, and what the CSSP's analysts see about the asset
+
+  - id: configuration-findings
+    owner: Platform Team
+    reads: [owner-team, segment, environment, exposure]
+    through: The configuration drift job's inventory export, from the same Assets export
+    built_in: infra/drift/drift.py
+    decides: Each configuration finding's severity, deadline, and the team its service desk request goes to
+
+  - id: vulnerability-management
+    owner: Security Team
+    reads: [exposure, mission-criticality]
+    through: Labels on each VULN ticket, which ACAS intake sets from the asset's record, and which the hourly tiering job reads
+    built_in: infra/vpmp/tiers.yaml
+    decides: The remediation tier and deadline, since a public asset shortens it and a mission-critical or mission-essential one moves it up a tier
+
+  - id: incident-response
+    owner: Security Team
+    reads: [mission-criticality]
+    through: The incident record Enterprise Security opens, which carries the asset's owner, team, mission criticality, and recent changes from Assets
+    built_in: tools/github/wiki/Incident-Response-Plan.md
+    decides: The incident's severity floor and its response commitment, while the record's owner names the team that contains it

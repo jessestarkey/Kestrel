@@ -1,0 +1,88 @@
+# How KESTREL retires a resource, and what is reclaimed and checked before the record
+# closes. DI-2.3.1, under CMP Section 3.
+#
+# The owning team opens a Decommissioning request in Jira Service Management, which
+# carries the fields under record below. Each component class names how its storage is
+# sanitized, by whom, and what proves it was done. Media sanitization methods come from
+# tools/media/media.yaml, under Media Protection Procedures Section 3, so this file names
+# the media types and never restates the methods. Every class then reclaims the same
+# things, under reclaim. Before the record closes, decommission.py reads this repository's
+# registers for any reference to the retired asset, and the inventory export for its
+# record. The record closes only when both come back clean.
+# check_decommissioning.py holds this file to the media procedure, the CMP, and the tools.
+
+record:
+  service_desk: KESTREL Service Desk
+  request_type: Decommissioning
+  fields: [asset, owning team, reason, component class, data held, sanitization certificate, residue check, approver]
+  approver: The owning team's lead, and the ISSO for anything that held CUI or key material
+
+components:
+  - id: cloud-resource
+    what: Any Azure resource, a VDI session host and an AKS node pool included
+    owner: The owning team, through the Platform Team's pipeline
+    retire_by: Removing the resource from its OpenTofu root and applying, so the destroy is reviewed and recorded like any change
+    sanitize: The IL5 provider sanitizes the underlying media under its provisional authorization, as Media Protection Procedures Section 3 records
+    media: []
+    proof: The pipeline's apply log, showing the resource and its identities, grants, and vault objects destroyed
+    # A vault keeps a deleted key or secret for its soft delete retention, and purge
+    # protection stops anyone purging it sooner. The key is disabled at once, so nothing
+    # can use it, and Azure purges it when the retention ends.
+    key_retention_days: 90
+  - id: datacenter-server
+    what: A server, workstation, or storage array at the data center or alternate site
+    owner: IT Operations
+    retire_by: Removing it from Configuration Manager or the Ansible inventory, then from the rack
+    sanitize: Purged on site for reuse, or destroyed on site before it leaves
+    media: [hard-drive, solid-state-drive]
+    proof: The certificate of sanitization or destruction, signed by the performer and a verifier
+  - id: hsm
+    what: An nShield HSM
+    owner: Two Tier 0 administrators
+    retire_by: Removing it from the Security World after its keys are confirmed on the remaining HSMs
+    sanitize: Zeroized on site, and destroyed at its end of life
+    media: [hsm]
+    proof: The module's reported zeroized state, and the certificate of destruction
+  - id: key-loader
+    what: A datalink key loader
+    owner: Two key custodians
+    retire_by: Removing it from the key custodians' accountability record after its last fill
+    sanitize: Zeroized, then destroyed
+    media: [key-loader]
+    proof: The loader's reported zeroized state, and the certificate of destruction
+  - id: ground-station
+    what: A ground control station, from Phase 3
+    owner: Fleet Operations
+    retire_by: Removing it from the fleet register after its last sortie
+    sanitize: Datalink keys zeroized, and its disks destroyed
+    media: [station-disk, datalink-crypto-module]
+    proof: The crypto module's reported zeroized state, and the certificate of destruction
+  - id: aircraft
+    what: An aircraft, from Phase 3
+    owner: Fleet Operations
+    retire_by: Removing it from the fleet register after its last sortie
+    sanitize: Datalink keys zeroized, and its mission storage modules destroyed
+    media: [mission-storage-module, datalink-crypto-module]
+    proof: The crypto module's reported zeroized state, and the certificate of destruction
+
+# What every retirement reclaims, and where each is recorded, so decommission.py can look
+# for anything left behind. Each register is a file in this repository. The check also
+# reads every spoke's and root's values files, where an asset's settings live.
+values_files: ["infra/landing-zone/spokes/*.tfvars", "infra/network/*/*.tfvars"]
+reclaim:
+  - what: Workload identities and their grants
+    registers: [infra/identity/workloads.yaml]
+  - what: Service accounts and their vaulted credentials
+    registers: [infra/identity/secrets.yaml, infra/identity/credentials.yaml]
+  - what: Device and server certificates, which are revoked so the name cannot be reused
+    registers: [infra/crypto/pki/inventory.yaml]
+  - what: DNS records
+    registers: [infra/network/dns.yaml]
+  - what: Firewall and fabric rules naming the asset or its address
+    registers: [infra/network/rulebase.yaml, infra/network/nsg-rules.yaml, infra/network/flows.yaml]
+  - what: Backup jobs, which stop, while their copies age out under the backup retention
+    registers: [infra/backup/jobs.yaml]
+  - what: Monitoring and log forwarding
+    registers: [infra/splunk/sources.yaml]
+  - what: Fleet and OT device records
+    registers: [infra/identity/ot-devices.yaml]

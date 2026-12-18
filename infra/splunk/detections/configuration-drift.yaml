@@ -1,0 +1,152 @@
+# Configuration drift and unapproved services. DI-4.3.1 to DI-4.6.1, under CMP Sections 4
+# and 6, and infra/drift/monitoring.yaml.
+#
+# The hourly configuration drift job writes one line per finding, already rated and with
+# its owner, spoke, and queue. A critical or high finding goes to the on-call analyst,
+# and a medium or low one to the owning team through the asset-owners queue. Every
+# finding also opens a service desk request to its owner. The cluster detections read
+# kube-bench's and Gatekeeper's container logs, which the kube_runtime query brings in.
+detections:
+  - name: Foundation model deployment reachable or logging prompts
+    description: A foundation model deployment's public network access is back on, or its ContentLogging capability no longer reads false, so Microsoft may store prompts for review. The Security Team treats it as a possible spill of mission data until the ML team restores the setting and the provider's records are checked.
+    search: >-
+      index=azure sourcetype="kestrel:config:drift" kind=finding status=open severity=critical
+      | stats latest(detail) AS detail latest(first_seen) AS first_seen latest(fix_by) AS fix_by BY asset rule owner_team spoke
+    severity: critical
+    security_domain: access
+    schedule: "7 * * * *"
+    earliest: -70m
+    suppress_fields: [asset, rule]
+    drilldown:
+      name: The asset's drift results over the last week
+      search: index=azure sourcetype="kestrel:config:drift" asset="$asset$" earliest=-7d
+
+  - name: High configuration finding
+    description: An asset on a DMZ-facing or Tier 0 segment answers a service its asset type does not list or has drifted from its baseline, or a production storage or database service is open to public access or outside its network isolation. The Security Team takes it at once, and the owning team fixes it within 24 hours, under CMP Sections 4 and 6.
+    search: >-
+      index=azure sourcetype="kestrel:config:drift" kind=finding status=open severity=high
+      | stats latest(detail) AS detail latest(first_seen) AS first_seen latest(fix_by) AS fix_by BY monitor asset rule owner_team spoke
+    severity: high
+    security_domain: network
+    schedule: "7 * * * *"
+    earliest: -70m
+    suppress_fields: [asset, rule]
+    drilldown:
+      name: The asset's drift results over the last week
+      search: index=azure sourcetype="kestrel:config:drift" asset="$asset$" earliest=-7d
+
+  - name: Unapproved service on a program asset
+    description: A host answers a port no asset type it may be lists, outside the DMZ and Tier 0. The owning team disables the service, within 7 days in production and 30 days in dev/test, or asks for the service restriction policy to change through CMP Section 2.
+    search: >-
+      index=azure sourcetype="kestrel:config:drift" kind=finding status=open monitor=services (severity=medium OR severity=low)
+      | stats latest(detail) AS detail latest(severity) AS finding_severity latest(fix_by) AS fix_by latest(queue) AS owner_queue BY asset rule owner_team spoke
+      | eval kestrel_queue=owner_queue
+    severity: medium
+    security_domain: network
+    queue: owner
+    schedule: "7 * * * *"
+    earliest: -70m
+    suppress_fields: [asset, rule]
+    drilldown:
+      name: The host's service findings over the last week
+      search: index=azure sourcetype="kestrel:config:drift" monitor=services asset="$asset$" earliest=-7d
+
+  - name: Compute configuration drift
+    description: A virtual machine, VDI desktop, on-premises host, or cluster has drifted from its compute baseline, by a failed policy or Defender recommendation or by a STIG rule the ISSOs had accepted that is now open. The owning team restores the baseline or records a disposition on its service desk request.
+    search: >-
+      index=azure sourcetype="kestrel:config:drift" kind=finding status=open monitor=compute (severity=medium OR severity=low)
+      | stats latest(detail) AS detail latest(severity) AS finding_severity latest(fix_by) AS fix_by latest(queue) AS owner_queue BY asset rule owner_team spoke
+      | eval kestrel_queue=owner_queue
+    severity: medium
+    security_domain: endpoint
+    queue: owner
+    schedule: "7 * * * *"
+    earliest: -70m
+    suppress_fields: [asset, rule]
+    drilldown:
+      name: The asset's drift results over the last week
+      search: index=azure sourcetype="kestrel:config:drift" asset="$asset$" earliest=-7d
+
+  - name: Storage service drifted from its baseline
+    description: A cloud storage account or database server lost its access logging, or a dev/test one drifted toward public exposure or out of its network isolation. The owning team restores the baseline, and the Data Team checks the service's access logs for the gap.
+    search: >-
+      index=azure sourcetype="kestrel:config:drift" kind=finding status=open monitor=storage (severity=medium OR severity=low)
+      | stats latest(detail) AS detail latest(severity) AS finding_severity latest(fix_by) AS fix_by latest(queue) AS owner_queue BY asset rule owner_team spoke
+      | eval kestrel_queue=owner_queue
+    severity: medium
+    security_domain: access
+    queue: owner
+    schedule: "7 * * * *"
+    earliest: -70m
+    suppress_fields: [asset, rule]
+    drilldown:
+      name: The service's drift results over the last week
+      search: index=azure sourcetype="kestrel:config:drift" asset="$asset$" earliest=-7d
+
+  - name: Platform service drifted from its baseline
+    description: A managed platform service or an application's hosting no longer meets its baseline's network, authentication, encryption, or logging setting. The owning team restores it, or the change goes through CMP Section 2 if it was wanted.
+    search: >-
+      index=azure sourcetype="kestrel:config:drift" kind=finding status=open monitor=platform (severity=medium OR severity=low)
+      | stats latest(detail) AS detail latest(severity) AS finding_severity latest(fix_by) AS fix_by latest(queue) AS owner_queue BY asset rule owner_team spoke
+      | eval kestrel_queue=owner_queue
+    severity: medium
+    security_domain: access
+    queue: owner
+    schedule: "7 * * * *"
+    earliest: -70m
+    suppress_fields: [asset, rule]
+    drilldown:
+      name: The service's drift results over the last week
+      search: index=azure sourcetype="kestrel:config:drift" asset="$asset$" earliest=-7d
+
+  - name: Configuration drift job stale
+    description: The configuration drift job has written no result in more than two hours, so nothing is comparing the estate with its baselines. The Platform Team restarts the job on the key import host.
+    search: >-
+      | makeresults
+      | append [ search index=azure sourcetype="kestrel:config:drift" earliest=-24h | stats max(_time) AS last_result ]
+      | stats max(last_result) AS last_result
+      | eval age_hours=round((now() - coalesce(last_result, 0)) / 3600, 1)
+      | where age_hours > 2
+    severity: medium
+    security_domain: audit
+    schedule: "40 * * * *"
+    earliest: -24h
+    suppress_fields: [last_result]
+    drilldown:
+      name: The drift job's results over the last day
+      search: index=azure sourcetype="kestrel:config:drift" earliest=-24h
+
+  # kube-bench writes one JSON report per node a week. The totals sit at the top level or
+  # under Totals depending on the release, so both are read. Confirm on the first report.
+  - name: kube-bench node check failed
+    description: The weekly kube-bench run found a cluster node failing a CIS AKS Benchmark check, so the node has drifted from the cluster baseline. The Platform Team reimages the node pool or fixes the setting, and the Security Team reviews the check that failed.
+    search: >-
+      index=k8s sourcetype="mscs:kql" PodNamespace="kube-bench"
+      | spath input=LogMessage
+      | eval failed=coalesce('Totals.total_fail', total_fail)
+      | where failed > 0
+      | stats latest(failed) AS failed latest(_time) AS reported BY Computer
+    severity: medium
+    security_domain: endpoint
+    schedule: "20 4 * * 1"
+    earliest: -26h
+    suppress_fields: [Computer]
+    drilldown:
+      name: The node's kube-bench reports over the last month
+      search: index=k8s sourcetype="mscs:kql" PodNamespace="kube-bench" Computer="$Computer$" earliest=-30d
+
+  - name: Gatekeeper audit found a workload off the cluster baseline
+    description: Gatekeeper's audit found a running resource that violates a cluster baseline constraint, such as one admitted before the constraint or changed since. The owning team redeploys it from its release, and the Platform Team checks how it departed.
+    search: >-
+      index=k8s sourcetype="mscs:kql" PodNamespace="gatekeeper-system"
+      | spath input=LogMessage
+      | search event_type="violation_audited"
+      | stats count latest(_time) AS last_seen BY constraint_kind constraint_name resource_kind resource_namespace resource_name
+    severity: medium
+    security_domain: endpoint
+    schedule: "25 * * * *"
+    earliest: -70m
+    suppress_fields: [constraint_name, resource_namespace, resource_name]
+    drilldown:
+      name: The resource's audit violations over the last week
+      search: index=k8s sourcetype="mscs:kql" PodNamespace="gatekeeper-system" "$resource_name$" earliest=-7d

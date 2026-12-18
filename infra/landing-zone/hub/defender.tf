@@ -8,6 +8,25 @@ resource "azurerm_security_center_subscription_pricing" "key_vaults" {
   subplan       = "PerKeyVault"
 }
 
+# Defender CSPM assesses every resource in the hub subscription against the platform and
+# storage baselines, which the configuration drift job reads (DI-4.4 to DI-4.6). Its
+# agentless scanning reads each virtual machine's disk from a snapshot for plaintext
+# secrets, and its sensitive data discovery samples storage for credentials, with no
+# agent on either (ID-3.5.1 and ID-3.5.2). NOTIONAL: both extensions' availability in
+# Azure Government is confirmed on the live tenant.
+resource "azurerm_security_center_subscription_pricing" "cspm" {
+  tier          = "Standard"
+  resource_type = "CloudPosture"
+
+  extension {
+    name = "AgentlessVmScanning"
+  }
+
+  extension {
+    name = "SensitiveDataDiscovery"
+  }
+}
+
 resource "azurerm_security_center_automation" "export" {
   name                = "ExportToWorkspace"
   location            = var.location
@@ -22,5 +41,11 @@ resource "azurerm_security_center_automation" "export" {
 
   source {
     event_source = "Alerts"
+  }
+
+  # The recommendations, among them each machine's secrets findings, which Splunk's
+  # secret_findings query reads. ID-3.5.1.
+  source {
+    event_source = "Assessments"
   }
 }

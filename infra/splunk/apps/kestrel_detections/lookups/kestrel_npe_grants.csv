@@ -40,6 +40,8 @@ runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,conflue
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,gitlab-guard-token,splunk,0
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,gitlab-governance-token,splunk,0
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,gitlab-drift-ticket-token,splunk,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,jira-secret-sweep-token,splunk,0
+runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,vault,wiki-secret-sweep-token,splunk,0
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,azure,plat-devtest/Contributor,review,0
 runner-platform,00000000-0000-0000-0000-000000000211,Platform Team,evidence,append,review,0
 runner-release,00000000-0000-0000-0000-000000000216,Platform Team,vault,release-signing,splunk,0

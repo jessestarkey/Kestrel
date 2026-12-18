@@ -1,0 +1,37 @@
+# Orphaned resources. DI-2.3.2, under CMP Section 3 and infra/inventory/orphans.yaml.
+#
+# The weekly orphaned resource job opens an Orphaned Resource request to each orphan's
+# owning team itself. These raise an orphan its team let pass the claim window, and a job
+# that stopped running.
+detections:
+  - name: Orphaned resource past its claim window
+    description: A resource that lost its owner, was never recorded, or sat idle for 60 days was not claimed within 14 days, so the job opened a Decommissioning request. The owning team retires it under CMP Section 3, or the Platform Team does when no team resolves.
+    search: >-
+      index=azure sourcetype="kestrel:inventory:orphans" kind=orphan status=overdue
+      | stats latest(reasons{}) AS reasons latest(claim_by) AS claim_by latest(subscription) AS subscription BY asset owner_team
+    severity: low
+    security_domain: endpoint
+    schedule: "30 7 * * 1"
+    earliest: -8d
+    suppress_fields: [asset]
+    queue: asset-owners
+    drilldown:
+      name: The resource's orphan results over the last 90 days
+      search: index=azure sourcetype="kestrel:inventory:orphans" asset="$asset$" earliest=-90d
+
+  - name: Orphaned resource job missed
+    description: The weekly orphaned resource job has recorded no run in 8 days, so orphans go unfound until it runs. The Platform Team restarts the job on the key import host.
+    search: >-
+      | makeresults
+      | append [ search index=azure sourcetype="kestrel:inventory:orphans" kind=run earliest=-8d | stats max(_time) AS last_run ]
+      | stats max(last_run) AS last_run
+      | eval age_days=round((now() - coalesce(last_run, 0)) / 86400, 1)
+      | where age_days > 8
+    severity: medium
+    security_domain: audit
+    schedule: "0 8 * * 2"
+    earliest: -8d
+    suppress_fields: [last_run]
+    drilldown:
+      name: The job's results over the last month
+      search: index=azure sourcetype="kestrel:inventory:orphans" earliest=-30d

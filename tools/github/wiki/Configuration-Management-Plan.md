@@ -208,7 +208,7 @@ The reviewer approves on that assessed risk, not on the change alone. Every chan
 
 *Traces to DI-2.3.1, DI-2.3.2, and DI-2.3.3.*
 
-**Retiring a resource.** The owning team opens a decommissioning record in Jira Service Management. What happens next depends on the component.
+**Retiring a resource.** The owning team opens a Decommissioning request in Jira Service Management, under the [decommissioning procedure](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/decommissioning.yaml). The request names the asset, the data it held, and its component class. The owning team's lead approves it, with the ISSO as well for anything that held CUI or key material. What happens next depends on the component.
 
 | Component | How it is retired |
 |---|---|
@@ -217,9 +217,11 @@ The reviewer approves on that assessed risk, not on the change alone. Every chan
 | HSM | Zeroized on site, and destroyed at its end of life |
 | Aircraft or station, from Phase 3 | Keys zeroized, storage destroyed under Media Protection Procedures Section 3, and device certificates revoked |
 
-The Platform Team confirms the asset is gone from Assets, DNS, and the rule base before the record closes.
+A deleted vault key or secret stays recoverable for 90 days, and purge protection stops anyone purging it sooner. It is disabled at once, so nothing can use it while it waits.
 
-**Orphaned resources.** A resource is orphaned when its owning team or tag no longer resolves, or when it has been idle for 60 days. Idle means no sign-ins, no traffic, and no deployments. The Platform Team finds orphans each week from Azure Resource Graph and Assets. The owning team then has 14 days to claim the resource. An unclaimed one is decommissioned.
+**Closing the record.** Every retirement reclaims the asset's workload identities, service accounts, vaulted credentials, certificates, DNS records, firewall and fabric rules, backup jobs, and log sources. Before the request closes, the Platform Team runs the [residue check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/decommission.py) with the asset's names. It reads every register that records one of these, and every spoke's values, for any line that still names the asset. It also confirms the inventory marks the asset retired. The request holds the check's output and the certificate of sanitization or destruction, and closes only when the check finds nothing.
+
+**Orphaned resources.** A resource is orphaned when its owning team or tag no longer resolves, when the inventory still has no record of it a week after discovery, or when it has been idle for 60 days. Idle means no data access, sign-ins, traffic, or changes. Network plumbing such as virtual networks and route tables carries no activity of its own, so it is never judged idle. A [weekly job](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/orphans.py) on the key import host finds orphans from Azure Resource Graph, Assets, and the security workspace's activity, under the [orphan rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/orphans.yaml). It opens an Orphaned Resource request to the owning team, or to the Platform Team when no team resolves. The owning team then has 14 days to claim the resource, with a reason and a date of at most 180 days for its next review, or to retire it. An unclaimed one gets a Decommissioning request, and Splunk raises it to the owning team.
 
 **End of support.** Each platform KESTREL runs itself, such as an operating system, a database engine, a hardware model, or an appliance line, has its vendor's end-of-support date in the [refresh register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/refresh.yaml). That is the date the inventory's end-of-support tag holds for each asset on the platform. Each platform also has a lead time, set from how long its refresh actually takes, 12 months unless the register says otherwise. A [forecast](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/refresh.py) runs in the Validate infrastructure workflow and on the clock's date. It fails in three cases:
 
@@ -235,7 +237,7 @@ It also fails on any asset in the inventory export without an end-of-support dat
 
 ## 4. Hardening Baselines and Frameworks
 
-*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, and NE-1.2.1 to NE-1.2.3.*
+*Traces to DI-3.1.1, DI-3.1.2, DI-3.1.3, DI-3.1.4, DI-3.1.5, DI-3.2.1 to DI-3.2.5, DI-3.3.1 to DI-3.3.4, DI-3.5.1, DI-3.5.2, DI-4.4.1 to DI-4.6.2, and NE-1.2.1 to NE-1.2.3.*
 
 **Reference architecture.** KESTREL's secure reference architecture is the system description's hub-and-spoke design, built in the cloud from DoD Mission Landing Zone and held to the DoW Zero Trust Reference Architecture. The SADD records how each outcome conforms to it. A change to the architecture is a change to the system description, approved through Section 2.
 
@@ -278,6 +280,24 @@ Encryption of stored data is set under the KMP, not here.
 **Platform services and applications.** Managed platform services follow the baselines in `infra/policy/azure/platform-baselines.yaml`, held by the Azure Policy initiatives and the plan rules. Each application follows its hosting baseline in `infra/inventory/hosting-baselines.yaml`: the runtime baseline for first-party code, and vendor guidance with a DISA STIG or SRG for each third-party product. A container or binary that departs from its hardening benchmark needs a waiver in `infra/policy/hardening/waivers.yaml`, approved by the board and expiring within a year. A waiver whose residual risk is above Very Low also needs a risk acceptance. Each managed service firewall admits only the sources `infra/network/service-firewalls.yaml` lists. These change only through Section 2.
 
 **Recording STIG results.** STIG Manager is the system of record for every asset's STIG reviews. Results from the SCAP Compliance Checker and from the Ansible role's OpenSCAP scans are imported against the DISA STIG, keyed by DISA's vulnerability IDs. The ISSOs review the checks a scanner cannot decide and accept each asset's checklist, and STIG Manager exports checklists for eMASS. It runs in Platform Prod, with Azure Database for MySQL and sign-in through Entra ID.
+
+**Configuration monitoring.** The live estate is compared with these baselines every hour, under the [configuration monitoring register](https://github.com/jessestarkey/Kestrel/blob/main/infra/drift/monitoring.yaml). The register has three monitors for baselines, besides the service monitor in Section 6:
+
+- **Compute.** VDI desktops and clusters are read through Azure Policy and Defender for Cloud CSPM. Each data center and alternate site host's latest STIG scan is compared with the checklist the ISSOs last accepted in STIG Manager, so a rule accepted as not a finding that is now open is drift. kube-bench's weekly node reports and Gatekeeper's audit of running workloads reach Splunk from each cluster's container logs.
+- **Storage.** Every cloud storage account and database server is checked for public access, lost network isolation, and disabled access logging. Encryption stays under the KMP, and the data lake zones stay with the bucket policy job above.
+- **Platform.** Every other managed service is checked in all four baseline areas. A foundation model deployment whose public endpoint is re-enabled, or whose ContentLogging capability no longer reads false, is a critical finding.
+
+An area a baseline holds by a mechanism no policy reports, such as an OpenTofu module setting, names what catches a live change instead. The plan gate refuses it in code, and the cloud change detection or a Defender for Cloud recommendation reports it outside code.
+
+**Rating and routing drift.** Each finding takes its owner, spoke, and environment from Assets, and the first of these rules that matches sets its severity:
+
+1. A foundation model deployment reachable publicly or logging prompts is critical.
+2. Any finding on a DMZ-facing or Tier 0 asset is high, and so is a production storage or database service open to public access or outside its network isolation.
+3. Any other finding on a production asset is medium, and one on a dev/test asset is low.
+
+Deadlines and queues follow the table in Section 6. Every finding also opens a Configuration Finding request in Jira Service Management to its owning team. The team fixes the asset, changes the baseline through Section 2, shows the finding is a false positive to the Security Team, or records a deviation under this section. The request records which. When a later run no longer sees the finding, it is marked resolved and its request is noted.
+
+**Compliance dashboards.** Three Splunk dashboards, for compute, storage, and platform services, show conformance by owning team and spoke. They also list the open findings oldest first, with each deadline and whether it has passed, and what was resolved in the last 30 days. The Platform Team, the Security Team, the PMO ISSE, and the CSSP read them. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/drift/check.py) holds the register to the baselines, the detections, and this plan.
 
 **Fail-secure states.** Each component class that protects a boundary has a defined state it fails to, and keeps the information it needs to recover. Each behavior is tested in stage, or on the spares for the fleet, before KESTREL relies on it.
 
@@ -325,7 +345,7 @@ The job moves the workstation back once it passes, and both moves alert the Plat
 
 ## 6. Service Restriction and Least Functionality
 
-*Traces to DI-4.2.1, DI-4.2.2, DI-4.3.2, and NE-1.3.1 to NE-1.3.3.*
+*Traces to DI-4.2.1, DI-4.2.2, DI-4.3.1, DI-4.3.2, and NE-1.3.1 to NE-1.3.3.*
 
 **The policy.** Every KESTREL host and network path denies all services, ports, and protocols except those its asset type needs. The [service restriction policy](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-restriction.yaml) is the authoritative least-functionality standard. It names each asset type, the inbound services it may offer, and where it sits, and the PPSM record lists what crosses a boundary. A service sharing a port with a prohibited protocol, such as SMB 3 on port 445, names the protocol it replaces and the baseline that keeps the two apart. These are prohibited everywhere:
 
@@ -348,13 +368,22 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 
 A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_service_restriction.py) in the Validate infrastructure workflow holds the policy together. It fails when an asset type offers a prohibited protocol, when a spoke or segment sits under no asset type, or when an enforcement point's code does not exist. It also fails when a spoke's network security group admits a port that no asset type placed there offers.
 
-**Finding a service out of policy.** ACAS scans and Defender for Cloud CSPM look for services outside the policy. A Splunk detection searches the hubs' traffic logs each hour for every prohibited App-ID, allowed or denied.
+**Finding a service out of policy.** Each hour, the configuration drift job compares ACAS's port enumeration of every host with the policy, under the [configuration monitoring register](https://github.com/jessestarkey/Kestrel/blob/main/infra/drift/monitoring.yaml). A host is held to the services of the asset type its Assets record names, or to every asset type placed in its segment when the record names none. Defender for Cloud CSPM reports the same for cloud machines. A Splunk detection also searches the hubs' traffic logs each hour for every prohibited App-ID, allowed or denied.
 
 | Where it is found | Severity | What happens |
 |---|---|---|
 | A DMZ-facing or Tier 0 asset | High | Alerts the Security Team at once, and the owning team disables the service within 24 hours |
 | Any other production asset | Medium | Opens a ticket to the owning team, fixed within 7 days |
 | A dev/test asset | Low | Opens a ticket to the owning team, fixed within 30 days |
+
+**Disposing of a finding.** Every finding, at any severity, opens a Configuration Finding request in Jira Service Management to the owning team, and a high one also reaches the on-call analyst. The owning team closes the request with one of four dispositions:
+
+1. **Fixed.** The team disabled the service, and the next hourly run no longer sees it.
+2. **Baseline change.** The service is needed, so the policy changes through Section 2 first, and the next run confirms it.
+3. **False positive.** The scanner was wrong, and the Security Team records why on the request.
+4. **Deviation.** The asset cannot drop the service, so the Configuration Control Board approves a registered exception, as for a retained protocol above.
+
+A finding past its deadline shows as overdue on the compute compliance dashboard. The Security Team raises it with the owning team's lead at the weekly detection review.
 
 ---
 

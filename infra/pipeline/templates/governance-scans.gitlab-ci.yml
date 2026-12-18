@@ -1,14 +1,21 @@
 # The daily governance scans, on the infrastructure project's nightly schedule. AP-4.1.1,
-# AP-4.1.2, AP-4.1.3, and AP-2.25.2.
+# AP-4.1.2, AP-4.1.3, AP-2.25.2, and ID-3.5.2.
 #
 # branch-protection-scan checks every project's branch protection against
 # infra/gitlab/branch-protection.yaml and opens or closes a drift issue in each project.
 # Its report is kept for a year, as Certification to Field's evidence that the protection
 # held. ci-variable-audit fails on any CI/CD variable infra/pipeline/credentials.yaml does
-# not allow. Splunk keeps both jobs' events from the group's job webhook, raises a finding
-# when either fails, and raises another when a day passes without a successful run.
+# not allow. secret-exposure-sweep reads the job logs, service desk tickets, and
+# Confluence pages changed in the last 26 hours for exposed secrets, under
+# infra/gitlab/secret-detection/surfaces.yaml, and fails on any. Splunk keeps the jobs'
+# events from the group's job webhook, raises a finding when one fails, and raises another
+# when a day passes without a successful run.
 #
-# Both run on the Platform Team's runner, whose identity alone may read the two tokens:
+# The sweep also reads two read-only personal access tokens, SWEEP_JIRA_TOKEN and
+# SWEEP_WIKI_TOKEN, of the sweep account in Jira Service Management and Confluence.
+# Gitleaks comes in the build-base image from its next release.
+#
+# The scans run on the Platform Team's runner, whose identity alone may read the tokens:
 # GOVERNANCE_TOKEN, read_api at the Maintainer role, and DRIFT_TICKET_TOKEN, api at the
 # Reporter role. Neither can change a setting, so the scan reports drift and never fixes
 # it. The schedule is created once in the project's settings, daily at 05:00 UTC.
@@ -70,3 +77,15 @@ branch-protection-monthly-report:
     when: always
     paths: [branch-protection-monthly.json, branch-protection-monthly.md]
     expire_in: 3 years
+
+secret-exposure-sweep:
+  extends: .governance-scan
+  script:
+    - export GOVERNANCE_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-governance-token)"
+    - export SWEEP_JIRA_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod jira-secret-sweep-token)"
+    - export SWEEP_WIKI_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod wiki-secret-sweep-token)"
+    - python3.12 infra/pipeline/scripts/secret_sweep.py infra/gitlab/secret-detection/surfaces.yaml
+  artifacts:
+    when: always
+    paths: [secret-sweep.json]
+    expire_in: 1 year

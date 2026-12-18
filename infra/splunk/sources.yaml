@@ -210,6 +210,42 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # The hourly configuration drift job's findings and watched assets, from the same host.
+  # DI-4.3.1 to DI-4.6.1, under infra/drift/monitoring.yaml.
+  - id: configuration-drift
+    outcome: DI-4.4
+    what: The hourly configuration drift job's result for each finding, open or resolved, and for each watched asset, with its owner, spoke, severity, and deadline
+    collected_at: data_center
+    transport: A universal forwarder on the key import host reads the job's result file
+    index: azure
+    parser: { kind: kestrel-app, sourcetype: "kestrel:config:drift" }
+    no_cim: Configuration drift results fit no CIM data model
+    forward:
+      groups: [key_import]
+      inputs:
+        "monitor:///var/log/kestrel/configuration-drift.json": { sourcetype: "kestrel:config:drift" }
+    # A few hundred short lines an hour, about 0.1 GB a day, which rounds to nothing.
+    gb_per_day: 0
+    status: configured
+
+  # The weekly orphaned resource job's result for each orphan, from the same host. DI-2.3.2,
+  # under infra/inventory/orphans.yaml.
+  - id: orphaned-resources
+    outcome: DI-2.3
+    what: The weekly orphaned resource job's result for each orphan, open, overdue, or resolved, with its reasons, owner, and claim deadline
+    collected_at: data_center
+    transport: A universal forwarder on the key import host reads the job's result file
+    index: azure
+    parser: { kind: kestrel-app, sourcetype: "kestrel:inventory:orphans" }
+    no_cim: Orphaned resource results fit no CIM data model
+    forward:
+      groups: [key_import]
+      inputs:
+        "monitor:///var/log/kestrel/orphaned-resources.json": { sourcetype: "kestrel:inventory:orphans" }
+    # A few dozen lines a week, which rounds to nothing.
+    gb_per_day: 0
+    status: configured
+
   # Each online issuing authority's Certification Services audit events, and the Keyfactor
   # Command alerts its event logger handler writes to the same hosts' Application log.
   # DA-3.9.1 and DA-3.9.3, under infra/crypto/pki/monitoring.yaml.

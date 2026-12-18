@@ -1,0 +1,88 @@
+[
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000005/resourcegroups/rg-plat-prod-evidence/providers/microsoft.storage/storageaccounts/stkestrelevidence",
+  "name": "stkestrelevidence",
+  "type": "microsoft.storage/storageaccounts",
+  "subscription": "plat-prod",
+  "owner_team": "Platform",
+  "segment": "Platform Prod",
+  "environment": "prod",
+  "exposure": "internal"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000007/resourcegroups/rg-ml-prod-ai/providers/microsoft.cognitiveservices/accounts/oai-kestrel-ml-prod",
+  "name": "oai-kestrel-ml-prod",
+  "type": "microsoft.cognitiveservices/accounts",
+  "subscription": "ml-prod",
+  "owner_team": "ML",
+  "segment": "ML Prod",
+  "environment": "prod",
+  "exposure": "internal"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000009/resourcegroups/rg-mt1-devtest-keys/providers/microsoft.keyvault/vaults/kv-kestrel-mt1-devtest",
+  "name": "kv-kestrel-mt1-devtest",
+  "type": "microsoft.keyvault/vaults",
+  "subscription": "mt1-devtest",
+  "owner_team": "Mission Team 1",
+  "segment": "Mission Team 1 Dev/Test",
+  "environment": "devtest",
+  "exposure": "internal"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourcegroups/rg-mt1-prod-aks/providers/microsoft.containerservice/managedclusters/aks-mt1-prod",
+  "name": "aks-mt1-prod",
+  "type": "microsoft.containerservice/managedclusters",
+  "subscription": "mt1-prod",
+  "owner_team": "Mission Team 1",
+  "segment": "Mission Team 1 Prod",
+  "environment": "prod",
+  "exposure": "internal"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000002/resourcegroups/rg-vdi-hosts/providers/microsoft.compute/virtualmachines/vdi-admin-01",
+  "name": "vdi-admin-01",
+  "type": "microsoft.compute/virtualmachines",
+  "subscription": "vdi",
+  "owner_team": "Platform",
+  "segment": "VDI",
+  "environment": "prod",
+  "exposure": "internal"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000005/resourcegroups/rg-plat-prod-db/providers/microsoft.sql/servers/sql-kestrel-portal",
+  "name": "sql-kestrel-portal",
+  "type": "microsoft.sql/servers",
+  "subscription": "plat-prod",
+  "owner_team": "Platform",
+  "segment": "Platform Prod",
+  "environment": "prod",
+  "exposure": "internal"
+ },
+ {
+  "name": "dc-dns-01.kestrel.mil",
+  "ip": "10.10.4.11",
+  "class": "rhel-server",
+  "asset_type": "rhel-server",
+  "owner_team": "Network",
+  "segment_id": "dc-infrastructure",
+  "environment": "prod"
+ },
+ {
+  "name": "dc-adds-01.kestrel.mil",
+  "ip": "10.10.8.11",
+  "class": "windows-server",
+  "asset_type": "domain-controller",
+  "owner_team": "Identity",
+  "segment_id": "dc-tier0",
+  "environment": "prod"
+ },
+ {
+  "name": "dc-app-01.kestrel.mil",
+  "ip": "10.10.40.11",
+  "class": "rhel-server",
+  "owner_team": "Mission Team 1",
+  "segment_id": "dc-app-hosts",
+  "environment": "prod"
+ }
+]

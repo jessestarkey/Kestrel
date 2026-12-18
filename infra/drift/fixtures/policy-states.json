@@ -1,0 +1,44 @@
+[
+ {
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000005/resourcegroups/rg-plat-prod-evidence/providers/microsoft.storage/storageaccounts/stkestrelevidence",
+  "resourceType": "microsoft.storage/storageaccounts",
+  "complianceState": "NonCompliant",
+  "policyDefinitionId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policydefinitions/kestrel-storage-public-network-disabled",
+  "policyAssignmentId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policyassignments/kestrel-il5"
+ },
+ {
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000007/resourcegroups/rg-ml-prod-ai/providers/microsoft.cognitiveservices/accounts/oai-kestrel-ml-prod",
+  "resourceType": "microsoft.cognitiveservices/accounts",
+  "complianceState": "NonCompliant",
+  "policyDefinitionId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policydefinitions/kestrel-ai-public-network-disabled",
+  "policyAssignmentId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policyassignments/kestrel-il5"
+ },
+ {
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000009/resourcegroups/rg-mt1-devtest-keys/providers/microsoft.keyvault/vaults/kv-kestrel-mt1-devtest",
+  "resourceType": "microsoft.keyvault/vaults",
+  "complianceState": "NonCompliant",
+  "policyDefinitionId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policydefinitions/kestrel-log-keyvault",
+  "policyAssignmentId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policyassignments/kestrel-il5"
+ },
+ {
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000009/resourcegroups/rg-mt1-devtest-keys/providers/microsoft.keyvault/vaults/kv-kestrel-mt1-devtest",
+  "resourceType": "microsoft.keyvault/vaults",
+  "complianceState": "NonCompliant",
+  "policyDefinitionId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policydefinitions/kestrel-required-tags",
+  "policyAssignmentId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policyassignments/kestrel-il5"
+ },
+ {
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000005/resourcegroups/rg-plat-prod-db/providers/microsoft.sql/servers/sql-kestrel-portal",
+  "resourceType": "microsoft.sql/servers",
+  "complianceState": "NonCompliant",
+  "policyDefinitionId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policydefinitions/kestrel-sql-cmk",
+  "policyAssignmentId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policyassignments/kestrel-il5"
+ },
+ {
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000008/resourcegroups/rg-mt1-prod-aks/providers/microsoft.containerservice/managedclusters/aks-mt1-prod",
+  "resourceType": "microsoft.containerservice/managedclusters",
+  "complianceState": "NonCompliant",
+  "policyDefinitionId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policydefinitions/kestrel-log-aks-audit",
+  "policyAssignmentId": "/providers/microsoft.management/managementgroups/kestrel/providers/microsoft.authorization/policyassignments/kestrel-il5"
+ }
+]

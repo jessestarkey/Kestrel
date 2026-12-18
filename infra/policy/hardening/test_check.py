@@ -4,9 +4,13 @@ Each case edits a copy of the benchmark or the register and expects the check to
 Run from the repository root: python infra/policy/hardening/test_check.py
 """
 import os, shutil, subprocess, sys, tempfile
+import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = {'benchmark': os.path.join(HERE, 'benchmark.yaml'), 'waivers': os.path.join(HERE, 'waivers.yaml')}
+# The waiver cases edit the first waiver's own values, so they follow each new decision.
+W = yaml.safe_load(open(FILES['waivers'], encoding='utf-8'))['waivers'][0]
+EXPIRES, DECISION, APPROVED = f"    expires: {W['expires']}\n", f"    decision: {W['decision']}\n", f"    approved: {W['approved']}\n"
 
 # (file, old text, new text)
 CASES = {
@@ -17,11 +21,11 @@ CASES = {
     'no check for memory and CPU limits': ('benchmark', '  - { id: KSV-0011, target: manifest, title: CPU not limited, enforces: RB-09 }\n  - { id: KSV-0018, target: manifest, title: Memory not limited, enforces: RB-09 }\n', ''),
     'a check enforcing a setting that does not exist': ('benchmark', 'title: Access to host ports, enforces: RB-10 }', 'title: Access to host ports, enforces: RB-99 }'),
     'a check listed twice': ('benchmark', '  - { id: KSV-0008,', '  - { id: KSV-0010,'),
-    'a waiver with no expiry': ('waivers', '    expires: 2028-08-25\n', ''),
-    'a waiver past its expiry': ('waivers', '    expires: 2028-08-25\n', '    expires: 2028-02-01\n'),
-    'a waiver running more than a year': ('waivers', '    expires: 2028-08-25\n', '    expires: 2028-12-31\n'),
-    'a waiver resting on no approved decision': ('waivers', '    decision: CCB-2027-015\n', '    decision: CCB-2027-999\n'),
-    'a waiver dated apart from its decision': ('waivers', '    approved: 2027-08-25\n', '    approved: 2027-09-01\n'),
+    'a waiver with no expiry': ('waivers', EXPIRES, ''),
+    'a waiver past its expiry': ('waivers', EXPIRES, '    expires: 2000-01-01\n'),
+    'a waiver running more than a year': ('waivers', EXPIRES, '    expires: 2099-12-31\n'),
+    'a waiver resting on no approved decision': ('waivers', DECISION, '    decision: CCB-2027-999\n'),
+    'a waiver dated apart from its decision': ('waivers', APPROVED, '    approved: 2000-01-01\n'),
     'a waiver with no compensating control': ('waivers', '    compensating_control: >-\n', '    compensating_control: ""\n    note: >-\n'),
     'a waiver above Very Low with no risk acceptance': ('waivers', '    residual_risk: Very Low\n', '    residual_risk: Low\n'),
     'a residual risk off the scale': ('waivers', '    residual_risk: Very Low\n', '    residual_risk: Minimal\n'),
