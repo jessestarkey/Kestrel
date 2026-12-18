@@ -36,6 +36,8 @@ The rules:
   (16) The ML runner holds the signing key, the sign job binds every annotation and
        verifies its signature, serving and the AI-BOM job verify against the run, and the
        KMP records the signing identity.
+  (17) The run record holds every field the register lists, which covers every field the
+       AI-BOM needs, and the sign job assembles it from the run before it signs. AI-3.2.1.
 
 Run from the repository root: python infra/pipeline/check_training.py [training.yaml] [findings.yaml]
 """
@@ -385,6 +387,28 @@ def check_platform(reg, tpl):
         errors.append('serving and the AI-BOM job must verify the signature against the run')
     if '**Model artifact signing.**' not in read('tools', 'github', 'wiki', 'Key-Management-Plan.md'):
         errors.append('KMP Section 3 must record the model artifact signing identity')
+
+    # (17) The run record.
+    rr = reg.get('run_record') or {}
+    scripts = os.path.join(HERE, 'scripts')
+    sys.path.insert(0, scripts)
+    import ai_bom, run_record  # noqa: E401,E402
+    if list(rr.get('fields') or {}) != run_record.SCHEMA:
+        errors.append('the run record fields in the register must be run_record.py\'s SCHEMA, in order')
+    for f in ai_bom.REQUIRED_RUN:
+        if f not in (rr.get('fields') or {}):
+            errors.append(f'the AI-BOM requires {f}, which the run record does not hold')
+    for need in ('run_record.py metrics', 'run_record.py assemble'):
+        if need not in sign:
+            errors.append(f'the sign job must run {need} before it signs')
+    if sign and 'run_record.py assemble' in sign and sign.index('run_record.py assemble') > sign.find('cosign sign'):
+        errors.append('the sign job must assemble the run record before it signs')
+    if 'run-record.json' not in tpl.split('.ai-bom:')[0].split('.model-sign:')[-1].split('artifacts:')[-1]:
+        errors.append('the sign job must keep the run record as an artifact for the AI-BOM job')
+    if "'started': now()" not in entry or "ended=now()" not in entry:
+        errors.append('the entry point must record when the run started and ended')
+    if '**Experiment tracking.**' not in read('tools', 'github', 'wiki', 'AI-ML-Security-Plan.md'):
+        errors.append('AISP Section 6 must state the run record standard')
     return errors
 
 

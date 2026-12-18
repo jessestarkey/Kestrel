@@ -142,3 +142,15 @@ catalog_decisions:
 # Each escalation names the decision, the date, what was escalated, and what the steering
 # committee decided.
 escalations: []
+
+# The board's approvals of model selection records, AISP Section 2. AI-1.3.3. Each names
+# the records it approved, by model and version. Quorum is the catalog decisions' quorum,
+# and check_selection.py holds each record to its decision.
+selection_decisions:
+  # The first selection records, for the five models the seven use cases already run.
+  - id: AIRB-2028-002
+    received: DATE-PENDING
+    date: DATE-PENDING
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: approved
+    records: [detection@1, person-detection@1, embedding@1, foundation@1]

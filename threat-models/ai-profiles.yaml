@@ -1,0 +1,217 @@
+# The AI profile of each AI threat model. AI-1.7.1, AI-1.7.2, and AI-1.7.3, under AISP Section 4.
+#
+# One entry per AI use case's register entry. The ML Team writes the model half and the
+# mission team the use case half, and the PMO ISSE reviews both at the design gate with
+# the Threagile run. Each entry answers the standard in ai-taxonomy.yaml:
+#
+#   elements   the training data and who can influence it, the query interface and who
+#              can reach it, the trust placed in any pretrained base or vendor model, and
+#              the consequence of a wrong output
+#   agent      for a use case whose model calls tools or runs code: each tool, memory
+#              store, and input source, with the trust assigned to it
+#   ruled_out  each taxonomy class the run raised no finding for, with the reason it
+#              cannot occur here
+#   gaps       each class the model should address and does not yet, with its owner,
+#              ticket, and due date. A model with a gap cannot clear the design gate.
+#   basis      what the gate reviewed: the catalog datasets and base models behind the
+#              use case's models, who can reach the inference interface, and whether it
+#              acts. check_ai.py recomputes the basis from the use case inventory and the
+#              component catalog, and a difference means the model goes back to the gate
+#              before anything else changes (AI-1.7.2).
+#
+# NOTIONAL: KESTREL is fictional, so these entries are invented.
+
+profiles:
+  - register: TM-005
+    use_case: AIUC-001
+    models: [onboard-detection]
+    elements:
+      training_data: >
+        KESTREL's own EO/IR and RF collection and the payload vendors' reference signatures, released from the ML
+        training zone as labeled snapshots, plus federated updates each aircraft returns after landing. Cleared
+        annotators and analysts influence the labels, and a captured or compromised aircraft could influence a
+        federated round.
+      query_interface: >
+        Only the aircraft's payload processor, on the aircraft's own bus inside the trusted execution environment.
+        No network caller reaches the model.
+      base_model: >
+        The torchvision detection checkpoint, trusted only as a starting point after its digest, ModelScan result,
+        and safetensors conversion, under its catalog entry.
+      wrong_output: >
+        A missed or false cue misleads the operator in flight. The cue cannot reach the flight controls, the payload,
+        or the datalinks (AISP Section 5).
+    ruled_out:
+      prompt-injection: The model reads only sensor frames and takes no prompt or natural-language content.
+    basis: { datasets: [kestrel-collection, payload-vendor-reference], bases: [artifactory-model-registry, torchvision-detection-checkpoint], reach: [internal], acts: none }
+
+  - register: TM-006
+    use_case: AIUC-002
+    models: [cloud-detection]
+    elements:
+      training_data: >
+        The same labeled snapshots of KESTREL's collection and the vendor reference signatures as the onboard models.
+        Cleared annotators and analysts' corrections influence the labels.
+      query_interface: >
+        The analyst portal and the signals workbench, each with its own workload identity, through ML Prod's Istio
+        gateway to KServe.
+      base_model: >
+        The torchvision detection checkpoint, admitted through intake with its digest and ModelScan result.
+      wrong_output: >
+        A false or missed detection reaches an analyst, who confirms every detection before it goes into a report.
+    ruled_out:
+      prompt-injection: The models read only imagery and signal captures and take no prompt or natural-language content.
+    basis: { datasets: [kestrel-collection, payload-vendor-reference], bases: [artifactory-model-registry, torchvision-detection-checkpoint], reach: [internal], acts: none }
+
+  - register: TM-007
+    use_case: AIUC-003
+    models: [person-detection]
+    elements:
+      training_data: >
+        KESTREL's own EO/IR collection, with people labeled by cleared annotators. The Data Team's reviewers, who blur
+        frames by hand until the model is certified, also influence what reaches the training zone.
+      query_interface: >
+        Only the zone's sanitizing pipeline, which calls the model on its own virtual machines. No caller outside the
+        pipeline reaches it.
+      base_model: >
+        The torchvision detection checkpoint, admitted through intake with its digest and ModelScan result.
+      wrong_output: >
+        A missed person reaches a coalition partner or a dev/test copy, which is why the board set a 99 percent recall
+        condition and a foreign disclosure officer sample review.
+    ruled_out:
+      prompt-injection: The model reads only imagery and takes no prompt or natural-language content.
+    gaps:
+      poisoning:
+        why: >
+          The model begins at the model's delivery over F26, so the person-detection model's training in ML Dev/Test,
+          where its labels and snapshots could be poisoned, is not modeled.
+        severity: high
+        owner: ML Team
+        ticket: PLAT-1327
+        due: 2029-03-31
+      extraction:
+        why: >
+          The model registry and the training cluster that hold the person-detection weights are not in the model, so
+          their exfiltration is not raised.
+        severity: high
+        owner: ML Team
+        ticket: PLAT-1327
+        due: 2029-03-31
+    basis: { datasets: [kestrel-collection], bases: [artifactory-model-registry, torchvision-detection-checkpoint], reach: [internal], acts: none }
+
+  - register: TM-008
+    use_case: AIUC-004
+    models: [embedding, foundation]
+    elements:
+      training_data: >
+        None of KESTREL's. Both models are Azure OpenAI deployments that KESTREL does not train or fine-tune. The
+        finished mission reports the indexer embeds are retrieval content, and the report authors influence them.
+      query_interface: >
+        Imagery and signals analysts, through the analyst portal to the assistant. Only the assistant's workload
+        identity reaches the embedding and foundation model deployments, through their private endpoints.
+      base_model: >
+        The provider's models, trusted under its IL5 authorization and AISP Section 2's API terms, with each
+        deployment's version pinned and re-tested before it changes.
+      wrong_output: >
+        A wrong or fabricated answer misleads an analyst. Every answer cites its reports, and the analyst reads them
+        before relying on it.
+    ruled_out:
+      extraction: KESTREL holds no weights for either model, since both are hosted by the provider in KESTREL's tenant.
+      consequence: >
+        The run raised no overreliance or actuation finding, because the answers are advisory, cite their sources, and
+        reach no system that acts. The charter's AI marking rule covers how analysts treat them.
+    basis: { datasets: [], bases: [azure-openai-chat, azure-openai-embedding], reach: [internal], acts: none }
+
+  - register: TM-009
+    use_case: AIUC-005
+    models: [foundation]
+    elements:
+      training_data: >
+        None of KESTREL's. The agent reasons with the Azure OpenAI foundation model, which KESTREL does not train or
+        fine-tune.
+      query_interface: >
+        Mission Team 2's operators, signed in with a CAC through the DMZ edge. Only the agent's workload identity
+        reaches the foundation model.
+      base_model: >
+        The provider's model, trusted under its IL5 authorization and AISP Section 2's API terms, with the version
+        pinned and re-tested monthly under AISP Section 3.
+      wrong_output: >
+        A wrong draft flight or collection plan reaches the operator approval queue. Nothing reaches a station until an
+        operator approves it, so a rubber-stamped approval is the path to harm.
+    agent:
+      tools:
+        - { name: Read shared reports, changes: nothing, trust: Read-only over F8, authorized call by call by OPA }
+        - { name: Read collection requests, changes: nothing, trust: Read-only over F8, authorized call by call by OPA }
+        - { name: Write a draft to the operator approval queue, changes: a draft only, trust: OPA checks the parameters against the operator's task, and an operator approves each draft }
+      memory:
+        - { name: Session working memory, trust: Held in Semantic Kernel's process and discarded when the session ends (AISP Section 9) }
+      inputs:
+        - { name: The operator's request, trust: A cleared operator, still screened for injection }
+        - { name: Shared reports and collection requests, trust: Untrusted content that may carry injected instructions }
+        - { name: Tool responses, trust: Untrusted, since they carry the content above }
+    ruled_out:
+      poisoning: KESTREL does not train or fine-tune the foundation model, and the agent indexes no corpus of its own.
+      extraction: KESTREL holds no weights, since the provider hosts the model in KESTREL's tenant.
+      evasion: Evasion of a language model is prompt injection and jailbreak, which the run raised and the design mitigates.
+      inference: The model was not trained on KESTREL data, so no KESTREL record can be inferred from it.
+      memory-poisoning: The agent keeps no memory beyond one session, so no entry outlives the content that planted it.
+      rogue-agents: The agent starts no sub-agent and exchanges no messages with another agent, as the SADD's scoped-out AI-8.16 records.
+    basis: { datasets: [], bases: [azure-openai-chat], reach: [internal], acts: proposes }
+
+  - register: TM-010
+    use_case: AIUC-006
+    models: [foundation]
+    elements:
+      training_data: >
+        None of KESTREL's. The triage service calls the Azure OpenAI foundation model, which KESTREL does not train or
+        fine-tune.
+      query_interface: >
+        Only the Splunk SOAR playbook, which sends each notable event to the triage service in the security monitoring
+        segment. The service alone reaches the foundation model over F32.
+      base_model: >
+        The provider's model, trusted under its IL5 authorization and AISP Section 2's API terms.
+      wrong_output: >
+        A misleading summary or priority reaches the analyst on duty, who still triages every alert. The service
+        closes, suppresses, or escalates nothing.
+    ruled_out:
+      poisoning: KESTREL does not train or fine-tune the model, and the service indexes no corpus.
+      extraction: KESTREL holds no weights, since the provider hosts the model in KESTREL's tenant.
+      evasion: Evasion of a language model is prompt injection, which the run raised and the design mitigates.
+      inference: The model was not trained on KESTREL data, so no KESTREL record can be inferred from it.
+      supply-chain: The service loads no third-party model or artifact, and the deployment it calls is governed by AISP Section 2's API terms.
+      consequence: The summary changes no alert and reaches no system that acts, so a wrong one is caught by the analyst's own triage.
+    basis: { datasets: [], bases: [azure-openai-chat], reach: [internal], acts: none }
+
+  - register: TM-011
+    use_case: AIUC-007
+    models: [foundation]
+    elements:
+      training_data: >
+        None of KESTREL's. The agent reasons with the Azure OpenAI foundation model, which KESTREL does not train or
+        fine-tune. Developers and the content of the repositories it reads influence its notes.
+      query_interface: >
+        KESTREL's developers, from desktops in the developer host pool over F54. Only the agent's workload identity
+        reaches the foundation model.
+      base_model: >
+        The provider's model, trusted under its IL5 authorization and AISP Section 2's API terms.
+      wrong_output: >
+        Wrong or malicious code reaches a branch. It merges only through a second person's review, and the agent pushes
+        only to unprotected branches.
+    agent:
+      tools:
+        - { name: Shell commands in a per-session sandbox, changes: the sandbox only, trust: OPA checks every command, and the sandbox reaches only the package mirror }
+        - { name: Push to an unprotected branch, changes: a branch, trust: The developer's own token, with protected branches refused }
+        - { name: Write a note, changes: the agent's memory, trust: Only on a developer's request or approval, authorized by OPA }
+      memory:
+        - { name: Repository memory, trust: Notes keyed and hashed with their source, screened by LLM Guard when stored and recalled (AISP Section 9) }
+        - { name: User memory, trust: One developer's notes, recalled only in that developer's sessions }
+      inputs:
+        - { name: The developer's request, trust: A KESTREL developer, still screened for injection }
+        - { name: Repository content and command output, trust: Untrusted content that may carry injected instructions }
+        - { name: Recalled notes, trust: Marked as memory in the prompt, and every action they lead to is still checked by OPA }
+    ruled_out:
+      poisoning: KESTREL does not train or fine-tune the model. Memory poisoning, the agent's own form of it, is its own class and was raised.
+      extraction: KESTREL holds no weights, since the provider hosts the model in KESTREL's tenant.
+      evasion: Evasion of a language model is prompt injection and jailbreak, which the run raised and the design mitigates.
+      consequence: Every change merges only through a second person's review, and the agent reaches no fleet or production system.
+      rogue-agents: The agent's delegation to its browsing helper is disabled, and it starts no other agent, as the SADD's scoped-out AI-8.16 records.
+    basis: { datasets: [], bases: [azure-openai-chat], reach: [internal], acts: proposes }

@@ -1,0 +1,64 @@
+# The AI/ML Security Plan's periodic review record. AI-10.1.3, under the AISP's Periodic
+# Review and Revision section.
+#
+# Notional. The ML Team lead reviews the whole plan as one package at least once a year,
+# with the ISSM and the AI/ML Governance Review Board, and on any revision trigger the
+# plan lists. Each trigger event is recorded below with the version or review that
+# answered it, so a trigger that changed nothing is still seen to have been weighed.
+# check_aisp.py holds the rules.
+
+owner: ML Team lead
+cadence: Periodic (Annual)
+reviewers: [ISSM, AI/ML Governance Review Board]
+# The plan's triggers, word for word as its Periodic Review and Revision section lists them.
+triggers:
+  - A change to KESTREL's AI threat landscape, such as a new ATLAS technique the ranking places high
+  - A change to a threshold, an assurance level, or the T&E method
+  - A change to the component catalog or the optimization catalog
+  - A change to the foundation model, or the provider's terms for it
+  - A new use case that reaches the fleet, or an agent that needs memory
+  - A change to a governing requirement, such as a revision of the DoD tailoring guide
+  - A material finding from Model Card Review, Validation Report Review, or the Risk Acceptance and Approval Log showing this plan no longer matches model posture
+  - A product substitution recorded in the Security Implementation Plan, for any product this document names
+
+# The approval the first annual review counts from.
+approved: 2027-12-17
+
+# Each event that met a trigger, and what answered it. answered_by is a version in the
+# plan's history, or a review id below.
+events:
+  - date: 2028-01-15
+    trigger: A change to the component catalog or the optimization catalog
+    what: The review board approved the first catalog entries
+    answered_by: '1.2'
+  - date: 2028-08-05
+    trigger: A change to a threshold, an assurance level, or the T&E method
+    what: The training pipeline rules took effect, with their deviations
+    answered_by: '1.3'
+  - date: DATE-PENDING
+    trigger: A change to KESTREL's AI threat landscape, such as a new ATLAS technique the ranking places high
+    what: The AI threat taxonomy was adopted for the threat model library and the design gate
+    answered_by: AISP-R-2028-1
+  - date: DATE-PENDING
+    trigger: A change to a governing requirement, such as a revision of the DoD tailoring guide
+    what: The AI regulatory mapping set the requirements each use case is in scope of
+    answered_by: AISP-R-2028-1
+
+reviews:
+  - id: AISP-R-2028-1
+    kind: annual
+    date: DATE-PENDING
+    by: Ingrid Solberg, ML Team lead
+    with: [Marcus Oyelaran, ISSM, AI/ML Governance Review Board]
+    # Every section is weighed. A section with no change says why it still holds.
+    sections:
+      '1': Revised. Platform model admission and the expiry rule were added.
+      '2': Revised. The evidence criterion, the selection records, catalog ownership and review, suspension, and the request path were added.
+      '3': Unchanged. No threshold or suite changed, and the first certification falls in Phase 3.
+      '4': Revised. The taxonomy, the completed model standard, the design gate, and finding routing were added.
+      '5': Unchanged. No use case reaching the fleet changed its design.
+      '6': Revised. Experiment tracking and the run record were added.
+      '7': Unchanged. No model has reached deployment.
+      '8': Unchanged. No model has been retired.
+      '9': Unchanged. No agent's memory scope changed.
+    outcome: Revised, and sent to the Configuration Control Board as the plan's next version

@@ -1,0 +1,154 @@
+# KESTREL's AI threat taxonomy. AI-1.7.1, under AISP Section 4.
+#
+# KESTREL adopts MITRE ATLAS as its taxonomy of AI attack techniques, with the OWASP lists
+# for LLM and agentic applications beside it, rather than writing its own. This file groups
+# the custom Threagile image's AI rules into the attack classes the SABER and the SADD name,
+# so every class a model must address has a rule that raises it, and every AI rule belongs
+# to one class. The ATLAS techniques and OWASP identifiers each class lists are ones its
+# rules cite in the engine's rule reference (threat-models/docs/rule-reference.md), so the
+# taxonomy never claims a mapping the engine does not make. check_ai.py holds the two
+# together.
+#
+# Each class has:
+#   scope      all, for every AI threat model, or agent, only for a use case whose model
+#              calls tools or runs code (its feature checklist answers Tool calls or Code
+#              execution by the agent)
+#   rules      the engine rules that raise it
+#   atlas      the ATLAS techniques it covers, from those rules' references
+#   owasp      the OWASP LLM and agentic identifiers those rules cite, where any do
+#   route      where a finding of the class goes besides its owning team (AI-1.7.3):
+#              data engineering (the Data Team), the serving interface owner (the team
+#              that runs the endpoint), or the selection decision (Model Selection and
+#              Justification and the component catalog)
+#   robustness true where a finding changes what the model must withstand, so it also
+#              goes to Robustness Requirements Definition (AI-1.6) as a candidate
+#              requirement for AISP Section 3
+#
+# NOTIONAL: KESTREL is fictional. The rule identifiers and their references are the custom
+# engine's own.
+
+standard:
+  # What a completed AI threat model must contain, word for word in AISP Section 4. Each
+  # AI threat model's profile in ai-profiles.yaml answers every element.
+  elements:
+    training_data: The training data sources and who can influence them
+    query_interface: The query interface and who can reach it
+    base_model: The trust placed in any pretrained base or vendor model
+    wrong_output: The consequence of a wrong output
+  agent_elements:
+    tools: Each tool, what it can change, and the trust assigned to it
+    memory: Each memory store and the trust assigned to what it recalls
+    inputs: Each input source and the trust assigned to it
+  # A class the run raises no finding for is either ruled out with its reason, or open as
+  # a coverage gap with an owner, a ticket, and a due date. A model with an open gap
+  # cannot clear the design gate.
+
+classes:
+  poisoning:
+    name: Training data and model poisoning
+    scope: all
+    rules: [ai-training-data-model-poisoning, ai-rag-corpus-poisoning]
+    atlas: [AML.T0020, AML.T0018.000, AML.T0043.004, AML.T0070, AML.T0059]
+    owasp: [LLM05, ASI06]
+    route: data engineering
+    robustness: true
+  extraction:
+    name: Model extraction and exfiltration, including capture of an aircraft's model
+    scope: all
+    rules: [ai-model-exfiltration]
+    atlas: [AML.T0024.002, AML.T0025]
+    owasp: []
+    route: serving interface owner
+    robustness: false
+  evasion:
+    name: Adversarial examples and evasion
+    scope: all
+    rules: [ai-adversarial-evasion]
+    atlas: [AML.T0015, AML.T0043]
+    owasp: []
+    route: serving interface owner
+    robustness: true
+  inference:
+    name: Membership and attribute inference, and training data reconstruction
+    scope: all
+    rules: [ai-inference-data-reconstruction, ai-synthetic-data-leakage, ai-vector-store-exposure]
+    atlas: [AML.T0024, AML.T0024.000]
+    owasp: []
+    route: serving interface owner
+    robustness: true
+  supply-chain:
+    name: Model supply chain compromise
+    scope: all
+    rules: [ai-supply-chain-compromise, air-gapped-model-package-integrity-gap, ungoverned-third-party-model-api]
+    atlas: [AML.T0010, AML.T0011.000]
+    owasp: [LLM04, ASI04]
+    route: selection decision
+    robustness: false
+  prompt-injection:
+    name: Direct and indirect prompt injection and jailbreak
+    scope: all
+    rules: [ai-direct-prompt-injection, ai-indirect-prompt-injection, ai-hidden-context-exposure]
+    atlas: [AML.T0051.000, AML.T0051.001, AML.T0054, AML.T0056, AML.T0066]
+    owasp: [LLM01, ASI01]
+    route: serving interface owner
+    robustness: true
+  disclosure:
+    name: Output handling and disclosure through the model
+    scope: all
+    rules: [ai-improper-output-handling, ai-sensitive-information-disclosure, ai-cross-context-bleed, ai-telemetry-prompt-log-leakage,
+            ai-unsafe-nl-data-gateway, ai-endpoint-assistant-overreach, ai-labeler-overexposure]
+    atlas: [AML.T0057, AML.T0077, AML.T0024, AML.T0036]
+    owasp: [LLM02, LLM10]
+    route: serving interface owner
+    robustness: false
+  consequence:
+    name: Overreliance and unsafe actuation from a wrong output
+    scope: all
+    rules: [ai-overreliance-trust-exploitation, ai-ot-actuation-boundary-gap]
+    # ATLAS catalogs attack techniques, and this class is the harm a wrong output does
+    # whatever caused it, so no technique maps. The OWASP lists carry it.
+    atlas: []
+    owasp: [LLM09, ASI09]
+    route: serving interface owner
+    robustness: false
+  operations:
+    name: Denial of AI service, cost harvesting, and ungoverned operational change
+    scope: all
+    rules: [ai-unbounded-consumption, ai-retrieval-resilience-gap, ai-operational-control-gap, ai-content-provenance-tampering,
+            ai-security-tooling-compromise]
+    atlas: [AML.T0029, AML.T0034, AML.T0046]
+    owasp: [LLM06]
+    route: serving interface owner
+    robustness: false
+  tool-misuse:
+    name: Tool misuse and unexpected code execution
+    scope: agent
+    rules: [ai-excessive-agency-tool-misuse, ai-unexpected-code-execution, ai-unvetted-agent-skills]
+    atlas: [AML.T0053, AML.T0126, AML.T0115]
+    owasp: [ASI02, ASI05]
+    route: serving interface owner
+    robustness: true
+  memory-poisoning:
+    name: Agent memory and context poisoning
+    scope: agent
+    rules: [ai-agent-memory-poisoning]
+    atlas: [AML.T0080, AML.T0081]
+    owasp: [ASI06]
+    route: serving interface owner
+    robustness: true
+  privilege-compromise:
+    name: Privilege compromise through delegation
+    scope: agent
+    rules: [ai-agent-identity-privilege-abuse]
+    atlas: [AML.T0012]
+    owasp: [ASI03]
+    route: serving interface owner
+    robustness: false
+  rogue-agents:
+    name: Rogue and cascading agents
+    scope: agent
+    rules: [ai-cascading-agent-failures, ai-insecure-inter-agent-communication]
+    atlas: [AML.T0029, AML.T0012]
+    owasp: [ASI07, ASI08]
+    route: serving interface owner
+    robustness: false

@@ -1,4 +1,4 @@
-"""kestrel-train, the approved training image's entry point. AI-4.1.2 and AI-4.13.2.
+"""kestrel-train, the approved training image's entry point. AI-4.1.2, AI-4.13.2, and AI-3.2.1.
 
 Every training job's command runs through it, and the job gate refuses one that does not:
 
@@ -18,13 +18,17 @@ It does four things, in order:
 The node itself is deallocated when the cluster scales to zero after its last job
 (TR-10), which is what clears the temporary disk and device memory for good.
 """
-import json, os, shutil, signal, subprocess, sys
+import datetime, json, os, shutil, signal, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import training_env  # noqa: E402
 
 NOT_FRESH, MISMATCH, WIPE_FAILED = 70, 71, 72
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def settings():
@@ -82,9 +86,13 @@ def run(argv, scratch, caches, ceiling, query=training_env.run_query, image=None
     if diffs:
         print('The environment differs from its baseline, so the run halts:', *diffs, sep='\n  ', file=sys.stderr)
         return MISMATCH
+    # AI-3.2.1. The run record's environment half comes from the node itself, and the end
+    # time is added once the command returns, whatever its result.
     record = os.environ.get('KESTREL_RUN_RECORD_DIR', os.path.join('outputs', 'kestrel'))
     os.makedirs(record, exist_ok=True)
-    json.dump({'environment_sha256': training_env.env_hash(comp), 'verified': True}, open(os.path.join(record, 'environment.json'), 'w', encoding='utf-8'))
+    env_record = {'environment_sha256': training_env.env_hash(comp), 'verified': True,
+                  'image': image or os.environ.get('KESTREL_IMAGE_DIGEST', ''), 'started': now()}
+    json.dump(env_record, open(os.path.join(record, 'environment.json'), 'w', encoding='utf-8'))
     os.makedirs(scratch, exist_ok=True)
     code = 1
     child = None
@@ -96,6 +104,8 @@ def run(argv, scratch, caches, ceiling, query=training_env.run_query, image=None
     finally:
         if child and child.poll() is None:
             child.kill()
+        env_record.update(ended=now(), exit_code=code)
+        json.dump(env_record, open(os.path.join(record, 'environment.json'), 'w', encoding='utf-8'))
         left = wipe([scratch, *caches])
         if left:
             print('These were not emptied, so the node is unfit for another job:', *left, sep='\n  ', file=sys.stderr)

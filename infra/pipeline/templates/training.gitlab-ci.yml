@@ -192,8 +192,11 @@ training-drift:
     paths: [formats.txt, modelscan.json, model-scan.json]
     expire_in: 1 year
 
-# AI-4.7.1, AI-4.14.1, and AI-4.14.2. On Platform Prod's ML runner, the finished run's
-# output is admitted like any other model, pushed by digest, and signed with the dev/test
+# AI-3.2.1, AI-4.7.1, AI-4.14.1, and AI-4.14.2. On Platform Prod's ML runner, the run
+# record is assembled from the job as submitted, the entry point's environment record,
+# the run's MLflow metrics, and the snapshots' provenance entries, and an incomplete
+# record stops the job before anything is signed. The finished run's output is then
+# admitted like any other model, pushed by digest, and signed with the dev/test
 # key through Key Vault as the last step. The annotations bind the signature to the run,
 # its definition, its environment, and its snapshots, and the job verifies its own
 # signature with them before it ends.
@@ -203,7 +206,12 @@ training-drift:
   variables:
     COSIGN_YES: "true"
   script:
-    - test -n "$MODEL_NAME" && test -r run-record.json && test -d model
+    - test -n "$MODEL_NAME" && test -r submitted.json && test -r snapshots.json && test -d model
+    - RUN_ID=$(jq -r .name submitted.json)
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+    - az ml job download --name "$RUN_ID" --output-name kestrel --download-path job-output -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP"
+    - python3 infra/pipeline/scripts/run_record.py metrics "$RUN_ID" metrics.json
+    - python3 infra/pipeline/scripts/run_record.py assemble submitted.json "$(find job-output -name environment.json | head -n 1)" metrics.json snapshots.json environment/requirements.lock model/model.safetensors "$MODEL_NAME" run-record.json
     - RUN_ID=$(jq -r .run_id run-record.json); DEF=$(jq -r .definition_sha384 run-record.json); ENV=$(jq -r .environment_sha256 run-record.json); SNAP=$(jq -r '[.snapshots[].id] | join(",")' run-record.json)
     - python3 infra/pipeline/scripts/model_intake.py admit model model-scan.json
     - oras push "$MODEL_REGISTRY/$MODEL_NAME:$RUN_ID" --artifact-type application/vnd.kestrel.model.v1 model/ | tee push.txt
@@ -215,7 +223,7 @@ training-drift:
   artifacts:
     reports:
       dotenv: model.env
-    paths: [model-scan.json]
+    paths: [model-scan.json, run-record.json]
     expire_in: 1 year
 
 # AI-4.15.1 and AI-4.15.2. A project's AI-BOM job extends this once the run's artifact is

@@ -181,7 +181,7 @@ for d in board.get('catalog_decisions') or []:
         errors.append(f'(11) {did} is dated {decided_on}, before its request arrived or after the demo clock')
     elif business_days(received, decided_on) > (turn.get('High') or {}).get('days', 0):
         errors.append(f'(11) {did} took {business_days(received, decided_on)} business days, beyond the board turnaround')
-    if d.get('outcome') not in ('approved', 'suspended', 'removed', 'rejected') or not d.get('entries'):
+    if d.get('outcome') not in ('approved', 'suspended', 'removed', 'rejected', 'reviewed') or not d.get('entries'):
         errors.append(f'(11) {did} names no entries, or has an unknown outcome')
 
 if errors:

@@ -103,6 +103,8 @@ CASES = {
     'a baseline outside the definitions': (reg_case(lambda r: r['reproducibility'].update(baseline='environment/environment-baseline.json')), 'signed manifest covers it'),
     'an install that resolves': (reg_case(lambda r: r['reproducibility'].update(install='pip install -r requirements.lock')), 'hash checking'),
     'a signer without the key': (reg_case(lambda r: r['artifact_signing'].update(signer='ml-training')), 'must hold the devtest-signing key'),
+    'a run record field dropped': (reg_case(lambda r: r['run_record']['fields'].pop('launched_by')), "run_record.py's SCHEMA"),
+    'a run record without what the AI-BOM needs': (reg_case(lambda r: r['run_record']['fields'].pop('task')), 'the AI-BOM requires task'),
     'an annotation the sign job does not bind': (reg_case(lambda r: r['artifact_signing']['annotations'].append('kestrel.approver')), 'must bind kestrel.approver'),
 }
 

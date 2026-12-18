@@ -75,7 +75,9 @@ The answers are self-reported and unverified. Each option maps onto the tier cri
 
 **Review and handoff.** Intake approval opens the AI review item and the use case's threat model, whatever its tier. The threat model starts as a draft seeded from the intake answers, so the board sees it before deciding. The review item holds the use case until the board's decision is recorded against it, and no data engineering or training starts before then. From Phase 2 the training pipeline refuses a use case without an approval. On approval, the privacy requirements item opens. It and the threat model are assigned to the model owner, carrying the AI section, the answers, and the board's tier.
 
-**Platform models.** A model adopted before any use case records its sponsor, provisional tier, and removal review date. It is reached only from ML Dev/Test, for experimentation, until a use case is certified on it. The board reviews it for removal at that date.
+**Platform models.** *Traces to AI-1.1.5.* A model adopted before any use case, such as a foundation or shared embedding model, enters through the same intake request, which names the model instead of a use case. The board admits it as a platform model by a recorded decision, with three things set. First, its sponsor. Second, a provisional tier at the highest tier its likely uses could reach, which also sets which Section 3 suites characterize it. Third, an experimentation-only condition: it is reached only from ML Dev/Test, with no ML Prod deployment, and is never trained or fine-tuned on mission data.
+
+**The expiry rule.** A platform model's removal review falls no more than 180 days after the board admits it. If no use case is certified on it by then, the board reviews it for removal, and the use case inventory's check fails from the day after the date until the board records a removal or a new date. A model therefore cannot stay in the program without an owner and a use.
 
 **Regimes in scope.** Training and inference data are CUI. Payload vendor data falls under each vendor's data rights terms, so vendor A and B data never share a training set. The Privacy Act applies to any record of a person, though KESTREL's models make no decision about individuals.
 
@@ -101,7 +103,7 @@ KESTREL uses no differential privacy. Its models do not learn about individuals,
 
 ## 2. Model Selection, Component Vetting, and Third-Party API Governance
 
-*Traces to AI-1.3.1, AI-1.4.1, AI-1.4.4, and AI-8.3.1.*
+*Traces to AI-1.3.1, AI-1.3.2, AI-1.3.3, AI-1.4.1, AI-1.4.2, AI-1.4.3, AI-1.4.4, and AI-8.3.1.*
 
 **Selection criteria.** A model, publisher, or pretrained checkpoint is shortlisted only when its record answers all of these.
 
@@ -110,9 +112,12 @@ KESTREL uses no differential privacy. Its models do not learn about individuals,
 - **Licensing.** Do its terms allow KESTREL's use, including derived models on aircraft?
 - **Format.** Is it in a safe format, such as safetensors or ONNX, rather than a pickle?
 - **Support.** How long will its publisher support it, and how are versions retired?
+- **Evidence.** What will its producer provide, such as a disclosed corpus, a signed artifact, or a support commitment?
 - **Fit.** Does it suit the mission task?
 
-Foundation models come only from the Azure OpenAI catalog inside the IL5 authorization. Detection and embedding models start from an approved checkpoint or are trained from scratch. Each choice is recorded in Confluence with the criteria it met and the risks KESTREL accepted.
+The criteria are set before candidates are on the table, since criteria written after prototyping tend to describe the model already chosen. Evidence is a criterion in its own right, because many capable models ship with no disclosed corpus, signature, or support commitment. Foundation models come only from the Azure OpenAI catalog inside the IL5 authorization. Detection and embedding models start from an approved checkpoint or are trained from scratch.
+
+**Selection records.** *Traces to AI-1.3.2 and AI-1.3.3.* Each model has a [selection record](AI-Model-Selection-Records) that names every candidate considered, not only the winner, with its answer to each criterion. Each shortlisted candidate is then assessed for its supply chain exposure, its license terms and what they impose on a derived model, and what its producer attests to about its training corpus. Licensing is a security question here, since a license can restrict what KESTREL may field and to whom. An undisclosed corpus is the normal case, so the record states what the producer attests to and records the rest as accepted risk. The record names the residual risks accepted, each with an owner, and the review board approves it. It is versioned with the model, so a replacement or a license change starts from the reasons the record gave.
 
 **Vetting by component.**
 
@@ -125,9 +130,11 @@ Foundation models come only from the Azure OpenAI catalog inside the IL5 authori
 
 **The catalog.** The [approved AI component catalog](AI-Component-Catalog) is a Confluence page, mirrored in Artifactory's model registry. The registry, each AI-BOM, and the intake record all link to it. Artifactory's mirror and registry accept only what it lists. The ML Team lead curates it, and the review board approves each addition. Each entry records its evidence against its category's criteria above and the board decision that approved it. The board approved the first catalog on 2028-01-15, in decision AIRB-2028-001, holding the components the seven use cases already rely on. No guardrail model is approved yet.
 
-**Adding a component.** A team asks through Jira Service Management. The request names the component, its version and source, the use case that needs it, and its evidence against the criteria above. The ML Team lead reviews it, then the board decides within its 10 business days. An approved component is added to the catalog and the registry's allow-list together.
+**Ownership and review.** *Traces to AI-1.4.2.* The ML Team lead owns the catalog across every category, so no category is kept current only when a team happens to need it. The catalog is reviewed each year, and again within the board's 10 business days of any red team finding, vulnerability disclosure, confirmed supply chain incident, or maintainer abandonment that touches a listed item. Each review is recorded as a board catalog decision, beside the board's other decisions.
 
-**Suspending a component.** A red team finding, a new vulnerability, or a supply chain incident can suspend a listed item. The ML Team lead suspends it at once. The ISSO confirms the suspension within 24 hours. A suspended item cannot be pulled, and every model built on it is reviewed.
+**Adding a component.** *Traces to AI-1.4.4.* A team asks through Jira Service Management. The request names the component and its category, its version and source, the use case that needs it, its evidence against the criteria above, and why the use case needs it. The ML Team lead reviews it within 5 business days, and either refers it to the board or returns it for missing evidence. The board decides within its 10 business days. An approved component is added to the catalog, the registry's allow-list, and each dependent AI-BOM entry in one change, and its entry names the request. Requests are kept in the catalog's record, so two refused requests for one component prompt a review of that category's criteria.
+
+**Suspending a component.** *Traces to AI-1.4.3.* A confirmed critical or high vulnerability, maintainer abandonment, or a supply chain compromise suspends a listed item at once. The ML Team lead suspends it, and the ISSO confirms the suspension within 24 hours. Before the removal is final, [`suspend.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/suspend.py) names every affected model, use case, and model version, from the catalog, the use case inventory, and the registry's AI-BOMs. The enforcement point for the item's category is updated within 24 hours of confirmation, so a suspended item cannot be pulled. A deployment not remediated within the VPMP's deadline for the triggering severity goes to Risk Acceptance Process (`RK-1.4`) with a remediation deadline.
 
 **The foundation model API.** KESTREL's only vendor-hosted model is the Azure OpenAI deployment in its own tenant.
 
@@ -254,9 +261,25 @@ Onboard models cannot be scanned on an aircraft, so they are tested on a spare a
 
 ## 4. AI Threat Modeling and Abuse Scenarios
 
-*Traces to AI-1.7.1 and AI-4.11.1.*
+*Traces to AI-1.7.1, AI-1.7.2, AI-1.7.3, and AI-4.11.1.*
 
-**Taxonomy.** KESTREL uses MITRE ATLAS for AI attack classes. Agentic use cases also use the OWASP Agentic AI Threats and Mitigations list, for tool misuse, memory poisoning, and privilege compromise through delegation. The program's custom Threagile image cites ATLAS techniques in its AI risk rules. The ASP sets the threat modeling method, and the program threat model library supplies the AI requirements.
+**Taxonomy.** KESTREL adopts MITRE ATLAS for AI attack techniques rather than writing its own taxonomy, with the OWASP lists for LLM and agentic applications beside it. The [AI threat taxonomy](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/ai-taxonomy.yaml) groups the custom Threagile image's 34 AI rules into thirteen attack classes. Nine apply to every model: poisoning, extraction, evasion, inference, supply chain compromise, prompt injection, disclosure, the consequence of a wrong output, and denial of service. Four more apply to agents: tool misuse, memory poisoning, privilege compromise through delegation, and rogue or cascading agents. Each class lists only the ATLAS techniques and OWASP identifiers its rules cite, so the taxonomy and the engine cannot drift apart. The ASP sets the threat modeling method, and the program threat model library supplies the AI requirements.
+
+**The completed model standard.** An AI threat model is complete when its profile answers four elements, and an agent's answers three more. The profiles sit in [`ai-profiles.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/ai-profiles.yaml), beside the register.
+
+- The training data sources and who can influence them
+- The query interface and who can reach it
+- The trust placed in any pretrained base or vendor model
+- The consequence of a wrong output
+- For an agent: Each tool, what it can change, and the trust assigned to it
+- For an agent: Each memory store and the trust assigned to what it recalls
+- For an agent: Each input source and the trust assigned to it
+
+Every class in the model's scope must then be raised by its Threagile run, ruled out with a reason, or held open as a coverage gap with an owner, a ticket, and a due date.
+
+**The design gate.** No AI system passes design review without a complete model. The PMO ISSE reviews the run and the profile together, and a model with an open coverage gap is returned. Each profile records its basis, namely the catalog datasets and base models behind its models, who can reach its inference interface, and whether it acts. A check recomputes the basis from the use case inventory and the component catalog, and a changed data source, base model, or interface exposure sends the model back to the gate. The merge request staleness check still covers changes to flows, interfaces, and agent tools.
+
+**Findings to the backlog.** Every accepted finding becomes a backlog item with an owner, a severity, and a due date before the gate is recorded as passed, as for any application. An item that carries an AI finding or coverage gap also names its routes from the taxonomy: data engineering, the serving interface owner, or the selection decision. A class that changes what a model must withstand, such as evasion or injection, also routes to Robustness Requirements Definition (`AI-1.6`) as a candidate requirement for Section 3.
 
 **What an AI threat model covers.** The ML Team models every model, and each mission team models every use case built on one. Each model addresses every class that applies.
 
@@ -342,6 +365,8 @@ Four further rules are held by mechanisms outside the plan. First, training reac
 **Training network.** *Traces to AI-4.3.1 and AI-4.3.2.* The training subnet admits only the platform's probes, Platform Prod's runners, the ML training zone, and the experimentation workspaces' submissions. It reaches only the shared services' registry, mirror, and resolvers, and the monitoring platform. Mission stage reaches ML Dev/Test's cluster and endpoint subnets for inference, never the training subnet. Each allowed destination carries a ceiling on what the subnet may send it in an hour, and Splunk alerts the Security Team on a transfer above it or on any refused connection.
 
 **Model artifacts.** *Traces to AI-4.7.1, AI-4.7.2, and AI-4.14.2.* Weights are admitted only as safetensors, judged by their bytes, never by their names. A multi-file model is admitted or refused as a whole, and archives are read member by member. A pickle-backed or HDF5 checkpoint the catalog approves must pass ModelScan with no finding, and is converted to safetensors with an unpickler that builds tensors only. The scan result is attested to the model by digest, and both the training submit job and every serving deployment verify it before use. A format outside the approved list needs a recorded decision, with its approver, in the register, and none is approved today. Each trained model is signed by digest as the pipeline's last step, with its run, definition, environment, and snapshots in the signature, and serving verifies that signature against the run it names.
+
+**Experiment tracking.** *Traces to AI-3.2.1.* Every training run logs to Azure Machine Learning's MLflow tracking in ML Dev/Test, which the cluster configures for each job. Each run then gets a run record assembled from the run itself and the systems that launched it, never from anything a researcher enters afterward. The record holds the code revision, the definition digest, the image and environment hash, the lock file's digest, the hyperparameters, each snapshot's identifier and content hash, the base model, the metrics, and the identities that launched the run. The hyperparameters are the job's literal inputs, which the signed definition fixes, and the identities are the job's creator and the person who started the submit job. The [training register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) lists each field and its source. The sign job assembles the record before it signs and stops when any field is missing, so a checkpoint without a complete record never reaches the model registry and cannot be promoted. The AI-BOM is built from the same record. Runs in the experimentation workspaces still log to MLflow, but they never reach the sign job, so none can be promoted.
 
 ---
 
@@ -448,6 +473,8 @@ Distillation is not approved. An unlisted technique needs the ISSO's and the rev
 ## Periodic Review and Revision
 
 **Review Cadence:** Annually, as a floor. The first review falls in Phase 2.
+
+**How a review is held.** *Traces to AI-10.1.3.* The ML Team lead reviews the whole plan as one package, with the ISSM and the review board. The review weighs every numbered section and records, for each, what was revised or why it still holds. Each event that meets a trigger below is logged with the version or review that answered it, so a trigger that changed nothing is still seen to have been weighed. The [review record](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/aisp-reviews.yaml) and its check fail a review more than a year after the last one.
 
 **Revision Triggers:**
 - A change to KESTREL's AI threat landscape, such as a new ATLAS technique the ranking places high

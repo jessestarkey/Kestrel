@@ -600,6 +600,10 @@
     "ai-inference-data-reconstruction@onboard-detection-model",
     "ai-model-exfiltration@onboard-detection-model"
    ],
+   "routes": [
+    "robustness requirements (AI-1.6)",
+    "serving interface owner"
+   ],
    "summary": "Onboard detection threat model: ai-inference-data-reconstruction, ai-model-exfiltration"
   },
   {
@@ -616,6 +620,9 @@
    ],
    "findings": [
     "ai-ot-actuation-boundary-gap@aircraft"
+   ],
+   "routes": [
+    "serving interface owner"
    ],
    "summary": "Onboard detection threat model: ai-ot-actuation-boundary-gap"
   },
@@ -870,6 +877,10 @@
     "ai-adversarial-evasion@sanitizing-pipeline",
     "dataset-reidentification-risk@sanitizing-pipeline"
    ],
+   "routes": [
+    "robustness requirements (AI-1.6)",
+    "serving interface owner"
+   ],
    "summary": "Imagery sanitizing threat model: ai-adversarial-evasion, dataset-reidentification-risk"
   },
   {
@@ -886,6 +897,9 @@
    ],
    "findings": [
     "ai-overreliance-trust-exploitation@sanitizing-pipeline"
+   ],
+   "routes": [
+    "serving interface owner"
    ],
    "summary": "Imagery sanitizing threat model: ai-overreliance-trust-exploitation"
   },
@@ -977,6 +991,30 @@
     "dos-risky-access-across-trust-boundary@sanitizing-pipeline@gitlab-runners-plat-prod@gitlab-runners-plat-prod>certified-model-delivery->"
    ],
    "summary": "Imagery sanitizing threat model: dos-risky-access-across-trust-boundary"
+  },
+  {
+   "ticket": "PLAT-1327",
+   "model": "TM-007",
+   "application": "Imagery sanitizing",
+   "kind": "coverage",
+   "owner": "ML Team",
+   "severity": "high",
+   "due": "2029-03-31",
+   "converted": "2028-07-31",
+   "categories": [
+    "coverage:extraction",
+    "coverage:poisoning"
+   ],
+   "findings": [
+    "coverage:extraction@TM-007",
+    "coverage:poisoning@TM-007"
+   ],
+   "routes": [
+    "data engineering",
+    "robustness requirements (AI-1.6)",
+    "serving interface owner"
+   ],
+   "summary": "Imagery sanitizing threat model: coverage:extraction, coverage:poisoning"
   },
   {
    "ticket": "PLAT-1331",
@@ -1080,6 +1118,9 @@
     "ai-ot-actuation-boundary-gap@operator-approval-queue",
     "ai-ot-actuation-boundary-gap@planning-agent-mt2-prod"
    ],
+   "routes": [
+    "serving interface owner"
+   ],
    "summary": "Mission-planning agent threat model: ai-ot-actuation-boundary-gap"
   },
   {
@@ -1096,6 +1137,9 @@
    ],
    "findings": [
     "ai-overreliance-trust-exploitation@planning-agent-mt2-prod"
+   ],
+   "routes": [
+    "serving interface owner"
    ],
    "summary": "Mission-planning agent threat model: ai-overreliance-trust-exploitation"
   },
