@@ -238,7 +238,7 @@ Each platform's built-in privileged roles are adopted first, and a role is refus
 
 ## 6. Access Review
 
-*Traces to ID-1.9.1.*
+*Traces to ID-1.9.1 and AI-4.2.2.*
 
 | Campaign | Covers | Cadence | Reviewer |
 |---|---|---|---|
@@ -248,8 +248,11 @@ Each platform's built-in privileged roles are adopted first, and a role is refus
 | External parties | CSSP analysts, penetration testers, and vendor engineers | Quarterly | The sponsor named in each agreement or case |
 | Team members | Analysts, developers, data scientists, and data engineers, including developers' approval of the coding agent's merge requests | Semiannually | Each team's product owner |
 | Workloads and agents | Service accounts, workload identities and their vault grants and Azure roles, the pipeline runners' scopes, and AI agents | Semiannually | Each owning team lead, with the Platform Team for the pipelines |
+| Training platform | Every group and identity reaching the training workspace, its compute, its snapshot and output stores, and the model registry's write permission, from the [training access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) | Semiannually | The ML Team lead, with the ISSO |
 
 Entra ID Governance runs every campaign except the vaulted privileged accounts, which CyberArk's own reviews cover, and IT Operations applies the removals in Active Directory. A completed review certifies that each person or workload still needs the access, holds the right role, and has had unused entitlements removed. Access a reviewer has not confirmed within 14 days of the campaign's close is removed.
+
+The training platform campaign reviews service accounts as closely as people, since a retired pipeline's identity keeps its grants. Each reviewer sees the last 180 days of workspace sign-ins and activity beside each grant, and a grant nobody used is revoked. Its findings, such as a subscription-wide role that should be scoped to one resource group, stay in the register with an owner and a due date until they are closed.
 
 ---
 

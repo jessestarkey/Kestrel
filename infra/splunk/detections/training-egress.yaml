@@ -1,0 +1,42 @@
+# Detections over the training cluster's egress. AI-4.3.2, under infra/pipeline/training.yaml.
+#
+# The training subnet reaches only the shared services' registry, mirror, and resolvers,
+# which a run pulls from, and the security monitoring platform, which its logs go to. The
+# register gives each destination a ceiling on what the subnet may send it in an hour,
+# and check_training.py holds these searches to it. A push the size of a corpus or a set
+# of weights, toward a destination that should only be pulled from, is the pattern that
+# matters. The hub firewall logs every flow that leaves the spoke, and its field names
+# are confirmed against the first runs' traffic.
+detections:
+  - name: Training cluster sent a corpus-sized transfer
+    description: The training subnet sent more in an hour to one destination than the register allows for it, which is consistent with a corpus or a set of weights leaving the cluster. The Security Team identifies the run from the source node and its job record, the ML Team confirms within one business day whether the transfer was a designed one, and an unexplained transfer is handled as an incident under the IRP.
+    search: >-
+      index=pan sourcetype="pan:traffic" earliest=-60m
+      | where cidrmatch("10.20.88.0/22", src_ip)
+      | eval limit=case(cidrmatch("10.20.72.0/23", dest_ip) OR cidrmatch("10.20.74.0/28", dest_ip), 512 * 1048576, cidrmatch("10.10.30.0/24", dest_ip), 2048 * 1048576, true(), 0)
+      | stats sum(bytes_out) AS bytes_out max(limit) AS limit BY src_ip dest_ip
+      | where bytes_out > limit
+      | eval sent_mib=round(bytes_out / 1048576, 0)
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -60m
+    suppress_fields: [src_ip, dest_ip]
+    drilldown:
+      name: The node's flows over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" earliest=-24h
+
+  - name: Training cluster tried a destination outside its allow-list
+    description: The hub firewall refused a connection from the training subnet, so a run or a node tried to reach somewhere the register does not allow, such as a public model hub or another spoke. The ML Team names the run and its reason within one business day, and the ISSO reviews the count each week.
+    search: >-
+      index=pan sourcetype="pan:traffic" action IN ("blocked", "denied", "dropped")
+      | where cidrmatch("10.20.88.0/22", src_ip)
+      | stats count latest(_time) AS last_try values(app) AS app BY src_ip dest_ip dest_port
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src_ip, dest_ip]
+    drilldown:
+      name: The node's refused flows over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" action IN ("blocked", "denied", "dropped") earliest=-24h

@@ -106,7 +106,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-to-ml-devtest
+  name: allow-to-ml-devtest-aks
   namespace: llm-assistant
 spec:
   podSelector: {}
@@ -115,7 +115,24 @@ spec:
   egress:
   - to:
     - ipBlock:
-        cidr: 10.20.80.0/20
+        cidr: 10.20.80.0/21
+    ports:
+    - protocol: TCP
+      port: 443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-to-ml-devtest-private-endpoints
+  namespace: llm-assistant
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.20.92.0/24
     ports:
     - protocol: TCP
       port: 443

@@ -26,7 +26,9 @@ Each command exits 1 and lists the problems it found.
 import hashlib, json, os, sys
 import yaml
 
-DEFINITION_SUFFIXES = ('.yml', '.yaml')
+# A definition is a job or pipeline file, or the environment baseline a job's entry point
+# verifies against (AI-4.13.2), so the signed manifest covers the baseline too.
+DEFINITION_SUFFIXES = ('.yml', '.yaml', '.json')
 # The fields that decide what a run does. Azure ML adds its own fields to a job it
 # reports, such as status and its uploaded code asset, which are not compared.
 COMPARED = ['command', 'environment', 'compute', 'identity', 'inputs', 'outputs', 'environment_variables',

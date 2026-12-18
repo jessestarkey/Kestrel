@@ -56,6 +56,9 @@ addresses:
   # cluster's ingress gateway. The runners share it.
   plat-prod-cluster: 10.20.64.0/21
   ml-devtest-private-endpoints: 10.20.92.0/24
+  # ML Dev/Test's cluster subnet, where the dev/test model endpoints run. Stage reaches it
+  # and never the training subnet beside it. AI-4.3.1.
+  ml-devtest-aks: 10.20.80.0/21
   recovery-keys: 10.20.176.0/24
   # Each Key Vault's private endpoint, at a fixed address near the top of the endpoint
   # subnet it sits in, so the dynamically allocated endpoints below it never take it. Each
@@ -361,12 +364,15 @@ rules:
     applications: [ssl]
     action: allow
 
+  # Stage calls the dev/test model endpoints and the dev/test foundation model, so it
+  # reaches the cluster and endpoint subnets only. A route to the training subnet would
+  # let a scoring service reach checkpoints. AI-4.3.1.
   - name: f27-mission-stage-to-ml-devtest
     flows: [F27]
     from: [mt1-devtest, mt2-devtest]
     to: [ml-devtest]
     source: [mt1-devtest, mt2-devtest]
-    destination: [ml-devtest]
+    destination: [ml-devtest-aks, ml-devtest-private-endpoints]
     applications: [ssl]
     action: allow
 

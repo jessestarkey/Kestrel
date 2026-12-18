@@ -1,4 +1,4 @@
-"""Check the training pipeline against its register. AI-4.4 to AI-4.6, AI-4.8, AI-4.9, AI-4.12, AI-4.15, and AI-4.19.
+"""Check the training pipeline against its register. AI-4.1 to AI-4.9 and AI-4.12 to AI-4.19.
 
 The rules:
   (1) Every repository is the ML Team's, and the template's usage includes each shared
@@ -22,6 +22,20 @@ The rules:
   (9) The AI-BOM job generates from the run and attests to the model by digest.
   (10) The training identity is in the workload register as a managed identity, and no
        training job or the template holds a vault secret the register does not list.
+  (11) The cluster scales to zero as TR-10 requires, images are Artifactory repositories
+       named by digest, and the entry point checks the node and wipes it.
+  (12) Every group or workload reaching the training spoke is justified in the access
+       register or listed as a finding with its remedy and due date, and the custom roles
+       read, or submit jobs, and nothing more.
+  (13) What reaches the training subnet, by the generated NSG rules, and what it reaches,
+       by the rule base, match the register, and the egress detection watches the subnet.
+  (14) Weights are admitted only as safetensors, and both the training and the serving
+       entrance verify the intake's scan attestation.
+  (15) The template checks the lock file and the Dockerfile, and the baseline sits where
+       the signed manifest covers it.
+  (16) The ML runner holds the signing key, the sign job binds every annotation and
+       verifies its signature, serving and the AI-BOM job verify against the run, and the
+       KMP records the signing identity.
 
 Run from the repository root: python infra/pipeline/check_training.py [training.yaml] [findings.yaml]
 """
@@ -229,6 +243,148 @@ def check(reg, findings):
         errors.append(f"{cred['identity']}: its vault grants must be the register's training secrets")
     if 'vault_secret.py' in tpl:
         errors.append('the training template reads no vault secret')
+    errors += check_platform(reg, tpl)
+    return errors
+
+
+def clock_date():
+    import json
+    return dt.date.fromisoformat(json.loads(read('tools', 'clock.json'))['as_of'])
+
+
+def check_platform(reg, tpl):
+    """Rules (11) to (16): the environment, access, network, model intake, pins, and signing."""
+    errors = []
+    # (11) Ephemeral environments.
+    env = reg['environments']
+    if env.get('min_nodes') != 0 or not isinstance(env.get('max_idle_seconds_before_scale_down'), int):
+        errors.append('the training cluster keeps no idle node, so min_nodes is 0 with a scale-down ceiling in seconds')
+    elif f"<= {env['max_idle_seconds_before_scale_down']}" not in read('infra', 'policy', 'opa', 'training.rego'):
+        errors.append('TR-10 in training.rego must hold the register\'s scale-down ceiling')
+    if any(not i.startswith('artifactory.kestrel.mil/') or '@' in i or ':' in i.split('/')[-1] for i in env['images']):
+        errors.append('approved training images are Artifactory repositories, which jobs name by digest')
+    if env.get('sharing') != 'whole-node':
+        errors.append('a run takes whole nodes, so no device is shared between runs')
+    entry = read(*env['entrypoint_script'].split('/'))
+    for need in ('node_problems', 'wipe(', 'training_env.compare'):
+        if need not in entry:
+            errors.append(f"{env['entrypoint_script']}: must contain {need}")
+
+    # (12) Access to the training platform.
+    acc = reg['access']
+    roles = yaml.safe_load(read('infra', 'identity', 'roles.yaml'))['groups']
+    workloads = yaml.safe_load(read('infra', 'identity', 'workloads.yaml'))['identities']
+    spoke = reg['network']['spoke']
+    reaching = {g['group'] for g in roles if any(s in (f'spoke:{spoke}', f'cluster:{spoke}') for s in g['surfaces'])}
+    reaching |= {w['name'] for w in workloads if any(r['spoke'] == spoke for r in w.get('azure_roles', []))}
+    reaching.add(reg['credentials']['identity'])
+    listed = {g['holder'] for g in acc['grants']} | {f['holder'] for f in acc.get('findings') or []}
+    for h in sorted(reaching - listed):
+        errors.append(f'{h}: reaches {spoke}, so the training access register must justify it or list it as a finding')
+    for h in sorted(listed - reaching):
+        errors.append(f'{h}: listed in the training access register, but holds nothing on {spoke}')
+    for g in acc['grants']:
+        if not g.get('scope') or not g.get('justification'):
+            errors.append(f"{g['holder']}: a grant needs its scope and justification")
+    for f in acc.get('findings') or []:
+        if not f.get('problem') or not f.get('remedy') or not f.get('owner') or not isinstance(f.get('due'), dt.date):
+            errors.append(f"{f['holder']}: a finding needs its problem, remedy, owner, and due date")
+        elif f['due'] < clock_date():
+            errors.append(f"{f['holder']}: the finding was due {f['due']}, so its grant must be removed or the finding re-decided")
+    for role in acc['custom_roles']:
+        for a in role['actions']:
+            if '*' in a or not a.startswith('Microsoft.MachineLearningServices/workspaces/'):
+                errors.append(f"{role['name']}: {a} is wider than one workspace operation")
+            elif not (a.endswith('/read') or a in ('Microsoft.MachineLearningServices/workspaces/jobs/write',
+                                                    'Microsoft.MachineLearningServices/workspaces/experiments/runs/submit/action')):
+                errors.append(f"{role['name']}: {a} changes more than a job")
+            elif 'Reader' in role['name'] and not a.endswith('/read'):
+                errors.append(f"{role['name']}: a reader role only reads")
+    if acc['review'].get('cadence') != 'Periodic (Semi-Annual)':
+        errors.append('the training platform access review runs twice a year')
+
+    # (13) The training subnet's boundary.
+    net = reg['network']
+    import ipaddress
+    tfvars = read('infra', 'landing-zone', 'spokes', f"{spoke}.tfvars")
+    m = re.search(rf'^\s*{net["subnet"]}\s*=\s*"([\d./]+)"', tfvars, re.M)
+    subnet = ipaddress.ip_network(m.group(1)) if m else None
+    nsg = yaml.safe_load(read('infra', 'network', 'nsg-rules.yaml'))[spoke]
+    inbound = {r['cites'] for r in nsg if r.get('access', 'Allow') == 'Allow' and subnet and any(
+        d == '*' or (d[0].isdigit() and ipaddress.ip_network(d).overlaps(subnet)) for d in r['destinations'])}
+    want = {i['cites'] for i in net['inbound']}
+    for c in sorted(inbound - want):
+        errors.append(f'{c}: reaches the training subnet, but the register does not admit it')
+    for c in sorted(want - inbound):
+        errors.append(f'{c}: admitted by the register, but no NSG rule carries it')
+    rb = yaml.safe_load(read('infra', 'network', 'rulebase.yaml'))
+    addr = rb['addresses']
+    egress = {}
+    for r in rb['rules']:
+        if r['action'] == 'allow' and spoke in r['from'] and ('any' in r['source'] or any(
+                s in addr and subnet and subnet.subnet_of(ipaddress.ip_network(addr[s])) for s in r['source'])):
+            egress[r['name']] = r['destination']
+    reg_egress = {e['rule']: e for e in net['egress']}
+    if set(egress) != set(reg_egress):
+        errors.append(f'the training subnet reaches {sorted(egress)} through the rule base, but the register lists {sorted(reg_egress)}')
+    for name, e in reg_egress.items():
+        if name in egress and sorted(egress[name]) != sorted(e['destinations']):
+            errors.append(f'{name}: its destinations differ from the rule base')
+        if e.get('direction') not in ('pull', 'push') or not isinstance(e.get('max_out_mib_per_hour'), int):
+            errors.append(f'{name}: each destination needs its direction and an outbound volume')
+    det = read(*net['detections'].split('/'))
+    if subnet and f'"{subnet}"' not in det:
+        errors.append(f'{net["detections"]}: must watch the training subnet, {subnet}')
+    for name, e in reg_egress.items():
+        for d in e['destinations']:
+            if f'cidrmatch("{addr.get(d)}", dest_ip)' not in det or f"{e.get('max_out_mib_per_hour')} * 1048576" not in det:
+                errors.append(f'{d}: the egress detection must hold it to {e.get("max_out_mib_per_hour")} MiB an hour')
+
+    # (14) Model intake.
+    ms = reg['model_scanning']
+    serving = read('infra', 'pipeline', 'templates', 'model-admission.gitlab-ci.yml')
+    if ms.get('approved_formats') != ['safetensors']:
+        errors.append('KESTREL admits model weights only as safetensors')
+    for need in ('model_intake.py admit', 'modelscan -p', 'model_intake.py convert', f"MODEL_SCAN_TYPE: {ms['attestation_type']}"):
+        if need not in tpl:
+            errors.append(f'the training template must contain {need}')
+    for where, text in (('the training submit job', tpl.split('.training-submit:')[1].split('\ntraining-drift:')[0]), ('the serving entrance', serving)):
+        if 'cosign verify-attestation' not in text or '--type "$MODEL_SCAN_TYPE"' not in text:
+            errors.append(f'{where} must verify the scan attestation')
+    if f"MODEL_SCAN_TYPE: {ms['attestation_type']}" not in serving:
+        errors.append('the serving entrance must verify the registered attestation type')
+    for e in ms.get('format_decisions') or []:
+        if not e.get('format') or not e.get('decision') or not e.get('approved_by'):
+            errors.append(f"{e.get('format')}: an unapproved format needs a recorded decision and approver")
+
+    # (15) Reproducibility.
+    rp = reg['reproducibility']
+    for need in (f"training_env.py lock {rp['lock']}", f"training_env.py dockerfile {rp['dockerfile']}"):
+        if need not in tpl:
+            errors.append(f'the training template must run {need}')
+    if not rp['baseline'].startswith(reg['scanned_set']['definitions_dir'] + '/'):
+        errors.append('the environment baseline sits under the definitions directory, so the signed manifest covers it')
+    suffixes = re.search(r"DEFINITION_SUFFIXES = \((.*?)\)", read('infra', 'pipeline', 'scripts', 'training_definition.py')).group(1)
+    if f"'{os.path.splitext(rp['baseline'])[1]}'" not in suffixes:
+        errors.append('the signed definition manifest must cover the baseline\'s file type')
+    if rp.get('on_mismatch') != 'halt' or '--require-hashes' not in rp['install'] or '--no-deps' not in rp['install']:
+        errors.append('the environment installs with hash checking and no resolution, and a mismatch halts the run')
+
+    # (16) Artifact signing.
+    sg = reg['artifact_signing']
+    signer = next((w for w in workloads if w['name'] == sg['signer']), None)
+    if not signer or not any(g['name'] == sg['key'] and g['kind'] == 'key' for g in signer.get('vault_grants', [])):
+        errors.append(f"{sg['signer']}: must hold the {sg['key']} key in the workload register")
+    sign = tpl.split('.model-sign:')[1].split('\n.ai-bom:')[0] if '.model-sign:' in tpl else ''
+    if 'cosign sign --key "$DEVTEST_SIGNING_KEY"' not in sign or f"--key {sg['public_key']}" not in sign:
+        errors.append('the sign job must sign with the dev/test key and verify its own signature')
+    for a in sg['annotations']:
+        if f'-a "{a}=' not in sign:
+            errors.append(f'the sign job must bind {a} in the signature')
+    if '-a "kestrel.run-id=' not in serving or '-a "kestrel.run-id=' not in tpl.split('.ai-bom:')[1]:
+        errors.append('serving and the AI-BOM job must verify the signature against the run')
+    if '**Model artifact signing.**' not in read('tools', 'github', 'wiki', 'Key-Management-Plan.md'):
+        errors.append('KMP Section 3 must record the model artifact signing identity')
     return errors
 
 

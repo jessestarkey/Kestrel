@@ -232,7 +232,8 @@ spokes:
         serves: LLM analyst assistant
         ingress: [analyst-portal]
         egress:
-          - { to: ml-devtest, ports: [ssl] }
+          - { to: ml-devtest-aks, ports: [ssl] }
+          - { to: ml-devtest-private-endpoints, ports: [ssl] }
 
   mt2-prod:
     team: Mission Team 2
@@ -281,12 +282,14 @@ spokes:
         ingress: [gateway]
         egress:
           - { to: private-endpoints, ports: [ssl] }
-          - { to: ml-devtest, ports: [ssl] }
+          - { to: ml-devtest-aks, ports: [ssl] }
+          - { to: ml-devtest-private-endpoints, ports: [ssl] }
       - name: planning-agent
         serves: Mission-planning agent
         ingress: [gateway]
         egress:
-          - { to: ml-devtest, ports: [ssl] }
+          - { to: ml-devtest-aks, ports: [ssl] }
+          - { to: ml-devtest-private-endpoints, ports: [ssl] }
 
 # The data center's endpoint groups talk only through these contracts. Traffic leaving
 # the fabric goes to the hub firewall through one external endpoint group, and the rule

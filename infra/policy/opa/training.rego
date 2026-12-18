@@ -91,3 +91,32 @@ deny contains msg if {
 	not "kestrel.mil/accelerator=true:NoSchedule" in object.get(after(r), "node_taints", [])
 	msg := sprintf("TR-08 %s: an accelerator node pool must carry the kestrel.mil/accelerator taint", [r.address])
 }
+
+# TR-10. A compute cluster keeps no idle node: it scales to zero within two minutes of
+# its last job, so Azure deallocates each node and its temporary disk and device memory
+# go with it. AI-4.1.2, beside the wipe the training entry point makes on each node.
+deny contains msg if {
+	some r in changed
+	r.type == "azurerm_machine_learning_compute_cluster"
+	not scales_to_zero(object.get(after(r), "scale_settings", []))
+	msg := sprintf("TR-10 %s: the cluster must scale to zero nodes within PT2M of its last job", [r.address])
+}
+
+scales_to_zero(settings) if {
+	count(settings) == 1
+	object.get(settings[0], "min_node_count", 1) == 0
+	duration_seconds(object.get(settings[0], "scale_down_nodes_after_idle_duration", "")) <= 120
+}
+
+# An ISO 8601 duration of minutes and seconds, such as PT2M or PT90S. Anything longer or
+# unparsable is too long.
+duration_seconds(d) := s if {
+	m := regex.find_all_string_submatch_n(`^PT(?:([0-9]+)M)?(?:([0-9]+)S)?$`, d, 1)
+	count(m) == 1
+	d != "PT"
+	s := (part(m[0][1]) * 60) + part(m[0][2])
+} else := 999999
+
+part(x) := 0 if x == ""
+
+part(x) := to_number(x) if x != ""

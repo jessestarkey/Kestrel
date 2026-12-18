@@ -1,7 +1,7 @@
 """Refuse a training job that would run code the pipeline did not scan, or carry a credential.
 
 The training pipeline runs this on every Azure Machine Learning job definition before it
-submits one. A job passes only when four conditions hold:
+submits one. A job passes only when seven conditions hold:
   (1) Its code directory sits inside the repository and outside the paths SAST skips,
       so every file the job uploads is a file SAST and secret detection read. AI-4.4.1.
   (2) Its command runs a Python module or script from that directory. A command that
@@ -11,6 +11,15 @@ submits one. A job passes only when four conditions hold:
       Azure ML token. AI-4.19.1.
   (4) No environment variable or input value is, or is named like, a credential, since a
       job's definition is stored in the workspace and shown in its logs. AI-4.19.2.
+  (5) It runs on the training cluster, in an approved image named by digest, and tells
+      the entry point that digest, so every run starts from a fresh container of a known
+      image. AI-4.1.1.
+  (6) Its command runs through kestrel-train with the signed environment baseline, so
+      the node and the environment are checked before the code runs. AI-4.1.2 and
+      AI-4.13.2.
+  (7) It reads only snapshots, read-only, and writes only under its own run's path, and
+      a starting checkpoint is named by digest so the submit job can verify its scan.
+      AI-4.2.1 and AI-4.7.2.
 
 Usage: python training_job_gate.py REPO JOB.yml [EXCLUDED_PATHS]
 EXCLUDED_PATHS is SAST_EXCLUDED_PATHS, comma-separated. Exits 1 and lists each problem.
@@ -27,13 +36,23 @@ UNSCANNED_COMMANDS = [
 SECRET_NAME = re.compile(r'(?i)(secret|passw|token|api[_-]?key|access[_-]?key|account[_-]?key|sas|connection[_-]?string|credential)')
 SECRET_VALUE = re.compile(r'(?i)(AccountKey=|SharedAccessSignature=|\bsig=[A-Za-z0-9%]{20,}|\bglpat-|\bhf_[A-Za-z0-9]{30,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.)')
 ALLOWED_IDENTITIES = {'managed', 'managed_identity'}
+REGISTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'training.yaml')
+ENTRY = re.compile(r'^kestrel-train --baseline \$\{\{inputs\.environment_baseline\}\} -- ')
+MODEL_REF = re.compile(r'^artifactory\.kestrel\.mil/[\w./-]+@sha256:[0-9a-f]{64}$')
+
+
+def policy():
+    reg = yaml.safe_load(open(REGISTER, encoding='utf-8'))
+    return {'cluster': reg['environments']['cluster'], 'images': reg['environments']['images'],
+            'snapshots': reg['access']['snapshot_datastores'], 'output': reg['access']['output_datastore'],
+            'output_path': reg['access']['output_path'], 'baseline': os.path.basename(reg['reproducibility']['baseline'])}
 
 
 def excluded_parts(spec):
     return {p.strip().strip('/') for p in (spec or DEFAULT_EXCLUDED).split(',') if p.strip()}
 
 
-def check_job(repo, job_path, excluded=DEFAULT_EXCLUDED):
+def check_job(repo, job_path, excluded=DEFAULT_EXCLUDED, pol=None):
     problems = []
     job = yaml.safe_load(open(job_path, encoding='utf-8')) or {}
     name = os.path.relpath(job_path, repo)
@@ -90,6 +109,46 @@ def check_job(repo, job_path, excluded=DEFAULT_EXCLUDED):
         text = value if isinstance(value, str) else str((value or {}).get('path', '') if isinstance(value, dict) else value)
         if SECRET_VALUE.search(text):
             problems.append(f'{name}: input {key} holds what looks like a credential')
+
+    pol = pol or policy()
+    # (5) The cluster and the image.
+    if job.get('compute') != f"azureml:{pol['cluster']}":
+        problems.append(f"{name}: must run on azureml:{pol['cluster']}, not {job.get('compute')}")
+    image = str((job.get('environment') or {}).get('image', '')) if isinstance(job.get('environment'), dict) else ''
+    repo_name, _, digest = image.partition('@')
+    if repo_name not in pol['images'] or not re.fullmatch(r'sha256:[0-9a-f]{64}', digest):
+        problems.append(f'{name}: its environment must be an approved training image by digest, not {image or job.get("environment")}')
+    elif (job.get('environment_variables') or {}).get('KESTREL_IMAGE_DIGEST') != image:
+        problems.append(f'{name}: KESTREL_IMAGE_DIGEST must name the job\'s image, so the entry point hashes the image that runs')
+
+    # (6) The entry point and the baseline.
+    if not ENTRY.match(command.strip()):
+        problems.append(f'{name}: command must start with kestrel-train --baseline ${{{{inputs.environment_baseline}}}} --')
+    inputs = job.get('inputs') or {}
+    base = inputs.get('environment_baseline')
+    base_path = base.get('path', '') if isinstance(base, dict) else ''
+    full = os.path.realpath(os.path.join(os.path.dirname(job_path), base_path)) if base_path else ''
+    if not isinstance(base, dict) or base.get('type') != 'uri_file' or os.path.basename(full) != pol['baseline'] or not os.path.isfile(full) \
+            or os.path.relpath(full, repo_real).startswith('..'):
+        problems.append(f"{name}: input environment_baseline must be the repository's {pol['baseline']}, as a uri_file")
+
+    # (7) Inputs and outputs.
+    for key, value in inputs.items():
+        if key == 'environment_baseline' or not isinstance(value, dict) or value.get('type') not in ('uri_folder', 'uri_file'):
+            continue
+        path = str(value.get('path', ''))
+        m = re.match(r'^azureml://datastores/([\w-]+)/paths/', path)
+        if not m or m.group(1) not in pol['snapshots']:
+            problems.append(f"{name}: input {key} must be a snapshot in {', '.join(pol['snapshots'])}")
+        if value.get('mode', 'ro_mount') not in ('ro_mount', 'download'):
+            problems.append(f'{name}: input {key} must be mounted read-only')
+    for key, value in (job.get('outputs') or {}).items():
+        want = f"azureml://datastores/{pol['output']}/paths/{pol['output_path']}"
+        if not isinstance(value, dict) or not str(value.get('path', '')).startswith(want):
+            problems.append(f'{name}: output {key} must write under {want}')
+    tags = job.get('tags') or {}
+    if any(k.startswith('base_model') for k in inputs) and not MODEL_REF.match(str(tags.get('kestrel.base_model', ''))):
+        problems.append(f'{name}: a starting checkpoint needs tag kestrel.base_model naming it in Artifactory by digest, so its scan is verified')
     return problems
 
 

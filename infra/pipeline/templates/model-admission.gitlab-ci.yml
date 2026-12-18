@@ -1,0 +1,27 @@
+# The serving entrance for model artifacts. AI-4.7.2 and AI-4.14.2, under
+# infra/pipeline/training.yaml.
+#
+# Every deployment that serves a model, in the cloud or to the aircraft, extends
+# .model-admit before it deploys. The job refuses an artifact named by tag rather than
+# digest, one with no scan attestation from the intake, and one whose signature does not
+# carry the run the deployment names. The training entrance makes the same scan check in
+# the training template's submit job, since the same artifact reaches each by a
+# different path.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [model-admission.gitlab-ci.yml]
+#   admit: { extends: .model-admit, variables: { MODEL_ARTIFACT: ..., MODEL_RUN_ID: ... } }
+
+variables:
+  MODEL_SCAN_TYPE: https://kestrel.mil/attestations/model-scan/v1
+
+.model-admit:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - test -n "$MODEL_ARTIFACT" && test -n "$MODEL_RUN_ID"
+    - 'case "$MODEL_ARTIFACT" in artifactory.kestrel.mil/ml-models/*@sha256:*) ;; *) echo "serve only a model in the registry, by digest: $MODEL_ARTIFACT"; exit 1;; esac'
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type "$MODEL_SCAN_TYPE" "$MODEL_ARTIFACT" > /dev/null
+    - cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog -a "kestrel.run-id=$MODEL_RUN_ID" "$MODEL_ARTIFACT" > /dev/null

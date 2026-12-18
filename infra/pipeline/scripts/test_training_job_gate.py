@@ -12,12 +12,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import notebook_export as ne  # noqa: E402
 import training_job_gate as gate  # noqa: E402
 
+IMAGE = 'artifactory.kestrel.mil/ml/training-base@sha256:' + 'e' * 64
 SOUND = {
     'code': '../src',
-    'command': 'python -m detection.train --data ${{inputs.snapshot}}',
+    'command': 'kestrel-train --baseline ${{inputs.environment_baseline}} -- python -m detection.train --data ${{inputs.snapshot}}',
+    'compute': 'azureml:gpu-training',
+    'environment': {'image': IMAGE},
     'identity': {'type': 'managed'},
-    'environment_variables': {'MLFLOW_EXPERIMENT_NAME': 'cloud-detection', 'OMP_NUM_THREADS': '8'},
-    'inputs': {'snapshot': {'type': 'uri_folder', 'path': 'azureml://datastores/snapshots/paths/cloud-detection/4f2a/'}},
+    'environment_variables': {'MLFLOW_EXPERIMENT_NAME': 'cloud-detection', 'OMP_NUM_THREADS': '8', 'KESTREL_IMAGE_DIGEST': IMAGE},
+    'inputs': {'snapshot': {'type': 'uri_folder', 'mode': 'ro_mount', 'path': 'azureml://datastores/training_snapshots/paths/cloud-detection/4f2a/'},
+               'environment_baseline': {'type': 'uri_file', 'path': '../environment-baseline.json'}},
+    'outputs': {'model': {'type': 'uri_folder', 'path': 'azureml://datastores/training_outputs/paths/runs/${{name}}/model/'}},
 }
 
 
@@ -27,6 +32,7 @@ def repo():
     os.makedirs(os.path.join(d, 'jobs'))
     os.makedirs(os.path.join(d, 'tests'))
     open(os.path.join(d, 'src', 'detection', 'train.py'), 'w').write('print("train")\n')
+    open(os.path.join(d, 'environment-baseline.json'), 'w').write('{}\n')
     return d
 
 
@@ -71,6 +77,18 @@ CASES = {
     'a storage key in a variable': (env({'DATA_URL': 'DefaultEndpointsProtocol=https;AccountKey=abc123'}), None, 'looks like a credential'),
     'a model hub token in a variable': (env({'HUB': 'hf_' + 'a' * 34}), None, 'looks like a credential'),
     'a SAS signature in an input': (changed(inputs={'snapshot': {'type': 'uri_folder', 'path': 'https://x.blob/c?sv=2024&sig=' + 'A' * 30}}), None, 'input snapshot'),
+    'another compute target': (changed(compute='azureml:cpu-cluster'), None, 'must run on azureml:gpu-training'),
+    'an image by tag': (changed(environment={'image': 'artifactory.kestrel.mil/ml/training-base:2028.08'}), None, 'approved training image by digest'),
+    'an image from another repository': (changed(environment={'image': 'docker.io/pytorch/pytorch@sha256:' + 'e' * 64}), None, 'approved training image by digest'),
+    'a registered environment by name': (changed(environment='azureml:torch-env:3'), None, 'approved training image by digest'),
+    'a digest the entry point is not told': (env({'KESTREL_IMAGE_DIGEST': 'artifactory.kestrel.mil/ml/training-base@sha256:' + 'f' * 64}), None, 'KESTREL_IMAGE_DIGEST'),
+    'a command that skips the entry point': (changed(command='python -m detection.train'), None, 'kestrel-train'),
+    'no environment baseline': (changed(inputs={'snapshot': SOUND['inputs']['snapshot']}), None, 'environment_baseline'),
+    'a baseline file that is missing': (changed(inputs={**SOUND['inputs'], 'environment_baseline': {'type': 'uri_file', 'path': '../other/environment-baseline.json'}}), None, 'environment_baseline'),
+    'an input outside the snapshots': (changed(inputs={**SOUND['inputs'], 'extra': {'type': 'uri_folder', 'path': 'azureml://datastores/training_outputs/paths/runs/other/'}}), None, 'must be a snapshot'),
+    'a snapshot mounted read-write': (changed(inputs={**SOUND['inputs'], 'snapshot': {**SOUND['inputs']['snapshot'], 'mode': 'rw_mount'}}), None, 'read-only'),
+    'an output to another run': (changed(outputs={'model': {'type': 'uri_folder', 'path': 'azureml://datastores/training_outputs/paths/runs/other-run/'}}), None, 'must write under'),
+    'a starting checkpoint not named by digest': (changed(inputs={**SOUND['inputs'], 'base_model': {'type': 'custom_model', 'path': 'azureml:detector:1'}}), None, 'kestrel.base_model'),
 }
 
 failed = []

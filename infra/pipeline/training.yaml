@@ -131,6 +131,7 @@ iac:
     - { id: TR-07, rule: A blob data role is granted on one container and never a whole store, enforced_by: plan }
     - { id: TR-08, rule: Accelerator node pools carry the accelerator taint, enforced_by: plan }
     - { id: TR-09, rule: Only the namespaces listed here schedule onto accelerators, enforced_by: admission }
+    - { id: TR-10, rule: Every compute cluster scales to zero nodes within two minutes of its last job, enforced_by: plan }
   # An accepted deviation names its rule, resource, reason, compensating measures,
   # approver, approval date, and expiry, at most 180 days out. The policy exception
   # register reads them in place. None is accepted.
@@ -186,3 +187,168 @@ credentials:
   attribution: Every storage and registry client sets its user agent to the run ID, so each access log names the run
   vault: kv-kestrel-ml-devtest
   vault_secrets: []
+
+# AI-4.1.1 and AI-4.1.2. Every run gets fresh containers from an approved image, on whole
+# nodes of the training cluster, and leaves nothing for the next job. The cluster
+# scales to zero nodes soon after its last job, so Azure deallocates each idle node, and
+# TR-10 holds the plan to it. The image's entry point, kestrel-train, owns the node
+# lifecycle on the node: it refuses a node that still holds another job's scratch data or
+# device memory, and wipes the scratch directory and caches when the job ends, whether
+# the job succeeds, fails, or is cancelled. A crashed node skips the wipe, so the next
+# job's start check refuses it, and scale-down deallocates it.
+environments:
+  cluster: gpu-training
+  tier: dedicated
+  min_nodes: 0
+  # TR-10's ceiling, in seconds. Microsoft's examples use 120.
+  max_idle_seconds_before_scale_down: 120
+  images: [artifactory.kestrel.mil/ml/training-base]
+  entrypoint: kestrel-train
+  entrypoint_script: infra/pipeline/scripts/training_entrypoint.py
+  scratch: /mnt/kestrel-scratch
+  caches: [/root/.cache/torch, /root/.cache/huggingface, /root/.triton, /tmp/kestrel]
+  # Device memory a fresh node's driver holds before any job runs. A device above it at
+  # start is holding another job's tensors.
+  device_memory_ceiling_mib: 1024
+  # A run takes whole nodes. A device the hardware cannot partition is assigned to one
+  # run for its duration, so no isolation is claimed that the platform does not provide.
+  sharing: whole-node
+  # Kept fast so nobody asks for a standing node: the image is cached in Artifactory's
+  # remote and the snapshot is mounted read-only rather than copied.
+  warm_start: [image layers cached in Artifactory, snapshots mounted read-only]
+
+# AI-4.2.1 and AI-4.2.2. Every grant that reaches the training platform, with its scope
+# and why the scope is justified. check_training.py reads the role catalog, the workload
+# register, and this list, and fails on a grant reaching ML Dev/Test that is listed
+# nowhere here. A grant the design does not justify stays listed as a finding, with its
+# owner and due date, until it is removed.
+access:
+  workspace: mlw-kestrel-ml-devtest
+  resource_group: rg-kestrel-ml-devtest-training
+  # Custom roles, since the built-in AzureML Data Scientist role grants most of the
+  # workspace. Action names are confirmed against the provider's operation list on the
+  # live tenant before the roles are created.
+  custom_roles:
+    - name: KESTREL Training Reader
+      holders: The ML Team's engineers, through their workspace sign-in
+      actions:
+        - Microsoft.MachineLearningServices/workspaces/read
+        - Microsoft.MachineLearningServices/workspaces/jobs/read
+        - Microsoft.MachineLearningServices/workspaces/experiments/runs/read
+        - Microsoft.MachineLearningServices/workspaces/computes/read
+    - name: KESTREL Training Submitter
+      holders: runner-ml, the ML Team's pipeline identity
+      actions:
+        - Microsoft.MachineLearningServices/workspaces/read
+        - Microsoft.MachineLearningServices/workspaces/jobs/read
+        - Microsoft.MachineLearningServices/workspaces/jobs/write
+        - Microsoft.MachineLearningServices/workspaces/experiments/runs/submit/action
+        - Microsoft.MachineLearningServices/workspaces/computes/read
+        - Microsoft.MachineLearningServices/workspaces/datastores/read
+        - Microsoft.MachineLearningServices/workspaces/environments/read
+  # Datastores a job may read from or write to. A job reads only snapshots, read-only by
+  # snapshot ID, and writes only under its own run's path, which the release runner
+  # collects. TR-07 scopes ml-training's data roles to these containers.
+  snapshot_datastores: [training_snapshots]
+  output_datastore: training_outputs
+  output_path: runs/${{name}}/
+  grants:
+    - { holder: ml-training, kind: workload, scope: "The training_snapshots container, read, and the training_outputs container, write", justification: "Training jobs read declared snapshots and write their run's output" }
+    - { holder: KESTREL ML Cluster Administrators, kind: group, scope: "cluster:ml-devtest, the experimentation workspaces' AKS cluster, through PIM for Groups", justification: "The ML Team runs the experimentation workspaces, which are not the training platform" }
+  findings:
+    - holder: runner-ml
+      kind: workload
+      scope: Contributor on the ML Dev/Test subscription, which holds the training workspace and its compute
+      problem: The pipeline identity can change compute clusters, datastores, and role-free workspace settings, when it needs only to submit jobs
+      remedy: Move the training workspace into rg-kestrel-ml-devtest-training, scope runner-ml's Contributor to the spoke's other resource groups, and give it KESTREL Training Submitter on the training group
+      owner: Platform Team
+      due: 2028-12-15
+    - holder: KESTREL ML Cloud Administrators
+      kind: group
+      scope: PIM-eligible Contributor on the ML Dev/Test subscription
+      problem: ML engineers can activate a privileged role over the training cluster, which the design gives only to the Platform Team under Just in Time Access
+      remedy: Scope the group's eligibility to the spoke's other resource groups, and make the Platform Team's cloud administrators eligible on rg-kestrel-ml-devtest-training
+      owner: Platform Team
+      due: 2028-12-15
+  # AI-4.2.2. The review campaign runs inside the Identity focus area's access reviews.
+  review:
+    cadence: Periodic (Semi-Annual)
+    campaign: Training platform access
+    owner: ML Team, with the ISSO
+    covers: [every grant and finding above, the custom roles' holders, Artifactory's model registry write permission]
+    evidence: The platform's sign-in and activity records for the last 180 days, so a grant nobody used is revoked
+    record: infra/identity/recertification
+
+# AI-4.3.1 and AI-4.3.2. The training subnet's boundary, as the generated NSG rules and the
+# shared rule base enforce it. check_training.py derives what can reach the subnet and
+# what the subnet can reach, and fails on anything not listed here.
+network:
+  spoke: ml-devtest
+  subnet: training
+  # Inbound, by the cites in infra/network/nsg-rules.yaml.
+  inbound:
+    - { cites: platform, from: AzureLoadBalancer, why: The platform's health probes }
+    - { cites: Model training cluster, from: ML Dev/Test's cluster subnet, why: The experimentation workspaces' test submissions, under flows.yaml }
+    - { cites: F24, from: Platform Prod's runners, why: The pipeline control plane, which submits runs and collects output }
+    - { cites: F4, from: The ML training zone, why: The data store a run depends on }
+  # Outbound, by the shared rule base's allow rules whose source covers the subnet. Each
+  # destination carries the direction and volume a run should produce, so the detection
+  # can tell a pull from a push. The package mirror and the registry are pull-only.
+  egress:
+    - { rule: f25-devtest-to-shared-services, destinations: [plat-prod-shared-services, plat-prod-resolvers], direction: pull, max_out_mib_per_hour: 512 }
+    - { rule: f10-telemetry-to-monitoring, destinations: [dc-security-monitoring], direction: push, max_out_mib_per_hour: 2048 }
+  # Azure Machine Learning's managed compute needs these service tags outbound when its
+  # nodes have no public IP (Microsoft Learn, Secure an Azure Machine Learning training
+  # environment with virtual networks). The rule base carries none of them yet, so no
+  # cluster can start until the Configuration Control Board approves the rules, with the
+  # GPU quota item.
+  service_egress:
+    - { tag: AzureMachineLearning, ports: "TCP 443, 8787, 18881 and UDP 5831", status: pending }
+    - { tag: "BatchNodeManagement.<region>", ports: "443", status: pending }
+    - { tag: "Storage.<region>", ports: "TCP 443", status: pending }
+  detections: infra/splunk/detections/training-egress.yaml
+
+# AI-4.7.1 and AI-4.7.2. Model weights enter only as safetensors. Every model artifact is
+# read by its bytes, never its extension, and a multi-file model is admitted or refused as
+# a whole. A pickle-backed checkpoint the catalog approves is scanned with ModelScan and
+# converted to safetensors on import, and only the converted copy enters the registry.
+model_scanning:
+  script: infra/pipeline/scripts/model_intake.py
+  approved_formats: [safetensors]
+  convertible_formats: [pickle, pytorch-zip, hdf5]
+  scanner: ModelScan, pinned by hash in the intake image. Only exit 0 admits, and 1 (findings), 2 (error), 3 (no supported file), or 4 (usage) refuse
+  attestation_type: https://kestrel.mil/attestations/model-scan/v1
+  # Both entrances verify the scan attestation by digest before a model is used.
+  gates:
+    training: The submit job verifies the starting checkpoint's attestation before it submits
+    serving: The .model-admit job, which every serving deployment extends, verifies it before deployment
+  # A needed format outside the approved list is a recorded decision, not a skipped scan.
+  format_decisions: []
+
+# AI-4.13.1 and AI-4.13.2. Every training environment pins each package by version and
+# sha256, transitive ones included, and its image by digest. The image installs with
+# pip's hash-checking mode and no dependency resolution. At run start the entry point
+# hashes the assembled environment, compares it with the pipeline's signed baseline, and
+# halts on a mismatch. The baseline sits under the definitions directory, so the signed
+# manifest covers it.
+reproducibility:
+  script: infra/pipeline/scripts/training_env.py
+  lock: environment/requirements.lock
+  dockerfile: environment/Dockerfile
+  baseline: definitions/environment-baseline.json
+  install: pip install --require-hashes --no-deps -r requirements.lock
+  hashed: [image digest, Python version, every installed distribution and its RECORD file, the accelerator driver and CUDA versions]
+  on_mismatch: halt
+
+# AI-4.14.1 and AI-4.14.2. KMP Section 3 records the signing identity. Platform Prod's
+# ML runner collects each finished artifact, pushes it to the model registry by digest,
+# and signs it with the dev/test key through Key Vault, with the run bound in the
+# signature's annotations. Serving and the AI-BOM job verify the signature with the same
+# annotations before they use the artifact.
+artifact_signing:
+  signer: runner-ml
+  key: devtest-signing
+  public_key: infra/crypto/signing/devtest-signing.pub
+  annotations: [kestrel.run-id, kestrel.definition-sha384, kestrel.environment-sha256, kestrel.snapshots]
+  registry: artifactory.kestrel.mil/ml-models
+  verify_before: [the AI-BOM attestation, every serving deployment, Certification to Field's validation jobs]
