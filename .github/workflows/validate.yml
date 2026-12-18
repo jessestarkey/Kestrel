@@ -418,10 +418,18 @@ jobs:
         run: |
           python3 infra/policy/paved-road/check.py
           python3 infra/policy/paved-road/test_check.py
+      # The template runs on the build base, which carries Python 3.12, so its tests run on
+      # 3.12 too. update-environment: false leaves python3 alone for this job's other steps.
+      - uses: actions/setup-python@v5
+        id: paved-road-python
+        with:
+          python-version: "3.12"
+          update-environment: false
       - name: Test the paved road template
         run: |
-          python3 -m pip install -q -r infra/policy/paved-road/python-service/requirements.txt -r infra/policy/paved-road/python-service/requirements-test.txt
-          cd infra/policy/paved-road/python-service && python3 -m pytest -q -p no:cacheprovider tests
+          "${{ steps.paved-road-python.outputs.python-path }}" -m venv /tmp/paved-road
+          /tmp/paved-road/bin/python -m pip install -q -r infra/policy/paved-road/python-service/requirements.txt -r infra/policy/paved-road/python-service/requirements-test.txt
+          cd infra/policy/paved-road/python-service && /tmp/paved-road/bin/python -m pytest -q -p no:cacheprovider tests
       - name: Check the training pipeline
         run: |
           python3 infra/gitlab/training/build.py --check
