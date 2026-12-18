@@ -1,0 +1,84 @@
+# Where every backup's copies sit, and how stale each may grow. RC-2.3.2, under the
+# Contingency Plan's Section 4.
+#
+# Separation is about shared failure, not distance. Each failure domain names its site,
+# the platform it runs on, and the credentials that administer it. A copy counts as
+# separate from its primary only when it sits in another domain, so a regional outage, a
+# site loss, or a compromised tenant cannot reach both. Every Veeam backup set keeps one
+# copy at the alternate site, administered apart from the Azure tenant, and one in US Gov
+# Arizona, away from both on-premises sites.
+#
+# The transfer window is how stale the off-site copy may be. A Veeam copy job runs as
+# each restore point completes, so its copy is at most one job interval behind. Every
+# window must be no longer than its system's recovery point in the business impact
+# analysis. check_redundancy.py holds this file to jobs.yaml, the coverage baseline, the
+# backup store's OpenTofu, and the Contingency Plan.
+
+review: Continuous
+
+failure_domains:
+  data-center:
+    site: The mission data center
+    platform: on-premises
+    credentials: The KESTREL directory's Tier 0 accounts, vaulted in CyberArk
+  alternate-site:
+    site: The alternate site, in the parent organization's facility
+    platform: on-premises
+    credentials: The KESTREL directory's Tier 0 accounts, and the object-locked bucket's own StorageGRID tenant user
+  usgovvirginia:
+    site: US Gov Virginia, the primary cloud region
+    platform: cloud
+    credentials: KESTREL's Entra ID tenant
+  usgovarizona:
+    site: US Gov Arizona, the second IL5 region
+    platform: cloud
+    credentials: KESTREL's Entra ID tenant, with the backup store reached only through the recovery network
+  usgov-paired-region:
+    site: US Gov Virginia's paired region, which geo-redundant storage replicates to
+    platform: cloud
+    credentials: KESTREL's Entra ID tenant
+
+# Where each repository and store sits, from jobs.yaml.
+repositories:
+  dc-hardened: data-center
+  alt-hardened: alternate-site
+  alt-objectlock: alternate-site
+  azure-arizona: usgovarizona
+  confluence-shared-home: usgovarizona
+
+# Every Veeam backup set is placed by its copy job in jobs.yaml, which check_redundancy.py
+# reads. The systems below are protected some other way, so each names its own copies.
+placements:
+  - system: Backup key manager
+    primary: data-center
+    copies:
+      - { domain: alternate-site, how: "KeyControl's continuous replication to its alternate site node, and its sealed backup kept there", lag_minutes: 0 }
+  - system: Spoke Key Vaults
+    primary: usgovvirginia
+    copies:
+      - { domain: usgovarizona, how: "Each spoke's recovery vault holds the same keys, imported as each key is created or rotated (DA-3.5.1)", lag_minutes: 0 }
+  - system: Documentation platform shared home
+    primary: usgovvirginia
+    copies:
+      - { domain: usgovarizona, how: The shared home job's sync into the immutable backup store, every 15 minutes over F49, lag_minutes: 15 }
+  - system: Evidence store
+    primary: usgovvirginia
+    copies:
+      - { domain: usgov-paired-region, how: "Geo-redundant storage's asynchronous replication, which Microsoft states is usually under 15 minutes behind", lag_minutes: 15 }
+
+# Copies that do not yet leave their primary's region, each with an owner and a
+# disposition, as the coverage gaps carry. A system here is not counted as placed.
+gaps:
+  - id: RG-001
+    systems: [Documentation platform, Vulnerability monitor]
+    finding: Point-in-time restore keeps each PostgreSQL server's backups in US Gov Virginia, so a regional loss leaves no copy of either database.
+    disposition: protect
+    plan: A nightly verified pg_dump of each server, like the automation platform's export, written into a locked container in the US Gov Arizona backup store
+    owner: Platform Team
+    due: 2029-03-31
+
+# KESTREL runs no air-gapped enclave inside its boundary. The IL6 enclave is a separate
+# system reached only through the cross domain solution. If one is added, offline media
+# under the Media Protection Procedures replaces replication, and its rotation interval
+# becomes the copy's transfer window.
+air_gapped: none

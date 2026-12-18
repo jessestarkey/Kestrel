@@ -43,6 +43,12 @@ CASES = {
     'a retired key destroyed before its copies': ('security', 'retired_kept_days: 400', 'retired_kept_days: 90', "shorter than the longest copy"),
     'no escrow recorded': ('security', "    escrow: The alternate site's KeyControl node holds every key, and KeyControl's own encrypted backup, sealed under the nShield security world, is kept at the alternate site and never written to Veeam\n", '', 'escrow'),
     'a cloud backup key the register lacks': ('security', '    - { spoke: plat-prod, name: backup }', '    - { spoke: plat-prod, name: backups }', 'not in the key register'),
+    'four-eyes turned off': ('security', '      four_eyes: true', '      four_eyes: false', 'four-eyes authorization must be on'),
+    'an approver among the backup operators': ('privileged', 'holds: "The Veeam Security Administrator account", tier: tier0, users: KESTREL Tier 0 Key Custodians', 'holds: "The Veeam Security Administrator account", tier: tier0, users: KESTREL Tier 0 Backup Operators', 'outside the backup operators'),
+    'retention guarded by four-eyes alone': ('security', '  - operation: Shorten a retention period or edit a policy\n    guards: [dual-control]', '  - operation: Shorten a retention period or edit a policy\n    guards: [four-eyes]', 'must need dual control'),
+    'an Azure vault operation without the guard': ('security', '    guards: [resource-guard]', '    guards: [dual-control]', 'must need the Resource Guard'),
+    'a guard that excludes an operation': ('security', '    excluded_operations: []', '    excluded_operations: [Restore]', 'excludes no operation'),
+    'no named operation for job state': ('security', '  - operation: Disable or delete a job', '  - operation: Pause a job', "nothing for 'Disable or delete a job'"),
     'a Contingency Plan that does not point here': ('cp', 'blob/main/infra/backup/security.yaml)', 'blob/main/infra/backup/)', "Contingency Plan's Section 4 does not point"),
 }
 check = os.path.join(HERE, 'check_security.py')

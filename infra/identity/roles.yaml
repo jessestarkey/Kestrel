@@ -82,7 +82,8 @@ platform_roles:
     - { role: Veeam Backup Administrator, adopted: true, tier: tier0, access: admin }
     - { role: Veeam Backup Operator, adopted: true, tier: tier0, access: admin }
     - { role: Veeam Restore Operator, adopted: true, tier: tier0, access: admin }
-    - { role: Veeam Security Administrator, adopted: false, reason: "It approves four-eyes requests, which start with RC-2.1.2 in Phase 2, and it manages every stored credential, which stays with the Backup Administrator account until then" }
+    # It approves four-eyes requests, held outside the backup operators. RC-2.1.2.
+    - { role: Veeam Security Administrator, adopted: true, tier: tier0, access: approve }
     - { role: Veeam Backup Viewer, adopted: false, reason: "The Security Team audits backups from Splunk, so no Tier 1 account signs in to the Tier 0 backup server" }
     - { role: Veeam Tape Operator, adopted: false, reason: "KESTREL runs no tape" }
     - { role: Incident API Operator, adopted: false, reason: "No tool reports malware events to Veeam's API in Phase 1" }
@@ -153,8 +154,11 @@ groups:
   - { group: KESTREL Tier 0 Identity Administrators, object_id: 00000000-0000-0000-0000-00000000a200, tier: tier0, team: Tier 0, jit: pim-group, surfaces: [tenant],
       scope: "The tenant, and the Tier 0 administrative unit for the unit-scoped roles",
       roles: [entra/Privileged Role Administrator, entra/Privileged Authentication Administrator, entra/Conditional Access Administrator, entra/Hybrid Identity Administrator, entra/Security Administrator, entra/Application Administrator, entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator, azure/Owner, azure/User Access Administrator] }
-  - { group: KESTREL Tier 0 Key Custodians, object_id: 00000000-0000-0000-0000-00000000a201, tier: tier0, team: Tier 0, jit: cyberark, surfaces: [pki-hsm, vault],
-      roles: [cyberark/Safe user, cyberark/Vault Admins] }
+  # The custodians also hold the vaulted Veeam Security Administrator account, so the
+  # second person on a destructive backup operation sits outside the backup operators.
+  # RC-2.1.2.
+  - { group: KESTREL Tier 0 Key Custodians, object_id: 00000000-0000-0000-0000-00000000a201, tier: tier0, team: Tier 0, jit: cyberark, surfaces: [pki-hsm, vault, backup],
+      roles: [cyberark/Safe user, cyberark/Vault Admins, veeam/Veeam Security Administrator] }
   - { group: KESTREL HSM Custodians, object_id: 00000000-0000-0000-0000-00000000a202, tier: tier0, team: Approvers, jit: standing, surfaces: [pki-hsm], roles: [cyberark/Safe approver] }
   - { group: KESTREL PKI Officers, object_id: 00000000-0000-0000-0000-00000000a203, tier: tier0, team: Approvers, jit: standing, surfaces: [pki-hsm], roles: [cyberark/Safe approver] }
   # The Veeam roles reach a person only through the vaulted Veeam accounts in KESTREL-Backup

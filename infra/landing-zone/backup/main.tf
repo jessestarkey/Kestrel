@@ -217,6 +217,39 @@ resource "azurerm_private_endpoint" "backup" {
   }
 }
 
+# Azure Backup's multi-user authorization. RC-2.1.2, under infra/backup/security.yaml.
+# Every Recovery Services vault KESTREL creates is associated with this guard, so
+# disabling soft delete, reducing retention, stopping protection, or disabling
+# immutability needs a Tier 0 administrator to grant Backup MUA Operator on it through
+# PIM for that one operation. No operation is excluded. The guard sits in its own
+# resource group under a delete lock, which only Owner or User Access Administrator can
+# remove, and only the Tier 0 group holds those.
+resource "azurerm_resource_group" "guard" {
+  name     = "rg-plat-prod-backup-guard"
+  location = "usgovarizona"
+  tags     = var.tags
+}
+
+resource "azurerm_data_protection_resource_guard" "backup" {
+  name                                    = yamldecode(file("${path.module}/../../backup/security.yaml")).access.azure_backup.resource_guard.name
+  resource_group_name                     = azurerm_resource_group.guard.name
+  location                                = azurerm_resource_group.guard.location
+  vault_critical_operation_exclusion_list = []
+  tags                                    = var.tags
+}
+
+resource "azurerm_management_lock" "guard" {
+  name       = "guard-cannot-delete"
+  scope      = azurerm_data_protection_resource_guard.backup.id
+  lock_level = "CanNotDelete"
+  notes      = "RC-2.1.2. The Resource Guard behind every backup vault's multi-user authorization."
+}
+
+output "resource_guard_id" {
+  description = "Every Recovery Services vault associates with this guard."
+  value       = azurerm_data_protection_resource_guard.backup.id
+}
+
 output "account_id" {
   value = azurerm_storage_account.backup.id
 }

@@ -1,0 +1,62 @@
+# The backup and recovery posture dashboard. RC-1.6.4, under the Contingency Plan's
+# Section 4.
+#
+# One view keyed to recovery objective. It reports what other records decide and changes
+# none of them: job results from the backup index, each objective's recovery point from
+# the business impact analysis, failed health checks from RC-1.6.3's detection, and the
+# open coverage, strategy, and redundancy gaps from infra/backup. A map of what KESTREL
+# cannot recover would help an adversary, so readers limits the view to the Security
+# Team's and the CSSP's readers and Splunk's administrators, rather than every role.
+id: kestrel_backup_posture
+label: KESTREL Backup and Recovery Posture
+description: Job success, the age of each job's last good copy against its recovery point, failed health checks, and open gaps, by recovery objective. RC-1.6.4.
+readers: [admin, user]
+rows:
+  - - title: Job success rate by recovery objective, last 7 days
+      viz: table
+      earliest: -7d
+      search: |
+        index=backup ((sourcetype="XmlWinEventLog" EventCode IN (490, 790)) OR sourcetype="kestrel:backup:run")
+        | eval job=coalesce(JobName, job), ok=if(JobResult IN (0, 1) OR status="succeeded", 1, 0)
+        | lookup kestrel_backup_jobs job OUTPUT objective
+        | stats count AS runs sum(ok) AS succeeded BY objective
+        | eval success_percent=round(100 * succeeded / runs, 1)
+        | table objective runs succeeded success_percent
+    - title: Jobs whose last good copy is older than their recovery point
+      viz: single
+      earliest: -7d
+      search: |
+        | inputlookup kestrel_backup_jobs
+        | join type=left job [ search index=backup earliest=-7d ((sourcetype="XmlWinEventLog" EventCode IN (490, 790) JobResult IN (0, 1)) OR (sourcetype="kestrel:backup:run" status="succeeded")) | eval job=coalesce(JobName, job) | stats max(_time) AS last_good BY job ]
+        | lookup kestrel_backup_objectives objective OUTPUT rpo_minutes
+        | eval age_minutes=if(isnull(last_good), 10080, round((now() - last_good) / 60, 0))
+        | where age_minutes > max(rpo_minutes, max_age_minutes)
+        | stats count AS behind
+  - - title: Age of each job's last good copy against its recovery point
+      viz: table
+      earliest: -7d
+      search: |
+        | inputlookup kestrel_backup_jobs
+        | join type=left job [ search index=backup earliest=-7d ((sourcetype="XmlWinEventLog" EventCode IN (490, 790) JobResult IN (0, 1)) OR (sourcetype="kestrel:backup:run" status="succeeded")) | eval job=coalesce(JobName, job) | stats max(_time) AS last_good BY job ]
+        | lookup kestrel_backup_objectives objective OUTPUT rpo_minutes
+        | eval age_minutes=if(isnull(last_good), "never", round((now() - last_good) / 60, 0))
+        | sort objective job
+        | table objective job system age_minutes rpo_minutes max_age_minutes
+  - - title: Open failed health checks
+      viz: table
+      earliest: -31d
+      search: |
+        `notable` | search rule_name="Backup health check failed" status_label!="Closed"
+        | table _time job system objective owner status_label
+    - title: Open coverage, strategy, and redundancy gaps by recovery objective
+      viz: chart
+      chart: bar
+      search: |
+        | inputlookup kestrel_backup_gaps
+        | chart count OVER objective BY kind
+  - - title: Every open gap, with its owner and due date
+      viz: table
+      search: |
+        | inputlookup kestrel_backup_gaps
+        | sort due
+        | table id kind objective asset disposition owner due

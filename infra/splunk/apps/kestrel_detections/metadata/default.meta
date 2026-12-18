@@ -2,3 +2,6 @@
 []
 access = read : [ * ], write : [ admin, kestrel_detection_deployer ]
 
+[views/kestrel_backup_posture]
+access = read : [ admin, user ], write : [ admin ]
+

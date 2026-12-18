@@ -21,7 +21,25 @@
 # Who owns every job's alerts: the Platform Team's backup operators, unless a job names its
 # own owner_queue. A failed, stale, or slow job raises a finding in this queue, routed
 # through infra/splunk's kestrel_backup_jobs lookup. RC-1.6.2.
+# The coverage baseline version this file was built against. RC-1.1.3.
+baseline_version: "2.0"
+
 owner: { team: Platform Team, queue: platform-backup-operators }
+
+# Integrity verification of every stored copy. RC-1.6.3, under the Contingency Plan's
+# Section 4. Veeam's health check rereads each copy's blocks against their checksums on
+# the schedule below, including the copies in object storage, and repairs the latest
+# restore point from the source when it can. A copy that fails is a finding against the
+# system its job protects, raised by the Backup health check failed detection, which stays
+# open until a new copy passes. Copies written outside Veeam are verified by their own
+# mechanism, named under outside_veeam, and the quarterly restore tests sample them all.
+health_check:
+  cadence: Periodic (Monthly)
+  schedule: { type: Monthly, day_number: Last, day_of_week: Friday }
+  full: true
+  kinds: [agent-windows, file, backup-copy]
+  outside_veeam:
+    confluence-shared-home: The run summary's azcopy file counts, and azcopy's MD5 check of each file it writes, which the job turns on with --put-md5
 
 veeam:
   server: { group: veeam_backup_servers, segment: dc-tier0 }

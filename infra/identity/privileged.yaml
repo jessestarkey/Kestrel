@@ -118,6 +118,9 @@ cyberark:
     # The repositories' root accounts sit with it, since root could read every copy.
     - { name: KESTREL-Backup, holds: "The Veeam Backup Administrator account and the hardened repositories' root accounts", tier: tier0, users: KESTREL Tier 0 Backup Operators, approvers: KESTREL ISSOs, dual_control: true }
     - { name: KESTREL-BackupOps, holds: "The Veeam Backup Operator and Restore Operator accounts", tier: tier0, users: KESTREL Tier 0 Backup Operators, approvers: KESTREL ISSOs, dual_control: false }
+    # The account that approves Veeam four-eyes requests, held by the key custodians rather
+    # than the backup operators. RC-2.1.2.
+    - { name: KESTREL-BackupApproval, holds: "The Veeam Security Administrator account", tier: tier0, users: KESTREL Tier 0 Key Custodians, approvers: KESTREL ISSOs, dual_control: false }
     - { name: KESTREL-Logging, holds: "Splunk administrator accounts", tier: tier1, users: KESTREL Logging Administrators, approvers: KESTREL ISSOs, dual_control: true }
     # The Tier 0 OpenTofu roots' state passphrases, which infra/landing-zone/deploy.yaml
     # places here. The paw path reads each one when a Tier 0 administrator applies a root.
@@ -164,5 +167,6 @@ two_person:
   - { action: "Root and issuing certificate authority operations", enforced_by: "Dual control on KESTREL-PKI" }
   - { action: "Retrieving break-glass credentials", enforced_by: "The second custodian's sealed half, AMP Section 11" }
   - { action: "Deleting audit records or shortening log retention", enforced_by: "Configuration Control Board approval, dual control on KESTREL-Logging, and Splunk's own audit log" }
-  - { action: "Deleting Veeam backups or changing backup retention", enforced_by: "Dual control on KESTREL-Backup" }
+  - { action: "Deleting Veeam backups or changing backup retention", enforced_by: "Dual control on KESTREL-Backup, and for deletion Veeam four-eyes approval from KESTREL-BackupApproval" }
+  - { action: "Disabling soft delete, reducing retention, or deleting data in an Azure Backup vault", enforced_by: "Multi-user authorization through the backup store's Resource Guard, which the Tier 0 administrators hold" }
   - { action: "Expanding an AI agent's tool or data scope", enforced_by: "The AI/ML Governance Review Board's approval" }

@@ -1,5 +1,5 @@
 """Check who may operate KESTREL's backups and how every copy is encrypted. RC-2.1.1,
-RC-2.2.1, and RC-2.2.2.
+RC-2.1.2, RC-2.2.1, and RC-2.2.2.
 
 The rules:
   (1) Every Veeam role binds to an Active Directory group and a Tier 0 CyberArk safe. The
@@ -28,10 +28,16 @@ The rules:
       yearly recovery test are recorded. Every Azure backup key is in the key register
       and rotates within a year.
   (8) The Contingency Plan's Section 4 and the KMP's Section 3 point to this file.
+  (9) Four-eyes authorization is on, approved by the Security Administrator account in a
+      safe the backup operators do not hold. Every destructive operation names its
+      guards: dual control for each Veeam operation, four-eyes only where Veeam applies
+      it, and the Resource Guard for each Azure Backup vault operation. The guard excludes
+      no operation and sits under a delete lock, every Recovery Services vault is
+      associated with it, and a detection raises each destructive request. RC-2.1.2.
 
 Run from the repository root: python infra/backup/check_security.py [security.yaml]
 """
-import os, re, sys
+import glob, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -203,6 +209,52 @@ sec3 = re.search(r'^## 3\. .*?(?=^## )', kmp, re.M | re.S)
 for name, s in (("the Contingency Plan's Section 4", sec4), ("the KMP's Section 3", sec3)):
     if not s or 'blob/main/infra/backup/security.yaml)' not in s.group(0):
         errors.append(f'{name} does not point to infra/backup/security.yaml')
+
+# (9) Destructive operations. RC-2.1.2.
+if console.get('four_eyes') is not True or not 1 <= int(console.get('four_eyes_expiry_days') or 0) <= 30:
+    errors.append("Veeam's four-eyes authorization must be on, with requests expiring within 1 to 30 days")
+approver = next((r for r in roles if r['role'] == 'Veeam Security Administrator'), None)
+admin_safe = safes.get(next((r['safe'] for r in destructive), None), {})
+if not approver or approver.get('destructive'):
+    errors.append('the Veeam Security Administrator approves four-eyes requests and must hold no destructive duty')
+elif safes.get(approver['safe'], {}).get('users') == admin_safe.get('users'):
+    errors.append("the four-eyes approver's safe must be held by a group outside the backup operators")
+ops = sec.get('destructive_operations') or []
+GUARDS = {'four-eyes', 'dual-control', 'lock', 'resource-guard'}
+# Four-eyes covers deletion and user changes only, so retention, job state, and locks
+# must rest on dual control.
+for need in ('Delete a backup', 'retention period', 'Disable or delete a job', 'immutability lock', 'Azure Backup vault'):
+    if not any(need in o.get('operation', '') for o in ops):
+        errors.append(f'the destructive operations name nothing for {need!r}')
+for o in ops:
+    g = set(o.get('guards') or [])
+    if not g or not g <= GUARDS:
+        errors.append(f"{o.get('operation')}: guards {sorted(g)} must be some of {sorted(GUARDS)}")
+    if 'Azure' in o.get('operation', ''):
+        if 'resource-guard' not in g:
+            errors.append(f"{o['operation']}: an Azure Backup vault's operation must need the Resource Guard")
+    elif 'dual-control' not in g:
+        errors.append(f"{o['operation']}: a Veeam operation must need dual control on the Backup Administrator's safe")
+    if 'four-eyes' in g and not re.search(r'Delete a backup|Remove a repository|user, role, or MFA', o['operation']):
+        errors.append(f"{o['operation']}: Veeam's four-eyes authorization does not cover it")
+ab = access.get('azure_backup') or {}
+guard = (ab.get('resource_guard') or {})
+if 'resource "azurerm_data_protection_resource_guard" "backup"' not in store_tf or not re.search(r'vault_critical_operation_exclusion_list\s*=\s*\[\]', store_tf):
+    errors.append("the backup store's root must build the Resource Guard with no operation excluded")
+if ab.get('excluded_operations') != []:
+    errors.append('the Resource Guard excludes no operation')
+if not re.search(r'lock_level\s*=\s*"CanNotDelete"', store_tf):
+    errors.append('the Resource Guard must sit under a delete lock')
+for f in glob.glob(os.path.join(INFRA, '**', '*.tf'), recursive=True):
+    text = open(f, encoding='utf-8').read()
+    for name in re.findall(r'^resource "azurerm_recovery_services_vault" "(\w+)"', text, re.M):
+        if not re.search(rf'vault_id\s*=\s*azurerm_recovery_services_vault\.{name}\.id', text) or 'azurerm_recovery_services_vault_resource_guard_association' not in text:
+            errors.append(f'{os.path.relpath(f, ROOT)}: vault {name} is not associated with the Resource Guard')
+    if re.search(r'^resource "azurerm_data_protection_backup_vault"', text, re.M):
+        errors.append(f'{os.path.relpath(f, ROOT)}: a Backup vault has no Resource Guard association in OpenTofu, so use a Recovery Services vault')
+det = read('infra/splunk/detections/backup-health.yaml')
+if 'name: Backup destructive operation requested' not in det:
+    errors.append('no detection raises each destructive backup request')
 
 if errors:
     print('\n'.join(errors))

@@ -2,8 +2,9 @@
 # Applies infra/backup/security.yaml to the Veeam backup server. RC-2.1.1 and RC-2.2.1.
 # Each task changes only what differs from the file. Confirm the cmdlet parameters
 # against Veeam's PowerShell reference for the installed release before the first run.
-# Four-eyes authorization blocks the role cmdlets, so RC-2.1.2 moves role changes to an
-# approved request when it turns four-eyes on in Phase 2.
+# Four-eyes authorization is on (RC-2.1.2), so each role change this role makes waits as a
+# request until a key custodian approves it from the Security Administrator account,
+# under the same change record.
 - name: Read the access and encryption settings and the jobs
   ansible.builtin.set_fact:
     veeam_security: "{{ lookup('ansible.builtin.file', veeam_security_file) | from_yaml }}"

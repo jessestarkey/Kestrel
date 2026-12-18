@@ -1,0 +1,136 @@
+# KESTREL's use of the enterprise cross domain solution. NE-2.10.1 to NE-2.10.6.
+#
+# The cross domain service provider selects, operates, and accredits the solution, so
+# KESTREL inherits its guard and its filters. This register holds KESTREL's side: the
+# Baseline List and assessment facts the provider confirmed, the request and approval
+# workflow, the release rules KESTREL asks the guard to apply without a person, the
+# gateway's own checks, the audit sources and their review, and the reassessment cycle.
+# check_cds.py holds it to the rule base, the interconnection agreement, the provider
+# register, the file transfer paths, the Splunk detections, and the gateway's inspection
+# code. Onboarding runs in Phase 2, and the first transfers run in Phase 3, when the
+# transfer gateway is built.
+#
+# NOTIONAL: KESTREL is fictional. The provider's records, the product's Baseline List
+# entry, and the dirty word list are invented, and each fact only the provider or NCDSMO
+# can confirm is named under confirmations with its delivery record.
+
+provider: cds
+agreement: KESTREL-ISA-2027-02
+flows: [F12, F13]
+
+# NE-2.10.1. The provider chose the product from the NCDSMO Cross Domain Baseline List.
+# KESTREL registered its requirement when it was identified, before the architecture was
+# fixed, and confirmed its intended configuration against the provider's Raise the Bar
+# assessment rather than assessing the product itself.
+solution:
+  product: Everfox Trusted Gateway System
+  vendor_claims: Everfox states the product is Raise the Bar evaluated and NCDSMO listed, moves files in any direction, supports two-person human review, verifies and sanitizes files before release, runs malware scanning, and keeps a complete audit trail
+  baseline_list: Listed, as the provider's delivery records from the current Baseline List
+  raise_the_bar: The provider's deployment and KESTREL's intended configuration meet the current Raise the Bar requirements, as the provider's delivery records
+  lab_based_security_assessment: Passed by the provider's configuration, with KESTREL's two flows added as a configuration change the provider's assessor reviews before Phase 3
+  requirement_registered: The PMO ISSE registered KESTREL's two flows with the provider when the IL6 feedback requirement was identified, before the DMZ design was fixed
+  configuration: Two flows only, F12 low to high and F13 high to low, each between the transfer gateway and one named IL6 drop or release point, with no peer-to-peer or interactive use
+  confirmations:
+    - { fact: The product's current Baseline List entry and version, by: the provider, from NCDSMO, record: evidence/NE-2.10.1/delivery-baseline-list.md }
+    - { fact: KESTREL's configuration meets the current Raise the Bar requirements, by: the provider, record: evidence/NE-2.10.1/delivery-baseline-list.md }
+    - { fact: The assessor's review of KESTREL's two flows as a configuration change, by: the provider, record: evidence/NE-2.10.6/delivery-reassessment.md }
+
+# NE-2.10.2. Every transfer starts as a request in the service desk's cross domain queue,
+# and the solution releases nothing a request has not authorized. The approver validates
+# the requester, the content, and the destination against the transfer policy and the
+# interconnection agreement. Nobody approves their own request.
+requests:
+  queue: Cross Domain Transfer Requests
+  fields: [requester, flow, content, content_type, size, source, destination, marking, justification, approval]
+  directions:
+    low-to-high:
+      flow: F12
+      source: transfer gateway
+      destination: The IL6 enclave's baseline drop point
+      requester_roles: [Platform Team, ML Team]
+      prerequisite: The baseline's Certification to Field approval, cited by its record
+      approver: Program Office (PMO ISSE)
+      second: The provider's guard, which releases only what a rule or a reviewer allows
+    high-to-low:
+      flow: F13
+      source: The IL6 enclave's release point
+      destination: Each mission team's feedback endpoint
+      requester_roles: [The IL6 enclave's analysts]
+      prerequisite: The IL6 enclave's release review, which the enclave owns
+      approver: The IL6 enclave's release authority, outside KESTREL
+      second: KESTREL's gateway checks, which accept or quarantine each product
+  self_approval: false
+
+# NE-2.10.3. The release rules KESTREL asks the provider to load. Each is a narrow
+# allow-list on one named source and destination pair, keyed on verified type identifiers
+# rather than file names. A transfer that matches no rule goes to the human workflow as an
+# exception. High-to-low products always pass a person on the high side, so no rule
+# releases anything coming down.
+release_rules:
+  - id: CDS-R01
+    flow: F12
+    source: transfer gateway
+    destination: The IL6 enclave's baseline drop point
+    what: A Certification to Field approved baseline of applications, models, and reference data
+    types:
+      - { name: POSIX tar archive, identifier: ustar at byte offset 257 }
+    structure: A tar archive whose manifest.json lists every member with its SHA-256 digest and the baseline's signature bundle, and holds nothing the manifest does not list
+    marking: CUI
+    max_size_mb: 20480
+    requires: [certification-to-field-approval, signature-verified]
+  - id: CDS-R02
+    flow: F12
+    source: transfer gateway
+    destination: The IL6 enclave's baseline drop point
+    what: Reference data updates to an approved baseline, such as gazetteers and target libraries
+    types:
+      - { name: JSON document, identifier: "UTF-8 text whose first non-space byte is {" }
+    structure: The reference data schema, with a marking field on every record
+    marking: CUI
+    max_size_mb: 512
+    requires: [certification-to-field-approval, signature-verified]
+automated_high_to_low: false
+
+# NE-2.10.4. The provider's guard filters every transfer, which KESTREL inherits. The
+# gateway adds its own checks before it stages a baseline going up and before it delivers
+# a product coming down, so the guard and the gateway each reject what they find.
+filters:
+  inherited: [file type verification, malware scanning, dirty word search, classification marking check, content disarm and reconstruction where the type allows]
+  gateway:
+    module: infra/transfer/gateway_inspect.py
+    checks: [declared type matches the file's own signature, structure against the rule or the product schema, a marking every record carries, no higher classification marking anywhere, no dirty word, the size limit]
+    outcomes: [release, strip, quarantine, block]
+    # A higher classification marking in a high-to-low product is a possible spill, so the
+    # product is quarantined and the IRP's spillage response starts.
+    spillage_markings: [SECRET, TOP SECRET, S//, TS//, NOFORN, ORCON]
+    dirty_words: infra/transfer/dirty-words.yaml
+  malware_scan: Defender for Endpoint on the gateway host, which scans each staged file before inspection and blocks on detection
+
+# NE-2.10.5. Both sides log every transfer's filter actions, results, and disposition.
+# The records reach Splunk and the archive's compliance-mode copy, which makes them
+# tamper-evident. The Security Team reviews every week, and the detections raise the
+# exceptions between reviews.
+audit:
+  source: cross-domain-transfers
+  sourcetypes: ["kestrel:cds:transfer", "kestrel:cds:provider"]
+  fields: [transfer_id, request_id, rule, flow, direction, source, destination, content_type, size, checks, disposition, reviewer, approver]
+  review: { cadence: Weekly, team: Security Team, record: The week's transfers, exceptions, and quarantines, signed by an ISSO }
+  detections:
+    - Cross domain transfer without an approved request
+    - Cross domain transfer outside its release rule
+    - Cross domain content blocked or quarantined
+    - Cross domain possible spillage
+    - Cross domain provider log silent
+
+# NE-2.10.6. The provider accredits the solution and reaccredits it on its cycle, which
+# KESTREL tracks against the provider register. Each year KESTREL reassesses its own side:
+# the provider's current accreditation and Baseline List entry, the gateway's dedicated
+# subnet, and the rules that reach it.
+accreditation:
+  owner: the provider
+  provider_register: tools/inherited/providers.yaml
+  kestrel_reassessment: { cadence: Periodic (Annual), team: Security Team (ISSM), first_due: 2029-03-31 }
+  # SC-7(22). The gateway's interface sits alone in its own DMZ subnet, and the only rules
+  # that reach it are the provider and feedback flows.
+  subnet: dmz-cds-gateway
+  rules: [f12-f13-cds-provider, f13-cds-to-feedback-endpoints]

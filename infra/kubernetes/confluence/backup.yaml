@@ -19,6 +19,9 @@
 # Platform Prod's vault under this identity's one grant. A run that cannot post still ends,
 # and the stale backup detection notices the missing record. RC-1.6.1.
 #
+# --put-md5 stores each file's MD5 as its blob's Content-MD5, so a version that no longer
+# matches its hash can be found when a copy is verified or restored. RC-1.6.3.
+#
 # The scratch volume at /tmp is the job's own emptyDir, which the IaC scanner reads as the
 # node's /tmp. The baseline records it as a false positive. AP-2.15.2.
 # kics-scan disable=b7652612-de4e-4466-a0bf-1cd81f0c6063
@@ -67,7 +70,7 @@ spec:
                 - |
                   start=$(date +%s)
                   azcopy sync /var/atlassian/shared-home "https://stkestrelbackupaz.blob.core.usgovcloudapi.net/confluence-shared-home" \
-                    --recursive --delete-destination=false --output-type json > /tmp/azcopy/run.json
+                    --recursive --delete-destination=false --put-md5 --output-type json > /tmp/azcopy/run.json
                   code=$?
                   status=succeeded; [ "$code" -eq 0 ] || status=failed
                   summary=$(grep '"MessageType":"EndOfJob"' /tmp/azcopy/run.json | tail -n 1)
