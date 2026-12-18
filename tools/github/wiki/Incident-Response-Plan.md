@@ -71,7 +71,7 @@ This IRP covers every component inside KESTREL's authorization boundary. That in
 
 ## 2. Incident Classification, Severity, and Escalation Triggers
 
-*Traces to RS-2.4.1, RS-2.5.1, RS-2.5.2, and DE-1.7.3.*
+*Traces to RS-2.4.1, RS-2.5.1, RS-2.5.2, DE-1.7.3, and DA-1.4.3.*
 
 **Asset mission criticality.** Each asset carries a mission-criticality tag in Jira Service Management Assets, set from the business impact analysis. The rating is the worse of what the asset's loss and a wrong or compromised output would do. The asset's owning team is accountable for the rating.
 
@@ -116,6 +116,22 @@ A detection the analyst cannot yet confirm is scored one level lower until it is
 - The adjudicator confirms it as malicious.
 - It stays unexplained four hours after triage on a mission-critical asset, or one business day on any other.
 - It touches a command and control path to an aircraft.
+
+**Data service threat findings.** *Traces to DA-1.4.3.* The CSSP triages each finding a data service detection raises, and the store's data owner joins the investigation. The [data service threat detection register](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/threat-detection.yaml) names the owner of every store, since only the owner can say whether an account had a business reason to read the data. Before a finding is closed, the triage analyst collects four items into its record:
+
+1. The finding and its drilldown records, exported to the evidence store at triage, before the platform's own logs age out.
+2. The identity's sign-in records, and its role and bucket policy grants at the time.
+3. The store's audit records for the identity across the finding's window and the 7 days before it.
+4. The data owner's statement of whether the access had a business reason.
+
+A finding closes as explained, as a false positive, or as an incident. It becomes an incident when any of these holds:
+
+- The data owner finds no business reason for the access.
+- Data left a zone outside its named release paths.
+- A request crossed the payload vendor split, and the bucket policy admitted it.
+- The identity's credentials are suspected stolen.
+
+A false positive goes back to the Security Team, who tune the detection or its threshold in the DMP.
 
 ---
 

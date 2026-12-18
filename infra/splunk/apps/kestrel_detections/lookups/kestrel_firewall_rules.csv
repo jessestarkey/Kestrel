@@ -1,0 +1,54 @@
+rule,flows,from,to,action
+f25-devtest-to-shared-services,F25,plat-devtest ml-devtest mt1-devtest mt2-devtest,plat-prod,allow
+f41-vdi-image-build,F41,vdi,plat-prod,allow
+f51-session-hosts-to-shared-services,F51,vdi,plat-prod,allow
+f52-platform-pool-to-privileged-access,F52,vdi,datacenter alternate-site,allow
+f37-vendor-pool-to-privileged-access,F37,vdi,datacenter alternate-site,allow
+f17-cssp-pool-to-monitoring,F17,vdi,datacenter,allow
+f53-ml-pool-to-workspaces,F53,vdi,ml-devtest,allow
+f54-developer-pool-to-coding-agent,F54,vdi,plat-prod,allow
+f42-key-import,F42,datacenter,dmz vdi plat-devtest plat-prod ml-devtest ml-prod mt1-devtest mt1-prod mt2-devtest mt2-prod recovery-keys,allow
+f50-paw-vault-administration,F50,datacenter alternate-site,dmz vdi plat-devtest plat-prod ml-devtest ml-prod mt1-devtest mt1-prod mt2-devtest mt2-prod recovery-keys,allow
+f24-runners-to-devtest,F24,plat-prod,plat-devtest ml-devtest mt1-devtest mt2-devtest,allow
+f27-mission-stage-to-ml-devtest,F27,mt1-devtest mt2-devtest,ml-devtest,allow
+deny-devtest-to-prod,,plat-devtest ml-devtest mt1-devtest mt2-devtest,plat-prod ml-prod mt1-prod mt2-prod dmz vdi,deny
+deny-mt1-to-mt2,,mt1-devtest mt1-prod,mt2-devtest mt2-prod,deny
+deny-mt2-to-mt1,,mt2-devtest mt2-prod,mt1-devtest mt1-prod,deny
+f4-training-zone-to-ml-devtest,F4,datacenter,ml-devtest,allow
+f23-mt1-zone-to-mt1-devtest,F23,datacenter,mt1-devtest,allow
+f23-mt2-zone-to-mt2-devtest,F23,datacenter,mt2-devtest,allow
+f32-triage-to-foundation-model,F32,datacenter,ml-prod,allow
+f35-releases-to-datacenter,F35,plat-prod,datacenter alternate-site it-ot-dmz,allow
+f19-datacenter-to-alternate-site,F19,datacenter,alternate-site,allow
+f30-mirror-to-package-sources,F30,plat-prod,outside,allow
+f30-dependency-track-to-advisory-feeds,F30,plat-prod,outside,allow
+f29-revocation,F29,datacenter plat-prod,outside,allow
+f19-time-between-sites,F19,datacenter alternate-site,datacenter alternate-site,allow
+f29-time,F29,datacenter,outside,allow
+f29-dns-forwarding,F29,datacenter plat-prod,outside,allow
+f29-m365-dod,F29,datacenter vdi plat-prod,outside,allow
+f11-f31-cssp,F11 F31,datacenter,outside,allow
+f11-cssp-telemetry-forwarding,F11,datacenter,outside,allow
+f12-f13-cds-provider,F12 F13,dmz,outside,allow
+f29-dns-threat-feed,F29,datacenter plat-prod,outside,allow
+f29-paging,F29,datacenter,outside,allow
+f30-exposure-intake,F30,plat-prod,outside,allow
+inbound-to-the-edge,F7 F14 F15 F17 F37 F38 F40 F44,outside,dmz,allow
+f7-edge-to-mission-prod,F7,dmz,mt1-prod mt2-prod,allow
+f14-f38-f40-edge-to-platform,F14 F38 F40 F44,dmz,plat-prod,allow
+f13-cds-to-feedback-endpoints,F13,dmz,mt1-prod mt2-prod,allow
+f9-f16-mission-to-models,F9 F16,mt1-prod mt2-prod,ml-prod,allow
+f8-mt1-to-data-lake,F8,mt1-prod,datacenter,allow
+f8-mt2-to-data-lake,F8,mt2-prod,datacenter,allow
+f10-telemetry-to-monitoring,F10,dmz vdi plat-devtest plat-prod ml-devtest ml-prod mt1-devtest mt1-prod mt2-devtest mt2-prod alternate-site it-ot-dmz,datacenter,allow
+f47-monitoring-pulls-cloud-logs,F47,datacenter,plat-prod,allow
+f20-backup-copies-to-second-region,F20,datacenter,recovery-keys,allow
+f49-confluence-backup-to-second-region,F49,plat-prod,recovery-keys,allow
+f43-management-logs-to-monitoring,F43,hub-management datacenter alternate-site,datacenter,allow
+f48-general-scanner-not-to-tier0,,datacenter,datacenter alternate-site,deny
+f48-scanning,F48,datacenter,datacenter alternate-site it-ot-dmz vdi,allow
+f48-tier0-scanning,F48,datacenter,datacenter alternate-site,allow
+f3-staging-to-data-lake,F3,it-ot-dmz,datacenter,allow
+f6-packages-to-staging,F6,datacenter,it-ot-dmz,allow
+f22-maintenance-to-jump-hosts,F22,datacenter,it-ot-dmz,allow
+deny-everything-else,,any,any,deny

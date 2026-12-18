@@ -30,6 +30,14 @@ locals {
   ) }
   group_of = { for n, p in local.path_of : n => local.tp.rule_sets[local.tp.modes[p].mode].group }
 
+  # Signature narrowings, NE-3.2.5. Each exempts the host addresses of its named address
+  # objects from one signature in one rule set's profile, and keeps the signature's own
+  # action for every other address. A narrowing for the sensors is set in Corelight.
+  narrowings = [for n in try(local.tp.tuning.narrowings, []) : n if n.profile != "sensor"]
+  exempt_hosts = { for n in local.narrowings : tostring(n.threat_id) => flatten([
+    for a in n.exempt : [for i in range(pow(2, 32 - tonumber(split("/", local.rb.addresses[a])[1]))) : cidrhost(local.rb.addresses[a], i)]
+  ]) }
+
   # Device management, from ../device-baselines.yaml. NE-1.2.2.
   mp = yamldecode(file("${path.module}/../device-baselines.yaml")).management_plane
 }
@@ -96,6 +104,11 @@ resource "panos_vulnerability_security_profile" "kestrel" {
     category = "any"
     action   = { (replace(r.action, "-", "_")) = {} }
   }]
+  threat_exception = [for n in local.narrowings : {
+    name      = tostring(n.threat_id)
+    action    = { default = {} }
+    exempt_ip = [for ip in local.exempt_hosts[tostring(n.threat_id)] : { name = ip }]
+  } if n.profile == "vulnerability" && n.rule_set == each.key]
   depends_on = [panos_device_group.hubs]
 }
 
@@ -110,6 +123,11 @@ resource "panos_anti_spyware_security_profile" "kestrel" {
     category = "any"
     action   = { (replace(r.action, "-", "_")) = {} }
   }]
+  threat_exception = [for n in local.narrowings : {
+    name      = tostring(n.threat_id)
+    action    = { default = {} }
+    exempt_ip = [for ip in local.exempt_hosts[tostring(n.threat_id)] : { name = ip }]
+  } if n.profile == "spyware" && n.rule_set == each.key]
   depends_on = [panos_device_group.hubs]
 }
 

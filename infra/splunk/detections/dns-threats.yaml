@@ -1,0 +1,117 @@
+# DNS threat protection and DNS abuse analytics. NE-3.5.1 and NE-3.5.2, under CMP Section
+# 12 and infra/network/dns.yaml.
+#
+# Every resolver logs each policy zone hit and each query to the dns index (DE-2.7.3). A
+# Threat Defense block answers with the sinkhole name, so the hit names the host that
+# asked, and any connection the host then tries reaches the sinkhole address, where the
+# hub's traffic log records it. The abuse analytics read the resolvers' query records,
+# and a parent domain whose normal traffic looks like abuse, such as a content delivery
+# or telemetry service, is quieted for the named detection only, through the
+# kestrel_dns_quiet_parents lookup rendered from dns.yaml. The NIOS message layout the
+# rex reads is Infoblox's, confirmed against the first records.
+detections:
+  - name: Host resolved a blocked domain
+    description: A KESTREL host asked for a domain a Threat Defense feed or the CSSP's indicators block, and the resolver answered with the sinkhole. Malware on the host is the likely cause. The Security Team identifies the process on the host through its endpoint sensor before anything else. NE-3.5.1.
+    search: >-
+      index=dns sourcetype="infoblox:dns" "rpz" "rewrite"
+      | rex "client (?:@\S+ )?(?<src>[0-9a-fA-F.:]+)#\d+.*?rpz QNAME (?<rpz_action>.+?) rewrite (?<query>\S+) .*?via (?<rpz_rule>\S+)"
+      | where like(rpz_rule, "%.rpz.infoblox.local") OR like(rpz_rule, "%cssp.rpz.kestrel.mil")
+      | rex field=rpz_rule "\.(?<rpz_zone>[^.]+\.rpz\.(?:infoblox\.local|kestrel\.mil))$"
+      | lookup kestrel_network_segments cidr AS src OUTPUT segment AS src_segment
+      | stats count AS queries earliest(_time) AS first latest(_time) AS last values(query) AS domains values(rpz_zone) AS zones BY src src_segment
+    severity: high
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src]
+    drilldown:
+      name: Every query the host made over the last day
+      search: index=dns sourcetype="infoblox:dns" "$src$" earliest=-24h
+
+  - name: Host connected to the DNS sinkhole
+    description: A host tried to connect to the sinkhole address after a blocked lookup, so whatever asked for the domain went on to use the answer. That is stronger evidence of malware than the lookup alone, and the Security Team isolates the host under the IRP's containment authority if the process cannot be explained. NE-3.5.1.
+    search: >-
+      index=pan sourcetype="pan:traffic" dest_ip="10.10.30.250"
+      | stats count AS attempts values(dest_port) AS ports values(app) AS apps earliest(_time) AS first BY src_ip
+    severity: critical
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [src_ip]
+    drilldown:
+      name: The host's sessions over the last day
+      search: index=pan sourcetype="pan:traffic" src_ip="$src_ip$" earliest=-24h
+
+  - name: Threat Defense feeds stopped updating
+    description: No policy zone hit or feed transfer has been logged from a Threat Defense feed for a day. The feed transfer may be failing, for example after a TSIG key change, and the resolvers are then blocking from stale lists. The Platform Team checks each feed zone's last transfer on the Grid. NE-3.5.1.
+    search: >-
+      index=dns sourcetype IN ("infoblox:dns", "infoblox:audit") ("rpz.infoblox.local") earliest=-7d
+      | stats max(_time) AS last
+      | where last < relative_time(now(), "-24h")
+      | eval hours_since=round((now() - last) / 3600, 1)
+    severity: medium
+    security_domain: network
+    schedule: "40 */4 * * *"
+    earliest: -7d
+    suppress_fields: [last]
+    drilldown:
+      name: Feed records over the last week
+      search: index=dns "rpz.infoblox.local" earliest=-7d
+
+  - name: DNS tunneling by long query labels
+    description: A host sent many queries under one parent domain whose labels are long and mostly random characters. That is how data is carried out inside query names, or commands carried in. The Security Team decodes a sample of the labels and checks the parent domain. NE-3.5.2.
+    search: >-
+      index=dns sourcetype="infoblox:dns" query=*
+      | eval label=mvindex(split(query, "."), 0), parent=replace(query, "^.*?([^.]+\.[^.]+)\.?$", "\1")
+      | where len(label) >= 40 AND match(label, "^[A-Za-z0-9+/=_-]+$") AND len(replace(label, "[^0-9]", "")) >= 8
+      | lookup kestrel_dns_quiet_parents parent OUTPUT detections AS quiet_for
+      | where isnull(quiet_for) OR NOT like(quiet_for, "%tunneling%")
+      | stats count AS queries dc(label) AS distinct_labels avg(eval(len(label))) AS avg_label BY src parent
+      | where distinct_labels >= 20
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [src, parent]
+    drilldown:
+      name: The host's queries under the parent domain
+      search: index=dns sourcetype="infoblox:dns" "$src$" "$parent$" earliest=-24h
+
+  - name: DNS tunneling by subdomain cardinality
+    description: More than 200 distinct names under one parent domain were asked for in fifteen minutes by hosts in KESTREL, or a burst of TXT or NULL lookups, which carry payload in the answer. Either is the shape of a tunnel even when each label looks ordinary. NE-3.5.2.
+    search: >-
+      index=dns sourcetype="infoblox:dns" query=*
+      | eval parent=replace(query, "^.*?([^.]+\.[^.]+)\.?$", "\1"), payload_type=if(record_type IN ("TXT", "NULL"), 1, 0)
+      | lookup kestrel_dns_quiet_parents parent OUTPUT detections AS quiet_for
+      | where isnull(quiet_for) OR NOT like(quiet_for, "%cardinality%")
+      | stats dc(query) AS names sum(payload_type) AS payload_lookups dc(src) AS hosts values(src) AS srcs BY parent
+      | where names > 200 OR payload_lookups > 100
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [parent]
+    drilldown:
+      name: Queries under the parent domain over the last day
+      search: index=dns sourcetype="infoblox:dns" "$parent$" earliest=-24h
+
+  - name: DNS beaconing at a fixed interval
+    description: A host asked for the same name at a nearly fixed interval for most of four hours, which is how implants check in. Software update and telemetry agents also poll this way, so the Security Team checks the name against the host's installed software before treating it as an implant. NE-3.5.2.
+    search: >-
+      index=dns sourcetype="infoblox:dns" query=*
+      | eval parent=replace(query, "^.*?([^.]+\.[^.]+)\.?$", "\1")
+      | lookup kestrel_dns_quiet_parents parent OUTPUT detections AS quiet_for
+      | where isnull(quiet_for) OR NOT like(quiet_for, "%beaconing%")
+      | sort 0 src query _time
+      | streamstats current=f last(_time) AS prev BY src query
+      | eval gap=_time - prev
+      | stats count AS queries avg(gap) AS mean_gap stdev(gap) AS sd_gap BY src query parent
+      | where queries >= 24 AND mean_gap >= 30 AND sd_gap < 0.1 * mean_gap
+    severity: medium
+    security_domain: network
+    schedule: "10 */1 * * *"
+    earliest: -4h
+    suppress_fields: [src, query]
+    drilldown:
+      name: The host's queries for the name over the last day
+      search: index=dns sourcetype="infoblox:dns" "$src$" "$query$" earliest=-24h

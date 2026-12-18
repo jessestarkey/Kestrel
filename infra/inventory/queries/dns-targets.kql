@@ -1,0 +1,21 @@
+// Every address and host name a live KESTREL resource answers on, for the dangling DNS
+// reconciliation. NE-3.5.3. The hourly inventory sync runs it with az graph query beside
+// cloud-resources.kql, and infra/network/dangling_dns.py compares every DNS record with
+// its result and the Grid's IPAM export of the addresses in use on premises.
+resources
+| join kind=inner (
+    resourcecontainers
+    | where type == 'microsoft.resources/subscriptions'
+    | where properties.managementGroupAncestorsChain has 'kestrel'
+    | project subscriptionId
+  ) on subscriptionId
+| where type in~ ('microsoft.network/networkinterfaces', 'microsoft.network/publicipaddresses', 'microsoft.network/privateendpoints')
+    or isnotempty(properties.defaultHostName) or isnotempty(properties.fullyQualifiedDomainName)
+| extend addresses = case(
+    type =~ 'microsoft.network/networkinterfaces', properties.ipConfigurations,
+    type =~ 'microsoft.network/privateendpoints', properties.customDnsConfigs,
+    dynamic([]))
+| mv-expand config = addresses
+| project id, type,
+    address = coalesce(tostring(config.properties.privateIPAddress), tostring(config.ipAddresses[0]), tostring(properties.ipAddress)),
+    name = coalesce(tostring(config.fqdn), tostring(properties.defaultHostName), tostring(properties.fullyQualifiedDomainName), tostring(properties.dnsSettings.fqdn))

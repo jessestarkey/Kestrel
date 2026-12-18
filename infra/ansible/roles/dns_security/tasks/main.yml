@@ -146,6 +146,125 @@
   delegate_to: localhost
   no_log: true
 
+# NE-3.5.1. Threat Defense's policy zones. Each is created once and its policy kept to
+# the register. A feed zone's rules come from Infoblox, and a local zone's from the
+# Security Team's releases and the CSSP's indicators.
+- name: Read the threat defense policy zones
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_rp?_return_fields=fqdn,rpz_type,rpz_policy,substitute_name,rpz_severity&_max_results=1000"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_threat_current
+  delegate_to: localhost
+  no_log: true
+
+- name: Create each missing threat defense policy zone
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/zone_rp"
+    method: POST
+    body_format: json
+    body: >-
+      {{ dns_security_threat_zone_common
+         | combine({'fqdn': item.name, 'rpz_policy': item.policy, 'rpz_severity': item.severity | default('MAJOR')})
+         | combine({'substitute_name': dns_security_register.threat_defense.sinkhole.name} if item.policy == 'SUBSTITUTE' else {})
+         | combine({'rpz_type': 'FEED', 'external_primaries': dns_security_feed_servers, 'grid_secondaries': dns_security_feed_secondaries}
+                   if item.source == 'feed' else
+                   {'rpz_type': 'LOCAL', 'grid_primary': [{'name': dns_security_register.grid.master}]}) }}
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  loop: "{{ dns_security_threat_zones | rejectattr('name', 'in', dns_security_threat_current.json | map(attribute='fqdn')) }}"
+  loop_control:
+    label: "{{ item.name }}"
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Keep each threat defense zone's policy to the register
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ (dns_security_threat_current.json | selectattr('fqdn', 'equalto', item.name) | first)._ref }}"
+    method: PUT
+    body_format: json
+    body: >-
+      {{ {'rpz_policy': item.policy, 'rpz_severity': item.severity | default('MAJOR')}
+         | combine({'substitute_name': dns_security_register.threat_defense.sinkhole.name} if item.policy == 'SUBSTITUTE' else {}) }}
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  loop: >-
+    {{ dns_security_threat_zones | selectattr('name', 'in', dns_security_threat_current.json | map(attribute='fqdn')) }}
+  loop_control:
+    label: "{{ item.name }}"
+  when: >-
+    (dns_security_threat_current.json | selectattr('fqdn', 'equalto', item.name) | first).rpz_policy != item.policy
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+# Each release is a passthru rule in the release zone, removed once the register drops it.
+- name: Read the release zone's rules
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/record:rpz:cname?zone={{ dns_security_threat_zones[0].name }}&_return_fields=name&_max_results=1000"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  register: dns_security_release_rules
+  when: dns_security_threat_zones | length > 0
+  delegate_to: localhost
+  no_log: true
+
+# A canonical name equal to the rule's own name makes a passthru rule.
+- name: Add each release as a passthru rule
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/record:rpz:cname"
+    method: POST
+    body_format: json
+    body:
+      name: "{{ item.domain }}.{{ dns_security_threat_zones[0].name }}"
+      canonical: "{{ item.domain }}"
+      rp_zone: "{{ dns_security_threat_zones[0].name }}"
+      comment: "{{ item.ticket }} until {{ item.expires }}"
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+    status_code: 201
+  loop: >-
+    {{ dns_security_register.threat_defense.releases | default([])
+       | rejectattr('domain', 'in', dns_security_release_rules.json | default([]) | map(attribute='name')
+                    | map('regex_replace', '\.' ~ dns_security_threat_zones[0].name ~ '$', '')) }}
+  loop_control:
+    label: "{{ item.domain }}"
+  when: dns_security_threat_zones | length > 0
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
+- name: Remove each release the register no longer holds
+  ansible.builtin.uri:
+    url: "{{ dns_security_base }}/{{ item._ref }}"
+    method: DELETE
+    user: "{{ wapi_user }}"
+    password: "{{ wapi_password }}"
+    force_basic_auth: true
+    validate_certs: true
+  loop: >-
+    {{ dns_security_release_rules.json | default([])
+       | rejectattr('name', 'in', dns_security_register.threat_defense.releases | default([]) | map(attribute='domain')
+                    | map('regex_replace', '$', '.' ~ dns_security_threat_zones[0].name)) }}
+  loop_control:
+    label: "{{ item.name }}"
+  when: dns_security_threat_zones | length > 0
+  changed_when: true
+  delegate_to: localhost
+  no_log: true
+
 # NE-3.3.3. The public zone, a hidden primary on the Grid Master in its own view, signed.
 - name: Read the public view
   ansible.builtin.uri:

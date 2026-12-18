@@ -126,3 +126,17 @@ run "defender_watches_the_vaults_and_exports_its_alerts" {
     error_message = "Defender's alerts are exported to the security workspace, where Splunk queries them."
   }
 }
+
+run "defender_watches_every_data_service" {
+  command = plan
+
+  assert {
+    condition     = toset(keys(azurerm_security_center_subscription_pricing.data_services)) == toset(["StorageAccounts", "SqlServers", "OpenSourceRelationalDatabases"]) && alltrue([for p in azurerm_security_center_subscription_pricing.data_services : p.tier == "Standard"])
+    error_message = "Defender for Storage, SQL, and open-source relational databases are on for the subscription (DA-1.4.1)."
+  }
+
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].subplan == "DefenderForStorageV2" && length(azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].extension) == 0
+    error_message = "Defender for Storage runs per storage account, without the sensitive data extension Azure Government lacks."
+  }
+}

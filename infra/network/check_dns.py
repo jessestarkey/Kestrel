@@ -20,6 +20,14 @@ The rules:
       never the public zone or a forwarded one. The dns_security role turns their
       recursion off, gives them no forwarders, and points their root hints only at the
       pair, and no site member is a forwarder.
+  (7) Threat Defense (NE-3.5.1). The release zone comes first and passes, and every other
+      zone substitutes the sinkhole, which sits in the security monitoring segment. Every
+      feed is Infoblox's current kind, pulled only by recursive members on the networks
+      of the f29-dns-threat-feed rule. Each release names its ticket and approver, runs
+      at most 30 days and has not lapsed on the demo clock, and a release for a Tier 0
+      or DMZ asset is approved by the ISSM.
+  (8) A parent domain quieted for the DNS abuse analytics (NE-3.5.2) names its reason,
+      its decision, and the detections it is quieted for, which never include all of them.
 
 Run from the repository root: python infra/network/check_dns.py [register]
 """
@@ -156,6 +164,61 @@ if rr.get('sites'):
             errors.append(f'the dns_security role must set {need} on every site resolver')
     if "selectattr('role', 'equalto', 'recursive')" not in role:
         errors.append('only the IT resolvers may forward, never a site resolver')
+
+# (7) Threat Defense. NE-3.5.1.
+import datetime, json
+td = reg.get('threat_defense') or {}
+tz = td.get('zones') or []
+clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+segs = {x['id']: x for x in yaml.safe_load(open(os.path.join(HERE, 'segments.yaml'), encoding='utf-8'))['segments']}
+if not tz or tz[0].get('source') != 'local' or tz[0].get('policy') != 'PASSTHRU':
+    errors.append('threat defense: the release zone must come first and pass released domains')
+for z in tz[1:]:
+    if z.get('policy') != 'SUBSTITUTE':
+        errors.append(f"{z.get('name')}: a blocking zone answers with the sinkhole, so every attempt stays attributable")
+    if z.get('source') == 'feed' and not re.fullmatch(r'infoblox-[a-z-]+\.rpz\.infoblox\.local', z.get('name', '')):
+        errors.append(f"{z.get('name')}: not one of Infoblox's current feeds, so it no longer syncs")
+if not any(z.get('source') == 'feed' for z in tz):
+    errors.append('threat defense: no feed zone')
+sink = td.get('sinkhole') or {}
+seg = segs.get(sink.get('segment'))
+if not seg or seg['id'] != 'dc-security-monitoring' or ipaddress.ip_address(sink.get('address', '0.0.0.0')) not in ipaddress.ip_network(seg['range']):
+    errors.append('threat defense: the sinkhole address must sit in the security monitoring segment')
+feed_rule = rules.get('f29-dns-threat-feed')
+if not feed_rule or 'dns-feed-endpoints' not in feed_rule['destination']:
+    errors.append('threat defense: feeds must be pulled over f29-dns-threat-feed from the feed list')
+rec_names = {m['name']: m for m in recursive}
+loc_net = {'data center': 'dc-resolvers', 'cloud': 'plat-prod-resolvers'}
+for n in td.get('pulled_by') or []:
+    m = rec_names.get(n)
+    if not m or loc_net.get(m['location']) not in (feed_rule or {}).get('source', []):
+        errors.append(f'{n}: pulls the feeds, but is not a recursive member on the feed rule' + chr(39) + 's networks')
+if not td.get('pulled_by') or not td.get('tsig_key'):
+    errors.append('threat defense: names no members to pull the feeds, or no TSIG key')
+for rel in td.get('releases') or []:
+    d = rel.get('domain', '?')
+    for f in ('ticket', 'reason', 'approver', 'granted', 'expires', 'assets'):
+        if not rel.get(f):
+            errors.append(f'{d}: a release needs its {f}')
+    if rel.get('granted') and rel.get('expires'):
+        g, e = datetime.date.fromisoformat(str(rel['granted'])), datetime.date.fromisoformat(str(rel['expires']))
+        if (e - g).days > 30:
+            errors.append(f'{d}: a release runs at most 30 days')
+        if e < clock:
+            errors.append(f'{d}: its release lapsed on {e}, so remove it or renew it with a new ticket')
+    if set(rel.get('assets') or []) & {'tier0', 'dmz'} and 'ISSM' not in str(rel.get('approver')):
+        errors.append(f'{d}: a release for a Tier 0 or DMZ asset needs the ISSM' + chr(39) + 's approval')
+
+# (8) DNS abuse analytics. NE-3.5.2. A quieted parent names its detections, its reason,
+# and its decision, and is quieted for some detections, never every one.
+am = reg.get('abuse_monitoring') or {}
+known_det = set(am.get('detections') or [])
+for q in am.get('quiet_parents') or []:
+    dets = set(q.get('detections') or [])
+    if not q.get('parent') or not q.get('reason') or not q.get('decision'):
+        errors.append(f"{q.get('parent')}: a quieted parent needs its reason and decision")
+    if not dets or dets - known_det or dets == known_det:
+        errors.append(f"{q.get('parent')}: quieted for {sorted(dets)}, which must be some known detections, never all")
 
 if errors:
     print('\n'.join(errors))

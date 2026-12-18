@@ -51,3 +51,14 @@
           - dns_security_key_params.ksk_rollover | int == 31536000
           - dns_security_key_params.zsk_rollover | int == 2592000
           - dns_security_key_params.signature_expiration | int == 345600
+
+    - name: Threat Defense releases first, sinkholes every block, and pulls feeds only on the feed rule's members
+      ansible.builtin.assert:
+        that:
+          - dns_security_threat_zones[0].policy == 'PASSTHRU'
+          - dns_security_threat_zones[1:] | map(attribute='policy') | unique | list == ['SUBSTITUTE']
+          - dns_security_threat_zones | selectattr('source', 'equalto', 'feed') | list | length > 0
+          - dns_security_threat_zone_common.log_rpz and dns_security_threat_zone_common.use_log_rpz
+          - dns_security_feed_secondaries | map(attribute='lead') | unique | list == [true]
+          - "'alt-nios-01.kestrel.mil' not in dns_security_feed_secondaries | map(attribute='name')"
+          - dns_security_feed_servers | length == 0

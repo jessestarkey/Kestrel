@@ -1,0 +1,11 @@
+path,application
+/.pomerium/*,access-proxy
+/login.action*,confluence
+/dologin.action*,confluence
+/plugins/servlet/samlconsumer*,confluence
+/login.jsp*,service-desk
+/rest/auth/*,service-desk
+/plugins/servlet/samlconsumer*,service-desk
+/signin-oidc*,analyst-portal
+/signin-oidc*,workbench
+/signin-oidc*,assistant

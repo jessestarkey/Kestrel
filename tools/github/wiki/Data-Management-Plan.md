@@ -97,7 +97,7 @@ Each sweep's results are checked against CCSD Section 2, the discovery scope, an
 
 ## 2. Provenance and Anomaly Detection
 
-*Traces to DA-1.3.1, DA-1.3.2, DA-1.3.3, and DA-1.4.2.*
+*Traces to DA-1.3.1, DA-1.3.2, DA-1.3.3, and DA-1.4.1 to DA-1.4.3.*
 
 **The source register.** *Traces to DA-1.3.1.* Every feed KESTREL ingests is registered in [`infra/catalog/feeds.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/feeds.yaml). Each entry names the feed's owner, the flow that carries it, its transfer, the basis that authorizes it, the stores it may land in, and the CCSD rows it may carry. Two feeds are active as Phase 2 opens. The first is `prior-collection`, the government's prior collection over F28. The second is `training-release`, the records each zone's owner releases to the ML training zone over F18. Aircraft recordings, federated updates, analyst reports and corrections, and IL6 releases are registered as planned, with the phase each starts in. A planned feed becomes active only through a merge request the Data Team lead approves.
 
@@ -118,15 +118,17 @@ Each sweep's results are checked against CCSD Section 2, the discovery scope, an
 | Analyst workbenches | Flags, and shows the record as unverified | Blocking live mission data would cost more than the risk |
 | The report index for the LLM analyst assistant | Flags, and marks the content untrusted in the prompt | The assistant still needs recent reports |
 
-**Anomalous access, from Phase 2.** Defender for SQL and Defender for Storage watch the cloud data services. Splunk Enterprise Security watches StorageGRID's audit logs and the report index's logs. The analytics alert on each of these:
+**Anomalous access, from Phase 2.** *Traces to DA-1.4.1 and DA-1.4.2.* Defender for Storage, Defender for SQL, and Defender for open-source relational databases watch the cloud data services in every spoke subscription. Splunk Enterprise Security watches StorageGRID's audit logs and the report index's logs. The [data service threat detection register](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/threat-detection.yaml) names what watches each store in the discovery scope. The analytics alert on each of these:
 
 - One identity reading more than ten times its usual daily volume from any zone
 - An export from a zone outside the named release paths
-- A role assignment or bucket policy change on a data store, outside the pipeline
-- Access from a spoke, host, or identity that has never reached that zone before
+- A role assignment, database grant, or bucket policy change on a data store, outside the pipeline
+- Access from a spoke, host, or identity that has not reached that zone in the last 30 days
 - Any request that crosses the payload vendor split, even if it is denied
 
-The CSSP triages each alert, and the zone's mission lead joins the investigation. The IRP sets when an alert becomes an incident.
+**Thresholds.** An identity's usual daily volume is its average over the last 30 days, which a daily Splunk report rebuilds. The first 30 days of a zone's records are its baseline period. During it, an identity with fewer than 30 days of history is held to the zone's average rather than its own, so a new analytics workload does not flood the queue. The register, the detections, and this section hold the same numbers, and a check in the Validate infrastructure workflow fails when they differ. A change to a threshold is a merge request the Security Team and the Data Team lead approve.
+
+**Investigating a finding.** *Traces to DA-1.4.3.* The CSSP triages each alert, and the store's data owner joins the investigation. The IRP, Section 2, lists the evidence collected before a finding closes and sets when an alert becomes an incident.
 
 ---
 

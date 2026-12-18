@@ -1,5 +1,5 @@
 ---
-# The trusted DNS service on the Infoblox Grid. NE-3.3.1 to NE-3.3.4 and NE-3.4.3.
+# The trusted DNS service on the Infoblox Grid. NE-3.3.1 to NE-3.3.4, NE-3.4.3, and NE-3.5.1.
 #
 # Every value comes from infra/network/dns.yaml, which the playbook reads into
 # dns_security_register. These defaults turn it into the WAPI's own structures. Field
@@ -73,3 +73,19 @@ dns_security_site_dns:
   use_allow_query: true
   allow_query: >-
     {{ dns_security_site.clients | map('community.general.dict_kv', 'address') | map('combine', {'permission': 'ALLOW'}) | list }}
+
+# Threat Defense's policy zones, NE-3.5.1, in the register's order. Every zone logs its
+# hits, and each blocking zone answers with the sinkhole name. A feed zone is pulled from
+# Infoblox's distribution servers with TSIG by the members on the feed rule's networks,
+# which lead its transfer, and the Grid replicates it to the other recursive members. The
+# distribution servers' addresses and the TSIG secret come from the inventory and
+# CyberArk, never from this repository. NIOS sets the zones' order only in Grid Manager.
+dns_security_feed_servers: []
+dns_security_threat_zones: >-
+  {{ dns_security_register.threat_defense.zones | default([]) }}
+dns_security_threat_zone_common:
+  log_rpz: true
+  use_log_rpz: true
+dns_security_feed_secondaries: >-
+  {{ (dns_security_register.threat_defense.pulled_by | default([]))
+     | map('community.general.dict_kv', 'name') | map('combine', {'lead': true}) | list }}

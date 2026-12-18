@@ -12,6 +12,21 @@ resource "azurerm_security_center_subscription_pricing" "key_vaults" {
   subplan       = "PerKeyVault"
 }
 
+# Threat detection for the subscription's data services. DA-1.4.1, under DMP Section 2.
+# Defender for Storage watches each storage account, Defender for SQL each Azure SQL
+# database, and Defender for open-source relational databases each PostgreSQL flexible
+# server. Each plan bills only for the resources a subscription holds, so every spoke
+# enables all three and a new store is watched from its first write. Microsoft lists
+# each plan as generally available in Azure Government. Its sensitive data threat
+# detection is not, so the storage plan runs without that extension. Their alerts leave
+# through the same continuous export as Key Vault's.
+resource "azurerm_security_center_subscription_pricing" "data_services" {
+  for_each      = toset(["StorageAccounts", "SqlServers", "OpenSourceRelationalDatabases"])
+  tier          = "Standard"
+  resource_type = each.key
+  subplan       = each.key == "StorageAccounts" ? "DefenderForStorageV2" : null
+}
+
 # The portal recognizes a workspace export only under this name.
 resource "azurerm_security_center_automation" "export" {
   name                = "ExportToWorkspace"

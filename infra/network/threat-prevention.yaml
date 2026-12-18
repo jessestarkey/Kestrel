@@ -88,3 +88,25 @@ modes:
       by: Security Team (ISSO, Kendra Voss)
       until: 2028-10-31
       reason: The mission workloads carried no traffic between spokes by 2028-07-31, so the paths still raised no alerts to tune. The 30 days run once they do, and promotion is due by 2028-10-31.
+
+# Signature tuning (NE-3.2.5), under CMP Section 11. A signature that fires on known-good
+# behavior is narrowed to exempt the specific addresses involved, through the profile's
+# threat exception for that signature. It is never disabled outright, and never exempted
+# for every address, so the threat class stays covered everywhere else. Each narrowing
+# names the rule base address objects it exempts, the alerts that showed the behavior is
+# known-good, its approver, and the date it is next reviewed. The Security Team reviews
+# every narrowing each quarter, removes any whose cause has gone, and files the review
+# under tuning_reviews/. The panorama root writes each narrowing into the rule set's
+# vulnerability or anti-spyware profile. Sensor notices are tuned in Corelight's own
+# policy under the same rule, recorded here with profile: sensor.
+#
+# Tuning never promotes a path. Promotion of the east-west path stays under modes above
+# and CMP Section 11.
+tuning:
+  cadence: quarterly
+  owner: Security Team
+  approver: Security Team (ISSO, Kendra Voss)
+  records: tuning-reviews
+  # The first quarterly review falls in the quarter after this procedure was set.
+  first_review_due: 2028-12-31
+  narrowings: []

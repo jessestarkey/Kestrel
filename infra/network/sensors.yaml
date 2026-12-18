@@ -1,0 +1,59 @@
+# KESTREL's on-premises intrusion detection sensors. NE-3.2.2, under CMP Section 11.
+#
+# Threat Prevention on the hub firewalls blocks at every boundary (NE-3.2.1). The sensors
+# add detection where the firewalls do not see: traffic between the data center's
+# endpoint groups, which the ACI fabric carries without crossing the hub, and the
+# conversations inside each boundary the hubs pass. Each sensor sends its connection,
+# DNS, and notice records to Splunk as the network-sensors source, and the network
+# telemetry register lists it for each site it watches. check_sensors.py tests this file.
+#
+# Placement. A sensor goes inline only where its failure cannot cut mission traffic, so
+# it must fail open, and none does today. Every sensor listens on a copy of the traffic:
+# a passive optical tap where the link must be copied whatever the switch does, or a SPAN
+# session where the fabric already sees the traffic. The ACI SPAN sessions, like the
+# fabric's other access policies, are set once at build under a change record and
+# confirmed on the fabric, since the aci root does not manage access policies.
+#
+# NOTIONAL: KESTREL is fictional. Sensor names and their placement are invented.
+
+product: Corelight sensors, managed from the Corelight fleet manager
+license: C14
+source: network-sensors
+
+sensors:
+  - id: dc-sensor-01
+    site: data_center
+    placement: tap
+    boundary: The data center hub pair's fabric-facing links, where every flow between the fabric and the circuits, the DMZ, and the alternate site crosses
+    watches: [dc-infrastructure, dc-tier0, dc-security-monitoring, dc-vulnerability-scanning, dc-backup]
+    why_not_inline: The hub pair already prevents inline on these links, and a second inline device would add a failure point between the data center and the cloud
+
+  - id: dc-sensor-02
+    site: data_center
+    placement: span
+    boundary: East-west between the mission endpoint groups, which the fabric joins without the hub
+    watches: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports, dc-app-hosts]
+    feed: An ACI SPAN session of the five endpoint groups, both directions, to the sensor's capture port on its leaf
+    why_not_inline: The fabric joins these groups inside one leaf pair, so there is no link to place a sensor on
+
+  - id: dc-sensor-03
+    site: data_center
+    placement: tap
+    boundary: The IT/OT DMZ, between the hub pair and the staging servers, relays, and jump hosts that broker the operating sites
+    watches: [it-ot-dmz]
+    why_not_inline: An inline failure would cut the operating sites from mission planning and recordings during a flight
+
+  - id: alt-sensor-01
+    site: alternate_site
+    placement: span
+    boundary: The alternate site firewall pair's inside interfaces
+    watches: [alt-infrastructure, alt-tier0, alt-backup]
+    feed: A SPAN session on the site switch of the firewall pair's inside ports
+    why_not_inline: The site has one firewall pair, and an inline failure would cut the standby directory and resolvers from the data center
+
+# Segments no sensor watches, each with why. The out-of-band networks carry only
+# management sessions and syslog, which the firewalls log and the privileged access
+# platform records.
+not_watched:
+  dc-oob-management: Management sessions only, recorded by the privileged access platform and the firewalls' logs
+  alt-oob-management: Management sessions only, recorded by the privileged access platform and the firewalls' logs

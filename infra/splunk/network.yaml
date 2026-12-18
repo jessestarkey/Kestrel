@@ -28,8 +28,9 @@ kinds:
     sources: [firewalls, network-sensors]
     status: configured
     expect_traffic: true
+  # The alternate site's Corelight sensor watches inside its firewall pair. NE-3.2.2.
   alternate_site:
-    sources: [firewalls]
+    sources: [firewalls, network-sensors]
     status: configured
     expect_traffic: true
   # Each operating site's ground segment zones. Their firewall and Guardian sensor report

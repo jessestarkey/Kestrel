@@ -1,0 +1,11 @@
+[
+ {"zone": "mt1-prod.kestrel.internal", "name": "portal-db.mt1-prod.kestrel.internal", "type": "A", "target": "10.20.91.4", "source": "azure-private"},
+ {"zone": "mt1-prod.kestrel.internal", "name": "legacy-api.mt1-prod.kestrel.internal", "type": "A", "target": "10.20.91.9", "source": "azure-private"},
+ {"zone": "kestrel.mil", "name": "docs.kestrel.mil", "type": "CNAME", "target": "kestreldocs.blob.core.usgovcloudapi.net", "source": "infoblox"},
+ {"zone": "kestrel.mil", "name": "portal.kestrel.mil", "type": "A", "target": "203.0.113.10", "source": "infoblox"},
+ {"zone": "dc.kestrel.mil", "name": "old-conv.dc.kestrel.mil", "type": "A", "target": "10.10.21.40", "source": "infoblox"},
+ {"zone": "dc.kestrel.mil", "name": "conv.dc.kestrel.mil", "type": "CNAME", "target": "old-conv.dc.kestrel.mil", "source": "infoblox"},
+ {"zone": "dc.kestrel.mil", "name": "catalog.dc.kestrel.mil", "type": "A", "target": "10.10.4.30", "source": "infoblox"},
+ {"zone": "dc.kestrel.mil", "name": "search.dc.kestrel.mil", "type": "CNAME", "target": "srch-kestrel.search.azure.us", "source": "infoblox"},
+ {"zone": "dc.kestrel.mil", "name": "intake2.dc.kestrel.mil", "type": "A", "target": "10.10.21.77", "source": "infoblox"}
+]
