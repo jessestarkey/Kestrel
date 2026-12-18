@@ -1,6 +1,6 @@
 # Fast-track suspension worksheet: ONNX Runtime
 
-> **Notional system.** KESTREL is fictional. This worksheet is a tabletop drill of the fast-track suspension procedure, run on DATE-PENDING. ONNX Runtime was not suspended.
+> **Notional system.** KESTREL is fictional. This worksheet is a tabletop drill of the fast-track suspension procedure, run on 2028-09-10. ONNX Runtime was not suspended.
 
 **Entry:** `onnxruntime`, library or framework. **Grounds:** a confirmed critical or high CVE.
 

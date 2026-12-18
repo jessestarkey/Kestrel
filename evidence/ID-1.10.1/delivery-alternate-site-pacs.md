@@ -6,9 +6,9 @@
 |---|---|
 | Parties | The parent organization's facility security office at the alternate site |
 | Delivered | An amendment to the facility agreement accepting KESTREL's daily alternate site roster as the source of access to KESTREL's cage (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Security Team, with the Platform Team |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-137](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What the Facility Delivered
 

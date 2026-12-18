@@ -6,9 +6,9 @@
 |---|---|
 | Parties | The parent organization's enterprise email service, through its messaging office |
 | Delivered | An added term to the relay agreement under KESTREL-ISA-2027-04, under which the parent organization returns its phishing exercise results for KESTREL's government staff (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Security Team (ISSM) |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-137](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What the Parent Organization Delivered
 

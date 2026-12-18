@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-2.10](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [NE-2.10](https://github.com/jessestarkey/Kestrel/issues/417) |
+| Issue | [#418](https://github.com/jessestarkey/Kestrel/issues/418) |
 | Performed by | Program Office (PMO ISSE), with the Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-136](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since product selection is authorization evidence for the solution, kept in the traceability artifact |
 
 ## What Was Done

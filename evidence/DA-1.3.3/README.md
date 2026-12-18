@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-1.3](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [DA-1.3](https://github.com/jessestarkey/Kestrel/issues/972) |
+| Issue | [#975](https://github.com/jessestarkey/Kestrel/issues/975) |
 | Performed by | Data Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-137](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-4(3) (partial) |
 
 ## What Was Done

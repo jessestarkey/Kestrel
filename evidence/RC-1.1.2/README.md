@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RC-1.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [RC-1.1](https://github.com/jessestarkey/Kestrel/issues/1286) |
+| Issue | [#1288](https://github.com/jessestarkey/Kestrel/issues/1288) |
 | Performed by | Platform Team, with ISSM Marcus Oyelaran for the accepted gap |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-136](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CP-9 (partial) |
 
 ## What Was Done

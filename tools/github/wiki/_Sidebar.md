@@ -41,6 +41,8 @@
 - [Supplier Register](Supplier-Register)
 - [Contract Security Register](Contract-Security-Register)
 - [Policy Exception Register](Policy-Exception-Register)
+- [AI Model Selection Records](AI-Model-Selection-Records)
+- [AI Regulatory Mapping](AI-Regulatory-Mapping)
 - [AI Component Catalog](AI-Component-Catalog)
 - [Plan of Action and Milestones](Plan-of-Action-and-Milestones)
 - [Interim Authorization to Test](Interim-Authorization-to-Test)
@@ -54,6 +56,7 @@
 - [Break-Glass Account Retrieval](Break-Glass-Account-Retrieval)
 - [Certificate Revocation](Certificate-Revocation)
 - [HSM Security World Ceremony](HSM-Security-World-Ceremony)
+- [Incident Response Runbooks](Incident-Response-Runbooks)
 
 **Authorization documents**
 

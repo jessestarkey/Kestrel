@@ -219,7 +219,7 @@ suspension:
     library: Add it to the PyPI remote's exclude pattern, and fail its pin in every lock file through the pin clock
     dataset: Mark its snapshots excluded in lakeFS, so the training job gate refuses a job that mounts one
   drills:
-    - date: DATE-PENDING
+    - date: 2028-09-10
       entry: onnxruntime
       grounds: a confirmed critical or high CVE
       worksheet: evidence/AI-1.4.3/drill-onnxruntime.md
@@ -243,7 +243,7 @@ requests:
     requester: Platform Team lead
     justification: The coding agent's memory screens each entry for embedded instructions when stored and recalled (AISP Section 9)
     evidence: Provenance and license only. No ModelScan result or MITRE ATLAS result exists yet.
-    received: DATE-PENDING
-    reviewed: DATE-PENDING
+    received: 2028-09-10
+    reviewed: 2028-09-10
     status: returned
     outcome: Returned to the Platform Team for the ModelScan result and the injection detection results from AISP Section 3, which the model publisher criteria require

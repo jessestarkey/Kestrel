@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DE-3.2](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [DE-3.2](https://github.com/jessestarkey/Kestrel/issues/1184) |
+| Issue | [#1188](https://github.com/jessestarkey/Kestrel/issues/1188) |
 | Performed by | Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-137](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AU-11 (contributes the detection data dimension) |
 
 ## What Was Done

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The enterprise cross domain service provider, from its NCDSMO records |
 | Delivered | The solution's current Baseline List entry and version, and its confirmation that KESTREL's intended configuration meets the current Raise the Bar requirements |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | PMO ISSE Jordan Ellery, with ISSM Marcus Oyelaran |
 | Unblocks | NE-2.10.1 |
 

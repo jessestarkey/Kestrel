@@ -6,7 +6,7 @@
 |---|---|
 | Party | The enterprise cross domain service provider and its security control assessor |
 | Delivered | The assessor's review of KESTREL's two flows and two release rules as a configuration change to the accredited solution, and the date of the solution's next reaccreditation |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | ISSM Marcus Oyelaran, with PMO ISSE Jordan Ellery |
 | Unblocks | NE-2.10.6 and NE-2.10.3 |
 

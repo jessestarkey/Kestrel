@@ -149,8 +149,8 @@ escalations: []
 selection_decisions:
   # The first selection records, for the five models the seven use cases already run.
   - id: AIRB-2028-002
-    received: DATE-PENDING
-    date: DATE-PENDING
+    received: 2028-09-10
+    date: 2028-09-10
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     records: [detection@1, person-detection@1, embedding@1, foundation@1]

@@ -239,8 +239,8 @@ open_items:
     needed_by: 2028-03-01
     owner: Platform Team (Tier 0 administrators)
     chased: 2028-05-31
-    follow_up: 2028-08-31
-    interim: The management root writes the delegate condition in code, and its OpenTofu test holds the condition to the three delegate roles. Until Microsoft confirms that Azure Government enforces role assignment conditions, the root is not applied, and a Tier 0 administrator makes each delegate role assignment by hand through Privileged Identity Management. Microsoft gave no date when the Platform Team chased on 2028-03-01 or again on 2028-05-31.
+    follow_up: 2028-11-30
+    interim: The management root writes the delegate condition in code, and its OpenTofu test holds the condition to the three delegate roles. Until Microsoft confirms that Azure Government enforces role assignment conditions, the root is not applied, and a Tier 0 administrator makes each delegate role assignment by hand through Privileged Identity Management. Microsoft gave no date when the Platform Team chased on 2028-03-01, 2028-05-31, or 2028-08-31.
     fallback: Keep the delegate role assignments as a Tier 0 manual step under Privileged Identity Management, recorded in each change, and take the lost automation through Risk Acceptance Process (RK-1.4).
 
   - id: content-filtering
@@ -312,7 +312,7 @@ reciprocity:
       from_them: A change to the authorization, its scope, or the matrix reaches KESTREL through the quarterly status check, which routes it to the SIA
       to_them: None needed, since a mission owner's changes do not alter the provisional authorization
     notice_days: 0
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
   - id: m365-pa
     provider: m365
@@ -328,7 +328,7 @@ reciprocity:
       from_them: A change to the authorization or the matrix reaches KESTREL through the quarterly status check and the SIA
       to_them: None needed
     notice_days: 0
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
   - id: disa-connection
     provider: disa
@@ -344,7 +344,7 @@ reciprocity:
       from_them: DISA's notices of a change to the access point or its terms reach the ISSM and go to the SIA
       to_them: A change the government AO approves that adds an address range, a port, or a protocol at the boundary goes to DISA's connection approval process before it is applied
     notice_days: 30
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
   - id: dod-pki
     provider: pki
@@ -360,7 +360,7 @@ reciprocity:
       from_them: A change to DoD PKI's authorization or its credential profiles reaches KESTREL through the quarterly status check and the SIA
       to_them: None needed
     notice_days: 0
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
   - id: cssp-certification
     provider: cssp
@@ -376,7 +376,7 @@ reciprocity:
       from_them: A change to the CSSP's certification or its services reaches the ISSM under the service agreement and goes to the SIA
       to_them: A change the government AO approves that alters the telemetry, the containment playbooks, or the CSSP host pool goes to the CSSP before it takes effect
     notice_days: 30
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
   - id: il6-enclave
     provider: cds
@@ -392,7 +392,7 @@ reciprocity:
       from_them: A change the IL6 enclave's AO approves to the enclave, the cross domain solution, or its filters reaches the ISSM under the agreement and goes to the SIA before KESTREL relies on it
       to_them: A change the government AO approves to the transfer gateway, the baseline formats, or the signing key goes to the IL6 enclave's AO and the provider, and takes effect only once they accept it
     notice_days: 30
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
   - id: alternate-site
     provider: parent
@@ -408,7 +408,7 @@ reciprocity:
       from_them: A change to the facility's accreditation or access rules reaches the ISSM under the facility agreement and goes to the SIA
       to_them: A change the government AO approves that adds equipment, power, or ports at the site goes to the parent organization under the facility agreement first
     notice_days: 30
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
   # Not a provider KESTREL inherits from, but an authority over the same aircraft and
   # stations. Airworthiness is certified separately, so neither authority accepts the
@@ -426,4 +426,4 @@ reciprocity:
       from_them: A change the authority requires, such as a flight safety fix, enters the Configuration Control Board as a change with its SIA
       to_them: Every SIA that touches software on an aircraft or station goes to the authority for its safety-impact determination before the board decides
     notice_days: 30
-    recorded: DATE-PENDING
+    recorded: 2028-09-10

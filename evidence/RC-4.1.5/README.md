@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RC-4.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [RC-4.1](https://github.com/jessestarkey/Kestrel/issues/1340) |
+| Issue | [#1345](https://github.com/jessestarkey/Kestrel/issues/1345) |
 | Performed by | Platform Team lead, with program counsel and the PSO |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-134](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CP-2 (partial) |
 
 ## What Was Done
@@ -28,5 +28,5 @@ The rules cover five recipients. A partner nation may be told that a release is 
 
 ## How It Was Verified
 
-- The contingency check confirms program counsel and the PSO set the rules, a reportable incident defers to the IRP, every rule names what may be shared, its handling, its releaser, and its path, and the plan's table matches the register.
+- The contingency check confirms program counsel and the PSO set the rules, and a reportable incident defers to the IRP. It also confirms every rule names what may be shared, its handling, its releaser, and its path, and the plan's table matches the register.
 - Its test rejects rules set without the PSO, a partner told directly, a rule with no releaser, and a table that differs.

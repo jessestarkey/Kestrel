@@ -185,24 +185,24 @@ gaps:
     title: Documented human oversight
     owner: PMO ISSE
     position: The approval gates are built, but their sufficiency is a judgment the board re-records each year
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
   - id: disparate-performance
     title: Disparate performance across groups of people
     owner: ML Team lead
     position: KESTREL's models do not decide about individuals. The Equitable commitment covers performance across conditions instead.
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
   - id: disclosure
     title: Disclosure to people an automated decision affects
     owner: Program legal counsel
     position: ISR subjects are not notified. Disclosure runs to analysts and product consumers through AI marking.
-    recorded: DATE-PENDING
+    recorded: 2028-09-10
 
 # The mapping as last run, with the requirements each use case was found in scope of. The
 # check recomputes scope from the inventory's current criteria, so a use case that becomes
 # agentic, reaches a flight, or takes in personal data fails the check until the mapping
 # is re-run (GV-4.5.3).
 mapping:
-  run: DATE-PENDING
+  run: 2028-09-10
   by: Jordan Ellery, PMO ISSE
   cadence: Periodic (Annual)
   in_scope:
@@ -224,9 +224,9 @@ watch:
   cadence: Periodic (Quarterly)
   combined_with: CO-1.1
   sources: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
-  triggers: [an instrument the program is bound by is revised, a new instrument reaches the program, a use case becomes agentic, a use case can affect a flight, a use case takes in personal data, a use case on a new model source]
+  triggers: [an instrument the program is bound by is revised, a new instrument reaches the program, a use case becomes agentic, a use case can affect a flight, a use case takes in personal data, a use case moves to a new model source]
   log:
-    - date: DATE-PENDING
+    - date: 2028-09-10
       checked: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
       found: The first sitting set the baseline. DoDD 3000.09 was screened and is out of scope, since no use case selects or engages targets.
       rerun: true

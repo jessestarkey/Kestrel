@@ -52,7 +52,7 @@ L += ['', '## Reciprocity and Joint Authorization Terms', '',
       '| Authority | Kind | Instrument | KESTREL accepts | They accept | Conditions | A change reaches them | A change reaches KESTREL | Notice | Recorded |',
       '|---|---|---|---|---|---|---|---|---|---|']
 for r in reg.get('reciprocity', []):
-    cond = '<br>'.join([f"Government AO: {c}" for c in r['conditions']['kestrel_ao']] + [f"Other authority: {c}" for c in r['conditions']['other']])
+    cond = '<br>'.join([f"Government AO: {c.rstrip('.')}." for c in r['conditions']['kestrel_ao']] + [f"Other authority: {c.rstrip('.')}." for c in r['conditions']['other']])
     notice = f"{r['notice_days']} days" if r['notice_days'] else 'None'
     L.append(f"| {r['authority']} | {r['kind'].capitalize()} | {r['instrument']} | {r['kestrel_accepts']} | {r['they_accept']} | {cond} | "
              f"{r['change_path']['to_them']} | {r['change_path']['from_them']} | {notice} | {r['recorded']} |")

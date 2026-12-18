@@ -39,7 +39,7 @@ CASES = {
     'holders not told of a revision': ('plan.yaml', '  notify_holders: true\n', '  notify_holders: false\n'),
     'a trigger the CP does not list': ('cp.md', '- A change to someone on the roster\n', ''),
     'approval by someone other than the board': ('plan.yaml', '  approved_by: Configuration Control Board\n', '  approved_by: Program manager\n'),
-    'an Approval section citing no decision': ('cp.md', 'chaired by the chief engineer, in CCB-PENDING.', 'chaired by the chief engineer.'),
+    'an Approval section citing no decision': ('cp.md', 'chaired by the chief engineer, in [CCB-2027-134](Configuration-Control-Board-Decision-Log).', 'chaired by the chief engineer.'),
     'an owner the policy framework does not name': ('plan.yaml', 'owner: Platform Team\n', 'owner: IT Operations\n'),
 }
 

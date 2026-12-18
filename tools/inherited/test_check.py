@@ -20,9 +20,9 @@ CASES = {
     'a provider with no reciprocity terms': ('  - id: dod-pki\n    provider: pki\n', '  - id: dod-pki\n'),
     'an instrument not in the agreement register': ('    instrument: KESTREL-ISA-2027-02\n', '    instrument: KESTREL-ISA-2027-99\n'),
     'joint terms with no path to the other side': ('      to_them: Every SIA that touches software', '      to_them: None. Every SIA that touches software'),
-    'joint terms with no notice': ('    notice_days: 30\n    recorded: DATE-PENDING\n\n  - id: alternate-site', '    notice_days: 0\n    recorded: DATE-PENDING\n\n  - id: alternate-site'),
+    'joint terms with no notice': ('    notice_days: 30\n    recorded: 2028-09-10\n\n  - id: alternate-site', '    notice_days: 0\n    recorded: 2028-09-10\n\n  - id: alternate-site'),
     'terms with no conditions from the other side': ('      other: [The relying party terms of the agreement]\n', ''),
-    'terms recorded after the demo clock': ('    recorded: DATE-PENDING\n\n  # Not a provider', '    recorded: 2099-01-01\n\n  # Not a provider'),
+    'terms recorded after the demo clock': ('    recorded: 2028-09-10\n\n  # Not a provider', '    recorded: 2099-01-01\n\n  # Not a provider'),
     'an unknown kind of terms': ("    kind: joint\n    authority: The program's airworthiness", "    kind: mutual\n    authority: The program's airworthiness"),
     'an overdue item parked past the next quarter': ('    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-06-30\n    follow_up: 2028-09-30', '    needed_by: 2027-12-15\n    owner: Platform Team\n    chased: 2028-06-30\n    follow_up: 2028-12-15'),
 }

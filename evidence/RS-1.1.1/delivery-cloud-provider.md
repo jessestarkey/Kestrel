@@ -6,7 +6,7 @@
 |---|---|
 | Party | Microsoft, the IL5 cloud provider for Azure Government |
 | Delivered | Written confirmation, through KESTREL's support agreement, of the native response actions and Defender for Cloud alert operations the cloud runbooks use (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Security Team (ISSM), Marcus Oyelaran, with the Platform Team lead |
 | Unblocks | RS-1.1.1, RS-1.1.2 |
 

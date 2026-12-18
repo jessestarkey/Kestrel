@@ -26,13 +26,13 @@ Before an onboard model or the agent is fielded, and each year after, it gets an
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| AI-1.1: AI Use Case Intake and Onboarding | Partially Does | SA-3 | [AI-1.1](../04-sip/06-artificial-intelligence.md#ai-11-ai-use-case-intake-and-onboarding) | AISP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#1-use-case-intake-and-privacy-requirements) |
+| AI-1.1: AI Use Case Intake and Onboarding | Currently Does | SA-3 | [AI-1.1](../04-sip/06-artificial-intelligence.md#ai-11-ai-use-case-intake-and-onboarding) | AISP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#1-use-case-intake-and-privacy-requirements) |
 | AI-1.2: Privacy Requirements Definition | Planned | PT-2, PT-3, RA-8, SI-19, SI-19(4), SI-19(6) | [AI-1.2](../04-sip/06-artificial-intelligence.md#ai-12-privacy-requirements-definition) | AISP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#1-use-case-intake-and-privacy-requirements) |
-| AI-1.3: Model Selection and Justification | Planned | RA-3(1), SA-4, SR-5(2), SR-6 | [AI-1.3](../04-sip/06-artificial-intelligence.md#ai-13-model-selection-and-justification) | AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance)<br>AI Model Selection Records [the page](https://github.com/jessestarkey/Kestrel/wiki/AI-Model-Selection-Records) |
-| AI-1.4: Approved AI Component Catalog | Partially Does | SA-15 | [AI-1.4](../04-sip/06-artificial-intelligence.md#ai-14-approved-ai-component-catalog) | Approved AI Component Catalog [the page](https://github.com/jessestarkey/Kestrel/wiki/AI-Component-Catalog)<br>AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance) |
+| AI-1.3: Model Selection and Justification | Currently Does | RA-3(1), SA-4, SR-5(2), SR-6 | [AI-1.3](../04-sip/06-artificial-intelligence.md#ai-13-model-selection-and-justification) | AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance)<br>AI Model Selection Records [the page](https://github.com/jessestarkey/Kestrel/wiki/AI-Model-Selection-Records) |
+| AI-1.4: Approved AI Component Catalog | Currently Does | SA-15 | [AI-1.4](../04-sip/06-artificial-intelligence.md#ai-14-approved-ai-component-catalog) | Approved AI Component Catalog [the page](https://github.com/jessestarkey/Kestrel/wiki/AI-Component-Catalog)<br>AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance) |
 | AI-1.5: Model Provenance and Integrity Verification | Planned | SI-7(15), SR-4, SR-4(3) | [AI-1.5](../04-sip/06-artificial-intelligence.md#ai-15-model-provenance-and-integrity-verification) |  |
 | AI-1.6: Robustness Requirements Definition | Planned | RA-9, SA-15(1) | [AI-1.6](../04-sip/06-artificial-intelligence.md#ai-16-robustness-requirements-definition) | AISP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#3-robustness-requirements-and-cyber-te-methodology) |
-| AI-1.7: AI Threat Modeling | Planned | SA-11(2), SA-15, SA-15(2) | [AI-1.7](../04-sip/06-artificial-intelligence.md#ai-17-ai-threat-modeling) | AISP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#4-ai-threat-modeling-and-abuse-scenarios) |
+| AI-1.7: AI Threat Modeling | Currently Does | SA-11(2), SA-15, SA-15(2) | [AI-1.7](../04-sip/06-artificial-intelligence.md#ai-17-ai-threat-modeling) | AISP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#4-ai-threat-modeling-and-abuse-scenarios) |
 | AI-1.8: OT and Safety-Critical AI Governance | Planned | AC-3(2) | [AI-1.8](../04-sip/06-artificial-intelligence.md#ai-18-ot-and-safety-critical-ai-governance) | AI/ML Governance Charter [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Governance-Charter#4-aiml-governance-review-board)<br>AISP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#5-ot-and-safety-critical-ai-risk-assessment-and-architecture) |
 
 ## AI-2: Data Engineering
@@ -71,7 +71,7 @@ A checkpoint chosen as a reference model will be signed with the pipeline's dev/
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AI-3.1: Secure Experimentation Environment | Currently Does | SA-3(1), SC-39, AC-6 | [AI-3.1](../04-sip/06-artificial-intelligence.md#ai-31-secure-experimentation-environment) |  |
-| AI-3.2: Experiment Tracking and Reproducibility | Planned | CM-2(2), SA-15 | [AI-3.2](../04-sip/06-artificial-intelligence.md#ai-32-experiment-tracking-and-reproducibility) |  |
+| AI-3.2: Experiment Tracking and Reproducibility | Partially Does | CM-2(2), SA-15 | [AI-3.2](../04-sip/06-artificial-intelligence.md#ai-32-experiment-tracking-and-reproducibility) |  |
 | AI-3.3: Signed/Hashed Reference Models | Planned | CM-14, SI-7(15) | [AI-3.3](../04-sip/06-artificial-intelligence.md#ai-33-signedhashed-reference-models) |  |
 | AI-3.4: Training Script and Feature-Engineering IP Protection | Planned | AC-3, SI-4 | [AI-3.4](../04-sip/06-artificial-intelligence.md#ai-34-training-script-and-feature-engineering-ip-protection) |  |
 
@@ -286,4 +286,4 @@ The AI/ML Security Plan (AISP) holds the standards behind this focus area, such 
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| AI-10.1: AI/ML Security Plan (AISP) | Partially Does | SA-15 | [AI-10.1](../04-sip/06-artificial-intelligence.md#ai-101-aiml-security-plan-aisp) | [AI/ML Security Plan](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan) |
+| AI-10.1: AI/ML Security Plan (AISP) | Currently Does | SA-15 | [AI-10.1](../04-sip/06-artificial-intelligence.md#ai-101-aiml-security-plan-aisp) | [AI/ML Security Plan](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan) |

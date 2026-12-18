@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.10 |
-| Date | 2028-08-05 |
+| Charter Version | 0.11 |
+| Date | 2028-09-11 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -39,6 +39,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.8 | 2028-03-27 | PMO ISSE | Pointed Section 2 and the appendix to the Risk Acceptance Process, which applies the ladder to each request, with no change to the approved bands |
 | 0.9 | 2028-07-18 | PMO ISSE | Replaced the worked examples and the training paragraph in Section 1 |
 | 0.10 | 2028-08-05 | PMO ISSE | Recorded the full business impact analysis and its review in Section 6 |
+| 0.11 | 2028-09-11 | PMO ISSE | Added the threat intelligence program and its analyst function to Section 3 |
 
 ---
 

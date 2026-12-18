@@ -6,8 +6,6 @@
 # correction or a reason it was declined. check.py holds this file to the IRP's history
 # and requires every runbook to carry the latest version a review read or a later one.
 #
-# NOTIONAL: KESTREL is fictional. A date left as DATE-PENDING is set by the coordinator
-# when the review is recorded on the demo clock.
 
 cadence: annual
 owner: Security Team (ISSM)
@@ -20,7 +18,7 @@ triggers:
   - A problem found during an incident, an exercise, or the plan's own execution
 
 reviews:
-  - date: DATE-PENDING
+  - date: 2028-09-10
     by: Marcus Oyelaran, ISSM
     with: [Priya Raman, ISSO, the ML lead, Fleet Operations' operations lead, the CSSP's KESTREL liaison]
     irp_version: "1.4"

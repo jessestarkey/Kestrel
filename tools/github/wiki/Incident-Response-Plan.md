@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.4 |
-| Date | 2028-08-24 |
+| IRP Version | 1.5 |
+| Date | 2028-09-11 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -36,6 +36,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.2 | 2028-06-30 | KESTREL ISSM | Replaced the CSSP's interim access in Section 8 with its own VDI pool and its rule to the monitoring platform |
 | 1.3 | 2028-07-18 | KESTREL ISSM | Added ending remote desktop sessions during an incident to Section 5 |
 | 1.4 | 2028-08-24 | KESTREL ISSM | Added data service threat findings to Section 2 |
+| 1.5 | 2028-09-11 | KESTREL ISSM | Recorded the first annual review. Added business impact ratings, the lost aircraft type, and the response runbooks to Section 2, and CSSP advisories and assistance to Section 8 |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -305,7 +306,7 @@ KESTREL's CSSP works under its service agreement, which defines its detection an
 
 Each runbook is versioned against the IRP version it was last reviewed with, and is reviewed with this plan. The cloud and AI/ML runbooks are written, and the [Incident Response Runbooks](Incident-Response-Runbooks) page holds them.
 
-**Cloud Platform-Native Incident Response Runbooks** *(RS-1.1.1 and RS-1.1.2)*: One runbook each for an exposed storage service, a stolen workload identity, a compromised subscription or control-plane privilege escalation, an unauthorized compute workload, and an exposed Key Vault secret. Each uses the cloud provider's native response actions, and a Defender for Cloud finding selects it by alert type and is bound to the incident record. The Security Team wrote them with the Platform Team.
+**Cloud Platform-Native Incident Response Runbooks** *(RS-1.1.1 and RS-1.1.2)*: Five runbooks cover an exposed storage service, a stolen workload identity, and a compromised subscription or control plane. The others cover an unauthorized compute workload and an exposed Key Vault secret. Each uses the cloud provider's native response actions, and a Defender for Cloud finding selects it by alert type and is bound to the incident record. The Security Team wrote them with the Platform Team.
 
 **AI/ML Incident Runbooks** *(RS-1.1.3)*: One runbook for each AI incident type in Section 2, including a lost aircraft. Each names the detection that raises it and its model action, such as a rollback, withdrawing a model version, or suspending an agent's identity. Each starts by finding every deployment of the affected version. The ML Team wrote them, with Fleet Operations for the aircraft runbooks.
 

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL5 cloud provider, Azure Government support |
 | Delivered | A written confirmation of US Gov Virginia's paired region, that geo-redundant storage replicates there inside the IL5 audit scope, and that cross-region restore for PostgreSQL Flexible Server is not offered in KESTREL's regions |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Platform Team, with ISSM Marcus Oyelaran |
 | Unblocks | RC-2.3.2 |
 

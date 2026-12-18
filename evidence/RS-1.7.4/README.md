@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-1.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [RS-1.7](https://github.com/jessestarkey/Kestrel/issues/1225) |
+| Issue | [#1229](https://github.com/jessestarkey/Kestrel/issues/1229) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-134](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-7(1) (partial), SI-5(1) (full) |
 
 ## What Was Done
@@ -37,6 +37,6 @@ Two vendor details were verified against their specifications. TAXII 2.1's Get O
 
 ## How It Was Verified
 
-- The CSSP check confirms advisories arrive as STIX over TAXII on F31, are pulled more often than their stall alert, land on incident records with the rest queued, and that the stall detection exists with the same threshold.
+- The CSSP check confirms advisories arrive as STIX over TAXII on F31 and are pulled more often than their stall alert. It also confirms they land on incident records with the rest queued, and the stall detection uses the same threshold.
 - The routing test confirms an indicator match lands on its incident only, a CVE and technique match names both reasons, and an unmatched or malformed advisory goes to the queue, with none dropped.
 - The Splunk render and its check pass with the new detection.

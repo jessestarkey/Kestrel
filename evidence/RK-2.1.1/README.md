@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-2.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [RK-2.1](https://github.com/jessestarkey/Kestrel/issues/1543) |
+| Issue | [#1544](https://github.com/jessestarkey/Kestrel/issues/1544) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-134](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-16 (partial) |
 
 ## What Was Done
@@ -30,5 +30,5 @@ The charter now records the two kinds of source KESTREL declined. It buys no com
 
 ## How It Was Verified
 
-- The threat intelligence check confirms every requirement names the decision it changes and has a source, every source answers a requirement, each kind of source is used or declined with a reason, and the charter's requirements and source table match the register.
-- Its test rejects a requirement that changes nothing, a source answering nothing or a requirement that does not exist, classified products taken whole, a kind neither used nor declined, and a charter that differs from the register.
+- The threat intelligence check confirms every requirement names the decision it changes and has a source, and every source answers a requirement. It also confirms each kind of source is used or declined with a reason, and the charter's tables match the register.
+- Its test rejects a requirement that changes nothing, and a source answering nothing or a requirement that does not exist. It also rejects classified products taken whole, a kind neither used nor declined, and a charter that differs from the register.

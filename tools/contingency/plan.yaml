@@ -9,7 +9,6 @@
 # the policy framework's register. Names and numbers live only in the printed roster, so
 # this file and the page carry roles.
 #
-# NOTIONAL: KESTREL is fictional. Dates left as DATE-PENDING are set by the coordinator.
 
 owner: Platform Team
 fleet_sections: Fleet Operations
@@ -136,5 +135,5 @@ review:
 approval:
   reviewed_by: ISSM
   approved_by: Configuration Control Board
-  decision: CCB-PENDING
-  date: DATE-PENDING
+  decision: CCB-2027-134
+  date: 2028-09-11

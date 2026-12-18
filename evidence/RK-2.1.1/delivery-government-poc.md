@@ -6,7 +6,7 @@
 |---|---|
 | Party | The cleared government point of contact for DoD intelligence products, with the CSSP |
 | Delivered | A written arrangement for sanitized releases of DoD intelligence products answering KESTREL's requirements 1 to 3 (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Security Team (ISSM), Marcus Oyelaran |
 | Unblocks | RK-2.1.1, RK-2.1.2 |
 

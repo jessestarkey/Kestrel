@@ -6,9 +6,9 @@
 |---|---|
 | Parties | The IL6 enclave's AO, with the enterprise cross domain service provider, and the program's airworthiness and systems-safety authority |
 | Delivered | A signed annex to KESTREL-ISA-2027-02 from the IL6 enclave's AO, and a memorandum from the airworthiness authority, each accepting the joint terms the provider register records (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Security Team (ISSM), with the PMO ISSE |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-137](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What Each Authority Delivered
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-09-11, on the demo clock |
+| Story | [GV-4.5](https://github.com/jessestarkey/Kestrel/issues/1437) |
+| Issue | [#1439](https://github.com/jessestarkey/Kestrel/issues/1439) |
 | Performed by | Jordan Ellery, PMO ISSE |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-135](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None |
 
 ## What Was Done
@@ -27,4 +27,4 @@ The check also answers either question on demand, so a change to an outcome name
 
 ## How It Was Verified
 
-- The regulatory mapping check fails if the committed page is not what the rows generate. Its test confirms that the reverse index holds exactly the forward trace.
+- The regulatory mapping check fails if the committed page is not what the rows generate. Its test confirms that the reverse index holds the forward trace and nothing more.

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The parent organization's alternate site facilities manager |
 | Delivered | A written statement of the alternate site's power, network carriers, and operating staff, and how each differs from the mission data center's |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Platform Team, with ISSM Marcus Oyelaran |
 | Unblocks | RC-2.3.2 |
 

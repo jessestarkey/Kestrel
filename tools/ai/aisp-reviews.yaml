@@ -35,11 +35,11 @@ events:
     trigger: A change to a threshold, an assurance level, or the T&E method
     what: The training pipeline rules took effect, with their deviations
     answered_by: '1.3'
-  - date: DATE-PENDING
+  - date: 2028-09-10
     trigger: A change to KESTREL's AI threat landscape, such as a new ATLAS technique the ranking places high
     what: The AI threat taxonomy was adopted for the threat model library and the design gate
     answered_by: AISP-R-2028-1
-  - date: DATE-PENDING
+  - date: 2028-09-10
     trigger: A change to a governing requirement, such as a revision of the DoD tailoring guide
     what: The AI regulatory mapping set the requirements each use case is in scope of
     answered_by: AISP-R-2028-1
@@ -47,7 +47,7 @@ events:
 reviews:
   - id: AISP-R-2028-1
     kind: annual
-    date: DATE-PENDING
+    date: 2028-09-10
     by: Ingrid Solberg, ML Team lead
     with: [Marcus Oyelaran, ISSM, AI/ML Governance Review Board]
     # Every section is weighed. A section with no change says why it still holds.

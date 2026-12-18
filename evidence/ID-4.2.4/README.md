@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-4.2](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [ID-4.2](https://github.com/jessestarkey/Kestrel/issues/137) |
+| Issue | [#141](https://github.com/jessestarkey/Kestrel/issues/141) |
 | Performed by | Platform Team (Tier 0 administrators) Owen Pritchard and Lena Marsh, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-137](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None of its own. It verifies that AC-6(2) and AC-6(3) hold. |
 
 ## What Was Done

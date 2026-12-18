@@ -121,8 +121,15 @@ Every use case is in scope of the 17 requirements that reach all of them. The ta
 
 ## The watch
 
-The PMO ISSE, Jordan Ellery, watches the AI policy landscape each quarter, with Regulatory Compliance Mapping's general watch (`CO-1.1`). A sitting checks DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, and OWASP GenAI Security Project releases. It re-runs the mapping when an instrument the program is bound by is revised, a new instrument reaches the program, a use case becomes agentic, a use case can affect a flight, a use case takes in personal data, or a use case on a new model source.
+The PMO ISSE, Jordan Ellery, watches the AI policy landscape each quarter, with Regulatory Compliance Mapping's general watch (`CO-1.1`). A sitting checks DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, and OWASP GenAI Security Project releases. It re-runs the mapping on any of these:
+
+- An instrument the program is bound by is revised.
+- A new instrument reaches the program.
+- A use case becomes agentic.
+- A use case can affect a flight.
+- A use case takes in personal data.
+- A use case moves to a new model source.
 
 | Sitting | Found | Mapping re-run |
 |---|---|---|
-| DATE-PENDING | The first sitting set the baseline. DoDD 3000.09 was screened and is out of scope, since no use case selects or engages targets. | Yes |
+| 2028-09-10 | The first sitting set the baseline. DoDD 3000.09 was screened and is out of scope, since no use case selects or engages targets. | Yes |

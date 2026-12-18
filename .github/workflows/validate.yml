@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -98,6 +98,17 @@ jobs:
         run: |
           python3 tools/cssp/check.py
           python3 tools/cssp/test_check.py
+      - name: Check incident response, criticality, threat intelligence, and contingency registers
+        run: |
+          python3 infra/response/check.py
+          python3 infra/response/test_check.py
+          python3 infra/inventory/check_criticality.py
+          python3 infra/inventory/test_check_criticality.py
+          python3 tools/risk/check_threat_intel.py
+          python3 tools/risk/test_check_threat_intel.py
+          python3 tools/contingency/check.py
+          python3 tools/contingency/test_check.py
+          python3 tools/cssp/test_advisories.py
       - name: Check the board's decision log
         run: |
           python3 tools/ccb/check.py
@@ -146,6 +157,14 @@ jobs:
         run: |
           python3 infra/backup/check_restore_tests.py
           python3 infra/backup/test_check_restore_tests.py
+      - name: Check the backup strategy, verification, and redundancy
+        run: |
+          python3 infra/backup/check_strategy.py
+          python3 infra/backup/test_check_strategy.py
+          python3 infra/backup/check_verification.py
+          python3 infra/backup/test_check_verification.py
+          python3 infra/backup/check_redundancy.py
+          python3 infra/backup/test_check_redundancy.py
       - name: Check the data catalog and its classification sweep
         run: |
           python3 infra/catalog/render.py --check
@@ -156,6 +175,11 @@ jobs:
           python3 infra/catalog/test_columns.py
           python3 infra/catalog/check_threat_detection.py
           python3 infra/catalog/test_check_threat_detection.py
+      - name: Check provenance at each point of use
+        run: |
+          python3 infra/catalog/check_consumers.py
+          python3 infra/catalog/test_check_consumers.py
+          python3 infra/catalog/test_verify_use.py
       - name: Check the attribute schema, data access policy, source register, and provenance ledger
         run: |
           python3 infra/catalog/render_attributes.py --check
@@ -193,6 +217,15 @@ jobs:
           python3 tools/ai/check_catalog.py
           python3 tools/ai/test_check_catalog.py
           python3 tools/ai/test_impact.py
+      - name: Check AI model selection, regulatory mapping, the AISP review, and catalog suspension
+        run: |
+          python3 tools/ai/check_selection.py
+          python3 tools/ai/test_check_selection.py
+          python3 tools/ai/check_regulatory.py
+          python3 tools/ai/test_check_regulatory.py
+          python3 tools/ai/check_aisp.py
+          python3 tools/ai/test_check_aisp.py
+          python3 tools/ai/test_suspend.py
       - name: Check the SSP and ConMon plan reviews
         run: |
           python3 tools/ssp/check_reviews.py
@@ -233,6 +266,10 @@ jobs:
           python3 tools/media/check.py
           python3 tools/media/test_check.py
           python3 tools/media/wiki.py --check
+      - name: Check the pipeline evidence register, collection, freshness, and export
+        run: |
+          python3 tools/evidence/check_pipeline.py
+          python3 tools/evidence/test_pipeline.py
       - name: Check the evidence records and the retention schedule
         run: |
           python3 tools/evidence/check.py
@@ -260,6 +297,8 @@ jobs:
         run: |
           python3 tools/oscal/validate.py tools/oscal/oscal_poam_schema.json docs/07-poam/kestrel-poam.oscal.json
           python3 -c "from trestle.oscal.poam import PlanOfActionAndMilestones as P; p = P.oscal_read(__import__('pathlib').Path('docs/07-poam/kestrel-poam.oscal.json')); print('trestle loads the POA&M,', len(p.poam_items), 'items')"
+      - name: Validate the evidence export against NIST's OSCAL 1.1.2 assessment results schema
+        run: python3 tools/evidence/test_pipeline.py
 
   policy:
     name: Azure Policy and crypto inventory
@@ -307,6 +346,18 @@ jobs:
         run: |
           python3 infra/identity/check_identity_threat.py
           python3 infra/identity/test_check_identity_threat.py
+      - name: Check physical access, tiering alerts, and social engineering exercises
+        run: |
+          python3 infra/identity/check_pacs.py
+          python3 infra/identity/test_check_pacs.py
+          python3 infra/identity/check_tiering_monitor.py
+          python3 infra/identity/test_check_tiering_monitor.py
+          python3 infra/identity/check_exercises.py
+          python3 infra/identity/test_check_exercises.py
+      - name: Check alert record retention
+        run: |
+          python3 infra/splunk/check_alert_retention.py
+          python3 infra/splunk/test_check_alert_retention.py
       - name: Check the break-glass accounts
         run: |
           python3 infra/identity/check_break_glass.py
@@ -426,6 +477,8 @@ jobs:
           python3 tools/threat-models/test_check_champions.py
           python3 tools/threat-models/staleness.py
           python3 tools/threat-models/test_staleness.py
+          python3 tools/threat-models/check_ai.py
+          python3 tools/threat-models/test_check_ai.py
       - name: Check the paved road catalog
         run: |
           python3 infra/policy/paved-road/check.py
@@ -448,6 +501,7 @@ jobs:
           python3 infra/pipeline/check_training.py
           python3 infra/pipeline/test_check_training.py
           python3 infra/pipeline/scripts/test_training_job_gate.py
+          python3 infra/pipeline/scripts/test_run_record.py
           python3 infra/pipeline/scripts/test_training_definition.py
           python3 infra/pipeline/scripts/test_training_pins.py
           python3 infra/pipeline/scripts/test_ai_bom.py
@@ -664,6 +718,11 @@ jobs:
         run: |
           python3 infra/transfer/check.py
           python3 infra/transfer/test_check.py
+      - name: Check the cross domain transfers
+        run: |
+          python3 infra/transfer/check_cds.py
+          python3 infra/transfer/test_check_cds.py
+          python3 infra/transfer/test_gateway_inspect.py
       - name: Check the key ownership tiers
         run: |
           python3 infra/crypto/keys/check_ownership.py

@@ -49,14 +49,14 @@ def render(sel, catalog):
     lines = ['> **Notional system.** KESTREL is fictional. This page stands in for the model selection records in KESTREL\'s '
              'self-hosted Confluence. Its assessments and decisions are invented. License and availability facts come from each '
              "publisher's documentation.", '', '# KESTREL AI Model Selection Records', '',
-             'Each record shows how KESTREL chose a model: every candidate considered, its answer to each selection criterion, '
+             'Each record shows how KESTREL chose a model. It lists every candidate considered, its answer to each selection criterion, '
              'the risks assessed for each shortlisted one, the residual risks accepted, and the board decision that approved the choice.', '',
              '**NIST Control Mapping:** RA-3(1) (partial), SA-4 (partial), SR-5(2) (partial), and SR-6 (partial), held through AI-1.3.', '',
              '*Traces to AI-1.3.1, AI-1.3.2, and AI-1.3.3.*', '',
              f'**How it is kept.** The page is generated from [`selections.yaml`]({B}/selections.yaml). A [check]({B}/check_selection.py) '
              'in the Validate infrastructure workflow confirms that every candidate answers the criteria in '
-             '[AISP Section 2](AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance), that every '
-             'shortlisted one has a risk assessment, and that each selection is an approved catalog entry the board approved.', '', '---']
+             '[AISP Section 2](AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance), and that every '
+             'shortlisted one has a risk assessment. It also confirms each selection is a catalog entry the board approved.', '', '---']
     for r in sel['records']:
         lines += ['', f"## {r['model'].replace('-', ' ').capitalize()} model, version {r['version']}", '',
                   f"**Covers:** {', '.join(r['covers'])}. **Selected:** {names.get(r['selected'], r['selected'])}. **Approved:** {r['decision']}.", '',

@@ -17,8 +17,8 @@ These procedures set the training every KESTREL user completes, the role-based c
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.0 |
-| Date | 2028-06-30 |
+| Procedure Version | 1.1 |
+| Date | 2028-09-11 |
 | Prepared By | Security Team (ISSM), with IT Operations for tracking and enforcement |
 | Approved By | ISSM Marcus Oyelaran |
 | Source SADD Version | 1.0 |
@@ -30,6 +30,7 @@ These procedures set the training every KESTREL user completes, the role-based c
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
 | 1.0 | 2028-06-30 | Security Team (ISSM) | Initial procedures, recorded in decision [CCB-2027-119](Configuration-Control-Board-Decision-Log). Sets the baseline courses, the role-based curricula, and completion tracking and enforcement (GV-2.3.1, GV-2.3.3, and GV-2.3.4) |
+| 1.1 | 2028-09-11 | Security Team (ISSM) | Added the simulated social engineering exercise as Section 4 |
 
 ---
 
@@ -137,11 +138,11 @@ A missed refresher goes to the person's team lead and the ISSM rather than suspe
 
 ## Approval
 
-**Approved By:** ISSM Marcus Oyelaran approved version 1.0, as the procedure tier's approver, recorded in decision [CCB-2027-119](Configuration-Control-Board-Decision-Log) (Notional).
+**Approved By:** ISSM Marcus Oyelaran approved version 1.0, as the procedure tier's approver, recorded in decision [CCB-2027-119](Configuration-Control-Board-Decision-Log) (Notional). The ISSM approved version 1.1 in [CCB-2027-137](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** every team lead, IT Operations, the Security Team, the privacy officer, the supply chain lead, and the PSO.
 
-**Approval Date:** 2028-06-30.
+**Approval Date:** 2028-06-30, and 2028-09-11 for version 1.1.
 
 **Stored In:** KESTREL's Confluence, in the governance space. The page's version history is the record of each revision.
 

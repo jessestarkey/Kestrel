@@ -22,12 +22,12 @@ Backups are checked, not assumed. Every backup job reports its result to Splunk:
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RC-1.1: Backup Coverage Strategy | Partially Does | CP-9 | [RC-1.1](../04-sip/10-recovery.md#rc-11-backup-coverage-strategy) | CP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#1-essential-functions-critical-assets-and-coverage-scope) |
+| RC-1.1: Backup Coverage Strategy | Currently Does | CP-9 | [RC-1.1](../04-sip/10-recovery.md#rc-11-backup-coverage-strategy) | CP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#1-essential-functions-critical-assets-and-coverage-scope) |
 | RC-1.2: Automated Backup for Supported Services | Currently Does | CP-9, CP-10(2) | [RC-1.2](../04-sip/10-recovery.md#rc-12-automated-backup-for-supported-services) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-1.3: Backup Unsupported Services | Currently Does | CP-9 | [RC-1.3](../04-sip/10-recovery.md#rc-13-backup-unsupported-services) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-1.4: OT/Legacy Configuration and Engineering Backup | Planned | CP-9, CM-2(3) | [RC-1.4](../04-sip/10-recovery.md#rc-14-otlegacy-configuration-and-engineering-backup) |  |
 | RC-1.5: Backup Policy Enforcement | Currently Does | CP-9 | [RC-1.5](../04-sip/10-recovery.md#rc-15-backup-policy-enforcement) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
-| RC-1.6: Backup Health and Operations Monitoring | Partially Does | CP-9(1), CA-7 | [RC-1.6](../04-sip/10-recovery.md#rc-16-backup-health-and-operations-monitoring) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-1.6: Backup Health and Operations Monitoring | Currently Does | CP-9(1), CA-7 | [RC-1.6](../04-sip/10-recovery.md#rc-16-backup-health-and-operations-monitoring) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-1.7: Backup Compliance and Coverage Monitoring | Currently Does | CP-9 | [RC-1.7](../04-sip/10-recovery.md#rc-17-backup-compliance-and-coverage-monitoring) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 
 ## RC-2: Backup Data Protection
@@ -40,9 +40,9 @@ Every copy is also locked against change or deletion until its retention expires
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RC-2.1: Backup Access and Operations Security | Partially Does | AC-6(1), CP-9(7) | [RC-2.1](../04-sip/10-recovery.md#rc-21-backup-access-and-operations-security) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-2.1: Backup Access and Operations Security | Currently Does | AC-6(1), CP-9(7) | [RC-2.1](../04-sip/10-recovery.md#rc-21-backup-access-and-operations-security) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-2.2: Backup Data Encryption | Currently Does | CP-9(8) | [RC-2.2](../04-sip/10-recovery.md#rc-22-backup-data-encryption) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection)<br>KMP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#2-key-ownership-and-vault-infrastructure), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Key-Management-Plan#3-key-lifecycle-management) |
-| RC-2.3: Backup Immutability and Redundancy | Partially Does | CP-9, CP-9(3), CP-9(5) | [RC-2.3](../04-sip/10-recovery.md#rc-23-backup-immutability-and-redundancy) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-2.3: Backup Immutability and Redundancy | Currently Does | CP-9, CP-9(3), CP-9(5) | [RC-2.3](../04-sip/10-recovery.md#rc-23-backup-immutability-and-redundancy) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 
 ## RC-3: Recovery Readiness
 
@@ -72,10 +72,12 @@ However, two parts of this recovery are not yet proven. No quarterly restore tes
 
 ## RC-4: Contingency Planning
 
-The Contingency Plan (CP) holds the recovery objectives, the roster, the restoration order, and the fallback procedures in one document. The Platform Team will write it in Phase 2. Fleet Operations writes the fleet and ground segment sections, and each team writes its own restoration order.
+The Contingency Plan (CP) holds the recovery objectives, the critical assets, the roster, the restoration order, and the fallback procedures in one document. The Platform Team wrote it, with Fleet Operations writing the fleet and ground segment sections and each team its own restoration order. It names its critical assets from the same classification register the IRP reads, defines the known state a restored system returns to, and plans for the data center never returning. The ISSM, the parent organization, the alternate site's facility manager, Fleet Operations, the CSSP, Microsoft, and the circuit carriers were each consulted while it was written.
 
-The plan lives in Confluence, with a printed copy at each site, so it survives the loss of the identity provider. The ISSM reviews it, and the Configuration Control Board approves it. Activating the alternate site is an AO review trigger, and the plan is revised each year and after every exercise.
+Every contingency role has a named backup, and each person is reached at any hour by the paging service or a government phone, neither of which needs the identity provider. Program counsel and the PSO set what may be shared with each outside party during a disruption and who releases it, and a partner nation hears only through the foreign disclosure officer. A reportable incident follows the IRP instead.
+
+The plan is CUI. It lives in a restricted Confluence space, with a locked printed copy at the data center, the alternate site, and each operating site, so it can be read when systems are down. The ISSM reviews it, and the Configuration Control Board approves it. Outside parties receive only the portions that name them. Activating the alternate site is an AO review trigger. The plan is revised each year and after every exercise, every holder is told of each revision, and lessons also go into restore testing and the contingency drills.
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RC-4.1: Contingency Plan (CP) | Planned | CP-1, CP-2, CP-2(1), CP-2(6), CP-2(8), CP-7(6), CP-10 | [RC-4.1](../04-sip/10-recovery.md#rc-41-contingency-plan-cp) | CP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#2-contingency-roster-and-contact-information), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#3-recovery-objectives-and-restoration-priorities), [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#6-alternate-site-and-telecommunications-arrangements), [Section 7](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#7-coordination-with-related-plans-and-information-sharing) |
+| RC-4.1: Contingency Plan (CP) | Currently Does | CP-1, CP-2, CP-2(1), CP-2(6), CP-2(8), CP-7(6), CP-10 | [RC-4.1](../04-sip/10-recovery.md#rc-41-contingency-plan-cp) | CP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#2-contingency-roster-and-contact-information), [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#3-recovery-objectives-and-restoration-priorities), [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#6-alternate-site-and-telecommunications-arrangements), [Section 7](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#7-coordination-with-related-plans-and-information-sharing) |

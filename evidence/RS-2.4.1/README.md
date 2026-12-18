@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-11, on the demo clock |
+| Story | [RS-2.4](https://github.com/jessestarkey/Kestrel/issues/1244) |
+| Issue | [#1245](https://github.com/jessestarkey/Kestrel/issues/1245) |
 | Performed by | Security Team, with each owning team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-134](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-9 (partial) |
 
 ## What Was Done
@@ -33,4 +33,4 @@ IRP Section 2 records the scheme and points to the register. Its table now place
 ## How It Was Verified
 
 - The criticality check confirms all 29 systems and 23 data stores are rated, none below its floor, with 10 of the 10 allowed mission-critical.
-- Its test rejects an unrated system or store, a rating outside the scheme, an owner that is no team, a direct or indirect dependency rated below its floor, a raised rating with no reason, too many mission-critical systems, and an IRP that drops a level or the register link.
+- Its test rejects an unrated system or store, a rating outside the scheme, an owner that is no team, and a dependency rated below its floor. It also rejects a raised rating with no reason, too many mission-critical systems, and an IRP that drops a level or the register link.

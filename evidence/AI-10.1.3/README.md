@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-09-11, on the demo clock |
+| Story | [AI-10.1](https://github.com/jessestarkey/Kestrel/issues/956) |
+| Issue | [#959](https://github.com/jessestarkey/Kestrel/issues/959) |
 | Performed by | Ingrid Solberg, ML Team lead |
 | Approved by | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Controls supported | SA-15 (partial) |

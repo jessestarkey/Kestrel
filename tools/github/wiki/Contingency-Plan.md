@@ -17,13 +17,13 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CP Version | 0.11 |
-| Date | 2028-08-05 |
+| CP Version | 1.0 |
+| Date | 2028-09-11 |
 | Prepared By | Platform Team lead, with Fleet Operations for the fleet and ground segment sections and each team for its restoration order |
 | Reviewed By | ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
-| Source SADD Version | 0.9 |
-| Source SIP Version | 0.7 |
+| Source SADD Version | 1.0 |
+| Source SIP Version | 1.2 |
 | Classification / Handling | CUI |
 
 ### Version History
@@ -41,8 +41,9 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.9 | 2028-06-03 | Platform Team lead | Corrected Section 4, which said every copy was held in compliance mode. Recorded each copy's lock mode, the compliance-mode copy at the alternate site, and the lock period table |
 | 0.10 | 2028-07-18 | Platform Team lead | Added holding the recovery objectives to measured restores to Section 3 |
 | 0.11 | 2028-08-05 | Platform Team lead | Confirmed the recovery objectives, and added backup policy binding, service exports, compliance monitoring, and restore testing to Sections 4 and 5 |
+| 1.0 | 2028-09-11 | Platform Team lead, with Fleet Operations | Approved by the board. Added the gap analysis and reissue to Section 1, the roster to Section 2, integrity checks, the posture dashboard, destructive operations, and geographic protection to Section 4, and sharing during a disruption to Section 7 |
 
-**Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval and editable only by the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
+**Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval. Only the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM can edit it. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
 
 ---
 
@@ -69,7 +70,7 @@ This CP covers every system and mission process inside KESTREL's boundary, in ev
 
 Every function also rests on identity, the PKI, the hubs and circuits, and the security monitoring platform. Each asset's recovery objective is a tag in Jira Service Management Assets, separate from its mission criticality. A system takes the fastest objective of the processes that depend on it, so the runbooks the signing chain is restored from take the 4-hour objective.
 
-**Critical assets.** *Traces to RC-4.1.1.* This plan names its critical assets from the IRP's [business impact classification register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/criticality.yaml) rather than rating them again, so both plans read one register. Its ten mission-critical systems are the identity provider and directory, DNS, the PKI and HSMs, the privileged access platform, the hubs' rule base, the spoke Key Vaults, the source repository and pipeline, the artifact and model registry, the vulnerability monitor, and the ground segment's configuration. Each sits at the 4-hour objective.
+**Critical assets.** *Traces to RC-4.1.1.* This plan names its critical assets from the IRP's [business impact classification register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/criticality.yaml) rather than rating them again, so both plans read one register. Its ten mission-critical systems start with the identity provider and directory, DNS, the PKI and HSMs, the privileged access platform, and the hubs' rule base. The rest are the spoke Key Vaults, the source repository and pipeline, the artifact and model registry, the vulnerability monitor, and the ground segment's configuration. Each sits at the 4-hour objective.
 
 **What each objective backs up.**
 
@@ -229,7 +230,7 @@ One gap remains open. Gap `RG-001` covers the documentation platform and vulnera
 
 **Integrity verification.** On the last Friday of each month, Veeam's full health check rereads every copy's blocks against their checksums, in every repository and object store. A copy that fails is a finding against the system its job protects, in the same queue and at the same severity as a failed job. The finding stays open until a new copy passes, rather than closing when the job is rerun. The shared home job stores each file's MD5 with its copy instead, and the quarterly restore tests in Section 5 sample both kinds.
 
-**Posture dashboard.** One Splunk view shows, by recovery objective, each job's success rate, the age of its last good copy against the objective's recovery point, failed health checks, and every open coverage, strategy, and redundancy gap. It reports what the other records decide and changes none of them. Because it maps what the program cannot recover, only the Security Team, the CSSP's readers, and Splunk's administrators can open it.
+**Posture dashboard.** One Splunk view shows, by recovery objective, each job's success rate and the age of its last good copy against the recovery point. It also shows failed health checks and every open coverage, strategy, and redundancy gap. It reports what the other records decide and changes none of them. Because it maps what the program cannot recover, only the Security Team, the CSSP's readers, and Splunk's administrators can open it.
 
 **Compliance and coverage.** Each week a job compares what is protected with what should be, in two ways. First, it measures each protected resource's applied settings against its objective's policy: the policy applied, the schedule, the copies kept, and the lock period. Each divergence is reported under the objective it failed, naming who changed the setting and when, so the exception process can act on a local override. Retention shorter than the DMP's schedule for the same data is a records finding as well as a recovery one. Second, it reconciles the asset inventory in Jira Service Management Assets with the protected set, and opens a ticket to the owning team for each resource with no protection. Each such gap closes one of three ways: binding a policy, an approved exception under the risk acceptance process, or retiring the resource. A resource with no owning team goes to asset inventory and discovery, not to the backup queue. The open gaps are kept in [`infra/backup/coverage-gaps.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage-gaps.yaml), and fleet capture gaps go to Fleet Operations. Each month the Platform Team reviews every gap, so none is found only when its first restore is needed.
 
@@ -331,11 +332,11 @@ Every contingency role trains within 30 days of assignment, after a system chang
 
 **Reviewed By:** The ISSM, before the board's decision.
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, in CCB-PENDING.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, in [CCB-2027-134](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** *Traces to RC-4.1.2.* The whole plan goes to the Platform Team, IT Operations, Fleet Operations and its operations lead, the Security Team, the ISSM, every team lead, and the CSSP. Outside parties receive the portions that name them. The parent organization receives Sections 6 and 7, and the alternate site's facility manager Sections 2 and 6. Microsoft receives the provider service identifiers in Section 7, and each circuit carrier its own circuits in Section 6. A printed copy is kept at the data center, the alternate site, and each operating site, so the plan can be read while systems are down. Each holder confirms receipt, and the [contingency plan register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/plan.yaml) lists every holder.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-09-11.
 
 ---
 

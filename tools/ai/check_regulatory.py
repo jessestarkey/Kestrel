@@ -92,7 +92,7 @@ def render(reg, titles):
     lines += [f"| {u} | {', '.join(i for i in ids if i not in every) or 'None'} |" for u, ids in reg['mapping']['in_scope'].items()]
     w = reg['watch']
     lines += ['', '## The watch', '', f"The {w['position']}, {w['holder']}, watches the AI policy landscape each quarter, with Regulatory Compliance Mapping's general watch (`{w['combined_with']}`). "
-              f"A sitting checks {', '.join(w['sources'][:-1])}, and {w['sources'][-1]}. It re-runs the mapping when {', '.join(w['triggers'][:-1])}, or {w['triggers'][-1]}.", '',
+              f"A sitting checks {', '.join(w['sources'][:-1])}, and {w['sources'][-1]}. It re-runs the mapping on any of these:", '', *[f'- {t[0].upper()}{t[1:]}.' for t in w['triggers']], '',
               '| Sitting | Found | Mapping re-run |', '|---|---|---|']
     lines += [f"| {e['date']} | {e['found']} | {'Yes' if e.get('rerun') else 'No'} |" for e in w['log']]
     return '\n'.join(lines) + '\n'

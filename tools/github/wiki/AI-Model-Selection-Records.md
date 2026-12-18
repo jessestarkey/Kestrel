@@ -2,13 +2,13 @@
 
 # KESTREL AI Model Selection Records
 
-Each record shows how KESTREL chose a model: every candidate considered, its answer to each selection criterion, the risks assessed for each shortlisted one, the residual risks accepted, and the board decision that approved the choice.
+Each record shows how KESTREL chose a model. It lists every candidate considered, its answer to each selection criterion, the risks assessed for each shortlisted one, the residual risks accepted, and the board decision that approved the choice.
 
 **NIST Control Mapping:** RA-3(1) (partial), SA-4 (partial), SR-5(2) (partial), and SR-6 (partial), held through AI-1.3.
 
 *Traces to AI-1.3.1, AI-1.3.2, and AI-1.3.3.*
 
-**How it is kept.** The page is generated from [`selections.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/selections.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/check_selection.py) in the Validate infrastructure workflow confirms that every candidate answers the criteria in [AISP Section 2](AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance), that every shortlisted one has a risk assessment, and that each selection is an approved catalog entry the board approved.
+**How it is kept.** The page is generated from [`selections.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/selections.yaml). A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/check_selection.py) in the Validate infrastructure workflow confirms that every candidate answers the criteria in [AISP Section 2](AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance), and that every shortlisted one has a risk assessment. It also confirms each selection is a catalog entry the board approved.
 
 ---
 

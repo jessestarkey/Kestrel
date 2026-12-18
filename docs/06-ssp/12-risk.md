@@ -42,7 +42,9 @@ New technologies are assessed before they enter the system. From Phase 3, the ch
 
 ## RK-2: Threat Intelligence
 
-KESTREL will run its own threat intelligence, on top of what the CSSP provides. The Security Team will name its threat intelligence analyst in Phase 2, before indicator vetting starts. Classified products reach KESTREL only as sanitized releases, through a cleared government point of contact and the CSSP.
+KESTREL runs its own threat intelligence, on top of what the CSSP provides. The Risk Management Program Charter states four intelligence requirements, each with the decision an answer would change. They cover adversaries targeting ISR and unmanned systems, attacks on datalinks and navigation, attacks on AI supply chains and models, and exploitation of the products KESTREL runs. Five sources answer them: the CSSP, DoD intelligence products, CISA's Known Exploited Vulnerabilities catalog, MITRE ATT&CK and ATLAS, and vendor advisories. KESTREL buys no commercial feed, since the CSSP already aggregates them, and joins no sharing community before Phase 3. Classified products reach KESTREL only as sanitized releases, through a cleared government point of contact and the CSSP. The Security Team reviews every source each year and drops one that answers no requirement or produced nothing used for two quarters.
+
+The threat intelligence analyst is defined as a position in the Security Team, half of one security analyst's time, and the ISSM is accountable for it and sets its tasking. The position needs a Secret clearance and fluency in ATT&CK and ATLAS, reads KESTREL only through the Security Readers group, and trains under the security operations curriculum. The CSSP's analysts cover leave and surges, working to the same requirements.
 
 From Phase 2, indicators arrive from the CSSP as STIX over TAXII over F31. They wait for the analyst's vetting before detection uses them, and vetted indicators are handed to the detection team's feed management. KESTREL shares indicators outward only through the CSSP, after the ISSM's release determination, starting in Phase 3. DC3's DIB Cybersecurity indicators cover only the performer's own systems.
 
@@ -50,7 +52,7 @@ The analyst also looks ahead. From Phase 3, the analyst maps each new technique 
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| RK-2.1: Threat Intelligence Program | Planned | PM-16 | [RK-2.1](../04-sip/12-risk.md#rk-21-threat-intelligence-program) | Risk Management Program Charter [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#3-threat-intelligence-program-charter) |
+| RK-2.1: Threat Intelligence Program | Partially Does | PM-16 | [RK-2.1](../04-sip/12-risk.md#rk-21-threat-intelligence-program) | Risk Management Program Charter [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#3-threat-intelligence-program-charter) |
 | RK-2.2: Threat Landscape Monitoring | Planned | RA-3(3), PM-15 | [RK-2.2](../04-sip/12-risk.md#rk-22-threat-landscape-monitoring) | Risk Management Program Charter [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#4-threat-landscape-monitoring-and-reporting), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Risk-Management-Program-Charter#appendix-reference-data-and-live-registers) |
 | RK-2.3: Indicator Sharing and Enrichment | Planned | PM-16, PM-16(1), PM-15 | [RK-2.3](../04-sip/12-risk.md#rk-23-indicator-sharing-and-enrichment) |  |
 

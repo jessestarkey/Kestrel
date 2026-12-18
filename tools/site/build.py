@@ -65,10 +65,13 @@ DESC = {
     'Configuration-Control-Board-Decision-Log': 'Every change and document the Configuration Control Board approved, rejected, or escalated.',
     'Break-Glass-Account-Retrieval': 'Restoring administrative access when the normal identity path has failed.',
     'HSM-Security-World-Ceremony': 'Creating the HSM security world, generating hardware-held keys, and later changes to it.',
+    'Incident-Response-Runbooks': 'Step-by-step procedures under the Incident Response Plan for each kind of incident.',
+    'AI-Model-Selection-Records': 'How KESTREL chose each model, the candidates it weighed, and why.',
+    'AI-Regulatory-Mapping': 'Each AI framework, directive, and policy that reaches KESTREL, and the outcomes that satisfy it.',
 }
 GROUPS = [('Plans', lambda n: n.endswith('-Plan')),
           ('Charters and policy', lambda n: 'Charter' in n),
-          ('Records', lambda n: n.startswith('SIA-') or n.endswith('-Log') or n.endswith('-Register')),
+          ('Records', lambda n: n.startswith('SIA-') or n.endswith(('-Log', '-Register', '-Records', '-Mapping'))),
           ('Runbooks', lambda n: True)]
 
 

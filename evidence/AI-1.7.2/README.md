@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-09-11, on the demo clock |
+| Story | [AI-1.7](https://github.com/jessestarkey/Kestrel/issues/715) |
+| Issue | [#717](https://github.com/jessestarkey/Kestrel/issues/717) |
 | Performed by | Ingrid Solberg, ML Team lead, with the mission teams for their use cases |
 | Approved by | Jordan Ellery, PMO ISSE, at the design gate |
 | Controls supported | SA-11(2) (partial), SA-15(2) (partial) |

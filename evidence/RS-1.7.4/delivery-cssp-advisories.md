@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, KESTREL's designated cyber defense service provider |
 | Delivered | Access to the CSSP's TAXII 2.1 advisory collection for KESTREL, and its operations center's intake for assistance requests (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Security Team (ISSM), Marcus Oyelaran |
 | Unblocks | RS-1.7.4 |
 

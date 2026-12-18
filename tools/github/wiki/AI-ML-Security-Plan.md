@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.4 |
-| Date | 2028-08-24 |
+| AISP Version | 1.5 |
+| Date | 2028-09-11 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -36,6 +36,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.2 | 2028-01-15 | ML Team lead | Published the approved AI component catalog and linked it from Section 2, after the review board approved its first entries |
 | 1.3 | 2028-08-05 | ML Team lead, with the PMO ISSE | Added the training pipeline rules and their deviations to Section 6 |
 | 1.4 | 2028-08-24 | ML Team lead, with the PMO ISSE | Added rule TR-10 and the training environment, access, network, and model artifact controls to Section 6 |
+| 1.5 | 2028-09-11 | ML Team lead, with the PMO ISSE | Recorded the first annual review. Added platform model expiry to Section 1, selection evidence and the catalog lifecycle to Section 2, the AI threat taxonomy and design gate to Section 4, and experiment tracking to Section 6 |
 
 ---
 
@@ -77,7 +78,7 @@ The answers are self-reported and unverified. Each option maps onto the tier cri
 
 **Platform models.** *Traces to AI-1.1.5.* A model adopted before any use case, such as a foundation or shared embedding model, enters through the same intake request, which names the model instead of a use case. The board admits it as a platform model by a recorded decision, with three things set. First, its sponsor. Second, a provisional tier at the highest tier its likely uses could reach, which also sets which Section 3 suites characterize it. Third, an experimentation-only condition: it is reached only from ML Dev/Test, with no ML Prod deployment, and is never trained or fine-tuned on mission data.
 
-**The expiry rule.** A platform model's removal review falls no more than 180 days after the board admits it. If no use case is certified on it by then, the board reviews it for removal, and the use case inventory's check fails from the day after the date until the board records a removal or a new date. A model therefore cannot stay in the program without an owner and a use.
+**The expiry rule.** A platform model's removal review falls no more than 180 days after the board admits it. If no use case is certified on it by then, the board reviews it for removal. The use case inventory's check then fails from the day after the date until the board records a removal or a new date. A model therefore cannot stay in the program without an owner and a use.
 
 **Regimes in scope.** Training and inference data are CUI. Payload vendor data falls under each vendor's data rights terms, so vendor A and B data never share a training set. The Privacy Act applies to any record of a person, though KESTREL's models make no decision about individuals.
 
@@ -366,7 +367,7 @@ Four further rules are held by mechanisms outside the plan. First, training reac
 
 **Model artifacts.** *Traces to AI-4.7.1, AI-4.7.2, and AI-4.14.2.* Weights are admitted only as safetensors, judged by their bytes, never by their names. A multi-file model is admitted or refused as a whole, and archives are read member by member. A pickle-backed or HDF5 checkpoint the catalog approves must pass ModelScan with no finding, and is converted to safetensors with an unpickler that builds tensors only. The scan result is attested to the model by digest, and both the training submit job and every serving deployment verify it before use. A format outside the approved list needs a recorded decision, with its approver, in the register, and none is approved today. Each trained model is signed by digest as the pipeline's last step, with its run, definition, environment, and snapshots in the signature, and serving verifies that signature against the run it names.
 
-**Experiment tracking.** *Traces to AI-3.2.1.* Every training run logs to Azure Machine Learning's MLflow tracking in ML Dev/Test, which the cluster configures for each job. Each run then gets a run record assembled from the run itself and the systems that launched it, never from anything a researcher enters afterward. The record holds the code revision, the definition digest, the image and environment hash, the lock file's digest, the hyperparameters, each snapshot's identifier and content hash, the base model, the metrics, and the identities that launched the run. The hyperparameters are the job's literal inputs, which the signed definition fixes, and the identities are the job's creator and the person who started the submit job. The [training register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) lists each field and its source. The sign job assembles the record before it signs and stops when any field is missing, so a checkpoint without a complete record never reaches the model registry and cannot be promoted. The AI-BOM is built from the same record. Runs in the experimentation workspaces still log to MLflow, but they never reach the sign job, so none can be promoted.
+**Experiment tracking.** *Traces to AI-3.2.1.* Every training run logs to Azure Machine Learning's MLflow tracking in ML Dev/Test, which the cluster configures for each job. Each run then gets a run record assembled from the run itself and the systems that launched it, never from anything a researcher enters afterward. The record holds the code revision, the definition digest, the image and environment hash, the lock file's digest, and the hyperparameters. It also holds each snapshot's identifier and content hash, the base model, the metrics, and the identities that launched the run. The hyperparameters are the job's literal inputs, which the signed definition fixes, and the identities are the job's creator and the person who started the submit job. The [training register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) lists each field and its source. The sign job assembles the record before it signs and stops when any field is missing, so a checkpoint without a complete record never reaches the model registry and cannot be promoted. The AI-BOM is built from the same record. Runs in the experimentation workspaces still log to MLflow, but they never reach the sign job, so none can be promoted.
 
 ---
 

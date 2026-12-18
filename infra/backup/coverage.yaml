@@ -38,7 +38,7 @@ review:
   cycle: Periodic (Annual)
   owner: Platform Team
   version: "2.0"
-  reviewed: DATE-PENDING
+  reviewed: 2028-09-10
   next_due: 2029-09-30
   triggers:
     - A system is added to or retired from the baseline

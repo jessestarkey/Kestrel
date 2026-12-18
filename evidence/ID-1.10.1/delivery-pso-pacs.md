@@ -6,9 +6,9 @@
 |---|---|
 | Parties | The PSO, for the physical access control systems at the mission data center and both operating sites |
 | Delivered | A memorandum from the PSO accepting KESTREL's daily physical access roster as the source of badge authorizations for KESTREL's areas at those three sites (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-10 |
 | Received by | Security Team, with IT Operations |
-| Decision log | [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Decision log | [CCB-2027-137](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 
 ## What the PSO Delivered
 
