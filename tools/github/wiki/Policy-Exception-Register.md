@@ -24,9 +24,8 @@ Every exception in force, from every register. An exception that is recorded but
 
 | Register | Exception | Owner | Approved by | Approved | Ends | Renewals |
 |---|---|---|---|---|---|---|
-| Branch protection exceptions | kestrel/fleet/payload-vendor-a-sdk | Platform Team | ISSM | 2028-05-01 | 2028-07-30 | 1 |
-| Threat prevention promotion extensions | CCB-2027-097 | Security Team | Security Team (ISSO, Kendra Voss) | 2028-04-24 | 2028-07-31 | 0 |
 | Hardening waivers | HW-001 | Platform Team | CCB-2027-015 | 2027-08-25 | 2028-08-25 | 0 |
+| Threat prevention promotion extensions | CCB-2027-097 | Security Team | Security Team (ISSO, Kendra Voss) | 2028-07-31 | 2028-10-31 | 0 |
 
 ---
 
@@ -36,7 +35,7 @@ Each tool register stays where its tool reads it. The outcome named beside it se
 
 | Register | Outcome | File | Active | Inactive | Own term limit |
 |---|---|---|---|---|---|
-| Branch protection exceptions | AP-4.1 | [`infra/gitlab/branch-protection.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/branch-protection.yaml) | 1 | 0 | 90 days |
+| Branch protection exceptions | AP-4.1 | [`infra/gitlab/branch-protection.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/branch-protection.yaml) | 0 | 0 | 90 days |
 | Hardening waivers | AP-2.16 | [`infra/policy/hardening/waivers.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/hardening/waivers.yaml) | 1 | 0 | None |
 | Accepted container image vulnerabilities | AP-2.5 | [`infra/policy/vulnerability-exceptions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/vulnerability-exceptions.yaml) | 0 | 0 | None |
 | Admission control exemptions | AP-2.19 | [`infra/policy/exemptions.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/exemptions.yaml) | 0 | 0 | None |

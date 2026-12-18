@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.9 |
-| Date | 2028-07-18 |
+| AMP Version | 2.10 |
+| Date | 2028-08-05 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -52,6 +52,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.7 | 2028-06-03 | KESTREL ISSM | Added each population's identity assurance level, sponsorship and verification, binding to the DoD ID number, provisioning on enrollment, and the notice of proofing to Section 1, with a sixth re-proofing trigger. Added the personnel feeds and departures on termination to Section 4, and rewrote the status marking convention as attributes |
 | 2.8 | 2028-06-30 | KESTREL ISSM | Named the rules of behavior gate in Section 1, and added the enforcing control and the program office to Section 7's access decisions, with device posture from outside parties |
 | 2.9 | 2028-07-18 | KESTREL ISSM | Added OT authentication to Section 2 and permissions management to Section 5, and rewrote the developer secrets workflow in Section 9 |
+| 2.10 | 2028-08-05 | KESTREL ISSM | Added OT device credentials and the aircraft station certificate profile to Section 3, and the custom privileged roles to Section 5 |
 
 ---
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-05, on the demo clock |
+| Story | [DA-2.4](https://github.com/jessestarkey/Kestrel/issues/1017) |
+| Issue | [#1019](https://github.com/jessestarkey/Kestrel/issues/1019) |
 | Performed by | Platform Team, with Mission Team 1 |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-126](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-28(1) (partial), SC-39(1) (partial) |
 
 ## What Was Done
@@ -18,7 +18,7 @@ The analyst portal's database is administered by the Platform Team but owned by 
 
 A new evaluation, `infra/crypto/confidential-computing.yaml`, covers every workload in the ML and mission team spokes. It found none that needs confidential computing today, on stated grounds such as screened provider staff, dedicated hosts, and customer-managed keys. It lists what reopens the evaluation. Any confidential deployment must verify attestation before its workload receives a key, release keys only to approved images, and measure its performance cost.
 
-The column check fails a mission content column left in plaintext, an encrypted column the rule does not require, a deterministic text column without a BIN2 collation, and a master key outside the key register or the owning team's spoke. The confidential computing check fails a workload with no evaluation and an evaluation without grounds, triggers, or attestation before key release. KMP Section 2 describes both.
+The column check fails a mission content column left in plaintext, and an encrypted column the rule does not require. It also fails a deterministic text column without a BIN2 collation, and a master key outside the key register or the owning team's spoke. The confidential computing check fails a workload with no evaluation and an evaluation without grounds, triggers, or attestation before key release. KMP Section 2 describes both.
 
 Items to confirm on a live system:
 - Whether confidential virtual machines are offered in the US Gov regions and on Azure Dedicated Host, should a trigger make one required.

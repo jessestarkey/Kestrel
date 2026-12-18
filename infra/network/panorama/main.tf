@@ -271,7 +271,7 @@ resource "panos_security_policy" "shared" {
 # The profile refuses any server KESTREL could not trust directly, under the KMP's TLS
 # baseline. The rules run in order: the workload exemption, then each exempt outbound
 # rule, then each decrypted one. Each mirrors its security rule's zones, addresses, and
-# category, so decryption follows exactly the traffic the rule base admits.
+# category, so decryption follows the traffic the rule base admits.
 locals {
   dx    = local.rb.decryption
   rule  = { for r in local.rb.rules : r.name => r }

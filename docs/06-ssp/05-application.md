@@ -158,7 +158,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AP-2.1: IDE Security Tools | Planned | SA-11(1), IA-5(6) | [AP-2.1](../04-sip/05-application.md#ap-21-ide-security-tools) |  |
-| AP-2.2: Secure Coding Standards and Build Hardening | Partially Does | SA-15, SI-16, SI-11 | [AP-2.2](../04-sip/05-application.md#ap-22-secure-coding-standards-and-build-hardening) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#appendix-reference-catalogs-and-configuration-baselines) |
+| AP-2.2: Secure Coding Standards and Build Hardening | Currently Does | SA-15, SI-16, SI-11 | [AP-2.2](../04-sip/05-application.md#ap-22-secure-coding-standards-and-build-hardening) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#appendix-reference-catalogs-and-configuration-baselines) |
 | AP-2.3: SAST | Currently Does | SA-11(1), SA-15(7) | [AP-2.3](../04-sip/05-application.md#ap-23-sast) |  |
 | AP-2.4: Secret Scanning | Currently Does | IA-5(7) | [AP-2.4](../04-sip/05-application.md#ap-24-secret-scanning) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
 | AP-2.5: Container Scanning | Currently Does | RA-5 | [AP-2.5](../04-sip/05-application.md#ap-25-container-scanning) |  |
@@ -176,7 +176,7 @@ Three gaps remain in what the pipeline can prove. First, developers work on perf
 | AP-2.17: Network Policy Verification | Partially Does | AC-4 | [AP-2.17](../04-sip/05-application.md#ap-217-network-policy-verification) |  |
 | AP-2.18: Pre-Merge Sensitive Repo File Change Detection | Currently Does | CM-3(1), CM-3(4) | [AP-2.18](../04-sip/05-application.md#ap-218-pre-merge-sensitive-repo-file-change-detection) |  |
 | AP-2.19: Policy-as-Code Evaluation | Currently Does | CM-3(1), SA-15, PL-9 | [AP-2.19](../04-sip/05-application.md#ap-219-policy-as-code-evaluation) |  |
-| AP-2.20: Threat Model Staleness Check | Planned | SA-11(2) | [AP-2.20](../04-sip/05-application.md#ap-220-threat-model-staleness-check) | ASP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#2-security-requirements-and-threat-modeling) |
+| AP-2.20: Threat Model Staleness Check | Currently Does | SA-11(2) | [AP-2.20](../04-sip/05-application.md#ap-220-threat-model-staleness-check) | ASP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#2-security-requirements-and-threat-modeling) |
 | AP-2.21: Ephemeral/Isolated Build Environments | Currently Does | CM-2(6), SA-3(1), SC-39 | [AP-2.21](../04-sip/05-application.md#ap-221-ephemeralisolated-build-environments) |  |
 | AP-2.22: Least-Privilege CI/Build Infrastructure Access | Currently Does | AC-6, CM-5, CM-5(5), SA-3(1) | [AP-2.22](../04-sip/05-application.md#ap-222-least-privilege-cibuild-infrastructure-access) |  |
 | AP-2.23: Signed/Verified Pipeline Definitions | Currently Does | CM-14, SA-10 | [AP-2.23](../04-sip/05-application.md#ap-223-signedverified-pipeline-definitions) | ASP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#3-secure-coding-and-dependency-standards) |
@@ -291,7 +291,7 @@ Even so, runtime protection inside the applications comes last. Contrast Protect
 | AP-5.9: Runtime Application Self-Protection (RASP) | Planned | SI-7(17) | [AP-5.9](../04-sip/05-application.md#ap-59-runtime-application-self-protection-rasp) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
 | AP-5.10: Vulnerability Disclosure Program | Planned | RA-5(11) | [AP-5.10](../04-sip/05-application.md#ap-510-vulnerability-disclosure-program) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
 | AP-5.11: Compliance Evidence Collection Automation | Planned | CA-7(6) | [AP-5.11](../04-sip/05-application.md#ap-511-compliance-evidence-collection-automation) |  |
-| AP-5.12: Fielded Dependency Vulnerability Monitoring | Partially Does | SI-2, RA-5 | [AP-5.12](../04-sip/05-application.md#ap-512-fielded-dependency-vulnerability-monitoring) | VPMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan#1-remediation-timeframes-by-asset-class) |
+| AP-5.12: Fielded Dependency Vulnerability Monitoring | Currently Does | SI-2, RA-5 | [AP-5.12](../04-sip/05-application.md#ap-512-fielded-dependency-vulnerability-monitoring) | VPMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan#1-remediation-timeframes-by-asset-class) |
 
 ## AP-6: Application Security Planning
 

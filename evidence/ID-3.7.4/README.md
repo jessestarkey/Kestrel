@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-3.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-05, on the demo clock |
+| Story | [ID-3.7](https://github.com/jessestarkey/Kestrel/issues/126) |
+| Issue | [#130](https://github.com/jessestarkey/Kestrel/issues/130) |
 | Performed by | Fleet Operations, with the Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-126](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-3(1) (partial) |
 
 ## What Was Done
@@ -36,5 +36,5 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The OT device check confirms each certificate class uses a profile valid for two years or less, renewed in a maintenance window with a lead longer than the window interval, and that AMP Section 3 states the same values.
+- The OT device check confirms each certificate class uses a profile valid for two years or less. Each renews in a maintenance window with a lead longer than the window interval, and AMP Section 3 states the same values.
 - Its test rejects a profile that does not exist and one renewed outside a window.

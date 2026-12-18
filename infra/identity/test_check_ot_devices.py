@@ -23,10 +23,10 @@ CASES = {
     'an unknown identity kind': ('    identity: { kind: datalink-key,', '    identity: { kind: shared-secret,'),
     'two devices with one address': ('mac: "02:4b:53:00:07:02"', 'mac: "02:4b:53:00:07:01"'),
     'a globally administered placeholder address': ('mac: "02:4b:53:00:01:01"', 'mac: "00:4b:53:00:01:01"'),
-    'a device with no remediation record': ('switch_port: bench-sw-01 Gi1/0/3, remediated: DATE-PENDING }', 'switch_port: bench-sw-01 Gi1/0/3 }'),
+    'a device with no remediation record': ('switch_port: bench-sw-01 Gi1/0/3, remediated: 2028-08-04 }', 'switch_port: bench-sw-01 Gi1/0/3 }'),
     'a device with no switch port': ('mac: "02:4b:53:00:02:01", switch_port: bench-sw-01 Gi1/0/2,', 'mac: "02:4b:53:00:02:01",'),
     'a device of the disconnected workstation': ('  - { id: gs-spares-nios-02, class: Operating site services,', '  - { id: gs-spares-nios-02, class: Payload processing workstation,'),
-    'a connected class with no device on the bench': ('  - { id: spare-gdt-01, class: Command and payload datalinks, mac: "02:4b:53:00:04:01", switch_port: bench-sw-01 Gi1/0/4, remediated: DATE-PENDING }\n', ''),
+    'a connected class with no device on the bench': ('  - { id: spare-gdt-01, class: Command and payload datalinks, mac: "02:4b:53:00:04:01", switch_port: bench-sw-01 Gi1/0/4, remediated: 2028-08-04 }\n', ''),
     'a detection that does not exist': ('  file: infra/splunk/detections/ot-device-identity.yaml', '  file: infra/splunk/detections/ot-devices.yaml'),
 }
 failed = []

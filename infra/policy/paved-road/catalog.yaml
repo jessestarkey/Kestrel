@@ -17,9 +17,9 @@
 owner: Platform Team
 review_cycle: Periodic (Quarterly)
 reviews:
-  - { date: DATE-PENDING, by: Platform Team, result: First catalog, with the Python service template }
+  - { date: 2028-08-04, by: Platform Team, result: First catalog, with the Python service template }
 
-# Pinned exactly. license is the SPDX identifier the dependency criteria judge.
+# Pinned to one version. license is the SPDX identifier the dependency criteria judge.
 vetted:
   Python:
     - { name: fastapi, version: 0.115.6, license: MIT, purpose: HTTP framework, the coding standard's Python framework }

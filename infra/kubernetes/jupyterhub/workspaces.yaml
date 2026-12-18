@@ -73,23 +73,23 @@ datasets:
 workspaces:
   - user: ingrid.solberg
     line_of_work: Backbone comparison for cloud detection
-    opened: DATE-PENDING
+    opened: 2028-08-04
     ends: 2028-11-30
     grants:
-      - { dataset: eoir-2028q2-deid, approved_by: ML Team lead, attested: DATE-PENDING }
+      - { dataset: eoir-2028q2-deid, approved_by: ML Team lead, attested: 2028-08-04 }
   - user: ana.ruiz
     line_of_work: RF emitter classifier features
-    opened: DATE-PENDING
+    opened: 2028-08-04
     ends: 2028-11-15
     grants:
-      - { dataset: rf-2028q2-subset, approved_by: ML Team lead, attested: DATE-PENDING }
+      - { dataset: rf-2028q2-subset, approved_by: ML Team lead, attested: 2028-08-04 }
   - user: sam.whitaker
     line_of_work: Label noise study on raw EO/IR frames
-    opened: DATE-PENDING
+    opened: 2028-08-04
     ends: 2028-12-01
     grants:
-      - { dataset: eoir-2028q2-deid, approved_by: ML Team lead, attested: DATE-PENDING }
+      - { dataset: eoir-2028q2-deid, approved_by: ML Team lead, attested: 2028-08-04 }
       - dataset: eoir-2028q2
         approved_by: ML Team lead
-        attested: DATE-PENDING
+        attested: 2028-08-04
         need: Label errors cluster in frames the de-identification blurred, so the study must compare against the unblurred originals

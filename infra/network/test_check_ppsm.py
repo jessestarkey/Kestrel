@@ -25,7 +25,7 @@ CASES = {
     'a banned service approved': ('    owner: Platform Team\n    cal: permitted\n  - id: PPS-09', '    owner: Platform Team\n    cal: banned\n  - id: PPS-09'),
     'a mitigation category with no mitigation': ('    mitigation: Only from the time segment to the two named DoD servers, never from any other host\n', ''),
     'a registration with no date': ('  registered: 2028-03-01\n', '  registered: ""\n'),
-    'a baseline with no decision': ('  decision: CCB-PENDING\n', '  decision: ""\n'),
+    'a baseline with no decision': ('  decision: CCB-2027-127\n', '  decision: ""\n'),
     'a service object on another port': ('    service_object: kestrel-splunk-forwarding\n', '    service_object: kestrel-splunk-hec\n'),
     'a recertification overdue': ('  next_due: 2029-02-28\n', '  next_due: 2028-02-28\n'),
     'a recertification more than a year out': ('  next_due: 2029-02-28\n', '  next_due: 2029-06-30\n'),

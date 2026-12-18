@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.4 |
-| Date | 2028-07-18 |
+| KMP Version | 1.5 |
+| Date | 2028-08-05 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -46,6 +46,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.2 | 2028-05-12 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the service account authentication profile to Section 4 |
 | 1.3 | 2028-06-30 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Section 6, Remote Access Credentials |
 | 1.4 | 2028-07-18 | KESTREL Tier 0 administrators, with the PMO ISSE | The first annual review. Added the non-compliant cryptography scan to Section 1, pointed Section 3 to the escrow register and runbook, and added the certificate inventory and dashboard to Section 4. Corrected stale counts and traces |
+| 1.5 | 2028-08-05 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Always Encrypted and the confidential computing evaluation to Section 2, and the hub decryption authorities to Section 4 |
 
 ---
 

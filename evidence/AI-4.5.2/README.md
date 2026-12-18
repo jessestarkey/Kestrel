@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-08-05, on the demo clock |
+| Story | [AI-4.5](https://github.com/jessestarkey/Kestrel/issues/764) |
+| Issue | [#766](https://github.com/jessestarkey/Kestrel/issues/766) |
 | Performed by | ML Team, with the Security Team |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-128](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None of its own, since it supports Secret Scanning Tool Integration Into Training Pipeline |
 
 ## What Was Done
@@ -18,7 +18,7 @@ This repository, standing in for the training repositories, was swept across its
 
 The ML rules matched nothing. Two matches came from other rules, both test values added after the first sweep, and the Security Team adjudicated both false positives. A mocked OpenTofu test's build password went into the allowlist by exact value.
 
-The other match is a made-up token the secret detection test uses to prove an unallowlisted sample is reported. It stays out of the allowlist on purpose.
+The other match is a made-up token the secret detection test uses to prove an unallowlisted sample is reported. It is kept out of the allowlist so the test can report it.
 
 Each training repository is swept the week it is created and after any force push. A credential found is rotated first, revoked second, and removed from history last.
 

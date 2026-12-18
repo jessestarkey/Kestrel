@@ -15,7 +15,7 @@ This matrix lists every port, protocol, and service that crosses a KESTREL bound
 | Field | Value |
 |---|---|
 | Baseline Version | 1.1 |
-| Approved By | Configuration Control Board, with the ISSM's concurrence, decision CCB-PENDING |
+| Approved By | Configuration Control Board, with the ISSM's concurrence, decision CCB-2027-127 |
 | Registered | 2028-03-01, in the NIPRNet PPSM Registry, by Priya Raman, ISSO, for the Security Team |
 | Classification / Handling | CUI |
 

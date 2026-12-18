@@ -359,7 +359,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -587,7 +587,7 @@
 
 **Contracting / Procurement Reference:** [C08](index.md#6-contracting-and-procurement-cross-references), plus government-furnished components
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -797,7 +797,7 @@
 
 **Contracting / Procurement Reference:** [C29](index.md#6-contracting-and-procurement-cross-references), [C03](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

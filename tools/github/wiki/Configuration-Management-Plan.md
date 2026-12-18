@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.4 |
-| Date | 2028-07-18 |
+| CMP Version | 1.5 |
+| Date | 2028-08-05 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -55,6 +55,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.2 | 2028-06-03 | Platform Team lead, with the Security Team | Set the log tiers, index sizing, the object-locked archive, and external forwarding in Section 13, and recorded the configured log lock and time synchronization to the GNSS time servers in Section 15 |
 | 1.3 | 2028-06-30 | Platform Team lead, with the Security Team | Rewrote Section 10 for just-in-time access, remote access, idle connections, the designated access point, the boundary stack, the management path, and connection approval. Added network telemetry coverage and host and endpoint logging to Section 13 |
 | 1.4 | 2028-07-18 | Platform Team lead, with the Security Team | The first annual review. Added the inventory dashboard and drift detection, the ground segment zones and conduits to Section 8, private endpoint, bot, API, and session monitoring to Section 10, and site DNS to Section 12. Denied untagged resources from Phase 2 |
+| 1.5 | 2028-08-05 | Platform Team lead, with the Security Team | Added the tag value policy to Section 1, the service restriction policy to Section 6, and outbound TLS inspection to Section 8. Extended the approved PPS baseline with drift comparison and yearly recertification |
 
 ---
 
@@ -829,11 +830,11 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), and version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log), and version 1.5 in [CCB-2027-126](Configuration-Control-Board-Decision-Log) and [CCB-2027-127](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-07-18.
+**Approval Date:** 2028-08-05.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

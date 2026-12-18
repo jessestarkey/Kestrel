@@ -1,7 +1,7 @@
 {
  "model": "TM-009",
  "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
- "run": "DATE-PENDING",
+ "run": "2028-07-31",
  "risks": [
   {
    "id": "ai-agent-identity-privilege-abuse@agent-tools",

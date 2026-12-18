@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.8 |
-| Date | 2028-07-18 |
+| Charter Version | 0.9 |
+| Date | 2028-08-05 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -37,6 +37,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.6 | 2027-12-17 | PMO ISSE | The inventory records the board's first decisions, approving all seven use cases |
 | 0.7 | 2028-01-08 | PMO ISSE | Added Section 7 for the AI KESTREL uses in its own security work, following SABER v2.0, under decision CCB-2027-077. The Posture Report is now Section 8 |
 | 0.8 | 2028-07-18 | PMO ISSE | Linked each use case to the model versions it runs on in Section 1 |
+| 0.9 | 2028-08-05 | PMO ISSE | Added the generated security posture tables to Section 8 |
 
 ---
 
@@ -287,7 +288,7 @@ The measures come from four sources. First, use cases and tiers come from the in
 | Use cases approved | 7 of 7, each under a recorded decision |
 | Board decision backlog | 0 use cases awaiting a decision |
 | Board conditions | 10 open of 10, the earliest due 2028-09-30 |
-| Threat model conditions | 7 open of 7 |
+| Threat model conditions | 0 open of 7 |
 | Escalations to the steering committee | 0 |
 | AI suppliers by tier | High 1, Moderate 2, Low 0 |
 | Open AI supplier findings | Not yet tracked, since Section 6's tiers are still proposed |

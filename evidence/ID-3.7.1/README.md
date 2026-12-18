@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-3.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-05, on the demo clock |
+| Story | [ID-3.7](https://github.com/jessestarkey/Kestrel/issues/126) |
+| Issue | [#127](https://github.com/jessestarkey/Kestrel/issues/127) |
 | Performed by | Fleet Operations, with the Tier 0 administrators |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-126](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-5 (partial) |
 
 ## What Was Done
@@ -20,7 +20,7 @@ The IT/OT DMZ is the one class left out, since its servers are ordinary hosts un
 
 The register also lists the eight devices on the spares bench, where Phase 2 proves each control. Each device records the date its defaults were remediated, and a device without that date fails the check. Each operating site's devices join the register when the fleet integrates in Phase 3. No class has a default that cannot be changed today. One that could not would go behind the gateway Gateway-Based Credential Proxying builds.
 
-A new check, `check_ot_devices.py`, fails a class the system description lacks or omits, a default left in place or without its method, a replacement not unique per device, a vault that privileged.yaml does not build, and a bench device without its remediation date. Its test rejects 20 broken copies.
+A new check, `check_ot_devices.py`, fails a class the system description lacks or omits, and a default left in place or without its method. It also fails a replacement not unique per device, a vault that privileged.yaml does not build, and a bench device without its remediation date. Its test rejects 20 broken copies.
 
 Items to confirm on a live system:
 - Each default credential as the manufacturers' documentation describes it, since the register's list is notional.

@@ -184,7 +184,7 @@ url_filtering:
 # certificate with its own forward trust authority, which KESTREL's root signs. Every
 # KESTREL host already trusts that root, so nothing new is pushed to clients. Every allow
 # rule that reaches outside over ssl is either decrypted or exempt with a reason, and
-# check_decryption.py confirms each one is listed exactly once. Mutual TLS between
+# check_decryption.py confirms each one is listed once. Mutual TLS between
 # workload identities inside KESTREL is never decrypted, since the firewall would break
 # the identity it carries. The first rule says so, ahead of any rule that decrypts.
 decryption:

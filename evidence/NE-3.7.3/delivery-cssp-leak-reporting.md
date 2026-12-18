@@ -6,7 +6,7 @@
 |---|---|
 | Party | The CSSP, KESTREL's designated cyber defense service provider |
 | Delivered | Confirmation that its threat intelligence reports KESTREL credentials found on paste sites, in breach and combolist dumps, and in criminal marketplaces (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-08-04 |
 | Received by | Security Team (ISSM), Marcus Oyelaran |
 | Unblocks | NE-3.7.3 |
 

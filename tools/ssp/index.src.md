@@ -124,6 +124,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.95 | 2028-06-03 | KESTREL ISSM | Recorded twelve outcomes' Phase 1 work: CSSP alignment, log retention, log integrity, time, identity proofing, and the personnel feeds. Also the policy framework, contract security, hardware provenance, data discovery, boot integrity, and backup immutability |
 | 0.96 | 2028-06-30 | KESTREL ISSM | Recorded the last twelve outcomes of Phase 1: the access point, remote access, adaptive access, host logging, and network telemetry. Also data access, provenance, the policy lifecycle, exceptions, rules of behavior, training, and the PIA |
 | 0.97 | 2028-07-18 | KESTREL ISSM | Recorded the first Phase 2 batch: platform and API monitoring, the ground segment zones, the ASD STIG gate, key escrow, and the first yearly reviews of six plans |
+| 0.98 | 2028-08-05 | KESTREL ISSM | Recorded the second Phase 2 batch: OT device identity, outbound TLS inspection, attack surface management, the training pipeline, backup binding and restore testing, and the AI use case threat models |
 
 ---
 

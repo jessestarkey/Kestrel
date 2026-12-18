@@ -6,7 +6,7 @@
 |---|---|
 | Party | GitGuardian, under KESTREL's public monitoring subscription |
 | Delivered | The perimeter KESTREL asked for, set by GitGuardian's support desk (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-08-04 |
 | Received by | Security Team (ISSO), Priya Raman |
 | Unblocks | NE-3.7.3 |
 

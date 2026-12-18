@@ -22,11 +22,11 @@ Backups are checked, not assumed. Every backup job reports its result to Splunk:
 |---|---|---|---|---|
 | RC-1.1: Backup Coverage Strategy | Partially Does | CP-9 | [RC-1.1](../04-sip/10-recovery.md#rc-11-backup-coverage-strategy) | CP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#1-essential-functions-critical-assets-and-coverage-scope) |
 | RC-1.2: Automated Backup for Supported Services | Currently Does | CP-9, CP-10(2) | [RC-1.2](../04-sip/10-recovery.md#rc-12-automated-backup-for-supported-services) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
-| RC-1.3: Backup Unsupported Services | Planned | CP-9 | [RC-1.3](../04-sip/10-recovery.md#rc-13-backup-unsupported-services) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-1.3: Backup Unsupported Services | Currently Does | CP-9 | [RC-1.3](../04-sip/10-recovery.md#rc-13-backup-unsupported-services) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-1.4: OT/Legacy Configuration and Engineering Backup | Planned | CP-9, CM-2(3) | [RC-1.4](../04-sip/10-recovery.md#rc-14-otlegacy-configuration-and-engineering-backup) |  |
-| RC-1.5: Backup Policy Enforcement | Planned | CP-9 | [RC-1.5](../04-sip/10-recovery.md#rc-15-backup-policy-enforcement) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-1.5: Backup Policy Enforcement | Currently Does | CP-9 | [RC-1.5](../04-sip/10-recovery.md#rc-15-backup-policy-enforcement) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 | RC-1.6: Backup Health and Operations Monitoring | Partially Does | CP-9(1), CA-7 | [RC-1.6](../04-sip/10-recovery.md#rc-16-backup-health-and-operations-monitoring) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
-| RC-1.7: Backup Compliance and Coverage Monitoring | Planned | CP-9 | [RC-1.7](../04-sip/10-recovery.md#rc-17-backup-compliance-and-coverage-monitoring) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
+| RC-1.7: Backup Compliance and Coverage Monitoring | Currently Does | CP-9 | [RC-1.7](../04-sip/10-recovery.md#rc-17-backup-compliance-and-coverage-monitoring) | CP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#4-backup-policy-retention-and-geographic-protection) |
 
 ## RC-2: Backup Data Protection
 
@@ -63,7 +63,7 @@ However, two parts of this recovery are not yet proven. No quarterly restore tes
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | RC-3.1: Recovery Objective Definition (RTO/RPO) | Currently Does | CP-2(3), CP-9 | [RC-3.1](../04-sip/10-recovery.md#rc-31-recovery-objective-definition-rtorpo) | CP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#3-recovery-objectives-and-restoration-priorities) |
-| RC-3.2: Backup Recovery Testing | Planned | CP-9(2), CP-4 | [RC-3.2](../04-sip/10-recovery.md#rc-32-backup-recovery-testing) | CP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#5-restoration-testing-and-manualdegraded-mode-fallback) |
+| RC-3.2: Backup Recovery Testing | Currently Does | CP-9(2), CP-4 | [RC-3.2](../04-sip/10-recovery.md#rc-32-backup-recovery-testing) | CP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#5-restoration-testing-and-manualdegraded-mode-fallback) |
 | RC-3.3: Disaster Recovery Capabilities | Planned | CP-4, CP-4(1), CP-4(2), CP-9(6) | [RC-3.3](../04-sip/10-recovery.md#rc-33-disaster-recovery-capabilities) |  |
 | RC-3.4: Alternate Site and Telecommunications Readiness | Planned | CP-2(2), CP-6, CP-6(1), CP-6(2), CP-6(3), CP-7, CP-7(1), CP-7(2), CP-7(3), CP-7(4), CP-8, CP-8(1), CP-8(2), CP-8(3), CP-8(4), CP-8(5) | [RC-3.4](../04-sip/10-recovery.md#rc-34-alternate-site-and-telecommunications-readiness) | CP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#6-alternate-site-and-telecommunications-arrangements) |
 | RC-3.5: Manual/Fail-Safe Operational Fallback Readiness | Planned | CP-2(5), CP-3, CP-3(1) | [RC-3.5](../04-sip/10-recovery.md#rc-35-manualfail-safe-operational-fallback-readiness) | CP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/Contingency-Plan#5-restoration-testing-and-manualdegraded-mode-fallback) |

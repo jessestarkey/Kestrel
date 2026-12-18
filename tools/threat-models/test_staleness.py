@@ -31,12 +31,14 @@ def edit(root, rel, old, new):
 
 
 def model_coding_agent(root):
-    """Give TM-011 the shape Lane E's models take: modeled, a gate date, and a model folder."""
+    """Give TM-011 the shape the modeled entries take, unless the register already has it."""
     p = os.path.join(root, 'threat-models', 'register.yaml')
     text = open(p, encoding='utf-8', newline='').read().replace('\r\n', '\n')
     start = text.index('  - id: TM-011')
     end = text.index('  - id: TM-012')
     entry = text[start:end]
+    if 'status: modeled' in entry:
+        return
     due = [line for line in entry.splitlines() if line.strip().startswith('due:')][0]
     new = entry.replace('status: pending', 'status: modeled\n    model: models/modular-apps-repo/coding-agent').replace(
         due, '    gate:\n      reviewer: Jordan Ellery\n      date: 2028-07-15\n      snapshot: gate/TM-011-coding-agent.json\n      decision: cleared\n      open: []')
@@ -45,6 +47,18 @@ def model_coding_agent(root):
                     os.path.join(root, 'threat-models', 'models', 'modular-apps-repo', 'coding-agent'))
 
 
+def pending_coding_agent(root):
+    """Return TM-011 to the pending shape it had before its model, due on its old date."""
+    p = os.path.join(root, 'threat-models', 'register.yaml')
+    text = open(p, encoding='utf-8', newline='').read().replace('\r\n', '\n')
+    start = text.index('  - id: TM-011')
+    end = text.index('  - id: TM-012')
+    entry = ('  - id: TM-011\n    application: Coding agent\n    intake: ai-coding-agent.yaml\n    rigor: data-flow\n'
+             '    status: pending\n    due: 2028-07-31\n\n')
+    open(p, 'w', encoding='utf-8').write(text[:start] + entry + text[end:])
+
+
+CLOCK_LINE = '"as_of": "' + json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'] + '"'
 AGREEMENT = ('agreements:\n', 'agreements:\n  wiki-mirror:\n    party: A partner wiki host\n    flows: []\n    rules: []\n'
              '    information: A mirror of the Documentation platform for partner readers\n    interfaces: TLS from Confluence\n    status: draft\n')
 CONFLUENCE_EGRESS = ('          - { to: recovery-keys, ports: [ssl] }\n', '          - { to: recovery-keys, ports: [ssl] }\n          - { to: mt1-prod, ports: [app] }\n')
@@ -59,12 +73,12 @@ DIFF_CASES = {
     'an interface and a flow, at the threshold': ([('infra/network/flows.yaml',) + CONFLUENCE_EGRESS, ('infra/network/flows.yaml',) + CONFLUENCE_INGRESS], True, 'weighing 3, at or over the threshold'),
     "a change to Confluence's own interface files": (['confluence-file'], False, 'divergence, interfaces changed: file infra/kubernetes/confluence/'),
     "a modeled agent's tools changed": (['coding-agent', ('tools/ai/use-cases.yaml', 'name: Coding agent\n', 'name: Coding agent\n    tools: [shell, merge-request-write]\n')], True, 'RE-REVIEW TM-011 Coding agent'),
-    "a pending application's change is only recorded": ([('tools/ai/use-cases.yaml', 'name: Coding agent\n', 'name: Coding agent\n    tools: [shell]\n')], False, 'recorded for its model, due 2028-07-31'),
+    "a pending application's change is only recorded": (['pending-coding-agent', ('tools/ai/use-cases.yaml', 'name: Coding agent\n', 'name: Coding agent\n    tools: [shell]\n')], False, 'recorded for its model, due 2028-07-31'),
 }
 # name: (edits to the one tree, expect exit 1, text expected)
 CHECK_CASES = {
-    'a model past its interval': ([('tools/clock.json', '"as_of": "2028-07-18"', '"as_of": "2029-03-28"')], True, 'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on 2028-03-27'),
-    "Lane E's shape, reviewed recently": (['coding-agent'], False, 'TM-011 Coding agent: reviewed 2028-07-15, next review due 2029-07-15'),
+    'a model past its interval': ([('tools/clock.json', CLOCK_LINE, '"as_of": "2029-03-28"')], True, 'RE-REVIEW TM-001 Confluence, owned by Platform Team: last reviewed at its design gate on 2028-03-27'),
+    "Lane E's shape, reviewed recently": (['coding-agent'], False, 'TM-011 Coding agent: reviewed 2028-07-31, next review due 2029-07-31'),
     'a register application not configured': ([('tools/threat-models/staleness.yaml', '  Pomerium Enterprise:\n    terms: [Identity-aware access proxy]\n', '')], True, 'staleness.yaml does not say how to find its changes'),
     'a term that matches nothing': ([('tools/threat-models/staleness.yaml', 'terms: [Coding agent]', 'terms: [Code assistant]')], True, "its term 'Code assistant' matches nothing"),
     'a path that matches nothing': ([('tools/threat-models/staleness.yaml', 'paths: [infra/network/panorama/**]', 'paths: [infra/network/panoramas/**]')], True, 'matches no file'),
@@ -79,6 +93,8 @@ def apply(root, edits):
             open(p, 'a', encoding='utf-8').write('# Reviewed with the new connection.\n')
         elif e == 'coding-agent':
             model_coding_agent(root)
+        elif e == 'pending-coding-agent':
+            pending_coding_agent(root)
         elif e == 'confluence-file':
             d = os.path.join(root, 'infra', 'kubernetes', 'confluence')
             open(os.path.join(d, sorted(os.listdir(d))[0]), 'a', encoding='utf-8').write('# changed\n')

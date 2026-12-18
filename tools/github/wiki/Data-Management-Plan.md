@@ -15,8 +15,8 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 1.3 |
-| Date | 2028-07-18 |
+| DMP Version | 1.4 |
+| Date | 2028-08-05 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -32,6 +32,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | 1.1 | 2028-06-03 | Data Team lead | Added Labels and discovery to Section 1, with the label set, the store register, and the classification sweep |
 | 1.2 | 2028-06-30 | Data Team lead | Added the attribute schema, its mapping from labels, and its policy tests to Section 1, and the source register, ingest gate, and provenance ledger to Section 2. Corrected six information class names the source had cut short |
 | 1.3 | 2028-07-18 | Data Team lead | The first annual review. Rewrote the phasing note for Phase 2, aligned the purge and destroy methods with the media procedures, and added a trigger for new feeds |
+| 1.4 | 2028-08-05 | Data Team lead | Added column-level classification to Section 1 |
 
 ---
 

@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.2 |
-| Date | 2028-01-15 |
+| AISP Version | 1.3 |
+| Date | 2028-08-05 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -34,6 +34,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.0 | 2027-12-17 | ML Team lead | Approved by the Configuration Control Board after ISSM and review board review. Named the government AI test lead, and set distribution and modification rights |
 | 1.1 | 2028-01-10 | ML Team lead | Stated that the use case ratings are the tagging framework's mission criticality ratings, carried on each inventory record |
 | 1.2 | 2028-01-15 | ML Team lead | Published the approved AI component catalog and linked it from Section 2, after the review board approved its first entries |
+| 1.3 | 2028-08-05 | ML Team lead, with the PMO ISSE | Added the training pipeline rules and their deviations to Section 6 |
 
 ---
 

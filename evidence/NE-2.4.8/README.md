@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-2.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-05, on the demo clock |
+| Story | [NE-2.4](https://github.com/jessestarkey/Kestrel/issues/380) |
+| Issue | [#388](https://github.com/jessestarkey/Kestrel/issues/388) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-127](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-7(10) (partial), AC-4(4) (partial), SI-4(10) (partial) |
 
 ## What Was Done
@@ -26,7 +26,7 @@ Building the exemptions turned up a gap in the rule base. The indexers forward t
 
 Items to confirm on a live system:
 - The Panorama root plans and applies the decryption policy, with action values `decrypt` and `no-decrypt`, against Panorama, owned by the Platform Team, by 2028-10-31.
-- Each hub pair generates its forward trust key and request, the root signs it with a path length of zero at a key ceremony, and the pair re-signs outside servers that present ECDSA certificates, owned by the Platform Team (Tier 0 administrators), by 2028-11-30.
+- Each hub pair generates its forward trust key and request, the root signs it with a path length of zero at a key ceremony. The pair then re-signs outside servers that present ECDSA certificates, owned by the Platform Team (Tier 0 administrators), by 2028-11-30.
 - The CSSP's receiver requires each indexer's certificate, which is the reason the telemetry rule is exempt, owned by the Security Team, by 2028-10-31.
 
 ## Artifacts

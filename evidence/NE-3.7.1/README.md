@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-3.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-05, on the demo clock |
+| Story | [NE-3.7](https://github.com/jessestarkey/Kestrel/issues/463) |
+| Issue | [#464](https://github.com/jessestarkey/Kestrel/issues/464) |
 | Performed by | Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-127](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-5(4) |
 
 ## What Was Done
 
-Tenable Attack Surface Management discovers what anyone outside can see of KESTREL: names, addresses, certificates, and open services. Its discovery runs continuously from two seeds, KESTREL's public zone and the access point's one address. KESTREL runs no internet scanner of its own. The attack surface register records the seeds, and its check refuses any seed that is not the public zone or an access point address inside an RFC 5737 documentation range, so nothing real is ever handed to the service.
+Tenable Attack Surface Management discovers what anyone outside can see of KESTREL: names, addresses, certificates, and open services. Its discovery runs continuously from two seeds, KESTREL's public zone and the access point's one address. KESTREL runs no internet scanner of its own. The attack surface register records the seeds. Its check refuses any seed that is not the public zone or an access point address inside an RFC 5737 documentation range, so nothing real is ever handed to the service.
 
 An intake job runs each hour on Platform Prod's cluster, beside the VPMP tiering job, and reconciles what the service found with KESTREL's own records. It reports three kinds of difference. A name outside the public zone or an address that is not the access point's is an unrecorded asset. An open port the PPS baseline does not register inbound is an unregistered service. A public name presenting a certificate outside DoD PKI, or an expired one, is a certificate finding. Each opens a ticket under Exposure Finding Remediation Tracking.
 
@@ -35,7 +35,7 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The intake job's test classifies invented assets correctly: a recorded name over 443 raises nothing, while an unknown name, a stray address, SSH on the access point, a non-DoD certificate, and an expired one each raise their class.
+- The intake job's test classifies invented assets correctly. A recorded name over 443 raises nothing, while an unknown name, a stray address, SSH on the access point, a non-DoD certificate, and an expired one each raise their class.
 - The attack surface check passes, and its test rejects fifteen broken registers, including a real address as a seed and another domain as a seed.
 - The rule base, PPSM, workload identity, secrets, image, and Dependency-Track checks pass with the job's rule, entry, identity, tokens, and image.
 - Tenable's API reference confirms sources by domain and address range, saved-filter alerts, and asset exports. It does not state the API host, which stays a confirm item.

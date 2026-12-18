@@ -30,7 +30,7 @@ registry:
 baseline:
   version: '1.1'
   approved_by: Configuration Control Board, with the ISSM's concurrence
-  decision: CCB-PENDING
+  decision: CCB-2027-127
   cmp: Configuration Management Plan, appendix, Approved PPS Baseline
 
 # The yearly recertification. NE-2.12.4, under the CMP's appendix. The Security Team

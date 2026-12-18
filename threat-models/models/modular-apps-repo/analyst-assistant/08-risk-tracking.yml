@@ -13,64 +13,64 @@ risk_tracking:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Hardening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-cross-context-bleed@llm-assistant-mt1-prod:
     status: mitigated
     justification: >
       Mitigated in the design by the AI Workload Isolation and Access Control row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-direct-prompt-injection@llm-assistant-mt1-prod:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Input Screening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-hidden-context-exposure@llm-assistant-mt1-prod:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Output Validation row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-improper-output-handling@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Output Validation row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-indirect-prompt-injection@llm-assistant-mt1-prod:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Input Screening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-operational-control-gap@*:
     status: mitigated
     justification: >
       Mitigated in the design by the AI Model Monitoring row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-rag-corpus-poisoning@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Input Screening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-sensitive-information-disclosure@llm-assistant-mt1-prod:
@@ -79,16 +79,16 @@ risk_tracking:
       Mitigated in the design by the Authorization row. The assistant builds the entitlement
       filter on the server from the analyst's token. It passes the filter as a parameter of
       the Azure AI Search SDK, never from the model's output or the question's text.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-supply-chain-compromise@embedding-endpoint-ml-prod:
     status: mitigated
     justification: >
       Mitigated in the design by the Training Data and Model Integrity row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-telemetry-prompt-log-leakage@*:
@@ -97,8 +97,8 @@ risk_tracking:
       Mitigated in the design by the Logging and Error Handling row. The assistant logs
       request metadata and filter results but no question, excerpt, or answer, and the
       deployment's abuse monitoring prompt storage is off.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-unsafe-nl-data-gateway@foundation-model:
@@ -108,8 +108,8 @@ risk_tracking:
       workload identities this model names hold the Cognitive Services OpenAI User role, local
       key authentication is off, and the deployment is reached only through its private
       endpoint.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-unsafe-nl-data-gateway@llm-assistant-mt1-prod:
@@ -118,16 +118,16 @@ risk_tracking:
       Mitigated in the design by the Authorization row. The assistant builds the entitlement
       filter on the server from the analyst's token. It passes the filter as a parameter of
       the Azure AI Search SDK, never from the model's output or the question's text.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-vector-store-exposure@mission-report-index:
     status: mitigated
     justification: >
       Mitigated in the design by the AI Workload Isolation and Access Control row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   broken-function-level-authorization@foundation-model:
@@ -137,8 +137,8 @@ risk_tracking:
       workload identities this model names hold the Cognitive Services OpenAI User role, local
       key authentication is off, and the deployment is reached only through its private
       endpoint.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   broken-function-level-authorization@llm-assistant-mt1-prod:
@@ -147,8 +147,8 @@ risk_tracking:
       Mitigated in the design by the Authorization row. The assistant builds the entitlement
       filter on the server from the analyst's token. It passes the filter as a parameter of
       the Azure AI Search SDK, never from the model's output or the question's text.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   broken-object-level-authorization@foundation-model:
@@ -158,8 +158,8 @@ risk_tracking:
       workload identities this model names hold the Cognitive Services OpenAI User role, local
       key authentication is off, and the deployment is reached only through its private
       endpoint.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   broken-object-level-authorization@llm-assistant-mt1-prod:
@@ -168,8 +168,8 @@ risk_tracking:
       Mitigated in the design by the Authorization row. The assistant builds the entitlement
       filter on the server from the analyst's token. It passes the filter as a parameter of
       the Azure AI Search SDK, never from the model's output or the question's text.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   broken-object-property-level-authorization@foundation-model:
@@ -179,8 +179,8 @@ risk_tracking:
       workload identities this model names hold the Cognitive Services OpenAI User role, local
       key authentication is off, and the deployment is reached only through its private
       endpoint.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   broken-object-property-level-authorization@llm-assistant-mt1-prod:
@@ -189,8 +189,8 @@ risk_tracking:
       Mitigated in the design by the Authorization row. The assistant builds the entitlement
       filter on the server from the analyst's token. It passes the filter as a parameter of
       the Azure AI Search SDK, never from the model's output or the question's text.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   cluster-control-plane-audit-gap@*:
@@ -198,8 +198,8 @@ risk_tracking:
     justification: >
       Mitigated: the AKS module sends the kube-audit category to the security Log Analytics
       workspace, which Splunk reads.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dangerous-container-capabilities@*:
@@ -208,8 +208,8 @@ risk_tracking:
       Mitigated in the design by the Container Hardening row. Every application namespace
       enforces the restricted Pod Security Standard, with every capability dropped and a
       read-only root file system, and Ratify admits only images signed in Artifactory.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   data-store-audit-detection-gap@*:
@@ -218,7 +218,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Add Splunk detections for unusual access to the
       assistant's stores and its log tables.
     ticket: PLAT-1332
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dfars-breach-notification-gap:
@@ -227,7 +227,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Name the assistant's CUI in the IRP's DFARS
       72-hour reporting procedure.
     ticket: PLAT-1332
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   forensic-chain-of-custody-gap:
@@ -236,23 +236,23 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Add the assistant's assets to the IRP's evidence
       collection steps, with the chain of custody form each needs.
     ticket: PLAT-1332
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   mishandling-exceptional-conditions@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-cloud-hardening@*:
@@ -261,7 +261,7 @@ risk_tracking:
       Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
       each network, cluster, and node pool in this model.
     ticket: PLAT-1331
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-data-retention-schedule@*:
@@ -270,7 +270,7 @@ risk_tracking:
       Owner: Data Team. Due: 2028-12-29. Set the retention schedule for the assistant's logs
       and stores, and record it in the data inventory.
     ticket: PLAT-1333
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-hardening@*:
@@ -280,7 +280,7 @@ risk_tracking:
       service and server in this model follows, from the STIG or Azure Policy initiative that
       applies to it.
     ticket: PLAT-1331
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-network-segmentation@mission-report-index:
@@ -288,8 +288,8 @@ risk_tracking:
     justification: >
       Mitigated: the store is reached only through its private endpoint, with public network
       access off, and the namespace egress policy names it.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-vault:
@@ -298,8 +298,8 @@ risk_tracking:
       Mitigated in the design by the Key Management and Cryptography row. Each spoke has its
       own Key Vault, reached only through its private endpoint, and the workloads read their
       keys with their workload identities.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   mixed-targets-on-shared-runtime@pool-mt1-prod-apps:
@@ -308,7 +308,7 @@ risk_tracking:
       Owner: Platform Team. Due: 2028-12-29. Move the assistant to its own node pool, or
       record why the shared pool's namespace isolation and network policy suffice.
     ticket: PLAT-1331
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   mutable-container-filesystem@*:
@@ -317,8 +317,8 @@ risk_tracking:
       Mitigated in the design by the Container Hardening row. Every application namespace
       enforces the restricted Pod Security Standard, with every capability dropped and a
       read-only root file system, and Ratify admits only images signed in Artifactory.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   os-command-injection@*:
@@ -326,8 +326,8 @@ risk_tracking:
     justification: >
       Mitigated in the design by the Injection and Deserialization Defenses row. The assistant
       builds no shell command from input, and no model output is run as code or as a command.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   search-index-abuse@mission-report-index:
@@ -336,8 +336,8 @@ risk_tracking:
       Mitigated in the design by the Authorization row. The assistant builds the entitlement
       filter on the server from the analyst's token. It passes the filter as a parameter of
       the Azure AI Search SDK, never from the model's output or the question's text.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   search-query-injection@*:
@@ -346,8 +346,8 @@ risk_tracking:
       Mitigated in the design by the Authorization row. The assistant builds the entitlement
       filter on the server from the analyst's token. It passes the filter as a parameter of
       the Azure AI Search SDK, never from the model's output or the question's text.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   security-control-tamper-resistance-gap@law-kestrel-security:
@@ -356,7 +356,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record who can change the assistant's diagnostic
       settings and log tables, and the alert on each change.
     ticket: PLAT-1332
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   server-side-request-forgery@*:
@@ -365,8 +365,8 @@ risk_tracking:
       Mitigated in the design by the API and Real-Time Interface Security row. Every
       destination is fixed in configuration when the service is deployed, so no input and no
       model output chooses where a request goes.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@*:
@@ -375,7 +375,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
       IRP Section 5, with who approves its quarantine.
     ticket: PLAT-1332
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unscanned-data-store@*:
@@ -384,7 +384,7 @@ risk_tracking:
       Owner: Data Team. Due: 2028-12-29. Catalog and classify the assistant's stores and log
       tables in OpenMetadata.
     ticket: PLAT-1333
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   untested-incident-response-plan:
@@ -393,7 +393,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Run an IRP tabletop with a compromise of the
       assistant, and update the plan with what it finds.
     ticket: PLAT-1332
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   untrusted-container-image@*:
@@ -402,8 +402,8 @@ risk_tracking:
       Mitigated in the design by the Container Hardening row. Every application namespace
       enforces the restricted Pod Security Standard, with every capability dropped and a
       read-only root file system, and Ratify admits only images signed in Artifactory.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   vulnerable-outdated-dependency@*:
@@ -412,6 +412,6 @@ risk_tracking:
       Mitigated in the design by the Dependency Management and Secure Coding row. Each image
       carries an SBOM, Dependency Review blocks a known-vulnerable component before merge, and
       the Vulnerability and Patch Management Plan sets the fix timeframes.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery

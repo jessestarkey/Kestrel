@@ -19,15 +19,15 @@ risk_tracking:
       condition on AIUC-003 requires. Until then a Data Team reviewer blurs each frame by
       hand, and the pipeline releases nothing on its own.
     ticket: PLAT-1321
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-improper-output-handling@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Output Validation row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-inference-data-reconstruction@sanitizing-pipeline:
@@ -36,16 +36,16 @@ risk_tracking:
       No caller outside the pipeline queries the person-detection model. It reads frames from
       its own zone and writes sanitized frames back, so no one can probe it to reconstruct its
       training data.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-operational-control-gap@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the AI Model Monitoring row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-overreliance-trust-exploitation@sanitizing-pipeline:
@@ -56,15 +56,15 @@ risk_tracking:
       AIUC-003 requires, and record how the release review checks each frame rather than
       trusting the pipeline's result.
     ticket: PLAT-1322
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-supply-chain-compromise@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the Training Data and Model Integrity row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-telemetry-prompt-log-leakage@sanitizing-pipeline:
@@ -72,8 +72,8 @@ risk_tracking:
     justification: >
       Mitigated in the design by the Logging and Error Handling row. The pipeline logs each
       frame's identifier and the count of people found, never the frame itself.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dataset-reidentification-risk@sanitizing-pipeline:
@@ -86,7 +86,7 @@ risk_tracking:
       condition on AIUC-003 requires. Until then a Data Team reviewer blurs each frame by
       hand, and the pipeline releases nothing on its own.
     ticket: PLAT-1321
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dfars-breach-notification-gap:
@@ -95,7 +95,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Name the sanitizing pipeline's CUI in the IRP's
       DFARS 72-hour reporting procedure.
     ticket: PLAT-1325
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dos-risky-access-across-trust-boundary@sanitizing-pipeline@gitlab-runners-plat-prod@gitlab-runners-plat-prod>certified-model-delivery->:
@@ -104,7 +104,7 @@ risk_tracking:
       Owner: Data Team. Due: 2028-12-29. Set the pipeline's queue limits so a flood of frames
       for release cannot starve the zone, and record them in the zone's runbook.
     ticket: PLAT-1326
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   forensic-chain-of-custody-gap:
@@ -113,23 +113,23 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Add the sanitizing pipeline's assets to the IRP's
       evidence collection steps, with the chain of custody form each needs.
     ticket: PLAT-1325
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   hardcoded-credentials-secrets-sprawl@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the Configuration and Secrets Management row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   media-sanitization-procedure-gap@sanitizing-pipeline:
@@ -138,15 +138,15 @@ risk_tracking:
       Owner: Platform Team. Due: 2028-12-29. Add the sanitizing pipeline's server disks to the
       media sanitization procedure for the KVM hosts, under MP-6.
     ticket: PLAT-1324
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   mishandling-exceptional-conditions@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-cloud-hardening@*:
@@ -155,7 +155,7 @@ risk_tracking:
       Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
       each network, cluster, and node pool in this model.
     ticket: PLAT-1324
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-data-rights-management@sanitizing-pipeline:
@@ -164,16 +164,16 @@ risk_tracking:
       Mitigated in the design by the Authorization Boundary Interconnections row. Each release
       carries its CUI and release markings, and the interconnection agreement with each
       partner governs how the partner holds what it receives.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-endpoint-security-agents@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the Virtual Machine Hardening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-hardening@sanitizing-pipeline:
@@ -183,7 +183,7 @@ risk_tracking:
       service and server in this model follows, from the STIG or Azure Policy initiative that
       applies to it.
     ticket: PLAT-1324
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-privacy-impact-assessment:
@@ -193,7 +193,7 @@ risk_tracking:
       assessment for the imagery of people the pipeline processes, and record the blurring as
       the mitigation it relies on.
     ticket: PLAT-1323
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-vault:
@@ -202,8 +202,8 @@ risk_tracking:
       Mitigated in the design by the Key Management and Cryptography row. Each spoke has its
       own Key Vault, reached only through its private endpoint, and the workloads read their
       keys with their workload identities.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   os-command-injection@sanitizing-pipeline:
@@ -212,8 +212,8 @@ risk_tracking:
       Mitigated in the design by the Injection and Deserialization Defenses row. The
       sanitizing pipeline builds no shell command from input, and no model output is run as
       code or as a command.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   server-side-request-forgery@sanitizing-pipeline@mission-data-lake@sanitizing-pipeline>zone-reads-and-sanitized-writes:
@@ -222,8 +222,8 @@ risk_tracking:
       Mitigated in the design by the API and Real-Time Interface Security row. Every
       destination is fixed in configuration when the service is deployed, so no input and no
       model output chooses where a request goes.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unchecked-deployment@gitlab-runners-plat-prod:
@@ -233,7 +233,7 @@ risk_tracking:
       release's signed manifest on the release runners, and close the finding if the engine
       accepts it.
     ticket: PLAT-1324
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@sanitizing-pipeline:
@@ -242,15 +242,15 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
       IRP Section 5, with who approves its quarantine.
     ticket: PLAT-1325
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unhardened-os-missing-patch-management@sanitizing-pipeline:
     status: mitigated
     justification: >
       Mitigated in the design by the Virtual Machine Hardening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   untested-incident-response-plan:
@@ -259,7 +259,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Run an IRP tabletop with a compromise of the
       sanitizing pipeline, and update the plan with what it finds.
     ticket: PLAT-1325
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   vulnerable-outdated-dependency@sanitizing-pipeline:
@@ -268,6 +268,6 @@ risk_tracking:
       Mitigated in the design by the Dependency Management and Secure Coding row. Each image
       carries an SBOM, Dependency Review blocks a known-vulnerable component before merge, and
       the Vulnerability and Patch Management Plan sets the fix timeframes.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery

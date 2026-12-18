@@ -94,7 +94,7 @@ models:
     model: models/modular-apps-repo/onboard-detection
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-07-31
       snapshot: gate/TM-005-onboard-detection.json
       decision: returned
       note: >
@@ -122,7 +122,7 @@ models:
     model: models/modular-apps-repo/cloud-detection
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-07-31
       snapshot: gate/TM-006-cloud-detection.json
       decision: cleared
       note: >
@@ -143,7 +143,7 @@ models:
     model: models/modular-apps-repo/imagery-sanitizing
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-07-31
       snapshot: gate/TM-007-imagery-sanitizing.json
       decision: returned
       note: >
@@ -169,7 +169,7 @@ models:
     model: models/modular-apps-repo/analyst-assistant
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-07-31
       snapshot: gate/TM-008-analyst-assistant.json
       decision: cleared
       note: >
@@ -190,7 +190,7 @@ models:
     model: models/modular-apps-repo/mission-planning-agent
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-07-31
       snapshot: gate/TM-009-mission-planning-agent.json
       decision: returned
       note: >
@@ -216,7 +216,7 @@ models:
     model: models/modular-apps-repo/alert-triage
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-07-31
       snapshot: gate/TM-010-alert-triage.json
       decision: cleared
       note: >
@@ -235,7 +235,7 @@ models:
     model: models/modular-apps-repo/coding-agent
     gate:
       reviewer: Jordan Ellery
-      date: DATE-PENDING
+      date: 2028-07-31
       snapshot: gate/TM-011-coding-agent.json
       decision: cleared
       note: >

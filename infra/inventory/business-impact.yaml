@@ -62,7 +62,7 @@ objective_approval:
   date: 2028-01-03
   status: confirmed
   confirmed_by: RK-3.2.2
-  confirmed: DATE-PENDING
+  confirmed: 2028-08-04
 
 # RK-3.2.2 and RK-3.2.3. Each process's execution record names its mission owner, the
 # essential functions it supports, what it cannot run without (depends_on), and the
@@ -111,7 +111,7 @@ processes:
     # RK-3.2.2. The full analysis, worked with the mission owner.
     execution:
       mission_owner: Fleet Operations' operations lead
-      interviewed: DATE-PENDING
+      interviewed: 2028-08-04
       essential_functions:
         - Command and control of each aircraft in flight
         - Launch and recovery
@@ -125,7 +125,7 @@ processes:
         - Security monitoring platform
         - IT/OT staging servers
       result: confirmed
-      last_reviewed: DATE-PENDING
+      last_reviewed: 2028-08-04
 
   - name: Signing and releasing software and models
     ccsd_rows: [9, 10, 12, 13]
@@ -144,7 +144,7 @@ processes:
     # RK-3.2.2. The full analysis, worked with the mission owner.
     execution:
       mission_owner: The chief engineer, Ruth Castellanos
-      interviewed: DATE-PENDING
+      interviewed: 2028-08-04
       essential_functions:
         - Shipping an emergency patch to the fleet or a mission application
         - Revoking and reissuing a signing key
@@ -162,7 +162,7 @@ processes:
         - Security monitoring platform
         - Documentation platform
       result: confirmed
-      last_reviewed: DATE-PENDING
+      last_reviewed: 2028-08-04
 
   - name: Collecting and ingesting data
     ccsd_rows: [1]
@@ -181,7 +181,7 @@ processes:
     # RK-3.2.2. The full analysis, worked with the mission owner.
     execution:
       mission_owner: Mission Team 1's and Mission Team 2's intelligence mission leads
-      interviewed: DATE-PENDING
+      interviewed: 2028-08-04
       essential_functions:
         - Ingesting each recording from the aircraft storage modules
         - Landing collection in each payload vendor's zone of the data lake
@@ -195,7 +195,7 @@ processes:
         - PKI and HSMs
         - Security monitoring platform
       result: confirmed
-      last_reviewed: DATE-PENDING
+      last_reviewed: 2028-08-04
 
   - name: Detecting and analyzing
     ccsd_rows: [2, 3, 5]
@@ -214,7 +214,7 @@ processes:
     # RK-3.2.2. The full analysis, worked with the mission owner.
     execution:
       mission_owner: Mission Team 1's and Mission Team 2's intelligence mission leads
-      interviewed: DATE-PENDING
+      interviewed: 2028-08-04
       essential_functions:
         - Running the detection models over new collection
         - Producing each day's analytic products
@@ -229,7 +229,7 @@ processes:
         - Security monitoring platform
         - Artifact and model registry
       result: confirmed
-      last_reviewed: DATE-PENDING
+      last_reviewed: 2028-08-04
 
   - name: Releasing to partners
     ccsd_rows: [4]
@@ -248,7 +248,7 @@ processes:
     # RK-3.2.2. The full analysis, worked with the mission owner.
     execution:
       mission_owner: Mission Team 1's and Mission Team 2's intelligence mission leads
-      interviewed: DATE-PENDING
+      interviewed: 2028-08-04
       essential_functions:
         - Releasing each day's approved products to partner nations through the partner API
       depends_on:
@@ -261,7 +261,7 @@ processes:
       traced_to:
         - Security monitoring platform
       result: confirmed
-      last_reviewed: DATE-PENDING
+      last_reviewed: 2028-08-04
 
   - name: Retraining models
     ccsd_rows: [7, 8]
@@ -280,7 +280,7 @@ processes:
     # RK-3.2.2. The full analysis, worked with the mission owner.
     execution:
       mission_owner: The intelligence mission leads, with the ML lead, Ingrid Solberg
-      interviewed: DATE-PENDING
+      interviewed: 2028-08-04
       essential_functions:
         - Retraining a fielded model on new collection
         - Evaluating a retrained model for certification
@@ -295,4 +295,4 @@ processes:
         - Security monitoring platform
         - Source repository and CI/CD pipeline
       result: confirmed
-      last_reviewed: DATE-PENDING
+      last_reviewed: 2028-08-04

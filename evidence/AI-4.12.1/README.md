@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-08-05, on the demo clock |
+| Story | [AI-4.12](https://github.com/jessestarkey/Kestrel/issues/785) |
+| Issue | [#786](https://github.com/jessestarkey/Kestrel/issues/786) |
 | Performed by | ML Team, on Platform Team tooling |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-128](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-14 (partial), SA-10 (partial) |
 
 ## What Was Done

@@ -13,8 +13,8 @@ risk_tracking:
     status: mitigated
     justification: >
       Mitigated in the design by the Model Hardening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-improper-output-handling@onboard-detection-model:
@@ -23,8 +23,8 @@ risk_tracking:
       Mitigated in the design by the Model Output Validation row. The model writes only cues
       for the operator's display, under AISP Section 5, and nothing it returns is run, stored
       as a command, or sent to another system.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-inference-data-reconstruction@onboard-detection-model:
@@ -36,7 +36,7 @@ risk_tracking:
       training data. Field both on every aircraft before the model is fielded, and record the
       test of zeroize on a tamper event.
     ticket: PLAT-1301
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-model-exfiltration@federated-aggregator-ml-devtest:
@@ -46,8 +46,8 @@ risk_tracking:
       training workspace and the aggregator's storage are private, encrypted with
       customer-managed keys, and denied internet egress, so a model leaves only through the
       release runners.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-model-exfiltration@model-training-cluster:
@@ -57,8 +57,8 @@ risk_tracking:
       training workspace and the aggregator's storage are private, encrypted with
       customer-managed keys, and denied internet egress, so a model leaves only through the
       release runners.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-model-exfiltration@onboard-detection-model:
@@ -70,15 +70,15 @@ risk_tracking:
       training data. Field both on every aircraft before the model is fielded, and record the
       test of zeroize on a tamper event.
     ticket: PLAT-1301
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-operational-control-gap@onboard-detection-model:
     status: mitigated
     justification: >
       Mitigated in the design by the AI Model Monitoring row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-ot-actuation-boundary-gap@aircraft:
@@ -90,7 +90,7 @@ risk_tracking:
       require. Until both exist, nothing shows that the model's cues cannot reach the flight
       controls, the payload, or the datalinks.
     ticket: PLAT-1302
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-overreliance-trust-exploitation@onboard-detection-model:
@@ -98,8 +98,8 @@ risk_tracking:
     justification: >
       Mitigated in the design by the Model Output Validation row. The operator treats each cue
       as a prompt to look, and the payload video it overlays is always shown with it.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-supply-chain-compromise@onboard-detection-model:
@@ -108,8 +108,8 @@ risk_tracking:
       Mitigated in the design by the Training Data and Model Integrity row. The station and
       the aircraft both verify the fleet key's counter-signature, so a package altered on the
       staging servers is refused.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-telemetry-prompt-log-leakage@onboard-detection-model:
@@ -118,16 +118,16 @@ risk_tracking:
       Mitigated in the design by the Logging and Error Handling row. The aircraft keeps its
       recordings and returns them only over the ground network after landing, and the model
       writes no telemetry of its own off the aircraft.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   ai-training-data-model-poisoning@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Training Data and Model Integrity row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   air-gapped-model-package-integrity-gap@*:
@@ -136,8 +136,8 @@ risk_tracking:
       Mitigated in the design by the Training Data and Model Integrity row. The station and
       the aircraft both verify the fleet key's counter-signature, so a package altered on the
       staging servers is refused.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   cluster-control-plane-audit-gap@shared-runtime:pool-ml-devtest-dev-apps:
@@ -145,8 +145,8 @@ risk_tracking:
     justification: >
       Mitigated: the AKS module sends the kube-audit category to the security Log Analytics
       workspace, which Splunk reads.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   cui-telemetry-spillage@*:
@@ -155,8 +155,8 @@ risk_tracking:
       Mitigated: the security Log Analytics workspace and Splunk sit inside the authorization
       boundary and are authorized to hold CUI, so logs that carry mission content stay at the
       level of the content itself.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dangerous-container-capabilities@federated-aggregator-ml-devtest:
@@ -165,8 +165,8 @@ risk_tracking:
       Mitigated in the design by the Container Hardening row. Every application namespace
       enforces the restricted Pod Security Standard, with every capability dropped and a
       read-only root file system, and Ratify admits only images signed in Artifactory.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   data-store-audit-detection-gap@*:
@@ -175,7 +175,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Add Splunk detections for unusual access to the
       onboard detection path's stores and its log tables.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dfars-breach-notification-gap:
@@ -184,7 +184,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Name the onboard detection path's CUI in the
       IRP's DFARS 72-hour reporting procedure.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   dos-risky-access-across-trust-boundary@*:
@@ -194,7 +194,7 @@ risk_tracking:
       hardening baseline, and audit records for model loads, and its containment disposition
       in IRP Section 5.
     ticket: PLAT-1304
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   forensic-chain-of-custody-gap:
@@ -203,15 +203,15 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Add the onboard detection path's assets to the
       IRP's evidence collection steps, with the chain of custody form each needs.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   hardcoded-credentials-secrets-sprawl@it-ot-dmz:
     status: mitigated
     justification: >
       Mitigated in the design by the Configuration and Secrets Management row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insecure-session-management@aircraft:
@@ -219,8 +219,8 @@ risk_tracking:
     justification: >
       The aircraft holds no user session. The station authenticates every uplink command with
       its certificate, and the downlink carries no session at all.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@aircraft:
@@ -230,39 +230,39 @@ risk_tracking:
       hardening baseline, and audit records for model loads, and its containment disposition
       in IRP Section 5.
     ticket: PLAT-1304
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@federated-aggregator-ml-devtest:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@it-ot-dmz:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@model-training-cluster:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   insufficient-audit-logging@onboard-detection-model:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   media-sanitization-procedure-gap@it-ot-dmz:
@@ -272,7 +272,7 @@ risk_tracking:
       their retention of recordings and packages, and the media sanitization of their disks,
       under MP-6.
     ticket: PLAT-1303
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   media-sanitization-procedure-gap@model-training-cluster:
@@ -280,16 +280,16 @@ risk_tracking:
     justification: >
       Inherited from Azure Government. The compute's disks are managed disks, which Microsoft
       sanitizes under its authorizations when they are released.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   mishandling-exceptional-conditions@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Logging and Error Handling row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-cloud-hardening@*:
@@ -298,7 +298,7 @@ risk_tracking:
       Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
       each network, cluster, and node pool in this model.
     ticket: PLAT-1303
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-data-retention-schedule@it-ot-dmz:
@@ -308,7 +308,7 @@ risk_tracking:
       their retention of recordings and packages, and the media sanitization of their disks,
       under MP-6.
     ticket: PLAT-1303
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-data-retention-schedule@law-kestrel-security:
@@ -317,15 +317,15 @@ risk_tracking:
       Owner: Data Team. Due: 2028-12-29. Set the retention schedule for the onboard detection
       path's logs and stores, and record it in the data inventory.
     ticket: PLAT-1306
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-endpoint-security-agents@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Virtual Machine Hardening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-hardening@aircraft:
@@ -335,7 +335,7 @@ risk_tracking:
       hardening baseline, and audit records for model loads, and its containment disposition
       in IRP Section 5.
     ticket: PLAT-1304
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-hardening@it-ot-dmz:
@@ -345,7 +345,7 @@ risk_tracking:
       service and server in this model follows, from the STIG or Azure Policy initiative that
       applies to it.
     ticket: PLAT-1303
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   missing-vault:
@@ -354,8 +354,8 @@ risk_tracking:
       Mitigated in the design by the Key Management and Cryptography row. Each spoke has its
       own Key Vault, reached only through its private endpoint, and the workloads read their
       keys with their workload identities.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   mutable-container-filesystem@federated-aggregator-ml-devtest:
@@ -364,8 +364,8 @@ risk_tracking:
       Mitigated in the design by the Container Hardening row. Every application namespace
       enforces the restricted Pod Security Standard, with every capability dropped and a
       read-only root file system, and Ratify admits only images signed in Artifactory.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   os-command-injection@*:
@@ -374,8 +374,8 @@ risk_tracking:
       Mitigated in the design by the Injection and Deserialization Defenses row. The onboard
       detection path builds no shell command from input, and no model output is run as code or
       as a command.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   security-control-tamper-resistance-gap@law-kestrel-security:
@@ -384,7 +384,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record who can change the onboard detection
       path's diagnostic settings and log tables, and the alert on each change.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   server-side-request-forgery@*:
@@ -393,8 +393,8 @@ risk_tracking:
       Mitigated in the design by the API and Real-Time Interface Security row. Every
       destination is fixed in configuration when the service is deployed, so no input and no
       model output chooses where a request goes.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unchecked-deployment@federated-aggregator-ml-devtest:
@@ -403,8 +403,8 @@ risk_tracking:
       Mitigated in the design by the Training Data and Model Integrity row. The station and
       the aircraft both verify the fleet key's counter-signature, so a package altered on the
       staging servers is refused.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unchecked-deployment@gitlab-runners-plat-prod:
@@ -414,7 +414,7 @@ risk_tracking:
       release's signed manifest on the release runners, and close the finding if the engine
       accepts it.
     ticket: PLAT-1303
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unchecked-deployment@model-training-cluster:
@@ -423,8 +423,8 @@ risk_tracking:
       Mitigated in the design by the Training Data and Model Integrity row. The station and
       the aircraft both verify the fleet key's counter-signature, so a package altered on the
       staging servers is refused.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@aircraft:
@@ -434,7 +434,7 @@ risk_tracking:
       hardening baseline, and audit records for model loads, and its containment disposition
       in IRP Section 5.
     ticket: PLAT-1304
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@it-ot-dmz:
@@ -443,7 +443,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
       IRP Section 5, with who approves its quarantine.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@law-kestrel-security:
@@ -452,7 +452,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
       IRP Section 5, with who approves its quarantine.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@model-training-cluster:
@@ -461,7 +461,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
       IRP Section 5, with who approves its quarantine.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@onboard-detection-model:
@@ -470,7 +470,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
       IRP Section 5, with who approves its quarantine.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unencrypted-asset@aircraft:
@@ -480,7 +480,7 @@ risk_tracking:
       hardening baseline, and audit records for model loads, and its containment disposition
       in IRP Section 5.
     ticket: PLAT-1304
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unencrypted-asset@it-ot-dmz:
@@ -490,7 +490,7 @@ risk_tracking:
       their retention of recordings and packages, and the media sanitization of their disks,
       under MP-6.
     ticket: PLAT-1303
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unguarded-direct-datastore-access@*:
@@ -499,16 +499,16 @@ risk_tracking:
       Mitigated: the staging servers accept connections only from the release runners'
       identity and the stations' certificates, each limited to its own directory by the IT/OT
       DMZ firewall rules.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unhardened-os-missing-patch-management@*:
     status: mitigated
     justification: >
       Mitigated in the design by the Virtual Machine Hardening row.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   unscanned-data-store@*:
@@ -517,7 +517,7 @@ risk_tracking:
       Owner: Data Team. Due: 2028-12-29. Catalog and classify the onboard detection path's
       stores and log tables in OpenMetadata.
     ticket: PLAT-1306
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   untested-incident-response-plan:
@@ -526,7 +526,7 @@ risk_tracking:
       Owner: Security Team. Due: 2028-12-29. Run an IRP tabletop with a compromise of the
       onboard detection path, and update the plan with what it finds.
     ticket: PLAT-1305
-    date: DATE-PENDING
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   untrusted-container-image@federated-aggregator-ml-devtest:
@@ -535,8 +535,8 @@ risk_tracking:
       Mitigated in the design by the Container Hardening row. Every application namespace
       enforces the restricted Pod Security Standard, with every capability dropped and a
       read-only root file system, and Ratify admits only images signed in Artifactory.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery
 
   vulnerable-outdated-dependency@*:
@@ -545,6 +545,6 @@ risk_tracking:
       Mitigated in the design by the Dependency Management and Secure Coding row. Each image
       carries an SBOM, Dependency Review blocks a known-vulnerable component before merge, and
       the Vulnerability and Patch Management Plan sets the fix timeframes.
-    ticket: CCB-PENDING
-    date: DATE-PENDING
+    ticket: CCB-2027-125
+    date: 2028-07-31
     checked_by: Jordan Ellery

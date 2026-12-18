@@ -591,7 +591,7 @@
    "owner": "ML Team",
    "severity": "high",
    "due": "2029-03-31",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "ai-inference-data-reconstruction",
     "ai-model-exfiltration"
@@ -610,7 +610,7 @@
    "owner": "ML Team",
    "severity": "high",
    "due": "2029-03-31",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "ai-ot-actuation-boundary-gap"
    ],
@@ -627,7 +627,7 @@
    "owner": "Platform Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "media-sanitization-procedure-gap",
     "missing-cloud-hardening",
@@ -665,7 +665,7 @@
    "owner": "Fleet Operations",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "dos-risky-access-across-trust-boundary",
     "insufficient-audit-logging",
@@ -691,7 +691,7 @@
    "owner": "Security Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "data-store-audit-detection-gap",
     "dfars-breach-notification-gap",
@@ -722,7 +722,7 @@
    "owner": "Data Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-data-retention-schedule",
     "unscanned-data-store"
@@ -742,7 +742,7 @@
    "owner": "Platform Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "deprecated-tls-weak-ciphers",
     "fips-non-compliant-cryptography",
@@ -792,7 +792,7 @@
    "owner": "Security Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "data-store-audit-detection-gap",
     "dfars-breach-notification-gap",
@@ -822,7 +822,7 @@
    "owner": "Data Team",
    "severity": "medium",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-data-retention-schedule",
     "unscanned-data-store"
@@ -841,7 +841,7 @@
    "owner": "ML Team",
    "severity": "medium",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "dos-risky-access-across-trust-boundary"
    ],
@@ -861,7 +861,7 @@
    "owner": "ML Team",
    "severity": "high",
    "due": "2029-03-31",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "ai-adversarial-evasion",
     "dataset-reidentification-risk"
@@ -880,7 +880,7 @@
    "owner": "Program Office (foreign disclosure officer)",
    "severity": "high",
    "due": "2029-03-31",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "ai-overreliance-trust-exploitation"
    ],
@@ -897,7 +897,7 @@
    "owner": "Program Office (privacy officer)",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-privacy-impact-assessment"
    ],
@@ -914,7 +914,7 @@
    "owner": "Platform Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "media-sanitization-procedure-gap",
     "missing-cloud-hardening",
@@ -946,7 +946,7 @@
    "owner": "Security Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "dfars-breach-notification-gap",
     "forensic-chain-of-custody-gap",
@@ -969,7 +969,7 @@
    "owner": "Data Team",
    "severity": "medium",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "dos-risky-access-across-trust-boundary"
    ],
@@ -986,7 +986,7 @@
    "owner": "Platform Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-cloud-hardening",
     "missing-hardening",
@@ -1018,7 +1018,7 @@
    "owner": "Security Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "data-store-audit-detection-gap",
     "dfars-breach-notification-gap",
@@ -1051,7 +1051,7 @@
    "owner": "Data Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-data-retention-schedule",
     "unscanned-data-store"
@@ -1072,7 +1072,7 @@
    "owner": "ML Team",
    "severity": "high",
    "due": "2029-03-31",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "ai-ot-actuation-boundary-gap"
    ],
@@ -1090,7 +1090,7 @@
    "owner": "Mission Team 2",
    "severity": "high",
    "due": "2029-03-31",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "ai-overreliance-trust-exploitation"
    ],
@@ -1107,7 +1107,7 @@
    "owner": "Platform Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "deprecated-tls-weak-ciphers",
     "fips-non-compliant-cryptography",
@@ -1142,7 +1142,7 @@
    "owner": "Security Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "data-store-audit-detection-gap",
     "dfars-breach-notification-gap",
@@ -1174,7 +1174,7 @@
    "owner": "Data Team",
    "severity": "medium",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-data-retention-schedule",
     "unscanned-data-store"
@@ -1193,7 +1193,7 @@
    "owner": "Mission Team 2",
    "severity": "medium",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "dos-risky-access-across-trust-boundary"
    ],
@@ -1214,7 +1214,7 @@
    "owner": "Mission Team 2",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-identity-propagation",
     "unencrypted-asset"
@@ -1233,7 +1233,7 @@
    "owner": "Platform Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "media-sanitization-procedure-gap",
     "missing-cloud-hardening",
@@ -1256,7 +1256,7 @@
    "owner": "Security Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "data-store-audit-detection-gap",
     "security-control-tamper-resistance-gap"
@@ -1276,7 +1276,7 @@
    "owner": "Data Team",
    "severity": "medium",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-data-retention-schedule",
     "unscanned-data-store"
@@ -1295,7 +1295,7 @@
    "owner": "Platform Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-cloud-hardening",
     "missing-hardening",
@@ -1329,7 +1329,7 @@
    "owner": "Security Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "data-store-audit-detection-gap",
     "security-control-tamper-resistance-gap"
@@ -1349,7 +1349,7 @@
    "owner": "Data Team",
    "severity": "elevated",
    "due": "2028-12-29",
-   "converted": "DATE-PENDING",
+   "converted": "2028-07-31",
    "categories": [
     "missing-data-retention-schedule",
     "unscanned-data-store"

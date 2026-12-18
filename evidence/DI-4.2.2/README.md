@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DI-4.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-05, on the demo clock |
+| Story | [DI-4.2](https://github.com/jessestarkey/Kestrel/issues/245) |
+| Issue | [#247](https://github.com/jessestarkey/Kestrel/issues/247) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-126](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-7 (partial) |
 
 ## What Was Done
@@ -18,7 +18,7 @@ The service restriction policy now fixes where it applies and what enforces it. 
 
 The policy names twelve enforcement points. Eleven are built today, from Windows Defender Firewall and firewalld on hosts to the NSGs, the service firewalls, cluster network policy, the shared rule base, the data center fabric, and the ground segment conduits. The twelfth is the manufacturer's service list for fleet equipment, planned for Phase 3.
 
-The check fails an enforcement point whose file does not exist, an asset type with no built point, a spoke or segment left unplaced, and an NSG allow rule for a port no asset type in that spoke offers. Two NSG rule sets are exempt, each with its reason. CMP Section 6 now describes the scope and enforcement points.
+The check fails an enforcement point whose file does not exist, and an asset type with no built point. It also fails a spoke or segment left unplaced, and an NSG allow rule for a port no asset type in that spoke offers. Two NSG rule sets are exempt, each with its reason. CMP Section 6 now describes the scope and enforcement points.
 
 Items to confirm on a live system:
 - That each NSG rule in the live subscriptions matches the committed rule file.

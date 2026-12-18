@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-3.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-05, on the demo clock |
+| Story | [ID-3.7](https://github.com/jessestarkey/Kestrel/issues/126) |
+| Issue | [#128](https://github.com/jessestarkey/Kestrel/issues/128) |
 | Performed by | Fleet Operations, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-126](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-3 (partial) |
 
 ## What Was Done
@@ -40,6 +40,6 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The OT device check confirms each network-identified class has at least three known signals with zone placement and a port or address binding, a zone the zone model defines, and the detection and lookup in place.
+- The OT device check confirms each network-identified class has at least three known signals, with zone placement and a port or address binding. It also confirms each zone is one the zone model defines, and that the detection and lookup are in place.
 - Its test rejects too few signals, no zone placement, an unknown signal, a zone the model lacks, duplicate addresses, and a missing detection.
 - The render check confirms the committed lookup matches the register.
