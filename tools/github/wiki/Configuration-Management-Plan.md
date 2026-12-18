@@ -581,7 +581,7 @@ A check in the Validate infrastructure workflow tests all four. A Splunk detecti
 
 ## 11. Traffic Inspection Tuning
 
-*Traces to NE-2.11.1, NE-2.11.4, NE-3.2.4, NE-3.2.5, and NE-3.8.2.*
+*Traces to NE-2.11.1, NE-2.11.4, NE-3.2.2, NE-3.2.4, NE-3.2.5, and NE-3.8.2.*
 
 The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tuning events. KESTREL states the standing rule for each here. Each tuning change is a merge request, so the GitLab history is the log.
 
@@ -591,7 +591,9 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 **Intrusion prevention modes.** Threat Prevention blocks at the DMZ's inbound paths, the circuits, and each operating site's conduit. East-west rule sets between spokes start in alert mode. A rule set moves to blocking after 30 days without an unexplained false positive, with the Security Team's approval. No rule set is currently kept in alert mode past its 30 days.
 
-**Signature tuning.** A signature that fires on known-good behavior is narrowed to exclude that source and destination. It is never disabled outright. The Security Team reviews every exclusion each quarter and removes any whose cause has gone.
+**Signature tuning.** *Traces to NE-3.2.5.* A signature that fires on known-good behavior is narrowed to exempt the specific hosts involved, through a threat exception on that one signature in one rule set. It is never disabled outright, and never exempted for every address, so the threat class stays covered everywhere else. Each narrowing is an entry in the [intrusion prevention register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/threat-prevention.yaml), under `tuning`, and the Panorama root writes it into the profile. The entry names the signature, the rule base address objects it exempts, the alerts that showed the behavior is known-good, its approver, and the date it is next reviewed. A check in the Validate infrastructure workflow fails when a narrowing exempts every address or a whole spoke, or when its review date has passed. The Security Team reviews every narrowing each quarter, removes any whose cause has gone, and files the review under `infra/network/tuning-reviews/`. The check also fails when that quarterly review is overdue. Sensor notices are tuned in Corelight's own policy under the same rule. Tuning never promotes a path to blocking, which stays under the promotion rule above.
+
+**On-premises sensors.** *Traces to NE-3.2.2.* Corelight sensors add detection where the hub firewalls do not see. The [sensor register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/sensors.yaml) places one on a tap of the data center hub pair's fabric-facing links, and one on an ACI SPAN session of the mission endpoint groups, which the fabric joins without the hub. A third sits on a tap of the IT/OT DMZ, and a fourth on a SPAN session inside the alternate site's firewall pair. No sensor sits inline, since an inline failure on those links would cut mission traffic, and an inline sensor would have to fail open. Every data center and alternate site segment is watched by a sensor, except the out-of-band networks, whose management sessions the privileged access platform records. A check in the Validate infrastructure workflow fails when a segment is unwatched without a reason, a sensor sits inline and fails closed, or the sensors exceed their license. The SPAN sessions are set at build under a change record, like the fabric's other access policies.
 
 **Passive monitoring, from Phase 3.** Nozomi Guardian sensors learn each ground segment zone's normal traffic, then alert on deviations. They never act on traffic. Each maintenance window that changes equipment ends with a re-profiling, which Fleet Operations and the Security Team approve. A re-profiling may not absorb a deviation the Security Team has not explained.
 
@@ -599,7 +601,7 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 ## 12. DNS and Email Authentication Architecture
 
-*Traces to NE-3.3.1 to NE-3.3.4, NE-3.4.3, NE-3.5.1, and NE-3.6.3.*
+*Traces to NE-3.3.1 to NE-3.3.4, NE-3.4.3, NE-3.5.1 to NE-3.5.3, and NE-3.6.3.*
 
 **Resolvers.** Infoblox NIOS appliances resolve for the data center and the alternate site. A pair of NIOS virtual appliances in Platform Prod, in separate availability zones, resolves for the cloud. Azure DNS holds only the private zones. Hosts may use no other resolver. The hubs block outbound DNS, DNS over HTTPS, and DNS over TLS to anywhere else. The [DNS register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml) names every member and its role, and the [`dns_security` role](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/dns_security) sets the Grid from it. Recursion answers only KESTREL's own ranges.
 
@@ -620,7 +622,21 @@ The template flags NE-2.11.4, NE-3.2.5, and NE-3.8.2 as reading like logs of tun
 
 The pair is built and tested on the spare stations' bench in Phase 2, and at each operating site when the fleet integrates. A check in the Validate infrastructure workflow confirms each site has a pair, serves only its own clients, and holds only private names.
 
-**Releasing a blocked domain.** Infoblox Threat Defense blocks known-malicious, newly registered, and algorithmically generated domains. A team requests a release in Jira Service Management with the business reason. The Security Team checks the domain and adds a passthru rule that expires after 30 days. A release on a Tier 0 or DMZ asset needs the ISSM's approval. The request tickets are the record of each release.
+**Threat Defense.** *Traces to NE-3.5.1.* Infoblox Threat Defense feeds reach the Grid as response policy zones, pulled by zone transfer with TSIG over the `f29-dns-threat-feed` rule. No query data goes back to Infoblox. The data center and cloud members pull each feed, and the Grid serves it to every recursive member. The [DNS register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml) lists the zones in the order the resolvers apply them:
+
+1. The release zone, which lets a released domain resolve.
+2. The CSSP's domain indicators, loaded by the Security Team as a local zone.
+3. Infoblox's base feed of known malicious and compromised domains.
+4. Its high and medium risk feeds, which carry suspicious, lookalike, and newly observed domains.
+5. Its informational feed of newly observed emergent domains.
+
+Every blocking zone answers with the sinkhole name rather than NXDOMAIN, so the host, the domain, and the time stay on record. A host that then tries to connect reaches the sinkhole address in the security monitoring segment, where the hub logs the attempt and Splunk raises it as critical. NIOS sets the order of policy zones only in Grid Manager, so the Platform Team applies the order there and confirms it after each change.
+
+**Releasing a blocked domain.** A team requests a release in Jira Service Management with the business reason. The Security Team checks the domain and adds it to the register's releases, with its ticket, its approver, and an expiry no more than 30 days out. The `dns_security` role writes each release as a passthru rule and removes it once the register drops it. A release on a Tier 0 or DMZ asset needs the ISSM's approval. A check in the Validate infrastructure workflow fails when a release has lapsed, runs longer than 30 days, or lacks the ISSM's approval where it needs it.
+
+**DNS abuse analytics.** *Traces to NE-3.5.2.* Splunk analytics read the resolvers' query records for tunneling, whether by long random labels or by many distinct names under one parent. They also look for bursts of TXT and NULL lookups, and for beaconing at a fixed interval. A parent domain whose normal traffic looks like abuse, such as a telemetry service, may be quieted for the named detections only, never for all of them. Each quieted parent is an entry in the DNS register with its reason and decision.
+
+**Dangling records.** *Traces to NE-3.5.3.* The hourly inventory sync exports every record in KESTREL's zones and every address and host name a live resource answers on. The [dangling record reconciler](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dangling_dns.py) flags an address record whose address no live resource holds, and an alias to a provider-hosted name that no live resource answers on. It follows aliases within KESTREL's own zones. Each finding is a ticket to the owning team under Resource Decommissioning Governance, which retires the record. A record kept for a resource still being built is listed with its ticket and date, and is reported again once that date passes.
 
 **Email.** KESTREL runs no email service, and the AO approved removing SI-8 (CCSD tailoring action 1). So it has no DKIM, SPF, or DMARC configuration.
 

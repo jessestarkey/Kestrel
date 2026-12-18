@@ -1,0 +1,25 @@
+# The data access baseline. DA-1.4.2, under DMP Section 2.
+#
+# Each day the report rebuilds each identity's and each segment's usual daily reads from
+# each data lake zone over the last 30 days, the DMP's baseline period. The bulk read
+# detection holds an identity with fewer than 30 days of history to its zone's average,
+# and the new-consumer detection treats any identity or segment absent from it as new.
+reports:
+  - name: Data access baseline
+    description: Each identity's and each network segment's average daily read volume from each data lake zone, and the number of days it read, over the last 30 days. The data access detections compare today's reads against it. DA-1.4.2.
+    search: >-
+      index=storage ATYP=SGET RSLT=SUCS
+      | lookup kestrel_data_zones bucket AS S3BK OUTPUT zone
+      | where isnotnull(zone)
+      | lookup kestrel_network_segments cidr AS CLIP OUTPUT segment
+      | eval pair=mvappend("identity|".SUSR, "segment|".coalesce(segment, "unknown"))
+      | mvexpand pair
+      | bin _time span=1d
+      | stats sum(CSIZ) AS bytes BY _time pair S3BK
+      | stats avg(bytes) AS avg_bytes dc(_time) AS days_seen BY pair S3BK
+      | eval identity=if(like(pair, "identity|%"), substr(pair, 10), ""), segment=if(like(pair, "segment|%"), substr(pair, 9), ""), bucket=S3BK
+      | table identity segment bucket avg_bytes days_seen
+      | outputlookup kestrel_data_access_baseline.csv
+    schedule: "40 0 * * *"
+    earliest: -30d@d
+    latest: "@d"

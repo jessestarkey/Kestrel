@@ -33,6 +33,17 @@ CASES = {
     'no automatic key rollover': ('auto_rollover: true', 'auto_rollover: false'),
     'a public record at a private address': ('    - { name: portal.kestrel.mil, address: 203.0.113.10 }\n', '    - { name: portal.kestrel.mil, address: 10.20.16.10 }\n'),
     'a public record off the access point': ('    - { name: portal.kestrel.mil, address: 203.0.113.10 }\n', '    - { name: portal.kestrel.mil, address: 203.0.113.99 }\n'),
+    'a blocking zone answering NXDOMAIN': ('infoblox-med-risk.rpz.infoblox.local, source: feed, policy: SUBSTITUTE', 'infoblox-med-risk.rpz.infoblox.local, source: feed, policy: NXDOMAIN'),
+    'the release zone after a feed': ("    - { name: release.rpz.kestrel.mil, source: local, policy: PASSTHRU, purpose: Releases the Security Team grants, each with its ticket and expiry }\n", ''),
+    'a deprecated feed': ('infoblox-base.rpz.infoblox.local', 'antimalware.rpz.infoblox.local'),
+    'a sinkhole outside the monitoring segment': ('    address: 10.10.30.250', '    address: 10.10.4.250'),
+    'the alternate site pulling feeds': ('az-nios-02.kestrel.mil]\n  # In the order', 'az-nios-02.kestrel.mil, alt-nios-01.kestrel.mil]\n  # In the order'),
+    'a release with no ticket': ('  releases: []', '  releases:\n    - { domain: new.example.com, reason: Vendor update site, approver: Security Team, granted: 2099-08-01, expires: 2099-08-20, assets: [plat-prod] }'),
+    'a release over 30 days': ('  releases: []', '  releases:\n    - { domain: new.example.com, ticket: SEC-1, reason: Vendor update site, approver: Security Team, granted: 2099-08-01, expires: 2099-10-01, assets: [plat-prod] }'),
+    'a lapsed release': ('  releases: []', '  releases:\n    - { domain: new.example.com, ticket: SEC-1, reason: Vendor update site, approver: Security Team, granted: 2027-01-01, expires: 2027-01-20, assets: [plat-prod] }'),
+    'a Tier 0 release without the ISSM': ('  releases: []', '  releases:\n    - { domain: new.example.com, ticket: SEC-1, reason: Vendor update site, approver: Security Team, granted: 2099-08-01, expires: 2099-08-20, assets: [tier0] }'),
+    'a parent quieted for every detection': ('  quiet_parents: []', '  quiet_parents:\n    - { parent: example.com, reason: Telemetry, decision: CCB-2027-001, detections: [tunneling, cardinality, beaconing] }'),
+    'a parent quieted with no reason': ('  quiet_parents: []', '  quiet_parents:\n    - { parent: example.com, decision: CCB-2027-001, detections: [beaconing] }'),
     'an internal host in the public zone': ('    - { name: portal.kestrel.mil, address: 203.0.113.10 }\n', '    - { name: dc-nios-01.kestrel.mil, address: 203.0.113.10 }\n'),
 }
 

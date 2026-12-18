@@ -1,0 +1,121 @@
+# Threat detection for KESTREL's data services. DA-1.4.1 and DA-1.4.2, under DMP Section 2
+# and infra/catalog/threat-detection.yaml.
+#
+# Defender for Storage, Defender for SQL, and Defender for open-source relational
+# databases watch the cloud stores, and their alerts reach Splunk by continuous export.
+# StorageGRID's audit log covers the data lake zones, and these searches read its message
+# fields: ATYP the operation, S3BK the bucket, CLIP the client address, SUSR the
+# identity, CSIZ the bytes, and RSLT the result. Each zone's bucket and the segments it
+# admits come from infra/network/segments.yaml through the kestrel_data_zones
+# lookup, and the daily baseline report keeps each identity's usual reads. The thresholds
+# are the DMP's, and threat-detection.yaml holds the same numbers for the check.
+detections:
+  - name: Defender alert on a data service
+    description: Defender for Storage, Defender for SQL, or Defender for open-source relational databases raised an alert, such as access from an unusual location or a suspicious address, an unusual amount of data extracted, or a brute force attempt. The CSSP triages it with the store's data owner under the DMP's investigation workflow. DA-1.4.1.
+    search: >-
+      index=alerts Type=SecurityAlert (AlertType="Storage.*" OR AlertType="SQL.*")
+      | stats count values(AlertName) AS alerts values(AlertSeverity) AS alert_severity latest(_time) AS last_seen BY CompromisedEntity AlertType
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [CompromisedEntity, AlertType]
+    drilldown:
+      name: Defender data service alerts for the resource over the last week
+      search: index=alerts Type=SecurityAlert CompromisedEntity="$CompromisedEntity$" earliest=-7d
+
+  - name: Bulk read from a data lake zone
+    description: One identity read more than ten times its usual daily volume from a data lake zone today. The usual volume is its average over the baseline report's last 30 days, and an identity with fewer days of history is held to the zone's own average. The data owner says whether the work had a business reason. DA-1.4.2.
+    search: >-
+      index=storage ATYP=SGET RSLT=SUCS earliest=@d
+      | lookup kestrel_data_zones bucket AS S3BK OUTPUT zone
+      | where isnotnull(zone)
+      | stats sum(CSIZ) AS bytes_today BY SUSR S3BK zone
+      | lookup kestrel_data_access_baseline.csv identity AS SUSR bucket AS S3BK OUTPUT avg_bytes days_seen
+      | eventstats avg(avg_bytes) AS zone_avg BY S3BK
+      | eval usual=if(days_seen >= 30, avg_bytes, zone_avg), multiple=round(bytes_today / usual, 1)
+      | where isnotnull(usual) AND multiple > 10
+      | eval pattern="bulk read"
+    severity: high
+    security_domain: threat
+    schedule: "*/30 * * * *"
+    earliest: "@d"
+    suppress_fields: [SUSR, S3BK]
+    drilldown:
+      name: The identity's reads from the zone today
+      search: index=storage ATYP=SGET SUSR="$SUSR$" S3BK="$S3BK$" earliest=@d
+
+  - name: Data lake zone reached from a segment it does not admit
+    description: A request reached a data lake zone from a network segment its design does not admit, whether or not the bucket policy refused it. A request from the other payload vendor's team crosses the vendor split and is raised at high severity even when denied, since the bucket policy is then the only thing holding the line. DA-1.4.2.
+    search: >-
+      index=storage ATYP IN (SGET, SPUT, SDEL, SHEA)
+      | lookup kestrel_data_zones bucket AS S3BK OUTPUT zone admits vendor AS zone_vendor
+      | where isnotnull(zone)
+      | lookup kestrel_network_segments cidr AS CLIP OUTPUT segment AS src_segment
+      | lookup kestrel_segment_vendors segment AS src_segment OUTPUT vendor AS src_vendor
+      | where isnull(admits) OR isnull(mvfind(split(admits, " "), "^".src_segment."$"))
+      | eval pattern=if(isnotnull(src_vendor) AND isnotnull(zone_vendor) AND mvindex(src_vendor, 0) != zone_vendor, "crosses the payload vendor split", "segment the zone does not admit")
+      | stats count AS requests values(RSLT) AS results values(ATYP) AS operations BY SUSR CLIP src_segment S3BK zone pattern
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [CLIP, S3BK]
+    drilldown:
+      name: The address's requests to the zone over the last day
+      search: index=storage CLIP="$CLIP$" S3BK="$S3BK$" earliest=-24h
+
+  - name: Data lake zone reached by a new identity or segment
+    description: An identity, or a segment, read a data lake zone without having read it in the last 30 days, the baseline report's window. A new consumer may be a legitimate new workload, which the owning team confirms against its intake record, or a stolen identity exploring. DA-1.4.2.
+    search: >-
+      index=storage ATYP=SGET RSLT=SUCS
+      | lookup kestrel_data_zones bucket AS S3BK OUTPUT zone
+      | where isnotnull(zone)
+      | lookup kestrel_network_segments cidr AS CLIP OUTPUT segment AS src_segment
+      | stats count AS reads sum(CSIZ) AS bytes BY SUSR src_segment S3BK zone
+      | lookup kestrel_data_access_baseline.csv identity AS SUSR bucket AS S3BK OUTPUT days_seen AS identity_days
+      | lookup kestrel_data_access_baseline.csv segment AS src_segment bucket AS S3BK OUTPUT days_seen AS segment_days
+      | where isnull(identity_days) OR isnull(segment_days)
+      | eval pattern=if(isnull(identity_days), "new identity", "new segment")
+    severity: medium
+    security_domain: access
+    schedule: "*/30 * * * *"
+    earliest: -30m
+    suppress_fields: [SUSR, S3BK]
+    drilldown:
+      name: The identity's reads over the last day
+      search: index=storage SUSR="$SUSR$" earliest=-24h
+
+  - name: Data store permissions changed outside the pipeline
+    description: A person, rather than the deployment pipeline's identity, changed a role assignment on a cloud data store, or granted a role inside a managed database. Every data store permission is set by code, so a manual change is either an emergency to record or an escalation against the data plane. DA-1.4.2.
+    search: >-
+      (index=azure Type=AzureActivity ActivityStatusValue=Success OperationNameValue IN ("MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE", "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/DELETE") Caller="*@*"
+        (_ResourceId="*/microsoft.storage/storageaccounts/*" OR _ResourceId="*/microsoft.sql/servers/*" OR _ResourceId="*/microsoft.dbforpostgresql/flexibleservers/*" OR _ResourceId="*/microsoft.search/searchservices/*"))
+      OR (index=azure Type=AzureDiagnostics ResourceProvider="MICROSOFT.DBFORPOSTGRESQL" Category="PostgreSQLLogs" "AUDIT:" ("GRANT" OR "ALTER ROLE" OR "CREATE ROLE"))
+      | eval who=coalesce(Caller, "database session"), store=coalesce(_ResourceId, Resource), pattern="permission change outside the pipeline"
+      | stats count values(OperationNameValue) AS operations latest(_time) AS last BY who store pattern
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [who, store]
+    drilldown:
+      name: Permission changes on the store over the last week
+      search: index=azure ("$store$") (OperationNameValue="MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/*" OR "AUDIT:") earliest=-7d
+
+  - name: Data store detection gone quiet
+    description: A data store that is watched by its audit records has sent none for a day, so its threat detection has stopped seeing it. The Platform Team restores the store's log path, and the CSSP is told the store is unwatched until it returns. DA-1.4.1.
+    search: >-
+      | inputlookup kestrel_data_zones where zone=*
+      | stats values(bucket) AS bucket BY zone
+      | mvexpand bucket
+      | join type=left bucket [ search index=storage earliest=-24h | stats latest(_time) AS last BY S3BK | rename S3BK AS bucket ]
+      | where isnull(last)
+    severity: medium
+    security_domain: audit
+    schedule: "15 */4 * * *"
+    earliest: -24h
+    suppress_fields: [bucket]
+    drilldown:
+      name: The bucket's audit records over the last week
+      search: index=storage S3BK="$bucket$" earliest=-7d

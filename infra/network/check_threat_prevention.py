@@ -1,4 +1,4 @@
-"""Check KESTREL's intrusion prevention settings. NE-3.2.1, NE-3.2.3, and NE-3.2.4.
+"""Check KESTREL's intrusion prevention settings. NE-3.2.1, NE-3.2.3 to NE-3.2.5.
 
 The rules:
   (1) The subscription sits under a contract in the license register, and content
@@ -11,6 +11,11 @@ The rules:
   (5) A path in alert mode records when it started, a promotion window of at most 30
       days, and its approver. Once the window has passed on the demo clock, it fails
       unless the board extended it.
+  (6) Signature tuning (NE-3.2.5). Each narrowing exempts named rule base addresses from
+      one signature in one rule set, never every address, and names its alerts, its
+      approver, and a review date the clock has not passed. The quarterly review is
+      filed within its cadence: the latest record is no older than 92 days, or the first
+      review is not yet due. A review record names every narrowing it decided.
 
 Run from the repository root: python infra/network/check_threat_prevention.py [register]
 """
@@ -92,6 +97,47 @@ for p, m in modes.items():
     ext = m.get('extension')
     if (clock - since).days > days and not (ext and re.fullmatch(r'CCB-\d{4}-\d{3}', str(ext.get('decision', ''))) and dt.date.fromisoformat(str(ext['until'])) >= clock):
         errors.append(f'{p}: in alert since {since}, past its {days} days, with no board extension')
+
+# (6) Signature tuning. NE-3.2.5.
+tu = tp.get('tuning') or {}
+if tu.get('cadence') != 'quarterly' or not tu.get('approver'):
+    errors.append('tuning: reviewed quarterly, with a named approver')
+for n in tu.get('narrowings') or []:
+    tid = n.get('threat_id', '?')
+    if n.get('profile') not in ('vulnerability', 'spyware', 'sensor') or n.get('rule_set') not in tp['rule_sets'] and n.get('profile') != 'sensor':
+        errors.append(f'{tid}: a narrowing names its profile and rule set')
+    ex = n.get('exempt') or []
+    if not ex or any(a in ('any', 'all') or a not in rb['addresses'] for a in ex):
+        errors.append(f'{tid}: a narrowing exempts named rule base addresses, never every address')
+    elif any(int(str(rb['addresses'][a]).split('/')[1] if '/' in str(rb['addresses'][a]) else 32) < 27 for a in ex):
+        errors.append(f'{tid}: a narrowing exempts hosts, so each address object holds at most 32 addresses')
+    for f in ('signature', 'reason', 'alerts', 'approver', 'decided'):
+        if not n.get(f):
+            errors.append(f'{tid}: a narrowing needs its {f}')
+    try:
+        if dt.date.fromisoformat(str(n.get('review_by'))) < clock:
+            errors.append(f"{tid}: its review fell due on {n['review_by']}")
+    except ValueError:
+        errors.append(f'{tid}: a narrowing needs the date it is next reviewed')
+rec_dir = os.path.join(os.path.dirname(sys.argv[1]) if len(sys.argv) > 1 else HERE, tu.get('records') or 'tuning-reviews')
+records = sorted(f for f in (os.listdir(rec_dir) if os.path.isdir(rec_dir) else []) if re.fullmatch(r'\d{4}-q[1-4]\.yaml', f))
+done = []
+for f in records:
+    r = yaml.safe_load(open(os.path.join(rec_dir, f), encoding='utf-8'))
+    try:
+        done.append(dt.date.fromisoformat(str(r.get('completed'))))
+    except ValueError:
+        errors.append(f'{f}: a filed review needs its completion date')
+    decided = {x.get('threat_id') for x in r.get('narrowings') or []}
+    for n in tu.get('narrowings') or []:
+        if f == records[-1] and n.get('decided') and str(n['decided']) <= str(r.get('completed')) and n.get('threat_id') not in decided:
+            errors.append(f"{f}: does not decide narrowing {n.get('threat_id')}")
+try:
+    first = dt.date.fromisoformat(str(tu.get('first_review_due')))
+    if (done and (clock - max(done)).days > 92) or (not done and first < clock):
+        errors.append('tuning: the quarterly review is overdue')
+except ValueError:
+    errors.append('tuning: needs the date its first review is due')
 
 if errors:
     print('\n'.join(errors))

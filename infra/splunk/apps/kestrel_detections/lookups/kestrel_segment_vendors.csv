@@ -1,0 +1,7 @@
+segment,vendor
+mt1-prod,Payload Vendor A
+mt1-devtest,Payload Vendor A
+mt2-prod,Payload Vendor B
+mt2-devtest,Payload Vendor B
+dc-mt1-data-lake,Payload Vendor A
+dc-mt2-data-lake,Payload Vendor B

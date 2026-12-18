@@ -1,0 +1,61 @@
+# Application-layer attack attempts the WAF's own rules do not name. DE-2.6.2.
+#
+# The WAF's firewall log records its rule matches (DE-2.6.1), and edge-bots.yaml raises
+# its bot blocks. These read the access log, which Application Gateway writes for every
+# request it evaluated, for the attempts a signature misses: malformed and smuggled
+# requests the gateway refuses before routing, automation tools the bot rule set let
+# through, and credential stuffing spread across many addresses so no one address trips
+# the sign-in limit. Each finding names its pattern, so the attempt is a record with its
+# source and what it matched. Sign-in paths come from infra/network/waf.yaml through the
+# kestrel_sign_in_paths lookup. Column names are Microsoft's for AGWAccessLogs.
+detections:
+  - name: Malformed or smuggled requests at the edge
+    description: A client sent requests the gateway refused as malformed, or used an HTTP version no KESTREL client uses. Conflicting length headers, oversized headers, and HTTP/1.0 or older are how request smuggling and protocol abuse are attempted, so the Security Team reads the original request lines before deciding. DE-2.6.2.
+    search: >-
+      index=edge Type=AGWAccessLogs (HttpStatus=400 OR NOT HttpVersion IN ("HTTP/1.1", "HTTP/2.0"))
+      | eval pattern=case(HttpStatus=400 AND ServerRouted="", "refused before routing", HttpStatus=400, "refused by the backend as malformed", true(), "legacy HTTP version ".HttpVersion)
+      | stats count AS requests values(pattern) AS patterns values(OriginalRequestUriWithArgs) AS requests_seen dc(Host) AS hosts BY ClientIp
+      | where requests >= 10
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [ClientIp]
+    drilldown:
+      name: Everything the client sent to the edge over the last day
+      search: index=edge Type IN (AGWAccessLogs, AGWFirewallLogs) ClientIp="$ClientIp$" earliest=-24h
+
+  - name: Automation tool reached a KESTREL application
+    description: A request whose user agent names a scanner or scripting library, or carries none, was answered by an application rather than blocked. KESTREL's users reach the applications only through browsers and the partner systems' registered clients, so the Security Team checks whether the address belongs to an authorized test. DE-2.6.2.
+    search: >-
+      index=edge Type=AGWAccessLogs HttpStatus<400
+      | eval ua=lower(coalesce(UserAgent, ""))
+      | eval pattern=case(ua="" OR ua="-", "no user agent", match(ua, "sqlmap|nikto|nmap|masscan|zgrab|nuclei|gobuster|dirbuster|wpscan|acunetix|burp"), "scanner ".ua, match(ua, "python-requests|curl/|wget/|go-http-client|libwww-perl|okhttp|java/"), "scripting library ".ua)
+      | where isnotnull(pattern)
+      | stats count AS answered values(pattern) AS patterns values(RequestUri) AS paths BY ClientIp Host
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [ClientIp, Host]
+    drilldown:
+      name: The client's requests over the last day
+      search: index=edge Type=AGWAccessLogs ClientIp="$ClientIp$" earliest=-24h
+
+  - name: Credential stuffing spread across addresses
+    description: Sign-in requests to one application failed from many addresses at once, each staying under the per-client limit. That is the shape of credential stuffing from a botnet, so the Security Team checks the accounts tried in the identity provider's sign-in log for any success. DE-2.6.2.
+    search: >-
+      index=edge Type=AGWAccessLogs HttpMethod=POST
+      | lookup kestrel_sign_in_paths path AS RequestUri OUTPUT application
+      | where isnotnull(application) AND HttpStatus IN (400, 401, 403, 429)
+      | stats count AS failures dc(ClientIp) AS addresses BY application Host
+      | where addresses >= 20 AND failures >= 100
+      | eval pattern="distributed sign-in failures"
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [application]
+    drilldown:
+      name: Failed sign-in requests to the application over the last day
+      search: index=edge Type=AGWAccessLogs HttpMethod=POST Host="$Host$" HttpStatus IN (400, 401, 403, 429) earliest=-24h

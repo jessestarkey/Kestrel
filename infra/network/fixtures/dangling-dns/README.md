@@ -1,0 +1,1 @@
+These exports are a notional sample, shaped like the Grid's WAPI record export, Azure DNS's record sets, the output of `infra/inventory/queries/dns-targets.kql`, and the held-record list. They exist so `test_dangling_dns.py` can prove the reconciler sorts each case correctly. KESTREL is fictional, and none of these records exist.

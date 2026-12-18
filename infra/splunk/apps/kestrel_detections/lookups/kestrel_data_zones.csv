@@ -1,0 +1,5 @@
+bucket,zone,vendor,admits
+kestrel-mt1-data-lake,dc-mt1-data-lake,Payload Vendor A,dc-app-hosts dc-backup dc-ml-training-zone dc-vulnerability-scanning it-ot-dmz mt1-prod plat-prod
+kestrel-mt2-data-lake,dc-mt2-data-lake,Payload Vendor B,dc-app-hosts dc-backup dc-ml-training-zone dc-vulnerability-scanning it-ot-dmz mt2-prod plat-prod
+kestrel-ml-training,dc-ml-training-zone,,dc-app-hosts dc-backup dc-vulnerability-scanning plat-prod
+kestrel-shared-reports,dc-shared-reports,,dc-app-hosts dc-backup dc-vulnerability-scanning mt1-prod mt2-prod plat-prod

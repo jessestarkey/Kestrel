@@ -1,0 +1,143 @@
+# Threat detection for KESTREL's data services. DA-1.4.1 to DA-1.4.3, under DMP Section 2.
+#
+# One entry per store in stores.yaml, saying what watches the shape of its data access:
+#   native      the cloud provider's threat detection plan, enabled in every spoke
+#               subscription by infra/landing-zone/spoke/defender.tf
+#   log-based   Splunk Enterprise Security detections over the store's own audit records,
+#               named from infra/splunk/detections
+#   elsewhere   the store holds no mission data, and another outcome's detection watches
+#               it, named with that outcome
+# A store may be both native and log-based. Each mission store names its data owner, who
+# joins every investigation of a finding about it, since only the owner can say whether
+# an account had a business reason to read the data. check_threat_detection.py holds this
+# file to stores.yaml, the Defender plans in code, the detections, and the DMP.
+#
+# NOTIONAL: KESTREL is fictional. Owners are named by role, as the DMP names them.
+
+# The Defender plans each spoke subscription enables (DA-1.4.1). Each was confirmed
+# generally available in Azure Government on Microsoft's support matrix. Sensitive data
+# threat detection is not available there, so the storage plan runs without it.
+defender_plans:
+  StorageAccounts: Defender for Storage, per storage account
+  SqlServers: Defender for Azure SQL databases
+  OpenSourceRelationalDatabases: Defender for open-source relational databases, for the PostgreSQL flexible servers
+
+# The thresholds the access detections enforce (DA-1.4.2). The DMP states the same numbers,
+# and the check fails if the plan, this file, or the detections differ.
+thresholds:
+  baseline_days: 30
+  volume_multiple: 10
+
+# The investigation workflow (DA-1.4.3). The DMP's Section 2 and the IRP's Section 2 state
+# it in prose, and every finding's ticket carries these fields.
+investigation:
+  triaged_by: CSSP
+  joined_by: data owner
+  evidence:
+    - The finding and its drilldown records, exported to the evidence store at triage
+    - The identity's sign-in records and its role and bucket policy grants at the time
+    - The store's own audit records for the identity across the finding's window and the 7 days before it
+    - The data owner's statement of whether the access had a business reason
+  close_as: [explained, false positive, incident]
+  escalate_when:
+    - The data owner finds no business reason for the access
+    - Data left a zone outside its named release paths
+    - A request crossed the payload vendor split and the bucket policy admitted it
+    - The identity's credentials are suspected stolen
+
+stores:
+  - store: kestrel-mt1-data-lake
+    detection: [log-based]
+    detections: [Bulk read from a data lake zone, Data lake zone reached from a segment it does not admit, Data lake zone reached by a new identity or segment, Data store detection gone quiet]
+    data_owner: Mission Team 1's mission lead
+  - store: kestrel-mt2-data-lake
+    detection: [log-based]
+    detections: [Bulk read from a data lake zone, Data lake zone reached from a segment it does not admit, Data lake zone reached by a new identity or segment, Data store detection gone quiet]
+    data_owner: Mission Team 2's mission lead
+  - store: kestrel-ml-training
+    detection: [log-based]
+    detections: [Bulk read from a data lake zone, Data lake zone reached from a segment it does not admit, Data lake zone reached by a new identity or segment, Data store detection gone quiet]
+    data_owner: The ML Team lead, with the mission lead whose zone released the records
+  - store: kestrel-shared-reports
+    detection: [log-based]
+    detections: [Bulk read from a data lake zone, Data lake zone reached from a segment it does not admit, Data lake zone reached by a new identity or segment, Data store detection gone quiet]
+    data_owner: Both intelligence mission leads
+  - store: vuln-database
+    detection: [native, log-based]
+    plan: OpenSourceRelationalDatabases
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: Security Team lead
+  - store: confluence-database
+    detection: [native, log-based]
+    plan: OpenSourceRelationalDatabases
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: Program Office (PMO ISSE)
+  - store: evidence-repository
+    detection: [native, log-based]
+    plan: StorageAccounts
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: Program Office (PMO ISSE)
+  - store: confluence-shared-home
+    detection: [native, log-based]
+    plan: StorageAccounts
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: Program Office (PMO ISSE)
+  - store: backup-store
+    detection: [native, log-based]
+    plan: StorageAccounts
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: Platform Team lead
+  - store: portal-database
+    detection: [native, log-based]
+    plan: SqlServers
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: Mission Team 1's mission lead
+  # Azure AI Search has no Defender plan, so its own logs are the record. The role change
+  # detection covers its permissions, and its query analytics come when the index is built.
+  - store: report-index
+    detection: [log-based]
+    detections: [Data store permissions changed outside the pipeline]
+    data_owner: Both intelligence mission leads
+  - store: aml-training
+    detection: [native, log-based]
+    plan: StorageAccounts
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: The ML Team lead
+  - store: foundation-model
+    detection: [native, log-based]
+    plan: StorageAccounts
+    detections: [Defender alert on a data service, Data store permissions changed outside the pipeline]
+    data_owner: The ML Team lead
+  - store: aci-agent-tools
+    detection: [log-based]
+    detections: [Data store permissions changed outside the pipeline]
+    data_owner: Mission Team 2's mission lead
+  - store: prior-collection
+    detection: [elsewhere]
+    covered_by: Host and Endpoint Logging (DE-2.5) and Endpoint Detection (DI-5.4) on the media intake station, which holds files only until the Data Team curates them into a zone
+    data_owner: Data Team lead
+  - store: fleet-storage-modules
+    detection: [elsewhere]
+    covered_by: OT/Legacy Passive Monitoring (NE-3.8) at each operating site, from Phase 3
+    data_owner: Fleet Operations lead
+  - store: model-registry
+    detection: [elsewhere]
+    covered_by: Container and Orchestration Platform Logging (DE-2.3), which records every registry pull
+  - store: source-repository
+    detection: [elsewhere]
+    covered_by: Application/API Logging (DE-2.4) of the source control audit events, and the push scanning of DA-1.5
+  - store: service-desk
+    detection: [elsewhere]
+    covered_by: Application/API Logging (DE-2.4)
+  - store: security-monitoring
+    detection: [elsewhere]
+    covered_by: Audit Log Integrity Protection (DE-3.3), which watches every index's retention, deletion, and export settings
+  - store: secrets-vaults
+    detection: [elsewhere]
+    covered_by: Secrets Vault Protection and Monitoring (DA-3.12), with Defender for Key Vault
+  - store: hsms
+    detection: [elsewhere]
+    covered_by: Data Service Logging (DE-2.2) of the HSM audit records
+  - store: identity-provider
+    detection: [elsewhere]
+    covered_by: Identity Threat Detection (DE-1.8)

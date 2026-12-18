@@ -407,6 +407,14 @@ def render():
         'kestrel_ot_devices', {'filename': 'kestrel_ot_devices.csv'}) + stanza(
         'kestrel_ppsm', {'filename': 'kestrel_ppsm.csv'})
 
+    # Reports, dashboards, and the lookups the network and data detections read, from
+    # views.py. NE-3.1.2, NE-3.5.2, DE-2.6.2, DE-2.7.4, DE-2.7.5, and DA-1.4.2.
+    from views import render_views
+    vfiles, reports, vtrans = render_views(network_places())
+    files.update(vfiles)
+    files['kestrel_detections/default/savedsearches.conf'] += reports
+    files['kestrel_detections/default/transforms.conf'] += vtrans
+
     # Universal forwarder inputs, one app per source that names inventory groups. DE-2.1.
     for x in s['sources']:
         if x.get('forward'):

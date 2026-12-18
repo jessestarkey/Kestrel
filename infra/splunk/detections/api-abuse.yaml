@@ -1,0 +1,67 @@
+# API abuse, tracked per caller. DE-2.6.3, beneath NE-2.6.7 and NE-2.6.8.
+#
+# api-gateway.yaml raises refusals per API. These follow one caller across them. API
+# Management logs every call with the client certificate fingerprint the edge verified
+# (the azuremonitor diagnostic in infra/landing-zone/edge), so a caller is its
+# certificate, not the edge address every call shares. Each finding names its pattern.
+# Repeated authorization failures from one caller come first, since they show
+# object-identifier enumeration. Column names are Microsoft's for ApiManagementGatewayLogs.
+detections:
+  - name: One API caller refused authorization repeatedly
+    description: One partner certificate was refused authorization on many calls, or on many different object identifiers. A registered caller reaching for records outside its nation's release is enumerating object identifiers, so the owning team suspends the partner's registration while the Security Team asks its sponsor. DE-2.6.3.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ResponseCode IN (401, 403)
+      | rex field=RequestHeaders "X-Kestrel-Client-Fingerprint\W+(?<caller>[0-9A-Fa-f]{40})"
+      | eval caller=coalesce(caller, "unverified"), object_id=mvindex(split(Url, "/"), -1)
+      | stats count AS refused dc(object_id) AS objects values(OperationId) AS operations BY caller ApiId
+      | where refused >= 10 OR objects >= 5
+      | eval pattern="repeated authorization failures"
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The caller's calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs RequestHeaders="*$caller$*" earliest=-24h
+
+  - name: API caller walking sequential object identifiers
+    description: One caller requested a run of numeric object identifiers in close sequence, or many distinct records in a short time, whatever the responses. Scraping and enumeration look like this even when every call succeeds, so the Security Team compares the volume with what the partner's mission needs. DE-2.6.3.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs Method=GET
+      | rex field=RequestHeaders "X-Kestrel-Client-Fingerprint\W+(?<caller>[0-9A-Fa-f]{40})"
+      | eval caller=coalesce(caller, "unverified"), object_id=tonumber(mvindex(split(Url, "/"), -1))
+      | sort 0 caller OperationId _time
+      | streamstats current=f last(object_id) AS prev_id BY caller OperationId
+      | eval step=if(isnotnull(object_id) AND object_id - prev_id == 1, 1, 0)
+      | stats count AS calls dc(Url) AS distinct_urls sum(step) AS sequential BY caller ApiId OperationId
+      | where sequential >= 20 OR distinct_urls >= 300
+      | eval pattern=if(sequential >= 20, "sequential object identifiers", "bulk distinct records")
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [caller, OperationId]
+    drilldown:
+      name: The caller's calls to the operation over the last day
+      search: index=edge Type=ApiManagementGatewayLogs OperationId="$OperationId$" RequestHeaders="*$caller$*" earliest=-24h
+
+  - name: API caller throttled or over quota repeatedly
+    description: One caller hit its per-certificate limit in most of the last hour, not in one burst. A partner client stuck in a retry loop does this, and so does a stolen certificate being used for collection, so the owning team contacts the nation's sponsor. DE-2.6.3.
+    search: >-
+      index=edge Type=ApiManagementGatewayLogs ResponseCode IN (429, 403) LastErrorReason IN ("RateLimitExceeded", "QuotaExceeded")
+      | rex field=RequestHeaders "X-Kestrel-Client-Fingerprint\W+(?<caller>[0-9A-Fa-f]{40})"
+      | eval caller=coalesce(caller, "unverified")
+      | bin _time span=5m
+      | stats count AS refused BY caller ApiId _time
+      | stats count AS windows sum(refused) AS refused BY caller ApiId
+      | where windows >= 8
+      | eval pattern="sustained rate-limit refusals"
+    severity: low
+    security_domain: network
+    schedule: "0 * * * *"
+    earliest: -60m
+    suppress_fields: [caller, ApiId]
+    drilldown:
+      name: The caller's refused calls over the last day
+      search: index=edge Type=ApiManagementGatewayLogs ResponseCode=429 RequestHeaders="*$caller$*" earliest=-24h

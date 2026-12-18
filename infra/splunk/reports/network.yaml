@@ -1,0 +1,47 @@
+# Network reports. DE-2.7.4 and DE-2.7.5.
+#
+# The stitching report joins the records that describe one connection: the firewall's
+# traffic log, which carries the session, the matched rule, the user, and both sides of
+# any address translation, the sensors' connection record, the cloud flow analytics, the
+# firewall's URL log for web sessions, and the resolver's answer that named the
+# destination. A connection is keyed on its source, destination, port, and transport,
+# and on the translated tuple too where the firewall rewrote it, so the records seen on
+# both sides of a NAT join one session. Each stitched record lands in the network index
+# under source kestrel:network-session, written by collect as a summary, which Splunk
+# does not count against the license. Field names are the Palo Alto, Corelight, and
+# Microsoft add-ons' own, confirmed against the first records.
+reports:
+  - name: Stitched network sessions
+    description: One record per connection, joining the firewall, sensor, flow analytics, URL, and resolver records that describe it, with the segment at each end. Downstream analysis reads this record rather than four fragments. DE-2.7.4.
+    search: >-
+      (index=pan sourcetype IN ("pan:traffic", "pan:threat")) OR (index=corelight sourcetype="corelight_conn") OR (index=network Type="NTANetAnalytics")
+      | where sourcetype!="pan:threat" OR log_subtype="url"
+      | eval src=coalesce(src_ip, 'id.orig_h', SrcIp), dest=coalesce(dest_ip, 'id.resp_h', DestIp), dest_port=coalesce(dest_port, 'id.resp_p', DestPort), transport=lower(coalesce(transport, proto, L4Protocol))
+      | eval keys=mvappend(src."|".dest."|".dest_port."|".transport, if(isnotnull(src_translated_ip) OR isnotnull(dest_translated_ip), coalesce(src_translated_ip, src)."|".coalesce(dest_translated_ip, dest)."|".coalesce(dest_translated_port, dest_port)."|".transport, null()))
+      | mvexpand keys
+      | stats values(session_id) AS session_id values(sourcetype) AS seen_by values(rule) AS rule values(app) AS app values(user) AS user values(action) AS action max(bytes) AS bytes values(uid) AS sensor_uid values(url) AS url values(src) AS src values(dest) AS dest values(dest_port) AS dest_port values(transport) AS transport values(src_translated_ip) AS src_nat values(dest_translated_ip) AS dest_nat min(_time) AS start max(_time) AS end BY keys
+      | eval session=coalesce(mvindex(session_id, 0), keys)
+      | stats values(seen_by) AS seen_by values(rule) AS rule values(app) AS app values(user) AS user values(action) AS action max(bytes) AS bytes values(sensor_uid) AS sensor_uid values(url) AS url values(src_nat) AS src_nat values(dest_nat) AS dest_nat min(start) AS start max(end) AS end first(src) AS src first(dest) AS dest first(dest_port) AS dest_port first(transport) AS transport BY session
+      | join type=left max=1 src dest [ search index=dns sourcetype="infoblox:dns" answer=* earliest=-2h | stats latest(query) AS dest_name BY src answer | rename answer AS dest ]
+      | lookup kestrel_network_segments cidr AS src OUTPUT segment AS src_segment site AS src_site
+      | lookup kestrel_network_segments cidr AS dest OUTPUT segment AS dest_segment site AS dest_site
+      | eval _time=start, sources=mvcount(seen_by)
+      | collect index=network source="kestrel:network-session" marker="kestrel_report=network-session"
+    schedule: "*/10 * * * *"
+    earliest: -20m
+    latest: -10m
+
+  - name: Network conversation baseline
+    description: Each day, the conversations the network carries between segments and to outside, with the day each was first and last seen, how many days it appeared, and its usual daily volume. The flow analytics dashboard reads it to mark first-seen conversations and unexpected egress. DE-2.7.5.
+    search: >-
+      index=network source="kestrel:network-session" earliest=-1d@d latest=@d
+      | eval src_segment=coalesce(src_segment, "unknown"), dest_place=coalesce(dest_segment, dest_name, dest)
+      | stats sum(bytes) AS bytes min(_time) AS first_seen max(_time) AS last_seen BY src_segment dest_place dest_port transport
+      | eval days=1
+      | inputlookup append=true kestrel_conversation_baseline.csv
+      | stats min(first_seen) AS first_seen max(last_seen) AS last_seen sum(days) AS days avg(bytes) AS bytes BY src_segment dest_place dest_port transport
+      | where last_seen >= relative_time(now(), "-90d@d")
+      | outputlookup kestrel_conversation_baseline.csv
+    schedule: "20 1 * * *"
+    earliest: -1d@d
+    latest: "@d"

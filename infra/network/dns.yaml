@@ -70,13 +70,57 @@ outside_names:
 
 # Named destinations the resolvers refuse, as a local response policy zone answering
 # NXDOMAIN, so a host cannot resolve a public encrypted resolver to bypass the Grid.
-# Threat Defense's category feeds join as their own policy zones in Phase 2 (NE-3.5).
+# Threat Defense's category feeds are their own policy zones, under threat_defense below.
 # Every hit is logged under the response policy zone logging category DE-2.7.3 turned on.
 policy_zone:
   name: rpz.kestrel.mil
   policy: GIVEN
   severity: MAJOR
   block: [dns.google, cloudflare-dns.com, one.one.one.one, dns.quad9.net, doh.opendns.com, dns.nextdns.io, mozilla.cloudflare-dns.com]
+
+# Managed DNS threat protection (NE-3.5.1), under CMP Section 12. Infoblox Threat Defense
+# feeds reach the Grid as response policy zones, pulled by zone transfer with TSIG over
+# the f29-dns-threat-feed rule, and no query data goes back to Infoblox. The members on
+# that rule's networks pull each feed, and the Grid serves it to every recursive member.
+#
+# Every zone that blocks answers with the sinkhole name rather than NXDOMAIN, so the host,
+# the domain, and the time stay on record, and any connection the host then tries reaches
+# the sinkhole address in the security monitoring segment, where the hub and the sensors
+# log it. The release zone comes first and lets a released domain resolve. Each release
+# expires within 30 days, and one on a Tier 0 or DMZ asset needs the ISSM.
+#
+# The feed names are Infoblox's current ones. The older base, antimalware, ransomware, and
+# malware-dga zones are deprecated and no longer sync. NIOS sets the order of policy zones
+# only in Grid Manager, so the order below is applied there and confirmed on the Grid.
+threat_defense:
+  sinkhole:
+    name: sinkhole.kestrel.mil
+    address: 10.10.30.250
+    segment: dc-security-monitoring
+  tsig_key: infoblox-threat-defense-feed
+  pulled_by: [dc-nios-01.kestrel.mil, dc-nios-02.kestrel.mil, az-nios-01.kestrel.mil, az-nios-02.kestrel.mil]
+  # In the order the resolvers apply them. The first match wins.
+  zones:
+    - { name: release.rpz.kestrel.mil, source: local, policy: PASSTHRU, purpose: Releases the Security Team grants, each with its ticket and expiry }
+    - { name: cssp.rpz.kestrel.mil, source: local, policy: SUBSTITUTE, severity: CRITICAL, purpose: The CSSP's domain indicators, loaded by the Security Team }
+    - { name: infoblox-base.rpz.infoblox.local, source: feed, policy: SUBSTITUTE, severity: CRITICAL, purpose: Known malicious and compromised domains, such as malware, ransomware, and command and control }
+    - { name: infoblox-high-risk.rpz.infoblox.local, source: feed, policy: SUBSTITUTE, severity: MAJOR, purpose: Suspicious, lookalike, and newly observed domains with high threat and confidence scores }
+    - { name: infoblox-med-risk.rpz.infoblox.local, source: feed, policy: SUBSTITUTE, severity: MAJOR, purpose: The same classes at medium scores }
+    - { name: infoblox-informational.rpz.infoblox.local, source: feed, policy: SUBSTITUTE, severity: WARNING, purpose: Newly observed emergent domains, which KESTREL has no business reaching before they age }
+  # Each release, added by the Security Team from a Jira Service Management request. An
+  # entry past its expiry fails the check until it is removed or renewed with a new ticket.
+  releases: []
+
+# DNS abuse analytics (NE-3.5.2). The Splunk detections in
+# infra/splunk/detections/dns-threats.yaml look for tunneling, beaconing, and payload
+# lookups in the resolvers' query records. A parent domain whose normal traffic looks like
+# abuse is quieted here for the named detections only, never for all of them, and render.py
+# writes this list into the kestrel_dns_quiet_parents lookup. Each entry names the
+# Security Team's reason and the decision that approved it. A parent is quieted only once
+# a finding about it has been explained, so the list starts empty.
+abuse_monitoring:
+  detections: [tunneling, cardinality, beaconing]
+  quiet_parents: []
 
 # KESTREL's public names (NE-3.3.3). The zone is held on the Grid Master as a hidden
 # primary in its own view, signed there with CNSA's P-384 curve, and served to the public

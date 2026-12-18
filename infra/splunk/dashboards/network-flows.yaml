@@ -1,0 +1,48 @@
+# Network traffic flow analytics. DE-2.7.5.
+#
+# A standing view of what the network carries, read from the stitched session records
+# (DE-2.7.4) and the conversation baseline report. It describes what is normal: top
+# talkers, protocol and volume against the baseline, conversations seen for the first
+# time, and egress to destinations the baseline has never held. It raises no finding of
+# its own, since deciding what is malicious belongs to the detection content.
+id: kestrel_network_flows
+label: KESTREL Network Traffic Flow Analytics
+description: Top talkers, protocol and volume baselines, first-seen conversations, and unexpected egress, from the stitched session records. DE-2.7.5.
+rows:
+  - - title: Top talkers, last day
+      viz: table
+      search: |
+        index=network source="kestrel:network-session"
+        | stats sum(bytes) AS bytes dc(dest) AS peers BY src src_segment
+        | sort - bytes | head 20
+    - title: Volume by transport and port against the baseline
+      viz: table
+      search: |
+        index=network source="kestrel:network-session"
+        | stats sum(bytes) AS today BY transport dest_port
+        | join type=left transport dest_port [ | inputlookup kestrel_conversation_baseline.csv | stats sum(bytes) AS usual BY transport dest_port ]
+        | eval ratio=round(today / usual, 1)
+        | sort - ratio
+  - - title: Conversations seen for the first time this week
+      viz: table
+      earliest: -7d
+      search: |
+        | inputlookup kestrel_conversation_baseline.csv
+        | where first_seen >= relative_time(now(), "-7d@d")
+        | sort - first_seen
+        | table src_segment dest_place dest_port transport days bytes
+    - title: Egress to destinations outside the baseline
+      viz: table
+      search: |
+        index=network source="kestrel:network-session"
+        | where isnull(dest_segment)
+        | eval dest_place=coalesce(dest_name, dest)
+        | stats sum(bytes) AS bytes values(rule) AS rule BY src_segment dest_place dest_port transport
+        | lookup kestrel_conversation_baseline.csv src_segment dest_place dest_port transport OUTPUT days
+        | where isnull(days) OR days < 3
+    - title: Sessions by number of record types joined
+      viz: chart
+      chart: pie
+      search: |
+        index=network source="kestrel:network-session"
+        | stats count BY sources

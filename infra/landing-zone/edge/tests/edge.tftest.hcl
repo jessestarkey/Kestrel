@@ -239,3 +239,17 @@ run "every_route_sets_the_client_identity_headers_itself" {
     error_message = "Every application's route overwrites the identity headers with what the edge verified."
   }
 }
+
+run "every_call_is_logged_with_its_caller" {
+  command = plan
+
+  assert {
+    condition     = azurerm_api_management_diagnostic.azure_monitor.sampling_percentage == 100 && azurerm_api_management_diagnostic.azure_monitor.always_log_errors
+    error_message = "API Management logs every call, so no refused attempt is dropped (DE-2.6.3)."
+  }
+
+  assert {
+    condition     = azurerm_api_management_diagnostic.azure_monitor.frontend_request[0].headers_to_log == toset(["X-Kestrel-Client-Fingerprint"]) && azurerm_api_management_diagnostic.azure_monitor.frontend_request[0].body_bytes == 0
+    error_message = "Each call records the caller's verified fingerprint and never its body."
+  }
+}

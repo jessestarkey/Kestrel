@@ -1,0 +1,16 @@
+# One quarter's signature tuning review. NE-3.2.5, under CMP Section 11.
+#
+# Copy this file to <year>-q<n>.yaml for each cycle. The Security Team reads the quarter's
+# intrusion prevention and sensor alerts, lists each signature that fired on known-good
+# behavior, and decides each existing narrowing. A narrowing kept must still have its
+# cause. One removed is taken out of threat-prevention.yaml in the same merge request.
+# A new narrowing is added there with this review as its record.
+quarter: 2028-Q4
+completed: DATE-PENDING
+performed_by: Kendra Voss, ISSO, for the Security Team
+alerts_reviewed: The quarter's threat logs and sensor notices, by signature and path
+narrowings:
+  - threat_id: 0
+    decision: keep
+    cause_still_present: true
+new_narrowings: []

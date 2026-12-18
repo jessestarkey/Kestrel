@@ -168,3 +168,19 @@ run "outbound_tls_is_decrypted_with_named_exemptions" {
     error_message = "The profile allows no 3DES, RC4, or SHA-1."
   }
 }
+
+run "signatures_are_narrowed_only_by_the_tuning_register" {
+  command = plan
+
+  assert {
+    condition = alltrue([for k, v in panos_vulnerability_security_profile.kestrel :
+    length(coalesce(v.threat_exception, [])) == length([for n in try(local.tp.tuning.narrowings, []) : n if n.profile == "vulnerability" && n.rule_set == k])])
+    error_message = "Each vulnerability profile carries exactly the narrowings the tuning register names for it (NE-3.2.5)."
+  }
+
+  assert {
+    condition = alltrue([for k, v in panos_anti_spyware_security_profile.kestrel :
+    length(coalesce(v.threat_exception, [])) == length([for n in try(local.tp.tuning.narrowings, []) : n if n.profile == "spyware" && n.rule_set == k])])
+    error_message = "Each anti-spyware profile carries exactly the narrowings the tuning register names for it (NE-3.2.5)."
+  }
+}

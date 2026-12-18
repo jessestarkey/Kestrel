@@ -66,7 +66,7 @@ CASES = {
     'the CSSP feed limited to some indexes': ('platform.yaml', '  from: indexers\n  indexes: all', '  from: indexers\n  indexes: [azure, os]'),
     'the CSSP copy counted toward AU-11': ('platform.yaml', '  counts_toward_au11: false', '  counts_toward_au11: true'),
     'a stall detection missing an indexer': ('detections/cssp-feed.yaml', 'dc-splunk-idx-01,dc-splunk-idx-02,dc-splunk-idx-03', 'dc-splunk-idx-01,dc-splunk-idx-02'),
-    'a segment no telemetry watches': ('network.yaml', '  alternate_site:\n    sources: [firewalls]', '  alternate_site:\n    sources: []'),
+    'a segment no telemetry watches': ('network.yaml', '  alternate_site:\n    sources: [firewalls, network-sensors]', '  alternate_site:\n    sources: []'),
     'spokes watched by a source that carries no traffic': ('network.yaml', '  cloud_spoke:\n    sources: [vnet-flows, firewalls]', '  cloud_spoke:\n    sources: [vnet-flows, dns]'),
     'a waiting segment with no reason': ('network.yaml', '    reason: Each site\'s ground segment firewall takes', '    why: Each site\'s ground segment firewall takes'),
     'traffic expected from telemetry that waits': ('network.yaml', 'integrates in Phase 3\n    expect_traffic: false', 'integrates in Phase 3\n    expect_traffic: true'),

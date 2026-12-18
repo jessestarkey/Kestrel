@@ -1,0 +1,77 @@
+# The network security posture dashboard. NE-3.1.2.
+#
+# One view for the Platform Team, the Security Team, and the CSSP's readers, built on the
+# telemetry Centralized Network Telemetry and Analytics Platform already brings in. It
+# presents posture other outcomes produce: segmentation coverage from the segment lookup,
+# rule health from the rule base and the firewalls' traffic and configuration logs, DoS
+# floods from the hubs' protection policies, WAF blocks from the edge, and intrusion
+# prevention matches. Cloud and on-premises records arrive on different schemas, so each
+# panel reads them through the CIM data models or the segment lookup, never raw fields
+# from one vendor alone.
+id: kestrel_network_posture
+label: KESTREL Network Security Posture
+description: Segmentation coverage, firewall rule health, DoS and WAF alerts, and intrusion prevention across the cloud, the data center, and the alternate site. NE-3.1.2.
+rows:
+  - - title: Segments by telemetry status
+      viz: table
+      search: |
+        | inputlookup kestrel_network_segments
+        | stats count AS segments values(segment) AS names BY site status telemetry
+    - title: Segments silent for the last hour
+      viz: single
+      search: |
+        | tstats latest(_time) AS last FROM datamodel=Network_Traffic WHERE earliest=-24h BY All_Traffic.src
+        | rename All_Traffic.src AS ip
+        | lookup kestrel_network_segments cidr AS ip OUTPUT segment
+        | stats max(last) AS last BY segment
+        | append [ | inputlookup kestrel_network_segments where expect_traffic="true" | fields segment ]
+        | stats max(last) AS last BY segment
+        | where isnull(last) OR last < relative_time(now(), "-60m")
+        | stats count AS silent
+  - - title: Allow rules with no traffic in 30 days
+      viz: table
+      earliest: -30d
+      search: |
+        | inputlookup kestrel_firewall_rules where action="allow"
+        | join type=left rule [ | tstats count AS hits FROM datamodel=Network_Traffic WHERE earliest=-30d BY All_Traffic.rule | rename All_Traffic.rule AS rule ]
+        | where isnull(hits)
+        | table rule flows from to
+    - title: Denied sessions by rule, last day
+      viz: chart
+      chart: bar
+      search: |
+        | tstats count FROM datamodel=Network_Traffic WHERE All_Traffic.action IN ("blocked", "dropped") BY All_Traffic.rule
+        | rename All_Traffic.rule AS rule
+        | sort - count | head 15
+    - title: Rule base changes, last week
+      viz: table
+      earliest: -7d
+      search: |
+        index=pan sourcetype="pan:config"
+        | table _time dvc_name admin cmd path result
+  - - title: DoS flood alerts from the hubs' protection policies
+      viz: chart
+      chart: column
+      earliest: -7d
+      search: |
+        index=pan sourcetype="pan:threat" log_subtype="flood"
+        | lookup kestrel_network_segments cidr AS src_ip OUTPUT segment AS src_segment
+        | timechart span=1h count BY src_segment
+    - title: WAF blocks by application and rule set
+      viz: chart
+      chart: column
+      search: |
+        index=edge Type=AGWFirewallLogs Action="Blocked"
+        | timechart span=1h count BY Hostname
+    - title: Intrusion prevention matches by severity and action
+      viz: chart
+      chart: column
+      search: |
+        | tstats count FROM datamodel=Intrusion_Detection BY IDS_Attacks.severity IDS_Attacks.action
+        | rename IDS_Attacks.* AS *
+  - - title: Open network findings
+      viz: table
+      earliest: -7d
+      search: |
+        `notable` | search security_domain=network status_label!="Closed"
+        | table _time rule_name urgency owner status_label

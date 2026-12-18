@@ -118,3 +118,22 @@ resource "azurerm_monitor_diagnostic_setting" "gateway" {
     category = "GatewayLogs"
   }
 }
+
+# Every call is logged with the client certificate fingerprint the edge verified, so API
+# abuse is tracked per caller rather than per edge address, which every call shares.
+# Sampling stays at 100 percent so no refused attempt is dropped. DE-2.6.3.
+resource "azurerm_api_management_diagnostic" "azure_monitor" {
+  identifier               = "azuremonitor"
+  resource_group_name      = azurerm_resource_group.edge.name
+  api_management_name      = azurerm_api_management.gateway.name
+  api_management_logger_id = "${azurerm_api_management.gateway.id}/loggers/azuremonitor"
+  sampling_percentage      = 100
+  always_log_errors        = true
+  log_client_ip            = true
+  verbosity                = "information"
+
+  frontend_request {
+    body_bytes     = 0
+    headers_to_log = [local.api.gateway.fingerprint_header]
+  }
+}
