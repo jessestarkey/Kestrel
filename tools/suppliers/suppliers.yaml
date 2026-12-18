@@ -203,7 +203,11 @@ suppliers:
     foci: None reported
     evidence: []
     checks: {sprs: 88, sprs_checked: 2027-08-13, exclusions_checked: 2027-08-13}
-    assessments: [2027-08-16]
+    # Reassessed 2028-08-15: the questionnaire answered again with no ownership change. Each release since
+    # award came with its CycloneDX SBOM, and the SPRS score is unchanged. No exclusion was found.
+    assessments: [2027-08-16, 2028-08-15]
+    rechecks:
+      - {assessment: 2028-08-15, sprs: 88, sprs_checked: 2028-08-14, exclusions_checked: 2028-08-14}
     decision: conditions
     conditions:
       - what: Deliver a CycloneDX SBOM with each release, as the contract requires
@@ -211,7 +215,7 @@ suppliers:
         due: 2027-11-30
         state: met
     awarded: 2027-09-20
-    next_reassessment: 2028-08-16
+    next_reassessment: 2029-08-15
     findings: []
 
   contrast:

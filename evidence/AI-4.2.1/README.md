@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-08-24, on the demo clock |
+| Story | [AI-4.2](https://github.com/jessestarkey/Kestrel/issues/755) |
+| Issue | [#756](https://github.com/jessestarkey/Kestrel/issues/756) |
 | Performed by | ML Team, on Platform Team tooling |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-132](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AC-6 (partial), CM-5 (partial), CM-5(5) (partial) |
 
 ## What Was Done
@@ -39,6 +39,6 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The training check passes with both findings listed, and its test rejects an unlisted grant, a listed grant that does not exist, a finding with no due date, and a finding past due on the demo clock.
+- The training check passes with both findings listed. Its test rejects an unlisted grant, a listed grant that does not exist, a finding with no due date, and a finding past due on the demo clock.
 - The same test rejects a reader role that writes, a wildcard action, and a role that changes compute.
 - The job gate test refuses an input outside the snapshots, a snapshot mounted read-write, and an output under another run's path.

@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.5 |
-| Date | 2028-08-05 |
+| CMP Version | 1.6 |
+| Date | 2028-08-24 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -56,6 +56,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.3 | 2028-06-30 | Platform Team lead, with the Security Team | Rewrote Section 10 for just-in-time access, remote access, idle connections, the designated access point, the boundary stack, the management path, and connection approval. Added network telemetry coverage and host and endpoint logging to Section 13 |
 | 1.4 | 2028-07-18 | Platform Team lead, with the Security Team | The first annual review. Added the inventory dashboard and drift detection, the ground segment zones and conduits to Section 8, private endpoint, bot, API, and session monitoring to Section 10, and site DNS to Section 12. Denied untagged resources from Phase 2 |
 | 1.5 | 2028-08-05 | Platform Team lead, with the Security Team | Added the tag value policy to Section 1, the service restriction policy to Section 6, and outbound TLS inspection to Section 8. Extended the approved PPS baseline with drift comparison and yearly recertification |
+| 1.6 | 2028-08-24 | Platform Team lead, with the Security Team | Added decommissioning and orphan rules to Section 3, configuration monitoring to Section 4, and finding dispositions to Section 6. Added sensor placement and signature tuning to Section 11, and DNS threat defense to Section 12 |
 
 ---
 
@@ -221,7 +222,7 @@ A deleted vault key or secret stays recoverable for 90 days, and purge protectio
 
 **Closing the record.** Every retirement reclaims the asset's workload identities, service accounts, vaulted credentials, certificates, DNS records, firewall and fabric rules, backup jobs, and log sources. Before the request closes, the Platform Team runs the [residue check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/decommission.py) with the asset's names. It reads every register that records one of these, and every spoke's values, for any line that still names the asset. It also confirms the inventory marks the asset retired. The request holds the check's output and the certificate of sanitization or destruction, and closes only when the check finds nothing.
 
-**Orphaned resources.** A resource is orphaned when its owning team or tag no longer resolves, when the inventory still has no record of it a week after discovery, or when it has been idle for 60 days. Idle means no data access, sign-ins, traffic, or changes. Network plumbing such as virtual networks and route tables carries no activity of its own, so it is never judged idle. A [weekly job](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/orphans.py) on the key import host finds orphans from Azure Resource Graph, Assets, and the security workspace's activity, under the [orphan rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/orphans.yaml). It opens an Orphaned Resource request to the owning team, or to the Platform Team when no team resolves. The owning team then has 14 days to claim the resource, with a reason and a date of at most 180 days for its next review, or to retire it. An unclaimed one gets a Decommissioning request, and Splunk raises it to the owning team.
+**Orphaned resources.** A resource is orphaned when its owning team or tag no longer resolves, or when the inventory has no record of it a week after discovery. It is also orphaned when idle for 60 days. Idle means no data access, sign-ins, traffic, or changes. Network plumbing such as virtual networks and route tables carries no activity of its own, so it is never judged idle. A [weekly job](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/orphans.py) on the key import host finds orphans from Azure Resource Graph, Assets, and the security workspace's activity, under the [orphan rules](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/orphans.yaml). It opens an Orphaned Resource request to the owning team, or to the Platform Team when no team resolves. The owning team then has 14 days to claim the resource, with a reason and a date of at most 180 days for its next review, or to retire it. An unclaimed one gets a Decommissioning request, and Splunk raises it to the owning team.
 
 **End of support.** Each platform KESTREL runs itself, such as an operating system, a database engine, a hardware model, or an appliance line, has its vendor's end-of-support date in the [refresh register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/refresh.yaml). That is the date the inventory's end-of-support tag holds for each asset on the platform. Each platform also has a lead time, set from how long its refresh actually takes, 12 months unless the register says otherwise. A [forecast](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/refresh.py) runs in the Validate infrastructure workflow and on the clock's date. It fails in three cases:
 
@@ -283,7 +284,7 @@ Encryption of stored data is set under the KMP, not here.
 
 **Configuration monitoring.** The live estate is compared with these baselines every hour, under the [configuration monitoring register](https://github.com/jessestarkey/Kestrel/blob/main/infra/drift/monitoring.yaml). The register has three monitors for baselines, besides the service monitor in Section 6:
 
-- **Compute.** VDI desktops and clusters are read through Azure Policy and Defender for Cloud CSPM. Each data center and alternate site host's latest STIG scan is compared with the checklist the ISSOs last accepted in STIG Manager, so a rule accepted as not a finding that is now open is drift. kube-bench's weekly node reports and Gatekeeper's audit of running workloads reach Splunk from each cluster's container logs.
+- **Compute.** VDI desktops and clusters are read through Azure Policy and Defender for Cloud CSPM. Each data center and alternate site host's latest STIG scan is compared with the checklist the ISSOs last accepted in STIG Manager. A rule accepted as not a finding that is now open is drift. kube-bench's weekly node reports and Gatekeeper's audit of running workloads reach Splunk from each cluster's container logs.
 - **Storage.** Every cloud storage account and database server is checked for public access, lost network isolation, and disabled access logging. Encryption stays under the KMP, and the data lake zones stay with the bucket policy job above.
 - **Platform.** Every other managed service is checked in all four baseline areas. A foundation model deployment whose public endpoint is re-enabled, or whose ContentLogging capability no longer reads false, is a critical finding.
 
@@ -875,11 +876,11 @@ Each item below is living data that a system loads or checks, kept where its too
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log), and version 1.5 in [CCB-2027-126](Configuration-Control-Board-Decision-Log) and [CCB-2027-127](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), and version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log). It approved version 1.5 in [CCB-2027-126](Configuration-Control-Board-Decision-Log) and [CCB-2027-127](Configuration-Control-Board-Decision-Log), and version 1.6 in [CCB-2027-130](Configuration-Control-Board-Decision-Log) and [CCB-2027-133](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-08-05.
+**Approval Date:** 2028-08-24.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

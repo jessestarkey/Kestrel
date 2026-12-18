@@ -107,20 +107,20 @@ Finally, the training platform is watched. From Phase 2, every training job's su
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| AI-4.1: Ephemeral, Containerized Training Environments | Planned | SA-3(1), SC-4, SC-39 | [AI-4.1](../04-sip/06-artificial-intelligence.md#ai-41-ephemeral-containerized-training-environments) |  |
-| AI-4.2: Least-Privilege Training Infrastructure Access | Planned | AC-6, CM-5, CM-5(5) | [AI-4.2](../04-sip/06-artificial-intelligence.md#ai-42-least-privilege-training-infrastructure-access) | AMP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#6-access-review) |
-| AI-4.3: Training Cluster Network Segmentation and Egress Control | Planned | SC-7(5), SC-7(10) | [AI-4.3](../04-sip/06-artificial-intelligence.md#ai-43-training-cluster-network-segmentation-and-egress-control) |  |
+| AI-4.1: Ephemeral, Containerized Training Environments | Currently Does | SA-3(1), SC-4, SC-39 | [AI-4.1](../04-sip/06-artificial-intelligence.md#ai-41-ephemeral-containerized-training-environments) |  |
+| AI-4.2: Least-Privilege Training Infrastructure Access | Currently Does | AC-6, CM-5, CM-5(5) | [AI-4.2](../04-sip/06-artificial-intelligence.md#ai-42-least-privilege-training-infrastructure-access) | AMP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Account-Management-Plan#6-access-review) |
+| AI-4.3: Training Cluster Network Segmentation and Egress Control | Currently Does | SC-7(5), SC-7(10) | [AI-4.3](../04-sip/06-artificial-intelligence.md#ai-43-training-cluster-network-segmentation-and-egress-control) |  |
 | AI-4.4: Training Code Static Analysis | Currently Does | SA-11(1), SA-15(7) | [AI-4.4](../04-sip/06-artificial-intelligence.md#ai-44-training-code-static-analysis) |  |
 | AI-4.5: Training Code Secret Scanning | Currently Does | IA-5(7) | [AI-4.5](../04-sip/06-artificial-intelligence.md#ai-45-training-code-secret-scanning) |  |
 | AI-4.6: AI Dependency Vulnerability Scanning | Currently Does | RA-5 | [AI-4.6](../04-sip/06-artificial-intelligence.md#ai-46-ai-dependency-vulnerability-scanning) | VPMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan#1-remediation-timeframes-by-asset-class) |
-| AI-4.7: Model Artifact Malware/Unsafe-Deserialization Scanning | Planned | SI-3, SI-10(5) | [AI-4.7](../04-sip/06-artificial-intelligence.md#ai-47-model-artifact-malwareunsafe-deserialization-scanning) |  |
+| AI-4.7: Model Artifact Malware/Unsafe-Deserialization Scanning | Currently Does | SI-3, SI-10(5) | [AI-4.7](../04-sip/06-artificial-intelligence.md#ai-47-model-artifact-malwareunsafe-deserialization-scanning) |  |
 | AI-4.8: Training Infrastructure IaC Scanning | Currently Does | CM-6(1) | [AI-4.8](../04-sip/06-artificial-intelligence.md#ai-48-training-infrastructure-iac-scanning) | AISP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#6-training-infrastructure-configuration) |
 | AI-4.9: Training Pipeline Fuzz Testing | Currently Does | SA-11(8) | [AI-4.9](../04-sip/06-artificial-intelligence.md#ai-49-training-pipeline-fuzz-testing) |  |
 | AI-4.10: Training Pipeline API/Interface Testing | Planned | SA-11(6) | [AI-4.10](../04-sip/06-artificial-intelligence.md#ai-410-training-pipeline-apiinterface-testing) |  |
 | AI-4.11: Training Pipeline Misuse/Abuse Case Testing | Planned | SA-11(2) | [AI-4.11](../04-sip/06-artificial-intelligence.md#ai-411-training-pipeline-misuseabuse-case-testing) | AISP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#4-ai-threat-modeling-and-abuse-scenarios) |
 | AI-4.12: Signed/Verified Training Pipeline Definitions | Currently Does | CM-14, SA-10 | [AI-4.12](../04-sip/06-artificial-intelligence.md#ai-412-signedverified-training-pipeline-definitions) |  |
-| AI-4.13: Reproducibility Controls | Planned | CM-2(2), SI-7(1) | [AI-4.13](../04-sip/06-artificial-intelligence.md#ai-413-reproducibility-controls) |  |
-| AI-4.14: Training Artifact Signing | Planned | CM-14, SI-7(15) | [AI-4.14](../04-sip/06-artificial-intelligence.md#ai-414-training-artifact-signing) |  |
+| AI-4.13: Reproducibility Controls | Currently Does | CM-2(2), SI-7(1) | [AI-4.13](../04-sip/06-artificial-intelligence.md#ai-413-reproducibility-controls) |  |
+| AI-4.14: Training Artifact Signing | Currently Does | CM-14, SI-7(15) | [AI-4.14](../04-sip/06-artificial-intelligence.md#ai-414-training-artifact-signing) |  |
 | AI-4.15: AI-BOM Generation | Currently Does | SR-4, SR-4(1) | [AI-4.15](../04-sip/06-artificial-intelligence.md#ai-415-ai-bom-generation) |  |
 | AI-4.16: Training Job Audit Logging | Planned | AU-9(3), AU-12 | [AI-4.16](../04-sip/06-artificial-intelligence.md#ai-416-training-job-audit-logging) |  |
 | AI-4.17: Privileged Config Change Alerting | Planned | CM-3(1), CM-3(4) | [AI-4.17](../04-sip/06-artificial-intelligence.md#ai-417-privileged-config-change-alerting) |  |

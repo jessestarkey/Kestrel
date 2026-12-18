@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-3.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [NE-3.2](https://github.com/jessestarkey/Kestrel/issues/444) |
+| Issue | [#449](https://github.com/jessestarkey/Kestrel/issues/449) |
 | Performed by | Security Team (ISSO, Kendra Voss), with the Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-133](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4(1) (partial) |
 
 ## What Was Done
@@ -37,6 +37,6 @@ Having said that, tuning never promotes a path. The east-west path's alert windo
 
 ## How It Was Verified
 
-- The Panorama root's OpenTofu tests confirm each profile carries exactly the narrowings the register names for it.
+- The Panorama root's OpenTofu tests confirm each profile carries the narrowings the register names for it and no others.
 - The provider's schema for panos 2.x confirms the threat_exception attribute, its default action, and its exempt_ip list.
 - The check's test proves eight new broken registers are rejected, among them a narrowing for every address, one for a whole spoke, one past its review, and an overdue quarterly review.

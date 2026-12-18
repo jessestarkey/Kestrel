@@ -70,8 +70,8 @@ The fleet joins last. From Phase 3, the Nozomi sensors at each operating site an
 | DE-2.3: Container and Orchestration Platform Logging | Partially Does | AU-12 | [DE-2.3](../04-sip/08-detection.md#de-23-container-and-orchestration-platform-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
 | DE-2.4: Application/API Logging | Planned | AU-12, AU-3, AU-3(1) | [DE-2.4](../04-sip/08-detection.md#de-24-applicationapi-logging) |  |
 | DE-2.5: Host and Endpoint Logging | Currently Does | AU-12 | [DE-2.5](../04-sip/08-detection.md#de-25-host-and-endpoint-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
-| DE-2.6: Edge-Attack-Surface Logging | Partially Does | AU-12 | [DE-2.6](../04-sip/08-detection.md#de-26-edge-attack-surface-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
-| DE-2.7: Network Security Logging | Partially Does | AU-12 | [DE-2.7](../04-sip/08-detection.md#de-27-network-security-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
+| DE-2.6: Edge-Attack-Surface Logging | Currently Does | AU-12 | [DE-2.6](../04-sip/08-detection.md#de-26-edge-attack-surface-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
+| DE-2.7: Network Security Logging | Currently Does | AU-12 | [DE-2.7](../04-sip/08-detection.md#de-27-network-security-logging) | CMP [Section 13](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Management-Plan#13-detection-and-alert-data-retention) |
 | DE-2.8: OT/Legacy Telemetry Ingestion and Normalization | Planned | AU-12 | [DE-2.8](../04-sip/08-detection.md#de-28-otlegacy-telemetry-ingestion-and-normalization) |  |
 
 ## DE-3: SIEM Platform

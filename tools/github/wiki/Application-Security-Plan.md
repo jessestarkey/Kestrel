@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.15 |
-| Date | 2028-08-05 |
+| ASP Version | 1.16 |
+| Date | 2028-08-24 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -45,6 +45,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.13 | 2028-05-12 | PMO ISSE, with the Platform Team | Added the application security requirements baseline, its control trace, and a traceability appendix to Section 2, and secret scanning to Section 3. Added the release risk model, the go/no-go gate, and its override rule to Section 5 |
 | 1.14 | 2028-07-18 | PMO ISSE, with the Platform Team | The first annual review. Added finding-to-backlog conversion and security champions to Section 2, and SBOM enrichment, exploitability statements, and signed templates to Section 3. Added the ASD STIG gate, branch protection reporting, and the runtime baseline check to Section 5 |
 | 1.15 | 2028-08-05 | PMO ISSE, with the Platform Team | Added threat model staleness to Section 2 and the paved road to Section 3 |
+| 1.16 | 2028-08-24 | PMO ISSE, with the Platform Team | Added the package quarantine window, base image staleness, and network policy changes to Section 3, STIG risk tracking, deployment inventory, and registry retention to Section 5, and runtime secrets to Section 6 |
 
 ---
 

@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-08-05T00:00:00Z",
-      "version": "2028-08-05",
+      "last-modified": "2028-08-24T00:00:00Z",
+      "version": "2028-08-24",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },

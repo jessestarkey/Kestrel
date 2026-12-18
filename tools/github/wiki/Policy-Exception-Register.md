@@ -25,7 +25,7 @@ Every exception in force, from every register. An exception that is recorded but
 | Register | Exception | Owner | Approved by | Approved | Ends | Renewals |
 |---|---|---|---|---|---|---|
 | Threat prevention promotion extensions | CCB-2027-097 | Security Team | Security Team (ISSO, Kendra Voss) | 2028-07-31 | 2028-10-31 | 0 |
-| Hardening waivers | HW-001 | Platform Team | CCB-PENDING | DATE-PENDING | 2029-02-28 | 0 |
+| Hardening waivers | HW-001 | Platform Team | CCB-2027-130 | 2028-08-24 | 2029-02-28 | 0 |
 
 ---
 

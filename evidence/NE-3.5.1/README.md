@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-3.5](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [NE-3.5](https://github.com/jessestarkey/Kestrel/issues/459) |
+| Issue | [#460](https://github.com/jessestarkey/Kestrel/issues/460) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-133](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4 (partial) |
 
 ## What Was Done
@@ -43,7 +43,7 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The DNS check confirms the release zone comes first, every other zone substitutes the sinkhole, every feed is a current Infoblox feed, the sinkhole sits in the monitoring segment, and only members on the feed rule pull feeds. It also checks each release's ticket, length, expiry, and approver.
+- The DNS check confirms the release zone comes first, every other zone substitutes the sinkhole, every feed is a current Infoblox feed. It also confirms the sinkhole sits in the monitoring segment, and only members on the feed rule pull feeds. It also checks each release's ticket, length, expiry, and approver.
 - Its test proves nine new broken registers are rejected, among them a blocking zone answering NXDOMAIN, a deprecated feed, a lapsed release, and a Tier 0 release without the ISSM.
 - The settings test confirms the role's zone structures. The views check confirms the sinkhole detection watches the register's address.
 - The WAPI 2.13.7 reference confirms zone_rp's FEED type, SUBSTITUTE policy, substitute_name, external_primaries, and grid_secondaries, and that rpz_priority is read-only. Infoblox's feed pages confirm the current feed names, that the older base, antimalware, ransomware, and DGA feeds no longer sync, and that feeds use TSIG.

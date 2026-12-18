@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [AP-5.4](https://github.com/jessestarkey/Kestrel/issues/654) |
+| Issue | [#655](https://github.com/jessestarkey/Kestrel/issues/655) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-131](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-12 (partial) |
 
 ## What Was Done
@@ -32,4 +32,4 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The hygiene test confirms running, fielded, rollback, and IL6 images are kept at any age, that each class expires on its window, and that a signature goes with its digest only when no other tag names it.
+- The hygiene test confirms running, fielded, rollback, and IL6 images are kept at any age, and that each class expires on its window. It also confirms that a signature goes with its digest only when no other tag names it.

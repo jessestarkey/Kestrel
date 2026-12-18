@@ -113,6 +113,8 @@ jobs:
           python3 infra/inventory/check_applications.py
           python3 infra/inventory/test_check_applications.py
           python3 infra/pipeline/scripts/test_register_release.py
+          python3 infra/inventory/deployments.py check
+          python3 infra/inventory/test_deployments.py
       - name: Check the business impact analysis tiers
         run: |
           python3 infra/inventory/check_business_impact.py
@@ -152,6 +154,8 @@ jobs:
           python3 infra/catalog/reconcile.py infra/catalog/fixtures/sweep-sample.json
           python3 infra/catalog/columns.py --check
           python3 infra/catalog/test_columns.py
+          python3 infra/catalog/check_threat_detection.py
+          python3 infra/catalog/test_check_threat_detection.py
       - name: Check the attribute schema, data access policy, source register, and provenance ledger
         run: |
           python3 infra/catalog/render_attributes.py --check
@@ -291,6 +295,9 @@ jobs:
           python3 infra/identity/test_check_secrets.py
           python3 infra/identity/test_rotate_secrets.py
           python3 infra/identity/test_secret_expiry.py
+          python3 infra/identity/check_secret_dispositions.py
+          python3 infra/identity/test_check_secret_dispositions.py
+          python3 infra/identity/test_runtime_secrets.py
       - name: Check the entitlement catalog and access requests
         run: |
           python3 infra/identity/check_entitlements.py
@@ -336,6 +343,8 @@ jobs:
           python3 infra/splunk/render.py --check
           python3 infra/splunk/check.py
           python3 infra/splunk/test_check.py
+          python3 infra/splunk/check_views.py
+          python3 infra/splunk/test_check_views.py
       - name: Check the customer-managed key register
         run: |
           python3 infra/crypto/keys/check.py
@@ -370,10 +379,13 @@ jobs:
         run: |
           python3 infra/artifactory/check.py
           python3 infra/artifactory/test_check.py
+          python3 infra/artifactory/test_registry_hygiene.py
       - name: Check image signing and admission
         run: |
           python3 infra/kubernetes/admission/check.py
           python3 infra/kubernetes/admission/test_check.py
+          python3 infra/kubernetes/admission/registry_source.py check
+          python3 infra/kubernetes/admission/test_registry_source.py
       - name: Check the SBOM generation
         run: |
           python3 infra/pipeline/check_sbom.py
@@ -439,6 +451,8 @@ jobs:
           python3 infra/pipeline/scripts/test_training_definition.py
           python3 infra/pipeline/scripts/test_training_pins.py
           python3 infra/pipeline/scripts/test_ai_bom.py
+          python3 infra/pipeline/scripts/test_training_env.py
+          python3 infra/pipeline/scripts/test_model_intake.py
       - name: Check the experimentation workspaces
         run: |
           python3 infra/kubernetes/jupyterhub/render.py --check
@@ -459,10 +473,12 @@ jobs:
           python3 infra/pipeline/scripts/test_check_malware_scanning.py
           python3 infra/pipeline/scripts/test_malware_quarantine.py
           python3 infra/pipeline/scripts/test_base_lineage.py
+          python3 infra/pipeline/scripts/test_lineage_report.py
       - name: Check the network policy gate
         run: |
           python3 infra/policy/network/check.py
           python3 infra/policy/network/test_check.py
+          python3 infra/policy/network/test_policy_diff.py
       - name: Check the pipeline credentials and the release bundle
         run: |
           python3 infra/pipeline/check_credentials.py
@@ -493,6 +509,8 @@ jobs:
           python3 infra/policy/asd-stig/check.py
           python3 infra/policy/asd-stig/test_check.py
           python3 infra/pipeline/scripts/test_asd_stig_scan.py
+          python3 infra/policy/asd-stig/stig_tracking.py check infra/policy/asd-stig/register.yaml
+          python3 infra/policy/asd-stig/test_stig_tracking.py
       - name: Check the exploitability statements
         run: |
           python3 infra/pipeline/vex/check.py
@@ -640,6 +658,8 @@ jobs:
         run: |
           python3 infra/network/check_threat_prevention.py
           python3 infra/network/test_check_threat_prevention.py
+          python3 infra/network/check_sensors.py
+          python3 infra/network/test_check_sensors.py
       - name: Check the file transfer paths
         run: |
           python3 infra/transfer/check.py
@@ -710,6 +730,19 @@ jobs:
           python3 infra/gitlab/test_check_secret_detection.py
           python3 infra/identity/check_developer_secrets.py
           python3 infra/identity/test_check_developer_secrets.py
+          python3 infra/gitlab/check_secret_surfaces.py
+          python3 infra/gitlab/test_check_secret_surfaces.py
+          python3 infra/pipeline/scripts/test_secret_sweep.py
+      - name: Check configuration monitoring, decommissioning, and asset context
+        run: |
+          python3 infra/drift/check.py
+          python3 infra/drift/test_check.py
+          python3 infra/drift/test_drift.py
+          python3 infra/inventory/check_decommissioning.py
+          python3 infra/inventory/test_check_decommissioning.py
+          python3 infra/inventory/test_orphans.py
+          python3 infra/inventory/check_operations.py
+          python3 infra/inventory/test_assets_export.py
       - name: Check the insecure protocol register
         run: |
           python3 infra/network/check_insecure_protocols.py
@@ -722,6 +755,7 @@ jobs:
         run: |
           python3 infra/network/check_dns.py
           python3 infra/network/test_check_dns.py
+          python3 infra/network/test_dangling_dns.py
       - name: Check the device and storage baselines
         run: |
           python3 infra/storage/check.py

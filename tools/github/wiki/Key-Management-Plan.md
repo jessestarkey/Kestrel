@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.5 |
-| Date | 2028-08-05 |
+| KMP Version | 1.6 |
+| Date | 2028-08-24 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -47,6 +47,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.3 | 2028-06-30 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Section 6, Remote Access Credentials |
 | 1.4 | 2028-07-18 | KESTREL Tier 0 administrators, with the PMO ISSE | The first annual review. Added the non-compliant cryptography scan to Section 1, pointed Section 3 to the escrow register and runbook, and added the certificate inventory and dashboard to Section 4. Corrected stale counts and traces |
 | 1.5 | 2028-08-05 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Always Encrypted and the confidential computing evaluation to Section 2, and the hub decryption authorities to Section 4 |
+| 1.6 | 2028-08-24 | KESTREL Tier 0 administrators, with the PMO ISSE | Added model artifact signing to Section 3 |
 
 ---
 
@@ -247,7 +248,7 @@ The module is [`modules/key-vault`](https://github.com/jessestarkey/Kestrel/tree
 
 **Signing key compromise.** A compromised signing key's public key is removed from the trust files first, so admission refuses every image it signed. Key Vault then creates a new key version, its public key joins the trust files, and the release pipeline re-signs every current release with it. Both keys move to ML-DSA-87 or LMS before 2030, as the cryptographic inventory in Section 1 records.
 
-**Model artifact signing.** *Traces to AI-4.14.1.* KESTREL's trained models are signed with the devtest-signing key, the same key that signs dev/test images and training definitions, so no new key is created. The signing identity is runner-ml, the ML Team's pipeline identity on Platform Prod's runners, which holds Key Vault Crypto User on that one key and nothing broader. The sign job in the [training template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/training.gitlab-ci.yml) signs each model by digest as the training pipeline's last step, and binds the run ID, definition digest, environment hash, and snapshots in the signature's annotations. The key rotates with the image signing keys above. A new version's public key joins the trust files and the training register's public key before the old version is disabled. If the key or runner-ml is compromised, every model it signed is re-evaluated before use: the Security Team lists them from the registry by signature, and the ML Team re-signs only those whose run record, AI-BOM, and scan attestation still verify. Models that fail are withdrawn from serving through the IRP. Signed/Hashed Reference Models uses the same identity for experiment checkpoints, so one revocation covers both.
+**Model artifact signing.** *Traces to AI-4.14.1.* KESTREL's trained models are signed with the devtest-signing key, the same key that signs dev/test images and training definitions, so no new key is created. The signing identity is runner-ml, the ML Team's pipeline identity on Platform Prod's runners, which holds Key Vault Crypto User on that one key and nothing broader. The sign job in the [training template](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/training.gitlab-ci.yml) signs each model by digest as the training pipeline's last step, and binds the run ID, definition digest, environment hash, and snapshots in the signature's annotations. The key rotates with the image signing keys above. A new version's public key joins the trust files and the training register's public key before the old version is disabled. If the key or runner-ml is compromised, every model it signed is re-evaluated before use. The Security Team lists them from the registry by signature, and the ML Team re-signs only those whose run record, AI-BOM, and scan attestation still verify. Models that fail are withdrawn from serving through the IRP. Signed/Hashed Reference Models uses the same identity for experiment checkpoints, so one revocation covers both.
 
 **Key hierarchy.** The nShield security world protects every key the HSMs hold. Root keys sign the issuing authorities. Key-encryption keys, generated in the HSMs, are imported into each spoke's Key Vault. Those keys wrap the data-encryption keys each storage service uses. A data-encryption key never wraps another key, and no key-encryption key ever leaves an HSM-backed tier in the clear.
 

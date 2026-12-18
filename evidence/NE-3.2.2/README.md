@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-3.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [NE-3.2](https://github.com/jessestarkey/Kestrel/issues/444) |
+| Issue | [#446](https://github.com/jessestarkey/Kestrel/issues/446) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-133](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4(1) (partial) |
 
 ## What Was Done
@@ -40,6 +40,6 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The sensor check confirms every on-premises segment is watched or unwatched with a reason, every sensor sits at its own site and out of band, the sensors fit contract C14, and their source is configured and listed at each site.
+- The sensor check confirms every on-premises segment is watched or unwatched with a reason, every sensor sits at its own site and out of band. It also confirms the sensors fit contract C14, and their source is configured and listed at each site.
 - Its test proves eleven broken registers are rejected, among them an inline sensor that fails closed and more sensors than the license.
 - The Splunk check confirms the network telemetry register still maps every place to its sources.

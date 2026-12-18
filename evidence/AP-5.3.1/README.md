@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [AP-5.3](https://github.com/jessestarkey/Kestrel/issues/651) |
+| Issue | [#652](https://github.com/jessestarkey/Kestrel/issues/652) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-131](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-4 (partial) |
 
 ## What Was Done
@@ -19,7 +19,7 @@ Each day the runtime audit resolves every running container in each production c
 The report records each result against the Deployment, StatefulSet, or DaemonSet that owns it, and lists the namespaces admission exempts and the pull-through caches. A check holds the list to the admission constraint and its exempt namespaces. The audit reads pods through a reader role and never reads a Secret.
 
 Items to confirm on a live system:
-- The release runner identity holds AKS RBAC Reader on each production cluster, Key Vault Reader on each spoke vault, and Log Analytics Reader on the workspace, and the KUBE_API and KUBE_CA variables reach each private API server, owned by the Platform Team, by 2028-12-15.
+- The release runner identity holds AKS RBAC Reader on each production cluster, Key Vault Reader on each spoke vault, and Log Analytics Reader on the workspace. The KUBE_API and KUBE_CA variables reach each private API server. Owned by the Platform Team, by 2028-12-15.
 
 ## Artifacts
 

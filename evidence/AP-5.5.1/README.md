@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.5](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [AP-5.5](https://github.com/jessestarkey/Kestrel/issues/657) |
+| Issue | [#658](https://github.com/jessestarkey/Kestrel/issues/658) |
 | Performed by | Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-131](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-8(2) (partial) |
 
 ## What Was Done
@@ -19,7 +19,7 @@ Each day the deployment inventory reads what each production cluster runs and wr
 A check holds the inventory's targets to the production spokes and its routes to known teams. The on-premises targets behind F35 and the aircraft join later.
 
 Items to confirm on a live system:
-- The release runner identity holds AKS RBAC Reader on each production cluster, Key Vault Reader on each spoke vault, and Log Analytics Reader on the workspace, and the KUBE_API and KUBE_CA variables reach each private API server, owned by the Platform Team, by 2028-12-15.
+- The release runner identity holds AKS RBAC Reader on each production cluster, Key Vault Reader on each spoke vault, and Log Analytics Reader on the workspace. The KUBE_API and KUBE_CA variables reach each private API server. Owned by the Platform Team, by 2028-12-15.
 - The observed attributes exist on the Assets application object type, owned by the Security Team, by 2028-12-15.
 
 ## Artifacts

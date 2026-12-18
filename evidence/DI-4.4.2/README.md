@@ -5,18 +5,18 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DI-4.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [DI-4.4](https://github.com/jessestarkey/Kestrel/issues/251) |
+| Issue | [#253](https://github.com/jessestarkey/Kestrel/issues/253) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-130](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-6(1) (partial) |
 
 ## What Was Done
 
 A compute configuration compliance dashboard in Splunk now shows the compute and service monitors' results in one view. It has four panels. The first shows conformance by owning team and spoke, from each run's watched assets. The second counts open findings by severity. The third lists open findings oldest first, with each deadline and whether it has passed. The fourth shows what was resolved in the last 30 days and how long each stayed open.
 
-The Splunk render writes the dashboard from the register's dashboards section, so its monitors and audience cannot drift from the register. The register check requires every monitor on exactly one dashboard, shown to the Platform Team, the Security Team, the PMO ISSE, and the CSSP. The PMO ISSE and owning teams read it directly. The CSSP's analysts read it from their host pool.
+The Splunk render writes the dashboard from the register's dashboards section, so its monitors and audience cannot drift from the register. The register check requires every monitor on one dashboard and no more, shown to the Platform Team, the Security Team, the PMO ISSE, and the CSSP. The PMO ISSE and owning teams read it directly. The CSSP's analysts read it from their host pool.
 
 ## Artifacts
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [NE-3.5](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [NE-3.5](https://github.com/jessestarkey/Kestrel/issues/459) |
+| Issue | [#462](https://github.com/jessestarkey/Kestrel/issues/462) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-133](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4 (partial) |
 
 ## What Was Done
@@ -35,4 +35,4 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The reconciler's test proves eleven cases on the sample exports, among them a record for a deleted endpoint, an alias to a deleted storage account, an alias chained to a dangling record, a held record skipped until its date, and an alias loop.
+- The reconciler's test proves eleven cases on the sample exports. Among them are a record for a deleted endpoint, an alias to a deleted storage account, an alias chained to a dangling record, a held record skipped until its date, and an alias loop.

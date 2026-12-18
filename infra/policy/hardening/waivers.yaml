@@ -49,7 +49,7 @@ waivers:
     # which trades KSV-0012 for KSV-0022. The shorter term lets the next decision follow
     # the non-root trial on a stage node, which the decision sets as a condition.
     residual_risk: Very Low
-    decision: CCB-PENDING
+    decision: CCB-2027-130
     risk_acceptance: Not required
-    approved: DATE-PENDING
+    approved: 2028-08-24
     expires: 2029-02-28

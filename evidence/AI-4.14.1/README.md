@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-08-24, on the demo clock |
+| Story | [AI-4.14](https://github.com/jessestarkey/Kestrel/issues/791) |
+| Issue | [#792](https://github.com/jessestarkey/Kestrel/issues/792) |
 | Performed by | ML Team, on Platform Team tooling |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-132](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since key management belongs to the Data focus area's cryptographic outcomes and the KMP |
 
 ## What Was Done

@@ -13,7 +13,7 @@ CASES = {
     'a named surface dropped': ('  - id: object-storage\n', '  - id: object-stores\n'),
     'chat absent with no reason': ('    why: KESTREL runs no chat or collaboration tool inside the boundary. Teams work in Jira Service Management and Confluence, which the sweep reads.', '    why: None.'),
     'a surface under the wrong activity': ('  - id: machines\n    activity: ID-3.5.1', '  - id: machines\n    activity: ID-3.5.2'),
-    'a queue Splunk does not route': ('    built_in: infra/pipeline/templates/container-hardening.gitlab-ci.yml\n    queue: security-team-on-call', '    built_in: infra/pipeline/templates/container-hardening.gitlab-ci.yml\n    queue: image-owners'),
+    'a queue Splunk does not route': ('    built_in: infra/pipeline/templates/container-hardening.gitlab-ci.yml\n    queue: security-team-on-call', '    built_in: infra/pipeline/templates/container-hardening.gitlab-ci.yml\n    queue: no-such-queue'),
     'a surface built in a file that does not exist': ('    built_in: infra/pipeline/scripts/ci_variable_audit.py', '    built_in: infra/pipeline/scripts/ci_variables.py'),
     'a sweep job not in its template': ('  job: secret-exposure-sweep', '  job: secret-sweep'),
     'a report the job does not keep': ('  report: secret-sweep.json', '  report: secrets.json'),

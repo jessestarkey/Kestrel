@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.14](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-08-24, on the demo clock |
+| Story | [AP-2.14](https://github.com/jessestarkey/Kestrel/issues/557) |
+| Issue | [#559](https://github.com/jessestarkey/Kestrel/issues/559) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-131](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-4 (partial), SR-4(2) (partial) |
 
 ## What Was Done
@@ -19,7 +19,7 @@ Each day the runtime audit runs a lineage report on every production cluster. Fo
 The report alerts when a base has a newer digest, is more than 45 days old, or is past its upstream's end of life. The threshold allows one missed monthly rebuild of the golden images, and the base image list now records it with each upstream's end of life. A build on a base past end of life now fails as well. Each alert names the owning team from the namespace label, and a failed run raises a low finding in that team's queue.
 
 Items to confirm on a live system:
-- The release runner identity holds AKS RBAC Reader on each production cluster, Key Vault Reader on each spoke vault, and Log Analytics Reader on the workspace, and the KUBE_API and KUBE_CA variables reach each private API server, owned by the Platform Team, by 2028-12-15.
+- The release runner identity holds AKS RBAC Reader on each production cluster, Key Vault Reader on each spoke vault, and Log Analytics Reader on the workspace. The KUBE_API and KUBE_CA variables reach each private API server. Owned by the Platform Team, by 2028-12-15.
 - Cosign reads each running image's lineage attestation from Artifactory with the release runner's identity, owned by the Platform Team, by 2028-12-15.
 
 ## Artifacts

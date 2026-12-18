@@ -6,7 +6,7 @@
 |---|---|
 | Party | JFrog, under KESTREL's self-managed Artifactory subscription |
 | Delivered | The Curation entitlement and JFrog Catalog for the self-managed instance (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-08-23 |
 | Received by | Platform Team, Owen Pritchard |
 | Unblocks | AP-2.7.3 |
 

@@ -10,17 +10,17 @@ This space holds KESTREL's working documents, namely the governing plans and the
 
 | Plan | SADD outcome | Status |
 |---|---|---|
-| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.10, 2028-08-05 |
-| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Approved 1.0, 2028-03-27, amended 1.5, 2028-08-05 |
+| [Account Management Plan (AMP)](Account-Management-Plan) | ID-5.1 | Approved 1.0, 2027-03-10, amended 2.11, 2028-08-24 |
+| [Configuration Management Plan (CMP)](Configuration-Management-Plan) | DI-6.1 | Approved 1.0, 2028-03-27, amended 1.6, 2028-08-24 |
 | [Vulnerability and Patch Management Plan (VPMP)](Vulnerability-and-Patch-Management-Plan) | DI-7.1 | Approved 1.0, 2027-11-29, amended 1.6, 2028-08-05 |
-| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.15, 2028-08-05 |
-| [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17, amended 1.3, 2028-08-05 |
-| [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Approved 1.0, 2028-05-12, amended 1.4, 2028-08-05 |
+| [Application Security Plan (ASP)](Application-Security-Plan) | AP-6.1 | Approved 1.0, 2027-11-06, amended 1.16, 2028-08-24 |
+| [AI/ML Security Plan (AISP)](AI-ML-Security-Plan) | AI-10.1 | Approved 1.0, 2027-12-17, amended 1.4, 2028-08-24 |
+| [Data Management Plan (DMP)](Data-Management-Plan) | DA-1.9 | Approved 1.0, 2028-05-12, amended 1.5, 2028-08-24 |
 | [Media Protection Procedures](Media-Protection-Procedures) | DA-1.8 | Approved 1.0, 2028-05-12, amended 1.1, 2028-07-18 |
 | [Security Awareness and Training Procedures](Security-Awareness-and-Training-Procedures) | GV-2.3 | Approved 1.0, 2028-06-30 |
-| [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Approved 1.0, 2028-03-01, amended 1.5, 2028-08-05 |
+| [Key Management Plan (KMP)](Key-Management-Plan) | DA-3.13 | Approved 1.0, 2028-03-01, amended 1.6, 2028-08-24 |
 | [Key Escrow and Recovery](Key-Escrow-and-Recovery) | DA-3.5 | Version 1.0, approved 2028-07-18 |
-| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Approved 1.0, 2028-02-03, as the interim IRP, amended 1.3, 2028-07-18, with the full plan due in Phase 2 |
+| [Incident Response Plan (IRP)](Incident-Response-Plan) | RS-4.1 | Approved 1.0, 2028-02-03, as the interim IRP, amended 1.4, 2028-08-24, with the full plan due in Phase 2 |
 | [Contingency Plan (CP)](Contingency-Plan) | RC-4.1 | Draft 0.11, for Configuration Control Board review in Phase 2 |
 | [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | GV-3.5 | Draft 0.5, for Configuration Control Board review in Phase 2 |
 | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | CO-2.1 | Approved 1.0 as the interim plan, 2027-11-27, amended 1.1, 2028-07-18, with the full plan in Phase 2 |
@@ -45,7 +45,7 @@ This space holds KESTREL's working documents, namely the governing plans and the
 |---|---|---|
 | [SIA-2026-0001: Persistent Memory for the Coding Agent](SIA-2026-0001-Coding-Agent-Memory) | GV-5.11 | Not significant, verification pending in Phase 3 |
 | [SIA-2027-0001: Code Ownership of the Application Intake Request Type](SIA-2027-0001-Intake-Code-Ownership) | GV-5.11 | Not significant, verified and closed |
-| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | 129 decisions through 2028-08-05, 74 conditions open |
+| [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log) | GV-1.5.3 | 133 decisions through 2028-08-24, 89 conditions open |
 | [Provider Authorization Register](Provider-Authorization-Register) | GV-5.12 | Nine providers current as of 2028-01-08, twelve items open, five overdue with a follow-up and fallback recorded |
 | [Interconnection Agreement Register](Interconnection-Agreement-Register) | GV-5.6 | Seven agreements signed, two partner MOAs drafted |
 | [AI Component Catalog](AI-Component-Catalog) | AI-1.4 | Ten entries approved 2028-01-15, no guardrail model yet |

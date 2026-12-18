@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.3 |
-| Date | 2028-08-05 |
+| AISP Version | 1.4 |
+| Date | 2028-08-24 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -35,6 +35,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.1 | 2028-01-10 | ML Team lead | Stated that the use case ratings are the tagging framework's mission criticality ratings, carried on each inventory record |
 | 1.2 | 2028-01-15 | ML Team lead | Published the approved AI component catalog and linked it from Section 2, after the review board approved its first entries |
 | 1.3 | 2028-08-05 | ML Team lead, with the PMO ISSE | Added the training pipeline rules and their deviations to Section 6 |
+| 1.4 | 2028-08-24 | ML Team lead, with the PMO ISSE | Added rule TR-10 and the training environment, access, network, and model artifact controls to Section 6 |
 
 ---
 
@@ -334,7 +335,7 @@ Four further rules are held by mechanisms outside the plan. First, training reac
 
 **Deviations.** None are accepted today. A deviation is recorded in the register with its rule, its resource, the reason, the ISSO who approved it, and an expiry no more than 180 days after approval. An expired deviation fails the check, so an exception taken during a capacity shortage is reviewed rather than left in place.
 
-**Training environments.** *Traces to AI-4.1.1, AI-4.1.2, AI-4.13.1, and AI-4.13.2.* Each run gets fresh containers on whole nodes of the training cluster, from an approved Artifactory image named by digest, and the job gate refuses any other compute or image. Every job's command runs through the image's entry point, `kestrel-train`, which makes three checks of its own. First, it refuses a node whose scratch directory still holds files, or whose devices run another process or hold more memory than a fresh driver does. Second, it hashes the assembled environment and halts the run if the hash differs from the pipeline's signed baseline. Third, it wipes the scratch directory and caches when the job ends, whatever its result. A crashed node skips that wipe, so the next job's start check refuses it, and `TR-10` scales the cluster to zero within two minutes so Azure deallocates the node. Every package in a training environment is pinned by version and sha256, transitive ones included, and the image installs them with pip's hash-checking mode and no dependency resolution.
+**Training environments.** *Traces to AI-4.1.1, AI-4.1.2, AI-4.13.1, and AI-4.13.2.* Each run gets fresh containers on whole nodes of the training cluster, from an approved Artifactory image named by digest. The job gate refuses any other compute or image. Every job's command runs through the image's entry point, `kestrel-train`, which makes three checks of its own. First, it refuses a node whose scratch directory still holds files, or whose devices run another process or hold more memory than a fresh driver does. Second, it hashes the assembled environment and halts the run if the hash differs from the pipeline's signed baseline. Third, it wipes the scratch directory and caches when the job ends, whatever its result. A crashed node skips that wipe, so the next job's start check refuses it, and `TR-10` scales the cluster to zero within two minutes so Azure deallocates the node. Every package in a training environment is pinned by version and sha256, transitive ones included, and the image installs them with pip's hash-checking mode and no dependency resolution.
 
 **Training access.** *Traces to AI-4.2.1.* The [training register's](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) access list names every group and identity reaching ML Dev/Test, with its scope and why. A grant the design does not justify stays listed as a finding, with its owner and due date, until it is removed. ML engineers read jobs through a custom reader role, and only the pipeline identity submits them, through a custom role that cannot change compute, datastores, or the registry. A job reads only snapshots, mounted read-only, and writes only under its own run's path. The Account Management Plan's training platform campaign reviews the list twice a year.
 
