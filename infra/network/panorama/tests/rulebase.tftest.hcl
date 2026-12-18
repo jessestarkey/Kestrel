@@ -133,3 +133,38 @@ run "log_rules_name_splunk_ports_not_application_default" {
     error_message = "The syslog over TLS service must cover every Splunk listener."
   }
 }
+
+# NE-2.4.8. Workload mutual TLS is exempt first, every outbound ssl rule is decrypted or
+# exempt, and the profile refuses servers KESTREL could not trust directly.
+run "outbound_tls_is_decrypted_with_named_exemptions" {
+  command = plan
+
+  assert {
+    condition     = panos_decryption_policy.outbound.rules[0].name == "no-decrypt-workload-mtls" && panos_decryption_policy.outbound.rules[0].action == "no-decrypt"
+    error_message = "The workload mutual TLS exemption comes before any rule that decrypts."
+  }
+  assert {
+    condition     = alltrue([for r in panos_decryption_policy.outbound.rules : r.action == "no-decrypt" || (r.profile == "kestrel-forward-proxy" && contains(r.destination_zones, "outside"))])
+    error_message = "Every decrypting rule uses the forward proxy profile and only reaches outside."
+  }
+  assert {
+    condition     = length([for r in panos_decryption_policy.outbound.rules : r if r.action == "decrypt"]) == length(local.rb.decryption.decrypt)
+    error_message = "Each listed rule is decrypted, and nothing else."
+  }
+  assert {
+    condition     = contains([for r in panos_decryption_policy.outbound.rules : r.name], "decrypt-f30-mirror-to-package-sources") && contains([for r in panos_decryption_policy.outbound.rules : r.name], "no-decrypt-f29-m365-dod")
+    error_message = "Package pulls are decrypted, and Microsoft 365 is exempt."
+  }
+  assert {
+    condition     = alltrue([for r in panos_decryption_policy.outbound.rules : r.log_fail && r.log_success])
+    error_message = "Every decryption rule logs its handshakes."
+  }
+  assert {
+    condition     = panos_decryption_profile.forward_proxy.ssl_forward_proxy.block_expired_certificate && panos_decryption_profile.forward_proxy.ssl_forward_proxy.block_untrusted_issuer && panos_decryption_profile.forward_proxy.ssl_protocol_settings.min_version == "tls1-2"
+    error_message = "The profile refuses expired and untrusted servers, and TLS before 1.2."
+  }
+  assert {
+    condition     = !panos_decryption_profile.forward_proxy.ssl_protocol_settings.enc_algo_3des && !panos_decryption_profile.forward_proxy.ssl_protocol_settings.enc_algo_rc4 && !panos_decryption_profile.forward_proxy.ssl_protocol_settings.auth_algo_sha1
+    error_message = "The profile allows no 3DES, RC4, or SHA-1."
+  }
+}

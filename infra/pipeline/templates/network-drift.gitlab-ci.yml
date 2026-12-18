@@ -15,6 +15,10 @@
 # plan can read every device and change none. Each ground segment firewall's rule set is
 # Fleet Operations' and stays outside this scan.
 #
+# The Panorama run also compares the deployed rule base with the approved PPS baseline
+# through infra/network/ppsm_validate.py, which reads the rules from the plan's prior
+# state. A deployed boundary crossing no entry registers fails the job as well. NE-2.12.3.
+#
 #   include:
 #     - project: platform/pipeline-templates
 #       ref: v1.0.0
@@ -48,8 +52,10 @@ network-drift:
       -backend-config=use_azuread_auth=true
     - TF_VAR_state_passphrase="$NETWORK_STATE_PASSPHRASE" tofu -chdir="infra/$ROOT" plan -input=false -lock=false -out=drift.tfplan
     - TF_VAR_state_passphrase="$NETWORK_STATE_PASSPHRASE" tofu -chdir="infra/$ROOT" show -json drift.tfplan > drift.json
+    - if [ "${ROOT##*/}" = panorama ]; then python3.12 infra/network/ppsm_validate.py drift.json --report ppsm-validation.json || PPSM_UNREGISTERED=1; fi
     - python3.12 infra/pipeline/scripts/network_drift.py "${ROOT##*/}=drift.json" --report network-drift.json
+    - test -z "$PPSM_UNREGISTERED"
   artifacts:
     when: always
-    paths: [network-drift.json]
+    paths: [network-drift.json, ppsm-validation.json]
     expire_in: 1 year

@@ -188,6 +188,21 @@ identities:
     vault_grants:
       - { spoke: plat-prod, kind: secret, name: vpmp-tiering-jira-token, role: Key Vault Secrets User }
     azure_roles: []
+  # The exposure intake job, which reads the two exposure services' tokens and its service
+  # desk token from Platform Prod's vault through the secrets store CSI driver. NE-3.7.
+  - name: exposure-intake
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: dependency-track
+    service_account: exposure-intake
+    owner: Security Team
+    purpose: The exposure intake job reads the findings of the two exposure services and opens tickets with them
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: exposure-asm-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: exposure-gitguardian-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: exposure-intake-jira-token, role: Key Vault Secrets User }
+    azure_roles: []
   # Confluence, which reads its database credentials and its license from Platform
   # Prod's vault through the secrets store CSI driver. AP-1.4.
   - name: confluence

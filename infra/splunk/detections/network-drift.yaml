@@ -7,7 +7,7 @@
 # checking. GitLab names a matrix job with its variable, as network-drift: [network/aci].
 detections:
   - name: Firewall or fabric configuration drifted
-    description: The nightly drift scan found a firewall or fabric setting that differs from the approved rule base or fabric policy. The Platform Team reverts the device through the change process, or merges the change if it was approved, and the job's report names each resource.
+    description: The nightly drift scan found a firewall or fabric setting that differs from the approved rule base or fabric policy, or a deployed rule that opens a boundary crossing the PPS baseline does not register (NE-2.12.3). The Platform Team reverts the device through the change process, or merges the change if it was approved, and the job's reports name each resource and each unregistered crossing. An unregistered crossing also goes to the Security Team, which registers it or has the rule removed.
     search: >-
       index=app sourcetype="gitlab:job" object_kind=build build_name="network-drift*" build_status=failed
       | stats latest(build_status_changed_at) AS failed_at values(build_name) AS roots BY project_name pipeline_id

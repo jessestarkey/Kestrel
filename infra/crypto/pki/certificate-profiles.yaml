@@ -9,7 +9,7 @@ authorities:
     key: { algorithm: RSA, size: 4096 }
     held_in: nShield HSMs, under the root-ca operator card set
     certificate_years: 20
-    issues: [kestrel-issuing-ca-1, kestrel-issuing-ca-2, kestrel-breakglass-ca, kestrel-mesh-ca]
+    issues: [kestrel-issuing-ca-1, kestrel-issuing-ca-2, kestrel-breakglass-ca, kestrel-mesh-ca, kestrel-decrypt-cloud-ca, kestrel-decrypt-dc-ca]
 
   - id: kestrel-issuing-ca-1
     kind: issuing
@@ -50,6 +50,24 @@ authorities:
     online: true
     key: { algorithm: EC, curve: P-384 }
     held_in: Key Vault Premium in Platform Prod, as istiod's plug-in CA
+    certificate_years: 2
+
+  # Each hub pair's forward trust authority for outbound TLS inspection. NE-2.4.8, under
+  # infra/network/rulebase.yaml. The pair generates the key and sends only a request to
+  # the root's key ceremony, so the key never leaves the pair. Its certificate is limited
+  # to a path length of zero, and it signs only the certificates the pair presents to
+  # KESTREL's own clients for outside servers, so no profile below names it.
+  - id: kestrel-decrypt-cloud-ca
+    kind: intermediate
+    online: true
+    key: { algorithm: RSA, size: 3072 }
+    held_in: The cloud hub's VM-Series pair, generated there and shared only between the pair's two members
+    certificate_years: 2
+  - id: kestrel-decrypt-dc-ca
+    kind: intermediate
+    online: true
+    key: { algorithm: RSA, size: 3072 }
+    held_in: The data center hub's PA-Series pair, generated there and shared only between the pair's two members
     certificate_years: 2
 
 # Authorities KESTREL relies on but does not run, each trusted only for the purposes

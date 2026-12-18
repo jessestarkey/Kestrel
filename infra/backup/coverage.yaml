@@ -353,6 +353,7 @@ rebuilt_from_code:
   - azurerm_private_endpoint
   - azurerm_private_dns_zone
   - azurerm_private_dns_zone_virtual_network_link
+  - azurerm_management_group
   - azurerm_policy_definition
   - azurerm_policy_set_definition
   - azurerm_management_group_policy_assignment

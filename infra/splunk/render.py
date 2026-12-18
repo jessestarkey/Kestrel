@@ -393,10 +393,19 @@ def render():
     zone_of = {c['class']: c.get('zone', '') for c in ot['classes']}
     files['kestrel_detections/lookups/kestrel_ot_devices.csv'] = 'mac,device,device_class,zone,switch_port\n' + ''.join(
         f"{d['mac']},{d['id']},{d['class']},{zone_of[d['class']]},{d['switch_port']}\n" for d in ot['devices'])
+    # The directions, transports, and ports the PPS baseline registers at the access point,
+    # the internet access points, and the data center's DISN egress, which the boundary
+    # reachability detection reads. The circuits' tunnels end on the firewalls themselves,
+    # so no traffic log shows them. NE-2.12.3, from infra/network/ppsm.yaml.
+    ppsm = yaml.safe_load(open(os.path.join(HERE, '..', 'network', 'ppsm.yaml'), encoding='utf-8'))
+    rows = sorted({(e['direction'], e['protocol'], int(e['port'])) for e in ppsm['entries'] if e['boundary'] != 'circuits'})
+    files['kestrel_detections/lookups/kestrel_ppsm.csv'] = 'direction,transport,dest_port,registered\n' + ''.join(
+        f'{d},{t},{p},yes\n' for d, t, p in rows)
     files['kestrel_detections/default/transforms.conf'] = HEAD + stanza('kestrel_backup_jobs', {'filename': 'kestrel_backup_jobs.csv'}) + stanza(
         'kestrel_npe_grants', {'filename': 'kestrel_npe_grants.csv'}) + stanza(
         'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'}) + stanza(
-        'kestrel_ot_devices', {'filename': 'kestrel_ot_devices.csv'})
+        'kestrel_ot_devices', {'filename': 'kestrel_ot_devices.csv'}) + stanza(
+        'kestrel_ppsm', {'filename': 'kestrel_ppsm.csv'})
 
     # Universal forwarder inputs, one app per source that names inventory groups. DE-2.1.
     for x in s['sources']:

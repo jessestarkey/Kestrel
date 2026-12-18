@@ -17,7 +17,7 @@ agreements:
     instrument: Service agreement with an interconnection security annex
     number: KESTREL-ISA-2027-01
     flows: [F11, F17, F31]
-    rules: [f11-f31-cssp, inbound-to-the-edge]
+    rules: [f11-f31-cssp, f11-cssp-telemetry-forwarding, inbound-to-the-edge]
     information: Security telemetry, incident reports, threat indicators and directives, and analysts' remote desktop sessions
     impact: High confidentiality, High integrity, Moderate availability, IL5
     interfaces: TLS from the security monitoring segment to the CSSP's published addresses, and CAC sign-in through the VDI brokers to the CSSP host pool

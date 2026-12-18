@@ -9,6 +9,9 @@ dependency-track,00000000-0000-0000-0000-000000000218,Platform Team,vault,dtrack
 dependency-track,00000000-0000-0000-0000-000000000218,Platform Team,vault,dtrack-kek,splunk,1
 edge-gateway,00000000-0000-0000-0000-000000000217,Platform Team,vault,edge-tls,splunk,0
 edge-gateway,00000000-0000-0000-0000-000000000217,Platform Team,vault,kestrel-root-ca,splunk,0
+exposure-intake,00000000-0000-0000-0000-000000000224,Security Team,vault,exposure-asm-token,splunk,0
+exposure-intake,00000000-0000-0000-0000-000000000224,Security Team,vault,exposure-gitguardian-token,splunk,0
+exposure-intake,00000000-0000-0000-0000-000000000224,Security Team,vault,exposure-intake-jira-token,splunk,0
 gmsa-adfs,gmsa-adfs,Platform Team,directory,Log on as a service on the AD FS farm nodes,splunk,0
 gmsa-adfs,gmsa-adfs,Platform Team,directory,Read the AD FS configuration container,splunk,0
 runner-data,00000000-0000-0000-0000-000000000212,Data Team,vault,devtest-signing,splunk,0

@@ -392,7 +392,7 @@ Hosts running payload vendor software stay in audit mode until the Security Team
 
 ## 8. Network Architecture and Segmentation
 
-*Traces to NE-1.1.1 to NE-1.1.4, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
+*Traces to NE-1.1.1 to NE-1.1.4, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6 to NE-2.4.8, NE-2.9.1, and NE-2.12.3.*
 
 **Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. Every night the [`network-drift`](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/network-drift.gitlab-ci.yml) job plans the Panorama root and the ACI root against the live devices with the committed code. Any change the plan would make, or any resource changed outside OpenTofu since the last apply, fails the job, and its report names each drifted resource. Splunk raises the failure to the Platform Team and the Security Team, and raises a second finding when a day passes without a successful scan of both roots. The job runs on the release runner, which F35 admits to the management interfaces, with a Panorama administrator role that commits nothing and a read-only APIC user, so the scan cannot change what it reads. An unapproved difference is reverted within one business day through the change process, and an approved one is merged. Fleet Operations' ground segment firewalls keep their own rule sets and are outside this scan.
 
@@ -410,6 +410,16 @@ A check in the Validate infrastructure workflow tests each property, and a test 
 **Changing the rule base.** A rule change is a merge request to the file with a second reviewer from the Platform Team. A change to the shared rule base also goes to the Configuration Control Board before it merges, under Section 2. The pipeline applies the merged file through Panorama over F35, and nothing is changed on a firewall directly.
 
 **URL filtering.** Every allow rule's profile group blocks the malware, phishing, command-and-control, grayware, newly registered domain, dynamic DNS, and proxy avoidance categories. Allowed outside destinations are set by the rules themselves, never by category.
+
+**Outbound TLS inspection.** Both hub pairs decrypt outbound TLS as a forward proxy and inspect it with the same profiles before re-encrypting it. Each pair re-signs the outside server's certificate with its own forward trust authority, an intermediate KESTREL's root signs at a key ceremony. The pair generates that key and never exports it, and every KESTREL host already trusts the root. The `kestrel-forward-proxy` decryption profile refuses any server KESTREL could not trust directly, meaning an expired, untrusted, or unknown certificate, a name mismatch, or a version or suite below the KMP's TLS baseline. Every allow rule that reaches outside over TLS is listed in the [rule base](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml) once, as decrypted or as exempt with its reason. Three are exempt today:
+
+| Rule | Why it stays encrypted |
+|---|---|
+| `f29-m365-dod` | Microsoft asks that Microsoft 365 domains bypass TLS decryption and packet inspection |
+| `f11-cssp-telemetry-forwarding` | The CSSP's receiver authenticates each indexer by its forwarding certificate |
+| `f12-f13-cds-provider` | The gateway and the cross domain solution authenticate each other, and the solution's guard inspects every transfer |
+
+A first rule exempts mutual TLS between workload identities inside KESTREL, since decrypting it would break the identity it carries. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_decryption.py) in the Validate infrastructure workflow fails on an outbound TLS rule that is neither decrypted nor exempt, an exemption without an accepted reason, or a weaker profile. Adding an exemption is a rule base change under this section. Every decryption rule logs its handshakes to Splunk.
 
 **Segment allocation.** The macro segments outside the cloud spokes are declared in [`segments.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segments.yaml). The address ranges below are illustrative, from the notional plan.
 
@@ -813,7 +823,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Allowed Function Code/Command Allow-List** *(NE-2.11.2)*: The commands each station may send to its launch and recovery equipment, held in Fleet Operations' repository as custom App-ID signatures. It is built on the spares in Phase 2.
 
-**Approved PPS Baseline / Ports, Protocols, and Services Matrix (PPSM)** *(NE-2.12.2)*: Every port, protocol, and service crossing a boundary, with its justification, Category Assurance List category, and approver, registered in the DoD PPSM Registry. The [matrix](Ports-Protocols-and-Services-Matrix) is generated from `infra/network/ppsm.yaml`, and a check in the Validate infrastructure workflow ties it to the rule base and the circuits on every change. From Phase 2, the pipeline also compares the deployed rules and observed reachability with it.
+**Approved PPS Baseline / Ports, Protocols, and Services Matrix (PPSM)** *(NE-2.12.2)*: Every port, protocol, and service crossing a boundary, with its justification, Category Assurance List category, and approver, registered in the DoD PPSM Registry. The [matrix](Ports-Protocols-and-Services-Matrix) is generated from `infra/network/ppsm.yaml`, and a check in the Validate infrastructure workflow ties it to the rule base and the circuits on every change. The nightly drift job also compares the deployed rules with it, and a Splunk detection raises any session across a boundary on a port it does not register (NE-2.12.3). The Security Team recertifies every entry each year with its owning team, and each cycle's record is a file beside the baseline (NE-2.12.4).
 
 ---
 
