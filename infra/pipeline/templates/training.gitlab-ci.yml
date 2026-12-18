@@ -1,6 +1,7 @@
 # The training pipeline, for every training, data-loader, and feature-engineering
-# repository. AI-4.4.1, AI-4.5.1, AI-4.6.1, AI-4.6.2, AI-4.8.1, AI-4.9.1, AI-4.12.1,
-# AI-4.12.2, AI-4.15.1, AI-4.15.2, and AI-4.19.2, under infra/pipeline/training.yaml.
+# repository. AI-4.4.1, AI-4.5.1, AI-4.6.1, AI-4.6.2, AI-4.7.1, AI-4.7.2, AI-4.8.1,
+# AI-4.9.1, AI-4.12.1, AI-4.12.2, AI-4.13.1, AI-4.14.2, AI-4.15.1, AI-4.15.2, and AI-4.19.2,
+# under infra/pipeline/training.yaml.
 #
 # Training code uses the same scanners as application code, so a training repository
 # includes the shared templates beside this one, and installs the training ruleset from
@@ -9,10 +10,13 @@
 # This file adds only what ML code needs:
 #   notebook-export         notebooks written as Python for SAST, refusing saved outputs
 #   training-job-gate       every job definition runs only scanned code, with no credential
+#   training-environment    the lock file pins every package by hash, and the image by digest
 #   training-fuzz           coverage-guided fuzzing of each loader on change
 #   training-definitions    the definitions signed on the default branch after a merge
 #   .training-submit        verify, check pins and overrides, then submit with its digest
 #   training-drift          hourly, compare each job the workspace ran with its definition
+#   .model-intake           a third-party checkpoint scanned, converted, and admitted
+#   .model-sign             the finished run's weights admitted, pushed, and signed
 #   .ai-bom                 the AI-BOM from the finished run, attested to the model
 #
 #   include:
@@ -22,7 +26,8 @@
 #              dependency-review.gitlab-ci.yml, container-scanning.gitlab-ci.yml,
 #              image-signing.gitlab-ci.yml, sbom.gitlab-ci.yml, policy-gate.gitlab-ci.yml]
 #   submit:  { extends: .training-submit, variables: { JOB: definitions/jobs/train.yml } }
-#   ai-bom:  { extends: .ai-bom, needs: [submit] }
+#   sign:    { extends: .model-sign, needs: [submit] }
+#   ai-bom:  { extends: .ai-bom, needs: [sign] }
 
 variables:
   TRAINING_DEFINITIONS: definitions
@@ -31,6 +36,8 @@ variables:
   AML_WORKSPACE: mlw-kestrel-ml-devtest
   AML_RESOURCE_GROUP: rg-kestrel-ml-devtest-training
   AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
+  MODEL_SCAN_TYPE: https://kestrel.mil/attestations/model-scan/v1
+  MODEL_REGISTRY: artifactory.kestrel.mil/ml-models
 
 # AI-4.4.1. Runs before the SAST jobs, which scan its artifacts with the checkout.
 notebook-export:
@@ -49,6 +56,16 @@ training-job-gate:
   script:
     - test -d "$TRAINING_DEFINITIONS"
     - fail=0; for job in $(find "$TRAINING_DEFINITIONS" -name '*.yml' -o -name '*.yaml'); do python3 infra/pipeline/scripts/training_job_gate.py . "$job" "$SAST_EXCLUDED_PATHS" || fail=1; done; exit $fail
+
+# AI-4.13.1. The environment resolves nothing at build or run time: every package, its
+# dependencies included, is pinned by version and sha256, the image installs with pip's
+# hash-checking mode and no resolution, and the base image is named by digest.
+training-environment:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - python3 infra/pipeline/scripts/training_env.py lock environment/requirements.lock
+    - python3 infra/pipeline/scripts/training_env.py dockerfile environment/Dockerfile
 
 # AI-4.9.1. Each harness under fuzz/ runs for ten minutes on a change to the code it
 # covers, and the nightly schedule runs each for four hours. A crash saves its input as an
@@ -105,6 +122,8 @@ training-definitions:
     - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
     - jf rt dl "vpmp-exports/training/$(cat training-image-digest.txt).json" training-findings.json --flat
     - python3 infra/pipeline/scripts/training_pins.py "$(dirname "$JOB")/../environment/requirements.lock" training-findings.json "$(date -u +%F)"
+    - BASE=$(python3 -c 'import sys, yaml; print((yaml.safe_load(open(sys.argv[1])).get("tags") or {}).get("kestrel.base_model", ""))' "$JOB")
+    - if [ -n "$BASE" ]; then cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type "$MODEL_SCAN_TYPE" "$BASE" > /dev/null; fi
     - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
     - az ml job create --file "$JOB" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" --set "tags.kestrel.definition_sha384=$DIGEST" "tags.kestrel.commit=$CI_COMMIT_SHA" "tags.kestrel.pipeline=$CI_PIPELINE_ID" $SUBMIT_SETS -o json > submitted.json
   artifacts:
@@ -141,6 +160,64 @@ training-drift:
       done
       exit $fail
 
+# AI-4.7.1 and AI-4.7.2. A third-party checkpoint enters the registry only through this
+# job. Its bytes decide its format. A pickle-backed or HDF5 checkpoint must pass ModelScan,
+# whose only passing exit is 0, and is converted to safetensors with an unpickler that
+# builds tensors only. The converted model is admitted as a whole or refused, pushed by
+# digest, and carries the scan result as an attestation both entrances verify.
+.model-intake:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/model-intake:2028.08.1
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$MODEL_DIR" && test -n "$MODEL_NAME" && test -n "$CATALOG_ID"
+    - python3 infra/pipeline/scripts/model_intake.py classify "$MODEL_DIR" | tee formats.txt
+    - mkdir -p admitted
+    - |
+      if grep -Eq '^(pickle|pytorch-zip|hdf5)' formats.txt; then
+        modelscan -p "$MODEL_DIR" -r json -o modelscan.json
+        for f in $(awk -F'\t' '$1 ~ /^(pickle|pytorch-zip)$/ {print $2}' formats.txt); do
+          python3 infra/pipeline/scripts/model_intake.py convert "$MODEL_DIR/$f" "admitted/${f%.*}.safetensors"
+        done
+      else
+        cp -r "$MODEL_DIR"/. admitted/
+      fi
+    - python3 infra/pipeline/scripts/model_intake.py admit admitted model-scan.json
+    - oras push "$MODEL_REGISTRY/$MODEL_NAME:$CATALOG_ID" --artifact-type application/vnd.kestrel.model.v1 admitted/ | tee push.txt
+    - DIGEST=$(awk '/^Digest:/ {print $2}' push.txt)
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$MODEL_SCAN_TYPE" --predicate model-scan.json --tlog-upload=false "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
+  artifacts:
+    when: always
+    paths: [formats.txt, modelscan.json, model-scan.json]
+    expire_in: 1 year
+
+# AI-4.7.1, AI-4.14.1, and AI-4.14.2. On Platform Prod's ML runner, the finished run's
+# output is admitted like any other model, pushed by digest, and signed with the dev/test
+# key through Key Vault as the last step. The annotations bind the signature to the run,
+# its definition, its environment, and its snapshots, and the job verifies its own
+# signature with them before it ends.
+.model-sign:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/model-intake:2028.08.1
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$MODEL_NAME" && test -r run-record.json && test -d model
+    - RUN_ID=$(jq -r .run_id run-record.json); DEF=$(jq -r .definition_sha384 run-record.json); ENV=$(jq -r .environment_sha256 run-record.json); SNAP=$(jq -r '[.snapshots[].id] | join(",")' run-record.json)
+    - python3 infra/pipeline/scripts/model_intake.py admit model model-scan.json
+    - oras push "$MODEL_REGISTRY/$MODEL_NAME:$RUN_ID" --artifact-type application/vnd.kestrel.model.v1 model/ | tee push.txt
+    - DIGEST=$(awk '/^Digest:/ {print $2}' push.txt)
+    - cosign sign --key "$DEVTEST_SIGNING_KEY" --tlog-upload=false -a "kestrel.run-id=$RUN_ID" -a "kestrel.definition-sha384=$DEF" -a "kestrel.environment-sha256=$ENV" -a "kestrel.snapshots=$SNAP" "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$MODEL_SCAN_TYPE" --predicate model-scan.json --tlog-upload=false "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
+    - cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog -a "kestrel.run-id=$RUN_ID" -a "kestrel.environment-sha256=$ENV" "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST" > /dev/null
+    - echo "MODEL_ARTIFACT=$MODEL_REGISTRY/$MODEL_NAME@$DIGEST" > model.env
+  artifacts:
+    reports:
+      dotenv: model.env
+    paths: [model-scan.json]
+    expire_in: 1 year
+
 # AI-4.15.1 and AI-4.15.2. A project's AI-BOM job extends this once the run's artifact is
 # collected. The AI-BOM comes from the run's own record, and is attested to the model's
 # OCI artifact by digest, beside its signature.
@@ -152,6 +229,7 @@ training-drift:
   script:
     - test -n "$MODEL_ARTIFACT" && test -r run-record.json && test -r model.safetensors
     - 'case "$MODEL_ARTIFACT" in artifactory.kestrel.mil/*@sha256:*) ;; *) echo "describe only a model in Artifactory, by digest: $MODEL_ARTIFACT"; exit 1;; esac'
+    - cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog -a "kestrel.run-id=$(jq -r .run_id run-record.json)" "$MODEL_ARTIFACT" > /dev/null
     - python3 infra/pipeline/scripts/ai_bom.py generate run-record.json environment/requirements.lock model.safetensors ai-bom.cdx.json
     - cosign attest --key "$DEVTEST_SIGNING_KEY" --type cyclonedx --predicate ai-bom.cdx.json --tlog-upload=false "$MODEL_ARTIFACT"
     - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$MODEL_ARTIFACT" > /dev/null

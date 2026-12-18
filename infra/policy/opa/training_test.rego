@@ -10,6 +10,7 @@ good_cluster := {
 	"node_public_ip_enabled": false, "local_auth_enabled": false, "ssh_public_access_enabled": false,
 	"subnet_resource_id": "/subscriptions/x/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/ml-devtest/subnets/training",
 	"identity": [{"type": "UserAssigned", "identity_ids": ["/subscriptions/x/id/ml-training"]}],
+	"scale_settings": [{"min_node_count": 0, "max_node_count": 4, "scale_down_nodes_after_idle_duration": "PT2M"}],
 }
 
 test_sound_cluster_allowed if {
@@ -78,4 +79,26 @@ test_tainted_gpu_pool_allowed if {
 
 test_cpu_pool_untouched if {
 	count(training_denies("TR-08", "azurerm_kubernetes_cluster_node_pool", {"vm_size": "Standard_D8s_v5"})) == 0
+}
+
+cluster_scaling(s) := object.union(good_cluster, {"scale_settings": [s]})
+
+test_scale_down_in_seconds_allowed if {
+	count(training_denies("TR-10", "azurerm_machine_learning_compute_cluster", cluster_scaling({"min_node_count": 0, "scale_down_nodes_after_idle_duration": "PT90S"}))) == 0
+}
+
+test_standing_node_denied if {
+	count(training_denies("TR-10", "azurerm_machine_learning_compute_cluster", cluster_scaling({"min_node_count": 1, "scale_down_nodes_after_idle_duration": "PT2M"}))) == 1
+}
+
+test_slow_scale_down_denied if {
+	count(training_denies("TR-10", "azurerm_machine_learning_compute_cluster", cluster_scaling({"min_node_count": 0, "scale_down_nodes_after_idle_duration": "PT30M"}))) == 1
+}
+
+test_hour_scale_down_denied if {
+	count(training_denies("TR-10", "azurerm_machine_learning_compute_cluster", cluster_scaling({"min_node_count": 0, "scale_down_nodes_after_idle_duration": "PT1H"}))) == 1
+}
+
+test_no_scale_settings_denied if {
+	count(training_denies("TR-10", "azurerm_machine_learning_compute_cluster", object.remove(good_cluster, ["scale_settings"]))) == 1
 }

@@ -144,7 +144,7 @@ open_items:
     owner: ML Team, with the ISSM
     chased: 2028-07-07
     follow_up: 2028-10-07
-    interim: No GPU training cluster is built, and AI-4.1's training environments stay in the backlog, so no model is trained in the cloud meanwhile. Microsoft had not answered by the needed-by date. When the ISSM chased through Azure Government support on 2028-07-07, it gave no date for either the isolation answer or the quota, and the next follow-up is 2028-10-07.
+    interim: No GPU training cluster is built, so no model is trained in the cloud meanwhile. AI-4.1's job gate, entry point, and scale-down rule are built and tested in the repository, and are confirmed on the first cluster. Microsoft had not answered by the needed-by date. When the ISSM chased through Azure Government support on 2028-07-07, it gave no date for either the isolation answer or the quota, and the next follow-up is 2028-10-07.
     fallback: Move training to on-premises GPU servers through a security impact analysis and the Configuration Control Board, as the SIP's tailoring for AI-4.1 sets out.
 
   - id: dedicated-hosts
