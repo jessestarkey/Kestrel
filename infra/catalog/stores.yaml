@@ -111,7 +111,7 @@ stores:
   - id: portal-database
     what: The analyst portal's database
     location: cloud
-    rows: [3]
+    rows: [2, 3]
     methods: [content]
     connector: AzureSQL
     identity: { principal: KESTREL Data Catalog, access: read, grant: db_datareader }

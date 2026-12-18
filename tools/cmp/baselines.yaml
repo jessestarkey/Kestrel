@@ -267,6 +267,15 @@ baselines:
     cmp_section: 6
     status: built
 
+  - id: service-restriction
+    name: Service restriction policy, the inbound services each asset type may offer and what enforces them
+    class: network
+    owner: Platform Team
+    held_in: [infra/network/service-restriction.yaml]
+    checked_by: infra/network/check_service_restriction.py
+    cmp_section: 6
+    status: built
+
   - id: waf-policies
     name: Per-application web application firewall policies
     class: network

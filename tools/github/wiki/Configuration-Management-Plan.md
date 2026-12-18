@@ -102,7 +102,7 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 
 ## 1. Provisioning and Secure Defaults
 
-*Traces to DI-1.1.1 to DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
+*Traces to DI-1.1.1 to DI-1.1.5, DI-1.3.3, DI-2.1.1, and DI-2.1.2.*
 
 **Cloud.** Every cloud resource is created by OpenTofu from code in GitLab, using the Platform Team's landing zone modules. The modules apply secure settings at creation. The pipeline's Conftest gate and Azure Policy block any resource that departs from them or lacks its required tags. The [deploy register](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/deploy.yaml) names how each OpenTofu root is applied, by one of two paths:
 
@@ -119,7 +119,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 |---|---|---|
 | No public IP address in any spoke, and public network access disabled | `secure_config.rego` | `kestrel-deny-public-ip` and each service's public network rule |
 | Key Vault purge protection on, and key authentication off where a service offers it | `secure_config.rego` | `kestrel-keyvault-purge-protection` and `kestrel-ai-local-auth-disabled` |
-| The eight required tags | `secure_config.rego` | `kestrel-required-tags` |
+| The eight required tags, each with a value the tagging framework allows | `secure_config.rego` | `kestrel-required-tags` and `kestrel-allowed-tag-values` |
 | Encryption at the host, and customer-managed keys for disks, storage, and databases | `encryption.rego` | The encryption at rest initiative |
 | TLS 1.2 or later, HTTPS-only storage, and key strengths at the KMP's floor | `crypto.rego` | The cryptographic baseline initiative |
 | Resources only in the two US Gov IL5 regions | None | `kestrel-allowed-locations` |
@@ -139,6 +139,8 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 - The recovery objective, `4h`, `24h`, or `7d`, comes from how long an outage of the processes the asset serves can last. It sets backups and recovery, and mission criticality never changes it.
 
 A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/check_tagging.py) confirms every landing zone root's tags are within the framework, and each spoke's mission criticality and recovery objective match its segment's. Fleet equipment cannot carry tags, so its tags are attributes on its inventory record.
+
+**Tagging enforcement.** Tags are enforced at three points, so ownership and classification do not decay as assets change. First, the pipeline's plan rules refuse any taggable resource missing a required tag or carrying a value the framework does not allow. Second, Azure Policy denies the same at the management group, which also stops a person removing or misspelling a tag on an existing resource. Third, the reconciler flags any discovered asset whose tag is missing or no longer allowed, such as an owner team that has been renamed, and opens a ticket to the owning team. That covers data center, alternate site, and fleet records, which carry their tags as inventory attributes. The tagging check fails if the plan rules or either policy drift from the framework, and Azure Policy has denied rather than audited since Phase 2 began.
 
 **Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the eight required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
 
@@ -324,7 +326,7 @@ The job moves the workstation back once it passes, and both moves alert the Plat
 
 *Traces to DI-4.2.1, DI-4.2.2, DI-4.3.2, and NE-1.3.1 to NE-1.3.3.*
 
-**The policy.** Every KESTREL host and network path denies all services, ports, and protocols except those its asset type needs. The Host Firewall Rule Baseline and the PPSM record in the appendix list what is permitted. These are prohibited everywhere:
+**The policy.** Every KESTREL host and network path denies all services, ports, and protocols except those its asset type needs. The [service restriction policy](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-restriction.yaml) is the authoritative least-functionality standard. It names each asset type, the inbound services it may offer, and where it sits, and the PPSM record lists what crosses a boundary. A service sharing a port with a prohibited protocol, such as SMB 3 on port 445, names the protocol it replaces and the baseline that keeps the two apart. These are prohibited everywhere:
 
 - Telnet, FTP, and TFTP
 - SMBv1, and unsigned or unsealed LDAP
@@ -341,7 +343,9 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 
 **Retaining one.** A legacy system that cannot leave an insecure protocol keeps it only as a registered exception, approved by the Configuration Control Board. The exception confines the protocol to one segment and its named peers, carries it in a tunnel where the endpoints allow one, raises monitoring on it, and cites its entry in the PPS baseline. Each exception names a review date, and the check fails once it passes. No exception exists today. The payload processing workstation would become the one exception only if the AO re-dates CCSD tailoring action 3.
 
-**Scope and enforcement.** The policy covers every spoke, every on-premises host, the privileged access workstations, and the VDI desktops. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce it on each host. The shared Panorama rule base enforces it on the network. Fleet equipment follows its manufacturer's service list, from Phase 3.
+**Scope and enforcement.** The policy covers every spoke, every data center and alternate site segment, the privileged access workstations, and the VDI desktops. Each asset type names its enforcement points, and every type has at least one built point on the host or the network. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce it on each host. Each spoke's network security group, each managed service's own firewall, and each namespace's default-deny policy enforce it in the cloud. The shared Panorama rule base and the data center fabric enforce it between segments. Fleet equipment follows its manufacturer's service list from Phase 3, and the ground segment firewall permits only the zone model's conduits until then. The IL6 enclave is outside the policy, since it is a separate system.
+
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_service_restriction.py) in the Validate infrastructure workflow holds the policy together. It fails when an asset type offers a prohibited protocol, when a spoke or segment sits under no asset type, or when an enforcement point's code does not exist. It also fails when a spoke's network security group admits a port that no asset type placed there offers.
 
 **Finding a service out of policy.** ACAS scans and Defender for Cloud CSPM look for services outside the policy. A Splunk detection searches the hubs' traffic logs each hour for every prohibited App-ID, allowed or denied.
 
@@ -775,6 +779,7 @@ Each item below is living data that a system loads or checks, kept where its too
 | Approved PPS baseline | Network configuration | Platform Team | [`infra/network/ppsm.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ppsm.yaml) | `infra/network/check_ppsm.py` | 8 | Built |
 | Data center fabric policy | Network configuration | Platform Team | [`infra/network/aci`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/aci) | `tofu -chdir=infra/network/aci test` | 8 | Built |
 | Prohibited protocols, their replacements, and the cleartext each rule still permits | Network configuration | Platform Team | [`infra/network/insecure-protocols.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/insecure-protocols.yaml) | `infra/network/check_insecure_protocols.py` | 6 | Built |
+| Service restriction policy, the inbound services each asset type may offer and what enforces them | Network configuration | Platform Team | [`infra/network/service-restriction.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-restriction.yaml) | `infra/network/check_service_restriction.py` | 6 | Built |
 | Per-application web application firewall policies | Network configuration | Platform Team | [`infra/network/waf.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/waf.yaml), [`infra/landing-zone/edge`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/edge) | `infra/network/check_waf.py` | 10 | Built |
 | Recursive resolvers, response policy, and KESTREL's signed public zone | Network configuration | Platform Team | [`infra/network/dns.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml), [`infra/ansible/roles/dns_security`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/dns_security) | `infra/network/check_dns.py` | 12 | Built |
 | Network device hardening baselines, management plane, and IPv6 disposition | Network configuration | Platform Team | [`infra/network/device-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/device-baselines.yaml) | `infra/network/check_device_baselines.py` | 4 | Built |

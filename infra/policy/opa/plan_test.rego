@@ -60,6 +60,30 @@ test_tagged_group_allowed if {
 	count(deny) == 0 with input as plan("azurerm_resource_group", {"tags": good_tags})
 }
 
+test_untagged_network_denied if {
+	count(deny) == 1 with input as plan("azurerm_virtual_network", {"tags": null})
+}
+
+test_misspelled_owner_denied if {
+	count(deny) == 1 with input as plan("azurerm_resource_group", {"tags": object.union(good_tags, {"owner-team": "Platfrom"})})
+}
+
+test_unknown_environment_denied if {
+	count(deny) == 1 with input as plan("azurerm_resource_group", {"tags": object.union(good_tags, {"environment": "staging"})})
+}
+
+test_wrong_payload_vendor_denied if {
+	count(deny) == 1 with input as plan("azurerm_resource_group", {"tags": object.union(good_tags, {"payload-vendor": "Payload Vendor C"})})
+}
+
+test_undated_end_of_support_denied if {
+	count(deny) == 1 with input as plan("azurerm_resource_group", {"tags": object.union(good_tags, {"end-of-support": "soon"})})
+}
+
+test_dated_end_of_support_allowed if {
+	count(deny) == 0 with input as plan("azurerm_resource_group", {"tags": object.union(good_tags, {"end-of-support": "2031-10-14", "payload-vendor": "Payload Vendor A"})})
+}
+
 test_sql_tls_denied if {
 	count(deny) == 1 with input as plan("azurerm_mssql_server", {"minimum_tls_version": "1.1", "public_network_access_enabled": false, "transparent_data_encryption_key_vault_key_id": "k"})
 }
