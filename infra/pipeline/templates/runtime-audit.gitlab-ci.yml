@@ -1,0 +1,121 @@
+# The daily runtime audit of every production cluster, on the infrastructure project's
+# nightly schedule. AP-2.14.2, AP-5.3.1, AP-5.3.2, AP-5.5.1, AP-5.5.2, and AP-5.8.1.
+#
+# runtime-export reads each cluster's pods, namespaces, and SecretProviderClasses, its
+# spoke vault's secret list, and the vault's last reads, signed in with the release
+# runner's workload identity (infra/pipeline/scripts/runtime_export.py). It reads no
+# Kubernetes Secret, so no secret value enters the job. Four reports follow from it:
+#
+#   registry-source        every running image resolved by registry host and digest
+#                          against infra/kubernetes/admission/registries.yaml
+#   deployment-inventory   what each cluster runs, written to Assets as observed state,
+#                          and drift from the certified record
+#   runtime-secrets        the deployment's secrets reconciled with the vault and the
+#                          register, with image-secret-scan's Trivy scan of every running
+#                          image's layers
+#   lineage-report         each running image's base lineage, and stale bases
+#
+# Each report fails its job when it finds anything, and Splunk keeps these jobs' events
+# and alerts on a failure or a missed run (infra/splunk/detections/runtime-audit.yaml).
+# The jobs only report. Each finding is put right through its own process.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: runtime-audit.gitlab-ci.yml
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
+
+.runtime-audit:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RUNTIME_AUDIT == "true"
+  parallel:
+    matrix:
+      - SPOKE: [plat-prod, mt1-prod, mt2-prod, ml-prod]
+
+runtime-export:
+  extends: [.azure-workload-identity, .runtime-audit]
+  script:
+    # The Platform Team sets each cluster's private API server URL and CA as file and
+    # variable pairs named after the spoke, such as KUBE_API_plat_prod, which
+    # infra/pipeline/credentials.yaml registers. Neither is a credential.
+    - S=$(echo "$SPOKE" | tr - _)
+    - export KUBE_API="$(printenv "KUBE_API_$S")" KUBE_CA="$(printenv "KUBE_CA_$S")" LAW_ID=8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34
+    - python3.12 infra/pipeline/scripts/runtime_export.py "$SPOKE" "runtime/$SPOKE"
+  artifacts:
+    paths: [runtime/]
+    expire_in: 30 days
+
+registry-source:
+  extends: .runtime-audit
+  needs: [{ job: runtime-export, parallel: { matrix: [{ SPOKE: $SPOKE }] } }]
+  script:
+    - >-
+      python3.12 infra/kubernetes/admission/registry_source.py report "runtime/$SPOKE/pods.json"
+      --results registry-source.json --report registry-source.md
+  artifacts:
+    when: always
+    paths: [registry-source.json, registry-source.md]
+    expire_in: 1 year
+
+deployment-inventory:
+  extends: [.azure-workload-identity, .runtime-audit]
+  needs: [{ job: runtime-export, parallel: { matrix: [{ SPOKE: $SPOKE }] } }]
+  variables:
+    JIRA_URL: https://servicedesk.plat-prod.az.kestrel.mil
+  script:
+    - export JIRA_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod jira-assets-release)"
+    # applications.yaml stands in here for the Assets export the job reads first.
+    - >-
+      python3.12 infra/inventory/deployments.py "runtime/$SPOKE" infra/inventory/applications.yaml
+      --observed observed.json --assets assets-observed.json --findings drift.json --write assets
+  artifacts:
+    when: always
+    paths: [observed.json, assets-observed.json, drift.json]
+    expire_in: 1 year
+
+image-secret-scan:
+  extends: .runtime-audit
+  image: artifactory.kestrel.mil/dockerhub/aquasec/trivy:0.77.0
+  needs: [{ job: runtime-export, parallel: { matrix: [{ SPOKE: $SPOKE }] } }]
+  script:
+    # Each running image, by digest, is scanned for secrets in its layers. The secret
+    # scanner's rules ship in the Trivy binary, so it needs no vulnerability database.
+    - mkdir -p trivy
+    - >-
+      for ref in $(grep -o '"imageID": "[^"]*@sha256:[0-9a-f]*"' "runtime/$SPOKE/pods.json" | sed 's/.*"\([^"]*\)"$/\1/; s|^[a-z-]*://||' | sort -u);
+      do trivy image --scanners secret --format json --output "trivy/$(echo "$ref" | tr '/:@' '___').json" "$ref"; done
+  artifacts:
+    paths: [trivy/]
+    expire_in: 30 days
+
+runtime-secrets:
+  extends: .runtime-audit
+  needs:
+    - { job: runtime-export, parallel: { matrix: [{ SPOKE: $SPOKE }] } }
+    - { job: image-secret-scan, parallel: { matrix: [{ SPOKE: $SPOKE }] } }
+  script:
+    - python3.12 infra/identity/runtime_secrets.py "runtime/$SPOKE" --trivy trivy --findings runtime-secrets.json
+  artifacts:
+    when: always
+    paths: [runtime-secrets.json]
+    expire_in: 1 year
+
+lineage-report:
+  extends: .runtime-audit
+  needs: [{ job: runtime-export, parallel: { matrix: [{ SPOKE: $SPOKE }] } }]
+  script:
+    # Each running image's lineage attestation, read back and verified by digest, and the
+    # approved bases' current digests from Artifactory.
+    - python3.12 infra/pipeline/scripts/lineage_inputs.py "runtime/$SPOKE/pods.json" --records lineage-records.json --current base-current.json
+    - python3.12 infra/pipeline/scripts/lineage_report.py --records lineage-records.json --current base-current.json --report lineage-report.md --alerts lineage-alerts.json
+  artifacts:
+    when: always
+    paths: [lineage-report.md, lineage-alerts.json]
+    expire_in: 1 year

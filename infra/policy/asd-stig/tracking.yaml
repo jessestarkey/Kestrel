@@ -1,0 +1,22 @@
+# STIG Risk Tracking for fielded applications. AP-5.2.1 and AP-5.2.2, under ASP Section 5.
+#
+# The register (register.yaml) lists every ASD STIG finding still open or held under a
+# deviation in the release each first-party application has fielded. stig_tracking.py
+# rebuilds it from those releases' scan results (asd-stig-results.json, filed in the
+# evidence store at release) and binds each open finding to its POA&M item. Each month it
+# reports the change since the last register and escalates what this file sets.
+
+# A POA&M item owns a finding when its source is STIG and its source reference reads
+# "<STIG ID> on <project path>", as in "APSC-DV-002560 on kestrel/mt2/planning-agent".
+poam_source: STIG
+
+# The most open findings of each category the program tolerates across all fielded
+# applications before the PMO ISSE and the ISSM are told. A CAT I or CAT II finding
+# blocks a release, so one open in a fielded release arrived through a deviation that
+# lapsed or a decision under Risk Acceptance Process, and any at all is escalated.
+tolerance: { I: 0, II: 0, III: 10 }
+
+# Who receives the monthly report, and who receives each escalation. A POA&M milestone
+# that slips changes authorization posture, so the ISSM hears of it with the PMO ISSE.
+report_to: [Security Team, PMO ISSE]
+escalate_to: [PMO ISSE, ISSM]

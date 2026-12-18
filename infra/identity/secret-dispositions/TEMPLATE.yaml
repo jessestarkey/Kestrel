@@ -1,0 +1,29 @@
+# How one runtime secret audit finding was closed. AP-5.8.2, under ASP Section 6.
+#
+# Copy this file to <finding date>-<spoke>-<short name>.yaml when the runtime secret
+# audit raises a finding, and fill it in as the work is done. The Security Team owns the
+# disposition, while the rotation runs through the vault under AMP Section 3 (ID-3.6).
+# infra/identity/check_secret_dispositions.py holds each record to these rules:
+#   (1) A credential that was exposed (literal-env, unvaulted-secret, image-layer) is
+#       rotated and its old value revoked, never only deleted, since every clone,
+#       layer, backup, and log still holds it. Its consumer moves to a registered vault
+#       secret.
+#   (2) An idle or unissued credential is retired only after someone confirmed that
+#       nothing calls it, and a retired secret leaves the register. An unissued one may
+#       instead be registered.
+#   (3) No record closes until its consumer was verified working, on or after the
+#       rotation, by someone other than the person who rotated it.
+#
+# NOTIONAL: KESTREL is fictional, so this template holds placeholders only.
+
+finding:
+  class: literal-env          # literal-env, unvaulted-secret, image-layer, unissued, unmounted-object, or idle
+  spoke: plat-prod
+  where: namespace/pod/container, or kv-kestrel-<spoke>/<secret>
+  raised: 2028-01-01          # the audit run's date
+action: rotate                # rotate, retire, register, or remount
+rotated: { date: 2028-01-01, by: the person who rotated it at its issuer or in the vault }
+revoked: { date: 2028-01-01, how: how the old value stopped working }
+moved_to: registered-secret-name   # the vault secret the consumer now reads
+verified: { date: 2028-01-01, by: a second person, how: what showed the consumer still works, or that nothing calls it }
+closed: 2028-01-01

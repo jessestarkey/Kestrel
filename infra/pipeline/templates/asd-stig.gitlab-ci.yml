@@ -44,3 +44,33 @@
     when: always
     paths: [gl-asd-stig-report.json, asd-stig-results.json, asd-stig-stigman.json]
     expire_in: 1 year
+
+# STIG Risk Tracking, on the infrastructure project's monthly schedule. AP-5.2.1 and
+# AP-5.2.2, under ASP Section 5. The job reads each fielded release's scan results from
+# that release's own asd-stig-scan job through the GitLab API, rebuilds the finding
+# register, and checks that each open finding is bound to its POA&M item. It then writes
+# the month's trend against the committed register. The Security Team commits the new
+# register through a merge request, so the next month compares against it, and sends the
+# report to the PMO ISSE. An unbound finding or an escalation fails the job, which Splunk
+# raises (infra/splunk/detections/runtime-audit.yaml). Each project's CI/CD job token
+# allowlist admits the infrastructure project.
+stig-tracking:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $STIG_TRACKING == "true"
+  script:
+    - mkdir -p results
+    - >-
+      python3.12 infra/policy/asd-stig/stig_tracking.py sources infra/inventory/applications.yaml | while read -r project tag; do
+      curl --fail -s -H "JOB-TOKEN: $CI_JOB_TOKEN" -o "results/$(echo "$project" | tr / _).json"
+      "$CI_API_V4_URL/projects/$(echo "$project" | sed 's|/|%2F|g')/jobs/artifacts/$tag/raw/asd-stig-results.json?job=asd-stig-scan"; done
+    - TODAY=$(date -u +%F)
+    - python3.12 infra/policy/asd-stig/stig_tracking.py register results/*.json --previous infra/policy/asd-stig/register.yaml --out register.yaml --as-of "$TODAY"
+    - python3.12 infra/policy/asd-stig/stig_tracking.py check register.yaml
+    - python3.12 infra/policy/asd-stig/stig_tracking.py trend infra/policy/asd-stig/register.yaml register.yaml --as-of "$TODAY" --report stig-trend.md
+    - "! grep -q '^- ' stig-trend.md"
+  artifacts:
+    when: always
+    paths: [register.yaml, stig-trend.md]
+    expire_in: 1 year

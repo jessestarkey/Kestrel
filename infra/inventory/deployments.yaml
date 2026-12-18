@@ -1,0 +1,41 @@
+# Where the deployment inventory looks, and how a running workload maps to its record.
+# AP-5.5.1 and AP-5.5.2.
+#
+# The runtime audit job exports each production cluster's pods and namespaces every day,
+# and infra/inventory/deployments.py compares what runs with the application records in
+# Assets (infra/inventory/applications.yaml is their export). The authorized record is
+# what Certification to Field approved: the version, environment, and image digest the
+# release pipeline wrote at registration, or a third-party product's adopted version.
+# What the job observes is written beside it as separate attributes, never over it.
+
+# The production clusters, one per spoke, each read as its own environment.
+targets: [plat-prod, mt1-prod, mt2-prod, ml-prod]
+
+# A namespace is matched to a record by its kestrel.mil/app label, or by its name when it
+# carries none. These labels name a record under a different key.
+aliases:
+  llm-assistant: analyst-assistant
+  planning-agent: mission-planning-agent
+  service-desk: jira
+
+# Third-party products running in a cluster, and the spokes their records place them in.
+# A first-party record's environment comes from its release.
+third_party:
+  confluence: [plat-prod]
+  jira: [plat-prod]
+  dependency-track: [plat-prod]
+
+# Platform components the device and platform inventory holds (DI-1.1), not application
+# records. Their images are still judged by the registry source report.
+platform_namespaces: [kube-system, gatekeeper-system, aks-istio-system, aks-istio-ingress, cert-manager, gitlab-runners, default,
+                      kube-public, kube-node-lease]
+
+# The mesh's injected containers belong to no application.
+ignore_containers: [istio-proxy, istio-validation]
+
+# Who handles each drift class.
+routes:
+  unauthorized-version: Security Team, as an incident under the IRP
+  unrecorded: Security Team, as an incident under the IRP
+  wrong-environment: the owning team, through the change process
+  missing: the owning team, through the change process

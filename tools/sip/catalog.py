@@ -126,6 +126,7 @@ PRODUCTS = {
     'glaudit': ('GitLab audit event streaming', 'C04'),
     'artifactory': ('JFrog Artifactory', 'C05'),
     'xray': ('JFrog Xray', 'C05'),
+    'curation': ('JFrog Curation, with JFrog Catalog', 'C05'),
     'splunk': ('Splunk Enterprise', 'C06'),
     'splunkes': ('Splunk Enterprise Security', 'C06'),
     'soar': ('Splunk SOAR', 'C06'),

@@ -144,6 +144,7 @@ not_exceptions:
   - { file: infra/identity/roles.yaml, path: security_exceptions, why: "Named write roles in the role design, held to the role catalog's rules" }
   - { file: infra/policy/iac/baseline.yaml, path: disabled_rules, why: "Scanner tuning, reviewed each quarter under the IaC scanning baseline" }
   - { file: infra/policy/iac/baseline.yaml, path: file_suppressions, why: "Scanner tuning, reviewed each quarter under the IaC scanning baseline" }
+  - { file: infra/artifactory/repositories.yaml, path: curation.waivers, why: "Who may approve a quarantine window waiver and for how long, a setting rather than a register. Each waiver is held in JFrog Curation, which ends it on its own date" }
   - { file: infra/policy/iac/baseline.yaml, path: dismissed, why: "False positives, reviewed each quarter under the IaC scanning baseline" }
   - { file: infra/policy/sast/baseline.yaml, path: disabled_rules, why: "Scanner tuning, reviewed under the SAST false-positive baseline" }
   - { file: infra/pipeline/training.yaml, path: sast.tuning.disabled_rules, why: "Scanner tuning for the training rules, reviewed each quarter, and never a strict rule" }

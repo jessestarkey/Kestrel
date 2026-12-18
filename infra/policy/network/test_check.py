@@ -1,4 +1,4 @@
-"""Prove check.py rejects broken network policy verification. AP-2.17.1.
+"""Prove check.py rejects broken network policy verification. AP-2.17.1 and AP-2.17.2.
 
 Each case edits a copy of one input and expects the check to fail.
 Run from the repository root: python infra/policy/network/test_check.py
@@ -16,6 +16,9 @@ PORTAL = os.path.join('mt1-prod', 'analyst-portal.yaml')
 # (input, old text, new text). The namespace cases edit the analyst portal's file.
 CASES = {
     'a manifest gate without the network policy check': ('gate', '    - conftest test --combine --policy infra/policy/network', '    - echo skipped'),
+    'a network policy diff that blocks the merge request': ('gate', '    exit_codes: [3]', '    exit_codes: [1]'),
+    'a network policy diff that ignores flow map changes': ('gate', ', infra/network/flows.yaml]', ']'),
+    'a network policy diff the reviewer cannot see': ('gate', '    expose_as: Network policy changes'+chr(10), ''),
     'a namespace without its team label': ('ns', '    kestrel.mil/team: mission-team-1\n', ''),
     'a namespace whose default-deny allows ingress': ('ns', '  name: default-deny\n  namespace: analyst-portal\nspec:\n  podSelector: {}\n  policyTypes: [Ingress, Egress]\n',
                                                       '  name: default-deny\n  namespace: analyst-portal\nspec:\n  podSelector: {}\n  policyTypes: [Ingress, Egress]\n  ingress: [{}]\n'),

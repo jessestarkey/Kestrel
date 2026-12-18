@@ -1,4 +1,4 @@
-"""Check KESTREL's network policy verification. AP-2.17.1.
+"""Check KESTREL's network policy verification. AP-2.17.1 and AP-2.17.2.
 
 The rules:
   (1) The pipeline's manifest gate runs this folder's Conftest policy over the release
@@ -8,6 +8,8 @@ The rules:
   (3) Admission refuses a pod in a team-labeled namespace with no such policy. The
       constraint denies and checks pods, the template judges the same team label, and
       Gatekeeper syncs namespaces and network policies for it to read.
+  (4) A merge request that changes the namespaces or the flow map gets a rule-by-rule
+      diff against its merge base on the merge request, as a warning. AP-2.17.2.
 
 Run from the repository root:
   python infra/policy/network/check.py [policy-gate template] [namespaces dir] [constraint] [sync config]
@@ -79,6 +81,18 @@ synced = {(s.get('group'), s.get('kind')) for s in sync.get('spec', {}).get('syn
 for need in (('', 'Namespace'), ('networking.k8s.io', 'NetworkPolicy')):
     if need not in synced:
         errors.append(f'admission: Gatekeeper must sync {need[1]} for the default-deny rule to read')
+
+# (4) The pre-deploy diff. AP-2.17.2.
+diff = gate.get('.network-policy-diff') or {}
+rule = (diff.get('rules') or [{}])[0]
+if 'merge_request_event' not in str(rule.get('if')) or not {f'{NS_REL}/**/*', 'infra/network/flows.yaml'} <= set(rule.get('changes') or []):
+    errors.append('policy gate: the network policy diff must run on every merge request that changes the namespaces or the flow map')
+if (diff.get('allow_failure') or {}).get('exit_codes') != [3]:
+    errors.append('policy gate: the network policy diff warns with exit code 3 and fails on any other error')
+if f'infra/policy/network/policy_diff.py base/{NS_REL} {NS_REL}' not in ' '.join(diff.get('script') or []):
+    errors.append('policy gate: the network policy diff must compare the merge base\'s namespaces with the merge request\'s')
+if not (diff.get('artifacts') or {}).get('expose_as'):
+    errors.append('policy gate: the network policy diff must show its report on the merge request')
 
 if errors:
     print('\n'.join(errors))

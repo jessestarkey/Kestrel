@@ -1,4 +1,4 @@
-"""Check KESTREL's package sources. AP-2.7.1 and AP-2.7.2.
+"""Check KESTREL's package sources. AP-2.7.1 to AP-2.7.3, AP-5.4.1, and AP-5.4.2.
 
 The rules:
   (1) Every ecosystem names its package type, languages, reserved names, upstream, the
@@ -14,6 +14,10 @@ The rules:
       of that remote's namespaces.
   (6) The OpenTofu root builds every ecosystem's repositories.
   (7) The build image resolves Python only through the virtual repository.
+  (8) The quarantine window blocks immature versions on every package remote for the
+      release-age criterion's days, with a Security Team waiver path the ASP states.
+  (9) Registry retention keeps a rollback depth of at least one and states windows the
+      ASP repeats.
 
 Run from the repository root: python infra/artifactory/check.py [repositories]
 """
@@ -119,6 +123,42 @@ cf = open(os.path.join(INFRA, 'images', 'containers', 'build-base', 'Containerfi
 want = f"PIP_INDEX_URL=https://{HOST}/artifactory/api/pypi/{eco['python']['virtual']}/simple"
 if want not in cf:
     errors.append(f'build-base: must set {want}')
+
+# (8) The quarantine window. AP-2.7.3.
+cur = spec.get('curation') or {}
+crit = yaml.safe_load(open(os.path.join(INFRA, 'policy', 'dependencies', 'criteria.yaml'), encoding='utf-8'))
+age = next((p.get('value') for p in crit['provenance'] if p['id'] == 'release-age'), None)
+if cur.get('condition') != 'Package version is immature' or cur.get('action') != 'block':
+    errors.append('curation: the window must block versions Curation reports as immature')
+if cur.get('days') != age:
+    errors.append(f"curation: the window is {cur.get('days')} days, but the release-age criterion is {age}")
+if cur.get('scope') != 'every package remote':
+    errors.append('curation: the window must cover every package remote')
+w = cur.get('waivers') or {}
+if w.get('approval') != 'manual' or w.get('decision_owner') != 'Security Team' or not 0 < (w.get('max_days') or 0) <= 30:
+    errors.append('curation: a waiver needs the Security Team\'s manual approval and lasts at most 30 days')
+asp_text = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Application-Security-Plan.md'), encoding='utf-8').read()
+if f"| Release age | Published at least {age} days before first use | The quarantine window (`AP-2.7.3`) |" not in asp_text:
+    errors.append('the ASP\'s release age row must state the window and name the quarantine window as its checker')
+if cur.get('policy') and cur['policy'] not in asp_text:
+    errors.append(f"the ASP must name the Curation policy {cur['policy']} and its waiver path")
+
+# (9) Registry retention. AP-5.4.1 and AP-5.4.2.
+ret = spec.get('retention') or {}
+if ret.get('repository') != images['local']:
+    errors.append('retention: applies to the local image repository KESTREL builds into')
+if not isinstance(ret.get('rollback_depth'), int) or ret['rollback_depth'] < 1:
+    errors.append('retention: keep at least the one certified release before the fielded one, for rollback')
+win = ret.get('windows') or {}
+for cls in ('candidate', 'devtest'):
+    if not isinstance(win.get(cls), int) or win[cls] <= 0:
+        errors.append(f'retention: the {cls} window must be a number of days')
+    elif f'kept for {win[cls]} days' not in (asp_text.split('**Registry retention')[1].split('\n## ')[0] if '**Registry retention' in asp_text else ''):
+        errors.append(f'retention: the ASP\'s registry retention rules must state the {cls} window of {win[cls]} days')
+try:
+    re.compile(ret.get('release_tag') or '(')
+except re.error:
+    errors.append('retention: release_tag must be a regular expression')
 
 if errors:
     print('\n'.join(errors))

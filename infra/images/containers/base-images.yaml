@@ -31,3 +31,14 @@ images:
     rebuild: when its base is rebuilt, and when a file it copies changes
 
 non_root_uid: 10001
+
+# Staleness, for the lineage report. AP-2.14.2, under ASP Section 3. A build is stale when
+# the base digest it inherits has been superseded, when that digest is older than
+# age_days, or when its upstream is past end of life. The golden images rebuild monthly,
+# so 45 days allows one missed rebuild before an alert. A base past end of life also fails
+# the build (base_lineage.py). Each KESTREL image takes the end of life of the upstream it
+# is built on. UBI 9 follows RHEL 9's maintenance support, which ends 2032-05-31.
+staleness:
+  age_days: 45
+end_of_life:
+  artifactory.kestrel.mil/ironbank/ironbank/redhat/ubi/ubi9-minimal: 2032-05-31
