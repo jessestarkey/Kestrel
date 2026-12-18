@@ -1,0 +1,94 @@
+# Every place in KESTREL a secret could be exposed, and what scans it. ID-3.5.1 and
+# ID-3.5.2, under AMP Section 3.
+#
+# Repositories are scanned at the four points settings.yaml names (AP-2.4). This register
+# adds every other surface, without installing an agent on anything it scans:
+#   ID-3.5.1  source code, repositories, and configuration, which includes the CI/CD
+#             variables, and each machine's and cloud deployment's disk and settings
+#   ID-3.5.2  the surfaces a secret reaches by accident: job logs, service desk tickets,
+#             Confluence pages, container images, and object storage
+#
+# Each surface names its scanner, when it runs, the file that runs it, and the queue a
+# finding goes to. Every finding is a disclosure. The owner rotates the secret first and
+# removes it second, as settings.yaml's remediation_order sets, and the Security Team
+# closes the finding once the old value no longer works. check_secret_surfaces.py holds
+# this file to the templates, the detections, and the AMP.
+
+# The daily sweep of the surfaces GitLab, Jira, and Confluence hold. It runs on the
+# infrastructure project's nightly governance schedule, on the Platform Team's runner, and
+# reads each surface through its API with a read-only token. It looks back 26 hours, so a
+# run that starts late still overlaps the last one.
+sweep:
+  job: secret-exposure-sweep
+  template: infra/pipeline/templates/governance-scans.gitlab-ci.yml
+  script: infra/pipeline/scripts/secret_sweep.py
+  rules: infra/gitlab/secret-detection/gitleaks.toml
+  lookback_hours: 26
+  report: secret-sweep.json
+  # The report never carries a secret. Gitleaks runs with --redact, and the sweep keeps
+  # only each finding's rule, place, line, and fingerprint.
+  kept_fields: [rule, surface, location, line, fingerprint]
+
+surfaces:
+  - id: repositories
+    activity: ID-3.5.1
+    what: Every branch and commit of every KESTREL repository and its wiki
+    scanner: GitLab Secret Detection, with KESTREL's Gitleaks rules
+    when: Before each commit, at each push, in every pipeline, and weekly over full history
+    built_in: infra/gitlab/secret-detection/settings.yaml
+    queue: security-team-on-call
+  - id: ci-variables
+    activity: ID-3.5.1
+    what: The CI/CD variables of the instance, the KESTREL group, every subgroup, and every project
+    scanner: The daily CI variable audit, which fails on any masked, hidden, or credential-named variable
+    when: Daily
+    built_in: infra/pipeline/scripts/ci_variable_audit.py
+    queue: security-team-on-call
+  - id: machines
+    activity: ID-3.5.1
+    what: The disks of every Azure virtual machine and VDI session host, and each cloud deployment's settings, read from snapshots
+    scanner: Defender for Cloud CSPM agentless secrets scanning
+    when: Daily, on Defender's own scan
+    built_in: infra/splunk/detections/secret-exposure.yaml
+    queue: security-team-on-call
+  - id: job-logs
+    activity: ID-3.5.2
+    what: The log of every CI/CD job in the KESTREL group that finished in the lookback window
+    scanner: Gitleaks, in the daily sweep
+    when: Daily
+    built_in: infra/pipeline/scripts/secret_sweep.py
+    queue: security-team-on-call
+  - id: service-desk
+    activity: ID-3.5.2
+    what: The summary, description, and comments of every service desk ticket updated in the lookback window
+    scanner: Gitleaks, in the daily sweep
+    when: Daily
+    built_in: infra/pipeline/scripts/secret_sweep.py
+    queue: security-team-on-call
+  - id: confluence
+    activity: ID-3.5.2
+    what: The body of every Confluence page and blog post changed in the lookback window, in every space
+    scanner: Gitleaks, in the daily sweep
+    when: Daily
+    built_in: infra/pipeline/scripts/secret_sweep.py
+    queue: security-team-on-call
+  - id: container-images
+    activity: ID-3.5.2
+    what: Every layer of each release image, before it is signed
+    scanner: Trivy's secret scanner, from its pinned image in Artifactory
+    when: On every build of a release image, so an image holding a secret is never signed and never reaches Certification to Field
+    built_in: infra/pipeline/templates/container-hardening.gitlab-ci.yml
+    queue: security-team-on-call
+  - id: object-storage
+    activity: ID-3.5.2
+    what: The blobs and files of every storage account, sampled by Defender's sensitive data discovery
+    scanner: Defender for Cloud CSPM sensitive data discovery, whose credential types report a secret in storage
+    when: Weekly, on Defender's own discovery
+    built_in: infra/splunk/detections/secret-exposure.yaml
+    queue: security-team-on-call
+
+# Surfaces the SABER names that KESTREL does not have. Each says why, so a new tool of
+# that kind is added here when it arrives.
+not_present:
+  - id: chat
+    why: KESTREL runs no chat or collaboration tool inside the boundary. Teams work in Jira Service Management and Confluence, which the sweep reads.

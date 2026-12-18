@@ -42,8 +42,14 @@ waivers:
       The four host directories are mounted read-only, privilege escalation is off, and
       every capability is dropped. The namespace runs nothing else, denies all network
       traffic both ways, and mounts no service account token. The job runs once a week.
+    # Decided again against the cluster baseline as it stands at Kubernetes 1.32. Each of
+    # the three rules is still needed: the node checks read the kubelet's command line
+    # through the host's process namespace, and stat and read root-owned kubelet files
+    # through the four mounts. Running as a non-root user would need DAC_READ_SEARCH,
+    # which trades KSV-0012 for KSV-0022. The shorter term lets the next decision follow
+    # the non-root trial on a stage node, which the decision sets as a condition.
     residual_risk: Very Low
-    decision: CCB-2027-015
+    decision: CCB-PENDING
     risk_acceptance: Not required
-    approved: 2027-08-25
-    expires: 2028-08-25
+    approved: DATE-PENDING
+    expires: 2029-02-28

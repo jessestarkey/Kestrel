@@ -1,0 +1,48 @@
+# What makes a resource orphaned, and what happens to it. DI-2.3.2, under CMP Section 3.
+#
+# Each week orphans.py reads Azure Resource Graph, the inventory export, the last 90 days
+# of each resource's activity in the security workspace, and the claims recorded on the
+# service desk. A resource is orphaned for any reason below. The job opens an Orphaned
+# Resource request to the owning team, or to the Platform Team when no team resolves.
+# The team then has claim_days to claim it, with a reason and a date it will be reviewed
+# again, or to retire it. An unclaimed orphan past its window gets a Decommissioning
+# request under decommissioning.yaml. check_decommissioning.py holds this file to the CMP.
+
+job:
+  cadence: weekly
+  playbook: infra/ansible/verify-orphaned-resources.yml
+  result_file: /var/log/kestrel/orphaned-resources.json
+  sourcetype: "kestrel:inventory:orphans"
+  state_file: /var/lib/kestrel/orphaned-resources-state.json
+  activity_query: infra/inventory/queries/resource-activity.kql
+  discovery_query: infra/inventory/queries/cloud-resources.kql
+
+reasons:
+  unowned: The owner-team tag is missing, or names a team the tagging framework no longer lists
+  unrecorded: Discovery finds the resource, and the inventory holds no record of it after a week
+  idle: No data access, sign-in, traffic, or change in idle_days, so nothing uses it
+
+idle_days: 60
+claim_days: 14
+# A claim lasts at most this long before the resource is judged again.
+claim_max_days: 180
+# Resource types that carry no activity of their own, so idleness says nothing about them.
+# They are still orphaned when unowned or unrecorded.
+idle_exempt_types:
+  - microsoft.network/virtualnetworks
+  - microsoft.network/networksecuritygroups
+  - microsoft.network/routetables
+  - microsoft.network/privatednszones
+  - microsoft.network/privatednszones/virtualnetworklinks
+  - microsoft.network/privateendpoints
+  - microsoft.network/networkinterfaces
+  - microsoft.compute/hostgroups
+  - microsoft.compute/hostgroups/hosts
+  - microsoft.insights/diagnosticsettings
+  - microsoft.authorization/policyassignments
+
+tickets:
+  service_desk: KESTREL Service Desk
+  orphan_request: Orphaned Resource
+  decommission_request: Decommissioning
+  fallback_team: Platform

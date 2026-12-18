@@ -40,7 +40,7 @@ for cf in sorted(glob.glob(os.path.join(INFRA, 'images', 'containers', '*', 'Con
 minimal = bl.lineage(os.path.join(INFRA, 'images', 'containers', 'ubi9-minimal', 'Containerfile'), IMAGE)
 expect('the minimal image records Iron Bank as its source registry', minimal['base']['source_registry'] == 'https://registry1.dso.mil')
 build = bl.lineage(os.path.join(INFRA, 'images', 'containers', 'build-base', 'Containerfile'), IMAGE)
-expect('the job image records every image it copies tools from', len(build['copied_from']) == 6 and all(c['digest'] for c in build['copied_from']))
+expect('the job image records every image it copies tools from', len(build['copied_from']) == 7 and all(c['digest'] for c in build['copied_from']))
 
 # A multi-stage build records the final stage's base through its alias, and an ARG
 # default or a build argument resolves before the check.

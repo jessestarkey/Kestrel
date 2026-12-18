@@ -158,7 +158,7 @@ The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN res
 
 ## 3. Credential and Secret Rotation
 
-*Traces to ID-1.5.4, ID-3.6.2, ID-3.7.1, ID-3.7.2, ID-3.7.4, and ID-3.7.5.*
+*Traces to ID-1.5.4, ID-3.5.1, ID-3.5.2, ID-3.6.2, ID-3.7.1, ID-3.7.2, ID-3.7.4, and ID-3.7.5.*
 
 | Credential | Cadence | Also rotated |
 |---|---|---|
@@ -177,6 +177,15 @@ The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN res
 - **Owner replacement.** A token, key, license, or certificate another system issues cannot be rotated on KESTREL's schedule. Its owner replaces it at the issuer and writes the new value with a new expiry date.
 - **Yearly replacement.** A Tier 0 administrator replaces each state passphrase through OpenTofu's fallback key, so the state is re-encrypted without losing access. The same administrator replaces the database server administrator passwords, which nobody signs in with, and Dependency-Track's keyset together with the re-encryption of its stored secrets.
 - **Expiry alerts.** A daily job on the key import host compares each vault's secret names and dates against the register, without reading any value. Splunk alerts a secret's owner 30 days before it expires. It raises a high finding for a secret that has expired, has no expiry date, outlives its cadence, was missed by the rotator, or is in the vault but not the register.
+
+**Exposed secrets.** A secret can leak anywhere text is kept, so the [secret exposure register](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/secret-detection/surfaces.yaml) lists every such place and what scans it. None of the scanners needs an agent on the thing it scans:
+
+- **Repositories and configuration.** Repositories are scanned at the four points of ASP Section 3. The daily CI variable audit fails on any masked, hidden, or credential-named variable.
+- **Machines and storage.** Defender for Cloud CSPM reads each virtual machine's disk from a snapshot for plaintext secrets. Its sensitive data discovery samples storage accounts for credentials.
+- **Logs, tickets, and pages.** A daily sweep reads every CI/CD job log, service desk ticket, and Confluence page changed in the last 26 hours with KESTREL's Gitleaks rules. Its report names each finding's rule, place, and line, and never the value.
+- **Container images.** Trivy's secret scanner reads every layer of each release image before signing, and a finding fails the scan. The image is never signed, so it never reaches Certification to Field.
+
+KESTREL runs no chat tool inside the boundary, so there is no chat surface to scan. Every finding raises a high alert in Splunk to the on-call analyst and is treated as a disclosure. The secret's owner rotates it first and removes it second, and the Security Team closes the finding once the old value no longer works. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/gitlab/check_secret_surfaces.py) holds the register to the templates, the detections, and Defender's settings.
 
 **OT and legacy devices.** The [OT device register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/ot-devices.yaml) records how each class of fleet device proves what it is, and what replaced its vendor-default credentials. Every default is replaced with a credential unique to the device and vaulted in the ground segment safe, or else removed or disabled, before the device joins any network. Aircraft and ground control stations hold a certificate from the aircraft and station profile, under a constrained lifecycle. Each certificate is valid for two years, enrolled with the manufacturer's tool during a maintenance window, and renewed in the first window falling 90 days before expiry. That lead spans three monthly windows, so one missed window does not let a certificate lapse. Launch and recovery equipment, the ground segment's switches and firewall, and the site services hold no certificate, so they are identified by network signals. These are the registered hardware address, a switch port bound to it, the Guardian sensor's learned profile, and the zone the zone model assigns. A Splunk detection raises any device the register does not hold, and any registered device seen outside its zone. Datalink terminals prove themselves with the datalink keys, rotated as the KMP sets.
 

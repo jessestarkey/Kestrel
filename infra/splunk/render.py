@@ -23,9 +23,9 @@ CERT = '$SPLUNK_HOME/etc/auth/kestrel/server.pem'
 # each bundle verification before a deployment, AP-4.2.2, named verify-bundle-<target>, and
 # the network drift scan, NE-1.1.4, whose matrix names each job network-drift: [<root>],
 # the runtime audit's reports on each production cluster, AP-2.14.2, AP-5.3, AP-5.5, and
-# AP-5.8, registry hygiene, AP-5.4, and STIG Risk Tracking, AP-5.2.
-KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*',
-             r'(?:registry-source|deployment-inventory|runtime-secrets|lineage-report)[^"]*', 'registry-hygiene', 'stig-tracking']
+# AP-5.8, registry hygiene, AP-5.4, STIG Risk Tracking, AP-5.2, and the secret exposure
+# sweep and container image scan, ID-3.5.2.
+KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*', r'(?:registry-source|deployment-inventory|runtime-secrets|lineage-report)[^"]*', 'registry-hygiene', 'stig-tracking', 'secret-exposure-sweep', 'container-hardening-scan']
 GUARD_JOB_REGEX = r'"build_name"\s*:\s*"(?:' + '|'.join(KEPT_JOBS) + ')"'
 
 
@@ -320,6 +320,8 @@ def render():
              'kestrel:vault:network': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:endpoint:posture': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:secret:expiry': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
+             'kestrel:config:drift': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
+             'kestrel:inventory:orphans': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:mdatp:health': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
              'gitlab:audit': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false'},
@@ -371,6 +373,11 @@ def render():
                                                                          'earliest_offset': '$info_min_time$', 'latest_offset': '$info_max_time$'}]),
                 'alert.suppress': 'true', 'alert.suppress.fields': ','.join(d['suppress_fields']), 'alert.suppress.period': sev['suppress']})
     files['kestrel_detections/default/savedsearches.conf'] = out
+    # The configuration compliance dashboards, from infra/drift/monitoring.yaml. DI-4.4.2,
+    # DI-4.5.2, and DI-4.6.2.
+    sys.path.insert(0, os.path.join(HERE, '..', 'drift'))
+    from dashboards import views
+    files.update(views())
     # The backup job list the backup detections read, generated from infra/backup.
     cols = ['job', 'system', 'objective', 'max_age_minutes', 'severity', 'owner_queue']
     files['kestrel_detections/lookups/kestrel_backup_jobs.csv'] = ','.join(cols) + '\n' + ''.join(

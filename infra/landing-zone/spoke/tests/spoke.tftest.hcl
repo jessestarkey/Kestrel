@@ -125,6 +125,14 @@ run "defender_watches_the_vaults_and_exports_its_alerts" {
     condition     = azurerm_security_center_automation.export.action[0].resource_id == var.log_analytics_workspace_id && azurerm_security_center_automation.export.source[0].event_source == "Alerts"
     error_message = "Defender's alerts are exported to the security workspace, where Splunk queries them."
   }
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.cspm.resource_type == "CloudPosture" && azurerm_security_center_subscription_pricing.cspm.tier == "Standard" && toset([for e in azurerm_security_center_subscription_pricing.cspm.extension : e.name]) == toset(["AgentlessVmScanning", "SensitiveDataDiscovery"])
+    error_message = "Defender CSPM is on, with agentless machine scanning and sensitive data discovery, which find exposed secrets with no agent (ID-3.5.1 and ID-3.5.2)."
+  }
+  assert {
+    condition     = contains([for s in azurerm_security_center_automation.export.source : s.event_source], "Assessments")
+    error_message = "Defender's recommendations, among them each machine's secrets findings, are exported to the security workspace (ID-3.5.1)."
+  }
 }
 
 run "defender_watches_every_data_service" {

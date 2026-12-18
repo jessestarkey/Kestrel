@@ -1,0 +1,128 @@
+---
+# Compares the live estate with its baselines and rates each departure. DI-4.3.1 to
+# DI-4.6.1, under CMP Sections 4 and 6 and infra/drift/monitoring.yaml.
+#
+# Ansible Automation Platform runs this hourly on the key import host, beside the vault
+# network and endpoint posture jobs, since that host already reads Azure and has a
+# forwarder. It signs in to Azure as the vault network job does, and needs Reader at the
+# KESTREL management group and nothing more. NOTIONAL: that sign-in is not yet in any
+# identity register, and is confirmed on the live host. It exports the three Resource Graph queries,
+# ACAS's port enumeration, and each on-premises host's accepted and latest checklists
+# from STIG Manager. infra/drift/drift.py then writes each finding to a file the host's
+# universal forwarder sends to Splunk, and opens and closes the owners' service desk
+# requests. Credentials come from Ansible Automation Platform: acas_token, stigman_token,
+# and jira_token.
+- name: Compare the live estate with its baselines
+  hosts: key_import
+  gather_facts: false
+  vars:
+    drift_dir: "{{ playbook_dir }}/../drift"
+    work_dir: /var/lib/kestrel/configuration-drift
+    result_file: /var/log/kestrel/configuration-drift.json
+    # NOTIONAL: the ACAS and STIG Manager addresses, and the STIG Manager collection IDs.
+    acas_url: https://acas.dc.kestrel.mil
+    stigman_url: https://stigman.plat-prod.az.kestrel.mil/api
+    stigman_collections: [1, 2]
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    assets_aql: 'objectSchema = "KESTREL Inventory"'
+    # NOTIONAL: the service desk and Configuration Finding request type IDs.
+    service_desk_id: "1"
+    request_type_id: "41"
+  tasks:
+    - name: Make the work and result directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0750"
+      loop: ["{{ work_dir }}/checklists", "{{ result_file | dirname }}"]
+
+    - name: Export each Resource Graph query across the KESTREL management group
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail &&
+          az graph query --management-groups kestrel --first 1000 --query data --output json
+          --graph-query "$(cat {{ drift_dir }}/queries/{{ item }}.kql | grep -v '^//')"
+          > {{ work_dir }}/{{ item }}.json
+        executable: /bin/bash
+      loop: [policy-states, defender-assessments, resource-properties]
+      changed_when: false
+
+    - name: Export the inventory's records, with each asset's owner, segment, and environment
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/assets/1.0/aql/objects?qlQuery={{ assets_aql | urlencode }}&resultPerPage=5000"
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        dest: "{{ work_dir }}/assets-export.json"
+        mode: "0640"
+      no_log: true
+
+    - name: Flatten the inventory export into the drift job's form
+      ansible.builtin.command:
+        argv: [python3, "{{ playbook_dir }}/../inventory/assets_export.py", "{{ work_dir }}/assets-export.json", "{{ work_dir }}/inventory.json"]
+      changed_when: false
+
+    - name: Export ACAS's port enumeration for the last scan of every repository
+      ansible.builtin.uri:
+        url: "{{ acas_url }}/rest/analysis"
+        method: POST
+        headers: { x-apikey: "{{ acas_token }}" }
+        body_format: json
+        body:
+          type: vuln
+          sourceType: cumulative
+          query: { tool: vulndetails, type: vuln, filters: [{ filterName: pluginID, operator: "=", value: "11219,14272,34220" }] }
+        return_content: true
+      register: acas_ports
+      no_log: true
+
+    - name: Save the port enumeration for the drift job
+      ansible.builtin.copy:
+        content: "{{ acas_ports.json.response.results | to_json }}"
+        dest: "{{ work_dir }}/acas-services.json"
+        mode: "0640"
+
+    - name: Read each host's accepted checklist and latest scan from STIG Manager
+      ansible.builtin.uri:
+        url: "{{ stigman_url }}/collections/{{ item }}/checklists/export?format=cklb"
+        headers: { Authorization: "Bearer {{ stigman_token }}" }
+        dest: "{{ work_dir }}/checklists/collection-{{ item }}.zip"
+        mode: "0640"
+      loop: "{{ stigman_collections }}"
+      no_log: true
+
+    - name: Unpack the checklists
+      ansible.builtin.unarchive:
+        src: "{{ work_dir }}/checklists/collection-{{ item }}.zip"
+        dest: "{{ work_dir }}/checklists"
+        remote_src: true
+      loop: "{{ stigman_collections }}"
+
+    - name: Compare, rate, and record each departure
+      ansible.builtin.command:
+        argv:
+          - python3
+          - "{{ drift_dir }}/drift.py"
+          - "{{ result_file }}"
+          - --policy-states
+          - "{{ work_dir }}/policy-states.json"
+          - --assessments
+          - "{{ work_dir }}/defender-assessments.json"
+          - --properties
+          - "{{ work_dir }}/resource-properties.json"
+          - --services
+          - "{{ work_dir }}/acas-services.json"
+          - --checklists
+          - "{{ work_dir }}/checklists"
+          - --inventory
+          - "{{ work_dir }}/inventory.json"
+          - --state
+          - /var/lib/kestrel/configuration-drift-state.json
+          - --tickets
+          - "{{ work_dir }}/tickets.json"
+          - --jira-url
+          - "{{ jira_url }}"
+      environment:
+        JIRA_TOKEN: "{{ jira_token }}"
+        SERVICE_DESK_ID: "{{ service_desk_id }}"
+        REQUEST_TYPE_ID: "{{ request_type_id }}"
+      no_log: true
+      changed_when: false

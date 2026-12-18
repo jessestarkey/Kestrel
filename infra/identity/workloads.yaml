@@ -60,6 +60,8 @@ identities:
       - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: gitlab-governance-token, role: Key Vault Secrets User }
       - { spoke: plat-prod, kind: secret, name: gitlab-drift-ticket-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: jira-secret-sweep-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: wiki-secret-sweep-token, role: Key Vault Secrets User }
     azure_roles: [{ spoke: plat-devtest, role: Contributor }]
     evidence_grants: [append]
   - name: runner-data

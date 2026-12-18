@@ -1,0 +1,12 @@
+// The last time anything used or changed each cloud resource, over 90 days. DI-2.3.2.
+// The weekly orphaned resource job runs it against the security workspace with
+// az monitor log-analytics query. A resource with no row had no activity in 90 days.
+// Data access and sign-ins come from each service's diagnostic logs, changes from the
+// activity log, and traffic from traffic analytics. NOTIONAL: the traffic analytics columns are confirmed on the live workspace.
+union isfuzzy=true
+    (AzureActivity | where TimeGenerated > ago(90d) | where CategoryValue == 'Administrative' | project TimeGenerated, rid = _ResourceId),
+    (AzureDiagnostics | where TimeGenerated > ago(90d) | project TimeGenerated, rid = _ResourceId),
+    (StorageBlobLogs | where TimeGenerated > ago(90d) | project TimeGenerated, rid = _ResourceId),
+    (NTANetAnalytics | where TimeGenerated > ago(90d) | project TimeGenerated, rid = DestAzureResourceId)
+| where isnotempty(rid)
+| summarize last_activity = max(TimeGenerated) by id = tolower(rid)

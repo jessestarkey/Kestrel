@@ -1,0 +1,12 @@
+[
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000002/resourcegroups/rg-vdi-hosts/providers/microsoft.compute/virtualmachines/vdi-admin-01/providers/microsoft.security/assessments/1195afff-c881-495e-9bc5-1486211ae03f",
+  "displayName": "Machines should be configured securely",
+  "severity": "Low"
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000099/resourcegroups/rg-other/providers/microsoft.network/publicipaddresses/pip-x/providers/microsoft.security/assessments/abc",
+  "displayName": "Not a watched type",
+  "severity": "High"
+ }
+]

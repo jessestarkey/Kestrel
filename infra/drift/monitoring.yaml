@@ -1,0 +1,159 @@
+# KESTREL's configuration monitoring register. DI-4.3.1 to DI-4.6.2, under CMP Sections 4
+# and 6.
+#
+# The baselines say what each asset should be (DI-3 and DI-4.2). This file says how the
+# live estate is compared with them, how a departure is rated and routed, and what each
+# dashboard shows. It has four monitors:
+#   services   services, ports, and software outside the service restriction policy (DI-4.3)
+#   compute    virtual machines, VDI desktops, on-premises hosts, and clusters (DI-4.4)
+#   storage    cloud storage and database services (DI-4.5)
+#   platform   every other managed platform service and how each application is hosted (DI-4.6)
+#
+# drift.py applies this file to the readers' exports each hour and writes one result line
+# per finding and per asset for Splunk. check.py holds the file to the baselines, the
+# service restriction policy, the Splunk detections, and the CMP.
+
+job:
+  runs: hourly, from Ansible Automation Platform on the key import host, beside the vault network and endpoint posture jobs
+  playbook: infra/ansible/verify-configuration-drift.yml
+  result_file: /var/log/kestrel/configuration-drift.json
+  sourcetype: "kestrel:config:drift"
+  # A finding seen on the last run keeps its first-seen time, so its remediation clock
+  # does not restart. A finding no longer seen is written once as resolved.
+  state_file: /var/lib/kestrel/configuration-drift-state.json
+  stale_detection: Configuration drift job stale
+
+# What reads the live estate. Each reader names the export drift.py takes from it.
+readers:
+  policy-states:
+    what: Azure Policy compliance for every resource in the KESTREL management group, read from Azure Resource Graph, including Azure Policy for Kubernetes on each cluster
+    query: infra/drift/queries/policy-states.kql
+  defender-assessments:
+    what: Defender for Cloud CSPM recommendations, read from Azure Resource Graph
+    query: infra/drift/queries/defender-assessments.kql
+  resource-properties:
+    what: Settings no policy evaluates, read from Azure Resource Graph, such as each AI services account's ContentLogging capability
+    query: infra/drift/queries/resource-properties.kql
+  stig-checklists:
+    what: Each on-premises host's latest ACAS STIG audit or OpenSCAP scan, compared with the checklist the ISSOs last accepted in STIG Manager, both exported as CKLB
+  listening-services:
+    what: ACAS port enumeration of every host in every location, from the SYN scanner and the credentialed netstat plugins
+    plugins: [11219, 14272, 34220]
+  cluster-runtime:
+    what: kube-bench's weekly node results and Gatekeeper's audit violations, read by Splunk from each cluster's container logs rather than by drift.py
+    detections: [kube-bench node check failed, Gatekeeper audit found a workload off the cluster baseline]
+
+# How a finding is rated. The first rule that matches sets the severity, and the
+# severity sets the deadline, the queue, and whether the Security Team is told at once.
+severity_rules:
+  - { severity: critical, when: "a foundation model deployment's public endpoint re-enabled, or its prompt logging back on" }
+  - { severity: high, when: "any finding on a DMZ-facing or Tier 0 asset" }
+  - { severity: high, when: "a production storage or database service open to public access or outside its network isolation" }
+  - { severity: medium, when: "any other finding on a production asset" }
+  - { severity: low, when: "a finding on a development and test asset" }
+
+severities:
+  critical: { fix_within_hours: 24, queue: security-team-on-call, security_team_at_once: true }
+  high: { fix_within_hours: 24, queue: security-team-on-call, security_team_at_once: true }
+  medium: { fix_within_hours: 168, queue: asset-owners, security_team_at_once: false }
+  low: { fix_within_hours: 720, queue: asset-owners, security_team_at_once: false }
+
+# The segments a finding is high on, by the segment plan's high-risk classes.
+high_risk_classes: [dmz, tier0]
+
+# How a finding reaches its owner. Every finding opens one service desk request to the
+# team its asset's owner-team tag names, and the request closes when a later run no
+# longer sees the finding. A disposition other than a fix is recorded on the request.
+tickets:
+  service_desk: KESTREL Service Desk
+  request_type: Configuration Finding
+  dispositions:
+    - { id: fixed, means: "The owning team returned the asset to its baseline, and the next run confirms it" }
+    - { id: baseline-change, means: "The departure is wanted, so the baseline changes through CMP Section 2 and the next run confirms it" }
+    - { id: false-positive, means: "The reader is wrong, and the Security Team records why on the request" }
+    - { id: deviation, means: "The asset cannot meet the rule, so a deviation is recorded under CMP Section 4 with a risk acceptance where residual risk remains" }
+
+monitors:
+  services:
+    outcome: DI-4.3
+    baseline: infra/network/service-restriction.yaml
+    readers: [listening-services, defender-assessments]
+    # A host is held to the services of the asset type its inventory record names, or to
+    # every asset type placed in its segment when the record names none.
+    scope: Every host ACAS reaches in the cloud spokes, the data center, the alternate site, and the IT/OT DMZ
+    detections: [High configuration finding, Unapproved service on a program asset]
+    dashboard: compute
+
+  compute:
+    outcome: DI-4.4
+    classes:
+      - { id: vdi-session-host, baseline: infra/images/vdi/harden-vdi.ps1, type: Microsoft.Compute/virtualMachines, readers: [policy-states, defender-assessments] }
+      - { id: rhel-server, baseline: infra/ansible/roles/stig_rhel9, readers: [stig-checklists] }
+      - { id: windows-server, baseline: infra/ansible/roles/stig_windows, readers: [stig-checklists] }
+      - { id: management-controller, baseline: infra/ansible/roles/bmc_hardening, readers: [stig-checklists] }
+      - { id: kubernetes, baseline: infra/landing-zone/modules/aks, type: Microsoft.ContainerService/managedClusters, readers: [policy-states, defender-assessments, cluster-runtime] }
+    detections: [High configuration finding, Compute configuration drift, kube-bench node check failed, Gatekeeper audit found a workload off the cluster baseline]
+    dashboard: compute
+
+  storage:
+    outcome: DI-4.5
+    # Encryption is outside this monitor, since Default Data at Rest Encryption (DA-1)
+    # owns it. The data lake zones are checked by the bucket policy job under DI-3.3.
+    classes: [storage, sql, postgresql]
+    areas: [network, logging]
+    detections: [High configuration finding, Storage service drifted from its baseline]
+    dashboard: storage
+
+  platform:
+    outcome: DI-4.6
+    classes: [key-vault, ai-services, search, event-hubs, machine-learning, container-registry, container-instances, application-gateway, api-management, monitor, service-bus, app-service]
+    areas: [network, authentication, encryption, logging]
+    # Settings no policy evaluates, checked from resource properties.
+    properties:
+      - { class: ai-services, capability: ContentLogging, expected: "false", why: "Provider-side prompt logging stays off under the modified abuse monitoring approval" }
+    detections: [Foundation model deployment reachable or logging prompts, High configuration finding, Platform service drifted from its baseline]
+    dashboard: platform
+
+# Areas a baseline holds by a mechanism rather than a policy, which no policy state shows.
+# Each names what catches a live departure instead. "plan" means Conftest refuses the
+# change in every landing zone plan, so a departure can only come from outside code, which
+# the cloud change detection raises (DI-2.1). "defender" means a Defender for Cloud
+# recommendation reports the live setting, read through defender-assessments.
+not_by_policy:
+  postgresql.network: [plan, defender]
+  event-hubs.network: [plan, defender]
+  event-hubs.encryption: [plan]
+  machine-learning.authentication: [defender]
+  container-registry.encryption: [plan]
+  container-instances.network: [plan]
+  container-instances.authentication: [plan]
+  application-gateway.network: [plan, defender]
+  application-gateway.authentication: [plan]
+  application-gateway.encryption: [plan]
+  application-gateway.logging: [plan]
+  api-management.network: [plan, defender]
+  api-management.authentication: [plan]
+  api-management.encryption: [plan]
+  monitor.network: [plan]
+  kubernetes.network: [plan, defender]
+  kubernetes.authentication: [plan]
+  monitor.authentication: [plan]
+  monitor.encryption: [plan]
+  service-bus.encryption: [plan]
+  app-service.authentication: [plan]
+  app-service.logging: [plan]
+
+# The dashboards, rendered into Splunk by infra/splunk/render.py. Each shows conformance
+# by owning team and spoke, the open findings with their age and deadline, and what was
+# resolved, for the Platform Team, the Security Team, the PMO ISSE, and the CSSP.
+dashboards:
+  compute:
+    title: KESTREL compute configuration compliance
+    monitors: [compute, services]
+  storage:
+    title: KESTREL storage configuration compliance
+    monitors: [storage]
+  platform:
+    title: KESTREL platform and application configuration compliance
+    monitors: [platform]
+  audience: [Platform Team, Security Team, PMO ISSE, CSSP]

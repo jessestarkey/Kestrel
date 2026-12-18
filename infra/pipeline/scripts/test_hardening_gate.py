@@ -4,7 +4,8 @@ Each case writes Trivy reports in the shape trivy image and trivy config produce
 runs the gate against the committed benchmark and waiver register.
 Run from the repository root: python infra/pipeline/scripts/test_hardening_gate.py
 """
-import io, json, os, sys, tempfile
+import datetime as dt, io, json, os, sys, tempfile
+import yaml
 from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +29,9 @@ def manifest_report(target, *checks):
 
 
 KB = ('baseline/kube-bench.yaml', 'KSV-0010', 'KSV-0012', 'KSV-0023')
+# The day after HW-001 expires, read from the register so the case follows each renewal.
+HW = next(w for w in yaml.safe_load(open(os.path.join(HERE, '..', '..', 'policy', 'hardening', 'waivers.yaml'), encoding='utf-8'))['waivers'] if w['id'] == 'HW-001')
+AFTER = str(dt.date.fromisoformat(str(HW['expires'])) + dt.timedelta(days=1))
 # (what the reports hold, project, manifest root, date, expected exit code)
 CASES = {
     'a clean image and manifest': ([image_report(), manifest_report('app.yaml')], 'platform/tracker', 'deploy', '2028-03-01', 0),
@@ -36,7 +40,7 @@ CASES = {
     'an image that runs as root': ([image_report('DS-0002')], 'platform/tracker', 'deploy', '2028-03-01', 1),
     'a manifest with a writable root filesystem': ([manifest_report('app.yaml', 'KSV-0014')], 'platform/tracker', 'deploy', '2028-03-01', 1),
     'a container with no memory limit': ([manifest_report('app.yaml', 'KSV-0018')], 'platform/tracker', 'deploy', '2028-03-01', 1),
-    'kube-bench after its waiver expires': ([manifest_report(*KB)], 'platform/infrastructure', 'infra/kubernetes', '2028-08-26', 1),
+    'kube-bench after its waiver expires': ([manifest_report(*KB)], 'platform/infrastructure', 'infra/kubernetes', AFTER, 1),
     "kube-bench's waiver claimed by another project": ([manifest_report(*KB)], 'platform/tracker', 'infra/kubernetes', '2028-03-01', 1),
     'a waived manifest that turns privileged': ([manifest_report(*KB, 'KSV-0017')], 'platform/infrastructure', 'infra/kubernetes', '2028-03-01', 1),
 }

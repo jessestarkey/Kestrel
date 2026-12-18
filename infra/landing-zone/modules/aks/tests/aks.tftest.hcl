@@ -226,3 +226,12 @@ run "a_revision_that_needs_privileged_init_containers_is_refused" {
   }
   expect_failures = [var.mesh_revision]
 }
+
+run "container_insights_reports_to_the_security_workspace" {
+  command = plan
+
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.oms_agent[0].log_analytics_workspace_id == var.log_analytics_workspace_id && azurerm_kubernetes_cluster.this.oms_agent[0].msi_auth_for_monitoring_enabled
+    error_message = "Container Insights sends the cluster's container logs to the security workspace, signed in with the cluster's managed identity, so kube-bench and Gatekeeper audit results reach Splunk."
+  }
+}

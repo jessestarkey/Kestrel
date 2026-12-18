@@ -175,6 +175,14 @@ resource "azurerm_kubernetes_cluster" "this" {
     }
   }
 
+  # Container Insights, signed in with the cluster's managed identity, so kube-bench's
+  # node reports and Gatekeeper's audit violations reach the security workspace, where
+  # Splunk's kube_runtime query reads them. DI-4.4.1.
+  oms_agent {
+    log_analytics_workspace_id      = var.log_analytics_workspace_id
+    msi_auth_for_monitoring_enabled = true
+  }
+
   # The secrets store CSI driver, which reads istiod's plug-in CA and any secret a
   # workload mounts. It reaches only the secrets it is granted one at a time.
   key_vault_secrets_provider {

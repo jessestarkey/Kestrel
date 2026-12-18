@@ -1,0 +1,5 @@
+// The settings no policy evaluates. DI-4.6.1. Today this is each AI services account's
+// capabilities, where ContentLogging reads false while modified abuse monitoring holds.
+resources
+| where type =~ 'microsoft.cognitiveservices/accounts'
+| project id = tolower(id), type = tolower(type), capabilities = properties.capabilities

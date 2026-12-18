@@ -1,0 +1,17 @@
+// Every policy state in KESTREL's subscriptions that is not compliant. DI-4.4.1, DI-4.5.1,
+// and DI-4.6.1. The configuration drift job runs it each hour with az graph query, and
+// drift.py maps each definition to its platform baseline's class and area.
+policyresources
+| where type =~ 'microsoft.policyinsights/policystates'
+| where properties.complianceState =~ 'NonCompliant'
+| join kind=inner (
+    resourcecontainers
+    | where type == 'microsoft.resources/subscriptions'
+    | where properties.managementGroupAncestorsChain has 'kestrel'
+    | project subscriptionId
+  ) on subscriptionId
+| project resourceId = tolower(tostring(properties.resourceId)),
+    resourceType = tolower(tostring(properties.resourceType)),
+    complianceState = tostring(properties.complianceState),
+    policyDefinitionId = tostring(properties.policyDefinitionId),
+    policyAssignmentId = tostring(properties.policyAssignmentId)

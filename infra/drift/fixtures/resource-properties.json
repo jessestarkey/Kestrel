@@ -1,0 +1,22 @@
+[
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000007/resourcegroups/rg-ml-prod-ai/providers/microsoft.cognitiveservices/accounts/oai-kestrel-ml-prod",
+  "type": "microsoft.cognitiveservices/accounts",
+  "capabilities": [
+   {
+    "name": "ContentLogging",
+    "value": "true"
+   }
+  ]
+ },
+ {
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000008/resourcegroups/rg-mt1-prod-ai/providers/microsoft.cognitiveservices/accounts/oai-kestrel-mt1-prod",
+  "type": "microsoft.cognitiveservices/accounts",
+  "capabilities": [
+   {
+    "name": "ContentLogging",
+    "value": "false"
+   }
+  ]
+ }
+]
