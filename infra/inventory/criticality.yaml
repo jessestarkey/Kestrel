@@ -1,0 +1,134 @@
+# KESTREL's business impact classifications: every system, service, and data store rated
+# for mission criticality, with the team accountable for each rating. RS-2.4.1, under IRP
+# Section 2.
+#
+# The scheme is the four mission criticality levels in tagging.yaml, which count a wrong
+# or compromised output as well as an outage. It is not a new scale. The systems are the
+# ones the backup coverage baseline names (infra/backup/coverage.yaml), and the data
+# stores are the data catalog's (infra/catalog/stores.yaml), so incident response and the
+# Contingency Plan read one register of what exists. Applications and models carry their
+# own ratings on their records in applications.yaml.
+#
+# check_criticality.py holds every rating to a floor drawn from the business impact
+# analysis. A system takes at least the rating of every process that cannot run without
+# it (depends_on). A system a process relies on less directly (traced_to) is never rated
+# administrative, which is how indirect assets such as the directory, DNS, PKI, and the
+# log pipeline escape under-rating. A rating above its floor states why.
+#
+# The owner is the owner-team tag value of the team accountable for the rating. Each owner
+# reviews its ratings each year with the Contingency Plan's owner, so both plans read the
+# same register, and whenever the business impact analysis reruns a process.
+
+review:
+  cadence: annual
+  with: The Contingency Plan's owner, the Platform Team lead
+  approver: ISSM
+
+# How few assets belong in the top level. A rating that would push mission-critical past
+# this needs the ISSM's approval and a change to this number, so the top level keeps
+# meaning "respond first".
+top_level_limit: 10
+
+systems:
+  - { name: Identity provider and directory, rating: mission-critical, owner: Identity }
+  - name: Data center DNS
+    rating: mission-critical
+    owner: Network
+    why: No process names it, yet nothing resolves without it, and a poisoned zone redirects every connection the directory makes
+  - { name: PKI and HSMs, rating: mission-critical, owner: Identity }
+  - name: Backup key manager
+    rating: mission-essential
+    owner: Platform
+    why: No backup can be restored without its keys, though its loss stops no process while the systems themselves still run
+  - { name: Privileged access platform, rating: mission-critical, owner: Identity }
+  - name: Firewall rule base
+    rating: mission-critical
+    owner: Network
+    why: A wrong or tampered rule opens every flow the hubs guard, including the paths to the ground segment
+  - { name: Spoke Key Vaults, rating: mission-critical, owner: Platform }
+  - { name: Source repository and CI/CD pipeline, rating: mission-critical, owner: Platform }
+  - { name: Artifact and model registry, rating: mission-critical, owner: Platform }
+  - name: Documentation platform
+    rating: mission-essential
+    owner: Platform
+    why: It holds the runbooks every restore and every incident follows, so its loss stops both until it returns
+  - name: Documentation platform shared home
+    rating: mission-essential
+    owner: Platform
+    why: The documentation platform cannot serve its runbooks without its attachments
+  - name: Service desk platform
+    rating: mission-essential
+    owner: IT Operations
+    why: Incidents, restores, and access approvals are coordinated through its records
+  - { name: Vulnerability monitor, rating: mission-critical, owner: Security }
+  - name: Evidence store
+    rating: mission-support
+    owner: Security
+    why: Its records cannot be recreated, but its loss stops no mission process
+  - { name: Ground segment configuration, rating: mission-critical, owner: Fleet Operations }
+  - { name: Mission data lake, rating: mission-essential, owner: Data }
+  - { name: Security monitoring platform, rating: mission-support, owner: Security }
+  - { name: Vulnerability scanners, rating: mission-support, owner: Security, why: "A lost or wrong scan delays remediation, which the next scan corrects" }
+  - { name: Data center application hosts, rating: mission-essential, owner: Data }
+  - { name: IT/OT staging servers, rating: mission-essential, owner: Fleet Operations }
+  # Each mission team owns the rating of its own applications.
+  - { name: Mission team applications and databases, rating: mission-essential, owner: [Mission Team 1, Mission Team 2] }
+  - { name: Edge services, rating: mission-essential, owner: Platform }
+  - { name: Model serving, rating: mission-essential, owner: ML }
+  - name: Data center fabric controller
+    rating: mission-essential
+    owner: Network
+    why: A wrong fabric policy can join segments the design keeps apart, though the fabric keeps forwarding without its controller
+  - name: Configuration manager site
+    rating: mission-support
+    owner: IT Operations
+    why: Its loss delays patching, and every deployment it makes is a signed baseline change the CMP approves first
+  - name: Automation platform
+    rating: mission-support
+    owner: Platform
+    why: Playbooks can run from a privileged access workstation without it, and each one is reviewed code
+  - { name: Training and experimentation, rating: mission-support, owner: ML }
+  - name: Dev/test spokes
+    rating: administrative
+    owner: Platform
+    why: Nothing in development or test reaches a mission function
+  - name: Backup repository
+    rating: mission-essential
+    owner: Platform
+    why: Every restore reads from it, and an attacker who held it could deny recovery
+
+# Each data store in the catalog takes its system's rating, or carries its own where no
+# system in the coverage baseline holds it.
+stores:
+  kestrel-mt1-data-lake: { system: Mission data lake }
+  kestrel-mt2-data-lake: { system: Mission data lake }
+  kestrel-shared-reports: { system: Mission data lake }
+  kestrel-ml-training: { system: Training and experimentation }
+  vuln-database: { system: Vulnerability monitor }
+  confluence-database: { system: Documentation platform }
+  evidence-repository: { system: Evidence store }
+  confluence-shared-home: { system: Documentation platform shared home }
+  backup-store: { system: Backup repository }
+  portal-database: { system: Mission team applications and databases }
+  report-index: { system: Mission team applications and databases }
+  aml-training: { system: Training and experimentation }
+  foundation-model: { system: Model serving }
+  aci-agent-tools:
+    rating: mission-critical
+    owner: ML
+    why: The mission-planning agent drafts flight plans from this data, so a tampered entry can reach a flight through the approval queue
+  model-registry: { system: Artifact and model registry }
+  source-repository: { system: Source repository and CI/CD pipeline }
+  service-desk: { system: Service desk platform }
+  security-monitoring: { system: Security monitoring platform }
+  secrets-vaults: { system: Privileged access platform }
+  hsms: { system: PKI and HSMs }
+  identity-provider: { system: Identity provider and directory }
+  fleet-storage-modules:
+    rating: mission-critical
+    owner: Fleet Operations
+    why: The modules and stations carry the flight's own records and plans
+  prior-collection:
+    rating: mission-support
+    owner: Data
+    why: It is held only until the Data Team curates it into a zone, where the zone's rating applies

@@ -74,16 +74,18 @@ This IRP covers every component inside KESTREL's authorization boundary. That in
 
 *Traces to RS-2.4.1, RS-2.5.1, RS-2.5.2, DE-1.7.3, and DA-1.4.3.*
 
-**Asset mission criticality.** Each asset carries a mission-criticality tag in Jira Service Management Assets, set from the business impact analysis. The rating is the worse of what the asset's loss and a wrong or compromised output would do. The asset's owning team is accountable for the rating.
+**Asset mission criticality.** *Traces to RS-2.4.1.* Each asset carries a mission-criticality tag in Jira Service Management Assets, set from the business impact analysis. The rating is the worse of what the asset's loss and a wrong or compromised output would do. The [business impact classification register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/criticality.yaml) (`infra/inventory/criticality.yaml`) rates every system in the backup coverage baseline and every data store in the data catalog, and names the team accountable for each rating. Applications and models carry their ratings on their own records.
 
 | Mission criticality | What it covers today | Mission consequence | Response commitment |
 |---|---|---|---|
-| Mission-critical | The command link, the ground control stations, the identity provider, the HSMs and PKI, the privileged access platform, the hubs' rule base, the pipeline's signing and registry path, and the onboard detection and mission-planning AI | Its loss halts signing or release, or a wrong output can affect a flight | Contain within 1 hour of declaration |
-| Mission-essential | The ground segment's configuration, the documentation and service desk platforms, the data lake, the mission teams' applications, and the AI that produces mission products | Its loss stops a mission function until restored, or a wrong output corrupts a mission product or partner release | Contain within 4 hours |
-| Mission-support | The security monitoring platform, the automation platform, and the coding agent | Its loss degrades work that has a workaround, or a wrong output affects only the program's own work | Contain within 1 business day |
+| Mission-critical | The command link, the ground control stations and the ground segment's configuration, the identity provider and DNS, the HSMs and PKI, the privileged access platform, the hubs' rule base, the pipeline's signing, registry, and vulnerability monitoring path, and the onboard detection and mission-planning AI | Its loss halts signing or release, or a wrong output can affect a flight | Contain within 1 hour of declaration |
+| Mission-essential | The documentation and service desk platforms, the data lake, the backup repository and its key manager, the data center fabric, the mission teams' applications, and the AI that produces mission products | Its loss stops a mission function until restored, or a wrong output corrupts a mission product or partner release | Contain within 4 hours |
+| Mission-support | The security monitoring platform, the evidence store, the scanners, the automation and configuration management platforms, the training platform, and the coding agent | Its loss degrades work that has a workaround, or a wrong output affects only the program's own work | Contain within 1 business day |
 | Administrative | Dev/test, training scratch, experimentation, and the alert triage assistant | Neither its loss nor a wrong output affects a mission function | Contain within 1 business day |
 
-Until the business impact analysis is approved, these ratings are provisional. The threat models and the VPMP use the same ratings. The Contingency Plan uses recovery objectives instead, which come from outages alone.
+**Keeping the ratings honest.** A rating has two limits. First, no system sits below its floor from the business impact analysis. A process that cannot run without a system lifts it to that process's rating, and one that relies on it less directly lifts it to at least mission-support. That floor keeps indirect assets, such as the directory, DNS, the PKI, and the log pipeline, from being under-rated. Second, no more than 10 systems are mission-critical, so the top level still means respond first. A rating above its floor records why, and a check enforces both limits. Each owning team reviews its ratings each year with the Contingency Plan's owner, and the ISSM approves the register.
+
+The threat models and the VPMP use the same ratings. The Contingency Plan uses recovery objectives instead, which come from outages alone.
 
 **Severity.** Splunk Enterprise Security computes severity from four inputs. They are the asset's mission criticality, the sensitivity of the data at risk, the incident's scope, and whether it can affect an aircraft. The highest input sets the floor.
 
@@ -109,6 +111,9 @@ A detection the analyst cannot yet confirm is scored one level lower until it is
 | AI agent misuse | An agent calls tools outside its approved scope, bypasses an approval, or chains tool calls it was not granted | 2, or 1 if it touches a flight |
 | Tampered or misbehaving edge model | An onboard model fails its hash check or behaves outside its certified envelope | 1 |
 | Foundation model compromise | The provider reports a compromise of the deployment KESTREL uses | 2 |
+| Lost aircraft | An aircraft is lost with its onboard model and datalink module, which are treated as exposed | 1 |
+
+Each type has its runbook in the [Incident Response Runbooks](Incident-Response-Runbooks), and a check fails if a type here has none.
 
 **Declaring an incident.** A correlated Splunk Enterprise Security alert above the declaration threshold opens a record in Jira Service Management. The record carries the asset's owner, team, mission criticality, and recent changes from Assets. The on-call analyst confirms and declares the incident, or closes the record with a reason.
 
@@ -269,7 +274,7 @@ A response metrics dashboard in Splunk Enterprise Security tracks the measures b
 
 ## 8. Cyber Defense Service Provider Coordination
 
-*Traces to RS-1.7.1, RS-1.7.2, and RS-1.7.3.*
+*Traces to RS-1.7.1, RS-1.7.2, RS-1.7.3, and RS-1.7.4.*
 
 KESTREL's CSSP works under its service agreement, which defines its detection and response role, its analysts' VDI access, and its containment playbooks. The CSSP confirmed this split in writing on 2028-02-02. The agreement's KESTREL annex then set the terms below, and [`tools/cssp/agreement.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/cssp/agreement.yaml) records them. A check holds that record, this table, and Splunk's feed to the CSSP to the same terms. The ISSM reviews the annex with the CSSP each year, and whenever KESTREL's boundary, reporting obligations, or telemetry change.
 
@@ -290,15 +295,19 @@ KESTREL's CSSP works under its service agreement, which defines its detection an
 
 **Directives.** The ISSM receives each CSSP directive, acknowledges it to the CSSP within 24 hours, logs it in Jira Service Management, and assigns an owning team. The directive is also entered in the agreement record with its deadline, and the check fails on any entry missing an owner or a deadline. The owner acts by the directive's deadline. The ISSM closes the directive with evidence and confirms closure to the CSSP. A directive that cannot be met by its deadline goes to the CSSP and the AO with a plan before the deadline passes, and the record shows when it went.
 
+**Advisories.** *Traces to RS-1.7.4.* No one copies a CSSP advisory into an incident record by hand. A Splunk SOAR playbook pulls the CSSP's advisory collection over F31 every 15 minutes, as STIX 2.1 reports over TAXII 2.1, asking only for what was added since its last pull. [`advisories.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/cssp/advisories.py) matches each advisory's indicators, CVEs, and ATT&CK techniques against every open incident record. A match becomes an internal comment on each incident it matches. An advisory that matches nothing, or is malformed, goes to the CSSP Advisories queue, which the on-call analyst triages each business day, so nothing the CSSP sends is dropped. Each pull records its result in Splunk, and two hours without a successful pull raises a High finding for the Security Team.
+
+**Asking the CSSP for help.** A responder opens a CSSP assistance request from the incident record, which links it. Jira Service Management sends it to the CSSP's operations center over F11, and the CSSP's ticket number and each status change come back onto the request. The responder follows the request from the incident record rather than by phone. When the service desk is down, the secure phone to the CSSP's operations center is the fallback. KESTREL has no isolated enclave the feed cannot reach, so no scheduled transfer is needed.
+
 ---
 
 ## Appendix: Referenced Companion Documents
 
-Each runbook is versioned against the IRP version it executes under. None is written yet, and all are due with the full IRP in Phase 2 unless noted.
+Each runbook is versioned against the IRP version it was last reviewed with, and is reviewed with this plan. The cloud and AI/ML runbooks are written, and the [Incident Response Runbooks](Incident-Response-Runbooks) page holds them.
 
-**Cloud Platform-Native Incident Response Runbooks** *(RS-1.1.1)*: One runbook each for a compromised subscription, an exposed storage service, and a stolen workload identity. Each uses the cloud provider's native response actions. The Security Team writes them with the Platform Team.
+**Cloud Platform-Native Incident Response Runbooks** *(RS-1.1.1 and RS-1.1.2)*: One runbook each for an exposed storage service, a stolen workload identity, a compromised subscription or control-plane privilege escalation, an unauthorized compute workload, and an exposed Key Vault secret. Each uses the cloud provider's native response actions, and a Defender for Cloud finding selects it by alert type and is bound to the incident record. The Security Team wrote them with the Platform Team.
 
-**AI/ML Incident Runbooks** *(RS-1.1.3)*: One runbook each for a poisoned training snapshot, prompt injection through retrieved reports, and a misbehaving AI agent. Others cover a tampered or misbehaving onboard edge model, and a foundation model incident on the provider's side. Each names the detection that raises it and its action, such as withdrawing a model version or suspending an agent's identity. The ML Team writes them.
+**AI/ML Incident Runbooks** *(RS-1.1.3)*: One runbook for each AI incident type in Section 2, including a lost aircraft. Each names the detection that raises it and its model action, such as a rollback, withdrawing a model version, or suspending an agent's identity. Each starts by finding every deployment of the affected version. The ML Team wrote them, with Fleet Operations for the aircraft runbooks.
 
 **Pre-Approved Manual Containment Runbook** *(RS-3.3.3)*: The manual isolation steps for each asset type in the ground segment. It covers the safe state each step needs and the safe recovery of airborne aircraft before a station is isolated. Fleet Operations writes it before the fleet integrates in Phase 3.
 
@@ -316,7 +325,9 @@ Each runbook is versioned against the IRP version it executes under. None is wri
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor. The first review is due by 2029-02-03.
+**Review Cadence:** Annually, as a floor. The first review is due by 2029-02-03. The Incident Response Runbooks are reviewed with the plan, and each runbook records the plan version it was last reviewed with.
+
+**How a review runs.** *Traces to RS-4.1.3.* The ISSM reads each section against what KESTREL has built, the registers it cites, and the items open from exercises, incidents, and lessons-learned reviews. Each finding and its correction go into the [IRP review record](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/irp-reviews.yaml), and a check holds the runbooks to the latest version reviewed. Items from Exercise Findings and Plan Update Tracking and from lessons-learned reviews are absorbed as they arrive, not held for the yearly review. Each revision is circulated to everyone under Approval.
 
 **Revision Triggers:**
 - A change to the response team, its roles, or its resourcing

@@ -169,7 +169,7 @@ documents:
     tier: standard
     page: Contingency-Plan
     names: [Contingency Plan]
-    owner: IT Operations
+    owner: Platform Team
     locations: all
     populations: [government, performer, cssp]
   scrm:

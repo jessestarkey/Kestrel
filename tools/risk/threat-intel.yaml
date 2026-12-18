@@ -1,0 +1,102 @@
+# KESTREL's threat intelligence program: its requirements, its sources, and its analyst
+# function. RK-2.1.1 and RK-2.1.2, under the Risk Management Program Charter's Section 3.
+#
+# Requirements come first. Each states the question the program needs answered and the
+# decision an answer would change, and every source must answer at least one of them. A
+# source that answers none, or produced nothing used for two quarters in a row, is
+# dropped at the yearly review. check_threat_intel.py holds this file to the charter's
+# Section 3, the flow table, the identity baseline, and the training curricula.
+#
+# NOTIONAL: KESTREL is fictional, and so are its feeds' terms and costs.
+
+requirements:
+  - id: 1
+    question: Which adversaries target ISR and unmanned systems, and how?
+    changes: Which threat scenarios the threat models and the risk register score first
+  - id: 2
+    question: How are datalinks, GNSS, and navigation being attacked?
+    changes: Which datalink and navigation detections Fleet Operations and the Security Team build, and the fleet's contingency procedures
+  - id: 3
+    question: How are AI supply chains and models being attacked, including foundation models and agents?
+    changes: Which ATLAS techniques the AI red team suite tests, and which components the review board suspends
+  - id: 4
+    question: What is being exploited in the products KESTREL runs?
+    changes: The remediation order in the enterprise ranking model, and emergency patch decisions
+
+# The four kinds of source the program considers. Each kind is either used, through at
+# least one source below, or declined with its reason.
+categories:
+  government: used
+  open-source: used
+  commercial: declined. The CSSP already aggregates commercial feeds into its advisories, so a second subscription would buy the same indicators twice. Reconsidered at each yearly review against requirement 4's gaps.
+  community: declined until Phase 3. Sharing communities such as an ISAC expect contribution, which waits for Indicator Sharing and Enrichment's release process.
+
+sources:
+  - id: cssp
+    name: The CSSP
+    category: government
+    answers: [1, 2, 4]
+    reaches_kestrel: Advisories and indicators as STIX over TAXII on F31
+    flow: F31
+    handling: CUI, vetted by the analyst before detection uses it
+    cost: Within the CSSP service agreement
+  - id: dod-intelligence
+    name: DoD intelligence products
+    category: government
+    answers: [1, 2, 3]
+    reaches_kestrel: Sanitized releases through a cleared government point of contact and the CSSP
+    flow: F31
+    handling: Releasable content only. The classified originals stay with the cleared point of contact and never enter KESTREL.
+    releasable_only: true
+    cost: Government-furnished
+  - id: cisa-kev
+    name: CISA's Known Exploited Vulnerabilities catalog
+    category: open-source
+    answers: [4]
+    reaches_kestrel: Imported daily into Splunk
+    handling: Public
+    cost: None
+  - id: mitre
+    name: MITRE ATT&CK, ATT&CK for ICS, and ATLAS
+    category: open-source
+    answers: [1, 2, 3]
+    reaches_kestrel: The technique taxonomy in Section 4
+    handling: Public
+    cost: None
+  - id: vendor-advisories
+    name: Vendor advisories, such as Microsoft's and Palo Alto Networks'
+    category: open-source
+    answers: [4]
+    reaches_kestrel: Each vendor's security notification service
+    handling: Public, or under the vendor's support terms
+    cost: Within each vendor's support contract
+
+review:
+  cadence: annual
+  by: Security Team (ISSM)
+  drop_when: The source answers no requirement, or produced nothing used for two quarters in a row
+  # Recurring feed cost is reviewed at each contract's renewal, as well as at the yearly
+  # review.
+  cost_at_renewal: true
+
+# The analyst function, defined by position. RK-2.1.2.
+analyst:
+  position: Threat intelligence analyst
+  team: Security Team
+  accountable: ISSM
+  # Who holds it today. The function is defined by the position above, so a change of
+  # holder changes nothing else here.
+  holder: One of the Security Team's four security analysts, named by the ISSM in writing
+  staffing: internal
+  share_of_position: 0.5
+  share_why: KESTREL funds one analyst position for the function, shared with the on-call rotation, so the charter states the function at half of it rather than as a team
+  surge: The CSSP's analysts cover leave and surges under its service agreement
+  produces: [The monthly threat brief, the threat landscape register, vetting of every inbound indicator, threat assessments for the risk register]
+  skills: [Fluency in MITRE ATT&CK, ATT&CK for ICS, and ATLAS, STIX 2.1 and TAXII, writing assessments that name the decision they change]
+  clearance: Secret, to work with the cleared government point of contact
+  # Groups in infra/identity/roles.yaml. The analyst holds read access only.
+  access: [KESTREL Security Readers]
+  # A curriculum id in infra/identity/training.yaml.
+  training: security-operations
+  # Requirements and tasking stay with KESTREL even when the work is bought or shared.
+  tasking: The ISSM sets the requirements and tasks the analyst, and the CSSP's surge support works to the same requirements

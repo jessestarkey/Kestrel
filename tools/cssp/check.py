@@ -1,4 +1,4 @@
-"""Check KESTREL's terms with its CSSP and its directive record. RS-1.7.1 to RS-1.7.3.
+"""Check KESTREL's terms with its CSSP and its directive record. RS-1.7.1 to RS-1.7.4.
 
 The rules:
   (1) The agreement names a provider in the provider register, its document, its owner,
@@ -13,6 +13,11 @@ The rules:
   (5) Every directive has its receipt, summary, deadline, and an owning team. A closed
       directive has its closing date and evidence, and one closed after its deadline
       records when it went to the AO.
+  (6) Advisories arrive as STIX over TAXII on F31, are pulled more often than their stall
+      alert, land on matching incident records with the rest queued, and the stall
+      detection exists with the same threshold. An assistance request opens from the
+      incident record, carries the CSSP's ticket and status back, and has a fallback.
+      RS-1.7.4.
 
 Run from the repository root: python tools/cssp/check.py [agreement] [irp-page]
 """
@@ -92,9 +97,25 @@ for d in a.get('directives') or []:
     elif d.get('status') != 'open':
         errors.append(f'{did}: status must be open or closed')
 
+# (6) Advisories and assistance. RS-1.7.4.
+adv, asst = a.get('advisories') or {}, a.get('assistance') or {}
+if 'TAXII' not in str(adv.get('feed', '')) or adv.get('flow') != 'F31':
+    errors.append('advisories must arrive as STIX over TAXII on F31')
+if not adv.get('lands_on') or not adv.get('unmatched') or not adv.get('match_on'):
+    errors.append('advisories must land on matching incident records, with the rest queued')
+stall = adv.get('stall_alert_minutes') or 0
+if not adv.get('pull_minutes') or adv['pull_minutes'] >= stall:
+    errors.append('advisories must be pulled more often than their stall alert')
+dets = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'detections', 'cssp-feed.yaml'), encoding='utf-8'))['detections']
+det = next((d for d in dets if d.get('name') == adv.get('stall_detection')), None)
+if not det or det.get('earliest') != f'-{stall}m':
+    errors.append(f"the advisory stall detection must exist and look back {stall} minutes")
+if not all(asst.get(k) for k in ('request_type', 'opened_from', 'channel', 'returns', 'fallback')):
+    errors.append('an assistance request opens from the incident record, returns the CSSP\'s ticket and status, and has a fallback')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 ds = a.get('directives') or []
-print(f"{len(funcs)} functions divided with the CSSP and matched in the IRP, feed terms matched to Splunk, "
+print(f"{len(funcs)} functions divided with the CSSP and matched in the IRP, feed terms matched to Splunk, advisories and assistance automated, "
       f"{len(ds)} directives ({sum(1 for d in ds if d.get('status') == 'open')} open).")
