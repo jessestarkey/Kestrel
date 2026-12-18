@@ -19,10 +19,23 @@ The rules:
       them, provisional until the full analysis confirms them. RC-3.1.1.
   (8) Each objective's backups in the Contingency Plan's Section 1 run at least as often as
       its recovery point. RC-3.1.1.
+  (9) Every process was worked through with its mission owner. Its record names the
+      essential functions it supports, what it cannot run without, and its derivative
+      dependencies, each a system in the backup coverage baseline. Identity, the PKI, the
+      hubs' rule base, and the security monitoring platform are traced for every process,
+      and every system it cannot run without recovers at least as fast as it does. Once
+      every process is confirmed, the objectives read confirmed. RK-3.2.2.
+ (10) Every process was reviewed within the review cadence before the demo clock. Every
+      trigger event names the processes it affects and when each was rerun, after the
+      event and not after the clock, and an event that moved an objective or rating
+      names every follow-up the register lists. RK-3.2.3.
+
+A date recorded as DATE-PENDING is one the coordinator has yet to set. It is read as the
+demo clock's date and noted, so a review can be recorded before its date is fixed.
 
 Run from the repository root: python infra/inventory/check_business_impact.py [register]
 """
-import os, re, sys
+import datetime, json, os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -175,6 +188,74 @@ for attr, tagged, need, scale in (('mission criticality', fw['segment_criticalit
             errors.append(f'{s}: tagged {t}, but the processes that need it give a {attr} of {want}')
     for s in sorted(set(need) - set(tagged)):
         errors.append(f'{s}: a process needs it, but it has no {attr}')
+
+# (9) The full analysis. RK-3.2.2.
+coverage = {c['name']: c for c in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'backup', 'coverage.yaml'), encoding='utf-8'))['systems']}
+clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+FOUNDATIONS = ['Identity provider and directory', 'PKI and HSMs', 'Firewall rule base', 'Security monitoring platform']
+pending = []
+
+
+def day(v, what):
+    if str(v) == 'DATE-PENDING':
+        pending.append(what)
+        return clock
+    return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
+
+
+confirmed = 0
+for name, p in procs.items():
+    ex = p.get('execution') or {}
+    if not ex:
+        errors.append(f'{name}: has no execution record from the full analysis')
+        continue
+    if not str(ex.get('mission_owner') or '').strip() or not ex.get('interviewed') or not ex.get('essential_functions'):
+        errors.append(f'{name}: its execution record names no mission owner, interview date, or essential function')
+    deps, traced = ex.get('depends_on') or [], ex.get('traced_to') or []
+    for d in deps + traced:
+        if d not in coverage:
+            errors.append(f'{name}: depends on {d!r}, which is not a system in the backup coverage baseline')
+    for f in FOUNDATIONS:
+        if f not in deps + traced:
+            errors.append(f'{name}: does not trace its dependency on {f}')
+    for d in deps:
+        c = coverage.get(d)
+        if c and p.get('recovery_objective') in OBJECTIVES and OBJECTIVES.index(str(c['recovery_objective'])) > OBJECTIVES.index(p['recovery_objective']):
+            errors.append(f"{name}: cannot run without {d}, which recovers at {c['recovery_objective']}, slower than its {p['recovery_objective']}")
+    if ex.get('result') == 'confirmed':
+        confirmed += 1
+        day(ex.get('interviewed'), f'{name} interview')
+    elif ex.get('result') != 'pending':
+        errors.append(f'{name}: its result must be confirmed or pending')
+if ap.get('status') == 'confirmed' and (confirmed != len(procs) or not ap.get('confirmed')):
+    errors.append(f'objectives: read confirmed, but only {confirmed} of {len(procs)} processes are confirmed')
+
+# (10) Review and rerun. RK-3.2.3.
+rv = reg.get('review') or {}
+for name, p in procs.items():
+    last = (p.get('execution') or {}).get('last_reviewed')
+    if not last:
+        errors.append(f'{name}: has no review date')
+        continue
+    d = day(last, f'{name} review')
+    if d > clock or (clock - d).days > rv.get('cadence_days', 0):
+        errors.append(f'{name}: last reviewed {last}, not within {rv.get("cadence_days")} days before the demo clock {clock}')
+if not rv.get('triggers') or not rv.get('follow_ups'):
+    errors.append('review: names no triggers or no follow-ups')
+for ev in rv.get('events') or []:
+    when = day(ev.get('date'), 'a trigger event')
+    if not ev.get('change') or not ev.get('processes'):
+        errors.append(f'review event {ev.get("date")}: names no change or no affected process')
+    for n in ev.get('processes') or []:
+        if n not in procs:
+            errors.append(f'review event {ev.get("date")}: affects {n!r}, which is not a process')
+        rerun = (ev.get('reruns') or {}).get(n)
+        if not rerun or not (when <= day(rerun, 'a rerun') <= clock):
+            errors.append(f'review event {ev.get("date")}: {n} has no rerun on or after the event and not after the clock')
+    if ev.get('moved') and sorted(ev.get('follow_ups_done') or []) != sorted(rv.get('follow_ups') or []):
+        errors.append(f'review event {ev.get("date")}: moved an objective or rating but did not complete every follow-up')
+if pending:
+    print(f'Note: {len(pending)} dates are DATE-PENDING and read as the demo clock until the coordinator sets them.')
 
 if errors:
     print('\n'.join(errors))

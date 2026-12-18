@@ -98,12 +98,51 @@ jobs:
     repository: dc-hardened
     note: Directory-integrated zones replicate with the directory. This job keeps the appliances' Grid backup.
 
+  # RC-1.3.1 and RC-1.3.2. Services the backup platform cannot enroll export themselves
+  # into the staging share, under infra/backup/exports.yaml, and these file jobs copy each
+  # export on its system's 24h policy.
+  - id: dc-apic-exports
+    system: Data center fabric controller
+    platform: veeam
+    encryption: job-key
+    group: veeam_backup_servers
+    kind: file
+    paths: [D:\Exports\apic]
+    schedule_minutes: 1440
+    full: daily
+    repository: dc-hardened
+    note: The APIC's nightly configuration export, as JSON without secure fields.
+
+  - id: dc-configmgr-exports
+    system: Configuration manager site
+    platform: veeam
+    encryption: job-key
+    group: veeam_backup_servers
+    kind: file
+    paths: [D:\Exports\configmgr]
+    schedule_minutes: 1440
+    full: daily
+    repository: dc-hardened
+    note: Configuration Manager's own site backup, which its Backup Site Server task writes here.
+
+  - id: dc-aap-exports
+    system: Automation platform
+    platform: veeam
+    encryption: job-key
+    group: veeam_backup_servers
+    kind: file
+    paths: [D:\Exports\aap]
+    schedule_minutes: 1440
+    full: daily
+    repository: dc-hardened
+    note: The automation platform database's nightly dump, which a custom job writes and verifies.
+
   - id: copies
     system: Backup repository
     platform: veeam
     group: veeam_backup_servers
     kind: backup-copy
-    sources: [dc-directory, dc-pki, dc-cyberark-vault, dc-config-exports, dc-dns-exports]
+    sources: [dc-directory, dc-pki, dc-cyberark-vault, dc-config-exports, dc-dns-exports, dc-apic-exports, dc-configmgr-exports, dc-aap-exports]
     schedule_minutes: 0
     full: daily
     targets: [alt-hardened, alt-objectlock, azure-arizona]

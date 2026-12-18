@@ -27,7 +27,7 @@ cases:
   - id: ca-compromise
     reason: cACompromise
     revoke_within_hours: 1
-    applies_to: [kestrel-issuing-ca-1, kestrel-issuing-ca-2, kestrel-breakglass-ca, kestrel-mesh-ca]
+    applies_to: [kestrel-issuing-ca-1, kestrel-issuing-ca-2, kestrel-breakglass-ca, kestrel-mesh-ca, kestrel-decrypt-cloud-ca, kestrel-decrypt-dc-ca]
     also: The root revokes the authority at a key ceremony, every certificate it issued is reissued under a new authority, and the AO is told as a severity 1 incident.
 
   - id: decommissioning

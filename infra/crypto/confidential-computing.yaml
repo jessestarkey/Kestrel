@@ -1,0 +1,98 @@
+# Which KESTREL workloads must keep their data unreadable to the platform operator while
+# they process it, and what a confidential-computing deployment must prove. DA-2.4.2,
+# under KMP Section 2.
+#
+# Every workload the system description places in the ML and mission team spokes is
+# evaluated below, and each says whether it needs confidential computing today. A
+# workload that holds data at rest only, such as a database, is listed under at_rest and
+# protected there by its customer-managed key and, where columns.yaml requires it, by
+# Always Encrypted. check_confidential.py holds this file to the system description and
+# the triggers, and a trigger reopens the evaluation as a change to this file.
+#
+# NOTIONAL: the evaluation is the program's reasoning. Whether confidential virtual machines
+# run on Azure Dedicated Host in the US Gov regions is an item to confirm with the provider.
+
+# Why no workload needs it today. Each candidate cites one or more of these.
+grounds:
+  cleared-operator: The IL5 provisional authorization requires the provider's personnel with access to customer data to be screened US persons, which the program accepts for every CCSD row
+  dedicated-hosts: Every KESTREL virtual machine and node pool runs on a dedicated host its own subscription holds, so no other tenant shares the hardware
+  customer-keys: The data the workload reads is encrypted at rest under a customer-managed key from the HSMs, so the provider cannot read it outside a running workload
+  managed-service: The provider runs the service itself, so a confidential instance is not something KESTREL can deploy
+
+# Any one of these reopens the evaluation for the workloads it names, or for all of them.
+triggers:
+  - A payload vendor agreement, partner agreement, or the government AO requires data to be protected from the cloud operator while in use
+  - A CCSD row is raised to a level the provider's IL5 authorization does not cover for operator access
+  - A workload leaves dedicated hosts for shared hardware
+  - A new workload in these spokes processes a CCSD row no workload here processes today
+
+# What any confidential deployment must do, when a trigger makes one required.
+requirements:
+  sizes: AMD SEV-SNP or Intel TDX confidential virtual machine sizes, with confidential OS disk encryption under a customer-managed key
+  attestation: Guest attestation through Microsoft Azure Attestation, verified before the workload receives any key
+  key_release: Key Vault secure key release, bound to an attestation policy that names the approved image measurements
+  performance: Measure the workload's throughput and latency on the confidential size against its current size before cutover, and record the result here
+
+candidates:
+  - component: Model training cluster
+    rows: [1, 7]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+    note: Its GPU virtual machines have no confidential size with the GPUs training needs, so a trigger here also needs a GPU confidential size
+  - component: Federated learning aggregator
+    rows: [7, 8]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Experimentation workspaces
+    rows: [1, 7]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Detection model serving
+    rows: [1, 2, 8]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Embedding model endpoint
+    rows: [3]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Foundation model deployment
+    rows: [3]
+    required: false
+    grounds: [managed-service, cleared-operator]
+  - component: Analyst portal
+    rows: [2, 3]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: LLM analyst assistant
+    rows: [3]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Signals workbench
+    rows: [2, 3]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Partner API
+    rows: [4]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Mission-planning agent
+    rows: [5]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+  - component: Feedback endpoints
+    rows: [3]
+    required: false
+    grounds: [cleared-operator, dedicated-hosts, customer-keys]
+
+at_rest:
+  - component: Portal database
+    covered_by: Its customer-managed key, and Always Encrypted on its mission content columns under infra/catalog/columns.yaml
+  - component: Mission report index
+    covered_by: Its customer-managed key, cmk-data in the Mission Team 1 Prod spoke
+
+# Where confidential computing does not apply at all.
+out_of_scope:
+  - where: The on-premises mission data center and its alternate site
+    why: Their hosts are government-owned and in KESTREL's own facilities, so no outside operator runs them
+  - where: The fleet and the IL6 enclave
+    why: The aircraft and stations run on manufacturer hardware with no confidential-computing support, and the IL6 enclave is outside this authorization

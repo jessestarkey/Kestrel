@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.4 |
-| Date | 2028-07-18 |
+| CMP Version | 1.5 |
+| Date | 2028-08-05 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -55,6 +55,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.2 | 2028-06-03 | Platform Team lead, with the Security Team | Set the log tiers, index sizing, the object-locked archive, and external forwarding in Section 13, and recorded the configured log lock and time synchronization to the GNSS time servers in Section 15 |
 | 1.3 | 2028-06-30 | Platform Team lead, with the Security Team | Rewrote Section 10 for just-in-time access, remote access, idle connections, the designated access point, the boundary stack, the management path, and connection approval. Added network telemetry coverage and host and endpoint logging to Section 13 |
 | 1.4 | 2028-07-18 | Platform Team lead, with the Security Team | The first annual review. Added the inventory dashboard and drift detection, the ground segment zones and conduits to Section 8, private endpoint, bot, API, and session monitoring to Section 10, and site DNS to Section 12. Denied untagged resources from Phase 2 |
+| 1.5 | 2028-08-05 | Platform Team lead, with the Security Team | Added the tag value policy to Section 1, the service restriction policy to Section 6, and outbound TLS inspection to Section 8. Extended the approved PPS baseline with drift comparison and yearly recertification |
 
 ---
 
@@ -102,7 +103,7 @@ Configuration Monitoring (DI-4.4 to DI-4.7) and Device Compliance (DI-4.1) check
 
 ## 1. Provisioning and Secure Defaults
 
-*Traces to DI-1.1.1 to DI-1.1.5, DI-2.1.1, and DI-2.1.2.*
+*Traces to DI-1.1.1 to DI-1.1.5, DI-1.3.3, DI-2.1.1, and DI-2.1.2.*
 
 **Cloud.** Every cloud resource is created by OpenTofu from code in GitLab, using the Platform Team's landing zone modules. The modules apply secure settings at creation. The pipeline's Conftest gate and Azure Policy block any resource that departs from them or lacks its required tags. The [deploy register](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/deploy.yaml) names how each OpenTofu root is applied, by one of two paths:
 
@@ -119,7 +120,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 |---|---|---|
 | No public IP address in any spoke, and public network access disabled | `secure_config.rego` | `kestrel-deny-public-ip` and each service's public network rule |
 | Key Vault purge protection on, and key authentication off where a service offers it | `secure_config.rego` | `kestrel-keyvault-purge-protection` and `kestrel-ai-local-auth-disabled` |
-| The eight required tags | `secure_config.rego` | `kestrel-required-tags` |
+| The eight required tags, each with a value the tagging framework allows | `secure_config.rego` | `kestrel-required-tags` and `kestrel-allowed-tag-values` |
 | Encryption at the host, and customer-managed keys for disks, storage, and databases | `encryption.rego` | The encryption at rest initiative |
 | TLS 1.2 or later, HTTPS-only storage, and key strengths at the KMP's floor | `crypto.rego` | The cryptographic baseline initiative |
 | Resources only in the two US Gov IL5 regions | None | `kestrel-allowed-locations` |
@@ -139,6 +140,8 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/c
 - The recovery objective, `4h`, `24h`, or `7d`, comes from how long an outage of the processes the asset serves can last. It sets backups and recovery, and mission criticality never changes it.
 
 A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/check_tagging.py) confirms every landing zone root's tags are within the framework, and each spoke's mission criticality and recovery objective match its segment's. Fleet equipment cannot carry tags, so its tags are attributes on its inventory record.
+
+**Tagging enforcement.** Tags are enforced at three points, so ownership and classification do not decay as assets change. First, the pipeline's plan rules refuse any taggable resource missing a required tag or carrying a value the framework does not allow. Second, Azure Policy denies the same at the management group, which also stops a person removing or misspelling a tag on an existing resource. Third, the reconciler flags any discovered asset whose tag is missing or no longer allowed, such as an owner team that has been renamed, and opens a ticket to the owning team. That covers data center, alternate site, and fleet records, which carry their tags as inventory attributes. The tagging check fails if the plan rules or either policy drift from the framework, and Azure Policy has denied rather than audited since Phase 2 began.
 
 **Asset inventory.** Jira Service Management Assets is KESTREL's one inventory, and every asset carries the eight required tags as attributes. The [inventory schema](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/assets-schema.yaml) names the object types and where each is discovered. Discovery feeds it from three sources:
 
@@ -324,7 +327,7 @@ The job moves the workstation back once it passes, and both moves alert the Plat
 
 *Traces to DI-4.2.1, DI-4.2.2, DI-4.3.2, and NE-1.3.1 to NE-1.3.3.*
 
-**The policy.** Every KESTREL host and network path denies all services, ports, and protocols except those its asset type needs. The Host Firewall Rule Baseline and the PPSM record in the appendix list what is permitted. These are prohibited everywhere:
+**The policy.** Every KESTREL host and network path denies all services, ports, and protocols except those its asset type needs. The [service restriction policy](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-restriction.yaml) is the authoritative least-functionality standard. It names each asset type, the inbound services it may offer, and where it sits, and the PPSM record lists what crosses a boundary. A service sharing a port with a prohibited protocol, such as SMB 3 on port 445, names the protocol it replaces and the baseline that keeps the two apart. These are prohibited everywhere:
 
 - Telnet, FTP, and TFTP
 - SMBv1, and unsigned or unsealed LDAP
@@ -341,7 +344,9 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 
 **Retaining one.** A legacy system that cannot leave an insecure protocol keeps it only as a registered exception, approved by the Configuration Control Board. The exception confines the protocol to one segment and its named peers, carries it in a tunnel where the endpoints allow one, raises monitoring on it, and cites its entry in the PPS baseline. Each exception names a review date, and the check fails once it passes. No exception exists today. The payload processing workstation would become the one exception only if the AO re-dates CCSD tailoring action 3.
 
-**Scope and enforcement.** The policy covers every spoke, every on-premises host, the privileged access workstations, and the VDI desktops. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce it on each host. The shared Panorama rule base enforces it on the network. Fleet equipment follows its manufacturer's service list, from Phase 3.
+**Scope and enforcement.** The policy covers every spoke, every data center and alternate site segment, the privileged access workstations, and the VDI desktops. Each asset type names its enforcement points, and every type has at least one built point on the host or the network. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce it on each host. Each spoke's network security group, each managed service's own firewall, and each namespace's default-deny policy enforce it in the cloud. The shared Panorama rule base and the data center fabric enforce it between segments. Fleet equipment follows its manufacturer's service list from Phase 3, and the ground segment firewall permits only the zone model's conduits until then. The IL6 enclave is outside the policy, since it is a separate system.
+
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_service_restriction.py) in the Validate infrastructure workflow holds the policy together. It fails when an asset type offers a prohibited protocol, when a spoke or segment sits under no asset type, or when an enforcement point's code does not exist. It also fails when a spoke's network security group admits a port that no asset type placed there offers.
 
 **Finding a service out of policy.** ACAS scans and Defender for Cloud CSPM look for services outside the policy. A Splunk detection searches the hubs' traffic logs each hour for every prohibited App-ID, allowed or denied.
 
@@ -388,7 +393,7 @@ Hosts running payload vendor software stay in audit mode until the Security Team
 
 ## 8. Network Architecture and Segmentation
 
-*Traces to NE-1.1.1 to NE-1.1.4, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6, NE-2.4.7, and NE-2.9.1.*
+*Traces to NE-1.1.1 to NE-1.1.4, NE-1.4.1 to NE-1.4.4, NE-1.5.1, NE-1.5.2, NE-1.6.1, NE-2.4.1, NE-2.4.6 to NE-2.4.8, NE-2.9.1, and NE-2.12.3.*
 
 **Rule base and drift.** One Panorama rule base, held as OpenTofu in GitLab, drives both hubs and the alternate site firewall over F35. The APIC takes the data center fabric's policy from the same repository. Every night the [`network-drift`](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/templates/network-drift.gitlab-ci.yml) job plans the Panorama root and the ACI root against the live devices with the committed code. Any change the plan would make, or any resource changed outside OpenTofu since the last apply, fails the job, and its report names each drifted resource. Splunk raises the failure to the Platform Team and the Security Team, and raises a second finding when a day passes without a successful scan of both roots. The job runs on the release runner, which F35 admits to the management interfaces, with a Panorama administrator role that commits nothing and a read-only APIC user, so the scan cannot change what it reads. An unapproved difference is reverted within one business day through the change process, and an approved one is merged. Fleet Operations' ground segment firewalls keep their own rule sets and are outside this scan.
 
@@ -406,6 +411,16 @@ A check in the Validate infrastructure workflow tests each property, and a test 
 **Changing the rule base.** A rule change is a merge request to the file with a second reviewer from the Platform Team. A change to the shared rule base also goes to the Configuration Control Board before it merges, under Section 2. The pipeline applies the merged file through Panorama over F35, and nothing is changed on a firewall directly.
 
 **URL filtering.** Every allow rule's profile group blocks the malware, phishing, command-and-control, grayware, newly registered domain, dynamic DNS, and proxy avoidance categories. Allowed outside destinations are set by the rules themselves, never by category.
+
+**Outbound TLS inspection.** Both hub pairs decrypt outbound TLS as a forward proxy and inspect it with the same profiles before re-encrypting it. Each pair re-signs the outside server's certificate with its own forward trust authority, an intermediate KESTREL's root signs at a key ceremony. The pair generates that key and never exports it, and every KESTREL host already trusts the root. The `kestrel-forward-proxy` decryption profile refuses any server KESTREL could not trust directly, meaning an expired, untrusted, or unknown certificate, a name mismatch, or a version or suite below the KMP's TLS baseline. Every allow rule that reaches outside over TLS is listed in the [rule base](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/rulebase.yaml) once, as decrypted or as exempt with its reason. Three are exempt today:
+
+| Rule | Why it stays encrypted |
+|---|---|
+| `f29-m365-dod` | Microsoft asks that Microsoft 365 domains bypass TLS decryption and packet inspection |
+| `f11-cssp-telemetry-forwarding` | The CSSP's receiver authenticates each indexer by its forwarding certificate |
+| `f12-f13-cds-provider` | The gateway and the cross domain solution authenticate each other, and the solution's guard inspects every transfer |
+
+A first rule exempts mutual TLS between workload identities inside KESTREL, since decrypting it would break the identity it carries. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_decryption.py) in the Validate infrastructure workflow fails on an outbound TLS rule that is neither decrypted nor exempt, an exemption without an accepted reason, or a weaker profile. Adding an exemption is a rule base change under this section. Every decryption rule logs its handshakes to Splunk.
 
 **Segment allocation.** The macro segments outside the cloud spokes are declared in [`segments.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segments.yaml). The address ranges below are illustrative, from the notional plan.
 
@@ -775,6 +790,7 @@ Each item below is living data that a system loads or checks, kept where its too
 | Approved PPS baseline | Network configuration | Platform Team | [`infra/network/ppsm.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/ppsm.yaml) | `infra/network/check_ppsm.py` | 8 | Built |
 | Data center fabric policy | Network configuration | Platform Team | [`infra/network/aci`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/aci) | `tofu -chdir=infra/network/aci test` | 8 | Built |
 | Prohibited protocols, their replacements, and the cleartext each rule still permits | Network configuration | Platform Team | [`infra/network/insecure-protocols.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/insecure-protocols.yaml) | `infra/network/check_insecure_protocols.py` | 6 | Built |
+| Service restriction policy, the inbound services each asset type may offer and what enforces them | Network configuration | Platform Team | [`infra/network/service-restriction.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-restriction.yaml) | `infra/network/check_service_restriction.py` | 6 | Built |
 | Per-application web application firewall policies | Network configuration | Platform Team | [`infra/network/waf.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/waf.yaml), [`infra/landing-zone/edge`](https://github.com/jessestarkey/Kestrel/blob/main/infra/landing-zone/edge) | `infra/network/check_waf.py` | 10 | Built |
 | Recursive resolvers, response policy, and KESTREL's signed public zone | Network configuration | Platform Team | [`infra/network/dns.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/dns.yaml), [`infra/ansible/roles/dns_security`](https://github.com/jessestarkey/Kestrel/blob/main/infra/ansible/roles/dns_security) | `infra/network/check_dns.py` | 12 | Built |
 | Network device hardening baselines, management plane, and IPv6 disposition | Network configuration | Platform Team | [`infra/network/device-baselines.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/device-baselines.yaml) | `infra/network/check_device_baselines.py` | 4 | Built |
@@ -808,17 +824,17 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Allowed Function Code/Command Allow-List** *(NE-2.11.2)*: The commands each station may send to its launch and recovery equipment, held in Fleet Operations' repository as custom App-ID signatures. It is built on the spares in Phase 2.
 
-**Approved PPS Baseline / Ports, Protocols, and Services Matrix (PPSM)** *(NE-2.12.2)*: Every port, protocol, and service crossing a boundary, with its justification, Category Assurance List category, and approver, registered in the DoD PPSM Registry. The [matrix](Ports-Protocols-and-Services-Matrix) is generated from `infra/network/ppsm.yaml`, and a check in the Validate infrastructure workflow ties it to the rule base and the circuits on every change. From Phase 2, the pipeline also compares the deployed rules and observed reachability with it.
+**Approved PPS Baseline / Ports, Protocols, and Services Matrix (PPSM)** *(NE-2.12.2)*: Every port, protocol, and service crossing a boundary, with its justification, Category Assurance List category, and approver, registered in the DoD PPSM Registry. The [matrix](Ports-Protocols-and-Services-Matrix) is generated from `infra/network/ppsm.yaml`, and a check in the Validate infrastructure workflow ties it to the rule base and the circuits on every change. The nightly drift job also compares the deployed rules with it, and a Splunk detection raises any session across a boundary on a port it does not register (NE-2.12.3). The Security Team recertifies every entry each year with its owning team, and each cycle's record is a file beside the baseline (NE-2.12.4).
 
 ---
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), and version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, approved version 1.0 in [CCB-2027-099](Configuration-Control-Board-Decision-Log), after the Security Team's review against the SADD. It approved version 1.1 in [CCB-2027-102](Configuration-Control-Board-Decision-Log) and [CCB-2027-103](Configuration-Control-Board-Decision-Log), version 1.2 in [CCB-2027-109](Configuration-Control-Board-Decision-Log), version 1.3 in [CCB-2027-116](Configuration-Control-Board-Decision-Log) and [CCB-2027-117](Configuration-Control-Board-Decision-Log), version 1.4 in [CCB-2027-120](Configuration-Control-Board-Decision-Log), [CCB-2027-122](Configuration-Control-Board-Decision-Log), and [CCB-2027-123](Configuration-Control-Board-Decision-Log), and version 1.5 in [CCB-2027-126](Configuration-Control-Board-Decision-Log) and [CCB-2027-127](Configuration-Control-Board-Decision-Log). Rules marked from Phase 2 or Phase 3 take effect when their components arrive, and each pending baseline in the appendix comes under this plan when it is built.
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-07-18.
+**Approval Date:** 2028-08-05.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

@@ -75,12 +75,47 @@ deny contains msg if {
 	msg := sprintf("%s: key authentication must be disabled", [r.address])
 }
 
+# Tagging enforcement, DI-1.3.3. Every resource whose plan carries a tags attribute can
+# be tagged, so it must carry every required tag, each with a value the tagging framework
+# allows. infra/inventory/check_tagging.py holds these sets to tagging.yaml, and the
+# allowed tag values definition holds Azure Policy to the same values.
+allowed_tag_values := {
+	"owner-team": {"Platform", "ML", "Data", "Mission Team 1", "Mission Team 2", "Security", "Identity", "Network", "IT Operations", "Fleet Operations", "Program Office"},
+	"segment": {"Cloud hub", "DMZ", "VDI", "Platform Dev/Test", "Platform Prod", "ML Dev/Test", "ML Prod", "Mission Team 1 Dev/Test", "Mission Team 1 Prod", "Mission Team 2 Dev/Test", "Mission Team 2 Prod", "Recovery keys"},
+	"environment": {"prod", "devtest"},
+	"classification": {"CUI"},
+	"mission-criticality": {"mission-critical", "mission-essential", "mission-support", "administrative"},
+	"recovery-objective": {"4h", "24h", "7d"},
+	"exposure": {"public", "internal"},
+	"payload-vendor": {"Payload Vendor A", "Payload Vendor B"},
+}
+
+taggable(r) if "tags" in object.keys(after(r))
+
 deny contains msg if {
 	some r in changed
-	r.type == "azurerm_resource_group"
+	taggable(r)
 	missing := required_tags - {k | some k, _ in object.get(after(r), "tags", {})}
 	count(missing) > 0
 	msg := sprintf("%s: missing required tags %v", [r.address, sort(missing)])
+}
+
+deny contains msg if {
+	some r in changed
+	taggable(r)
+	some k, v in object.get(after(r), "tags", {})
+	allowed := allowed_tag_values[k]
+	not v in allowed
+	msg := sprintf("%s: tag %s has the value %q, which the tagging framework does not allow", [r.address, k, v])
+}
+
+deny contains msg if {
+	some r in changed
+	taggable(r)
+	v := object.get(after(r), "tags", {})["end-of-support"]
+	v != "service-managed"
+	not regex.match(`^[0-9]{4}-[0-9]{2}-[0-9]{2}$`, v)
+	msg := sprintf("%s: end-of-support must be a date or service-managed, not %q", [r.address, v])
 }
 
 # Platform service baselines, DI-3.4.1. Each mirrors a definition in the IL5 secure

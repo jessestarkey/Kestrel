@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.4 |
-| Date | 2028-07-18 |
+| KMP Version | 1.5 |
+| Date | 2028-08-05 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -46,6 +46,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.2 | 2028-05-12 | KESTREL Tier 0 administrators, with the PMO ISSE | Added the service account authentication profile to Section 4 |
 | 1.3 | 2028-06-30 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Section 6, Remote Access Credentials |
 | 1.4 | 2028-07-18 | KESTREL Tier 0 administrators, with the PMO ISSE | The first annual review. Added the non-compliant cryptography scan to Section 1, pointed Section 3 to the escrow register and runbook, and added the certificate inventory and dashboard to Section 4. Corrected stale counts and traces |
+| 1.5 | 2028-08-05 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Always Encrypted and the confidential computing evaluation to Section 2, and the hub decryption authorities to Section 4 |
 
 ---
 
@@ -139,7 +140,7 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 
 ## 2. Key Ownership and Vault Infrastructure
 
-*Traces to DA-2.4.1, DA-2.4.3, DA-2.5.1, DA-2.5.2, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
+*Traces to DA-2.4.1 to DA-2.4.3, DA-2.5.1, DA-2.5.2, DA-3.3.1, DA-3.3.2, DA-3.11.1, DA-3.11.2, DA-3.12.1, and RC-2.2.1.*
 
 **Key ownership.** KESTREL owns and controls the keys for every store holding mission data, models, or backups. Each class of data is assigned a key ownership tier by its label, the CCSD row Data Discovery, Labeling, and Classification (`DA-1.1`) writes, never by the system that holds it. The mapping is published once, as data, in [`infra/crypto/keys/ownership.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/ownership.yaml). The key register, the encryption at rest initiative, and the encryption compliance comparison all read it, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/check_ownership.py) in the Validate infrastructure workflow holds this table to it.
 
@@ -185,6 +186,10 @@ A customer-managed key must be available in the second IL5 region, so recovery n
 - Policy cannot tell whether a key is the right one. A [Resource Graph query](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/queries/encryption-at-rest.kql) reports each resource's key, and a [comparison](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/keys/encryption_compliance.py) with the key register finds any resource under another spoke's key or another purpose's key. A wrong key is a finding just as missing encryption is.
 - On premises, each KVM host keeps its guests' disks on one LUKS2 volume, AES-XTS with a 512-bit key, bound through Clevis to the host's TPM 2.0. The [`kvm_storage_encryption`](https://github.com/jessestarkey/Kestrel/tree/main/infra/ansible/roles/kvm_storage_encryption) role checks it. Guests therefore do not encrypt their own partitions, under the deviation from RHEL-09-231190 that decision CCB-2027-018 approved.
 - Veeam encrypts each backup job under its own key pair in the backup key manager, rooted in the HSMs, as [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml) sets out. StorageGRID encrypts under a key from the HSMs when it is built.
+
+**Keeping data from administrators and the platform operator.** *Traces to DA-2.4.2.* Encryption at rest does not stop a database administrator, who reads every column through the engine. The analyst portal's database is administered by the Platform Team but owned by Mission Team 1, so its mission content columns are held under Always Encrypted. These are detection locations, analyst notes, and saved queries, which the [column register](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/columns.yaml) names. Each uses randomized encryption under a column encryption key, wrapped by the `ae-portal` key in the Mission Team 1 Prod vault. Only the portal's workload identity may unwrap with that key, so the server's administrators manage it without reading those columns. The key rotates with every customer-managed key under Section 3.
+
+Confidential computing would also keep data from the cloud operator while a workload processes it. The [confidential computing evaluation](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/confidential-computing.yaml) finds no workload that needs it today. The provider's IL5 personnel are screened, every workload runs on dedicated hosts, and every store sits under a key from the HSMs. A vendor or partner agreement, a direction from the government AO, a move off dedicated hosts, or a new kind of data reopens the evaluation. Any confidential deployment must then verify guest attestation before the workload receives a key, release keys only to approved images, and measure its performance cost first.
 
 **Open item: the security workspace.** The Log Analytics workspace holds every cloud security log, encrypted under Microsoft-managed keys. A customer-managed key needs a dedicated cluster, which bills a commitment tier of at least 100 GB a day, held for 31 days before it can drop. The 2028-Q1 internal connection review found the gap. The Configuration Control Board decides between a dedicated cluster under a `security-workspace` key and a recorded exemption with its reasoning. Until then, the key register exempts only the private link scope in front of the workspace, which holds no data.
 
@@ -286,6 +291,7 @@ Recovering an escrowed key needs the quorum of the card set that guards it, two 
 | Issuing CA 2 | Online, in AD CS | Device certificates for 802.1X, and aircraft and station certificates |
 | Break-glass CA | Offline, in AD CS | Break-glass smart card certificates only |
 | Mesh CA | Intermediate, key in Key Vault | Mesh workload identities, through istiod |
+| Cloud hub and data center hub decryption CAs | Intermediates, one per hub pair, each key generated on its pair and never exported | Only the certificates its pair presents to KESTREL's clients for outside servers it inspects, under CMP Section 8 (NE-2.4.8) |
 | DoD PKI | External | User authentication and edge server TLS |
 | ECA | External | Vendor and partner authentication |
 | Partner nation PKIs | External | Partner API mutual TLS, each under its memorandum of agreement |

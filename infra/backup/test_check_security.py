@@ -38,7 +38,7 @@ CASES = {
     'traffic left in the clear inside a network': ('security', 'target: 0.0.0.0-255.255.255.255, encrypt: true }', 'target: 0.0.0.0-255.255.255.255, encrypt: false }', 'must encrypt every path'),
     'a key manager at one site': ('security', 'nodes: [dc-kc-01.kestrel.mil, alt-kc-01.kestrel.mil]', 'nodes: [dc-kc-01.kestrel.mil]', 'one node at each site'),
     'keys not rooted in the HSMs': ('security', 'root_of_trust: nShield security world', 'root_of_trust: software', 'rooted in the nShield'),
-    'a staged export left out': ('security', 'paths: [D:\\Exports\\panorama, D:\\Exports\\infoblox]', 'paths: [D:\\Exports\\panorama]', 'staged exports'),
+    'a staged export left out': ('security', 'paths: [D:\\Exports\\panorama, D:\\Exports\\infoblox, D:\\Exports\\apic, D:\\Exports\\configmgr, D:\\Exports\\aap]', 'paths: [D:\\Exports\\panorama, D:\\Exports\\infoblox]', 'staged exports'),
     'a key rotating every two years': ('security', '    rotate_days: 365\n    retired_kept_days', '    rotate_days: 730\n    retired_kept_days', 'rotates within a year'),
     'a retired key destroyed before its copies': ('security', 'retired_kept_days: 400', 'retired_kept_days: 90', "shorter than the longest copy"),
     'no escrow recorded': ('security', "    escrow: The alternate site's KeyControl node holds every key, and KeyControl's own encrypted backup, sealed under the nShield security world, is kept at the alternate site and never written to Veeam\n", '', 'escrow'),

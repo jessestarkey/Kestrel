@@ -1,0 +1,75 @@
+threagile_version: 1.0.0
+
+title: Imagery Sanitizing Threat Model
+
+date: 2028-07-31
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  Imagery sanitizing finds people in EO/IR frames and blurs them, and removes identifying text, before a frame
+  is released to a coalition partner or copied to dev/test (AIUC-003, High tier). Each mission team's data
+  lake zone runs its own pipeline on the zone's virtual machines. The person-detection model is built in Phase
+  2 and certified in Phase 3, and Platform Prod's release runners deliver it to each zone over F26. Until it
+  is certified, a Data Team reviewer blurs frames by hand. This model covers the pipeline, the model delivery,
+  and the release path to the partner API that the pipeline's output feeds. It is modeled at data-flow rigor,
+  since the pipeline's partner reach runs through the partner API's own model.
+
+mission_criticality: mission-essential
+
+threat_landscape:
+  description: >
+    The main threat is a missed person, which releases personal information to a partner. Following MITRE
+    ATLAS, the miss could come from evasion by unusual poses, clothing, or occlusion (AML.T0015). It could
+    also come from poisoned training data that teaches the model to skip a class of people (AML.T0020), or
+    from a tampered model version (AML.T0010, AML.T0018). Output that bypasses the pipeline, such as an
+    unsanitized frame placed directly in release staging, is the other path to the same harm. Model theft
+    matters less, since a person detector carries little mission value on its own.
+  images:
+
+technical_overview:
+  description: >
+    Platform Prod's release runners deliver the certified, signed person-detection model to each zone's
+    pipeline over F26, through the circuit and the data center hub, and the pipeline verifies the signature
+    before it loads. The pipeline reads frames queued for release or for dev/test from the zone, blurs each
+    person and removes identifying text, and writes the result with its provenance record to the zone's
+    release staging. The foreign disclosure officer reviews each release. The partner API in Mission Team 2
+    Prod then reads approved releases from the shared report zone over F8, and a coalition partner retrieves
+    them through the DMZ edge and API Management (F7). The pipeline sends its run events to Splunk (F10).
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml, starting from the intake
+  # record ai-imagery-sanitizing.yaml. The model confirms the record's answers marked
+  # [ANSWER REQUIRED]. It records the zone's virtual machines as the pipeline's compute,
+  # which the record left out.
+  # ==============================================================================
+
+  "Feature: Authentication mechanisms": "Certificates or hardware keys"
+  "Feature: Session model": "Application sessions"
+  "Feature: OAuth, OIDC, and SAML roles": "None"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Virtual machines"
+  "Feature: Users and exposure": "Internal users"
+  "Feature: Authorization boundary crossings": "Exchanges data with systems outside the program"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "None"
+  "Feature: Code execution and deserialization": "None"
+  "Feature: Interfaces exposed": "None"
+  "Feature: Content handling": "None"
+  "Feature: Platform features": "None"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Custom-developed code, CI/CD pipeline the team runs, Container images the team builds"
+  "Feature: AI use and model sourcing": "Self-hosted model, Training or fine-tuning, Model served in production"
+  "Feature: AI deployment": "None"
+  "Feature: Agent capabilities": "None"
+  "Feature: AI inputs and outputs": "Output used for consequential decisions"
+  "Feature: In-use and client-side data": "None"
+  "Feature: Sensitive data handled": "Personal information, Files or datasets released outside the boundary"
+  "Feature: Vendor-hosted or SaaS components": "No"
+  "Feature: Data that requires backup": "No"

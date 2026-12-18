@@ -110,3 +110,27 @@ run "a_public_dns_zone_is_refused" {
 
   expect_failures = [var.postgres_private_dns_zone_id]
 }
+
+# RC-1.5.1. Retagging a server moves it to its new objective's policy, here the 7-day
+# policy's 7 daily copies.
+run "retention_follows_the_recovery_objective_tag" {
+  command = plan
+
+  variables {
+    tags = {
+      owner-team          = "Platform"
+      segment             = "Platform Dev/Test"
+      environment         = "devtest"
+      classification      = "CUI"
+      mission-criticality = "administrative"
+      recovery-objective  = "7d"
+      exposure            = "internal"
+      end-of-support      = "service-managed"
+    }
+  }
+
+  assert {
+    condition     = alltrue([for k, s in azurerm_postgresql_flexible_server.this : s.backup_retention_days == 7])
+    error_message = "A server tagged 7d keeps the 7-day policy's 7 days of point-in-time restore."
+  }
+}

@@ -1,0 +1,236 @@
+# TM-008, the LLM analyst assistant with report search (AIUC-004). Data-flow rigor.
+# build_models.py turns this spec into the model's generated fragments.
+register: TM-008
+application: LLM analyst assistant with report search
+folder: analyst-assistant
+
+header: |
+  The library blocks that apply to the LLM analyst assistant, chosen from its feature
+  checklist (01-metadata.yml) and its technical asset tags (05-tech-assets.yml).
+
+    ARTIFICIAL INTELLIGENCE: ai:user-prompt-input and ai:indirect-prompt-input on the
+      assistant, and the RAG pipeline, vector store, and model technologies, fire. The
+      assistant uses a vendor-hosted model and a self-hosted embedding model, and
+      trains nothing, so labeling and fine-tuning are ruled out. It calls no tools and
+      no MCP server, so C9 and C10 are ruled out.
+    DEVICE AND INFRASTRUCTURE: machine:container fires on the assistant, the indexer,
+      and the embedding endpoint. No asset carries machine:virtual, so the virtual
+      machine sections are ruled out.
+    DATA: type:datastore fires on the mission report index.
+    DETECTION: machine:container fires.
+  Identity, Network and Environment, Application, Response, and Recovery have no
+  trigger on an in-scope asset. Sign-in and the session belong to the analyst portal,
+  and the edge path to the platform models.
+
+assets:
+  kestrel-user-browser:
+    processed: [user-input, prompts-and-responses, mission-reports]
+    links:
+      Portal Session:
+        to: analyst-portal-mt1-prod
+        does: >
+          Asks the assistant a question from the analyst portal and reads its answer with the
+          reports it cites, over the DMZ edge and the cloud hub (F7) with a CAC sign-in.
+        protocol: https
+        authn: two-factor
+        authz: end-user-identity-propagation
+        sent: [user-input]
+        recv: [prompts-and-responses, mission-reports]
+        ip: false
+  analyst-portal-mt1-prod:
+    out_of_scope: >
+      The analyst portal goes through Application Intake as its own application. This model
+      covers only the questions it passes to the assistant and the answers it shows.
+    processed: [user-input, prompts-and-responses, mission-reports, human-session-tokens]
+    links:
+      Assistant Question:
+        to: llm-assistant-mt1-prod
+        does: >
+          Passes the analyst's question and the analyst's identity to the assistant over mutual
+          TLS inside the cluster, which the llm-assistant namespace admits only from the portal.
+        protocol: https
+        authn: client-certificate
+        authz: end-user-identity-propagation
+        sent: [user-input]
+        recv: [prompts-and-responses, mission-reports]
+        tags: [auth:platform-issued]
+  llm-assistant-mt1-prod:
+    processed: [user-input, prompts-and-responses, mission-reports, report-embeddings, workload-tokens]
+    links:
+      Question Embedding:
+        to: embedding-endpoint-ml-prod
+        does: >
+          Embeds the question at the embedding endpoint in ML Prod over F16, through the cloud hub,
+          with its workload identity and mutual TLS.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [user-input, workload-tokens]
+        recv: [report-embeddings]
+      Report Retrieval:
+        to: mission-report-index
+        does: >
+          Searches the index through its private endpoint with its workload identity, filtered by
+          the requesting analyst's entitlements and each report's release markings (AI-8.4).
+        protocol: https
+        authn: token
+        authz: end-user-identity-propagation
+        sent: [report-embeddings, workload-tokens]
+        recv: [mission-reports, report-embeddings]
+        readonly: true
+      Completion:
+        to: foundation-model
+        does: >
+          Sends the system prompt, the question, and the retrieved report excerpts to the Azure
+          OpenAI deployment through its private endpoint over F9, with its workload identity and no
+          API key, and receives the answer.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [prompts-and-responses, mission-reports, workload-tokens]
+        recv: [prompts-and-responses]
+      Application Logs:
+        to: law-kestrel-security
+        does: >
+          Container logs and the assistant's request events, without prompt text, sent to the
+          security workspace by the cluster's monitoring add-on.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  report-index-mt1-prod:
+    processed: [mission-reports, report-embeddings, workload-tokens]
+    links:
+      Report Reads:
+        to: mission-data-lake
+        does: >
+          Reads new finished reports from the shared report zone over F8, through the circuit and
+          the data center hub, with its workload identity.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [mission-reports]
+        readonly: true
+      Report Embedding:
+        to: embedding-endpoint-ml-prod
+        does: >
+          Embeds each report's chunks at the embedding endpoint in ML Prod over F16, with its
+          workload identity and mutual TLS.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [mission-reports, workload-tokens]
+        recv: [report-embeddings]
+      Index Writes:
+        to: mission-report-index
+        does: >
+          Writes each chunk with its embedding, source, and release markings into the index through
+          its private endpoint, with its workload identity.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [mission-reports, report-embeddings, workload-tokens]
+  mission-report-index:
+    processed: [mission-reports, report-embeddings]
+    stored: [mission-reports, report-embeddings]
+    links:
+      Index Logs:
+        to: law-kestrel-security
+        does: Query and indexing logs sent to the security workspace through the service's diagnostic setting.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  embedding-endpoint-ml-prod:
+    processed: [user-input, mission-reports, report-embeddings]
+    links:
+      Serving Logs:
+        to: law-kestrel-security
+        does: Container logs and request metrics, without the text embedded, sent to the security workspace.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  foundation-model:
+    processed: [prompts-and-responses, mission-reports]
+    links:
+      Deployment Logs:
+        to: law-kestrel-security
+        does: >
+          Request metadata and content filter results sent to the security workspace through the
+          deployment's diagnostic setting. Provider-side prompt logging is disabled.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  mission-data-lake:
+    out_of_scope: >
+      The mission data lake is modeled with the Data Team's applications. This model covers only
+      the indexer reading finished reports from the shared report zone.
+    processed: [mission-reports]
+    stored: [mission-reports]
+  law-kestrel-security:
+    processed: [security-logs]
+    stored: [security-logs]
+
+boundaries:
+  azure-government: { nested: [kestrel-cloud, azure-paas-services] }
+  kestrel-cloud: { nested: [vnet-mt1-prod, vnet-ml-prod] }
+  vnet-mt1-prod: { nested: [snet-mt1-prod-aks] }
+  snet-mt1-prod-aks: { nested: [aks-mt1-prod-prod] }
+  aks-mt1-prod-prod: { nested: [ns-mt1-prod-analyst-portal, ns-mt1-prod-llm-assistant, ns-mt1-prod-report-index] }
+  ns-mt1-prod-analyst-portal: { inside: [analyst-portal-mt1-prod] }
+  ns-mt1-prod-llm-assistant: { inside: [llm-assistant-mt1-prod] }
+  ns-mt1-prod-report-index: { inside: [report-index-mt1-prod] }
+  vnet-ml-prod: { nested: [snet-ml-prod-aks] }
+  snet-ml-prod-aks: { nested: [aks-ml-prod-serving-cluster] }
+  aks-ml-prod-serving-cluster: { nested: [ns-ml-prod-embedding-endpoint] }
+  ns-ml-prod-embedding-endpoint: { inside: [embedding-endpoint-ml-prod] }
+  azure-paas-services: { inside: [foundation-model, mission-report-index, law-kestrel-security] }
+  site-data-center: { nested: [seg-dc-shared-reports] }
+  seg-dc-shared-reports: { inside: [mission-data-lake] }
+
+runtimes:
+  pool-mt1-prod-apps: [analyst-portal-mt1-prod, llm-assistant-mt1-prod, report-index-mt1-prod]
+  pool-ml-prod-apps: [embedding-endpoint-ml-prod]
+
+requirements:
+  Device and Infrastructure:
+    sections: [CM-14, CM-7, SC-7(21), SC-5, AC-6]
+  Artificial Intelligence:
+    sections: all
+    not_applicable:
+      AISVS C1.2: no data is labeled for this use case (see the AI use and model sourcing checklist item).
+      AISVS C3.5: neither model is trained or fine-tuned for this use case (see the AI use and model sourcing checklist item).
+      AISVS C4.2: the assistant controls no accelerators, since ML Prod's serving platform holds them (see the AI deployment checklist item).
+      AISVS C4.3: no model runs on an edge or distributed device (see the AI deployment checklist item).
+      AISVS C5.3: the assistant serves one program and holds no tenant data (see the Multi-tenancy checklist item).
+      AISVS C9.1: the assistant calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.2: the assistant calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.3: the assistant calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.4: the assistant is not an agent (see the Agent capabilities checklist item).
+      AISVS C9.5: the assistant is not an agent (see the Agent capabilities checklist item).
+      AISVS C9.6: the assistant is not an agent (see the Agent capabilities checklist item).
+      AISVS C10.1: the assistant uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.2: the assistant uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.3: the assistant uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.4: the assistant uses no MCP server (see the Agent capabilities checklist item).
+  Data:
+    sections: [ASVS V11.1, ASVS V11.2, ASVS V14.1, ASVS V14.2]
+  Detection:
+    sections: all
+    not_applicable:
+      AISVS C12.5: neither model is trained or fine-tuned for this use case (see the AI use and model sourcing checklist item).

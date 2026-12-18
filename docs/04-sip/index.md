@@ -98,19 +98,19 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 9 | 5 | 0 | 18 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 11 | 7 | 0 | 11 |
-| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 10 | 5 | 0 | 13 |
-| Protect | [AP: Application](05-application.md) | 55 | 152 | 23 | 6 | 0 | 26 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 77 | 3 | 0 | 0 |
-| Protect | [DA: Data](07-data.md) | 27 | 83 | 5 | 5 | 0 | 17 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 8 | 5 | 0 | 19 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 10 | 6 | 0 | 13 |
+| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 9 | 3 | 0 | 16 |
+| Protect | [AP: Application](05-application.md) | 55 | 152 | 22 | 4 | 0 | 29 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 68 | 3 | 0 | 9 |
+| Protect | [DA: Data](07-data.md) | 27 | 83 | 5 | 3 | 0 | 19 |
 | Operate | [DE: Detection](08-detection.md) | 20 | 97 | 10 | 7 | 0 | 3 |
 | Operate | [RS: Response](09-response.md) | 20 | 62 | 18 | 2 | 0 | 0 |
-| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 10 | 3 | 0 | 3 |
-| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 10 | 9 | 0 | 15 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 9 | 1 | 0 | 4 |
+| Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 6 | 3 | 0 | 7 |
+| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 10 | 8 | 0 | 16 |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 9 | 0 | 0 | 5 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 7 | 1 | 0 | 2 |
-| | **Total** | **365** | **1204** | **199** | **54** | **0** | **112** |
+| | **Total** | **365** | **1204** | **182** | **45** | **0** | **138** |
 
 ---
 

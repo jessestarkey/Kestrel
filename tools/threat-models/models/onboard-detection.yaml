@@ -1,0 +1,264 @@
+# TM-005, onboard detection (AIUC-001). Full rigor, since the model reaches the fleet.
+# build_models.py turns this spec into the model's generated fragments.
+register: TM-005
+application: Onboard detection
+folder: onboard-detection
+
+header: |
+  The library blocks that apply to onboard detection, chosen from its feature checklist
+  (01-metadata.yml) and its technical asset tags (05-tech-assets.yml). The model covers
+  the whole path of an edge model: training in ML Dev/Test, federated updates, signing,
+  staging in the IT/OT DMZ, loading at the station, and serving on the aircraft.
+
+    ARTIFICIAL INTELLIGENCE: ai:ot-adjacent-output on the aircraft, ai:air-gapped-model-
+      delivery on the IT/OT DMZ staging servers and the federated aggregator, and the
+      model serving and training technologies fire. No prompt reaches the model, and it
+      calls no tool, keeps no memory, and cites no source, so C2, C7.4, C8, C9, and C10
+      are ruled out.
+    DEVICE AND INFRASTRUCTURE: machine:container fires on the aggregator, and
+      machine:virtual on the training cluster and the staging servers. No asset carries
+      mgmt:self-managed-hardware, so PE-3 / SI-7 is ruled out.
+    NETWORK AND ENVIRONMENT: zone:dmz fires on the IT/OT DMZ staging servers. The model
+      keeps the TLS sections and macro segmentation of the self-managed ground and data
+      center networks, and rules out the wireless and cross-domain sections.
+    DATA: data:payload fires on the training cluster, which holds payload imagery and
+      signals.
+    DETECTION: machine:container fires.
+    RESPONSE: zone:dmz fires on the IT/OT DMZ staging servers.
+
+x-devops-log: &law
+  to: law-kestrel-security
+  does: Diagnostic and container logs sent to the security workspace through Azure Monitor.
+  protocol: https
+  authn: token
+  authz: technical-user
+  sent: [security-logs]
+  ip: false
+  usage: devops
+  tags: [flow:platform-delivered]
+
+assets:
+  aircraft:
+    processed: [eo-ir-imagery, rf-recordings, detections, flight-plans, model-packages, federated-updates]
+    stored: [eo-ir-imagery, rf-recordings, model-packages, federated-updates]
+    links:
+      Payload Frames:
+        to: onboard-detection-model
+        does: >
+          Hands each payload frame or RF capture to the detection model inside the trusted execution
+          environment, on the aircraft's own bus.
+        protocol: local-file-access
+        authn: none
+        authz: none
+        sent: [eo-ir-imagery, rf-recordings]
+        ip: false
+      Telemetry and Payload Downlink:
+        to: ground-control-stations
+        does: >
+          Returns telemetry and live payload video over the encrypted downlink (F2), with the
+          detection model's cues overlaid for the operator.
+        protocol: binary-encrypted
+        authn: none
+        authz: none
+        sent: [eo-ir-imagery, rf-recordings, detections]
+        ip: false
+  onboard-detection-model:
+    processed: [eo-ir-imagery, rf-recordings, detections, model-packages]
+    stored: [model-packages]
+    links:
+      Operator Cues:
+        to: aircraft
+        does: >
+          Returns each detection to the aircraft's payload processor, which overlays it on the downlink.
+          The model writes nothing else, and has no path to the flight controls, the payload, or the
+          datalinks (AISP Section 5).
+        protocol: local-file-access
+        authn: none
+        authz: none
+        sent: [detections]
+        ip: false
+  ground-control-stations:
+    processed: [eo-ir-imagery, rf-recordings, detections, flight-plans, model-packages, federated-updates]
+    stored: [model-packages]
+    links:
+      Command Uplink:
+        to: aircraft
+        does: Sends flight commands over the authenticated, encrypted command uplink (F1).
+        protocol: binary-encrypted
+        authn: client-certificate
+        authz: technical-user
+        sent: [flight-plans]
+        ip: false
+      Model Load:
+        to: onboard-detection-model
+        does: >
+          Loads a certified, counter-signed model package into the aircraft's trusted execution
+          environment during a maintenance window, over the ground network. The aircraft verifies the
+          fleet key's signature before it loads, and keeps its prior model for rollback.
+        protocol: binary-encrypted
+        authn: client-certificate
+        authz: technical-user
+        sent: [model-packages]
+      Staging Exchange:
+        to: it-ot-dmz
+        does: >
+          Pulls staged model packages from the IT/OT DMZ through the ground segment firewall and the
+          site's backhaul (F6, F33). After landing it sends each mission's full recordings and the
+          aircraft's federated model update back to the staging servers (F3), with a transfer integrity
+          check.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [eo-ir-imagery, rf-recordings, federated-updates]
+        recv: [model-packages]
+  it-ot-dmz:
+    processed: [eo-ir-imagery, rf-recordings, federated-updates, model-packages]
+    stored: [model-packages, eo-ir-imagery, rf-recordings, federated-updates]
+    links:
+      Data Lake Landing:
+        to: mission-data-lake
+        does: >
+          Forwards staged recordings and federated updates to the zone for the aircraft's payload,
+          through the data center hub (F3).
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [eo-ir-imagery, rf-recordings, federated-updates]
+  mission-data-lake:
+    out_of_scope: >
+      The mission data lake has no intake record, since the Data Team builds it as infrastructure
+      under the Data outcomes, whose controls the SSP records. This model covers the training sets
+      and federated updates it releases to the ML training zone.
+    processed: [eo-ir-imagery, rf-recordings, training-sets, federated-updates]
+    stored: [eo-ir-imagery, rf-recordings, training-sets, federated-updates]
+    links:
+      Training Release:
+        to: model-training-cluster
+        does: >
+          Releases labeled training sets and federated updates from the ML training zone to ML Dev/Test
+          (F4, F18), with each dataset's provenance record, over the circuit and both hubs.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [training-sets, federated-updates]
+  model-training-cluster:
+    processed: [training-sets, federated-updates, model-packages, workload-tokens]
+    stored: [model-packages]
+    links:
+      Aggregation Job:
+        to: federated-aggregator-ml-devtest
+        does: >
+          Hands each round's federated updates to the Flower aggregator and receives the combined
+          candidate model, over mutual TLS inside ML Dev/Test.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [federated-updates, workload-tokens]
+        recv: [model-packages]
+      Training Logs: *law
+  federated-aggregator-ml-devtest:
+    processed: [federated-updates, model-packages]
+    links:
+      Aggregator Logs: *law
+  gitlab-runners-plat-prod:
+    out_of_scope: >
+      The runners belong to GitLab, which has its own register entry, TM-002. This model covers only the release jobs that
+      collect a trained model, have it counter-signed, publish it, and stage it for the fleet.
+    processed: [model-packages, signed-artifacts, workload-tokens]
+    links:
+      Trained Model Collection:
+        to: model-training-cluster
+        does: >
+          Collects each trained artifact from ML Dev/Test (F24) with the team-scoped pipeline identity,
+          to sign it with the dev/test key and bind it to its run record.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [model-packages]
+        readonly: true
+      Fleet Counter-Signature:
+        to: pki-and-hsms
+        does: >
+          Has each certified edge package counter-signed with the fleet key in the data center's nShield
+          HSMs after Certification to Field (AP-2.13), over F35.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [model-packages]
+        recv: [signed-artifacts]
+      Edge Model Staging:
+        to: it-ot-dmz
+        does: >
+          Stages the counter-signed ORAS package with its weights, digest, AI-BOM, and certification
+          record on the IT/OT DMZ servers (F35, F6), with the release identity only.
+        protocol: ssh
+        authn: client-certificate
+        authz: technical-user
+        sent: [model-packages, signed-artifacts]
+  pki-and-hsms:
+    out_of_scope: >
+      The PKI and HSMs are Tier 0 infrastructure, held by the Tier 0 administrators under the KMP and
+      assessed in their own records. This model covers only the counter-signature of edge packages.
+    processed: [signing-keys, model-packages]
+    stored: [signing-keys]
+  law-kestrel-security:
+    processed: [security-logs]
+    stored: [security-logs]
+
+boundaries:
+  site-ground-segment: { nested: [seg-os1-aircraft-datalinks, seg-os1-stations] }
+  seg-os1-aircraft-datalinks: { inside: [aircraft, onboard-detection-model] }
+  seg-os1-stations: { inside: [ground-control-stations] }
+  site-data-center: { nested: [seg-it-ot-dmz, seg-dc-ml-training-zone, seg-dc-tier0] }
+  seg-it-ot-dmz: { inside: [it-ot-dmz] }
+  seg-dc-ml-training-zone: { inside: [mission-data-lake] }
+  seg-dc-tier0: { inside: [pki-and-hsms] }
+  azure-government: { nested: [kestrel-cloud, azure-paas-services] }
+  kestrel-cloud: { nested: [vnet-ml-devtest, vnet-plat-prod] }
+  vnet-ml-devtest: { nested: [snet-ml-devtest-training, snet-ml-devtest-aks] }
+  snet-ml-devtest-training: { inside: [model-training-cluster] }
+  snet-ml-devtest-aks: { nested: [aks-ml-devtest-dev-cluster] }
+  aks-ml-devtest-dev-cluster: { nested: [ns-ml-devtest-dev-federated-aggregator] }
+  ns-ml-devtest-dev-federated-aggregator: { inside: [federated-aggregator-ml-devtest] }
+  vnet-plat-prod: { nested: [snet-plat-prod-aks] }
+  snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
+  aks-plat-prod-prod: { nested: [ns-plat-prod-gitlab-runners] }
+  ns-plat-prod-gitlab-runners: { inside: [gitlab-runners-plat-prod] }
+  azure-paas-services: { inside: [law-kestrel-security] }
+
+runtimes:
+  pool-ml-devtest-dev-apps: [federated-aggregator-ml-devtest]
+  pool-plat-prod-runners: [gitlab-runners-plat-prod]
+
+requirements:
+  Device and Infrastructure:
+    sections: [CM-14, CM-7, SC-7(21), SC-5, AC-6, CM-6, SI-2, SI-4, AC-17, SC-28]
+  Network and Environment:
+    sections: [ASVS V12.1, ASVS V12.3, SC-7]
+  Artificial Intelligence:
+    sections: all
+    not_applicable:
+      AISVS C2.1: no prompt or natural-language content reaches the model, which reads only sensor frames (see the AI inputs and outputs checklist item).
+      AISVS C2.2: no prompt or natural-language content reaches the model, which reads only sensor frames (see the AI inputs and outputs checklist item).
+      AISVS C5.3: the model serves one program and holds no tenant data (see the Multi-tenancy checklist item).
+      AISVS C7.4: the model cites no source (see the Agent capabilities checklist item).
+      AISVS C8.1: the model keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.2: the model keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.3: the model keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C9.1: the model calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.2: the model calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.3: the model calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.4: the model is not an agent (see the Agent capabilities checklist item).
+      AISVS C9.5: the model is not an agent (see the Agent capabilities checklist item).
+      AISVS C9.6: the model is not an agent (see the Agent capabilities checklist item).
+      AISVS C10.1: the model uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.2: the model uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.3: the model uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.4: the model uses no MCP server (see the Agent capabilities checklist item).
+  Data:
+    sections: [ASVS V11.1, ASVS V11.2, ASVS V14.1, ASVS V14.2]
+  Detection:
+    sections: all
+  Response:
+    sections: all

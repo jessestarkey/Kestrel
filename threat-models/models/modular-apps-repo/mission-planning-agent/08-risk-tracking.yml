@@ -1,0 +1,605 @@
+# ==============================================================================
+# Risk Tracking
+# Mission-planning agent
+# The design gate under ASP Section 2, reviewed by the PMO ISSE. Critical and High
+# findings are mitigated in the design, inherited, false positives, or open with an owner
+# and a due date, which returns the gate. Elevated, Medium, and Low findings that the
+# design does not resolve carry an owner, a due date, and a Jira ticket (Notional keys).
+# ==============================================================================
+
+risk_tracking:
+
+  ai-agent-identity-privilege-abuse@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-cross-context-bleed@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-direct-prompt-injection@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Input Screening row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-excessive-agency-tool-misuse@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-hidden-context-exposure@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-improper-output-handling@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-indirect-prompt-injection@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Input Screening row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-operational-control-gap@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Model Monitoring row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-ot-actuation-boundary-gap@*:
+    status: in-progress
+    justification: >
+      Owner: ML Team. Due: 2029-03-31. Complete the OT-adjacent AI risk assessment with its
+      safety-impact determination, and have the ISSO and Fleet Operations sign the AI-to-fleet
+      boundary diagram, as the board's conditions on AIUC-005 require. Until both exist,
+      nothing shows that a draft cannot reach a station without an operator's approval.
+    ticket: PLAT-1341
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-overreliance-trust-exploitation@planning-agent-mt2-prod:
+    status: in-progress
+    justification: >
+      Owner: Mission Team 2. Due: 2029-03-31. Build and test the operator approval queue as
+      the agent's only path to a station, as the board's first condition on AIUC-005 requires.
+      The test must show that an operator sees each draft's changes against the current plan
+      and the reports it drew on, so approval is a review rather than a rubber stamp.
+    ticket: PLAT-1342
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-sensitive-information-disclosure@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Data Protection row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-supply-chain-compromise@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. The tools run fixed code
+      that the team builds and signs. The model chooses only which tool to call and its
+      parameters, which OPA checks, and each call runs in its own container group with
+      hypervisor isolation.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-supply-chain-compromise@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. The agent
+      uses the foundation model as the provider hosts it, and its own code and libraries come
+      from Artifactory, signed and verified at admission.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-telemetry-prompt-log-leakage@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row. The agent logs each
+      step's tool, a digest of its parameters, OPA's decision, and token counts, with no
+      prompt or plan text, and the deployment's abuse monitoring prompt storage is off.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-unexpected-code-execution@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. The tools run fixed code
+      that the team builds and signs. The model chooses only which tool to call and its
+      parameters, which OPA checks, and each call runs in its own container group with
+      hypervisor isolation.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-unsafe-nl-data-gateway@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-unsafe-nl-data-gateway@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-unsafe-nl-data-gateway@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. OPA checks each tool call
+      against the tools and parameters the operator's task authorized, and each tool's own
+      workload identity may only read the shared report zone and write drafts.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. Only an operator holding Mission Team
+      2's operator role may approve a draft, and the tools' identities may only add drafts,
+      never approve or send one.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. The agent acts on behalf of the
+      signed-in operator, whose identity reaches OPA with each tool call, and holds no
+      standing right of its own beyond calling the model and its tools.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. OPA checks each tool call
+      against the tools and parameters the operator's task authorized, and each tool's own
+      workload identity may only read the shared report zone and write drafts.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. Only an operator holding Mission Team
+      2's operator role may approve a draft, and the tools' identities may only add drafts,
+      never approve or send one.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. The agent acts on behalf of the
+      signed-in operator, whose identity reaches OPA with each tool call, and holds no
+      standing right of its own beyond calling the model and its tools.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@agent-tools:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. OPA checks each tool call
+      against the tools and parameters the operator's task authorized, and each tool's own
+      workload identity may only read the shared report zone and write drafts.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. Only an operator holding Mission Team
+      2's operator role may approve a draft, and the tools' identities may only add drafts,
+      never approve or send one.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. The agent acts on behalf of the
+      signed-in operator, whose identity reaches OPA with each tool call, and holds no
+      standing right of its own beyond calling the model and its tools.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  business-flow-abuse@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Business Logic Abuse Controls row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  cluster-control-plane-audit-gap@shared-runtime:pool-mt2-prod-apps:
+    status: mitigated
+    justification: >
+      Mitigated: the AKS module sends the kube-audit category to the security Log Analytics
+      workspace, which Splunk reads.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  cross-site-request-forgery@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Browser Security Configuration row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  cross-site-scripting@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Browser Security Configuration row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  cui-telemetry-spillage@*:
+    status: mitigated
+    justification: >
+      Mitigated: the security Log Analytics workspace and Splunk sit inside the authorization
+      boundary and are authorized to hold CUI, so logs that carry mission content stay at the
+      level of the content itself.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  dangerous-container-capabilities@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  data-store-audit-detection-gap@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Add Splunk detections for unusual access to the
+      planning agent's stores and its log tables.
+    ticket: PLAT-1344
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  deprecated-tls-weak-ciphers@istio-ingress-mt2-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Confirm on the deployed Istio gateway that only
+      the KMP Section 1 suites are offered, through a FIPS-validated module.
+    ticket: PLAT-1343
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  dfars-breach-notification-gap:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Name the planning agent's CUI in the IRP's DFARS
+      72-hour reporting procedure.
+    ticket: PLAT-1344
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@*:
+    status: in-progress
+    justification: >
+      Owner: Mission Team 2. Due: 2028-12-29. Set request and token limits for the agent and
+      its tools, and confirm the pods' limits under load.
+    ticket: PLAT-1346
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  fips-non-compliant-cryptography@istio-ingress-mt2-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Confirm on the deployed Istio gateway that only
+      the KMP Section 1 suites are offered, through a FIPS-validated module.
+    ticket: PLAT-1343
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  forensic-chain-of-custody-gap:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Add the planning agent's assets to the IRP's
+      evidence collection steps, with the chain of custody form each needs.
+    ticket: PLAT-1344
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  hardcoded-credentials-secrets-sprawl@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Configuration and Secrets Management row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  insecure-session-management@operator-approval-queue:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Session Management row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mishandling-exceptional-conditions@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-cloud-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
+      each network, cluster, and node pool in this model.
+    ticket: PLAT-1343
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-data-retention-schedule@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Set the retention schedule for the planning agent's
+      logs and stores, and record it in the data inventory.
+    ticket: PLAT-1345
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the hardening baseline each managed
+      service and server in this model follows, from the STIG or Azure Policy initiative that
+      applies to it.
+    ticket: PLAT-1343
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-identity-propagation@agent-tools>draft-submission@agent-tools@operator-approval-queue:
+    status: in-progress
+    justification: >
+      Owner: Mission Team 2. Due: 2028-12-29. Carry the requesting operator's identity on each
+      draft the tools submit, and encrypt the queue's store with a customer-managed key.
+    ticket: PLAT-1347
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-network-segmentation@planning-agent-mt2-prod:
+    status: mitigated
+    justification: >
+      Mitigated: the store is reached only through its private endpoint, with public network
+      access off, and the namespace egress policy names it.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-vault:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Key Management and Cryptography row. Each spoke has its
+      own Key Vault, reached only through its private endpoint, and the workloads read their
+      keys with their workload identities.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-waf@operator-approval-queue:
+    status: false-positive
+    justification: >
+      The Application Gateway WAF at the DMZ edge inspects every operator request two hops
+      upstream. The rule looks only at the asset immediately upstream, which here is the Istio
+      gateway.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mixed-targets-on-shared-runtime@pool-mt2-prod-apps:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Move the planning agent to its own node pool, or
+      record why the shared pool's namespace isolation and network policy suffice.
+    ticket: PLAT-1343
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mutable-container-filesystem@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  os-command-injection@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Injection and Deserialization Defenses row. The planning
+      agent builds no shell command from input, and no model output is run as code or as a
+      command.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  security-control-tamper-resistance-gap@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record who can change the planning agent's
+      diagnostic settings and log tables, and the alert on each change.
+    ticket: PLAT-1344
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  undocumented-containment-disposition@*:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
+      IRP Section 5, with who approves its quarantine.
+    ticket: PLAT-1344
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unencrypted-asset@operator-approval-queue:
+    status: in-progress
+    justification: >
+      Owner: Mission Team 2. Due: 2028-12-29. Carry the requesting operator's identity on each
+      draft the tools submit, and encrypt the queue's store with a customer-managed key.
+    ticket: PLAT-1347
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unscanned-data-store@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Catalog and classify the planning agent's stores and
+      log tables in OpenMetadata.
+    ticket: PLAT-1345
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  untested-incident-response-plan:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Run an IRP tabletop with a compromise of the
+      planning agent, and update the plan with what it finds.
+    ticket: PLAT-1344
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  untrusted-container-image@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  vulnerable-outdated-dependency@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. Each image
+      carries an SBOM, Dependency Review blocks a known-vulnerable component before merge, and
+      the Vulnerability and Patch Management Plan sets the fix timeframes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery

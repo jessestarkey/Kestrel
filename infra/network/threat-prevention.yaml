@@ -79,10 +79,12 @@ modes:
     promote_after_days: 30
     approver: Security Team (ISSO, Kendra Voss)
     # No component carried traffic by the end of the first window, so the paths raised no
-    # alerts to tune. The approver extended the window under CCB-2027-097's open condition.
+    # alerts to tune. The approver extended the window on 2028-04-24 to 2028-07-31 under
+    # CCB-2027-097's open condition. At that date the mission workloads still carried no
+    # traffic between spokes, so the approver extended it again, with this record.
     extension:
       decision: CCB-2027-097
-      recorded: 2028-04-24
+      recorded: 2028-07-31
       by: Security Team (ISSO, Kendra Voss)
-      until: 2028-07-31
-      reason: The 30 days run once the first workloads carry traffic. The promotion decision is due 2028-07-31, 30 days after Phase 2 opens on 2028-07-01, and a further extension needs its own record.
+      until: 2028-10-31
+      reason: The mission workloads carried no traffic between spokes by 2028-07-31, so the paths still raised no alerts to tune. The 30 days run once they do, and promotion is due by 2028-10-31.

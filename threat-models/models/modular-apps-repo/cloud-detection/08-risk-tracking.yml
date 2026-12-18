@@ -1,0 +1,376 @@
+# ==============================================================================
+# Risk Tracking
+# Cloud detection
+# The design gate under ASP Section 2, reviewed by the PMO ISSE. Critical and High
+# findings are mitigated in the design, inherited, false positives, or open with an owner
+# and a due date, which returns the gate. Elevated, Medium, and Low findings that the
+# design does not resolve carry an owner, a due date, and a Jira ticket (Notional keys).
+# ==============================================================================
+
+risk_tracking:
+
+  ai-adversarial-evasion@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Hardening row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-improper-output-handling@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-inference-data-reconstruction@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Hardening row. The endpoints return only labels and
+      boxes, and every caller is an analyst cleared for the collection the models were trained
+      on, so a reconstruction would reveal nothing the caller cannot already see.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-model-exfiltration@model-training-cluster:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. The
+      workspace and its storage are private, encrypted with customer-managed keys, and denied
+      internet egress, so a trained model leaves only through the release runners.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-operational-control-gap@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Model Monitoring row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-overreliance-trust-exploitation@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row. An analyst confirms each
+      detection before it goes into a report.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-supply-chain-compromise@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Training Data and Model Integrity row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-telemetry-prompt-log-leakage@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row. The serving pods log
+      request metadata and detection counts but no frame or capture, and the logs stay in the
+      security workspace inside the boundary.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-training-data-model-poisoning@model-training-cluster:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Training Data and Model Integrity row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  cluster-control-plane-audit-gap@shared-runtime:pool-ml-prod-apps:
+    status: mitigated
+    justification: >
+      Mitigated: the AKS module sends the kube-audit category to the security Log Analytics
+      workspace, which Splunk reads.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  cui-telemetry-spillage@istio-ingress-ml-prod-serving:
+    status: mitigated
+    justification: >
+      Mitigated: the security Log Analytics workspace and Splunk sit inside the authorization
+      boundary and are authorized to hold CUI, so logs that carry mission content stay at the
+      level of the content itself.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  dangerous-container-capabilities@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  data-store-audit-detection-gap@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Add Splunk detections for unusual access to the
+      detection service's stores and its log tables.
+    ticket: PLAT-1312
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  deprecated-tls-weak-ciphers@istio-ingress-ml-prod-serving:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Confirm on the deployed Istio gateway that only
+      the KMP Section 1 suites are offered, through a FIPS-validated module.
+    ticket: PLAT-1311
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  dfars-breach-notification-gap:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Name the detection service's CUI in the IRP's
+      DFARS 72-hour reporting procedure.
+    ticket: PLAT-1312
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  dos-risky-access-across-trust-boundary@*:
+    status: in-progress
+    justification: >
+      Owner: ML Team. Due: 2028-12-29. Set per-caller request limits on the inference routes
+      at ML Prod's Istio gateway, and confirm the serving pods' limits under load.
+    ticket: PLAT-1314
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  fips-non-compliant-cryptography@istio-ingress-ml-prod-serving:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Confirm on the deployed Istio gateway that only
+      the KMP Section 1 suites are offered, through a FIPS-validated module.
+    ticket: PLAT-1311
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  forensic-chain-of-custody-gap:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Add the detection service's assets to the IRP's
+      evidence collection steps, with the chain of custody form each needs.
+    ticket: PLAT-1312
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  media-sanitization-procedure-gap@model-training-cluster:
+    status: mitigated
+    justification: >
+      Inherited from Azure Government. The compute's disks are managed disks, which Microsoft
+      sanitizes under its authorizations when they are released.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mishandling-exceptional-conditions@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-cloud-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
+      each network, cluster, and node pool in this model.
+    ticket: PLAT-1311
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-data-retention-schedule@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Set the retention schedule for the detection
+      service's logs and stores, and record it in the data inventory.
+    ticket: PLAT-1313
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-endpoint-security-agents@model-training-cluster:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Virtual Machine Hardening row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the hardening baseline each managed
+      service and server in this model follows, from the STIG or Azure Policy initiative that
+      applies to it.
+    ticket: PLAT-1311
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-vault:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Key Management and Cryptography row. Each spoke has its
+      own Key Vault, reached only through its private endpoint, and the workloads read their
+      keys with their workload identities.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mixed-targets-on-shared-runtime@pool-ml-prod-apps:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Move the detection service to its own node pool,
+      or record why the shared pool's namespace isolation and network policy suffice.
+    ticket: PLAT-1311
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mutable-container-filesystem@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  os-command-injection@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Injection and Deserialization Defenses row. The detection
+      service builds no shell command from input, and no model output is run as code or as a
+      command.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  security-control-tamper-resistance-gap@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record who can change the detection service's
+      diagnostic settings and log tables, and the alert on each change.
+    ticket: PLAT-1312
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@detection-serving-ml-prod@artifactory@detection-serving-ml-prod>model-pull:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unchecked-deployment@artifactory:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Model the pipeline guard's check of each
+      release's signed manifest on the release runners, and close the finding if the engine
+      accepts it.
+    ticket: PLAT-1311
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unchecked-deployment@gitlab-runners-plat-prod:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Model the pipeline guard's check of each
+      release's signed manifest on the release runners, and close the finding if the engine
+      accepts it.
+    ticket: PLAT-1311
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unchecked-deployment@model-training-cluster:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Training Data and Model Integrity row. The release
+      runners collect each trained artifact, sign it with the dev/test key, and bind it to its
+      run record, and Ratify admits only a signed version.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  undocumented-containment-disposition@*:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record each asset's containment disposition in
+      IRP Section 5, with who approves its quarantine.
+    ticket: PLAT-1312
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unhardened-os-missing-patch-management@model-training-cluster:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Virtual Machine Hardening row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unscanned-data-store@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Catalog and classify the detection service's stores
+      and log tables in OpenMetadata.
+    ticket: PLAT-1313
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  untested-incident-response-plan:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Run an IRP tabletop with a compromise of the
+      detection service, and update the plan with what it finds.
+    ticket: PLAT-1312
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  untrusted-container-image@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  vulnerable-outdated-dependency@detection-serving-ml-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. Each image
+      carries an SBOM, Dependency Review blocks a known-vulnerable component before merge, and
+      the Vulnerability and Patch Management Plan sets the fix timeframes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery

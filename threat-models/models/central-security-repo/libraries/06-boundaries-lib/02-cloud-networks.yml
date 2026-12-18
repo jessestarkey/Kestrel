@@ -135,9 +135,9 @@ trust_boundaries:
     - icon:azure-nsg
     technical_assets_inside: []
     trust_boundaries_nested:
-    - aks-ml-devtest-dev
-    - aks-ml-devtest-test
-    - aks-ml-devtest-stage
+    - aks-ml-devtest-dev-cluster
+    - aks-ml-devtest-test-cluster
+    - aks-ml-devtest-stage-cluster
   ML Dev/Test Training Subnet:
     id: snet-ml-devtest-training
     description: The training subnet of the ML Dev/Test network, 10.20.88.0/22, where its NSG admits only the flows
@@ -184,7 +184,7 @@ trust_boundaries:
     - icon:azure-nsg
     technical_assets_inside: []
     trust_boundaries_nested:
-    - aks-ml-prod-serving
+    - aks-ml-prod-serving-cluster
   ML Prod Private Endpoints Subnet:
     id: snet-ml-prod-private-endpoints
     description: The private-endpoints subnet of the ML Prod network, 10.20.104.0/24, where its NSG admits only
@@ -219,9 +219,9 @@ trust_boundaries:
     - icon:azure-nsg
     technical_assets_inside: []
     trust_boundaries_nested:
-    - aks-mt1-devtest-dev
-    - aks-mt1-devtest-test
-    - aks-mt1-devtest-stage
+    - aks-mt1-devtest-dev-cluster
+    - aks-mt1-devtest-test-cluster
+    - aks-mt1-devtest-stage-cluster
   Mission Team 1 Dev/Test Private Endpoints Subnet:
     id: snet-mt1-devtest-private-endpoints
     description: The private-endpoints subnet of the Mission Team 1 Dev/Test network, 10.20.120.0/24, where its
@@ -303,9 +303,9 @@ trust_boundaries:
     - icon:azure-nsg
     technical_assets_inside: []
     trust_boundaries_nested:
-    - aks-mt2-devtest-dev
-    - aks-mt2-devtest-test
-    - aks-mt2-devtest-stage
+    - aks-mt2-devtest-dev-cluster
+    - aks-mt2-devtest-test-cluster
+    - aks-mt2-devtest-stage-cluster
   Mission Team 2 Dev/Test Private Endpoints Subnet:
     id: snet-mt2-devtest-private-endpoints
     description: The private-endpoints subnet of the Mission Team 2 Dev/Test network, 10.20.152.0/24, where its
@@ -387,9 +387,9 @@ trust_boundaries:
     - icon:azure-nsg
     technical_assets_inside: []
     trust_boundaries_nested:
-    - aks-plat-devtest-dev
-    - aks-plat-devtest-test
-    - aks-plat-devtest-stage
+    - aks-plat-devtest-dev-cluster
+    - aks-plat-devtest-test-cluster
+    - aks-plat-devtest-stage-cluster
   Platform Dev/Test Workloads Subnet:
     id: snet-plat-devtest-workloads
     description: The workloads subnet of the Platform Dev/Test network, 10.20.56.0/23, where its NSG admits only

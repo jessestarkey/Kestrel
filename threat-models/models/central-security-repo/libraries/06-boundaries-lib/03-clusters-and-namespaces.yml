@@ -56,7 +56,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   ML Dev/Test Dev AKS Cluster:
-    id: aks-ml-devtest-dev
+    id: aks-ml-devtest-dev-cluster
     description: 'The dev AKS cluster in ML Dev/Test: a private API server, Entra ID authentication with local accounts
       disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -125,7 +125,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   ML Dev/Test Test AKS Cluster:
-    id: aks-ml-devtest-test
+    id: aks-ml-devtest-test-cluster
     description: 'The test AKS cluster in ML Dev/Test: a private API server, Entra ID authentication with local
       accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -194,7 +194,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   ML Dev/Test Stage AKS Cluster:
-    id: aks-ml-devtest-stage
+    id: aks-ml-devtest-stage-cluster
     description: 'The stage AKS cluster in ML Dev/Test: a private API server, Entra ID authentication with local
       accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -263,7 +263,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   ML Prod Serving AKS Cluster:
-    id: aks-ml-prod-serving
+    id: aks-ml-prod-serving-cluster
     description: 'The serving AKS cluster in ML Prod: a private API server, Entra ID authentication with local accounts
       disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -332,7 +332,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Mission Team 1 Dev/Test Dev AKS Cluster:
-    id: aks-mt1-devtest-dev
+    id: aks-mt1-devtest-dev-cluster
     description: 'The dev AKS cluster in Mission Team 1 Dev/Test: a private API server, Entra ID authentication
       with local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -401,7 +401,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Mission Team 1 Dev/Test Test AKS Cluster:
-    id: aks-mt1-devtest-test
+    id: aks-mt1-devtest-test-cluster
     description: 'The test AKS cluster in Mission Team 1 Dev/Test: a private API server, Entra ID authentication
       with local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -470,7 +470,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Mission Team 1 Dev/Test Stage AKS Cluster:
-    id: aks-mt1-devtest-stage
+    id: aks-mt1-devtest-stage-cluster
     description: 'The stage AKS cluster in Mission Team 1 Dev/Test: a private API server, Entra ID authentication
       with local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -628,7 +628,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Mission Team 2 Dev/Test Dev AKS Cluster:
-    id: aks-mt2-devtest-dev
+    id: aks-mt2-devtest-dev-cluster
     description: 'The dev AKS cluster in Mission Team 2 Dev/Test: a private API server, Entra ID authentication
       with local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -697,7 +697,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Mission Team 2 Dev/Test Test AKS Cluster:
-    id: aks-mt2-devtest-test
+    id: aks-mt2-devtest-test-cluster
     description: 'The test AKS cluster in Mission Team 2 Dev/Test: a private API server, Entra ID authentication
       with local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -766,7 +766,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Mission Team 2 Dev/Test Stage AKS Cluster:
-    id: aks-mt2-devtest-stage
+    id: aks-mt2-devtest-stage-cluster
     description: 'The stage AKS cluster in Mission Team 2 Dev/Test: a private API server, Entra ID authentication
       with local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -906,7 +906,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Platform Dev/Test Dev AKS Cluster:
-    id: aks-plat-devtest-dev
+    id: aks-plat-devtest-dev-cluster
     description: 'The dev AKS cluster in Platform Dev/Test: a private API server, Entra ID authentication with local
       accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -955,7 +955,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Platform Dev/Test Test AKS Cluster:
-    id: aks-plat-devtest-test
+    id: aks-plat-devtest-test-cluster
     description: 'The test AKS cluster in Platform Dev/Test: a private API server, Entra ID authentication with
       local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group
@@ -1004,7 +1004,7 @@ trust_boundaries:
     technical_assets_inside: []
     trust_boundaries_nested: []
   Platform Dev/Test Stage AKS Cluster:
-    id: aks-plat-devtest-stage
+    id: aks-plat-devtest-stage-cluster
     description: 'The stage AKS cluster in Platform Dev/Test: a private API server, Entra ID authentication with
       local accounts disabled, Azure CNI Overlay with Cilium policy, and egress only through the hub firewall.'
     type: network-cloud-security-group

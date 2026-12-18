@@ -15,13 +15,13 @@ ago = lambda n: (CLOCK - datetime.timedelta(days=n)).isoformat()
 
 
 def base(reg):
-    """A year of results: one restore inside its objective and one that missed, since closed."""
+    """Results since the last review: one restore inside its objective and one that missed, since closed."""
     reg['measurements'] = [
-        {'id': 'M-1', 'system': 'Identity provider and directory', 'objective': '4h', 'source': 'restore test', 'date': ago(40), 'elapsed': 200, 'data_lost': 10},
-        {'id': 'M-2', 'system': 'Mission data lake', 'objective': '24h', 'source': 'failover exercise', 'date': ago(30), 'elapsed': 1600, 'data_lost': 600},
+        {'id': 'M-1', 'system': 'Identity provider and directory', 'objective': '4h', 'source': 'restore test', 'date': ago(3), 'elapsed': 200, 'data_lost': 10},
+        {'id': 'M-2', 'system': 'Mission data lake', 'objective': '24h', 'source': 'failover exercise', 'date': ago(2), 'elapsed': 1600, 'data_lost': 600},
     ]
-    reg['gaps'] = [{'id': 'G-1', 'measurement': 'M-2', 'disposition': 'engineering change', 'change': 'CR-0001', 'due': ago(-90), 'approved_by': PM, 'approved': ago(20)}]
-    reg['reviews'].append({'date': ago(10), 'by': PM, 'measurements_reviewed': 2, 'gaps_open': 0, 'finding': 'One miss, closed by an engineering change'})
+    reg['gaps'] = [{'id': 'G-1', 'measurement': 'M-2', 'disposition': 'engineering change', 'change': 'CR-0001', 'due': ago(-90), 'approved_by': PM, 'approved': ago(1)}]
+    reg['reviews'].append({'date': ago(0), 'by': PM, 'measurements_reviewed': 2, 'gaps_open': 0, 'finding': 'One miss, closed by an engineering change'})
 
 
 def miss_unrecorded(r):

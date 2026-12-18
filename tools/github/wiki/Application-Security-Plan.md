@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.14 |
-| Date | 2028-07-18 |
+| ASP Version | 1.15 |
+| Date | 2028-08-05 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -44,6 +44,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.12 | 2028-03-27 | PMO ISSE, with the Platform Team | Recorded the secure coding standard as a checked file, added the unbounded C string functions to the prohibited list. Added error handling, build hardening with its binary check, container hardening, and the hardening waiver register to Section 3 |
 | 1.13 | 2028-05-12 | PMO ISSE, with the Platform Team | Added the application security requirements baseline, its control trace, and a traceability appendix to Section 2, and secret scanning to Section 3. Added the release risk model, the go/no-go gate, and its override rule to Section 5 |
 | 1.14 | 2028-07-18 | PMO ISSE, with the Platform Team | The first annual review. Added finding-to-backlog conversion and security champions to Section 2, and SBOM enrichment, exploitability statements, and signed templates to Section 3. Added the ASD STIG gate, branch protection reporting, and the runtime baseline check to Section 5 |
+| 1.15 | 2028-08-05 | PMO ISSE, with the Platform Team | Added threat model staleness to Section 2 and the paved road to Section 3 |
 
 ---
 
@@ -100,7 +101,7 @@ The answers set the threat model's rigor under Section 2 and decide whether Sect
 
 ## 2. Security Requirements and Threat Modeling
 
-*Traces to AP-1.3.1, AP-1.3.2, AP-1.3.3, AP-1.3.4, AP-1.4.1, AP-1.4.2, AP-1.4.3, AP-1.4.4, AP-1.4.5, AP-1.4.7, and AP-1.4.8.*
+*Traces to AP-1.3.1, AP-1.3.2, AP-1.3.3, AP-1.3.4, AP-1.4.1, AP-1.4.2, AP-1.4.3, AP-1.4.4, AP-1.4.5, AP-1.4.7, AP-1.4.8, AP-2.20.1, and AP-2.20.2.*
 
 **Where the requirements come from.** The PMO ISSE derives them from the controls in the AO-tailored baseline that an application implements. OWASP ASVS 5.0 Level 2 is the reference, the version the threat modeling library quotes. Level 3 applies to anything partner-facing, internet-reachable, or callable by an agent, as intake records. Each requirement enters the team's backlog as an acceptance criterion with the test named below. A product owner accepts no story until its security tests pass. The set is kept in the [requirement register](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/requirements.yaml), and the table below is [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/requirements/wiki.py) from it.
 
@@ -172,15 +173,19 @@ An accepted risk joins the Architecture Risk Tracking register (`AP-5.1`). A cha
 
 **From finding to backlog.** Every finding the gate accepts as real leaves the model as a backlog item, unless the design mitigates it or the review rules it a false positive. The model's risk tracking names each item's ticket, owning team, and due date. An acceptance under Risk Acceptance Process names its expiration instead, and the PMO ISSE owns it until then. A Medium or Low finding is due within 180 days of its conversion, and an Elevated finding keeps the date the gate set. A [script](https://github.com/jessestarkey/Kestrel/blob/main/tools/threat-models/backlog.py) builds one item per ticket from every modeled application's gate run, with its owner, highest severity, due date, and findings, for import into Jira. It fails on any finding left only in the model, and lists the items past due for the PMO ISSE to raise with their owners.
 
+**Keeping models current.** A model stays the record only while the architecture matches it. On every merge request to the program repository, a [staleness check](https://github.com/jessestarkey/Kestrel/blob/main/tools/threat-models/staleness.py) compares four kinds of fact at the merge request's base and head: data flows, interfaces, external connections, and each agent's tools and reach. It reads them from the system description's flow table, the flow baseline, the API definitions, the private endpoints, the interconnection agreements, and the AI use cases. It ties each change to the applications whose names it carries, by the terms in its [configuration](https://github.com/jessestarkey/Kestrel/blob/main/tools/threat-models/staleness.yaml). A change to a modeled application whose model the same merge request leaves untouched is a divergence. An external connection or an agent tool weighs 3, an interface 2, and a data flow 1. When an application's divergences reach 3, the merge waits until the owning team updates the model and the PMO ISSE reviews it at the design gate. Smaller divergences are listed for the model's next review. Each night the check also opens a re-review item for any model whose last gate review is more than 365 days old. Each item names the model's owning team and why it is due.
+
 **Champions.** Each team that builds software designates one engineer as its threat modeling champion, in the [champion register](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/champions.yaml). A champion spends a tenth of their time facilitating the team's sessions and giving each model a first-pass review before the gate. Each champion takes the PMO ISSE's 16-hour workshop, then co-facilitates one model with the PMO ISSE, and is designated once that model clears its gate. The workshop is repeated every 12 months, and the PMO ISSE does the first pass for a team whose champion is still in training. A model whose intake answers show a new trust boundary, a new external interface, the most sensitive data, or an agent that acts goes to security engineering from its first session. The register names the intake answers behind each of those triggers, and the PMO ISSE decides every gate whichever path a model takes.
 
 ---
 
 ## 3. Secure Coding and Dependency Standards
 
-*Traces to AP-2.2.1, AP-2.2.3, AP-2.2.4, AP-2.4.1, AP-2.4.2, AP-2.4.3, AP-2.4.4, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, AP-2.11.2, AP-2.11.3, AP-2.11.4, AP-2.16.1, AP-2.16.2, AP-2.23.1, AP-2.25.1, and AP-2.25.2.*
+*Traces to AP-2.2.1, AP-2.2.2, AP-2.2.3, AP-2.2.4, AP-2.4.1, AP-2.4.2, AP-2.4.3, AP-2.4.4, AP-2.7.1, AP-2.7.2, AP-2.8.2, AP-2.8.3, AP-2.11.1, AP-2.11.2, AP-2.11.3, AP-2.11.4, AP-2.16.1, AP-2.16.2, AP-2.23.1, AP-2.25.1, and AP-2.25.2.*
 
 **The coding standard.** The [secure coding standard](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/standard.yaml) holds this section's languages, prohibited patterns, required patterns, error handling rules, and build hardening as data a tool or reviewer can judge. Its pattern rules run in GitLab SAST beside GitLab's own, as High findings that hold a merge until the PMO ISSE approves it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/coding-standard/check.py) in the Validate infrastructure workflow holds the standard to this section, the rules, and the build template. The PMO ISSE reviews it each year against the flaw classes SAST and the penetration tests report.
+
+**The paved road.** Every new service starts from the Platform Team's template for its language, listed in the [paved road catalog](https://github.com/jessestarkey/Kestrel/blob/main/infra/policy/paved-road/catalog.yaml). The `python-service` template already requires an Entra ID token on every route and refuses unknown fields and oversized requests. It verifies TLS 1.3 on every outbound call, hashes with SHA-384, logs JSON lines with a correlation ID, and answers errors generically, as APR-010, APR-017, APR-020, and APR-022 require. Its pipeline includes every gate a fielded service runs, at one signed template release. It depends only on the catalog's vetted libraries, each pinned to one version under an accepted license. The Go, Rust, and TypeScript templates follow by 2028-12-31, once their toolchain images and the front end sign-in pattern exist. The Platform Team reviews the catalog each quarter, bumps each pin that passes the dependency criteria, and adds defaults that recent findings call for. A check holds each template to the catalog, and each template's tests prove its defaults hold.
 
 **Approved languages.**
 

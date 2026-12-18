@@ -21,11 +21,22 @@ CASES = {
                                       '    applications: [ike]\n    boundary: circuits\n    direction: both\n    circuits: [dc-a, dc-b, alt-a, alt-b]\n'),
     'a boundary flow with no cover': ('  - flow: F28\n', '  - flow: F27\n'),
     'a pending registration overdue': ('    needed_by: 2028-12-31\n', '    needed_by: 2028-01-31\n'),
-    'an owner the SIP does not assign': ('    owner: Security Team\n    cal: permitted-with-mitigation\n', '    owner: The CSSP\n    cal: permitted-with-mitigation\n'),
+    'an owner the SIP does not assign': ('which keeps it under the service agreement\n    owner: Security Team\n', 'which keeps it under the service agreement\n    owner: The CSSP\n'),
     'a banned service approved': ('    owner: Platform Team\n    cal: permitted\n  - id: PPS-09', '    owner: Platform Team\n    cal: banned\n  - id: PPS-09'),
     'a mitigation category with no mitigation': ('    mitigation: Only from the time segment to the two named DoD servers, never from any other host\n', ''),
     'a registration with no date': ('  registered: 2028-03-01\n', '  registered: ""\n'),
-    'a baseline with no decision': ('  decision: CCB-2027-094\n', '  decision: ""\n'),
+    'a baseline with no decision': ('  decision: CCB-2027-127\n', '  decision: ""\n'),
+    'a service object on another port': ('    service_object: kestrel-splunk-forwarding\n', '    service_object: kestrel-splunk-hec\n'),
+    'a recertification overdue': ('  next_due: 2029-02-28\n', '  next_due: 2028-02-28\n'),
+    'a recertification more than a year out': ('  next_due: 2029-02-28\n', '  next_due: 2029-06-30\n'),
+    'a recertification with no dates': ('  last: 2028-03-01\n', ''),
+}
+# Recertification records, each written beside the copy as ppsm-recertification/2029.yaml.
+ROW = '  - {{ id: {id}, stakeholder: {who}, still_required: true, mitigation_holds: {holds}, approval_current: true, decision: {decision} }}\n'
+RECORDS = {
+    'a record keeping an entry that fails a confirmation': ROW.format(id='PPS-07', who='Platform Team lead', holds='false', decision='keep'),
+    'a record retiring an entry still in the baseline': ROW.format(id='PPS-07', who='Platform Team lead', holds='true', decision='retire'),
+    'a record with no stakeholder': ROW.format(id='PPS-07', who='""', holds='true', decision='keep'),
 }
 # Two entries for one port needs a second entry, so that case appends a copy of PPS-07.
 DUP = ('  - id: PPS-07b\n    service: NTP\n    protocol: udp\n    port: 123\n    applications: [ntp]\n    boundary: disn-dc\n'
@@ -44,6 +55,19 @@ with tempfile.TemporaryDirectory() as tmp:
         if r.returncode == 0:
             failed.append(name)
         print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+    open(path, 'w', encoding='utf-8').write(ORIG)
+    os.makedirs(os.path.join(tmp, 'ppsm-recertification'))
+    record = os.path.join(tmp, 'ppsm-recertification', '2029.yaml')
+    for name, row in RECORDS.items():
+        open(record, 'w', encoding='utf-8').write('cycle: 2029\nentries:\n' + row)
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'check_ppsm.py'), path], capture_output=True, text=True)
+        if r.returncode == 0:
+            failed.append(name)
+        print(f"{'rejected' if r.returncode else 'ACCEPTED'}: {name}")
+    open(record, 'w', encoding='utf-8').write('cycle: 2029\nentries:\n' + ROW.format(id='PPS-07', who='Platform Team lead', holds='true', decision='keep'))
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'check_ppsm.py'), path], capture_output=True, text=True)
+    if r.returncode:
+        failed.append('a sound record was refused: ' + r.stdout)
 if failed:
     sys.exit(f'{len(failed)} broken baselines passed the check')
-print(f'{len(CASES)} broken baselines rejected')
+print(f'{len(CASES) + len(RECORDS)} broken baselines and records rejected, and a sound record accepted')

@@ -82,15 +82,11 @@ tickets:
 # Repositories that cannot conform. An exception names the rules it excuses, why, and
 # what stands in for them. The ISSM approves it for at most 90 days, and the scan treats
 # an expired exception as drift. Notional.
-exceptions:
-  - project: kestrel/fleet/payload-vendor-a-sdk
-    rules: [signed-commits]
-    reason: A pull mirror of Payload Vendor A's SDK, whose commits the vendor signs with a key GitLab cannot verify
-    compensating: Nobody merges into the mirror, and Fleet Operations verifies each vendor release's signed archive at intake before building from it
-    approved_by: ISSM
-    # Renewed on 2028-05-01 for a second term, since Payload Vendor A still signs with
-    # a key GitLab cannot verify. First approved 2028-02-04.
-    approved: 2028-05-01
-    expires: 2028-07-30
-    # Terms renewed after the first, read by the policy exception register (GV-2.2.2).
-    renewals: 1
+#
+# kestrel/fleet/payload-vendor-a-sdk held an exception from signed-commits from 2028-02-04,
+# renewed once on 2028-05-01, because Payload Vendor A signs its commits with a key GitLab
+# cannot verify. A third term would have gone to the steering committee. The project was
+# brought into line on 2028-07-28 instead. The pull mirror was replaced by release imports.
+# Fleet Operations verifies each vendor release's signed archive at intake, then commits
+# it with a signature GitLab verifies, so the project now conforms.
+exceptions: []

@@ -188,6 +188,21 @@ identities:
     vault_grants:
       - { spoke: plat-prod, kind: secret, name: vpmp-tiering-jira-token, role: Key Vault Secrets User }
     azure_roles: []
+  # The exposure intake job, which reads the two exposure services' tokens and its service
+  # desk token from Platform Prod's vault through the secrets store CSI driver. NE-3.7.
+  - name: exposure-intake
+    spoke: plat-prod
+    cluster: prod
+    mechanism: aks-workload-identity
+    namespace: dependency-track
+    service_account: exposure-intake
+    owner: Security Team
+    purpose: The exposure intake job reads the findings of the two exposure services and opens tickets with them
+    vault_grants:
+      - { spoke: plat-prod, kind: secret, name: exposure-asm-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: exposure-gitguardian-token, role: Key Vault Secrets User }
+      - { spoke: plat-prod, kind: secret, name: exposure-intake-jira-token, role: Key Vault Secrets User }
+    azure_roles: []
   # Confluence, which reads its database credentials and its license from Platform
   # Prod's vault through the secrets store CSI driver. AP-1.4.
   - name: confluence
@@ -245,6 +260,51 @@ identities:
     vault_grants:
       - { spoke: dmz, kind: secret, name: edge-tls, role: Key Vault Secrets User }
       - { spoke: dmz, kind: secret, name: kestrel-root-ca, role: Key Vault Secrets User }
+    azure_roles: []
+  # The training compute clusters' identity. Every training job authenticates as it, so no
+  # job holds a stored secret. AI-4.19.1, under infra/pipeline/training.yaml. Its data
+  # roles are granted per container by Training Environment Access Controls, and the
+  # clusters that carry it wait on provider item gpu-quota.
+  - name: ml-training
+    spoke: ml-devtest
+    mechanism: user-assigned-managed-identity
+    owner: ML Team
+    purpose: Training jobs on Azure Machine Learning compute clusters read their declared snapshots and write their run's output
+    vault_grants: []
+    azure_roles: []
+  # Each experimentation workspace's identity, one per data scientist, so a server reads
+  # only its own user's granted datasets. AI-3.1.1 and AI-3.1.2, under
+  # infra/kubernetes/jupyterhub/workspaces.yaml, whose check requires one per workspace.
+  # The container-scoped data roles come from each workspace's grants.
+  - name: ws-ingrid-solberg
+    spoke: ml-devtest
+    cluster: dev
+    mechanism: aks-workload-identity
+    namespace: experimentation-workspaces
+    service_account: ws-ingrid-solberg
+    owner: ML Team
+    purpose: Ingrid Solberg's experimentation workspace server
+    vault_grants: []
+    azure_roles: []
+  - name: ws-ana-ruiz
+    spoke: ml-devtest
+    cluster: dev
+    mechanism: aks-workload-identity
+    namespace: experimentation-workspaces
+    service_account: ws-ana-ruiz
+    owner: ML Team
+    purpose: Ana Ruiz's experimentation workspace server
+    vault_grants: []
+    azure_roles: []
+  - name: ws-sam-whitaker
+    spoke: ml-devtest
+    cluster: dev
+    mechanism: aks-workload-identity
+    namespace: experimentation-workspaces
+    service_account: ws-sam-whitaker
+    owner: ML Team
+    purpose: Sam Whitaker's experimentation workspace server
+    vault_grants: []
     azure_roles: []
 
 # Directory service accounts, for data center and alternate site services that have no
@@ -335,6 +395,18 @@ service_accounts:
       secret: { safe: KESTREL-Backup, delivery: ccp }
       why_not_stronger: Veeam's PowerShell sign-in takes a user name and password, and the account must be marked as a Veeam service account.
       consumer: { kind: ansible, file: infra/backup/security.yaml }
+
+    # The account the service exports send their files as. RC-1.3.1 and RC-1.3.2.
+    - name: svc-kestrel-export
+      kind: secret
+      request: KSD-2319
+      owner: Platform Team
+      tier: tier0
+      sites: [datacenter]
+      purpose: Receives the service exports over SFTP into the staging share on the Veeam backup server, confined to that share
+      secret: { safe: KESTREL-BackupOps, delivery: ccp }
+      why_not_stronger: The fabric controller and the automation platform's export reach the share over SFTP with a key, which neither a gMSA nor the service-account certificate can sign in to.
+      consumer: { kind: ansible, file: infra/backup/exports.yaml }
 
     - name: svc-ansible-wapi
       kind: secret

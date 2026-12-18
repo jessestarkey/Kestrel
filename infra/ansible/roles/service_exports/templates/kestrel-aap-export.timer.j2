@@ -1,0 +1,10 @@
+# Managed by Ansible, roles/service_exports. RC-1.3.2.
+[Unit]
+Description=Run the automation platform database export each night
+
+[Timer]
+OnCalendar={{ service_exports_aap_time }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

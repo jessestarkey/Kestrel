@@ -90,50 +90,164 @@ models:
     application: Onboard detection
     intake: ai-onboard-detection.yaml
     rigor: full
-    status: pending
-    due: 2028-07-31
+    status: modeled
+    model: models/modular-apps-repo/onboard-detection
+    gate:
+      reviewer: Jordan Ellery
+      date: 2028-07-31
+      snapshot: gate/TM-005-onboard-detection.json
+      decision: returned
+      note: >
+        Modeled at full rigor, since the model reaches the fleet, from the training release
+        through the federated aggregator, the fleet key counter-signature, and IT/OT DMZ
+        staging to the model in the aircraft. The run raised 86 findings, 22 of them High.
+        The design mitigates 18, and the aircraft's insecure session finding is a false
+        positive. Three stay open with owners and due dates. The trusted execution
+        environment and zeroize on tamper exist only on a spare aircraft in Phase 2, so a
+        captured aircraft could yield the model and traces of its training data (PLAT-1301).
+        The OT-adjacent AI risk assessment and the signed AI-to-fleet boundary diagram the
+        board required are not done, so nothing yet shows the cues cannot reach the flight
+        controls (PLAT-1302). The gate is returned until both close, which the board's
+        conditions also require before fielding.
+      open:
+        - ai-inference-data-reconstruction@onboard-detection-model
+        - ai-model-exfiltration@onboard-detection-model
+        - ai-ot-actuation-boundary-gap@aircraft
 
   - id: TM-006
     application: Cloud detection
     intake: ai-cloud-detection.yaml
     rigor: data-flow
-    status: pending
-    due: 2028-07-31
+    status: modeled
+    model: models/modular-apps-repo/cloud-detection
+    gate:
+      reviewer: Jordan Ellery
+      date: 2028-07-31
+      snapshot: gate/TM-006-cloud-detection.json
+      decision: cleared
+      note: >
+        Modeled at data-flow rigor, from the callers' inference requests through ML Prod's
+        Istio gateway to KServe, with the registry pull and the training and release steps
+        before it. The run raised 75 findings, 2 Critical and 16 High. Every one is
+        mitigated in the design, through signed modelcars verified at admission, robustness
+        testing before certification, and analyst confirmation of each detection. Elevated
+        and Medium findings are tracked to the Platform, Security, Data, and ML Teams.
+        Building may start.
+      open: []
 
   - id: TM-007
     application: Imagery sanitizing
     intake: ai-imagery-sanitizing.yaml
     rigor: data-flow
-    status: pending
-    due: 2028-07-31
+    status: modeled
+    model: models/modular-apps-repo/imagery-sanitizing
+    gate:
+      reviewer: Jordan Ellery
+      date: 2028-07-31
+      snapshot: gate/TM-007-imagery-sanitizing.json
+      decision: returned
+      note: >
+        Modeled at data-flow rigor, from the person-detection model's delivery over F26
+        through the zone's sanitizing pipeline to the partner API that serves approved
+        releases. The run raised 38 findings, 1 Critical and 13 High. The design mitigates
+        10, and inference data reconstruction is a false positive, since no caller outside
+        the pipeline queries the model. Three stay open. Nothing yet shows the model finds
+        every person under evasion, the board's 99 percent recall condition, so a missed
+        person could reach a partner (PLAT-1321). The foreign disclosure officer's sample
+        approval and release review method are not recorded (PLAT-1322). The gate is
+        returned until both close. Until then a Data Team reviewer blurs each frame by hand.
+      open:
+        - ai-adversarial-evasion@sanitizing-pipeline
+        - ai-overreliance-trust-exploitation@sanitizing-pipeline
+        - dataset-reidentification-risk@sanitizing-pipeline
 
   - id: TM-008
     application: LLM analyst assistant with report search
     intake: ai-analyst-assistant.yaml
     rigor: data-flow
-    status: pending
-    due: 2028-07-31
+    status: modeled
+    model: models/modular-apps-repo/analyst-assistant
+    gate:
+      reviewer: Jordan Ellery
+      date: 2028-07-31
+      snapshot: gate/TM-008-analyst-assistant.json
+      decision: cleared
+      note: >
+        Modeled at data-flow rigor, from the analyst portal's request through the assistant,
+        the embedding endpoint, the mission report index, and the foundation model
+        deployment, with the indexer that builds the index. The run raised 93 findings, 3
+        Critical and 38 High. Every one is mitigated in the design, chiefly by
+        entitlement-filtered retrieval, LLM Guard screening of questions and excerpts, and
+        plain-text answers with citations. The model corrects the intake record's host,
+        since the assistant runs in Mission Team 1 Prod. Building may start.
+      open: []
 
   - id: TM-009
     application: Mission-planning agent
     intake: ai-mission-planning-agent.yaml
     rigor: full
-    status: pending
-    due: 2028-07-31
+    status: modeled
+    model: models/modular-apps-repo/mission-planning-agent
+    gate:
+      reviewer: Jordan Ellery
+      date: 2028-07-31
+      snapshot: gate/TM-009-mission-planning-agent.json
+      decision: returned
+      note: >
+        Modeled at full rigor, since the agent's drafts reach the fleet, from the operator's
+        request through the agent, its OPA-checked tools, and the operator approval queue to
+        the stations over F34. The run raised 111 findings, 9 Critical and 43 High. The
+        design mitigates every Critical finding and 40 of the High ones. Three stay open.
+        The OT-adjacent AI risk assessment and the signed AI-to-fleet boundary diagram are
+        not done (PLAT-1341). The approval queue is not yet built and tested as the agent's
+        only path to a station, so approval could become a rubber stamp (PLAT-1342). The
+        gate is returned until both close, which the board's conditions also require before
+        fielding.
+      open:
+        - ai-ot-actuation-boundary-gap@operator-approval-queue
+        - ai-ot-actuation-boundary-gap@planning-agent-mt2-prod
+        - ai-overreliance-trust-exploitation@planning-agent-mt2-prod
 
   - id: TM-010
     application: AI-assisted alert triage
     intake: ai-alert-triage.yaml
     rigor: data-flow
-    status: pending
-    due: 2028-07-31
+    status: modeled
+    model: models/modular-apps-repo/alert-triage
+    gate:
+      reviewer: Jordan Ellery
+      date: 2028-07-31
+      snapshot: gate/TM-010-alert-triage.json
+      decision: cleared
+      note: >
+        Modeled at data-flow rigor, from the SOAR playbook's request through the triage
+        service to the foundation model over F32. The run raised 29 findings, 1 Critical and
+        12 High. Every one is mitigated in the design. The service holds no Splunk role or
+        SOAR action, marks alert content as untrusted data, and returns only a labeled
+        summary, so an injection can mislead an analyst but cannot act. Building may start.
+      open: []
 
   - id: TM-011
     application: Coding agent
     intake: ai-coding-agent.yaml
     rigor: data-flow
-    status: pending
-    due: 2028-07-31
+    status: modeled
+    model: models/modular-apps-repo/coding-agent
+    gate:
+      reviewer: Jordan Ellery
+      date: 2028-07-31
+      snapshot: gate/TM-011-coding-agent.json
+      decision: cleared
+      note: >
+        Modeled at data-flow rigor, from the developer desktop over F54 through the agent,
+        its per-session sandboxes, and its memory index to GitLab, the package mirror, and
+        the foundation model. The run raised 79 findings, 4 Critical and 30 High. Every one
+        is mitigated in the design, through OPA checks on every command and note write,
+        sandboxes whose only egress is the package mirror, and a second person's review of
+        every merge. The model records that developers reach the agent's interface, which
+        the intake record answered as no interface. Building may start, and memory stays off
+        until the board's condition on note writes is met.
+      open: []
 
   - id: TM-012
     application: Jira Software and Jira Service Management

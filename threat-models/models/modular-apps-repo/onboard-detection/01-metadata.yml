@@ -1,0 +1,80 @@
+threagile_version: 1.0.0
+
+title: Onboard Detection Threat Model
+
+date: 2028-07-31
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  The onboard detection model runs on each aircraft and flags targets in EO/IR video and RF captures in
+  flight, so the operator sees cues on the live downlink (AIUC-001, High tier). The ML Team trains it in ML
+  Dev/Test from labeled payload data and federated updates the aircraft return after landing. A certified
+  package is counter-signed with the fleet key, staged in the IT/OT DMZ, and loaded at the station in a
+  maintenance window. This model covers that whole path, from the training release to the model in the
+  aircraft's trusted execution environment. It is modeled at full rigor, since the model reaches the fleet.
+
+mission_criticality: mission-critical
+
+threat_landscape:
+  description: >
+    The main threats follow MITRE ATLAS. First, poisoning of the training data or of a federated update
+    returned from an aircraft (AML.T0020), which could teach the model to miss a target class. Second, a
+    tampered or substituted model package on its way to the fleet (AML.T0010, AML.T0018), which the
+    counter-signature and the aircraft's check exist to stop. Third, adversarial evasion in the field, such
+    as camouflage or emitter changes tuned against the model (AML.T0015). Fourth, theft of the model from a
+    lost aircraft (AML.T0035 analogues through physical capture), which the trusted execution environment
+    and zeroize on tamper address. The model's output reaches only the operator's display, so a wrong
+    detection misleads a person but moves nothing.
+  images:
+
+technical_overview:
+  description: >
+    The mission data lake's ML training zone releases labeled training sets and federated updates to the
+    Azure ML training cluster in ML Dev/Test (F4, F18). The Flower aggregator in ML Dev/Test combines each
+    round's federated updates. Platform Prod's release runners collect the trained artifact (F24), sign it,
+    and after certification have the data center's nShield HSMs counter-sign it with the fleet key (F35).
+    They stage the signed ORAS package on the IT/OT DMZ servers, and the station pulls it through the ground
+    segment firewall (F6). The station loads the package into the aircraft's trusted execution environment
+    during a maintenance window, and the aircraft verifies the signature before it loads. In flight the model
+    reads payload frames on the aircraft's bus and returns cues for the downlink overlay. After landing the
+    station sends recordings and the federated update back through the IT/OT DMZ to the data lake (F3).
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml, starting from the intake
+  # record ai-onboard-detection.yaml. The model confirms the record's answers marked
+  # [ANSWER REQUIRED]. It adds the edge deployment and the accelerators the model
+  # controls on the aircraft, and the federated updates as an ongoing data feed, which
+  # the record left out. It also records that the model's output informs the operator's
+  # decisions as well as reaching the OT side.
+  # ==============================================================================
+
+  "Feature: Authentication mechanisms": "Certificates or hardware keys"
+  "Feature: Session model": "Application sessions"
+  "Feature: OAuth, OIDC, and SAML roles": "None"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Containers, Virtual machines, Managed or serverless platform services, Workload identity for cloud or platform APIs"
+  "Feature: Users and exposure": "Internal users"
+  "Feature: Authorization boundary crossings": "None"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "None"
+  "Feature: Code execution and deserialization": "Unmanaged or memory-unsafe code"
+  "Feature: Interfaces exposed": "None"
+  "Feature: Content handling": "None"
+  "Feature: Platform features": "None"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Custom-developed code, CI/CD pipeline the team runs, Container images the team builds"
+  "Feature: AI use and model sourcing": "Self-hosted model, Training or fine-tuning, Model served in production, Model delivered into an air-gapped enclave"
+  "Feature: AI deployment": "Accelerators the application controls, Edge or distributed devices"
+  "Feature: Agent capabilities": "None"
+  "Feature: AI inputs and outputs": "Output used for consequential decisions, Output that can reach OT or safety-critical processes"
+  "Feature: In-use and client-side data": "Data protected while in use"
+  "Feature: Sensitive data handled": "Ongoing external data feeds"
+  "Feature: Vendor-hosted or SaaS components": "No"
+  "Feature: Data that requires backup": "No"

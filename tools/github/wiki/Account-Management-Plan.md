@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.9 |
-| Date | 2028-07-18 |
+| AMP Version | 2.10 |
+| Date | 2028-08-05 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -52,6 +52,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.7 | 2028-06-03 | KESTREL ISSM | Added each population's identity assurance level, sponsorship and verification, binding to the DoD ID number, provisioning on enrollment, and the notice of proofing to Section 1, with a sixth re-proofing trigger. Added the personnel feeds and departures on termination to Section 4, and rewrote the status marking convention as attributes |
 | 2.8 | 2028-06-30 | KESTREL ISSM | Named the rules of behavior gate in Section 1, and added the enforcing control and the program office to Section 7's access decisions, with device posture from outside parties |
 | 2.9 | 2028-07-18 | KESTREL ISSM | Added OT authentication to Section 2 and permissions management to Section 5, and rewrote the developer secrets workflow in Section 9 |
+| 2.10 | 2028-08-05 | KESTREL ISSM | Added OT device credentials and the aircraft station certificate profile to Section 3, and the custom privileged roles to Section 5 |
 
 ---
 
@@ -157,7 +158,7 @@ The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN res
 
 ## 3. Credential and Secret Rotation
 
-*Traces to ID-1.5.4, ID-3.6.2, ID-3.7.4, and ID-3.7.5.*
+*Traces to ID-1.5.4, ID-3.6.2, ID-3.7.1, ID-3.7.2, ID-3.7.4, and ID-3.7.5.*
 
 | Credential | Cadence | Also rotated |
 |---|---|---|
@@ -177,7 +178,9 @@ The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN res
 - **Yearly replacement.** A Tier 0 administrator replaces each state passphrase through OpenTofu's fallback key, so the state is re-encrypted without losing access. The same administrator replaces the database server administrator passwords, which nobody signs in with, and Dependency-Track's keyset together with the re-encryption of its stored secrets.
 - **Expiry alerts.** A daily job on the key import host compares each vault's secret names and dates against the register, without reading any value. Splunk alerts a secret's owner 30 days before it expires. It raises a high finding for a secret that has expired, has no expiry date, outlives its cadence, was missed by the rotator, or is in the vault but not the register.
 
-OT and legacy devices that can hold a certificate get a constrained lifecycle. Certificates are valid for two years, enrolled with the manufacturer's tool during a maintenance window, and renewed in the window falling 60 days before expiry. Rotation of those certificates, of vendor gateway credentials, and of any credential remediated on fleet equipment rides the next maintenance window rather than a continuous cadence. Datalink keys are rotated as the KMP sets.
+**OT and legacy devices.** The [OT device register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/ot-devices.yaml) records how each class of fleet device proves what it is, and what replaced its vendor-default credentials. Every default is replaced with a credential unique to the device and vaulted in the ground segment safe, or else removed or disabled, before the device joins any network. Aircraft and ground control stations hold a certificate from the aircraft and station profile, under a constrained lifecycle. Each certificate is valid for two years, enrolled with the manufacturer's tool during a maintenance window, and renewed in the first window falling 90 days before expiry. That lead spans three monthly windows, so one missed window does not let a certificate lapse. Launch and recovery equipment, the ground segment's switches and firewall, and the site services hold no certificate, so they are identified by network signals. These are the registered hardware address, a switch port bound to it, the Guardian sensor's learned profile, and the zone the zone model assigns. A Splunk detection raises any device the register does not hold, and any registered device seen outside its zone. Datalink terminals prove themselves with the datalink keys, rotated as the KMP sets.
+
+Rotation of those certificates, of vendor gateway credentials, and of any credential remediated on fleet equipment rides the next maintenance window rather than a continuous cadence.
 
 ---
 
@@ -227,9 +230,9 @@ Team membership is part of every role, so a role never spans two mission teams' 
 
 **Privileged roles.** Each administrative surface has its own privileged groups. These surfaces are the cloud tenant, the hub, each spoke, each spoke's cluster, the data center, the alternate site, the PKI and HSMs, the vault, the security monitoring platform, and the ground segment. In the cloud, a team holds administrative roles only on spokes it owns, and only once it runs its own production spoke. The Data Team runs no spoke, so it holds no cloud role. On premises, each owning team holds the roles for the systems it runs, such as Fleet Operations for the ground segment. Tier 0 roles go only to the named Tier 0 administrators, Owen Pritchard and Lena Marsh of the Platform Team.
 
-The Security Team and the CSSP hold read and audit roles. The Security Team's exceptions are the endpoint responder role, the logging administrator role, and the detection content role, which reaches only the project whose pipeline deploys detection rules. Containment playbooks are the fourth exception, and their role waits for Splunk SOAR in Phase 2. No group spans the HSMs and the cloud tenants: the Tier 0 Key Custodians use the HSM and PKI safes, and a separate Tier 0 group holds the tenant's roles. One person may belong to both.
+The Security Team and the CSSP hold read and audit roles. The Security Team's exceptions are the endpoint responder role, the logging administrator role, and the detection content role, which reaches only the project whose pipeline deploys detection rules. Containment playbooks are the fourth exception, run from one group for the Security Team and one for the CSSP. No group spans the HSMs and the cloud tenants: the Tier 0 Key Custodians use the HSM and PKI safes, and a separate Tier 0 group holds the tenant's roles. One person may belong to both.
 
-Each platform's built-in privileged roles are adopted first, and a role is refused when it grants more than any function needs. Global Administrator, for example, is held only by the break-glass accounts in Section 11. The catalog, the baseline, and every refusal's reason are held in [`roles.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/roles.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_roles.py) confirms the baseline still matches this section and what the landing zone builds. Needs no built-in role fits wait for custom roles in Phase 2. A platform-shipped role that grants broader access than its tier warrants, such as the Azure Owner or Contributor role at the tenant root, is disabled for daily use rather than adopted.
+Each platform's built-in privileged roles are adopted first, and a role is refused when it grants more than any function needs. Global Administrator, for example, is held only by the break-glass accounts in Section 11. The catalog, the baseline, and every refusal's reason are held in [`roles.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/roles.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_roles.py) confirms the baseline still matches this section and what the landing zone builds. Where no built-in role fits, KESTREL builds a custom privileged role scoped to that one function, and the catalog names the broad permissions it leaves out. Two exist. The detection deployer role writes detection rules into the detections app alone, and only the detection project's protected deploy job holds it, so no person deploys a rule by hand. The containment operator role runs playbooks from the containment repository in Splunk SOAR, and it cannot edit, delete, or add one. A platform-shipped role that grants broader access than its tier warrants, such as the Azure Owner or Contributor role at the tenant root, is disabled for daily use rather than adopted.
 
 ---
 
@@ -476,6 +479,15 @@ A display name reads "prefix surname, given name". The prefixes are CTR for perf
 | KESTREL EDR Responders | Tier 1 | Security Team | tenant | PIM for Groups | entra: Security Operator |
 | KESTREL Logging Administrators | Tier 1 | Security Team | security-platform | CyberArk checkout | splunk: admin, cyberark: Safe user |
 | KESTREL Detection Engineers | Tier 1 | Security Team | security-platform | Standing | gitlab: Developer |
+| KESTREL Containment Operators | Tier 1 | Security Team | security-platform | PIM for Groups | soar: KESTREL Containment Operator |
+| KESTREL CSSP Containment Operators | Tier 1 | CSSP | security-platform | PIM for Groups | soar: KESTREL Containment Operator |
+
+Custom privileged roles (ID-4.1.2):
+
+| Platform | Role | Fills | Holds | Leaves out |
+|---|---|---|---|---|
+| Splunk | kestrel_detection_deployer | Deploy detection rules only through the pipeline | edit_correlationsearches, schedule_search, writing only to kestrel_detections | admin_all_objects, edit_roles, edit_user, change_authentication, delete_by_keyword, can_delete, rest_apps_management, edit_server, restart_splunkd, install_apps |
+| Splunk SOAR | KESTREL Containment Operator | Run containment playbooks | Playbooks (View, Execute), Events (View, Edit), Cases (View, Edit), in kestrel-containment only | Playbooks Edit, Playbooks Edit Code, Playbooks Delete, Assets Edit, Assets Delete, Apps Edit, Administration |
 
 Built-in roles not adopted:
 

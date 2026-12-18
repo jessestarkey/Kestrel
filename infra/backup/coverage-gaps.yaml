@@ -1,0 +1,57 @@
+# Backup coverage and retention gaps, each with its owner and disposition. RC-1.7.1 and
+# RC-1.7.2, under the Contingency Plan's Section 4.
+#
+# The weekly comparison in monitor.py opens a ticket for each gap it finds. Each gap is
+# recorded here until it closes, with one of three dispositions, so no item stays open
+# while everyone assumes someone else owns it:
+#   bind       a policy is bound to it, by its due date
+#   exception  the gap is accepted, naming the approval and the risk acceptance
+#   retire     the resource is retired, naming the change request
+# kind is coverage for a system whose bound hosts have no job or export, which monitor.py
+# recomputes from the repository on every run, or retention for a setting below its
+# policy. The Platform Team reviews every entry each month.
+#
+# NOTIONAL: KESTREL is fictional, so the tickets named below are invented.
+
+owner: Platform Team
+review: Periodic (Monthly)
+
+gaps:
+  - id: BCG-001
+    kind: coverage
+    system: Security monitoring platform
+    finding: The 11 Splunk hosts are bound to the 24h policy, but no Veeam job protects their configuration and knowledge objects yet.
+    disposition: bind
+    owner: Platform Team
+    ticket: Notional, in the service desk's backup queue
+    due: 2028-11-30
+
+  - id: BCG-002
+    kind: coverage
+    system: Data center application hosts
+    finding: The 2 application hosts are bound to the 24h policy, but no Veeam job protects them yet.
+    disposition: bind
+    owner: Platform Team
+    ticket: Notional, in the service desk's backup queue
+    due: 2028-11-30
+
+  # Point-in-time restore keeps at most 35 days, so a database on it alone cannot hold
+  # the 4h policy's 12 monthly copies. Azure Backup's vaulted long-term retention for
+  # flexible servers would, once confirmed in US Gov Virginia.
+  - id: BCG-003
+    kind: retention
+    system: Documentation platform
+    finding: Confluence's database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.
+    disposition: bind
+    owner: Platform Team
+    ticket: Notional, in the service desk's backup queue
+    due: 2028-12-31
+
+  - id: BCG-004
+    kind: retention
+    system: Vulnerability monitor
+    finding: Dependency-Track's database keeps 35 days of point-in-time restore, but the 4h policy keeps 12 monthly copies.
+    disposition: bind
+    owner: Platform Team
+    ticket: Notional, in the service desk's backup queue
+    due: 2028-12-31

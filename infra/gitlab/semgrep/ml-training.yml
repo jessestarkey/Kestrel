@@ -1,0 +1,86 @@
+# KESTREL's training code rules. AI-4.4.1 and AI-4.4.2.
+#
+# Training scripts, data loaders, and feature-engineering code get the secure coding
+# standard's rules and these. Each rule catches a flaw class that the generic rulesets
+# bury or miss in ML code: deserialization the coding standard's pickle rule does not
+# name, remote code a model hub runs at load time, network fetches when a module is
+# imported, and shell or package installs from a notebook. Notebooks reach these rules
+# through infra/pipeline/scripts/notebook_export.py, which writes each one's code cells
+# as Python, with every shell escape and magic as the IPython call it stands for.
+#
+# Every rule is ERROR, which GitLab reports as High, so the approval policy holds a
+# merge request that adds a finding until the PMO ISSE approves it. infra/pipeline/
+# training.yaml lists these rules as the strict classes the quarterly tuning may never
+# turn off. The test file beside this one marks each line a rule must and must not match.
+
+rules:
+  - id: kestrel-ml-numpy-pickle
+    languages: [python]
+    severity: ERROR
+    message: "numpy.load with allow_pickle=True unpickles object arrays, which runs code from the file. Store arrays without objects and load them with allow_pickle=False."
+    metadata: { strict_class: deserialization, cwe: "CWE-502" }
+    pattern: numpy.load(..., allow_pickle=True, ...)
+  - id: kestrel-ml-pandas-pickle
+    languages: [python]
+    severity: ERROR
+    message: "pandas.read_pickle unpickles the file, which runs code from it. Read tabular data as Parquet or CSV."
+    metadata: { strict_class: deserialization, cwe: "CWE-502" }
+    pattern: pandas.read_pickle(...)
+  - id: kestrel-ml-remote-code
+    languages: [python]
+    severity: ERROR
+    message: "trust_remote_code=True runs Python shipped with the model repository. Use a model class the approved component catalog lists, from Artifactory's model registry."
+    metadata: { strict_class: deserialization, cwe: "CWE-94" }
+    pattern-either:
+      - pattern: $M.from_pretrained(..., trust_remote_code=True, ...)
+      - pattern: transformers.pipeline(..., trust_remote_code=True, ...)
+  - id: kestrel-ml-torch-hub
+    languages: [python]
+    severity: ERROR
+    message: "torch.hub fetches a repository or weights at run time and runs its hubconf.py. Load a reviewed checkpoint from the model registry instead."
+    metadata: { strict_class: network-fetch, cwe: "CWE-829" }
+    pattern-either:
+      - pattern: torch.hub.load(...)
+      - pattern: torch.hub.load_state_dict_from_url(...)
+      - pattern: torch.hub.download_url_to_file(...)
+  - id: kestrel-ml-import-time-fetch
+    languages: [python]
+    severity: ERROR
+    message: "This module fetches from the network when it is imported, so merely importing it reaches outside the pipeline. Move the fetch into a function the run calls with a registry path."
+    metadata: { strict_class: network-fetch, cwe: "CWE-829" }
+    patterns:
+      - pattern-either:
+          - pattern: requests.$VERB(...)
+          - pattern: urllib.request.urlopen(...)
+          - pattern: urllib.request.urlretrieve(...)
+          - pattern: huggingface_hub.hf_hub_download(...)
+          - pattern: huggingface_hub.snapshot_download(...)
+      - pattern-not-inside: |
+          def $F(...):
+            ...
+      - pattern-not-inside: |
+          class $C:
+            ...
+  - id: kestrel-ml-notebook-shell
+    languages: [python]
+    severity: ERROR
+    message: "A notebook shell escape runs a command outside the pipeline's scanned code. Call the program from Python with an argument list, in a script the pipeline scans."
+    metadata: { strict_class: subprocess, cwe: "CWE-78" }
+    pattern-either:
+      - pattern: get_ipython().system(...)
+      - pattern: get_ipython().getoutput(...)
+      - patterns:
+          - pattern: get_ipython().run_cell_magic($MAGIC, ...)
+          - metavariable-regex:
+              metavariable: $MAGIC
+              regex: ^['"](bash|sh|script|system|sx)['"]$
+  - id: kestrel-ml-notebook-install
+    languages: [python]
+    severity: ERROR
+    message: "Installing a package from a notebook changes the environment outside the pinned, scanned set. Add it to the training environment's lock file instead."
+    metadata: { strict_class: subprocess, cwe: "CWE-829" }
+    patterns:
+      - pattern: get_ipython().run_line_magic($MAGIC, ...)
+      - metavariable-regex:
+          metavariable: $MAGIC
+          regex: ^['"](pip|conda|mamba)['"]$

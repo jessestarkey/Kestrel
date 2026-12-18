@@ -832,6 +832,8 @@ apps:
       justification_out_of_scope: null
       size: service
       technology: ai
+      technologies:
+      - ai-agent-orchestrator
       tags:
       - ai:code-execution
       - ai:agent-memory
@@ -954,6 +956,8 @@ apps:
       justification_out_of_scope: null
       size: service
       technology: ai
+      technologies:
+      - ai-model-serving
       tags:
       - ai:decision-support-output
       - ai:model-package-signed
@@ -989,6 +993,8 @@ apps:
       justification_out_of_scope: null
       size: service
       technology: ai
+      technologies:
+      - ai-model-serving
       tags:
       - ai:model-package-signed
       internet: false
@@ -1023,6 +1029,8 @@ apps:
       justification_out_of_scope: null
       size: service
       technology: ai
+      technologies:
+      - ai-training-pipeline
       tags:
       - ai:air-gapped-model-delivery
       internet: false
@@ -1130,6 +1138,8 @@ apps:
       justification_out_of_scope: null
       size: service
       technology: ai
+      technologies:
+      - ai-rag-pipeline
       tags:
       - ai:user-prompt-input
       - ai:indirect-prompt-input
@@ -1273,6 +1283,8 @@ apps:
       justification_out_of_scope: null
       size: service
       technology: ai
+      technologies:
+      - ai-agent-orchestrator
       tags:
       - ai:user-prompt-input
       - ai:ot-adjacent-output
@@ -1311,6 +1323,8 @@ apps:
       justification_out_of_scope: null
       size: service
       technology: batch-processing
+      technologies:
+      - ai-rag-ingest-pipeline
       tags: []
       internet: false
       machine: container

@@ -1,0 +1,80 @@
+threagile_version: 1.0.0
+
+title: Coding Agent Threat Model
+
+date: 2028-07-31
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  The coding agent is an OpenHands service in Platform Prod that writes and tests code for KESTREL's
+  developers in a sandbox, and opens a branch for review (AIUC-007, Moderate tier). A developer works with it
+  from a desktop in the developer host pool over F54. It reasons with the Azure OpenAI foundation model, runs
+  commands in a per-session sandbox that reaches only the package mirror, and keeps notes per repository and
+  per developer in an Azure AI Search index. It pushes only to unprotected branches with the developer's
+  token, so its code merges only through a second person's review. This model covers the agent, its sandboxes,
+  its memory, and its paths to GitLab and the foundation model. It is modeled at data-flow rigor, since the
+  agent reaches no partner and no aircraft.
+
+mission_criticality: mission-support
+
+threat_landscape:
+  description: >
+    The main threats follow the OWASP agentic threat list and MITRE ATLAS. First, indirect prompt injection
+    through a repository file, an issue, or a package's content (AML.T0051.001, OWASP T6), which could make
+    the agent write a backdoor or leak code. Second, memory poisoning (T1), where an injected note persists
+    and steers later sessions. Third, unexpected code execution in the sandbox (T11), which matters if the
+    sandbox could reach more than the package mirror. Fourth, privilege compromise through the developer's
+    token (T3), and code or secrets leaking through telemetry or the provider (AML.T0024). The second person's
+    review of every merge is the backstop for the first three.
+  images:
+
+technical_overview:
+  description: >
+    A developer signs in to the agent's interface from a developer desktop over F54, through the cloud hub,
+    the identity-aware sign-in, and Platform Prod's Istio gateway. The agent clones the repository from GitLab
+    with the developer's short-lived token. It sends its system prompt, the request, code excerpts, recalled
+    notes, and command output to the Azure OpenAI deployment through its private endpoint (F39), with its
+    workload identity. Each command passes OPA through the custom OpenHands security analyzer before it runs
+    in the session's sandbox, whose only egress is the package mirror, read-only. The agent recalls notes from
+    its Azure AI Search index, checking each one's keyed hash, and writes a note only after OPA authorizes it
+    and LLM Guard screens it. It pushes its branch to GitLab, where a second person reviews the merge request.
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml, starting from the intake
+  # record ai-coding-agent.yaml. The model confirms the record's answers marked
+  # [ANSWER REQUIRED], except "Interfaces exposed". The record answered None, but
+  # developers reach the agent's interface over F54, so the model records an internal
+  # API. It also adds the VDI path, the consequential output (code that merges after
+  # review), and the credentials the agent brokers for the developer.
+  # ==============================================================================
+
+  "Feature: Authentication mechanisms": "Enterprise IdP, MFA"
+  "Feature: Session model": "Application sessions, IdP-issued tokens"
+  "Feature: OAuth, OIDC, and SAML roles": "OIDC client"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Containers, Managed or serverless platform services, Workload identity for cloud or platform APIs"
+  "Feature: Users and exposure": "Internal users"
+  "Feature: Authorization boundary crossings": "None"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "Rendered in a browser, Sets cookies, Accessed through VDI"
+  "Feature: Code execution and deserialization": "Dynamic code or template execution"
+  "Feature: Interfaces exposed": "Internal or service-to-service API"
+  "Feature: Content handling": "None"
+  "Feature: Platform features": "None"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Custom-developed code, CI/CD pipeline the team runs, Container images the team builds"
+  "Feature: AI use and model sourcing": "Vendor-hosted model, Model served in production"
+  "Feature: AI deployment": "None"
+  "Feature: Agent capabilities": "Memory or RAG index, Tool calls, Code execution by the agent"
+  "Feature: AI inputs and outputs": "Prompts from end users, External content read by the model, Output used for consequential decisions"
+  "Feature: In-use and client-side data": "None"
+  "Feature: Sensitive data handled": "Credentials brokered for other services"
+  "Feature: Vendor-hosted or SaaS components": "Yes"
+  "Feature: Data that requires backup": "No"

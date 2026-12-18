@@ -118,6 +118,14 @@ registers:
     path: modes.*.extension
     owner: Security Team
     fields: { id: decision, reason: reason, compensating: "=The paths stay in alert mode, so every critical, high, and medium threat is still raised", approver: by, approved: recorded, ends: until }
+  - id: training-platform-deviations
+    title: Training platform rule deviations
+    outcome: AI-4.8
+    file: infra/pipeline/training.yaml
+    path: iac.deviations
+    owner: ML Team
+    max_days: 180
+    fields: { id: rule, reason: reason, compensating: compensating, approver: approved_by, approved: approved, ends: expires }
 
 # Keys that look like exceptions but are not, with the reason for each. A permanent
 # departure approved by the board is a change to the standard, recorded where the standard
@@ -138,6 +146,7 @@ not_exceptions:
   - { file: infra/policy/iac/baseline.yaml, path: file_suppressions, why: "Scanner tuning, reviewed each quarter under the IaC scanning baseline" }
   - { file: infra/policy/iac/baseline.yaml, path: dismissed, why: "False positives, reviewed each quarter under the IaC scanning baseline" }
   - { file: infra/policy/sast/baseline.yaml, path: disabled_rules, why: "Scanner tuning, reviewed under the SAST false-positive baseline" }
+  - { file: infra/pipeline/training.yaml, path: sast.tuning.disabled_rules, why: "Scanner tuning for the training rules, reviewed each quarter, and never a strict rule" }
   - { file: infra/gitlab/secret-detection/settings.yaml, path: push_protection.overrides, why: "Who may adjudicate a skipped push, not a standing permission" }
   - { file: infra/policy/dependencies/criteria.yaml, path: licenses.accepted, why: The licenses the standard allows }
   - { file: tools/risk/acceptances.yaml, path: "acceptances[].extensions", why: "Risk acceptance extensions, held to the Risk Acceptance Process by its own check" }

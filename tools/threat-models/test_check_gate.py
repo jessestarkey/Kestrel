@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHECK = os.path.join(HERE, 'check_gate.py')
 APP = os.path.join('threat-models', 'models', 'modular-apps-repo', 'confluence')
-COPY = ['threat-models/register.yaml', 'threat-models/gate', APP, 'infra/jira', 'tools/clock.json',
+COPY = ['threat-models/register.yaml', 'threat-models/gate', os.path.dirname(APP), 'infra/jira', 'tools/clock.json',
         'tools/ai/board.yaml', 'tools/ai/tiers.py', '.github/workflows/threat-models.yml']
 
 
@@ -38,16 +38,16 @@ CASES = {
     'a rigor lighter than the answers require': (REG, '    intake: gitlab.yaml\n    rigor: full', '    intake: gitlab.yaml\n    rigor: data-flow', 'its intake answers require full'),
     'an entry under the wrong name': (REG, 'application: Artifactory', 'application: JFrog', 'its intake record is Artifactory'),
     'an overdue pending model': (REG, '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its\n    # 2028-06-30 rebaseline, since no model was started.\n    due: 2028-09-30', '    intake: artifactory.yaml\n    rigor: data-flow\n    status: pending\n    # Due 2028-03-31, re-dated under POAM-2028-004 to 2028-06-30, and again at its\n    # 2028-06-30 rebaseline, since no model was started.\n    due: 2027-12-01', 'was due 2027-12-01'),
-    'a gate reviewed by someone else': (REG, 'reviewer: Jordan Ellery', 'reviewer: Platform Team lead', 'reviewed by the PMO ISSE'),
+    'a gate reviewed by someone else': (REG, f'reviewer: Jordan Ellery\n      date: {GATE_DATE}', f'reviewer: Platform Team lead\n      date: {GATE_DATE}', 'reviewed by the PMO ISSE'),
     'a gate reviewed before the intake approval': (REG, f'      date: {GATE_DATE}\n      snapshot:', '      date: 2027-12-01\n      snapshot:', 'between the intake approval and the clock'),
     'a snapshot from another engine': ('threat-models/gate/TM-001-confluence.json', '"engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118"', '"engine_commit": "abc"', 'not this model run on the pinned engine'),
     'a gate cleared with findings open': (TRACK, '  missing-token-binding@entra-id:\n    status: accepted', '  missing-token-binding@entra-id:\n    status: in-discussion', 'the gate is cleared, but 1'),
-    'a gate returned with nothing open': (REG, 'decision: cleared', 'decision: returned', 'the gate is returned, but no Critical or High finding is open'),
+    'a gate returned with nothing open': (REG, 'TM-001-confluence.json\n      decision: cleared', 'TM-001-confluence.json\n      decision: returned', 'the gate is returned, but no Critical or High finding is open'),
     'a Critical left unchecked': (TRACK, '  dynamic-code-rce@confluence-plat-prod:\n    status: mitigated', '  dynamic-code-rce@confluence-plat-prod:\n    status: unchecked', 'the open findings are not the ones the gate review lists'),
     'a mitigation citing a row the model lacks': (TRACK, 'Mitigated in the design by the Session Management row.', 'Mitigated in the design by the Session Policy row.', 'cites a design row the model does not have'),
     'an acceptance with no expiration': (TRACK, ' ends the acceptance. Expiration: 2028-12-31.', ' ends the acceptance.', 'accepted with no expiration'),
     'an Elevated finding with no owner': (TRACK, 'Owner: Platform Team. Due: 2028-03-31. Run and record a restore', 'Due: 2028-03-31. Run and record a restore', 'is Elevated with no owner'),
-    'a gate review listing a finding not open': (REG, '      open: []\n', '      open:\n        - missing-token-binding@entra-id\n', 'the open findings are not the ones the gate review lists'),
+    'a gate review listing a finding not open': (REG, '        building may start.\n      open: []\n', '        building may start.\n      open:\n        - missing-token-binding@entra-id\n', 'the open findings are not the ones the gate review lists'),
     'a stale tracking entry': (TRACK, 'risk_tracking:\n', 'risk_tracking:\n\n  missing-vault@retired-asset:\n    status: mitigated\n    justification: "Mitigated: an old decision."\n    ticket: X\n    date: 2027-12-23\n    checked_by: Jordan Ellery\n', 'matches no finding of the run'),
 }
 

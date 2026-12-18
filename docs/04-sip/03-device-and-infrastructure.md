@@ -69,7 +69,7 @@
 
 **Selected Tool / Product / Service:** Jira Service Management Assets, Azure Policy, Gatekeeper and Conftest
 
-**Environment-Specific Tailoring:** Tags are required from the first build. Azure Policy and the pipeline's Conftest checks audit them in Phase 1 and block untagged cloud resources in Phase 2. On-premises servers are tagged when built, and Fleet Operations tags fleet equipment when it is received.
+**Environment-Specific Tailoring:** Tags are required from the first build. Azure Policy and the pipeline's Conftest checks audit them in Phase 1 and block untagged cloud resources, and any tag value outside the framework, in Phase 2. On-premises servers are tagged when built, and Fleet Operations tags fleet equipment when it is received.
 
 **Accountable Team:** Platform Team
 
@@ -83,7 +83,7 @@
 
 **Contracting / Procurement Reference:** [C03](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), plus open source components
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -433,7 +433,7 @@
 
 **Selected Tool / Product / Service:** Windows Defender Firewall, firewalld on Red Hat Enterprise Linux, Microsoft Configuration Manager, Ansible Automation Platform, Panorama with the PAN-OS provider for OpenTofu
 
-**Environment-Specific Tailoring:** The CMP sets the permitted services, ports, and protocols for each asset type. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce them on every host, and the shared Panorama rule base enforces them on the network. Fleet equipment follows its manufacturer's service list.
+**Environment-Specific Tailoring:** The CMP sets the permitted services, ports, and protocols for each asset type, kept in one register that a check holds to the NSG rules. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce them on every host, and the shared Panorama rule base enforces them on the network. Fleet equipment follows its manufacturer's service list.
 
 **Accountable Team:** Platform Team
 
@@ -447,7 +447,7 @@
 
 **Contracting / Procurement Reference:** [C02](index.md#6-contracting-and-procurement-cross-references), [C21](index.md#6-contracting-and-procurement-cross-references), [C08](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

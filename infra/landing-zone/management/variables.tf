@@ -48,3 +48,9 @@ variable "platform_prod_subscription_id" {
   type        = string
   default     = "00000000-0000-0000-0000-000000000004"
 }
+
+variable "tenant_root_management_group_id" {
+  description = "The tenant root management group, which holds the quarantine group beside the KESTREL management group."
+  type        = string
+  default     = "/providers/Microsoft.Management/managementGroups/00000000-0000-0000-0000-000000000000"
+}

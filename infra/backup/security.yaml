@@ -100,7 +100,7 @@ encryption:
   # kvm_storage_encryption role, and only the backup server's administrators read them.
   staging:
     host_group: veeam_backup_servers
-    paths: [D:\Exports\panorama, D:\Exports\infoblox]
+    paths: [D:\Exports\panorama, D:\Exports\infoblox, D:\Exports\apic, D:\Exports\configmgr, D:\Exports\aap]
     at_rest: infra/ansible/roles/kvm_storage_encryption
 
   # Copies taken before this file applied are unencrypted by Veeam. They stay locked

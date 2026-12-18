@@ -6,6 +6,8 @@ admin_groups = {
   "KESTREL Tier 0 Identity Administrators"       = "The named Tier 0 administrators, activated just in time from a privileged access workstation"
   "KESTREL Security Readers"                     = "Security Team read and audit roles across the tenant"
   "KESTREL EDR Responders"                       = "Security Team responders who take endpoint containment actions, activated just in time"
+  "KESTREL Containment Operators"                = "Security Team responders who run containment playbooks in Splunk SOAR, activated just in time"
+  "KESTREL CSSP Containment Operators"           = "CSSP analysts who run containment playbooks in Splunk SOAR, activated just in time"
 }
 
 units = {

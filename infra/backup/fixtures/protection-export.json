@@ -1,0 +1,85 @@
+[
+ {
+  "resource": "psql-kestrel-dtrack",
+  "platform": "azure",
+  "objective": "4h",
+  "applied_policy": "4h",
+  "schedule_minutes": 5,
+  "retention": {
+   "daily": 35,
+   "monthly": 12
+  },
+  "immutable_days": 365,
+  "changed_by": "pipeline",
+  "changed": "2028-06-02"
+ },
+ {
+  "resource": "psql-kestrel-confluence",
+  "platform": "azure",
+  "objective": "4h",
+  "applied_policy": "4h",
+  "schedule_minutes": 5,
+  "retention": {
+   "daily": 14
+  },
+  "immutable_days": 365,
+  "changed_by": "Lena Marsh",
+  "changed": "2028-07-29",
+  "records_floor_days": 30
+ },
+ {
+  "resource": "stkestrelevidenceva",
+  "platform": "azure",
+  "objective": "4h",
+  "applied_policy": "4h",
+  "schedule_minutes": 0,
+  "retention": {
+   "daily": 1095
+  },
+  "immutable_days": 1095,
+  "changed_by": "pipeline",
+  "changed": "2028-05-01"
+ },
+ {
+  "resource": "stkestrelconfhomeva",
+  "platform": "azure",
+  "objective": "4h",
+  "applied_policy": "24h",
+  "schedule_minutes": 1440,
+  "retention": {
+   "daily": 35,
+   "monthly": 12
+  },
+  "immutable_days": 365,
+  "changed_by": "Owen Pritchard",
+  "changed": "2028-07-30"
+ },
+ {
+  "resource": "dc-directory",
+  "platform": "veeam",
+  "objective": "4h",
+  "applied_policy": "4h",
+  "schedule_minutes": 15,
+  "retention": {
+   "daily": 35,
+   "monthly": 12
+  },
+  "immutable_days": 30,
+  "changed_by": "Lena Marsh",
+  "changed": "2028-07-14"
+ },
+ {
+  "resource": "dc-aap-exports",
+  "platform": "veeam",
+  "objective": "24h",
+  "applied_policy": "24h",
+  "schedule_minutes": 1440,
+  "retention": {
+   "daily": 35,
+   "monthly": 12
+  },
+  "immutable_days": 365,
+  "changed_by": "pipeline",
+  "changed": "2028-08-01"
+ }
+]

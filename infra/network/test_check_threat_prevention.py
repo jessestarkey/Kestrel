@@ -29,7 +29,7 @@ CASES = {
     'an alert window past 30 days': ('    promote_after_days: 30\n', '    promote_after_days: 90\n'),
     'an alert path past its window': [PAST, (EXTENSION, '    extension: null\n')],
     'an extension with no board decision': [PAST, ('      decision: CCB-2027-097\n', '      decision: the ISSO\n')],
-    'an extension that has lapsed': [PAST, ('      until: 2028-07-31\n', '      until: 2020-03-01\n')],
+    'an extension that has lapsed': [PAST, ('      until: 2028-10-31\n', '      until: 2020-03-01\n')],
     'a path with no mode': ('  outbound: { mode: block }\n', ''),
 }
 

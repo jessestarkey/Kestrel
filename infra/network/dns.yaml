@@ -61,6 +61,8 @@ outside_names:
     - { zone: cisa.gov, rules: [f30-dependency-track-to-advisory-feeds] }
     - { zone: disa.mil, rules: [f29-revocation] }
     - { zone: usno.navy.mil, rules: [f29-time] }
+    - { zone: tenable.com, rules: [f30-exposure-intake] }
+    - { zone: gitguardian.com, rules: [f30-exposure-intake] }
   # Services reached by an owner's published address list rather than by name. Each
   # owner's host names are added as forwarded zones before its flow first carries
   # traffic, and the Security Team records them here.

@@ -1,0 +1,18 @@
+# One year's PPSM recertification. NE-2.12.4, under the CMP's appendix.
+#
+# Copy this file to <year>.yaml for each cycle. The Security Team fills one row per entry
+# in ppsm.yaml with the owning team's stakeholder, and sets the three confirmations. An
+# entry kept must have all three. An entry retired is removed from ppsm.yaml, with its
+# rule, in the same merge request. Then set recertification.last in ppsm.yaml to the
+# completed date, and next_due to a date within cadence_days of it.
+cycle: 2029
+completed: DATE-PENDING
+performed_by: Priya Raman, ISSO, for the Security Team
+approved_by: Marcus Oyelaran, ISSM
+entries:
+  - id: PPS-01
+    stakeholder: the owning team's named lead
+    still_required: true
+    mitigation_holds: true
+    approval_current: true
+    decision: keep

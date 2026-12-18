@@ -234,6 +234,21 @@ threats:
     SC-7(21): { outcome: NE-1.5, why: Micro-segmentation isolates workloads and blocks the metadata service }
     SC-7: { outcome: NE-1.4, why: Macro segmentation limits each spoke's reach }
     SI-2: { outcome: DI-4.8, why: Vulnerability and patch management keeps hosts current }
+    AISVS C1.3: { outcome: AI-2.1, why: Data Poisoning Prevention and Detection checks each training set and its provenance }
+    AISVS C2.1: { outcome: AI-8.5, why: Input Validation screens prompts and retrieved content before they reach a model }
+    AISVS C3.1: { outcome: AI-9.6, why: Trusted Model Registry Source Validation admits only signed, registered model versions }
+    AISVS C3.2: { outcome: AI-6.1, why: Validation Report Review checks the evaluation before a model is certified }
+    AISVS C3.5: { outcome: AI-4.18, why: Hyperparameter Change Alerting flags a training configuration change }
+    AISVS C4.3: { outcome: AI-8.12, why: On-Device Extraction Resistance protects a model on an aircraft }
+    AISVS C5.2: { outcome: AI-8.3, why: Third-Party/Foundation Model API Dependency Governance sets what a vendor model may receive }
+    AISVS C6.1: { outcome: AI-1.5, why: Model Provenance and Integrity Verification checks every model artifact a program loads }
+    AISVS C6.2: { outcome: AI-4.6, why: AI Dependency Vulnerability Scanning covers agent frameworks and ML libraries }
+    AISVS C7.3: { outcome: AI-1.8, why: OT and Safety-Critical AI Governance keeps a human between AI output and the fleet }
+    AISVS C8.2: { outcome: AI-8.4, why: RAG and Vector Store Security governs what enters an index }
+    AISVS C9.1: { outcome: AI-8.2, why: API Abuse Protection sets quotas on inference and model calls }
+    AISVS C9.3: { outcome: AI-8.7, why: Agentic Tool-Call/Action Output Validation checks each tool call against its authorization }
+    AISVS C11.3: { outcome: AI-8.1, why: Extraction Abuse Monitoring watches query patterns that suggest extraction }
+    AISVS C12.3: { outcome: AI-9.1, why: Model Drift Detection and Alerting keeps each model's behavioral baseline }
   # Critical and High risk categories from the design gate snapshots.
   categories:
     broken-function-level-authorization: { requirements: [APR-004, APR-006] }
@@ -269,6 +284,35 @@ threats:
     unguarded-access-from-internet: { outcome: NE-2.6, why: The web application firewall at the DMZ edge }
     unhardened-os-missing-patch-management: { outcome: DI-4.8, why: Vulnerability and patch management }
     untrusted-container-image: { outcome: AP-2.13, why: Image signing and admission }
+    ai-adversarial-evasion: { outcome: AI-5.3, why: Adversarial Evasion Robustness Testing before certification }
+    ai-agent-identity-privilege-abuse: { outcome: AI-8.7, why: Each tool call is checked against what the user's task authorized }
+    ai-agent-memory-poisoning: { outcome: AI-8.15, why: Agent Memory Security authorizes and screens every memory write }
+    ai-cross-context-bleed: { outcome: AI-8.15, why: Agent memory is scoped per session, repository, and user }
+    ai-direct-prompt-injection: { outcome: AI-8.5, why: Input Validation screens each prompt }
+    ai-excessive-agency-tool-misuse: { outcome: AI-8.7, why: Agentic Tool-Call/Action Output Validation }
+    ai-hidden-context-exposure: { outcome: AI-8.10, why: System Prompt Governance keeps secrets out of system prompts }
+    ai-improper-output-handling: { outcome: AI-8.6, why: Output Validation }
+    ai-indirect-prompt-injection: { outcome: AI-8.5, why: Input Validation screens retrieved and tool content }
+    ai-inference-data-reconstruction: { outcome: AI-8.12, why: On-Device Extraction Resistance, with Privacy-Attack Testing (AI-5.6) }
+    ai-model-exfiltration: { outcome: AI-8.11, why: Model Artifact Encryption and Watermarking }
+    ai-ot-actuation-boundary-gap: { outcome: AI-1.8, why: OT and Safety-Critical AI Governance }
+    ai-overreliance-trust-exploitation: { outcome: AI-1.8, why: A human reviews AI output before it acts on the mission }
+    ai-rag-corpus-poisoning: { outcome: AI-8.4, why: RAG and Vector Store Security }
+    ai-security-tooling-compromise: { outcome: AI-8.3, why: An AI service in security work holds no action on the tools it serves }
+    ai-sensitive-information-disclosure: { outcome: AI-8.8, why: Inference-Time PII Handling, with entitlement-filtered retrieval under AI-8.4 }
+    ai-supply-chain-compromise: { outcome: AI-1.5, why: Model Provenance and Integrity Verification }
+    ai-telemetry-prompt-log-leakage: { requirements: [APR-019], outcome: AI-8.3, why: The provider stores no prompt, and services log no prompt text }
+    ai-training-data-model-poisoning: { outcome: AI-2.1, why: Data Poisoning Prevention and Detection }
+    ai-unexpected-code-execution: { outcome: AI-8.7, why: Agent actions run only in isolated sandboxes after a policy check }
+    ai-unsafe-nl-data-gateway: { requirements: [APR-004, APR-005], outcome: AI-8.4, why: Retrieval is filtered by the caller's entitlements }
+    air-gapped-model-package-integrity-gap: { outcome: AI-8.13, why: Offline/Air-Gapped Model Integrity Verification }
+    business-flow-abuse: { requirements: [APR-024] }
+    dataset-reidentification-risk: { outcome: DA-1.7, why: Dataset De-Identification and Disclosure Review }
+    missing-data-rights-management: { outcome: DA-1.6, why: Data Rights Management }
+    os-command-injection: { requirements: [APR-011] }
+    search-query-injection: { requirements: [APR-011] }
+    unchecked-deployment: { outcome: AP-2.13, why: Image signing and admission }
+    vulnerable-outdated-dependency: { outcome: AP-2.8, why: Dependency Review blocks a known-vulnerable component before merge }
 
 baseline:
   version: '1.0'

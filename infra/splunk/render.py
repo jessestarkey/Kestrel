@@ -22,7 +22,7 @@ CERT = '$SPLUNK_HOME/etc/auth/kestrel/server.pem'
 # release gate's merge separation check, AP-4.3.2, the malware quarantine, AP-2.6.2, and
 # each bundle verification before a deployment, AP-4.2.2, named verify-bundle-<target>, and
 # the network drift scan, NE-1.1.4, whose matrix names each job network-drift: [<root>].
-KEPT_JOBS = ['pipeline-integrity', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*']
+KEPT_JOBS = ['pipeline-integrity', 'training-drift', 'branch-protection-scan', 'ci-variable-audit', 'merge-separation', 'malware-quarantine', r'verify-bundle-[a-z0-9-]+', r'network-drift[^"]*']
 GUARD_JOB_REGEX = r'"build_name"\s*:\s*"(?:' + '|'.join(KEPT_JOBS) + ')"'
 
 
@@ -94,6 +94,15 @@ def backup_jobs():
             rows.append({'job': n, 'system': j['system'], 'objective': obj,
                          'max_age_minutes': 2 * pol[obj]['schedule_minutes'],
                          'severity': BACKUP_SEVERITY[obj], 'owner_queue': j.get('owner_queue', owner)})
+    # A custom service export reports each run under its own name, so its failure alerts
+    # like a failed job. RC-1.3.2, under infra/backup/exports.yaml.
+    exports = yaml.safe_load(open(os.path.join(BACKUP, 'exports.yaml'), encoding='utf-8'))['exports']
+    for e in exports:
+        if e['path'] == 'custom' and e['status'] == 'in-place':
+            obj = systems[e['system']]['recovery_objective']
+            rows.append({'job': e['signal']['job'], 'system': e['system'], 'objective': obj,
+                         'max_age_minutes': 2 * pol[obj]['schedule_minutes'],
+                         'severity': BACKUP_SEVERITY[obj], 'owner_queue': owner})
     return rows
 
 
@@ -237,6 +246,16 @@ def render():
     files['kestrel_search_head/default/server.conf'] = sh
     # Enterprise Security's head also searches the manager, for the platform health detections.
     files['kestrel_search_head/default/distsearch.conf'] = HEAD + stanza('distributedSearch', {'servers': manager_uri})
+    # Custom privileged roles, from infra/identity/roles.yaml. ID-4.1.2. Each imports no
+    # other role and searches no index, so it holds only the capabilities it names, and only
+    # it and admin may write to the apps it deploys into.
+    custom = yaml.safe_load(open(os.path.join(IDENTITY, 'roles.yaml'), encoding='utf-8')).get('custom_roles', {}).get('splunk', [])
+    files['kestrel_search_head/default/authorize.conf'] = HEAD + ''.join(stanza(f"role_{c['role']}", {
+        'importRoles': '', 'srchIndexesAllowed': '', 'srchIndexesDefault': '', **{cap: 'enabled' for cap in c['capabilities']}})
+        for c in custom)
+    for app in sorted({a for c in custom for a in c['app_write']}):
+        writers = ', '.join(['admin'] + [c['role'] for c in custom if app in c['app_write']])
+        files[f'{app}/metadata/default.meta'] = HEAD + stanza('', {'access': f'read : [ * ], write : [ {writers} ]'})
 
     # Forwarder outputs: discovery through the manager, acknowledgment, verified TLS, and
     # at the alternate site a disk queue large enough to ride out a data center loss.
@@ -368,9 +387,25 @@ def render():
     m = re.search(r'^\s*private_endpoint_prefix\s*=\s*"([^"]+)"', open(os.path.join(LZ, 'recovery-keys', 'kestrel.auto.tfvars'), encoding='utf-8').read(), re.M)
     rows.append(f"{m.group(1)},recovery-keys\n")
     files['kestrel_detections/lookups/kestrel_endpoint_subnets.csv'] = 'cidr,spoke\n' + ''.join(rows)
+    # Each registered OT device, which the device identity detection reads. ID-3.7.2, from
+    # infra/identity/ot-devices.yaml.
+    ot = yaml.safe_load(open(os.path.join(IDENTITY, 'ot-devices.yaml'), encoding='utf-8'))
+    zone_of = {c['class']: c.get('zone', '') for c in ot['classes']}
+    files['kestrel_detections/lookups/kestrel_ot_devices.csv'] = 'mac,device,device_class,zone,switch_port\n' + ''.join(
+        f"{d['mac']},{d['id']},{d['class']},{zone_of[d['class']]},{d['switch_port']}\n" for d in ot['devices'])
+    # The directions, transports, and ports the PPS baseline registers at the access point,
+    # the internet access points, and the data center's DISN egress, which the boundary
+    # reachability detection reads. The circuits' tunnels end on the firewalls themselves,
+    # so no traffic log shows them. NE-2.12.3, from infra/network/ppsm.yaml.
+    ppsm = yaml.safe_load(open(os.path.join(HERE, '..', 'network', 'ppsm.yaml'), encoding='utf-8'))
+    rows = sorted({(e['direction'], e['protocol'], int(e['port'])) for e in ppsm['entries'] if e['boundary'] != 'circuits'})
+    files['kestrel_detections/lookups/kestrel_ppsm.csv'] = 'direction,transport,dest_port,registered\n' + ''.join(
+        f'{d},{t},{p},yes\n' for d, t, p in rows)
     files['kestrel_detections/default/transforms.conf'] = HEAD + stanza('kestrel_backup_jobs', {'filename': 'kestrel_backup_jobs.csv'}) + stanza(
         'kestrel_npe_grants', {'filename': 'kestrel_npe_grants.csv'}) + stanza(
-        'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'})
+        'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'}) + stanza(
+        'kestrel_ot_devices', {'filename': 'kestrel_ot_devices.csv'}) + stanza(
+        'kestrel_ppsm', {'filename': 'kestrel_ppsm.csv'})
 
     # Universal forwarder inputs, one app per source that names inventory groups. DE-2.1.
     for x in s['sources']:

@@ -1,0 +1,21 @@
+---
+# Schedules each service export in infra/backup/exports.yaml that Ansible builds. The
+# APIC's export is OpenTofu, in infra/network/aci, and Panorama's and Infoblox's are set
+# on the appliances at build. RC-1.3.1 and RC-1.3.2.
+# Run from infra/ansible: ansible-playbook -i inventories/datacenter export-services.yml
+- name: Back up the Configuration Manager site into the staging share
+  hosts: configmgr_site_servers
+  gather_facts: false
+  vars:
+    service_exports_build: configmgr
+  roles:
+    - service_exports
+
+- name: Dump the automation platform database into the staging share
+  hosts: postgresql_servers
+  become: true
+  gather_facts: false
+  vars:
+    service_exports_build: aap
+  roles:
+    - service_exports

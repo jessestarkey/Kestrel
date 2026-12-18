@@ -1,0 +1,481 @@
+# ==============================================================================
+# Risk Tracking
+# Coding agent
+# The design gate under ASP Section 2, reviewed by the PMO ISSE. Critical and High
+# findings are mitigated in the design, inherited, false positives, or open with an owner
+# and a due date, which returns the gate. Elevated, Medium, and Low findings that the
+# design does not resolve carry an owner, a due date, and a Jira ticket (Notional keys).
+# ==============================================================================
+
+risk_tracking:
+
+  ai-agent-identity-privilege-abuse@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. The agent pushes with the developer's
+      short-lived token only to unprotected branches, so its code merges only through a second
+      person's review.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-agent-memory-poisoning@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Input Screening row. The agent writes a note only
+      when the developer asks for one or approves its proposal, after OPA authorizes the write
+      and LLM Guard screens it, under the board's condition on AIUC-007. Each note carries a
+      keyed hash the agent checks on recall, and expires after 180 days.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-cross-context-bleed@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-excessive-agency-tool-misuse@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-hidden-context-exposure@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-improper-output-handling@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Output Validation row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-indirect-prompt-injection@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Model Input Screening row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-operational-control-gap@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Model Monitoring row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-sensitive-information-disclosure@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Data Protection row. Code and notes stay inside the
+      authorization boundary, the provider stores no prompt, and LLM Guard blocks a response
+      that carries a credential.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-supply-chain-compromise@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. OpenHands
+      and the sandbox image come from Artifactory, signed and verified by Ratify at admission,
+      and the sandbox installs only cached, approved packages from the package mirror.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-telemetry-prompt-log-leakage@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row. The agent logs each
+      action, OPA decision, and token count, with no code or prompt text, and the deployment's
+      abuse monitoring prompt storage is off.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-unexpected-code-execution@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. Each command runs in the
+      session's own sandbox after OPA approves it through the custom OpenHands security
+      analyzer. The sandbox holds no credential, and its only egress is the package mirror,
+      read-only.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-unsafe-nl-data-gateway@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-unsafe-nl-data-gateway@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  ai-vector-store-exposure@coding-agent-memory:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. The memory
+      index is reached only through its private endpoint with the agent's workload identity,
+      and each query is scoped to the repository and the developer.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. The agent pushes with the developer's
+      short-lived token only to unprotected branches, so its code merges only through a second
+      person's review.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@coding-agent-sandboxes:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. A sandbox belongs to one
+      session, holds no credential, and reaches only the package mirror, so a command in it
+      can touch nothing beyond the session's own workspace.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-function-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. The agent pushes with the developer's
+      short-lived token only to unprotected branches, so its code merges only through a second
+      person's review.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@coding-agent-sandboxes:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. A sandbox belongs to one
+      session, holds no credential, and reaches only the package mirror, so a command in it
+      can touch nothing beyond the session's own workspace.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Authorization row. The agent pushes with the developer's
+      short-lived token only to unprotected branches, so its code merges only through a second
+      person's review.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@coding-agent-sandboxes:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. A sandbox belongs to one
+      session, holds no credential, and reaches only the package mirror, so a command in it
+      can touch nothing beyond the session's own workspace.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  broken-object-property-level-authorization@foundation-model:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. Only the
+      workload identities this model names hold the Cognitive Services OpenAI User role, local
+      key authentication is off, and the deployment is reached only through its private
+      endpoint.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  cluster-control-plane-audit-gap@shared-runtime:pool-plat-prod-apps:
+    status: mitigated
+    justification: >
+      Mitigated: the AKS module sends the kube-audit category to the security Log Analytics
+      workspace, which Splunk reads.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  dangerous-container-capabilities@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  data-store-audit-detection-gap@*:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Add Splunk detections for unusual access to the
+      coding agent's stores and its log tables.
+    ticket: PLAT-1362
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  insufficient-audit-logging@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mishandling-exceptional-conditions@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Logging and Error Handling row.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-cloud-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the Azure Policy initiatives that cover
+      each network, cluster, and node pool in this model.
+    ticket: PLAT-1361
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-data-retention-schedule@*:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Set the retention schedule for the coding agent's
+      logs and stores, and record it in the data inventory.
+    ticket: PLAT-1363
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-hardening@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Record the hardening baseline each managed
+      service and server in this model follows, from the STIG or Azure Policy initiative that
+      applies to it.
+    ticket: PLAT-1361
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  missing-network-segmentation@coding-agent-memory:
+    status: mitigated
+    justification: >
+      Mitigated: the store is reached only through its private endpoint, with public network
+      access off, and the namespace egress policy names it.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mixed-targets-on-shared-runtime@pool-plat-prod-apps:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Move the coding agent to its own node pool, or
+      record why the shared pool's namespace isolation and network policy suffice.
+    ticket: PLAT-1361
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  mutable-container-filesystem@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  os-command-injection@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. Each command runs in the
+      session's own sandbox after OPA approves it through the custom OpenHands security
+      analyzer. The sandbox holds no credential, and its only egress is the package mirror,
+      read-only.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  search-index-abuse@coding-agent-memory:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the AI Workload Isolation and Access Control row. The memory
+      index is reached only through its private endpoint with the agent's workload identity,
+      and each query is scoped to the repository and the developer.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  search-query-injection@coding-agent-plat-prod@coding-agent-memory@coding-agent-plat-prod>notes:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Injection and Deserialization Defenses row. The agent
+      builds each memory query through the Azure AI Search SDK with the repository and
+      developer scope as bound filter parameters.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  security-control-tamper-resistance-gap@law-kestrel-security:
+    status: in-progress
+    justification: >
+      Owner: Security Team. Due: 2028-12-29. Record who can change the coding agent's
+      diagnostic settings and log tables, and the alert on each change.
+    ticket: PLAT-1362
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@coding-agent-plat-prod@coding-agent-memory@coding-agent-plat-prod>notes:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@coding-agent-plat-prod@coding-agent-sandboxes@coding-agent-plat-prod>sandbox-commands:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@coding-agent-plat-prod@foundation-model@coding-agent-plat-prod>completion:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@coding-agent-plat-prod@gitlab@coding-agent-plat-prod>clone-and-push:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@coding-agent-plat-prod@kv-kestrel-plat-prod@coding-agent-plat-prod>note-hash-key:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the API and Real-Time Interface Security row. Every
+      destination is fixed in configuration when the service is deployed, so no input and no
+      model output chooses where a request goes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  server-side-request-forgery@coding-agent-sandboxes@package-mirror@coding-agent-sandboxes>package-pulls:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Agent and Tool Constraints row. A sandbox belongs to one
+      session, holds no credential, and reaches only the package mirror, so a command in it
+      can touch nothing beyond the session's own workspace.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unchecked-deployment@*:
+    status: in-progress
+    justification: >
+      Owner: Platform Team. Due: 2028-12-29. Model the pipeline guard's check of each
+      release's signed manifest on the release runners, and close the finding if the engine
+      accepts it.
+    ticket: PLAT-1361
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  unscanned-data-store@*:
+    status: in-progress
+    justification: >
+      Owner: Data Team. Due: 2028-12-29. Catalog and classify the coding agent's stores and
+      log tables in OpenMetadata.
+    ticket: PLAT-1363
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  untrusted-container-image@*:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Container Hardening row. Every application namespace
+      enforces the restricted Pod Security Standard, with every capability dropped and a
+      read-only root file system, and Ratify admits only images signed in Artifactory.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery
+
+  vulnerable-outdated-dependency@coding-agent-plat-prod:
+    status: mitigated
+    justification: >
+      Mitigated in the design by the Dependency Management and Secure Coding row. Each image
+      carries an SBOM, Dependency Review blocks a known-vulnerable component before merge, and
+      the Vulnerability and Patch Management Plan sets the fix timeframes.
+    ticket: CCB-2027-125
+    date: 2028-07-31
+    checked_by: Jordan Ellery

@@ -11,16 +11,23 @@ The rules:
   (4) Every flow the system description marks as crossing the authorization boundary has
       an entry, a recorded exclusion, or a pending registration not yet overdue.
   (5) No two entries share a boundary, direction, protocol, and port, and each entry's
-      port is the one its applications use.
+      port is the one its applications use, or the one its named rule base service opens.
   (6) Every entry has a justification and an owning team the SIP assigns work to, and a
       CAL category the program may approve. One permitted only with a mitigation names it.
   (7) The registration names its network, registrant, and date, and the baseline names
       its approver and decision.
+  (8) The yearly recertification is scheduled within its cadence of the last one and is
+      not overdue. Each cycle's record names a stakeholder and a decision for every entry
+      it lists, and keeps an entry only when all three confirmations hold. No entry it
+      retires is still in the baseline.
 
 Run from the repository root: python infra/network/check_ppsm.py [path-to-baseline]
 """
 import datetime as dt, json, os, re, sys
 import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ppsm_lib import APP, crossings as lib_crossings, ports
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -32,10 +39,6 @@ deps = json.load(open(os.path.join(ROOT, 'docs', '04-sip', 'dependencies.json'),
 clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
 teams = {re.split(r',| \(', o['team'])[0] for o in deps['outcomes']}
 
-# The ports each App-ID uses by default on the Panorama rule base. DNS falls back to TCP
-# for responses too large for UDP, which DNSSEC signatures make common.
-APP = {'ssl': {('tcp', 443)}, 'web-browsing': {('tcp', 80)}, 'ocsp': {('tcp', 80)}, 'ntp': {('udp', 123)},
-       'ike': {('udp', 500)}, 'ipsec-esp': {('ip', 50)}, 'dns': {('udp', 53), ('tcp', 53)}}
 CAL = {'permitted', 'permitted-with-mitigation', 'restricted', 'banned'}
 APPROVABLE = {'permitted', 'permitted-with-mitigation'}
 TUNNEL = ['ike', 'ipsec-esp']
@@ -50,33 +53,11 @@ for m in re.finditer(r'^\| (F\d+) \|[^|]*\|[^|]*\|[^|]*\| ([^|]*) \|', table, re
 
 
 def crossings(rule):
-    """The (boundary, direction) pairs an allow rule crosses, if it reaches outside."""
-    if rule['action'] != 'allow':
-        return set()
-    out = set()
-    if 'outside' in rule['to']:
-        if set(rule['from']) & CLOUD:
-            out.add(('bcap', 'outbound'))
-        if set(rule['from']) - CLOUD - {'outside'}:
-            out.add(('disn-dc', 'outbound'))
-    if 'outside' in rule['from']:
-        out.add(('bcap', 'inbound'))
-        if 'dmz' in rule['to']:
-            out.add(('iap', 'inbound'))
-    return out
+    return lib_crossings(rule, CLOUD)
 
 
 def services(rule):
-    """The (protocol, port) pairs a rule allows: its named services, or its applications' defaults."""
-    if rule.get('services'):
-        return {(rb['services'][s]['protocol'], int(rb['services'][s]['port'])) for s in rule['services']}
-    out = set()
-    for a in rule['applications']:
-        if a not in APP:
-            errors.append(f"{rule['name']}: {a} crosses a boundary with no registered port")
-        else:
-            out |= APP[a]
-    return out
+    return ports(rule, rb.get('services') or {}, lambda a: errors.append(f"{rule['name']}: {a} crosses a boundary with no registered port"))
 
 
 rules = {r['name']: r for r in rb['rules']}
@@ -103,9 +84,16 @@ for e in entries:
     if eid in ids:
         errors.append(f'{eid}: IDs must be unique')
     ids.add(eid)
-    for a in e['applications']:
-        if (e['protocol'], int(e['port'])) not in APP.get(a, set()):
-            errors.append(f"{eid}: {a} does not use {e['protocol']}/{e['port']}")
+    # An entry on a port its application does not use by default names the rule base
+    # service that opens it, as the CSSP telemetry feed does on Splunk's port.
+    if e.get('service_object'):
+        svc = rb.get('services', {}).get(e['service_object'])
+        if not svc or (svc['protocol'], int(svc['port'])) != (e['protocol'], int(e['port'])):
+            errors.append(f"{eid}: service {e['service_object']} does not open {e['protocol']}/{e['port']}")
+    else:
+        for a in e['applications']:
+            if (e['protocol'], int(e['port'])) not in APP.get(a, set()):
+                errors.append(f"{eid}: {a} does not use {e['protocol']}/{e['port']}")
     if not e.get('rules') and not e.get('circuits'):
         errors.append(f'{eid}: names no rule or circuit')
     carried = set()
@@ -175,6 +163,30 @@ for k in ('network', 'registered_by', 'registered', 'record'):
 for k in ('version', 'approved_by', 'decision', 'cmp'):
     if not reg['baseline'].get(k):
         errors.append(f'baseline: missing {k}')
+
+# (8) Recertification.
+rc = reg.get('recertification') or {}
+day = lambda v: v if isinstance(v, dt.date) else dt.date.fromisoformat(str(v))
+try:
+    last, due = day(rc['last']), day(rc['next_due'])
+    if not 0 < (due - last).days <= int(rc['cadence_days']) or int(rc['cadence_days']) > 366:
+        errors.append(f"recertification: next due {due} is not within a year of the last, {last}")
+    if due < clock:
+        errors.append(f'recertification: was due {due}')
+except (KeyError, ValueError, TypeError):
+    errors.append('recertification: needs its cadence, last, and next due dates')
+rec_dir = os.path.join(os.path.dirname(sys.argv[1]) if len(sys.argv) > 1 else HERE, rc.get('records') or 'ppsm-recertification')
+current = {e['id'] for e in entries}
+records = sorted(f for f in (os.listdir(rec_dir) if os.path.isdir(rec_dir) else []) if f.endswith('.yaml') and f != 'TEMPLATE.yaml')
+for f in records:
+    rec = yaml.safe_load(open(os.path.join(rec_dir, f), encoding='utf-8'))
+    for x in rec.get('entries') or []:
+        if not x.get('stakeholder') or x.get('decision') not in ('keep', 'retire'):
+            errors.append(f"{f}: {x.get('id')} needs a stakeholder and a decision of keep or retire")
+        elif x['decision'] == 'keep' and not all(x.get(k) is True for k in ('still_required', 'mitigation_holds', 'approval_current')):
+            errors.append(f"{f}: {x['id']} is kept without all three confirmations, so it must be retired")
+        elif x['decision'] == 'retire' and x['id'] in current:
+            errors.append(f"{f}: retires {x['id']}, which is still in the baseline")
 
 if errors:
     print('\n'.join(errors))

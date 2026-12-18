@@ -1,4 +1,4 @@
-# KESTREL's privileged role catalog and group baseline, as data. ID-4.1.1 and ID-4.1.3,
+# KESTREL's privileged role catalog and group baseline, as data. ID-4.1.1 to ID-4.1.3,
 # under AMP Section 5 and the AMP Appendix.
 #
 # platform_roles lists each platform's built-in privileged roles, adopted or not, with
@@ -102,12 +102,48 @@ security_exceptions:
   edr-responder: KESTREL EDR Responders
   logging-admin: KESTREL Logging Administrators
   detection-content: KESTREL Detection Engineers
-  containment: pending
+  # The Security Team and the CSSP each run containment from their own group, since the
+  # CSSP's analysts sit in the External Support unit, not the Security Team's.
+  containment: [KESTREL Containment Operators, KESTREL CSSP Containment Operators]
 
-# Gaps no built-in role fits, left for Custom Privileged Roles (ID-4.1.2, Phase 2).
+# Needs no built-in role fits. Each names the custom role that fills it. ID-4.1.2.
 gaps:
-  - { need: "Run containment playbooks", reason: "Splunk SOAR is deployed in Phase 2, so its roles are not yet defined", outcome: ID-4.1.2 }
-  - { need: "Deploy detection rules only through the pipeline", reason: "GitLab Developer reaches the detection project, but no built-in Splunk role limits a person to pipeline deployment", outcome: ID-4.1.2 }
+  - { need: "Run containment playbooks", reason: "Splunk SOAR's built-in roles either run every playbook and edit them, or only view", filled_by: soar/KESTREL Containment Operator }
+  - { need: "Deploy detection rules only through the pipeline", reason: "GitLab Developer reaches the detection project, but no built-in Splunk role writes detections without also reaching every other app", filled_by: splunk/kestrel_detection_deployer }
+
+# Custom privileged roles, built only for the gaps above. ID-4.1.2, under AMP Section 5.
+# Each holds the fewest permissions its function needs, and left_out names the broad
+# permissions a built-in role would have carried with it, which the check refuses. A role
+# a person holds reaches them only through a group below. A role a pipeline holds names
+# its holder, and no person holds it.
+#   - The Splunk role is rendered into the search heads' authorize.conf by
+#     infra/splunk/render.py, with write access to the detections app alone.
+#   - The SOAR role is created in Splunk SOAR's Roles and Permissions page from this entry
+#     when SOAR is deployed under RS-3.1. Its repository permission lets a member run any
+#     playbook in the containment repository and no other.
+custom_roles:
+  splunk:
+    - role: kestrel_detection_deployer
+      fills: Deploy detection rules only through the pipeline
+      tier: tier1
+      access: admin
+      held_by: The detection content project's protected deploy job, under DE-1.3.6, through its own Splunk service account
+      import_roles: []
+      capabilities: [edit_correlationsearches, schedule_search]
+      search_indexes: []
+      app_write: [kestrel_detections]
+      left_out: [admin_all_objects, edit_roles, edit_user, change_authentication, delete_by_keyword, can_delete, rest_apps_management, edit_server, restart_splunkd, install_apps]
+  soar:
+    - role: KESTREL Containment Operator
+      fills: Run containment playbooks
+      tier: tier1
+      access: admin
+      permissions:
+        Playbooks: [View, Execute]
+        Events: [View, Edit]
+        Cases: [View, Edit]
+      repositories: [kestrel-containment]
+      left_out: [Playbooks Edit, Playbooks Edit Code, Playbooks Delete, Assets Edit, Assets Delete, Apps Edit, Administration]
 
 # The group baseline. jit names how a member activates the group's roles: pim-group
 # (PIM for Groups membership), pim-azure (PIM for Azure resources), cyberark (a vault
@@ -160,3 +196,9 @@ groups:
   - { group: KESTREL EDR Responders, object_id: 00000000-0000-0000-0000-00000000a232, tier: tier1, team: Security Team, jit: pim-group, exception: edr-responder, surfaces: [tenant], roles: [entra/Security Operator] }
   - { group: KESTREL Logging Administrators, object_id: 00000000-0000-0000-0000-00000000a233, tier: tier1, team: Security Team, jit: cyberark, exception: logging-admin, surfaces: [security-platform], roles: [splunk/admin, cyberark/Safe user] }
   - { group: KESTREL Detection Engineers, object_id: 00000000-0000-0000-0000-00000000a234, tier: tier1, team: Security Team, jit: standing, exception: detection-content, surfaces: [security-platform], scope: "The detection content project, whose pipeline deploys the rules", roles: [gitlab/Developer] }
+  # Containment, from the containment playbook repository only. Each member activates the
+  # group for one response, against its incident record. RS-3.1 and RS-3.2.
+  - { group: KESTREL Containment Operators, object_id: 00000000-0000-0000-0000-00000000a235, tier: tier1, team: Security Team, jit: pim-group, exception: containment, surfaces: [security-platform],
+      scope: "The containment playbook repository in Splunk SOAR", roles: [soar/KESTREL Containment Operator] }
+  - { group: KESTREL CSSP Containment Operators, object_id: 00000000-0000-0000-0000-00000000a236, tier: tier1, team: CSSP, jit: pim-group, exception: containment, surfaces: [security-platform],
+      scope: "The containment playbook repository in Splunk SOAR", roles: [soar/KESTREL Containment Operator] }

@@ -90,5 +90,5 @@ open:
     owner: Platform Team
   - rule: 48471392-d4d0-47c0-b135-cdec95eb3eef
     name: Service Account Token Automount Not Disabled
-    file: [infra/kubernetes/secret-rotation/rotator.yaml, infra/kubernetes/confluence/backup.yaml, infra/kubernetes/dependency-track/vpmp-tiering.yaml]
+    file: [infra/kubernetes/secret-rotation/rotator.yaml, infra/kubernetes/confluence/backup.yaml, infra/kubernetes/dependency-track/vpmp-tiering.yaml, infra/kubernetes/dependency-track/exposure-intake.yaml]
     owner: Platform Team

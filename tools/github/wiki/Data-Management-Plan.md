@@ -15,8 +15,8 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 1.3 |
-| Date | 2028-07-18 |
+| DMP Version | 1.4 |
+| Date | 2028-08-05 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -32,6 +32,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | 1.1 | 2028-06-03 | Data Team lead | Added Labels and discovery to Section 1, with the label set, the store register, and the classification sweep |
 | 1.2 | 2028-06-30 | Data Team lead | Added the attribute schema, its mapping from labels, and its policy tests to Section 1, and the source register, ingest gate, and provenance ledger to Section 2. Corrected six information class names the source had cut short |
 | 1.3 | 2028-07-18 | Data Team lead | The first annual review. Rewrote the phasing note for Phase 2, aligned the purge and destroy methods with the media procedures, and added a trigger for new feeds |
+| 1.4 | 2028-08-05 | Data Team lead | Added column-level classification to Section 1 |
 
 ---
 
@@ -89,6 +90,8 @@ One policy, in the OPA policy decision service, decides data access from these a
 Self-hosted OpenMetadata reads every store in the discovery scope, [`infra/catalog/stores.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/stores.yaml), over F36 with a read-only identity per store. Databases and structured files are classified by their content. Imagery and recordings are checked by their labels, since no classifier reads them. A store that holds one kind of record, such as the secrets vaults, carries that type as a whole. Each content store starts in report-only mode, where the classifier only proposes tags. It moves to labeling once the Data Team lead records that its first pass was tuned.
 
 Each sweep's results are checked against CCSD Section 2, the discovery scope, and the label set. Six kinds of result are findings. Three are a store outside the scope, a type with no CCSD row, and a type the store may not hold. The others are a missing or unknown label, a label the classifier disputes, and another vendor's data in a vendor's zone. A REL TO marking outside released intelligence is a finding too. The Data Team works each finding in the catalog. A type with no CCSD row also goes to the PMO ISSE as a finding against the CCSD.
+
+**Column labels in the databases.** *Traces to DA-1.1.2.* Each database store's columns are labeled in the [column register](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/columns.yaml), each with the CCSD row it holds. An engine with a native classification feature carries the same labels inside the database. Azure SQL's Data Discovery and Classification is one, so the analyst portal's first migration labels every column with its row's marking and information type. The catalog's identity reads those labels back on each sweep. PostgreSQL has no such feature on the managed service, so Dependency-Track's and Confluence's columns are labeled as catalog tags alone. Each sweep's export is compared with the register and the catalog's column tags. A column with no label, a different label, a label the register lacks, or a catalog tag naming another row is a finding the Data Team works in the catalog. A column the register encrypts but the database holds in plaintext is a finding for the Platform Team, under the KMP's Section 2.
 
 ---
 

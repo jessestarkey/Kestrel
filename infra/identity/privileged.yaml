@@ -80,6 +80,11 @@ entra_groups:
     tier: tier1
   - group: KESTREL EDR Responders
     tier: tier1
+  # Containment playbooks in Splunk SOAR, under the custom role in roles.yaml. ID-4.1.2.
+  - group: KESTREL Containment Operators
+    tier: tier1
+  - group: KESTREL CSSP Containment Operators
+    tier: tier1
 
 # Azure roles at the KESTREL management group, activated through PIM for Azure
 # resources. Owner and User Access Administrator can grant access, so they are Tier 0.

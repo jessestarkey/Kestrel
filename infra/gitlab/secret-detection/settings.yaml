@@ -82,6 +82,20 @@ samples:
   kestrel-atlassian-pat:
     finds: 'jira_token: NotionalSampleAbCdEfGhIjKlMnOpQrStUvWxYz0123'
     passes: 'jira_token: $JIRA_TOKEN'
+  kestrel-wandb-api-key:
+    finds: 'WANDB_API_KEY=0000000000000000000000000000000000c0ffee'
+    passes: 'WANDB_API_KEY=$WANDB_API_KEY'
+  kestrel-mlflow-token:
+    finds: 'MLFLOW_TRACKING_TOKEN=NotionalSample-Mlflow-42'
+    passes: 'MLFLOW_TRACKING_TOKEN=$MLFLOW_TRACKING_TOKEN'
+  # {repeat:A:72} stands for 72 copies of A, expanded by the check, so no
+  # key-shaped text is committed for GitHub push protection to block.
+  kestrel-storage-account-key:
+    finds: 'DefaultEndpointsProtocol=https;AccountName=kestrelml;AccountKey=NotionalSample{repeat:A:72}==;EndpointSuffix=core.usgovcloudapi.net'
+    passes: 'DefaultEndpointsProtocol=https;AccountName=kestrelml;EndpointSuffix=core.usgovcloudapi.net'
+  kestrel-s3-secret-key:
+    finds: 'lakefs_secret_access_key: NotionalSampleAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    passes: 'lakefs_secret_access_key: ${LAKEFS_SECRET_ACCESS_KEY}'
 
 # The first full-history sweep. The program's repositories stand in for KESTREL's GitLab
 # projects, and this repository's own history was swept with Gitleaks v8.24.2 and its

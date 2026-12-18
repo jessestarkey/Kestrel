@@ -1,0 +1,244 @@
+# TM-009, the mission-planning agent (AIUC-005). Full rigor, since its drafts reach the fleet.
+# build_models.py turns this spec into the model's generated fragments.
+register: TM-009
+application: Mission-planning agent
+folder: mission-planning-agent
+
+header: |
+  The library blocks that apply to the mission-planning agent, chosen from its feature
+  checklist (01-metadata.yml) and its technical asset tags (05-tech-assets.yml). The
+  agent follows the OWASP agentic threat list as well as MITRE ATLAS, so its rows
+  address tool misuse, privilege through delegation, and the path to the stations.
+
+    ARTIFICIAL INTELLIGENCE: ai:user-prompt-input and ai:ot-adjacent-output on the agent
+      and the queue, and the agent orchestrator, tool server, and LLM endpoint
+      technologies fire. The agent uses a vendor-hosted model only, so C1, C3, C6, C11.2,
+      and C11.3 are ruled out, with the vendor covering the last two. Its working memory
+      lasts one session, so C8 is ruled out, and it uses no MCP server, so C10 is too.
+    DEVICE AND INFRASTRUCTURE: machine:container fires on the gateway, the agent, and the
+      queue.
+    NETWORK AND ENVIRONMENT: net:tls-terminator fires on Mission Team 2 Prod's Istio
+      ingress gateway. Only the TLS sections apply.
+    DETECTION: machine:container fires.
+  Identity, Application, Data, Response, and Recovery have no trigger on an in-scope
+  asset. Operators sign in through Entra ID at the DMZ edge, which TM-001 models.
+
+x-devops-log: &law
+  to: law-kestrel-security
+  does: Diagnostic and container logs sent to the security workspace through Azure Monitor.
+  protocol: https
+  authn: token
+  authz: technical-user
+  sent: [security-logs]
+  ip: false
+  usage: devops
+  tags: [flow:platform-delivered]
+
+assets:
+  kestrel-user-browser:
+    processed: [user-input, flight-plans, prompts-and-responses, human-session-tokens]
+    links:
+      Operator Session:
+        to: agw-dmz-edge
+        does: >
+          An operator asks the agent for a draft and reviews drafts in the approval queue, over the
+          Boundary Cloud Access Point and the DMZ edge (F7), after a CAC sign-in.
+        protocol: https
+        authn: session-id
+        authz: end-user-identity-propagation
+        sent: [user-input, human-session-tokens, flight-plans]
+        recv: [flight-plans, prompts-and-responses]
+        ip: false
+  agw-dmz-edge:
+    out_of_scope: >
+      The DMZ edge and the hub firewalls behind it are modeled in TM-001. This model starts where the
+      operator's request enters Mission Team 2 Prod.
+    processed: [user-input, flight-plans, prompts-and-responses, human-session-tokens]
+    links:
+      Mission Team 2 Gateway:
+        to: istio-ingress-mt2-prod
+        does: >
+          Re-encrypts each request to Mission Team 2 Prod over the program PKI, through the hub
+          firewalls under the shared rule base (F7).
+        protocol: https
+        authn: none
+        authz: technical-user
+        sent: [user-input, human-session-tokens, flight-plans]
+        recv: [flight-plans, prompts-and-responses]
+  istio-ingress-mt2-prod:
+    processed: [user-input, flight-plans, prompts-and-responses, human-session-tokens]
+    links:
+      Agent Route:
+        to: planning-agent-mt2-prod
+        does: >
+          Routes the operator's planning requests to the agent's namespace over mutual TLS, with the
+          operator's identity.
+        protocol: https
+        authn: client-certificate
+        authz: end-user-identity-propagation
+        sent: [user-input, human-session-tokens]
+        recv: [prompts-and-responses, flight-plans]
+        tags: [auth:platform-issued]
+      Queue Route:
+        to: operator-approval-queue
+        does: >
+          Routes the operator's reviews and approvals to the queue over mutual TLS, with the operator's
+          identity.
+        protocol: https
+        authn: client-certificate
+        authz: end-user-identity-propagation
+        sent: [flight-plans, human-session-tokens]
+        recv: [flight-plans]
+        tags: [auth:platform-issued]
+  planning-agent-mt2-prod:
+    processed: [user-input, prompts-and-responses, flight-plans, mission-reports, agent-memory, workload-tokens]
+    links:
+      Completion:
+        to: foundation-model
+        does: >
+          Sends the system prompt, the operator's request, the session's working memory, and tool
+          results to the Azure OpenAI deployment through its private endpoint (F9), with the agent's own
+          workload identity and no API key, and receives the next step or the draft.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [prompts-and-responses, mission-reports, flight-plans, workload-tokens]
+        recv: [prompts-and-responses]
+      Tool Calls:
+        to: agent-tools
+        does: >
+          Calls a tool only through OPA, which checks the tool and its parameters against what the
+          operator's task authorized and denies a call it cannot evaluate (AI-8.7). Each call runs in its
+          own container group, and its response is checked against the tool's schema.
+        protocol: https
+        authn: token
+        authz: end-user-identity-propagation
+        sent: [agent-memory, workload-tokens]
+        recv: [mission-reports, flight-plans]
+      Agent Logs: *law
+  agent-tools:
+    processed: [mission-reports, flight-plans, agent-memory, workload-tokens]
+    links:
+      Report and Request Reads:
+        to: mission-data-lake
+        does: >
+          Reads shared reports and collection requests from the shared report zone over F8, through the
+          circuit and the data center hub, read-only, with the tool's own workload identity.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [mission-reports, flight-plans]
+        readonly: true
+      Draft Submission:
+        to: operator-approval-queue
+        does: >
+          Writes a draft flight plan or collection request into the operator approval queue. Drafting is
+          the only write any tool holds.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [flight-plans]
+      Tool Logs: *law
+  operator-approval-queue:
+    processed: [flight-plans, human-session-tokens]
+    stored: [flight-plans]
+    links:
+      Approved Plan Delivery:
+        to: ground-control-stations
+        does: >
+          Sends each plan an operator approved, signed, to the stations over F34, through the circuit,
+          the data center hub, IT/OT DMZ staging, and the ground segment firewall. The station checks the
+          signature before it accepts the plan.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [flight-plans]
+      Queue Logs: *law
+  foundation-model:
+    processed: [prompts-and-responses, mission-reports, flight-plans]
+    links:
+      Deployment Logs:
+        to: law-kestrel-security
+        does: >
+          Request metadata and content filter results sent to the security workspace through the
+          deployment's diagnostic setting. Provider-side prompt logging is disabled.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  mission-data-lake:
+    out_of_scope: >
+      The mission data lake has no intake record, since the Data Team builds it as infrastructure
+      under the Data outcomes, whose controls the SSP records. This model covers only the agent's tools
+      reading the shared report zone.
+    processed: [mission-reports, flight-plans]
+    stored: [mission-reports, flight-plans]
+  ground-control-stations:
+    out_of_scope: >
+      The ground control stations belong to Fleet Operations' ground segment, which is assessed
+      through its STIG checklists and OT zone checks rather than Application Intake. This model covers
+      only the signed, approved plans the queue sends to them.
+    processed: [flight-plans]
+  law-kestrel-security:
+    processed: [security-logs]
+    stored: [security-logs]
+
+boundaries:
+  azure-government: { nested: [kestrel-cloud, azure-paas-services] }
+  kestrel-cloud: { nested: [vnet-dmz, vnet-mt2-prod] }
+  vnet-dmz: { nested: [snet-dmz-edge] }
+  snet-dmz-edge: { inside: [agw-dmz-edge] }
+  vnet-mt2-prod: { nested: [snet-mt2-prod-aks, snet-mt2-prod-agent-tools] }
+  snet-mt2-prod-agent-tools: { inside: [agent-tools] }
+  snet-mt2-prod-aks: { nested: [aks-mt2-prod-prod] }
+  aks-mt2-prod-prod: { nested: [ns-mt2-prod-aks-istio-ingress, ns-mt2-prod-planning-agent] }
+  ns-mt2-prod-aks-istio-ingress: { inside: [istio-ingress-mt2-prod] }
+  ns-mt2-prod-planning-agent: { inside: [planning-agent-mt2-prod, operator-approval-queue] }
+  azure-paas-services: { inside: [foundation-model, law-kestrel-security] }
+  site-data-center: { nested: [seg-dc-shared-reports] }
+  seg-dc-shared-reports: { inside: [mission-data-lake] }
+  site-ground-segment: { nested: [seg-os1-stations] }
+  seg-os1-stations: { inside: [ground-control-stations] }
+
+runtimes:
+  pool-mt2-prod-apps: [istio-ingress-mt2-prod, planning-agent-mt2-prod, operator-approval-queue]
+
+requirements:
+  Device and Infrastructure:
+    sections: [CM-14, CM-7, SC-7(21), SC-5, AC-6]
+  Network and Environment:
+    sections: [ASVS V12.1, ASVS V12.3]
+  Artificial Intelligence:
+    sections: all
+    not_applicable:
+      AISVS C1.1: the agent trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C1.2: the agent trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C1.3: the agent trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C3.1: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.2: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.3: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.4: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.5: the agent trains no model (see the AI use and model sourcing checklist item).
+      AISVS C4.2: the agent controls no accelerators (see the AI deployment checklist item).
+      AISVS C4.3: no model in this use case runs on an edge device (see the AI deployment checklist item).
+      AISVS C5.3: the agent serves one team and holds no tenant data (see the Multi-tenancy checklist item).
+      AISVS C6.1: the agent loads no model artifact, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C6.2: the agent loads no model artifact, and its own dependencies follow the program's SBOM process (see the AI use and model sourcing checklist item).
+      AISVS C7.4: the drafts cite no source, since an operator reviews each plan itself (see the Agent capabilities checklist item).
+      AISVS C8.1: the agent keeps no memory beyond one session (AISP Section 9), and no RAG index (see the Agent capabilities checklist item).
+      AISVS C8.2: the agent keeps no memory beyond one session (AISP Section 9), and no RAG index (see the Agent capabilities checklist item).
+      AISVS C8.3: the agent keeps no memory beyond one session (AISP Section 9), and no RAG index (see the Agent capabilities checklist item).
+      AISVS C10.1: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.2: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.3: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.4: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C11.2: the provider covers membership inference and inversion for the foundation model it hosts (see the AI use and model sourcing checklist item).
+      AISVS C11.3: the provider covers extraction defense for the foundation model it hosts (see the AI use and model sourcing checklist item).
+  Detection:
+    sections: all
+    not_applicable:
+      AISVS C12.5: the agent trains no model (see the AI use and model sourcing checklist item).

@@ -1,0 +1,89 @@
+# KESTREL's approved component and paved-road template catalog. AP-2.2.2, under ASP
+# Section 3.
+#
+# Every new service starts from the template for its language, which wires in the
+# program's authentication, cryptography, input validation, logging, and error handling
+# defaults and includes every pipeline gate a fielded service runs. The vetted set names
+# the libraries a template may depend on, each pinned to one version under a license the
+# dependency criteria accept. A team that needs another library asks through dependency
+# review (AP-2.8), and the Platform Team adds it here once it passes.
+#
+# The Platform Team reviews the catalog each quarter. It bumps each pin to the newest
+# version that passes the dependency criteria, adds the defaults the quarter's SAST and
+# penetration test findings call for, and records the review below. check.py holds the
+# catalog to the coding standard, the dependency criteria, the pipeline templates, and
+# each template's own files. Each template's own pipeline runs its tests.
+
+owner: Platform Team
+review_cycle: Periodic (Quarterly)
+reviews:
+  - { date: 2028-08-04, by: Platform Team, result: First catalog, with the Python service template }
+
+# Pinned to one version. license is the SPDX identifier the dependency criteria judge.
+vetted:
+  Python:
+    - { name: fastapi, version: 0.115.6, license: MIT, purpose: HTTP framework, the coding standard's Python framework }
+    - { name: uvicorn, version: 0.34.0, license: BSD-3-Clause, purpose: ASGI server }
+    - { name: pydantic, version: 2.10.4, license: MIT, purpose: Input validation }
+    - { name: PyJWT, version: 2.10.1, license: MIT, purpose: Entra ID access token validation }
+    - { name: cryptography, version: 44.0.0, license: Apache-2.0, purpose: RS256 signature checks for PyJWT }
+  Python-test:
+    - { name: pytest, version: 8.3.4, license: MIT, purpose: Tests }
+    - { name: httpx, version: 0.28.1, license: BSD-3-Clause, purpose: The test client }
+
+# Files every template carries, copied at scaffolding from the program's own copies so
+# they never drift: the SAST ruleset and the Gitleaks pre-commit hook.
+copies:
+  .gitlab/sast-ruleset.toml: infra/gitlab/sast-ruleset.toml
+  .pre-commit-config.yaml: infra/gitlab/secret-detection/pre-commit-config.yaml
+  .gitleaks.toml: infra/gitlab/secret-detection/gitleaks.toml
+
+# Every template's pipeline includes these, at one release tag, the integrity guard first.
+pipeline:
+  - pipeline-integrity.gitlab-ci.yml
+  - sast.gitlab-ci.yml
+  - dependency-review.gitlab-ci.yml
+  - malware-scanning.gitlab-ci.yml
+  - base-image-lineage.gitlab-ci.yml
+  - provenance.gitlab-ci.yml
+  - image-signing.gitlab-ci.yml
+  - container-hardening.gitlab-ci.yml
+  - container-scanning.gitlab-ci.yml
+  - sbom.gitlab-ci.yml
+  - sia-intake.gitlab-ci.yml
+
+# One template for each language the coding standard approves for new services. Each
+# default names the file that carries it and the text that proves it is wired in.
+templates:
+  - id: python-service
+    language: Python
+    status: in-place
+    path: python-service
+    manifest: { file: requirements.txt, vetted: Python }
+    test_manifest: { file: requirements-test.txt, vetted: Python-test }
+    tests: tests
+    defaults:
+      authentication: { file: app/main.py, has: ["dependencies=[Depends(auth.require_token)]"] }
+      token_validation: { file: app/platform/auth.py, has: ["ALGORITHMS = ['RS256']", "'require': ['exp', 'iat', 'aud', 'iss', 'sub']", login.microsoftonline.us] }
+      cryptography: { file: app/platform/crypto.py, has: [ssl.TLSVersion.TLSv1_3, ssl.CERT_REQUIRED, hashlib.sha384] }
+      input_validation: { file: app/main.py, has: ["extra='forbid'", MAX_BODY_BYTES = 1_048_576] }
+      logging: { file: app/platform/logs.py, has: [class JsonLines, X-Correlation-ID] }
+      error_handling: { file: app/platform/logs.py, has: ["'Something went wrong.'"] }
+      no_debug: { file: app/main.py, has: ["docs_url=None", "debug=False"] }
+  # Go needs a Go toolchain image, which native-hardening.gitlab-ci.yml says the Platform
+  # Team adds with the first native project. The template follows it.
+  - id: go-service
+    language: Go
+    status: planned
+    due: 2028-12-31
+    reason: Waits on the Go toolchain image, which pins the compiler the coding standard names
+  - id: rust-service
+    language: Rust
+    status: planned
+    due: 2028-12-31
+    reason: Waits on the Rust toolchain image, which pins the compiler the coding standard names
+  - id: typescript-web
+    language: TypeScript
+    status: planned
+    due: 2028-12-31
+    reason: Waits on the web front end's Entra ID sign-in pattern, which the identity team settles with the first front end

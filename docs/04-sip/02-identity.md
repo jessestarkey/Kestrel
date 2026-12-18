@@ -694,7 +694,7 @@
 
 **Selected Tool / Product / Service:** the aircraft and ground equipment manufacturer's tools, the datalink crypto modules, Active Directory Certificate Services
 
-**Environment-Specific Tailoring:** Each aircraft and station authenticates on the datalinks with a program PKI device identity loaded by the manufacturer's tools. Equipment that cannot hold one is identified by its zone and conduit placement.
+**Environment-Specific Tailoring:** Each aircraft and station authenticates on the datalinks with a program PKI device identity loaded by the manufacturer's tools. Equipment that cannot hold one is identified by its registered hardware address, its bound switch port, the sensor's fingerprint, and its zone. Every vendor default is replaced, removed, or disabled before a device joins a network.
 
 **Accountable Team:** Fleet Operations
 
@@ -708,7 +708,7 @@
 
 **Contracting / Procurement Reference:** [C26](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** Not Started
+**Status:** In Progress
 
 **Activity-Level Metadata:**
 
@@ -728,7 +728,7 @@
 
 **Selected Tool / Product / Service:** CyberArk Privileged Access Manager, CyberArk Privileged Session Manager, Microsoft Entra Privileged Identity Management, Windows 11 Enterprise, hardened to the DISA STIG
 
-**Environment-Specific Tailoring:** Privileged roles are defined in Entra PIM for the cloud and CyberArk for everything else. Each administrative surface has its own, namely the cloud hub, each spoke, the clusters, the data center, the alternate site, the PKI and HSMs, and the ground segment.
+**Environment-Specific Tailoring:** Privileged roles are defined in Entra PIM for the cloud and CyberArk for everything else. Each administrative surface has its own, namely the cloud hub, each spoke, the clusters, the data center, the alternate site, the PKI and HSMs, and the ground segment. Where no built-in role fits, a custom role in Splunk or Splunk SOAR fills the gap.
 
 **Accountable Team:** Platform Team (Tier 0 administrators)
 
@@ -742,7 +742,7 @@
 
 **Contracting / Procurement Reference:** [C07](index.md#6-contracting-and-procurement-cross-references), [C01](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

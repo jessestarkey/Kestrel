@@ -16,7 +16,7 @@ This register records every exchange that crosses KESTREL's authorization bounda
 
 | Party | Instrument | Number | Flows | Firewall rules | Status | Next review or needed by |
 |---|---|---|---|---|---|---|
-| The cyber defense service provider | Service agreement with an interconnection security annex | KESTREL-ISA-2027-01 | F11, F17, F31 | `f11-f31-cssp`, `inbound-to-the-edge` | Signed 2027-12-30 | 2028-12-30 |
+| The cyber defense service provider | Service agreement with an interconnection security annex | KESTREL-ISA-2027-01 | F11, F17, F31 | `f11-f31-cssp`, `f11-cssp-telemetry-forwarding`, `inbound-to-the-edge` | Signed 2027-12-30 | 2028-12-30 |
 | The enterprise cross domain service provider, with the IL6 enclave's AO | Interconnection security agreement | KESTREL-ISA-2027-02 | F12, F13 | `f12-f13-cds-provider`, `f13-cds-to-feedback-endpoints` | Signed 2027-12-30 | 2028-12-30 |
 | Partner Nation A (Notional) | Memorandum of agreement | KESTREL-MOA-2028-01 | F7 | `inbound-to-the-edge`, `f7-edge-to-mission-prod` | Drafted | Needed by 2028-09-30, Program Office, with the foreign disclosure officer |
 | Partner Nation B (Notional) | Memorandum of agreement | KESTREL-MOA-2028-02 | F7 | `inbound-to-the-edge`, `f7-edge-to-mission-prod` | Drafted | Needed by 2028-09-30, Program Office, with the foreign disclosure officer |

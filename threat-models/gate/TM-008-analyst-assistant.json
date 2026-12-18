@@ -1,0 +1,565 @@
+{
+ "model": "TM-008",
+ "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
+ "run": "2028-07-31",
+ "risks": [
+  {
+   "id": "ai-adversarial-evasion@embedding-endpoint-ml-prod",
+   "category": "ai-adversarial-evasion",
+   "severity": "high",
+   "title": "Adversarial Evasion Against Model Decision Boundary risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "ai-cross-context-bleed@llm-assistant-mt1-prod",
+   "category": "ai-cross-context-bleed",
+   "severity": "high",
+   "title": "Cross-Context Bleed and Over-Broad Context risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-direct-prompt-injection@llm-assistant-mt1-prod",
+   "category": "ai-direct-prompt-injection",
+   "severity": "high",
+   "title": "Direct Prompt Injection Risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-hidden-context-exposure@llm-assistant-mt1-prod",
+   "category": "ai-hidden-context-exposure",
+   "severity": "high",
+   "title": "Hidden Context Exposure risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-improper-output-handling@embedding-endpoint-ml-prod",
+   "category": "ai-improper-output-handling",
+   "severity": "high",
+   "title": "Improper Output Handling risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "ai-improper-output-handling@llm-assistant-mt1-prod",
+   "category": "ai-improper-output-handling",
+   "severity": "high",
+   "title": "Improper Output Handling risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-indirect-prompt-injection@llm-assistant-mt1-prod",
+   "category": "ai-indirect-prompt-injection",
+   "severity": "high",
+   "title": "Indirect Prompt Injection Risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-operational-control-gap@embedding-endpoint-ml-prod",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "ai-operational-control-gap@foundation-model",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "ai-operational-control-gap@llm-assistant-mt1-prod",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-rag-corpus-poisoning@llm-assistant-mt1-prod",
+   "category": "ai-rag-corpus-poisoning",
+   "severity": "high",
+   "title": "RAG Corpus Poisoning risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-rag-corpus-poisoning@report-index-mt1-prod",
+   "category": "ai-rag-corpus-poisoning",
+   "severity": "high",
+   "title": "RAG Corpus Poisoning risk at Mission Team 1 Prod Report Indexer"
+  },
+  {
+   "id": "ai-sensitive-information-disclosure@llm-assistant-mt1-prod",
+   "category": "ai-sensitive-information-disclosure",
+   "severity": "high",
+   "title": "Sensitive Information Disclosure via Model Output risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-supply-chain-compromise@embedding-endpoint-ml-prod",
+   "category": "ai-supply-chain-compromise",
+   "severity": "high",
+   "title": "AI Supply Chain Compromise risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@embedding-endpoint-ml-prod",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@foundation-model",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@llm-assistant-mt1-prod",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-unsafe-nl-data-gateway@foundation-model",
+   "category": "ai-unsafe-nl-data-gateway",
+   "severity": "elevated",
+   "title": "Unsafe Natural-Language Data Gateway risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "ai-unsafe-nl-data-gateway@llm-assistant-mt1-prod",
+   "category": "ai-unsafe-nl-data-gateway",
+   "severity": "high",
+   "title": "Unsafe Natural-Language Data Gateway risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "ai-vector-store-exposure@mission-report-index",
+   "category": "ai-vector-store-exposure",
+   "severity": "elevated",
+   "title": "Vector Store Exposure and Embedding Inversion risk at Mission Report Index"
+  },
+  {
+   "id": "broken-function-level-authorization@foundation-model",
+   "category": "broken-function-level-authorization",
+   "severity": "high",
+   "title": "Broken Function-Level Authorization (BFLA) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "broken-function-level-authorization@llm-assistant-mt1-prod",
+   "category": "broken-function-level-authorization",
+   "severity": "critical",
+   "title": "Broken Function-Level Authorization (BFLA) risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "broken-object-level-authorization@foundation-model",
+   "category": "broken-object-level-authorization",
+   "severity": "high",
+   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "broken-object-level-authorization@llm-assistant-mt1-prod",
+   "category": "broken-object-level-authorization",
+   "severity": "high",
+   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "broken-object-property-level-authorization@foundation-model",
+   "category": "broken-object-property-level-authorization",
+   "severity": "elevated",
+   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "broken-object-property-level-authorization@llm-assistant-mt1-prod",
+   "category": "broken-object-property-level-authorization",
+   "severity": "high",
+   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "cluster-control-plane-audit-gap@shared-runtime:pool-ml-prod-apps",
+   "category": "cluster-control-plane-audit-gap",
+   "severity": "high",
+   "title": "Container Orchestrator Control-Plane Audit Logging Gap risk at ML Prod Serving Apps Node Pool"
+  },
+  {
+   "id": "cluster-control-plane-audit-gap@shared-runtime:pool-mt1-prod-apps",
+   "category": "cluster-control-plane-audit-gap",
+   "severity": "high",
+   "title": "Container Orchestrator Control-Plane Audit Logging Gap risk at Mission Team 1 Prod Apps Node Pool"
+  },
+  {
+   "id": "dangerous-container-capabilities@embedding-endpoint-ml-prod",
+   "category": "dangerous-container-capabilities",
+   "severity": "high",
+   "title": "Dangerous Container Linux Capabilities risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "dangerous-container-capabilities@llm-assistant-mt1-prod",
+   "category": "dangerous-container-capabilities",
+   "severity": "high",
+   "title": "Dangerous Container Linux Capabilities risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "dangerous-container-capabilities@report-index-mt1-prod",
+   "category": "dangerous-container-capabilities",
+   "severity": "high",
+   "title": "Dangerous Container Linux Capabilities risk at Mission Team 1 Prod Report Indexer"
+  },
+  {
+   "id": "data-store-audit-detection-gap@law-kestrel-security",
+   "category": "data-store-audit-detection-gap",
+   "severity": "medium",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "data-store-audit-detection-gap@mission-report-index",
+   "category": "data-store-audit-detection-gap",
+   "severity": "elevated",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Mission Report Index"
+  },
+  {
+   "id": "dfars-breach-notification-gap",
+   "category": "dfars-breach-notification-gap",
+   "severity": "medium",
+   "title": "Breach Notification Gap Risk for LLM Assistant System"
+  },
+  {
+   "id": "forensic-chain-of-custody-gap",
+   "category": "forensic-chain-of-custody-gap",
+   "severity": "medium",
+   "title": "Chain-of-Custody Gap Risk for LLM Assistant System"
+  },
+  {
+   "id": "insufficient-audit-logging@embedding-endpoint-ml-prod",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "insufficient-audit-logging@foundation-model",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "insufficient-audit-logging@llm-assistant-mt1-prod",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "insufficient-audit-logging@mission-report-index",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Mission Report Index"
+  },
+  {
+   "id": "insufficient-audit-logging@report-index-mt1-prod",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Mission Team 1 Prod Report Indexer"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@embedding-endpoint-ml-prod",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@foundation-model",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@llm-assistant-mt1-prod",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@report-index-mt1-prod",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Mission Team 1 Prod Report Indexer"
+  },
+  {
+   "id": "missing-build-infrastructure",
+   "category": "missing-build-infrastructure",
+   "severity": "none",
+   "title": "Missing Build Infrastructure in the threat model"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-ml-prod-serving-cluster",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod Serving AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-mt1-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-government",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure Government"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-paas-services",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure PaaS Services"
+  },
+  {
+   "id": "missing-cloud-hardening@kestrel-cloud",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at KESTREL Cloud Boundary"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-ml-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod Serving Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-mt1-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-ml-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-mt1-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-ml-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-mt1-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod VNet"
+  },
+  {
+   "id": "missing-data-retention-schedule@law-kestrel-security",
+   "category": "missing-data-retention-schedule",
+   "severity": "medium",
+   "title": "Missing Data Retention and Disposition Schedule risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "missing-data-retention-schedule@mission-report-index",
+   "category": "missing-data-retention-schedule",
+   "severity": "elevated",
+   "title": "Missing Data Retention and Disposition Schedule risk at Mission Report Index"
+  },
+  {
+   "id": "missing-hardening@llm-assistant-mt1-prod",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "missing-hardening@mission-report-index",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Mission Report Index"
+  },
+  {
+   "id": "missing-identity-store",
+   "category": "missing-identity-store",
+   "severity": "none",
+   "title": "Missing Identity Store in the threat model"
+  },
+  {
+   "id": "missing-network-segmentation@mission-report-index",
+   "category": "missing-network-segmentation",
+   "severity": "elevated",
+   "title": "Missing Network Segmentation to further encapsulate and protect Mission Report Index against unrelated lower protected assets in the same network segment, which might be easier to compromise by attackers"
+  },
+  {
+   "id": "missing-vault",
+   "category": "missing-vault",
+   "severity": "elevated",
+   "title": "Missing Vault (Secret Storage) in the threat model"
+  },
+  {
+   "id": "mixed-targets-on-shared-runtime@pool-mt1-prod-apps",
+   "category": "mixed-targets-on-shared-runtime",
+   "severity": "medium",
+   "title": "Mixed Targets on Shared Runtime named Mission Team 1 Prod Apps Node Pool might enable attackers moving from one less valuable target to a more valuable one"
+  },
+  {
+   "id": "mutable-container-filesystem@embedding-endpoint-ml-prod",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "mutable-container-filesystem@llm-assistant-mt1-prod",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "mutable-container-filesystem@report-index-mt1-prod",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at Mission Team 1 Prod Report Indexer"
+  },
+  {
+   "id": "os-command-injection@embedding-endpoint-ml-prod",
+   "category": "os-command-injection",
+   "severity": "critical",
+   "title": "OS Command Injection risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "os-command-injection@llm-assistant-mt1-prod",
+   "category": "os-command-injection",
+   "severity": "critical",
+   "title": "OS Command Injection risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "search-index-abuse@mission-report-index",
+   "category": "search-index-abuse",
+   "severity": "high",
+   "title": "Search Index Risk at Mission Report Index"
+  },
+  {
+   "id": "search-query-injection@llm-assistant-mt1-prod@mission-report-index@llm-assistant-mt1-prod>report-retrieval",
+   "category": "search-query-injection",
+   "severity": "high",
+   "title": "Search Query Injection risk at Mission Team 1 Prod LLM Analyst Assistant against search engine server Mission Report Index via Report Retrieval"
+  },
+  {
+   "id": "search-query-injection@report-index-mt1-prod@mission-report-index@report-index-mt1-prod>index-writes",
+   "category": "search-query-injection",
+   "severity": "high",
+   "title": "Search Query Injection risk at Mission Team 1 Prod Report Indexer against search engine server Mission Report Index via Index Writes"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@law-kestrel-security",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "medium",
+   "title": "Security Control Tamper Resistance Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "server-side-request-forgery@llm-assistant-mt1-prod@embedding-endpoint-ml-prod@llm-assistant-mt1-prod>question-embedding",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 1 Prod LLM Analyst Assistant server-side web-requesting the target ML Prod Embedding Model Endpoint via Question Embedding"
+  },
+  {
+   "id": "server-side-request-forgery@llm-assistant-mt1-prod@foundation-model@llm-assistant-mt1-prod>completion",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 1 Prod LLM Analyst Assistant server-side web-requesting the target Azure OpenAI Foundation Model via Completion"
+  },
+  {
+   "id": "server-side-request-forgery@llm-assistant-mt1-prod@mission-report-index@llm-assistant-mt1-prod>report-retrieval",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 1 Prod LLM Analyst Assistant server-side web-requesting the target Mission Report Index via Report Retrieval"
+  },
+  {
+   "id": "server-side-request-forgery@report-index-mt1-prod@embedding-endpoint-ml-prod@report-index-mt1-prod>report-embedding",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 1 Prod Report Indexer server-side web-requesting the target ML Prod Embedding Model Endpoint via Report Embedding"
+  },
+  {
+   "id": "server-side-request-forgery@report-index-mt1-prod@mission-data-lake@report-index-mt1-prod>report-reads",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 1 Prod Report Indexer server-side web-requesting the target Mission Data Lake via Report Reads"
+  },
+  {
+   "id": "server-side-request-forgery@report-index-mt1-prod@mission-report-index@report-index-mt1-prod>index-writes",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Mission Team 1 Prod Report Indexer server-side web-requesting the target Mission Report Index via Index Writes"
+  },
+  {
+   "id": "undocumented-containment-disposition@embedding-endpoint-ml-prod",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "undocumented-containment-disposition@foundation-model",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "undocumented-containment-disposition@law-kestrel-security",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "undocumented-containment-disposition@llm-assistant-mt1-prod",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "undocumented-containment-disposition@mission-report-index",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at Mission Report Index"
+  },
+  {
+   "id": "undocumented-containment-disposition@report-index-mt1-prod",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at Mission Team 1 Prod Report Indexer"
+  },
+  {
+   "id": "unscanned-data-store@law-kestrel-security",
+   "category": "unscanned-data-store",
+   "severity": "medium",
+   "title": "Unclassified or Unscanned Data Store risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "unscanned-data-store@mission-report-index",
+   "category": "unscanned-data-store",
+   "severity": "elevated",
+   "title": "Unclassified or Unscanned Data Store risk at Mission Report Index"
+  },
+  {
+   "id": "untested-incident-response-plan",
+   "category": "untested-incident-response-plan",
+   "severity": "elevated",
+   "title": "Untested IR Plan Risk for LLM Assistant System"
+  },
+  {
+   "id": "untrusted-container-image@embedding-endpoint-ml-prod",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "untrusted-container-image@llm-assistant-mt1-prod",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at Mission Team 1 Prod LLM Analyst Assistant"
+  },
+  {
+   "id": "untrusted-container-image@report-index-mt1-prod",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at Mission Team 1 Prod Report Indexer"
+  },
+  {
+   "id": "vulnerable-outdated-dependency@embedding-endpoint-ml-prod",
+   "category": "vulnerable-outdated-dependency",
+   "severity": "high",
+   "title": "Vulnerable and Outdated Third-Party Dependency risk at ML Prod Embedding Model Endpoint"
+  },
+  {
+   "id": "vulnerable-outdated-dependency@llm-assistant-mt1-prod",
+   "category": "vulnerable-outdated-dependency",
+   "severity": "high",
+   "title": "Vulnerable and Outdated Third-Party Dependency risk at Mission Team 1 Prod LLM Analyst Assistant"
+  }
+ ]
+}

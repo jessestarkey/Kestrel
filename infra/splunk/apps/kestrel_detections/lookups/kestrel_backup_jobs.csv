@@ -4,7 +4,11 @@ dc-pki,PKI and HSMs,4h,30,high,platform-backup-operators
 dc-cyberark-vault,Privileged access platform,4h,30,high,platform-backup-operators
 dc-config-exports,Firewall rule base,4h,30,high,platform-backup-operators
 dc-dns-exports,Data center DNS,4h,30,high,platform-backup-operators
+dc-apic-exports,Data center fabric controller,24h,2880,medium,platform-backup-operators
+dc-configmgr-exports,Configuration manager site,24h,2880,medium,platform-backup-operators
+dc-aap-exports,Automation platform,24h,2880,medium,platform-backup-operators
 copies-alt-hardened,Backup repository,4h,30,high,platform-backup-operators
 copies-alt-objectlock,Backup repository,4h,30,high,platform-backup-operators
 copies-azure-arizona,Backup repository,4h,30,high,platform-backup-operators
 confluence-shared-home,Documentation platform shared home,4h,30,high,platform-backup-operators
+aap-database,Automation platform,24h,2880,medium,platform-backup-operators

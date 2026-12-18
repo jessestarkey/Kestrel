@@ -92,7 +92,9 @@ def boundary(id_, desc, type_, tags, nested=None):
 
 
 def cluster_id(spoke, cluster):
-    return f'aks-{spoke}-{cluster}'
+    # A cluster other than prod shares its name with its control plane asset (aks-<spoke>-<cluster>),
+    # and Threagile refuses a boundary and an asset with one id, so its boundary takes a suffix.
+    return f'aks-{spoke}-{cluster}' if cluster == 'prod' else f'aks-{spoke}-{cluster}-cluster'
 
 
 def cluster_label(spoke, cluster):
@@ -148,9 +150,11 @@ def clusters_and_namespaces():
 def on_premises():
     out = {}
     for x in SEGMENTS:
-        site = 'Data Center' if x['site'] == 'data_center' else 'Alternate Site'
+        # Each operating site keeps its own segments, so its number goes in the title, or os1 and os2 collide.
+        site = {'data_center': 'Data Center', 'alternate_site': 'Alternate Site'}.get(x['site']) or f'Operating Site {x["id"][2]}'
         how = ('an ACI endpoint group in an enforced VRF, reached by other segments only through the contracts the approved-flow baseline maps'
-               if x['site'] == 'data_center' else 'a zone on the alternate site firewall, under the hubs' + chr(39) + ' shared rule base')
+               if x['site'] == 'data_center' else 'a zone on the alternate site firewall, under the hubs' + chr(39) + ' shared rule base'
+               if x['site'] == 'alternate_site' else 'a zone on the site' + chr(39) + 's ground segment firewall')
         out[f'{site} {title(x["id"].split("-", 1)[1])} Segment'] = boundary(
             f'seg-{x["id"]}', f'{x["holds"]}. {x["range"]}, as {how}.', 'network-virtual-lan',
             ['zone:dmz' if x['id'] == 'it-ot-dmz' else 'zone:restricted'])
@@ -313,7 +317,9 @@ def cluster_services():
 def cluster_apps():
     out = {}
     for spoke, cfg in FLOWS['spokes'].items():
-        cluster = 'prod' if 'prod' in SPOKES[spoke]['clusters'] else 'dev'
+        # The app runs in the spoke's prod cluster, its only cluster (ML Prod's serving cluster), or its dev cluster.
+        names = list(SPOKES[spoke]['clusters'])
+        cluster = 'prod' if 'prod' in names else names[0] if len(names) == 1 else 'dev'
         for app in cfg.get('apps', []):
             t = TYPES['apps'][app['name']]
             a = dict({'id': f'{app["name"]}-{spoke}'}, **t['asset'])

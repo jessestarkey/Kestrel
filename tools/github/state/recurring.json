@@ -384,7 +384,8 @@
  "NE-2.2.4@2028-Q3": {
   "number": 1710,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhSQZZE",
-  "due": "2028-07-20"
+  "due": "2028-07-20",
+  "closed": "2028-07-20"
  },
  "ID-4.6.5@2028-Q2": {
   "number": 1711,
@@ -401,7 +402,8 @@
  "DI-1.1.5@2028-Q3": {
   "number": 1713,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhSQZkI",
-  "due": "2028-08-01"
+  "due": "2028-08-01",
+  "closed": "2028-07-31"
  },
  "ID-1.5.4@2028-H2": {
   "number": 1714,
@@ -481,7 +483,8 @@
  "RK-1.8.2@2028-07": {
   "number": 1729,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhSeGJk",
-  "due": "2028-07-31"
+  "due": "2028-07-31",
+  "closed": "2028-07-31"
  },
  "RK-1.8.2@2028-08": {
   "number": 1730,
@@ -521,7 +524,8 @@
  "GV-1.5.3@2028-07": {
   "number": 1737,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhSeHR4",
-  "due": "2028-07-31"
+  "due": "2028-07-31",
+  "closed": "2028-07-31"
  },
  "GV-1.5.3@2028-08": {
   "number": 1738,
@@ -712,5 +716,95 @@
   "number": 1775,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhSjDKM",
   "due": "2028-11-30"
+ },
+ "NE-2.2.4@2028-Q4": {
+  "number": 1776,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnYnM",
+  "due": "2028-10-20"
+ },
+ "DI-1.1.5@2028-Q4": {
+  "number": 1777,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnYrc",
+  "due": "2028-11-01"
+ },
+ "GV-4.4.4@2028-Q4": {
+  "number": 1778,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnYu0",
+  "due": "2028-12-31"
+ },
+ "AI-3.1.2@2028-Q4": {
+  "number": 1779,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnYxs",
+  "due": "2028-12-31"
+ },
+ "AI-4.4.2@2028-Q4": {
+  "number": 1780,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnY04",
+  "due": "2028-12-31"
+ },
+ "AI-4.6.2@2028-10": {
+  "number": 1781,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnY48",
+  "due": "2028-11-08"
+ },
+ "AI-4.6.2@2028-11": {
+  "number": 1782,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnY7w",
+  "due": "2028-12-08"
+ },
+ "AI-4.6.2@2028-12": {
+  "number": 1783,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnY_g",
+  "due": "2029-01-08"
+ },
+ "AI-4.8.2@2028-Q4": {
+  "number": 1784,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZC0",
+  "due": "2028-12-31"
+ },
+ "RK-3.2.2@2029": {
+  "number": 1785,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZGc",
+  "due": "2029-08-04"
+ },
+ "RC-1.5.2@2029": {
+  "number": 1786,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZJk",
+  "due": "2029-08-04"
+ },
+ "RC-1.7.2@2028-10": {
+  "number": 1787,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZMU",
+  "due": "2028-11-08"
+ },
+ "RC-1.7.2@2028-11": {
+  "number": 1788,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZRs",
+  "due": "2028-12-08"
+ },
+ "RC-1.7.2@2028-12": {
+  "number": 1789,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZV8",
+  "due": "2029-01-08"
+ },
+ "RC-3.2.1@2029": {
+  "number": 1790,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZZ4",
+  "due": "2029-08-04"
+ },
+ "RC-3.2.2@2028-Q4": {
+  "number": 1791,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZcQ",
+  "due": "2028-12-31"
+ },
+ "AP-2.2.2@2028-Q4": {
+  "number": 1792,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZes",
+  "due": "2028-12-31"
+ },
+ "NE-2.12.4@2029": {
+  "number": 1793,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhSnZiA",
+  "due": "2029-02-28"
  }
 }

@@ -1,0 +1,28 @@
+# Sessions across a KESTREL boundary on a port the PPS baseline does not register.
+# NE-2.12.3, under the CMP's appendix.
+#
+# The nightly drift job compares the deployed rules with the baseline, and this compares
+# what actually crossed. render.py builds the kestrel_ppsm lookup from
+# infra/network/ppsm.yaml, so a new entry reaches this search on the next render. A
+# session the firewall allowed that matches no registered direction, transport, and port
+# means a service is reachable that the matrix does not authorize, even on a correctly
+# configured device.
+detections:
+  - name: Boundary session on an unregistered port
+    description: A hub firewall allowed a session to or from outside KESTREL on a direction, transport, and port the PPS baseline does not register. The Security Team either registers the service under the CMP's appendix, after DISA's registry accepts it, or has the Platform Team remove the rule that allowed it. Until then the service is reachable without authorization in the matrix. NE-2.12.3.
+    search: >-
+      index=pan sourcetype="pan:traffic" action="allowed" (src_zone="outside" OR dest_zone="outside")
+      | eval direction=if(dest_zone="outside", "outbound", "inbound")
+      | lookup kestrel_ppsm direction transport dest_port OUTPUT registered
+      | where isnull(registered)
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen count values(rule) AS rule values(dvc_name) AS firewall
+      BY direction transport dest_port src_zone dest_zone
+      | table first_seen last_seen firewall rule direction transport dest_port src_zone dest_zone count
+    severity: high
+    security_domain: network
+    schedule: "20 * * * *"
+    earliest: -60m
+    suppress_fields: [direction, transport, dest_port]
+    drilldown:
+      name: Every allowed session on that port across the boundary over the last day
+      search: index=pan sourcetype="pan:traffic" action="allowed" dest_port="$dest_port$" transport="$transport$" (src_zone="outside" OR dest_zone="outside") earliest=-24h

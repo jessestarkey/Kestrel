@@ -1,0 +1,29 @@
+# OT devices identified by their network signals, held to the device register. ID-3.7.2.
+#
+# infra/identity/ot-devices.yaml registers every OT device by hardware address, class, zone,
+# and switch port, and render.py writes it into the kestrel_ot_devices lookup. The Guardian
+# sensors' asset records carry each device's address as the sensor learned it from traffic.
+# A device the register does not hold, or a registered device seen in a zone other than its
+# class's, is a finding. On the spares bench the segment lookup names no zone, so only the
+# unregistered device case applies there until the bench joins the segment plan.
+detections:
+  - name: OT device does not match its registered identity
+    description: A Guardian sensor learned a device whose hardware address the OT device register does not hold, or a registered device appeared in a zone other than the one its class is assigned. Either may be an impostor or a device moved without a change record. Fleet Operations confirms whether a maintenance window's change record explains it, and the Security Team investigates any it does not. ID-3.7.2.
+    search: >-
+      index=ot mac=*
+      | eval mac=lower(mac)
+      | lookup kestrel_ot_devices mac OUTPUT device device_class zone switch_port
+      | lookup kestrel_network_segments cidr AS ip OUTPUT segment
+      | eval seen_zone=if(like(segment, "os%"), replace(segment, "^os[0-9]+-", ""), null())
+      | where isnull(device) OR (isnotnull(seen_zone) AND seen_zone!=zone)
+      | eval reason=if(isnull(device), "unregistered device", "registered device outside its zone")
+      | stats earliest(_time) AS first_seen latest(_time) AS last_seen values(ip) AS ip values(segment) AS segment BY mac reason device device_class zone switch_port
+      | table first_seen last_seen reason mac ip segment device device_class zone switch_port
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [mac, reason]
+    drilldown:
+      name: The sensor's records for the device over the last day
+      search: index=ot mac="$mac$" earliest=-24h

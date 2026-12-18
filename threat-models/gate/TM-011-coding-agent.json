@@ -1,0 +1,481 @@
+{
+ "model": "TM-011",
+ "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
+ "run": "2028-07-31",
+ "risks": [
+  {
+   "id": "ai-agent-identity-privilege-abuse@coding-agent-plat-prod",
+   "category": "ai-agent-identity-privilege-abuse",
+   "severity": "high",
+   "title": "Agent Identity and Privilege Abuse risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-agent-memory-poisoning@coding-agent-memory",
+   "category": "ai-agent-memory-poisoning",
+   "severity": "elevated",
+   "title": "Agent Memory Poisoning Risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "ai-agent-memory-poisoning@coding-agent-plat-prod",
+   "category": "ai-agent-memory-poisoning",
+   "severity": "high",
+   "title": "Agent Memory Poisoning Risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-cross-context-bleed@coding-agent-plat-prod",
+   "category": "ai-cross-context-bleed",
+   "severity": "high",
+   "title": "Cross-Context Bleed and Over-Broad Context risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-cross-context-bleed@foundation-model",
+   "category": "ai-cross-context-bleed",
+   "severity": "elevated",
+   "title": "Cross-Context Bleed and Over-Broad Context risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "ai-excessive-agency-tool-misuse@coding-agent-plat-prod",
+   "category": "ai-excessive-agency-tool-misuse",
+   "severity": "high",
+   "title": "Excessive Agency and Tool Misuse risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-hidden-context-exposure@coding-agent-plat-prod",
+   "category": "ai-hidden-context-exposure",
+   "severity": "high",
+   "title": "Hidden Context Exposure risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-improper-output-handling@coding-agent-plat-prod",
+   "category": "ai-improper-output-handling",
+   "severity": "high",
+   "title": "Improper Output Handling risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-indirect-prompt-injection@coding-agent-plat-prod",
+   "category": "ai-indirect-prompt-injection",
+   "severity": "high",
+   "title": "Indirect Prompt Injection Risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-operational-control-gap@coding-agent-plat-prod",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-operational-control-gap@foundation-model",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "ai-sensitive-information-disclosure@coding-agent-plat-prod",
+   "category": "ai-sensitive-information-disclosure",
+   "severity": "high",
+   "title": "Sensitive Information Disclosure via Model Output risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-supply-chain-compromise@coding-agent-plat-prod",
+   "category": "ai-supply-chain-compromise",
+   "severity": "critical",
+   "title": "AI Supply Chain Compromise risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-supply-chain-compromise@coding-agent-sandboxes",
+   "category": "ai-supply-chain-compromise",
+   "severity": "high",
+   "title": "AI Supply Chain Compromise risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@coding-agent-plat-prod",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@foundation-model",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "ai-unexpected-code-execution@coding-agent-plat-prod",
+   "category": "ai-unexpected-code-execution",
+   "severity": "critical",
+   "title": "Code Execution Risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-unexpected-code-execution@coding-agent-sandboxes",
+   "category": "ai-unexpected-code-execution",
+   "severity": "high",
+   "title": "Code Execution Risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "ai-unsafe-nl-data-gateway@coding-agent-plat-prod",
+   "category": "ai-unsafe-nl-data-gateway",
+   "severity": "high",
+   "title": "Unsafe Natural-Language Data Gateway risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "ai-unsafe-nl-data-gateway@foundation-model",
+   "category": "ai-unsafe-nl-data-gateway",
+   "severity": "elevated",
+   "title": "Unsafe Natural-Language Data Gateway risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "ai-vector-store-exposure@coding-agent-memory",
+   "category": "ai-vector-store-exposure",
+   "severity": "elevated",
+   "title": "Vector Store Exposure and Embedding Inversion risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "broken-function-level-authorization@coding-agent-plat-prod",
+   "category": "broken-function-level-authorization",
+   "severity": "critical",
+   "title": "Broken Function-Level Authorization (BFLA) risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "broken-function-level-authorization@coding-agent-sandboxes",
+   "category": "broken-function-level-authorization",
+   "severity": "high",
+   "title": "Broken Function-Level Authorization (BFLA) risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "broken-function-level-authorization@foundation-model",
+   "category": "broken-function-level-authorization",
+   "severity": "high",
+   "title": "Broken Function-Level Authorization (BFLA) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "broken-object-level-authorization@coding-agent-plat-prod",
+   "category": "broken-object-level-authorization",
+   "severity": "high",
+   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "broken-object-level-authorization@coding-agent-sandboxes",
+   "category": "broken-object-level-authorization",
+   "severity": "high",
+   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "broken-object-level-authorization@foundation-model",
+   "category": "broken-object-level-authorization",
+   "severity": "high",
+   "title": "Broken Object-Level Authorization (BOLA/IDOR) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "broken-object-property-level-authorization@coding-agent-plat-prod",
+   "category": "broken-object-property-level-authorization",
+   "severity": "high",
+   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "broken-object-property-level-authorization@coding-agent-sandboxes",
+   "category": "broken-object-property-level-authorization",
+   "severity": "elevated",
+   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "broken-object-property-level-authorization@foundation-model",
+   "category": "broken-object-property-level-authorization",
+   "severity": "elevated",
+   "title": "Broken Object Property Level Authorization (Mass Assignment) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "cluster-control-plane-audit-gap@shared-runtime:pool-plat-prod-apps",
+   "category": "cluster-control-plane-audit-gap",
+   "severity": "high",
+   "title": "Container Orchestrator Control-Plane Audit Logging Gap risk at Platform Prod Apps Node Pool"
+  },
+  {
+   "id": "dangerous-container-capabilities@coding-agent-plat-prod",
+   "category": "dangerous-container-capabilities",
+   "severity": "high",
+   "title": "Dangerous Container Linux Capabilities risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "dangerous-container-capabilities@coding-agent-sandboxes",
+   "category": "dangerous-container-capabilities",
+   "severity": "elevated",
+   "title": "Dangerous Container Linux Capabilities risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "data-store-audit-detection-gap@coding-agent-memory",
+   "category": "data-store-audit-detection-gap",
+   "severity": "elevated",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "data-store-audit-detection-gap@law-kestrel-security",
+   "category": "data-store-audit-detection-gap",
+   "severity": "medium",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "insufficient-audit-logging@coding-agent-memory",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "insufficient-audit-logging@coding-agent-plat-prod",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "insufficient-audit-logging@coding-agent-sandboxes",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "insufficient-audit-logging@foundation-model",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@coding-agent-plat-prod",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@coding-agent-sandboxes",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@foundation-model",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Azure OpenAI Foundation Model"
+  },
+  {
+   "id": "missing-build-infrastructure",
+   "category": "missing-build-infrastructure",
+   "severity": "none",
+   "title": "Missing Build Infrastructure in the threat model"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-plat-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-government",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure Government"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-paas-services",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure PaaS Services"
+  },
+  {
+   "id": "missing-cloud-hardening@kestrel-cloud",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at KESTREL Cloud Boundary"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-plat-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Workloads Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-vdi-pool-developer",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at VDI Pool Developer Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-plat-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-vdi",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at VDI VNet"
+  },
+  {
+   "id": "missing-data-retention-schedule@coding-agent-memory",
+   "category": "missing-data-retention-schedule",
+   "severity": "elevated",
+   "title": "Missing Data Retention and Disposition Schedule risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "missing-data-retention-schedule@law-kestrel-security",
+   "category": "missing-data-retention-schedule",
+   "severity": "medium",
+   "title": "Missing Data Retention and Disposition Schedule risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "missing-hardening@coding-agent-memory",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "missing-hardening@coding-agent-plat-prod",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "missing-identity-store",
+   "category": "missing-identity-store",
+   "severity": "none",
+   "title": "Missing Identity Store in the threat model"
+  },
+  {
+   "id": "missing-network-segmentation@coding-agent-memory",
+   "category": "missing-network-segmentation",
+   "severity": "elevated",
+   "title": "Missing Network Segmentation to further encapsulate and protect Coding Agent Memory Index against unrelated lower protected assets in the same network segment, which might be easier to compromise by attackers"
+  },
+  {
+   "id": "mixed-targets-on-shared-runtime@pool-plat-prod-apps",
+   "category": "mixed-targets-on-shared-runtime",
+   "severity": "medium",
+   "title": "Mixed Targets on Shared Runtime named Platform Prod Apps Node Pool might enable attackers moving from one less valuable target to a more valuable one"
+  },
+  {
+   "id": "mutable-container-filesystem@coding-agent-plat-prod",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "mutable-container-filesystem@coding-agent-sandboxes",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "os-command-injection@coding-agent-plat-prod",
+   "category": "os-command-injection",
+   "severity": "critical",
+   "title": "OS Command Injection risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "search-index-abuse@coding-agent-memory",
+   "category": "search-index-abuse",
+   "severity": "elevated",
+   "title": "Search Index Risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "search-query-injection@coding-agent-plat-prod@coding-agent-memory@coding-agent-plat-prod>notes",
+   "category": "search-query-injection",
+   "severity": "high",
+   "title": "Search Query Injection risk at Platform Prod Coding Agent Service against search engine server Coding Agent Memory Index via Notes"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@law-kestrel-security",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "medium",
+   "title": "Security Control Tamper Resistance Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "server-side-request-forgery@coding-agent-plat-prod@coding-agent-memory@coding-agent-plat-prod>notes",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Platform Prod Coding Agent Service server-side web-requesting the target Coding Agent Memory Index via Notes"
+  },
+  {
+   "id": "server-side-request-forgery@coding-agent-plat-prod@coding-agent-sandboxes@coding-agent-plat-prod>sandbox-commands",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Platform Prod Coding Agent Service server-side web-requesting the target Coding Agent Sandboxes via Sandbox Commands"
+  },
+  {
+   "id": "server-side-request-forgery@coding-agent-plat-prod@foundation-model@coding-agent-plat-prod>completion",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Platform Prod Coding Agent Service server-side web-requesting the target Azure OpenAI Foundation Model via Completion"
+  },
+  {
+   "id": "server-side-request-forgery@coding-agent-plat-prod@gitlab@coding-agent-plat-prod>clone-and-push",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Platform Prod Coding Agent Service server-side web-requesting the target GitLab via Clone and Push"
+  },
+  {
+   "id": "server-side-request-forgery@coding-agent-plat-prod@kv-kestrel-plat-prod@coding-agent-plat-prod>note-hash-key",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at Platform Prod Coding Agent Service server-side web-requesting the target Platform Prod Key Vault via Note Hash Key"
+  },
+  {
+   "id": "server-side-request-forgery@coding-agent-sandboxes@package-mirror@coding-agent-sandboxes>package-pulls",
+   "category": "server-side-request-forgery",
+   "severity": "elevated",
+   "title": "Server-Side Request Forgery (SSRF) risk at Coding Agent Sandboxes server-side web-requesting the target Package Mirror via Package Pulls"
+  },
+  {
+   "id": "unchecked-deployment@gitlab",
+   "category": "unchecked-deployment",
+   "severity": "medium",
+   "title": "Unchecked Deployment risk at GitLab"
+  },
+  {
+   "id": "unchecked-deployment@package-mirror",
+   "category": "unchecked-deployment",
+   "severity": "medium",
+   "title": "Unchecked Deployment risk at Package Mirror"
+  },
+  {
+   "id": "unscanned-data-store@coding-agent-memory",
+   "category": "unscanned-data-store",
+   "severity": "elevated",
+   "title": "Unclassified or Unscanned Data Store risk at Coding Agent Memory Index"
+  },
+  {
+   "id": "unscanned-data-store@law-kestrel-security",
+   "category": "unscanned-data-store",
+   "severity": "medium",
+   "title": "Unclassified or Unscanned Data Store risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "untrusted-container-image@coding-agent-plat-prod",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at Platform Prod Coding Agent Service"
+  },
+  {
+   "id": "untrusted-container-image@coding-agent-sandboxes",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at Coding Agent Sandboxes"
+  },
+  {
+   "id": "vulnerable-outdated-dependency@coding-agent-plat-prod",
+   "category": "vulnerable-outdated-dependency",
+   "severity": "high",
+   "title": "Vulnerable and Outdated Third-Party Dependency risk at Platform Prod Coding Agent Service"
+  }
+ ]
+}

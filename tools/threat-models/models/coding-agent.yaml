@@ -1,0 +1,238 @@
+# TM-011, the coding agent (AIUC-007). Data-flow rigor.
+# build_models.py turns this spec into the model's generated fragments.
+register: TM-011
+application: Coding agent
+folder: coding-agent
+
+header: |
+  The library blocks that apply to the coding agent, chosen from its feature checklist
+  (01-metadata.yml) and its technical asset tags (05-tech-assets.yml). The agent follows
+  the OWASP agentic threat list as well as MITRE ATLAS, so its rows address memory
+  poisoning, code execution, and privilege through delegation.
+
+    ARTIFICIAL INTELLIGENCE: ai:code-execution, ai:agent-memory, and
+      ai:indirect-prompt-input on the agent, and the agent orchestrator, tool server,
+      vector store, and LLM endpoint technologies, fire. The agent uses a vendor-hosted
+      model only, so C1, C3, C6, C11.2, and C11.3 are ruled out, with the vendor covering
+      the last two. It uses no MCP server, so C10 is ruled out.
+    DEVICE AND INFRASTRUCTURE: machine:container fires on the agent and its sandboxes.
+    DATA: type:datastore fires on the memory index.
+    DETECTION: machine:container fires.
+  Identity, Network and Environment, Application, Response, and Recovery have no trigger
+  on an in-scope asset. Developers sign in at the identity-aware sign-in in front of the
+  agent's interface, and Platform Prod's Istio gateway is modeled in TM-001.
+
+x-devops-log: &law
+  to: law-kestrel-security
+  does: Diagnostic and container logs sent to the security workspace through Azure Monitor.
+  protocol: https
+  authn: token
+  authz: technical-user
+  sent: [security-logs]
+  ip: false
+  usage: devops
+  tags: [flow:platform-delivered]
+
+assets:
+  vdi-session-hosts:
+    out_of_scope: >
+      The developer VDI host pool is platform infrastructure, hardened and checked through its STIG
+      checklists rather than Application Intake. This model covers only the developer's session with
+      the agent from the pool.
+    processed: [user-input, source-code, screen-buffer]
+    links:
+      Agent Session:
+        to: istio-ingress-plat-prod
+        does: >
+          A developer works with the agent from a desktop in the developer host pool, over F54 through the
+          cloud hub, after the identity-aware sign-in, so the code stays in the desktop.
+        protocol: https
+        authn: two-factor
+        authz: end-user-identity-propagation
+        sent: [user-input]
+        recv: [source-code]
+  istio-ingress-plat-prod:
+    out_of_scope: >
+      Platform Prod's Istio ingress gateway is modeled in TM-001. This model covers only the route to
+      the coding agent's namespace.
+    processed: [user-input, source-code]
+    links:
+      Agent Route:
+        to: coding-agent-plat-prod
+        does: Routes the developer's session to the agent's namespace over mutual TLS, with the developer's identity.
+        protocol: https
+        authn: client-certificate
+        authz: end-user-identity-propagation
+        sent: [user-input]
+        recv: [source-code]
+        tags: [auth:platform-issued]
+  coding-agent-plat-prod:
+    processed: [user-input, source-code, prompts-and-responses, agent-memory, personal-access-tokens, workload-tokens]
+    links:
+      Clone and Push:
+        to: gitlab
+        does: >
+          Clones the repository and pushes the agent's branch over F39 with the developer's short-lived
+          token, which the service holds for the session. It pushes only to unprotected branches, so its
+          changes merge only through a second person's review.
+        protocol: https
+        authn: token
+        authz: end-user-identity-propagation
+        sent: [source-code, personal-access-tokens]
+        recv: [source-code]
+      Completion:
+        to: foundation-model
+        does: >
+          Sends the system prompt, the developer's request, code excerpts, recalled notes, and command
+          output to the Azure OpenAI deployment through its private endpoint (F39), with the service's
+          workload identity and no API key.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [prompts-and-responses, source-code, agent-memory, workload-tokens]
+        recv: [prompts-and-responses]
+      Sandbox Commands:
+        to: coding-agent-sandboxes
+        does: >
+          Runs each command and file action in the session's sandbox after OPA approves it through the
+          custom OpenHands security analyzer, and reads back the output.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [source-code]
+        recv: [source-code]
+      Notes:
+        to: coding-agent-memory
+        does: >
+          Recalls the repository's and the developer's notes, checking each entry's keyed hash, and writes
+          a note only when the developer asks for one or approves the agent's proposal, after OPA
+          authorizes the write and LLM Guard screens it.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [agent-memory, workload-tokens]
+        recv: [agent-memory]
+      Note Hash Key:
+        to: kv-kestrel-plat-prod
+        does: >
+          Computes and checks each note's keyed hash with a key held in the Platform Prod vault, reached
+          through its private endpoint with the service's workload identity.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [workload-secrets]
+        readonly: true
+      Agent Logs: *law
+  coding-agent-sandboxes:
+    processed: [source-code, third-party-packages]
+    links:
+      Package Pulls:
+        to: package-mirror
+        does: >
+          Pulls cached, approved packages from the package mirror, read-only and with no credential. The
+          sandbox reaches nothing else, and the mirror fetches nothing upstream for it.
+        protocol: https
+        authn: none
+        authz: none
+        recv: [third-party-packages]
+        readonly: true
+  coding-agent-memory:
+    processed: [agent-memory]
+    stored: [agent-memory]
+    links:
+      Index Logs:
+        to: law-kestrel-security
+        does: Query and indexing logs sent to the security workspace through the service's diagnostic setting.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  gitlab:
+    out_of_scope: >
+      GitLab has its own register entry, TM-002. This model covers only the agent's clones and pushes under the
+      developer's token.
+    processed: [source-code]
+    stored: [source-code]
+  package-mirror:
+    out_of_scope: >
+      The package mirror is part of Artifactory, which has its own register entry, TM-003. This model covers only the
+      sandboxes' pulls of cached packages.
+    processed: [third-party-packages]
+    stored: [third-party-packages]
+  kv-kestrel-plat-prod:
+    out_of_scope: >
+      The Platform Prod vault is modeled in TM-001. This model covers only the agent's use of its note
+      hashing key.
+    processed: [workload-secrets]
+    stored: [workload-secrets]
+  foundation-model:
+    processed: [prompts-and-responses, source-code, agent-memory]
+    links:
+      Deployment Logs:
+        to: law-kestrel-security
+        does: >
+          Request metadata and content filter results sent to the security workspace through the
+          deployment's diagnostic setting. Provider-side prompt logging is disabled.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  law-kestrel-security:
+    processed: [security-logs]
+    stored: [security-logs]
+
+boundaries:
+  azure-government: { nested: [kestrel-cloud, azure-paas-services] }
+  kestrel-cloud: { nested: [vnet-vdi, vnet-plat-prod] }
+  vnet-vdi: { nested: [snet-vdi-pool-developer] }
+  snet-vdi-pool-developer: { inside: [vdi-session-hosts] }
+  vnet-plat-prod: { nested: [snet-plat-prod-aks, snet-plat-prod-workloads] }
+  snet-plat-prod-workloads: { inside: [gitlab, package-mirror] }
+  snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
+  aks-plat-prod-prod: { nested: [ns-plat-prod-aks-istio-ingress, ns-plat-prod-coding-agent] }
+  ns-plat-prod-aks-istio-ingress: { inside: [istio-ingress-plat-prod] }
+  ns-plat-prod-coding-agent: { inside: [coding-agent-plat-prod, coding-agent-sandboxes] }
+  azure-paas-services: { inside: [foundation-model, coding-agent-memory, kv-kestrel-plat-prod, law-kestrel-security] }
+
+runtimes:
+  pool-plat-prod-apps: [istio-ingress-plat-prod, coding-agent-plat-prod, coding-agent-sandboxes]
+
+requirements:
+  Device and Infrastructure:
+    sections: [CM-14, CM-7, SC-7(21), SC-5, AC-6]
+  Artificial Intelligence:
+    sections: all
+    not_applicable:
+      AISVS C1.1: the agent trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C1.2: the agent trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C1.3: the agent trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C3.1: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.2: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.3: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.4: the agent deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.5: the agent trains no model (see the AI use and model sourcing checklist item).
+      AISVS C4.2: the agent controls no accelerators (see the AI deployment checklist item).
+      AISVS C4.3: no model in this use case runs on an edge device (see the AI deployment checklist item).
+      AISVS C5.3: the agent's notes are scoped per repository and developer, and it serves no outside tenant (see the Multi-tenancy checklist item).
+      AISVS C6.1: the agent loads no model artifact, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C6.2: the agent loads no model artifact, and OpenHands follows the program's SBOM process (see the AI use and model sourcing checklist item).
+      AISVS C7.4: the agent's merge requests cite no source, since a reviewer reads the change itself (see the Agent capabilities checklist item).
+      AISVS C10.1: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.2: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.3: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.4: the agent uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C11.2: the provider covers membership inference and inversion for the foundation model it hosts (see the AI use and model sourcing checklist item).
+      AISVS C11.3: the provider covers extraction defense for the foundation model it hosts (see the AI use and model sourcing checklist item).
+  Data:
+    sections: [ASVS V11.1, ASVS V11.2, ASVS V14.1, ASVS V14.2]
+  Detection:
+    sections: all
+    not_applicable:
+      AISVS C12.5: the agent trains no model (see the AI use and model sourcing checklist item).
