@@ -1,0 +1,523 @@
+{
+ "model": "TM-005",
+ "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
+ "run": "DATE-PENDING",
+ "risks": [
+  {
+   "id": "ai-adversarial-evasion@onboard-detection-model",
+   "category": "ai-adversarial-evasion",
+   "severity": "elevated",
+   "title": "Adversarial Evasion Against Model Decision Boundary risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-improper-output-handling@onboard-detection-model",
+   "category": "ai-improper-output-handling",
+   "severity": "high",
+   "title": "Improper Output Handling risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-inference-data-reconstruction@onboard-detection-model",
+   "category": "ai-inference-data-reconstruction",
+   "severity": "high",
+   "title": "Inference and Training-Data Reconstruction risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-model-exfiltration@federated-aggregator-ml-devtest",
+   "category": "ai-model-exfiltration",
+   "severity": "high",
+   "title": "Model Exfiltration and IP Replication risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "ai-model-exfiltration@model-training-cluster",
+   "category": "ai-model-exfiltration",
+   "severity": "high",
+   "title": "Model Exfiltration and IP Replication risk at Model Training Cluster"
+  },
+  {
+   "id": "ai-model-exfiltration@onboard-detection-model",
+   "category": "ai-model-exfiltration",
+   "severity": "high",
+   "title": "Model Exfiltration and IP Replication risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-operational-control-gap@onboard-detection-model",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-ot-actuation-boundary-gap@aircraft",
+   "category": "ai-ot-actuation-boundary-gap",
+   "severity": "high",
+   "title": "OT Actuation Boundary Risk at Aircraft"
+  },
+  {
+   "id": "ai-overreliance-trust-exploitation@onboard-detection-model",
+   "category": "ai-overreliance-trust-exploitation",
+   "severity": "elevated",
+   "title": "AI Overreliance Risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-supply-chain-compromise@onboard-detection-model",
+   "category": "ai-supply-chain-compromise",
+   "severity": "high",
+   "title": "AI Supply Chain Compromise risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@onboard-detection-model",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at Onboard Detection Model"
+  },
+  {
+   "id": "ai-training-data-model-poisoning@federated-aggregator-ml-devtest",
+   "category": "ai-training-data-model-poisoning",
+   "severity": "medium",
+   "title": "Training and Fine-Tuning Data and Model Poisoning risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "ai-training-data-model-poisoning@model-training-cluster",
+   "category": "ai-training-data-model-poisoning",
+   "severity": "elevated",
+   "title": "Training and Fine-Tuning Data and Model Poisoning risk at Model Training Cluster"
+  },
+  {
+   "id": "air-gapped-model-package-integrity-gap@federated-aggregator-ml-devtest",
+   "category": "air-gapped-model-package-integrity-gap",
+   "severity": "elevated",
+   "title": "Air-Gapped Model Integrity Risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "air-gapped-model-package-integrity-gap@it-ot-dmz",
+   "category": "air-gapped-model-package-integrity-gap",
+   "severity": "high",
+   "title": "Air-Gapped Model Integrity Risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "cluster-control-plane-audit-gap@shared-runtime:pool-ml-devtest-dev-apps",
+   "category": "cluster-control-plane-audit-gap",
+   "severity": "elevated",
+   "title": "Container Orchestrator Control-Plane Audit Logging Gap risk at ML Dev/Test Dev Apps Node Pool"
+  },
+  {
+   "id": "cui-telemetry-spillage@aircraft",
+   "category": "cui-telemetry-spillage",
+   "severity": "high",
+   "title": "CUI Telemetry Spillage risk at Aircraft"
+  },
+  {
+   "id": "cui-telemetry-spillage@it-ot-dmz",
+   "category": "cui-telemetry-spillage",
+   "severity": "high",
+   "title": "CUI Telemetry Spillage risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "dangerous-container-capabilities@federated-aggregator-ml-devtest",
+   "category": "dangerous-container-capabilities",
+   "severity": "elevated",
+   "title": "Dangerous Container Linux Capabilities risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "data-store-audit-detection-gap@it-ot-dmz",
+   "category": "data-store-audit-detection-gap",
+   "severity": "elevated",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "data-store-audit-detection-gap@law-kestrel-security",
+   "category": "data-store-audit-detection-gap",
+   "severity": "medium",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "dfars-breach-notification-gap",
+   "category": "dfars-breach-notification-gap",
+   "severity": "medium",
+   "title": "Breach Notification Gap Risk for Onboard Detection System"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@aircraft@ground-control-stations@ground-control-stations>command-uplink->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "elevated",
+   "title": "Denial-of-Service risky access of Aircraft by Ground Control Stations via Command Uplink"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@onboard-detection-model@ground-control-stations@ground-control-stations>model-load->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of Onboard Detection Model by Ground Control Stations via Model Load"
+  },
+  {
+   "id": "forensic-chain-of-custody-gap",
+   "category": "forensic-chain-of-custody-gap",
+   "severity": "medium",
+   "title": "Chain-of-Custody Gap Risk for Onboard Detection System"
+  },
+  {
+   "id": "hardcoded-credentials-secrets-sprawl@it-ot-dmz",
+   "category": "hardcoded-credentials-secrets-sprawl",
+   "severity": "high",
+   "title": "Hardcoded Credentials and Secrets Sprawl risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "insecure-session-management@aircraft",
+   "category": "insecure-session-management",
+   "severity": "high",
+   "title": "Insecure Session Management risk at Aircraft"
+  },
+  {
+   "id": "insufficient-audit-logging@aircraft",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Aircraft"
+  },
+  {
+   "id": "insufficient-audit-logging@federated-aggregator-ml-devtest",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "insufficient-audit-logging@it-ot-dmz",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "insufficient-audit-logging@model-training-cluster",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Model Training Cluster"
+  },
+  {
+   "id": "insufficient-audit-logging@onboard-detection-model",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Onboard Detection Model"
+  },
+  {
+   "id": "media-sanitization-procedure-gap@it-ot-dmz",
+   "category": "media-sanitization-procedure-gap",
+   "severity": "elevated",
+   "title": "Media Sanitization Procedure Gap risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "media-sanitization-procedure-gap@model-training-cluster",
+   "category": "media-sanitization-procedure-gap",
+   "severity": "elevated",
+   "title": "Media Sanitization Procedure Gap risk at Model Training Cluster"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@federated-aggregator-ml-devtest",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@model-training-cluster",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Model Training Cluster"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@onboard-detection-model",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Onboard Detection Model"
+  },
+  {
+   "id": "missing-build-infrastructure",
+   "category": "missing-build-infrastructure",
+   "severity": "none",
+   "title": "Missing Build Infrastructure in the threat model"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-ml-devtest-dev-cluster",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Dev/Test Dev AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-plat-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-government",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure Government"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-paas-services",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure PaaS Services"
+  },
+  {
+   "id": "missing-cloud-hardening@kestrel-cloud",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at KESTREL Cloud Boundary"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-ml-devtest-dev-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Dev/Test Dev Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-plat-prod-runners",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Runners Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-ml-devtest-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Dev/Test AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-ml-devtest-training",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Dev/Test Training Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-ml-devtest",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Dev/Test VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-plat-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod VNet"
+  },
+  {
+   "id": "missing-data-retention-schedule@it-ot-dmz",
+   "category": "missing-data-retention-schedule",
+   "severity": "elevated",
+   "title": "Missing Data Retention and Disposition Schedule risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "missing-data-retention-schedule@law-kestrel-security",
+   "category": "missing-data-retention-schedule",
+   "severity": "medium",
+   "title": "Missing Data Retention and Disposition Schedule risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "missing-endpoint-security-agents@it-ot-dmz",
+   "category": "missing-endpoint-security-agents",
+   "severity": "high",
+   "title": "Missing Endpoint Security Agents risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "missing-endpoint-security-agents@model-training-cluster",
+   "category": "missing-endpoint-security-agents",
+   "severity": "elevated",
+   "title": "Missing Endpoint Security Agents risk at Model Training Cluster"
+  },
+  {
+   "id": "missing-hardening@aircraft",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Aircraft"
+  },
+  {
+   "id": "missing-hardening@it-ot-dmz",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "missing-vault",
+   "category": "missing-vault",
+   "severity": "elevated",
+   "title": "Missing Vault (Secret Storage) in the threat model"
+  },
+  {
+   "id": "mutable-container-filesystem@federated-aggregator-ml-devtest",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "os-command-injection@federated-aggregator-ml-devtest",
+   "category": "os-command-injection",
+   "severity": "high",
+   "title": "OS Command Injection risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "os-command-injection@onboard-detection-model",
+   "category": "os-command-injection",
+   "severity": "high",
+   "title": "OS Command Injection risk at Onboard Detection Model"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@law-kestrel-security",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "medium",
+   "title": "Security Control Tamper Resistance Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "server-side-request-forgery@it-ot-dmz@mission-data-lake@it-ot-dmz>data-lake-landing",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at IT/OT DMZ Staging Servers server-side web-requesting the target Mission Data Lake via Data Lake Landing"
+  },
+  {
+   "id": "server-side-request-forgery@model-training-cluster@federated-aggregator-ml-devtest@model-training-cluster>aggregation-job",
+   "category": "server-side-request-forgery",
+   "severity": "elevated",
+   "title": "Server-Side Request Forgery (SSRF) risk at Model Training Cluster server-side web-requesting the target ML Dev/Test Federated Learning Aggregator via Aggregation Job"
+  },
+  {
+   "id": "unchecked-deployment@federated-aggregator-ml-devtest",
+   "category": "unchecked-deployment",
+   "severity": "elevated",
+   "title": "Unchecked Deployment risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "unchecked-deployment@gitlab-runners-plat-prod",
+   "category": "unchecked-deployment",
+   "severity": "medium",
+   "title": "Unchecked Deployment risk at Platform Prod GitLab Runners"
+  },
+  {
+   "id": "unchecked-deployment@model-training-cluster",
+   "category": "unchecked-deployment",
+   "severity": "elevated",
+   "title": "Unchecked Deployment risk at Model Training Cluster"
+  },
+  {
+   "id": "undocumented-containment-disposition@aircraft",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at Aircraft"
+  },
+  {
+   "id": "undocumented-containment-disposition@federated-aggregator-ml-devtest",
+   "category": "undocumented-containment-disposition",
+   "severity": "none",
+   "title": "Containment Disposition Gap Risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "undocumented-containment-disposition@it-ot-dmz",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "undocumented-containment-disposition@law-kestrel-security",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "undocumented-containment-disposition@model-training-cluster",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at Model Training Cluster"
+  },
+  {
+   "id": "undocumented-containment-disposition@onboard-detection-model",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at Onboard Detection Model"
+  },
+  {
+   "id": "unencrypted-asset@aircraft",
+   "category": "unencrypted-asset",
+   "severity": "elevated",
+   "title": "Unencrypted Technical Asset named Aircraft"
+  },
+  {
+   "id": "unencrypted-asset@it-ot-dmz",
+   "category": "unencrypted-asset",
+   "severity": "elevated",
+   "title": "Unencrypted Technical Asset named IT/OT DMZ Staging Servers missing end user individual encryption with data-with-end-user-individual-key"
+  },
+  {
+   "id": "unguarded-direct-datastore-access@gitlab-runners-plat-prod>edge-model-staging@gitlab-runners-plat-prod@it-ot-dmz",
+   "category": "unguarded-direct-datastore-access",
+   "severity": "elevated",
+   "title": "Unguarded Direct Datastore Access of IT/OT DMZ Staging Servers by Platform Prod GitLab Runners via Edge Model Staging"
+  },
+  {
+   "id": "unguarded-direct-datastore-access@ground-control-stations>staging-exchange@ground-control-stations@it-ot-dmz",
+   "category": "unguarded-direct-datastore-access",
+   "severity": "elevated",
+   "title": "Unguarded Direct Datastore Access of IT/OT DMZ Staging Servers by Ground Control Stations via Staging Exchange"
+  },
+  {
+   "id": "unhardened-os-missing-patch-management@it-ot-dmz",
+   "category": "unhardened-os-missing-patch-management",
+   "severity": "high",
+   "title": "Unhardened OS / Missing Patch Management risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "unhardened-os-missing-patch-management@model-training-cluster",
+   "category": "unhardened-os-missing-patch-management",
+   "severity": "high",
+   "title": "Unhardened OS / Missing Patch Management risk at Model Training Cluster"
+  },
+  {
+   "id": "unscanned-data-store@it-ot-dmz",
+   "category": "unscanned-data-store",
+   "severity": "elevated",
+   "title": "Unclassified or Unscanned Data Store risk at IT/OT DMZ Staging Servers"
+  },
+  {
+   "id": "unscanned-data-store@law-kestrel-security",
+   "category": "unscanned-data-store",
+   "severity": "medium",
+   "title": "Unclassified or Unscanned Data Store risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "untested-incident-response-plan",
+   "category": "untested-incident-response-plan",
+   "severity": "elevated",
+   "title": "Untested IR Plan Risk for Onboard Detection System"
+  },
+  {
+   "id": "untrusted-container-image@federated-aggregator-ml-devtest",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "vulnerable-outdated-dependency@federated-aggregator-ml-devtest",
+   "category": "vulnerable-outdated-dependency",
+   "severity": "high",
+   "title": "Vulnerable and Outdated Third-Party Dependency risk at ML Dev/Test Federated Learning Aggregator"
+  },
+  {
+   "id": "vulnerable-outdated-dependency@onboard-detection-model",
+   "category": "vulnerable-outdated-dependency",
+   "severity": "high",
+   "title": "Vulnerable and Outdated Third-Party Dependency risk at Onboard Detection Model"
+  },
+  {
+   "id": "wrong-communication-link-content@aircraft@aircraft>payload-frames",
+   "category": "wrong-communication-link-content",
+   "severity": "none",
+   "title": "Wrong Communication Link Content (protocol type \"local-file-access\" does not match target technology type \"ai-model-serving/ai\": expected \"local-file-system\") at Aircraft regarding communication link Payload Frames"
+  },
+  {
+   "id": "wrong-communication-link-content@onboard-detection-model@onboard-detection-model>operator-cues",
+   "category": "wrong-communication-link-content",
+   "severity": "none",
+   "title": "Wrong Communication Link Content (protocol type \"local-file-access\" does not match target technology type \"iot-device\": expected \"local-file-system\") at Onboard Detection Model regarding communication link Operator Cues"
+  }
+ ]
+}

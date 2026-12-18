@@ -41,6 +41,10 @@ MEDIUM_DAYS = 180
 
 
 def day(v):
+    # DATE-PENDING is a lane's placeholder for a review the coordinator dates. Until it is
+    # filled it reads as the clock's date.
+    if str(v).strip() == 'DATE-PENDING':
+        return datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
     return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
 
 

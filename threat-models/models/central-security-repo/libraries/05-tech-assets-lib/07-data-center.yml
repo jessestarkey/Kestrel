@@ -667,3 +667,86 @@ technical_assets:
     data_assets_stored: []
     data_formats_accepted: []
     communication_links: {}
+
+  # component: Mission data lake
+  Data Lake Sanitizing Pipeline:
+    id: sanitizing-pipeline
+    description: >
+      The pipeline each mission team's data lake zone runs before data leaves it, removing identifying
+      text and blurring the people the person-detection model finds, for partner releases and for the
+      team's dev/test spoke. A Data Team reviewer blurs or crops people by hand until the model is certified.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ai
+    technologies:
+      - ai-model-serving
+    tags:
+      - data:pii
+      - data:release-candidate
+      - ai:decision-support-output
+      - ai:model-package-signed
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Data Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: >
+      Confidentiality (Strictly-Confidential): Reads raw imagery with people and identifying text in it.
+
+      Integrity (Critical): A missed person reaches a partner release or a dev/test spoke unblurred.
+
+      Availability (Important): Releases and dev/test data wait while it is down.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: true
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Security monitoring platform
+  Alert Triage Service:
+    id: alert-triage-service
+    description: >
+      The Security Team's service in the security monitoring segment that Splunk SOAR calls with an alert's
+      content. It sends the content to the foundation model over F32 and returns a summary the analyst
+      on duty reads beside the alert. It takes no action and holds no response role.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ai
+    technologies:
+      - ai-security-agent
+    tags:
+      - ai:indirect-prompt-input
+      - ai:decision-support-output
+      - ai:output-confidence-disclosed
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: Security Team
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Alert content names hosts, accounts, and indicators.
+
+      Integrity (Important): A misleading summary could steer an analyst away from a real incident.
+
+      Availability (Operational): Analysts triage alerts without summaries while it is down.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: true
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}

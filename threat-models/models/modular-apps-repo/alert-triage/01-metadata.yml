@@ -1,0 +1,76 @@
+threagile_version: 1.0.0
+
+title: Alert Triage Threat Model
+
+date: DATE-PENDING
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  AI-assisted alert triage summarizes each new notable event in Splunk for the analyst on duty, with a
+  suggested priority and the evidence behind it (AIUC-006, Low tier). A Splunk SOAR playbook sends the event's
+  fields and raw events to a small triage service in the security monitoring segment, which asks the Azure
+  OpenAI foundation model for the summary over F32. The summary sits beside the alert and changes nothing: the
+  analyst still triages, and the service closes, suppresses, or escalates no alert. This model covers the
+  triage service and its call to the foundation model. It is modeled at data-flow rigor, since the service
+  reaches no partner, no aircraft, and no agent.
+
+mission_criticality: administrative
+
+threat_landscape:
+  description: >
+    The main threat is indirect prompt injection through the alert content itself (AML.T0051.001). An attacker
+    controls much of what lands in a log, such as a user agent, a file name, or a command line. An injection
+    could make the summary call a real attack benign, which matters most if analysts come to trust the
+    summaries (overreliance). Second, security logs leaking through telemetry or the provider (AML.T0024).
+    Third, an attacker flooding Splunk with crafted events to exhaust the service's quota and leave real
+    alerts unsummarized (AML.T0029). The service holds no tool or privilege, so an injection can mislead an
+    analyst but cannot act.
+  images:
+
+technical_overview:
+  description: >
+    When Splunk Enterprise Security raises a notable event, a SOAR playbook sends its fields and raw events to
+    the triage service over TLS inside the security monitoring segment. The service marks the alert content as
+    untrusted data in its prompt. It sends the system prompt and the content to the Azure OpenAI deployment
+    over F32, through the circuit, the IPsec tunnel between the hubs, and the private endpoint, with its
+    workload identity. The service returns the summary to the playbook, which attaches it to the event with a
+    label that it is AI-generated. The service sends each request's metadata, but no prompt text, to Splunk's
+    HTTP Event Collector.
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml, starting from the intake
+  # record ai-alert-triage.yaml. The model confirms the record's answers marked
+  # [ANSWER REQUIRED]. It records the virtual machine the service runs on and its
+  # workload identity, which the record left out.
+  # ==============================================================================
+
+  "Feature: Authentication mechanisms": "Certificates or hardware keys"
+  "Feature: Session model": "Application sessions"
+  "Feature: OAuth, OIDC, and SAML roles": "None"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Virtual machines, Managed or serverless platform services, Workload identity for cloud or platform APIs"
+  "Feature: Users and exposure": "Internal users"
+  "Feature: Authorization boundary crossings": "None"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "None"
+  "Feature: Code execution and deserialization": "None"
+  "Feature: Interfaces exposed": "Internal or service-to-service API"
+  "Feature: Content handling": "None"
+  "Feature: Platform features": "None"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Custom-developed code"
+  "Feature: AI use and model sourcing": "Vendor-hosted model, Model served in production"
+  "Feature: AI deployment": "None"
+  "Feature: Agent capabilities": "None"
+  "Feature: AI inputs and outputs": "External content read by the model"
+  "Feature: In-use and client-side data": "None"
+  "Feature: Sensitive data handled": "None"
+  "Feature: Vendor-hosted or SaaS components": "Yes"
+  "Feature: Data that requires backup": "No"

@@ -64,6 +64,8 @@ technical_assets:
     justification_out_of_scope:
     size: service
     technology: artifact-registry
+    technologies:
+    - ai-model-registry
     tags:
       - feature:file-upload-processing
       - mgmt:self-managed-identity
@@ -117,6 +119,83 @@ technical_assets:
       Integrity (Critical): A poisoned package reaches every build.
 
       Availability (Important): Builds that need new packages wait.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Coding agent service
+  Coding Agent Sandboxes:
+    id: coding-agent-sandboxes
+    description: >
+      The per-session sandbox containers in which the coding agent runs the commands and code it writes.
+      Each reaches only Artifactory's cached packages, read-only, and holds no credential.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: ai
+    technologies:
+      - ai-tool-server
+    tags:
+      - ai:code-execution
+    internet: false
+    machine: container
+    encryption: none
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Holds a clone of the repository the developer works on.
+
+      Integrity (Important): A tampered sandbox changes the code and test results the agent reports.
+
+      Availability (Operational): Sessions stop without it, and developers work without the agent.
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: []
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links: {}
+
+  # component: Coding agent service
+  Coding Agent Memory Index:
+    id: coding-agent-memory
+    description: >
+      The Azure AI Search index, under a customer-managed key, holding the coding agent's notes per
+      repository and per developer. Only the coding agent service's identity reaches it.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: search-index
+    technologies:
+      - ai-vector-store
+    tags:
+      - ai:agent-memory
+      - mgmt:csp-managed
+    internet: false
+    machine: serverless
+    encryption: transparent
+    owner: Platform Team
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: >
+      Confidentiality (Confidential): Notes describe repositories and developers' working preferences.
+
+      Integrity (Critical): A poisoned note steers every later session that recalls it.
+
+      Availability (Operational): Sessions run without recalled notes when it is down.
     multi_tenant: false
     redundant: true
     custom_developed_parts: false

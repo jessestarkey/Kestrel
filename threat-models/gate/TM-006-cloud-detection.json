@@ -1,0 +1,457 @@
+{
+ "model": "TM-006",
+ "engine_commit": "580d152266159e6adb13f0eaaa7eb82e8f107118",
+ "run": "DATE-PENDING",
+ "risks": [
+  {
+   "id": "ai-adversarial-evasion@detection-serving-ml-prod",
+   "category": "ai-adversarial-evasion",
+   "severity": "high",
+   "title": "Adversarial Evasion Against Model Decision Boundary risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "ai-improper-output-handling@detection-serving-ml-prod",
+   "category": "ai-improper-output-handling",
+   "severity": "high",
+   "title": "Improper Output Handling risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "ai-inference-data-reconstruction@detection-serving-ml-prod",
+   "category": "ai-inference-data-reconstruction",
+   "severity": "high",
+   "title": "Inference and Training-Data Reconstruction risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "ai-model-exfiltration@model-training-cluster",
+   "category": "ai-model-exfiltration",
+   "severity": "high",
+   "title": "Model Exfiltration and IP Replication risk at Model Training Cluster"
+  },
+  {
+   "id": "ai-operational-control-gap@detection-serving-ml-prod",
+   "category": "ai-operational-control-gap",
+   "severity": "elevated",
+   "title": "AI Operational Control Gap risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "ai-overreliance-trust-exploitation@detection-serving-ml-prod",
+   "category": "ai-overreliance-trust-exploitation",
+   "severity": "high",
+   "title": "AI Overreliance Risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "ai-supply-chain-compromise@detection-serving-ml-prod",
+   "category": "ai-supply-chain-compromise",
+   "severity": "critical",
+   "title": "AI Supply Chain Compromise risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "ai-telemetry-prompt-log-leakage@detection-serving-ml-prod",
+   "category": "ai-telemetry-prompt-log-leakage",
+   "severity": "high",
+   "title": "AI Telemetry and Prompt-Log Leakage risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "ai-training-data-model-poisoning@model-training-cluster",
+   "category": "ai-training-data-model-poisoning",
+   "severity": "high",
+   "title": "Training and Fine-Tuning Data and Model Poisoning risk at Model Training Cluster"
+  },
+  {
+   "id": "cluster-control-plane-audit-gap@shared-runtime:pool-ml-prod-apps",
+   "category": "cluster-control-plane-audit-gap",
+   "severity": "high",
+   "title": "Container Orchestrator Control-Plane Audit Logging Gap risk at ML Prod Serving Apps Node Pool"
+  },
+  {
+   "id": "cui-telemetry-spillage@istio-ingress-ml-prod-serving",
+   "category": "cui-telemetry-spillage",
+   "severity": "elevated",
+   "title": "CUI Telemetry Spillage risk at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "dangerous-container-capabilities@detection-serving-ml-prod",
+   "category": "dangerous-container-capabilities",
+   "severity": "high",
+   "title": "Dangerous Container Linux Capabilities risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "dangerous-container-capabilities@istio-ingress-ml-prod-serving",
+   "category": "dangerous-container-capabilities",
+   "severity": "elevated",
+   "title": "Dangerous Container Linux Capabilities risk at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "data-store-audit-detection-gap@law-kestrel-security",
+   "category": "data-store-audit-detection-gap",
+   "severity": "medium",
+   "title": "Data Store Audit Logging and Anomalous Access Detection Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "deprecated-tls-weak-ciphers@istio-ingress-ml-prod-serving",
+   "category": "deprecated-tls-weak-ciphers",
+   "severity": "medium",
+   "title": "Weak TLS Configuration Risk at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "dfars-breach-notification-gap",
+   "category": "dfars-breach-notification-gap",
+   "severity": "medium",
+   "title": "Breach Notification Gap Risk for Cloud Detection System"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@detection-serving-ml-prod@analyst-portal-mt1-prod@analyst-portal-mt1-prod>eo-ir-inference->istio-ingress-ml-prod-serving>detection-route",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of ML Prod Detection Model Serving by Mission Team 1 Prod Analyst Portal via EO/IR Inference forwarded via ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@detection-serving-ml-prod@signals-workbench-mt2-prod@signals-workbench-mt2-prod>rf-inference->istio-ingress-ml-prod-serving>detection-route",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of ML Prod Detection Model Serving by Mission Team 2 Prod Signals Workbench via RF Inference forwarded via ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@istio-ingress-ml-prod-serving@analyst-portal-mt1-prod@analyst-portal-mt1-prod>eo-ir-inference->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of ML Prod Serving Istio Ingress Gateway by Mission Team 1 Prod Analyst Portal via EO/IR Inference"
+  },
+  {
+   "id": "dos-risky-access-across-trust-boundary@istio-ingress-ml-prod-serving@signals-workbench-mt2-prod@signals-workbench-mt2-prod>rf-inference->",
+   "category": "dos-risky-access-across-trust-boundary",
+   "severity": "medium",
+   "title": "Denial-of-Service risky access of ML Prod Serving Istio Ingress Gateway by Mission Team 2 Prod Signals Workbench via RF Inference"
+  },
+  {
+   "id": "fips-non-compliant-cryptography@istio-ingress-ml-prod-serving",
+   "category": "fips-non-compliant-cryptography",
+   "severity": "medium",
+   "title": "FIPS Compliance Check at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "forensic-chain-of-custody-gap",
+   "category": "forensic-chain-of-custody-gap",
+   "severity": "medium",
+   "title": "Chain-of-Custody Gap Risk for Cloud Detection System"
+  },
+  {
+   "id": "insufficient-audit-logging@detection-serving-ml-prod",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "insufficient-audit-logging@istio-ingress-ml-prod-serving",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "insufficient-audit-logging@model-training-cluster",
+   "category": "insufficient-audit-logging",
+   "severity": "elevated",
+   "title": "Insufficient Security Event Logging (AU-2 / AU-6 Gap) risk at Model Training Cluster"
+  },
+  {
+   "id": "media-sanitization-procedure-gap@model-training-cluster",
+   "category": "media-sanitization-procedure-gap",
+   "severity": "elevated",
+   "title": "Media Sanitization Procedure Gap risk at Model Training Cluster"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@detection-serving-ml-prod",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "mishandling-exceptional-conditions@model-training-cluster",
+   "category": "mishandling-exceptional-conditions",
+   "severity": "elevated",
+   "title": "Mishandling of Exceptional Conditions risk at Model Training Cluster"
+  },
+  {
+   "id": "missing-build-infrastructure",
+   "category": "missing-build-infrastructure",
+   "severity": "none",
+   "title": "Missing Build Infrastructure in the threat model"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-ml-prod-serving-cluster",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod Serving AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-mt1-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-mt2-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@aks-plat-prod-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Cluster"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-government",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure Government"
+  },
+  {
+   "id": "missing-cloud-hardening@azure-paas-services",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Azure PaaS Services"
+  },
+  {
+   "id": "missing-cloud-hardening@kestrel-cloud",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at KESTREL Cloud Boundary"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-ml-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod Serving Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-mt1-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-mt2-prod-apps",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod Apps Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@pool-plat-prod-runners",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Runners Node Pool"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-ml-devtest-training",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Dev/Test Training Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-ml-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-mt1-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-mt2-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-aks",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod AKS Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@snet-plat-prod-workloads",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod Workloads Subnet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-ml-devtest",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Dev/Test VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-ml-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at ML Prod VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-mt1-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 1 Prod VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-mt2-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Mission Team 2 Prod VNet"
+  },
+  {
+   "id": "missing-cloud-hardening@vnet-plat-prod",
+   "category": "missing-cloud-hardening",
+   "severity": "elevated",
+   "title": "Missing Cloud Hardening risk at Platform Prod VNet"
+  },
+  {
+   "id": "missing-data-retention-schedule@law-kestrel-security",
+   "category": "missing-data-retention-schedule",
+   "severity": "medium",
+   "title": "Missing Data Retention and Disposition Schedule risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "missing-endpoint-security-agents@model-training-cluster",
+   "category": "missing-endpoint-security-agents",
+   "severity": "high",
+   "title": "Missing Endpoint Security Agents risk at Model Training Cluster"
+  },
+  {
+   "id": "missing-hardening@detection-serving-ml-prod",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "missing-hardening@model-training-cluster",
+   "category": "missing-hardening",
+   "severity": "elevated",
+   "title": "Missing Hardening risk at Model Training Cluster"
+  },
+  {
+   "id": "missing-vault",
+   "category": "missing-vault",
+   "severity": "elevated",
+   "title": "Missing Vault (Secret Storage) in the threat model"
+  },
+  {
+   "id": "mixed-targets-on-shared-runtime@pool-ml-prod-apps",
+   "category": "mixed-targets-on-shared-runtime",
+   "severity": "medium",
+   "title": "Mixed Targets on Shared Runtime named ML Prod Serving Apps Node Pool might enable attackers moving from one less valuable target to a more valuable one"
+  },
+  {
+   "id": "mutable-container-filesystem@detection-serving-ml-prod",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "mutable-container-filesystem@istio-ingress-ml-prod-serving",
+   "category": "mutable-container-filesystem",
+   "severity": "elevated",
+   "title": "Mutable Container Filesystem risk at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "os-command-injection@detection-serving-ml-prod",
+   "category": "os-command-injection",
+   "severity": "critical",
+   "title": "OS Command Injection risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "security-control-tamper-resistance-gap@law-kestrel-security",
+   "category": "security-control-tamper-resistance-gap",
+   "severity": "medium",
+   "title": "Security Control Tamper Resistance Gap risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "server-side-request-forgery@detection-serving-ml-prod@artifactory@detection-serving-ml-prod>model-pull",
+   "category": "server-side-request-forgery",
+   "severity": "high",
+   "title": "Server-Side Request Forgery (SSRF) risk at ML Prod Detection Model Serving server-side web-requesting the target Artifactory via Model Pull"
+  },
+  {
+   "id": "unchecked-deployment@artifactory",
+   "category": "unchecked-deployment",
+   "severity": "medium",
+   "title": "Unchecked Deployment risk at Artifactory"
+  },
+  {
+   "id": "unchecked-deployment@gitlab-runners-plat-prod",
+   "category": "unchecked-deployment",
+   "severity": "medium",
+   "title": "Unchecked Deployment risk at Platform Prod GitLab Runners"
+  },
+  {
+   "id": "unchecked-deployment@model-training-cluster",
+   "category": "unchecked-deployment",
+   "severity": "high",
+   "title": "Unchecked Deployment risk at Model Training Cluster"
+  },
+  {
+   "id": "undocumented-containment-disposition@detection-serving-ml-prod",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "undocumented-containment-disposition@istio-ingress-ml-prod-serving",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "undocumented-containment-disposition@law-kestrel-security",
+   "category": "undocumented-containment-disposition",
+   "severity": "medium",
+   "title": "Containment Disposition Gap Risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "undocumented-containment-disposition@model-training-cluster",
+   "category": "undocumented-containment-disposition",
+   "severity": "elevated",
+   "title": "Containment Disposition Gap Risk at Model Training Cluster"
+  },
+  {
+   "id": "unhardened-os-missing-patch-management@model-training-cluster",
+   "category": "unhardened-os-missing-patch-management",
+   "severity": "high",
+   "title": "Unhardened OS / Missing Patch Management risk at Model Training Cluster"
+  },
+  {
+   "id": "unscanned-data-store@law-kestrel-security",
+   "category": "unscanned-data-store",
+   "severity": "medium",
+   "title": "Unclassified or Unscanned Data Store risk at Security Log Analytics Workspace"
+  },
+  {
+   "id": "untested-incident-response-plan",
+   "category": "untested-incident-response-plan",
+   "severity": "elevated",
+   "title": "Untested IR Plan Risk for Cloud Detection System"
+  },
+  {
+   "id": "untrusted-container-image@detection-serving-ml-prod",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at ML Prod Detection Model Serving"
+  },
+  {
+   "id": "untrusted-container-image@istio-ingress-ml-prod-serving",
+   "category": "untrusted-container-image",
+   "severity": "high",
+   "title": "Untrusted Container Image Supply Chain risk at ML Prod Serving Istio Ingress Gateway"
+  },
+  {
+   "id": "vulnerable-outdated-dependency@detection-serving-ml-prod",
+   "category": "vulnerable-outdated-dependency",
+   "severity": "high",
+   "title": "Vulnerable and Outdated Third-Party Dependency risk at ML Prod Detection Model Serving"
+  }
+ ]
+}

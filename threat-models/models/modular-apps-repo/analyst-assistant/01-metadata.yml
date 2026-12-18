@@ -1,0 +1,79 @@
+threagile_version: 1.0.0
+
+title: LLM Assistant Threat Model
+
+date: DATE-PENDING
+
+author:
+  name: Jordan Ellery
+  role: PMO ISSE
+
+management_summary_comment: >
+  The LLM analyst assistant answers imagery and signals analysts' questions from finished mission reports of
+  both teams, citing the reports it drew on (AIUC-004, Moderate tier). It retrieves report excerpts from the
+  mission report index and sends them with the question to the Azure OpenAI foundation model deployment in ML
+  Prod. Its answers inform analysis but never act, and an analyst reads the cited reports before relying on
+  one. This model covers the assistant, the indexer that builds its index, the index, the embedding endpoint,
+  and the foundation model deployment as Mission Team 1 deploys them. It is modeled at data-flow rigor, since
+  the assistant reaches no partner, no aircraft, and no agent.
+
+mission_criticality: mission-essential
+
+threat_landscape:
+  description: >
+    The main threats follow MITRE ATLAS and the OWASP LLM risks. First, indirect prompt injection through a
+    report in the index (AML.T0051.001), since reports include analyst text and IL6 releases KESTREL treats as
+    untrusted. Second, retrieval that returns a report the analyst may not see, such as a partner-restricted
+    or other-vendor report, through the shared index (AML.T0057). Third, prompts that leak through telemetry
+    or the provider (AML.T0024), and overreliance on a fluent but wrong answer. Direct jailbreaks by an
+    analyst (AML.T0054) matter less, since every analyst is cleared and the assistant holds no tool or
+    privilege to misuse.
+  images:
+
+technical_overview:
+  description: >
+    An analyst asks a question in the analyst portal, which passes it with the analyst's identity to the
+    assistant's namespace over mutual TLS. The assistant, built on Semantic Kernel, embeds the question at the
+    embedding endpoint in ML Prod (F16). It searches the mission report index in Azure AI Search through its
+    private endpoint, with the analyst's entitlements as a filter. It then sends the system prompt, the
+    question, and the retrieved excerpts to the Azure OpenAI deployment through its private endpoint (F9).
+    Each call uses the assistant's workload identity, and no API key exists. The indexer reads new finished
+    reports from the shared report zone over F8, embeds their chunks, and writes them with their source and
+    release markings into the index. The answer returns as plain text with its citations.
+  images:
+
+questions:
+
+  # ==============================================================================
+  # Answers for the feature checklist in 01-metadata-lib.yml, starting from the intake
+  # record ai-analyst-assistant.yaml. The model confirms the record's answers marked
+  # [ANSWER REQUIRED]. It adds the retrieved reports as external content and the
+  # answers as output for consequential decisions, which the record left out. It also
+  # corrects the record's host, since the assistant runs in Mission Team 1 Prod and only
+  # calls the foundation model in ML Prod.
+  # ==============================================================================
+
+  "Feature: Authentication mechanisms": "Enterprise IdP"
+  "Feature: Session model": "IdP-issued tokens"
+  "Feature: OAuth, OIDC, and SAML roles": "None"
+  "Feature: Administrative and support access": "Administrative interface"
+  "Feature: Multi-tenancy": "None"
+  "Feature: Compute and workload identity": "Containers, Managed or serverless platform services, Workload identity for cloud or platform APIs"
+  "Feature: Users and exposure": "Internal users"
+  "Feature: Authorization boundary crossings": "None"
+  "Feature: Cross-domain solution roles": "None"
+  "Feature: Browser and VDI access": "None"
+  "Feature: Code execution and deserialization": "None"
+  "Feature: Interfaces exposed": "Internal or service-to-service API, Search over an index"
+  "Feature: Content handling": "None"
+  "Feature: Platform features": "None"
+  "Feature: User-facing flows that could be automated at scale": "No"
+  "Feature: Development and delivery": "Custom-developed code, CI/CD pipeline the team runs, Container images the team builds"
+  "Feature: AI use and model sourcing": "Vendor-hosted model, Self-hosted model, Model served in production"
+  "Feature: AI deployment": "None"
+  "Feature: Agent capabilities": "Memory or RAG index, Source citation in output"
+  "Feature: AI inputs and outputs": "Prompts from end users, External content read by the model, Output used for consequential decisions"
+  "Feature: In-use and client-side data": "None"
+  "Feature: Sensitive data handled": "None"
+  "Feature: Vendor-hosted or SaaS components": "Yes"
+  "Feature: Data that requires backup": "No"

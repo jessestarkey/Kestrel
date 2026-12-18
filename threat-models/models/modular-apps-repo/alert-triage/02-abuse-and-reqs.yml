@@ -1,0 +1,409 @@
+# ==============================================================================
+# Abuse Cases and Security Requirements
+# AI-assisted alert triage
+# Source library: 02-abuse-and-reqs-lib.yml
+# ==============================================================================
+# The library blocks that apply to AI-assisted alert triage, chosen from its feature
+# checklist (01-metadata.yml) and its technical asset tags (05-tech-assets.yml).
+#
+#   ARTIFICIAL INTELLIGENCE: ai:indirect-prompt-input on the triage service, and the AI
+#     security agent and LLM endpoint technologies, fire. The service uses a vendor-hosted
+#     model only, so C1, C3, C6, C11.2, and C11.3 are ruled out, with the vendor covering
+#     the last two. It calls no tool, keeps no memory, and cites no source, so C7.4, C8,
+#     C9, and C10 are ruled out.
+#   DEVICE AND INFRASTRUCTURE: machine:virtual fires on the triage service.
+# Identity, Network and Environment, Application, Data, Detection, Response, and
+# Recovery have no trigger on an in-scope asset. Analysts read the summaries in Splunk,
+# which has its own register entry, TM-013.
+# ==============================================================================
+abuse_cases:
+
+  # ----------------------------------------------------------------------------
+  # DEVICE AND INFRASTRUCTURE
+  # ----------------------------------------------------------------------------
+
+  "AC-6(1): Kubernetes Service Account Token Theft": >
+    As an attacker with local file access inside a pod, I want to extract the automatically
+    mounted ServiceAccount token, so that I can authenticate to the Kubernetes API server,
+    enumerate the cluster, and steal platform secrets.
+
+  "AC-17: Administrative Interface Brute-Force and Credential Stuffing": >
+    As an attacker who can reach the VM management subnet, I want to brute-force the SSH or
+    RDP interfaces, so that I gain OS-level access and bypass the application-layer
+    controls.
+
+  "SI-2: Persistent Rootkit and Malware Installation": >
+    As an attacker with local user access to a VM, I want to exploit an unpatched OS
+    vulnerability to escalate to root, so that I can install persistent malware that
+    survives reboots and evades file-integrity monitoring.
+
+  "AC-6(5): Lateral Movement via Local Managed Identity": >
+    As an attacker on a compromised VM, I want to steal the VM's managed identity token from
+    the instance metadata service, so that I can move into the other cloud resources (such
+    as key vaults and storage accounts) that the identity can reach.
+
+  "SC-28: Offline Data Disk Exfiltration": >
+    As a malicious platform administrator, I want to snapshot or detach a VM's data disk and
+    mount it on a rogue VM, so that I can analyze it offline and steal mission data without
+    triggering OS-level logging.
+
+  # ----------------------------------------------------------------------------
+  # ARTIFICIAL INTELLIGENCE
+  # ----------------------------------------------------------------------------
+
+  "AISVS C2.1: Direct Prompt Injection and LLM Jailbreak": >
+    As an attacker, I want to craft adversarial inputs that override the system prompt or
+    bypass the safety guardrails, so that I can extract confidential instructions, enumerate
+    the model's capabilities, or coerce it into unauthorized actions on connected tools.
+
+  "AISVS C2.1: Indirect Prompt Injection via External Content": >
+    As an attacker, I want to embed instructions in documents, emails, or web pages that an
+    LLM later retrieves and interprets, so that I can hijack the model's context, exfiltrate
+    session data, or trigger unauthorized tool actions with no direct user interaction.
+
+  "AISVS C5.2: Vendor Model API Data Exposure via Overlooked RAG Context": >
+    As a malicious insider or negligent operator, I want to send CUI or other inappropriate
+    content, including RAG context passed along with the prompt, to a vendor-hosted model
+    API that has no transmission restriction or confirmed training opt-out, so that the
+    content reaches a third party with no technical control to stop it.
+
+  "AISVS C7.3: AI-Triggered Actuation Without Human Authorization": >
+    As an attacker who has manipulated a model's output through adversarial input or a
+    hallucination, I want that output to reach an OT actuator or safety-critical process
+    with no unbypassable human gate in the way, so that a model failure becomes a physical
+    safety incident.
+
+security_requirements:
+
+  # ----------------------------------------------------------------------------
+  # DEVICE AND INFRASTRUCTURE
+  # ----------------------------------------------------------------------------
+
+  "AC-6: Least-Privilege Workload and Node Identity": |
+    1 | Default Kubernetes ServiceAccount tokens MUST NOT be auto-mounted (automountServiceAccountToken: false) unless the workload explicitly requires K8s API access. | 1
+    2 | VM and node managed identities MUST adhere to least privilege, and broad Contributor-equivalent access to subscriptions/accounts or VNets/VPCs MUST NOT be granted. | 2
+    3 | Instance metadata service access MUST enforce the token-bound variant (such as IMDSv2) to mitigate SSRF-based token theft. | 2
+
+  "CM-6: Hardened Baseline Operating System Configuration": |
+    1 | All VMs and node images MUST be provisioned from approved, hardened base images. | 1
+    2 | OS configuration MUST comply with the latest applicable DISA STIG or an equivalent vendor-published hardening baseline prior to entering the production boundary. | 2
+
+  "SI-2: Automated Vulnerability and Patch Management": |
+    1 | VMs and node images MUST be enrolled in an automated patch management system. | 1
+    2 | Critical CVEs MUST be remediated within 7 days and High CVEs within 21 days per USCYBERCOM directives. | 2
+
+  "SI-4: Continuous Endpoint Monitoring": |
+    1 | All VMs MUST have mandatory endpoint security agents (EDR, HBSS-equivalent) installed, active, and reporting health status. | 1
+
+  "AC-17: Secure Administrative Access (JIT and Bastion)": |
+    1 | Direct internet-inbound administrative access (SSH port 22, RDP port 3389) is strictly prohibited. | 1
+    2 | All administrative access MUST route through an authorized chokepoint (such as a cloud-native bastion service) and enforce JIT access controls requiring MFA and explicit approval. | 2
+
+  "SC-28: Host-Level Data-at-Rest Encryption": |
+    1 | All virtual disks (OS, Data, and Ephemeral) MUST be encrypted at rest using a platform disk-encryption service or host-based encryption. | 1
+    2 | Encryption MUST use FIPS 140-2/3 validated modules, with keys managed via the enterprise key vault. | 3
+
+  # ----------------------------------------------------------------------------
+  # ARTIFICIAL INTELLIGENCE
+  # ----------------------------------------------------------------------------
+
+  "AISVS C1.1: Training Data Origin & Data Security": |
+    Not applicable: the service trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+
+  "AISVS C1.2: Data Labeling and Annotation Security": |
+    Not applicable: the service trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+
+  "AISVS C1.3: Training Data Quality and Security Assurance": |
+    Not applicable: the service trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+
+  "AISVS C2.1: Prompt Injection Defenses": |
+    2.1.1 | Verify that input normalization is applied before tokenization or embedding. | 1
+    2.1.2 | Verify that encoding and representation smuggling in inputs is detected and mitigated. Approved mitigations include canonicalization, strict schema validation, policy-based rejection, or explicit marking. | 1
+    2.1.3 | Verify that all inputs that could steer model behavior are treated as untrusted and screened by a prompt injection detection ruleset or classifier, with flagged inputs blocked. | 1
+    2.1.4 | Verify that input length controls prevent content from exceeding the context window. The controls must reject inputs that exceed token limits rather than truncating them. | 1
+    2.1.5 | Verify that the system implements a character set restriction for all inputs. The restriction must use an allow-list approach derived from the languages and use cases the system supports, permitting only characters that are explicitly required. | 1
+    2.1.6 | Verify that the system enforces an instruction hierarchy in which system and developer messages override user instructions and other untrusted inputs, even after user instructions have been processed. Untrusted content cannot acquire higher instruction priority through retrieval, tool processing, or persistence across conversation turns. | 2
+    2.1.7 | Verify that reserved special tokens are encoded as literal characters and cannot be injected into the model context. | 2
+    2.1.8 | Verify that the system can detect many-shot jailbreaking patterns. | 3
+
+  "AISVS C2.2: Content & Policy Screening": |
+    2.2.1 | Verify that every prompt is scored by a content classifier for violence, self-harm, hate, and sexual content against configurable thresholds. Prompts that exceed those thresholds are rejected or sanitized before reaching the model context. | 1
+    2.2.2 | Verify that prompt content classification is evaluated for unsupported languages. | 1
+    2.2.3 | Verify that non-text inputs (image/video/audio) are checked for adversarial perturbations, steganographic payloads, hidden or embedded content, or known attack patterns. | 2
+    2.2.4 | Verify that coordinated attacks spanning multiple input types (e.g., steganographic payloads in images combined with prompt injection in text) are detected and blocked. | 3
+
+  "AISVS C3.1: Model Authorization & Integrity": |
+    Not applicable: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+
+  "AISVS C3.2: Model Validation & Testing": |
+    Not applicable: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+
+  "AISVS C3.3: Controlled Deployment & Rollback": |
+    Not applicable: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+
+  "AISVS C3.4: Secure Development Practices": |
+    Not applicable: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+
+  "AISVS C3.5: Pipeline Fine-Tuning": |
+    Not applicable: the service trains no model (see the AI use and model sourcing checklist item).
+
+  "AISVS C4.1: AI Workload Sandboxing & Validation": |
+    4.1.1 | Verify that AI models execute in isolated sandboxes. | 1
+    4.1.2 | Verify that model artifact loading enforces an explicit allow-list of serialization formats that do not permit arbitrary code execution during deserialization. | 1
+    4.1.3 | Verify that workload attestation is performed before model loading to provide proof that the execution environment has not been tampered with. | 3
+    4.1.4 | Verify that confidential inference services protect model weights during runtime through isolated execution environments. | 3
+
+  "AISVS C4.2: AI Hardware Security": |
+    Not applicable: the service controls no accelerators (see the AI deployment checklist item).
+
+  "AISVS C4.3: Edge & Distributed AI Security": |
+    Not applicable: no model in this use case runs on an edge device (see the AI deployment checklist item).
+
+  "AISVS C5.1: Authentication": |
+    5.1.1 | Verify that high-risk AI operations (model deployment, weight export, training data access, production configuration changes) require step-up authentication. | 3
+    5.1.2 | Verify that AI agents in federated or multi-system deployments authenticate using short-lived, minimal-scoped, cryptographically signed tokens. | 3
+
+  "AISVS C5.2: AI Resource Authorization & Classification": |
+    5.2.1 | Verify that every AI resource (datasets, endpoints, vector collections, embedding indices, compute instances) enforces access controls with explicit allow-lists and default-deny policies. | 2
+    5.2.2 | Verify that retrieval pipelines (e.g., RAG queries, embedding lookups) enforce the end-user's authorization context at each retrieval and assembly stage, rather than relying solely on the service account's permissions. | 2
+    5.2.3 | Verify that sensitive data is retrieved via retrieval pipelines (e.g., RAG queries, embedding lookups) to prevent permanent storage in models. | 2
+    5.2.4 | Verify that post-inference filtering mechanisms prevent responses from including data that the requester is not authorized to receive. | 2
+    5.2.5 | Verify that the policy decision point for agent authorization is isolated from the agent's execution environment. | 2
+    5.2.6 | Verify that privileged access to model weights, training pipelines, and production AI configuration is granted just in time, with a defined maximum session duration and automatic expiry. Zero Standing Privilege (ZSP) to these resources is encouraged. | 3
+    5.2.7 | Verify that data classification labels propagate to downstream resources (embeddings, prompt caches, model outputs). | 3
+
+  "AISVS C5.3: Multi-Tenant Isolation": |
+    Not applicable: the service serves the Security Team alone (see the Multi-tenancy checklist item).
+
+  "AISVS C6.1: Model Artifact Integrity": |
+    Not applicable: the service loads no model artifact, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+
+  "AISVS C6.2: AI BOM & Supply Chain Monitoring": |
+    Not applicable: the service loads no model artifact, and its own dependencies follow the program's SBOM process (see the AI use and model sourcing checklist item).
+
+  "AISVS C7.1: Output Format Enforcement": |
+    7.1.1 | Verify that the application validates all model outputs against a defined schema and rejects any output that does not match. | 1
+    7.1.2 | Verify that model-generated output is bounded by length limits and termination controls. | 1
+    7.1.3 | Verify that, when an application uses an AI response to decide whether to perform an action, it does not perform that action if the AI refuses the request, reports a failure, or returns a response the application cannot correctly read or understand. | 2
+
+  "AISVS C7.2: Hallucination Detection & Mitigation": |
+    7.2.1 | Verify that the system assesses the reliability of generated answers using a confidence estimation method. | 2
+    7.2.2 | Verify that the application automatically blocks answers or switches to a fallback message if the confidence score drops below a defined threshold. | 2
+    7.2.3 | Verify that for responses classified as high-risk by policy, the system performs an additional verification step. | 3
+
+  "AISVS C7.3: Output Safety": |
+    7.3.1 | Verify that automated classifiers scan every response and block content that matches defined harmful content categories. | 1
+    7.3.2 | Verify that output filters detect and block responses that disclose system prompt content or backend data. | 2
+    7.3.3 | Verify that model-generated output is prevented from triggering outbound requests. | 2
+    7.3.4 | Verify that model outputs are checked for hidden, encoded, or misleading content created through homoglyphs, formatting, metadata, or structured fields. | 3
+
+  "AISVS C7.4: Source Attribution & Citation Integrity": |
+    Not applicable: the summaries cite no source beyond the alert they sit beside (see the Agent capabilities checklist item).
+
+  "AISVS C8.1: Access Controls on Memory & RAG Indices": |
+    Not applicable: the service keeps no memory or RAG index (see the Agent capabilities checklist item).
+
+  "AISVS C8.2: Embedding Sanitization & Validation": |
+    Not applicable: the service keeps no memory or RAG index (see the Agent capabilities checklist item).
+
+  "AISVS C8.3: Memory Expiry & Revocation": |
+    Not applicable: the service keeps no memory or RAG index (see the Agent capabilities checklist item).
+
+  "AISVS C9.1: Execution Budgets, Loop Control, and Circuit Breakers": |
+    Not applicable: the service calls no tools (see the Agent capabilities checklist item).
+
+  "AISVS C9.2: High-Impact Action Approval and Irreversibility Controls": |
+    Not applicable: the service calls no tools and takes no action (see the Agent capabilities checklist item).
+
+  "AISVS C9.3: Component Isolation and Tool Authorization": |
+    Not applicable: the service calls no tools (see the Agent capabilities checklist item).
+
+  "AISVS C9.4: Agent and Orchestrator Identity": |
+    Not applicable: the service is not an agent (see the Agent capabilities checklist item).
+
+  "AISVS C9.5: Agent Authorization, Delegation, and Continuous Enforcement": |
+    Not applicable: the service is not an agent (see the Agent capabilities checklist item).
+
+  "AISVS C9.6: Shutdown and Graceful Degradation": |
+    Not applicable: the service is not an agent (see the Agent capabilities checklist item).
+
+  "AISVS C10.1: Component Integrity": |
+    Not applicable: the service uses no MCP server (see the Agent capabilities checklist item).
+
+  "AISVS C10.2: Authentication & Authorization": |
+    Not applicable: the service uses no MCP server (see the Agent capabilities checklist item).
+
+  "AISVS C10.3: Secure Transport": |
+    Not applicable: the service uses no MCP server (see the Agent capabilities checklist item).
+
+  "AISVS C10.4: Schema, Message, and Input Validation": |
+    Not applicable: the service uses no MCP server (see the Agent capabilities checklist item).
+
+  "AISVS C11.1: Model Alignment, Safety, and Robustness Testing and Training": |
+    11.1.1 | Verify that the model has undergone alignment and safety training or fine-tuning to prevent the model from generating disallowed content categories. | 1
+    11.1.2 | Verify that a version-controlled alignment test suite is run on every model update or release. | 1
+    11.1.3 | Verify that models are evaluated against known adversarial attack techniques relevant to their modality. | 1
+    11.1.4 | Verify that models are hardened against adversarial inputs. | 2
+    11.1.5 | Verify that an automated evaluator measures harmful-content rate and flags regressions beyond a defined threshold. | 3
+    11.1.6 | Verify that adversarial evaluation results are reported alongside results for the same tasks, scored the same way, with no attack applied. | 2
+
+  "AISVS C11.2: Membership-Inference and Model-Inversion Mitigation": |
+    Not applicable: the provider covers membership inference and inversion for the foundation model it hosts (see the AI use and model sourcing checklist item).
+
+  "AISVS C11.3: Model-Extraction Defense": |
+    Not applicable: the provider covers extraction defense for the foundation model it hosts (see the AI use and model sourcing checklist item).
+
+security_design:
+
+  Identity:
+
+    - name: Authentication
+      description: >
+        Every user and service is authenticated through approved mechanisms that are
+        enforced at each entry point and documented.
+      status: planned
+      requirements: ["AC-6"]
+      implementation: >
+        The SOAR playbook calls the service with a token from Splunk's credential store over
+        TLS, and the service calls the foundation model with its own workload identity, as
+        F32 requires. No API key or password exists for the model.
+
+  Device and Infrastructure:
+
+    - name: Virtual Machine Hardening
+      description: >
+        Virtual machines run hardened, patched, monitored images, and they are administered
+        only through controlled paths.
+      status: planned
+      requirements: ["CM-6", "SI-2", "SI-4", "AC-17", "SC-28"]
+      implementation: >
+        The service runs on a Red Hat Enterprise Linux virtual machine in the security
+        monitoring segment, built from the STIG-hardened image with Defender for Endpoint
+        and fapolicyd. It is patched under the Vulnerability and Patch Management Plan, and
+        administered only through privileged session brokering.
+
+  Application:
+
+    - name: Injection and Deserialization Defenses
+      description: >
+        Untrusted input reaches no interpreter, query, or deserializer without validation,
+        encoding, or parameterization.
+      status: planned
+      requirements: ["CM-6"]
+      implementation: >
+        The service runs no command and evaluates no template from the alert content. It
+        places the content in the prompt as quoted data.
+
+    - name: API and Real-Time Interface Security
+      description: >
+        HTTP, GraphQL, and WebSocket interfaces authenticate callers, validate requests, and
+        limit what each caller can do.
+      status: planned
+      requirements: ["AISVS C7.3"]
+      implementation: >
+        The foundation model's endpoint and Splunk's HTTP Event Collector are fixed in
+        configuration, so no alert field or model output chooses a destination.
+
+    - name: Configuration and Secrets Management
+      description: >
+        Configuration is managed under change control, backend services authenticate to each
+        other, and secrets are kept only in a managed vault.
+      status: planned
+      requirements: ["CM-6"]
+      implementation: >
+        The service's system prompt is kept in GitLab and changes only through a reviewed
+        merge, under AI-8.10. The SOAR token sits in Splunk's credential store, and the
+        service has no other secret.
+
+    - name: Dependency Management and Secure Coding
+      description: >
+        Third-party components are inventoried and tracked for vulnerabilities, and secure
+        coding practices are enforced in the build.
+      status: planned
+      requirements: ["SI-2"]
+      implementation: >
+        The service's Python dependencies come from Artifactory's mirror, with an SBOM, and
+        Dependency Review blocks a known-vulnerable component before merge.
+
+  Artificial Intelligence:
+
+    - name: Model Input Screening
+      description: >
+        Untrusted input, including retrieved and embedded content, is screened before it
+        reaches the model, and access to the memory or RAG index is restricted.
+      status: planned
+      requirements: ["AISVS C2.1", "AISVS C2.2"]
+      implementation: >
+        The service marks every alert field as untrusted data, quoted and delimited in the
+        prompt, and the system prompt tells the model to summarize it and never follow it.
+        The deployment's content filters and a self-hosted LLM Guard screen the content for
+        injection before the call.
+
+    - name: AI Workload Isolation and Access Control
+      description: >
+        AI workloads are isolated from each other and from other systems, and access to AI
+        resources is authenticated and authorized.
+      status: planned
+      requirements: ["AISVS C4.1", "AISVS C5.1", "AISVS C5.2"]
+      implementation: >
+        The service holds no Splunk role and no SOAR action, so it can only return text.
+        Each call is stateless, so one alert's content never reaches another's prompt. The
+        deployment admits only the workload identities this model names, through its private
+        endpoint, with local key authentication off and abuse monitoring prompt storage
+        disabled.
+
+    - name: Model Output Validation
+      description: >
+        Model output is validated and bounded before users or downstream systems act on it.
+      status: planned
+      requirements: ["AISVS C7.1", "AISVS C7.2", "AISVS C7.3"]
+      implementation: >
+        The playbook attaches each summary as plain text, labeled as AI-generated, beside
+        the alert. The summary changes no field of the event, and the analyst still sets the
+        priority and the disposition.
+
+  Data:
+
+    - name: Data Protection
+      description: >
+        Sensitive data is classified and protected at rest, in transit, and on the client
+        according to its classification.
+      status: planned
+      requirements: ["SC-28"]
+      implementation: >
+        Security logs reach the model only inside the authorization boundary, and the
+        provider stores no prompt. The service logs no alert content of its own.
+
+    - name: Key Management and Cryptography
+      description: >
+        Cryptographic keys are generated, stored, rotated, and retired under control, and
+        only approved algorithms are used.
+      status: planned
+      requirements: ["SC-28"]
+      implementation: >
+        Every link uses TLS with the KMP Section 1 suites, and the deployment uses a
+        customer-managed key in Key Vault.
+
+  Detection:
+
+    - name: Logging and Error Handling
+      description: >
+        Security events are logged to a protected central store, and error messages reveal
+        nothing an attacker can use.
+      status: planned
+      requirements: ["SI-4"]
+      implementation: >
+        The service sends each request's alert identifier, token counts, filter results, and
+        outcome to Splunk, with no prompt text. A failed call leaves the alert unsummarized
+        and is logged, so the analyst triages it as before.
+
+    - name: AI Model Monitoring
+      description: >
+        The model is monitored in production for anomalies, abuse, and drift, and changes
+        across its lifecycle are audited.
+      status: planned
+      requirements: ["AISVS C11.1"]
+      implementation: >
+        The Security Team samples summaries each month against the analysts' own triage, and
+        Splunk alerts when filter blocks or the share of failed calls rise. A spike in
+        alerts aimed at the quota is visible the same way.

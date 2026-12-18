@@ -582,6 +582,785 @@
     "unchecked-deployment@gitlab-runners-plat-prod"
    ],
    "summary": "Confluence threat model: unchecked-deployment"
+  },
+  {
+   "ticket": "PLAT-1301",
+   "model": "TM-005",
+   "application": "Onboard detection",
+   "kind": "remediation",
+   "owner": "ML Team",
+   "severity": "high",
+   "due": "2029-03-31",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "ai-inference-data-reconstruction",
+    "ai-model-exfiltration"
+   ],
+   "findings": [
+    "ai-inference-data-reconstruction@onboard-detection-model",
+    "ai-model-exfiltration@onboard-detection-model"
+   ],
+   "summary": "Onboard detection threat model: ai-inference-data-reconstruction, ai-model-exfiltration"
+  },
+  {
+   "ticket": "PLAT-1302",
+   "model": "TM-005",
+   "application": "Onboard detection",
+   "kind": "remediation",
+   "owner": "ML Team",
+   "severity": "high",
+   "due": "2029-03-31",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "ai-ot-actuation-boundary-gap"
+   ],
+   "findings": [
+    "ai-ot-actuation-boundary-gap@aircraft"
+   ],
+   "summary": "Onboard detection threat model: ai-ot-actuation-boundary-gap"
+  },
+  {
+   "ticket": "PLAT-1303",
+   "model": "TM-005",
+   "application": "Onboard detection",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "media-sanitization-procedure-gap",
+    "missing-cloud-hardening",
+    "missing-data-retention-schedule",
+    "missing-hardening",
+    "unchecked-deployment",
+    "unencrypted-asset"
+   ],
+   "findings": [
+    "media-sanitization-procedure-gap@it-ot-dmz",
+    "missing-cloud-hardening@aks-ml-devtest-dev-cluster",
+    "missing-cloud-hardening@aks-plat-prod-prod",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@azure-paas-services",
+    "missing-cloud-hardening@kestrel-cloud",
+    "missing-cloud-hardening@pool-ml-devtest-dev-apps",
+    "missing-cloud-hardening@pool-plat-prod-runners",
+    "missing-cloud-hardening@snet-ml-devtest-aks",
+    "missing-cloud-hardening@snet-ml-devtest-training",
+    "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@vnet-ml-devtest",
+    "missing-cloud-hardening@vnet-plat-prod",
+    "missing-data-retention-schedule@it-ot-dmz",
+    "missing-hardening@it-ot-dmz",
+    "unchecked-deployment@gitlab-runners-plat-prod",
+    "unencrypted-asset@it-ot-dmz"
+   ],
+   "summary": "Onboard detection threat model: media-sanitization-procedure-gap, missing-cloud-hardening, missing-data-retention-schedule, missing-hardening, unchecked-deployment, unencrypted-asset"
+  },
+  {
+   "ticket": "PLAT-1304",
+   "model": "TM-005",
+   "application": "Onboard detection",
+   "kind": "remediation",
+   "owner": "Fleet Operations",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "dos-risky-access-across-trust-boundary",
+    "insufficient-audit-logging",
+    "missing-hardening",
+    "undocumented-containment-disposition",
+    "unencrypted-asset"
+   ],
+   "findings": [
+    "dos-risky-access-across-trust-boundary@aircraft@ground-control-stations@ground-control-stations>command-uplink->",
+    "dos-risky-access-across-trust-boundary@onboard-detection-model@ground-control-stations@ground-control-stations>model-load->",
+    "insufficient-audit-logging@aircraft",
+    "missing-hardening@aircraft",
+    "undocumented-containment-disposition@aircraft",
+    "unencrypted-asset@aircraft"
+   ],
+   "summary": "Onboard detection threat model: dos-risky-access-across-trust-boundary, insufficient-audit-logging, missing-hardening, undocumented-containment-disposition, unencrypted-asset"
+  },
+  {
+   "ticket": "PLAT-1305",
+   "model": "TM-005",
+   "application": "Onboard detection",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "data-store-audit-detection-gap",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap",
+    "undocumented-containment-disposition",
+    "untested-incident-response-plan"
+   ],
+   "findings": [
+    "data-store-audit-detection-gap@it-ot-dmz",
+    "data-store-audit-detection-gap@law-kestrel-security",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap@law-kestrel-security",
+    "undocumented-containment-disposition@it-ot-dmz",
+    "undocumented-containment-disposition@law-kestrel-security",
+    "undocumented-containment-disposition@model-training-cluster",
+    "undocumented-containment-disposition@onboard-detection-model",
+    "untested-incident-response-plan"
+   ],
+   "summary": "Onboard detection threat model: data-store-audit-detection-gap, dfars-breach-notification-gap, forensic-chain-of-custody-gap, security-control-tamper-resistance-gap, undocumented-containment-disposition, untested-incident-response-plan"
+  },
+  {
+   "ticket": "PLAT-1306",
+   "model": "TM-005",
+   "application": "Onboard detection",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-data-retention-schedule",
+    "unscanned-data-store"
+   ],
+   "findings": [
+    "missing-data-retention-schedule@law-kestrel-security",
+    "unscanned-data-store@it-ot-dmz",
+    "unscanned-data-store@law-kestrel-security"
+   ],
+   "summary": "Onboard detection threat model: missing-data-retention-schedule, unscanned-data-store"
+  },
+  {
+   "ticket": "PLAT-1311",
+   "model": "TM-006",
+   "application": "Cloud detection",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "deprecated-tls-weak-ciphers",
+    "fips-non-compliant-cryptography",
+    "missing-cloud-hardening",
+    "missing-hardening",
+    "mixed-targets-on-shared-runtime",
+    "unchecked-deployment"
+   ],
+   "findings": [
+    "deprecated-tls-weak-ciphers@istio-ingress-ml-prod-serving",
+    "fips-non-compliant-cryptography@istio-ingress-ml-prod-serving",
+    "missing-cloud-hardening@aks-ml-prod-serving-cluster",
+    "missing-cloud-hardening@aks-mt1-prod-prod",
+    "missing-cloud-hardening@aks-mt2-prod-prod",
+    "missing-cloud-hardening@aks-plat-prod-prod",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@azure-paas-services",
+    "missing-cloud-hardening@kestrel-cloud",
+    "missing-cloud-hardening@pool-ml-prod-apps",
+    "missing-cloud-hardening@pool-mt1-prod-apps",
+    "missing-cloud-hardening@pool-mt2-prod-apps",
+    "missing-cloud-hardening@pool-plat-prod-runners",
+    "missing-cloud-hardening@snet-ml-devtest-training",
+    "missing-cloud-hardening@snet-ml-prod-aks",
+    "missing-cloud-hardening@snet-mt1-prod-aks",
+    "missing-cloud-hardening@snet-mt2-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-workloads",
+    "missing-cloud-hardening@vnet-ml-devtest",
+    "missing-cloud-hardening@vnet-ml-prod",
+    "missing-cloud-hardening@vnet-mt1-prod",
+    "missing-cloud-hardening@vnet-mt2-prod",
+    "missing-cloud-hardening@vnet-plat-prod",
+    "missing-hardening@detection-serving-ml-prod",
+    "missing-hardening@model-training-cluster",
+    "mixed-targets-on-shared-runtime@pool-ml-prod-apps",
+    "unchecked-deployment@artifactory",
+    "unchecked-deployment@gitlab-runners-plat-prod"
+   ],
+   "summary": "Cloud detection threat model: deprecated-tls-weak-ciphers, fips-non-compliant-cryptography, missing-cloud-hardening, missing-hardening, mixed-targets-on-shared-runtime, unchecked-deployment"
+  },
+  {
+   "ticket": "PLAT-1312",
+   "model": "TM-006",
+   "application": "Cloud detection",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "data-store-audit-detection-gap",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap",
+    "undocumented-containment-disposition",
+    "untested-incident-response-plan"
+   ],
+   "findings": [
+    "data-store-audit-detection-gap@law-kestrel-security",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap@law-kestrel-security",
+    "undocumented-containment-disposition@detection-serving-ml-prod",
+    "undocumented-containment-disposition@istio-ingress-ml-prod-serving",
+    "undocumented-containment-disposition@law-kestrel-security",
+    "undocumented-containment-disposition@model-training-cluster",
+    "untested-incident-response-plan"
+   ],
+   "summary": "Cloud detection threat model: data-store-audit-detection-gap, dfars-breach-notification-gap, forensic-chain-of-custody-gap, security-control-tamper-resistance-gap, undocumented-containment-disposition, untested-incident-response-plan"
+  },
+  {
+   "ticket": "PLAT-1313",
+   "model": "TM-006",
+   "application": "Cloud detection",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "medium",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-data-retention-schedule",
+    "unscanned-data-store"
+   ],
+   "findings": [
+    "missing-data-retention-schedule@law-kestrel-security",
+    "unscanned-data-store@law-kestrel-security"
+   ],
+   "summary": "Cloud detection threat model: missing-data-retention-schedule, unscanned-data-store"
+  },
+  {
+   "ticket": "PLAT-1314",
+   "model": "TM-006",
+   "application": "Cloud detection",
+   "kind": "remediation",
+   "owner": "ML Team",
+   "severity": "medium",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "dos-risky-access-across-trust-boundary"
+   ],
+   "findings": [
+    "dos-risky-access-across-trust-boundary@detection-serving-ml-prod@analyst-portal-mt1-prod@analyst-portal-mt1-prod>eo-ir-inference->istio-ingress-ml-prod-serving>detection-route",
+    "dos-risky-access-across-trust-boundary@detection-serving-ml-prod@signals-workbench-mt2-prod@signals-workbench-mt2-prod>rf-inference->istio-ingress-ml-prod-serving>detection-route",
+    "dos-risky-access-across-trust-boundary@istio-ingress-ml-prod-serving@analyst-portal-mt1-prod@analyst-portal-mt1-prod>eo-ir-inference->",
+    "dos-risky-access-across-trust-boundary@istio-ingress-ml-prod-serving@signals-workbench-mt2-prod@signals-workbench-mt2-prod>rf-inference->"
+   ],
+   "summary": "Cloud detection threat model: dos-risky-access-across-trust-boundary"
+  },
+  {
+   "ticket": "PLAT-1321",
+   "model": "TM-007",
+   "application": "Imagery sanitizing",
+   "kind": "remediation",
+   "owner": "ML Team",
+   "severity": "high",
+   "due": "2029-03-31",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "ai-adversarial-evasion",
+    "dataset-reidentification-risk"
+   ],
+   "findings": [
+    "ai-adversarial-evasion@sanitizing-pipeline",
+    "dataset-reidentification-risk@sanitizing-pipeline"
+   ],
+   "summary": "Imagery sanitizing threat model: ai-adversarial-evasion, dataset-reidentification-risk"
+  },
+  {
+   "ticket": "PLAT-1322",
+   "model": "TM-007",
+   "application": "Imagery sanitizing",
+   "kind": "remediation",
+   "owner": "Program Office (foreign disclosure officer)",
+   "severity": "high",
+   "due": "2029-03-31",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "ai-overreliance-trust-exploitation"
+   ],
+   "findings": [
+    "ai-overreliance-trust-exploitation@sanitizing-pipeline"
+   ],
+   "summary": "Imagery sanitizing threat model: ai-overreliance-trust-exploitation"
+  },
+  {
+   "ticket": "PLAT-1323",
+   "model": "TM-007",
+   "application": "Imagery sanitizing",
+   "kind": "remediation",
+   "owner": "Program Office (privacy officer)",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-privacy-impact-assessment"
+   ],
+   "findings": [
+    "missing-privacy-impact-assessment"
+   ],
+   "summary": "Imagery sanitizing threat model: missing-privacy-impact-assessment"
+  },
+  {
+   "ticket": "PLAT-1324",
+   "model": "TM-007",
+   "application": "Imagery sanitizing",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "media-sanitization-procedure-gap",
+    "missing-cloud-hardening",
+    "missing-hardening",
+    "unchecked-deployment"
+   ],
+   "findings": [
+    "media-sanitization-procedure-gap@sanitizing-pipeline",
+    "missing-cloud-hardening@aks-mt2-prod-prod",
+    "missing-cloud-hardening@aks-plat-prod-prod",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@kestrel-cloud",
+    "missing-cloud-hardening@pool-mt2-prod-apps",
+    "missing-cloud-hardening@pool-plat-prod-runners",
+    "missing-cloud-hardening@snet-mt2-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@vnet-mt2-prod",
+    "missing-cloud-hardening@vnet-plat-prod",
+    "missing-hardening@sanitizing-pipeline",
+    "unchecked-deployment@gitlab-runners-plat-prod"
+   ],
+   "summary": "Imagery sanitizing threat model: media-sanitization-procedure-gap, missing-cloud-hardening, missing-hardening, unchecked-deployment"
+  },
+  {
+   "ticket": "PLAT-1325",
+   "model": "TM-007",
+   "application": "Imagery sanitizing",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "undocumented-containment-disposition",
+    "untested-incident-response-plan"
+   ],
+   "findings": [
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "undocumented-containment-disposition@sanitizing-pipeline",
+    "untested-incident-response-plan"
+   ],
+   "summary": "Imagery sanitizing threat model: dfars-breach-notification-gap, forensic-chain-of-custody-gap, undocumented-containment-disposition, untested-incident-response-plan"
+  },
+  {
+   "ticket": "PLAT-1326",
+   "model": "TM-007",
+   "application": "Imagery sanitizing",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "medium",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "dos-risky-access-across-trust-boundary"
+   ],
+   "findings": [
+    "dos-risky-access-across-trust-boundary@sanitizing-pipeline@gitlab-runners-plat-prod@gitlab-runners-plat-prod>certified-model-delivery->"
+   ],
+   "summary": "Imagery sanitizing threat model: dos-risky-access-across-trust-boundary"
+  },
+  {
+   "ticket": "PLAT-1331",
+   "model": "TM-008",
+   "application": "LLM analyst assistant with report search",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-cloud-hardening",
+    "missing-hardening",
+    "mixed-targets-on-shared-runtime"
+   ],
+   "findings": [
+    "missing-cloud-hardening@aks-ml-prod-serving-cluster",
+    "missing-cloud-hardening@aks-mt1-prod-prod",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@azure-paas-services",
+    "missing-cloud-hardening@kestrel-cloud",
+    "missing-cloud-hardening@pool-ml-prod-apps",
+    "missing-cloud-hardening@pool-mt1-prod-apps",
+    "missing-cloud-hardening@snet-ml-prod-aks",
+    "missing-cloud-hardening@snet-mt1-prod-aks",
+    "missing-cloud-hardening@vnet-ml-prod",
+    "missing-cloud-hardening@vnet-mt1-prod",
+    "missing-hardening@llm-assistant-mt1-prod",
+    "missing-hardening@mission-report-index",
+    "mixed-targets-on-shared-runtime@pool-mt1-prod-apps"
+   ],
+   "summary": "LLM analyst assistant with report search threat model: missing-cloud-hardening, missing-hardening, mixed-targets-on-shared-runtime"
+  },
+  {
+   "ticket": "PLAT-1332",
+   "model": "TM-008",
+   "application": "LLM analyst assistant with report search",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "data-store-audit-detection-gap",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap",
+    "undocumented-containment-disposition",
+    "untested-incident-response-plan"
+   ],
+   "findings": [
+    "data-store-audit-detection-gap@law-kestrel-security",
+    "data-store-audit-detection-gap@mission-report-index",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap@law-kestrel-security",
+    "undocumented-containment-disposition@embedding-endpoint-ml-prod",
+    "undocumented-containment-disposition@foundation-model",
+    "undocumented-containment-disposition@law-kestrel-security",
+    "undocumented-containment-disposition@llm-assistant-mt1-prod",
+    "undocumented-containment-disposition@mission-report-index",
+    "undocumented-containment-disposition@report-index-mt1-prod",
+    "untested-incident-response-plan"
+   ],
+   "summary": "LLM analyst assistant with report search threat model: data-store-audit-detection-gap, dfars-breach-notification-gap, forensic-chain-of-custody-gap, security-control-tamper-resistance-gap, undocumented-containment-disposition, untested-incident-response-plan"
+  },
+  {
+   "ticket": "PLAT-1333",
+   "model": "TM-008",
+   "application": "LLM analyst assistant with report search",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-data-retention-schedule",
+    "unscanned-data-store"
+   ],
+   "findings": [
+    "missing-data-retention-schedule@law-kestrel-security",
+    "missing-data-retention-schedule@mission-report-index",
+    "unscanned-data-store@law-kestrel-security",
+    "unscanned-data-store@mission-report-index"
+   ],
+   "summary": "LLM analyst assistant with report search threat model: missing-data-retention-schedule, unscanned-data-store"
+  },
+  {
+   "ticket": "PLAT-1341",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "ML Team",
+   "severity": "high",
+   "due": "2029-03-31",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "ai-ot-actuation-boundary-gap"
+   ],
+   "findings": [
+    "ai-ot-actuation-boundary-gap@operator-approval-queue",
+    "ai-ot-actuation-boundary-gap@planning-agent-mt2-prod"
+   ],
+   "summary": "Mission-planning agent threat model: ai-ot-actuation-boundary-gap"
+  },
+  {
+   "ticket": "PLAT-1342",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "Mission Team 2",
+   "severity": "high",
+   "due": "2029-03-31",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "ai-overreliance-trust-exploitation"
+   ],
+   "findings": [
+    "ai-overreliance-trust-exploitation@planning-agent-mt2-prod"
+   ],
+   "summary": "Mission-planning agent threat model: ai-overreliance-trust-exploitation"
+  },
+  {
+   "ticket": "PLAT-1343",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "deprecated-tls-weak-ciphers",
+    "fips-non-compliant-cryptography",
+    "missing-cloud-hardening",
+    "missing-hardening",
+    "mixed-targets-on-shared-runtime"
+   ],
+   "findings": [
+    "deprecated-tls-weak-ciphers@istio-ingress-mt2-prod",
+    "fips-non-compliant-cryptography@istio-ingress-mt2-prod",
+    "missing-cloud-hardening@aks-mt2-prod-prod",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@azure-paas-services",
+    "missing-cloud-hardening@kestrel-cloud",
+    "missing-cloud-hardening@pool-mt2-prod-apps",
+    "missing-cloud-hardening@snet-dmz-edge",
+    "missing-cloud-hardening@snet-mt2-prod-agent-tools",
+    "missing-cloud-hardening@snet-mt2-prod-aks",
+    "missing-cloud-hardening@vnet-dmz",
+    "missing-cloud-hardening@vnet-mt2-prod",
+    "missing-hardening@agent-tools",
+    "missing-hardening@planning-agent-mt2-prod",
+    "mixed-targets-on-shared-runtime@pool-mt2-prod-apps"
+   ],
+   "summary": "Mission-planning agent threat model: deprecated-tls-weak-ciphers, fips-non-compliant-cryptography, missing-cloud-hardening, missing-hardening, mixed-targets-on-shared-runtime"
+  },
+  {
+   "ticket": "PLAT-1344",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "data-store-audit-detection-gap",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap",
+    "undocumented-containment-disposition",
+    "untested-incident-response-plan"
+   ],
+   "findings": [
+    "data-store-audit-detection-gap@law-kestrel-security",
+    "dfars-breach-notification-gap",
+    "forensic-chain-of-custody-gap",
+    "security-control-tamper-resistance-gap@law-kestrel-security",
+    "undocumented-containment-disposition@agent-tools",
+    "undocumented-containment-disposition@foundation-model",
+    "undocumented-containment-disposition@istio-ingress-mt2-prod",
+    "undocumented-containment-disposition@law-kestrel-security",
+    "undocumented-containment-disposition@operator-approval-queue",
+    "undocumented-containment-disposition@planning-agent-mt2-prod",
+    "untested-incident-response-plan"
+   ],
+   "summary": "Mission-planning agent threat model: data-store-audit-detection-gap, dfars-breach-notification-gap, forensic-chain-of-custody-gap, security-control-tamper-resistance-gap, undocumented-containment-disposition, untested-incident-response-plan"
+  },
+  {
+   "ticket": "PLAT-1345",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "medium",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-data-retention-schedule",
+    "unscanned-data-store"
+   ],
+   "findings": [
+    "missing-data-retention-schedule@law-kestrel-security",
+    "unscanned-data-store@law-kestrel-security"
+   ],
+   "summary": "Mission-planning agent threat model: missing-data-retention-schedule, unscanned-data-store"
+  },
+  {
+   "ticket": "PLAT-1346",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "Mission Team 2",
+   "severity": "medium",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "dos-risky-access-across-trust-boundary"
+   ],
+   "findings": [
+    "dos-risky-access-across-trust-boundary@agent-tools@planning-agent-mt2-prod@planning-agent-mt2-prod>tool-calls->",
+    "dos-risky-access-across-trust-boundary@foundation-model@planning-agent-mt2-prod@planning-agent-mt2-prod>completion->",
+    "dos-risky-access-across-trust-boundary@operator-approval-queue@agent-tools@agent-tools>draft-submission->",
+    "dos-risky-access-across-trust-boundary@operator-approval-queue@agw-dmz-edge@agw-dmz-edge>mission-team-2-gateway->istio-ingress-mt2-prod>queue-route",
+    "dos-risky-access-across-trust-boundary@planning-agent-mt2-prod@agw-dmz-edge@agw-dmz-edge>mission-team-2-gateway->istio-ingress-mt2-prod>agent-route"
+   ],
+   "summary": "Mission-planning agent threat model: dos-risky-access-across-trust-boundary"
+  },
+  {
+   "ticket": "PLAT-1347",
+   "model": "TM-009",
+   "application": "Mission-planning agent",
+   "kind": "remediation",
+   "owner": "Mission Team 2",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-identity-propagation",
+    "unencrypted-asset"
+   ],
+   "findings": [
+    "missing-identity-propagation@agent-tools>draft-submission@agent-tools@operator-approval-queue",
+    "unencrypted-asset@operator-approval-queue"
+   ],
+   "summary": "Mission-planning agent threat model: missing-identity-propagation, unencrypted-asset"
+  },
+  {
+   "ticket": "PLAT-1351",
+   "model": "TM-010",
+   "application": "AI-assisted alert triage",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "media-sanitization-procedure-gap",
+    "missing-cloud-hardening",
+    "missing-hardening"
+   ],
+   "findings": [
+    "media-sanitization-procedure-gap@alert-triage-service",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@azure-paas-services",
+    "missing-hardening@alert-triage-service",
+    "missing-hardening@foundation-model"
+   ],
+   "summary": "AI-assisted alert triage threat model: media-sanitization-procedure-gap, missing-cloud-hardening, missing-hardening"
+  },
+  {
+   "ticket": "PLAT-1352",
+   "model": "TM-010",
+   "application": "AI-assisted alert triage",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "data-store-audit-detection-gap",
+    "security-control-tamper-resistance-gap"
+   ],
+   "findings": [
+    "data-store-audit-detection-gap@law-kestrel-security",
+    "security-control-tamper-resistance-gap@alert-triage-service",
+    "security-control-tamper-resistance-gap@law-kestrel-security"
+   ],
+   "summary": "AI-assisted alert triage threat model: data-store-audit-detection-gap, security-control-tamper-resistance-gap"
+  },
+  {
+   "ticket": "PLAT-1353",
+   "model": "TM-010",
+   "application": "AI-assisted alert triage",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "medium",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-data-retention-schedule",
+    "unscanned-data-store"
+   ],
+   "findings": [
+    "missing-data-retention-schedule@law-kestrel-security",
+    "unscanned-data-store@law-kestrel-security"
+   ],
+   "summary": "AI-assisted alert triage threat model: missing-data-retention-schedule, unscanned-data-store"
+  },
+  {
+   "ticket": "PLAT-1361",
+   "model": "TM-011",
+   "application": "Coding agent",
+   "kind": "remediation",
+   "owner": "Platform Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-cloud-hardening",
+    "missing-hardening",
+    "mixed-targets-on-shared-runtime",
+    "unchecked-deployment"
+   ],
+   "findings": [
+    "missing-cloud-hardening@aks-plat-prod-prod",
+    "missing-cloud-hardening@azure-government",
+    "missing-cloud-hardening@azure-paas-services",
+    "missing-cloud-hardening@kestrel-cloud",
+    "missing-cloud-hardening@pool-plat-prod-apps",
+    "missing-cloud-hardening@snet-plat-prod-aks",
+    "missing-cloud-hardening@snet-plat-prod-workloads",
+    "missing-cloud-hardening@snet-vdi-pool-developer",
+    "missing-cloud-hardening@vnet-plat-prod",
+    "missing-cloud-hardening@vnet-vdi",
+    "missing-hardening@coding-agent-memory",
+    "missing-hardening@coding-agent-plat-prod",
+    "mixed-targets-on-shared-runtime@pool-plat-prod-apps",
+    "unchecked-deployment@gitlab",
+    "unchecked-deployment@package-mirror"
+   ],
+   "summary": "Coding agent threat model: missing-cloud-hardening, missing-hardening, mixed-targets-on-shared-runtime, unchecked-deployment"
+  },
+  {
+   "ticket": "PLAT-1362",
+   "model": "TM-011",
+   "application": "Coding agent",
+   "kind": "remediation",
+   "owner": "Security Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "data-store-audit-detection-gap",
+    "security-control-tamper-resistance-gap"
+   ],
+   "findings": [
+    "data-store-audit-detection-gap@coding-agent-memory",
+    "data-store-audit-detection-gap@law-kestrel-security",
+    "security-control-tamper-resistance-gap@law-kestrel-security"
+   ],
+   "summary": "Coding agent threat model: data-store-audit-detection-gap, security-control-tamper-resistance-gap"
+  },
+  {
+   "ticket": "PLAT-1363",
+   "model": "TM-011",
+   "application": "Coding agent",
+   "kind": "remediation",
+   "owner": "Data Team",
+   "severity": "elevated",
+   "due": "2028-12-29",
+   "converted": "DATE-PENDING",
+   "categories": [
+    "missing-data-retention-schedule",
+    "unscanned-data-store"
+   ],
+   "findings": [
+    "missing-data-retention-schedule@coding-agent-memory",
+    "missing-data-retention-schedule@law-kestrel-security",
+    "unscanned-data-store@coding-agent-memory",
+    "unscanned-data-store@law-kestrel-security"
+   ],
+   "summary": "Coding agent threat model: missing-data-retention-schedule, unscanned-data-store"
   }
  ]
 }

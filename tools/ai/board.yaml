@@ -54,7 +54,7 @@ decisions:
     present: [pmo-isse]
     tier: Low
     outcome: approved
-    threat_model: { due: 2028-07-31 }
+    threat_model: { due: 2028-07-31, closed: DATE-PENDING, evidence: threat-models/gate/TM-010-alert-triage.json }
   - id: AIRB-2027-002
     use_case: AIUC-002
     received: 2027-12-16
@@ -63,7 +63,7 @@ decisions:
     present: [chair, pmo-isse, privacy, counsel, ml-lead, sponsor]
     tier: Moderate
     outcome: approved
-    threat_model: { due: 2028-07-31 }
+    threat_model: { due: 2028-07-31, closed: DATE-PENDING, evidence: threat-models/gate/TM-006-cloud-detection.json }
   - id: AIRB-2027-003
     use_case: AIUC-004
     received: 2027-12-16
@@ -75,7 +75,7 @@ decisions:
     conditions:
       - { text: Every answer cites the finished reports it drew on, tested before first use, owner: "Mission Team 1's mission lead", due: 2028-09-30 }
       - { text: The deployment sends no raw collection or imagery of people to the foundation model, under AISP Section 2, owner: ML Team lead, due: 2028-09-30 }
-    threat_model: { due: 2028-07-31 }
+    threat_model: { due: 2028-07-31, closed: DATE-PENDING, evidence: threat-models/gate/TM-008-analyst-assistant.json }
   - id: AIRB-2027-004
     use_case: AIUC-007
     received: 2027-12-16
@@ -86,7 +86,7 @@ decisions:
     outcome: conditions
     conditions:
       - { text: OPA authorizes every memory write and blocks writes the agent attempts alone before memory is turned on, under AISP Section 9, owner: Platform Team lead, due: 2028-09-30 }
-    threat_model: { due: 2028-07-31 }
+    threat_model: { due: 2028-07-31, closed: DATE-PENDING, evidence: threat-models/gate/TM-011-coding-agent.json }
   - id: AIRB-2027-005
     use_case: AIUC-003
     received: 2027-12-16
@@ -98,7 +98,7 @@ decisions:
     conditions:
       - { text: The person-detection model shows recall of at least 99 percent for people in a frame before any partner release, under AISP Section 1, owner: ML Team lead, due: 2029-03-31 }
       - { text: The foreign disclosure officer approves a sample of sanitized imagery before the first partner release, owner: Foreign disclosure officer, due: 2029-03-31 }
-    threat_model: { due: 2028-07-31 }
+    threat_model: { due: 2028-07-31, closed: DATE-PENDING, evidence: threat-models/gate/TM-007-imagery-sanitizing.json }
   - id: AIRB-2027-006
     use_case: AIUC-001
     received: 2027-12-16
@@ -110,7 +110,7 @@ decisions:
     conditions:
       - { text: An OT-adjacent AI risk assessment with a safety-impact determination is complete before fielding, under AISP Section 5, owner: ML Team lead, due: 2029-03-31 }
       - { text: The ISSO and Fleet Operations sign the AI-to-fleet boundary diagram showing a display-only path, owner: ISSO, due: 2029-03-31 }
-    threat_model: { due: 2028-07-31 }
+    threat_model: { due: 2028-07-31, closed: DATE-PENDING, evidence: threat-models/gate/TM-005-onboard-detection.json }
   - id: AIRB-2027-007
     use_case: AIUC-005
     received: 2027-12-16
@@ -123,7 +123,7 @@ decisions:
       - { text: The operator approval queue is the agent's only path to a station, built and tested before fielding, owner: "Mission Team 2's mission lead", due: 2029-03-31 }
       - { text: An OT-adjacent AI risk assessment with a safety-impact determination is complete before fielding, under AISP Section 5, owner: ML Team lead, due: 2029-03-31 }
       - { text: The ISSO and Fleet Operations sign the AI-to-fleet boundary diagram before fielding, owner: ISSO, due: 2029-03-31 }
-    threat_model: { due: 2028-07-31 }
+    threat_model: { due: 2028-07-31, closed: DATE-PENDING, evidence: threat-models/gate/TM-009-mission-planning-agent.json }
 
 # The board's decisions on the approved AI component catalog, AISP Section 2. AI-1.4.1.
 # Each names the catalog entries it approved or suspended. The use case's sponsor has no

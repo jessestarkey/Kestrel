@@ -1,0 +1,153 @@
+# TM-007, imagery sanitizing (AIUC-003). Data-flow rigor.
+# build_models.py turns this spec into the model's generated fragments.
+register: TM-007
+application: Imagery sanitizing
+folder: imagery-sanitizing
+
+header: |
+  The library blocks that apply to imagery sanitizing, chosen from its feature checklist
+  (01-metadata.yml) and its technical asset tags (05-tech-assets.yml). Each mission
+  team's data lake zone runs its own sanitizing pipeline, and this model draws Mission
+  Team 1's, which stands for both.
+
+    ARTIFICIAL INTELLIGENCE: the model serving technology fires on the sanitizing
+      pipeline. No prompt reaches the person-detection model, and it calls no tool, keeps
+      no memory, and cites no source, so C2, C7.4, C8, C9, and C10 are ruled out.
+    DEVICE AND INFRASTRUCTURE: machine:virtual fires on the pipeline. No asset in scope
+      is a container, so the container sections are ruled out.
+    DATA: data:pii and data:release-candidate fire on the pipeline.
+  Identity, Network and Environment, Application, Detection, Response, and Recovery have
+  no trigger on an in-scope asset.
+
+assets:
+  gitlab-runners-plat-prod:
+    out_of_scope: >
+      The runners belong to GitLab, which has its own register entry, TM-002. This model covers only the release job that
+      delivers the certified person-detection model to each zone.
+    processed: [model-packages, signed-artifacts, workload-tokens]
+    links:
+      Certified Model Delivery:
+        to: sanitizing-pipeline
+        does: >
+          Delivers the certified person-detection model to the zone's pipeline over F26, through the
+          circuit and the data center hub, with the release identity only. The pipeline verifies its
+          signature before it loads.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [model-packages, signed-artifacts]
+  sanitizing-pipeline:
+    processed: [eo-ir-imagery, detections, partner-releases, model-packages]
+    links:
+      Zone Reads and Sanitized Writes:
+        to: mission-data-lake
+        does: >
+          Reads frames queued for release or for dev/test from the zone, and writes back each frame
+          with people blurred and identifying text removed, with its provenance record noting the
+          technique, to the zone's release staging.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        sent: [partner-releases, detections]
+        recv: [eo-ir-imagery]
+      Pipeline Logs:
+        to: security-monitoring-platform
+        does: >
+          Sends the pipeline's run events, with each frame's identifier and the count of people found,
+          as syslog over TLS to the heavy forwarders (F10).
+        protocol: binary-encrypted
+        authn: none
+        authz: none
+        sent: [security-logs]
+        usage: devops
+  mission-data-lake:
+    out_of_scope: >
+      The mission data lake has no intake record, since the Data Team builds it as infrastructure
+      under the Data outcomes, whose controls the SSP records. This model covers only the frames the
+      pipeline reads and the sanitized frames it writes back.
+    processed: [eo-ir-imagery, partner-releases]
+    stored: [eo-ir-imagery, partner-releases]
+  partner-api-mt2-prod:
+    out_of_scope: >
+      The partner API goes through Application Intake as its own application, since it is
+      partner-facing. This model covers only its reads of sanitized releases and what it hands to
+      partners.
+    processed: [partner-releases, workload-tokens]
+    links:
+      Release Reads:
+        to: mission-data-lake
+        does: >
+          Reads approved, sanitized releases from the shared report zone over F8, with its workload
+          identity, after the foreign disclosure officer's release review.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [workload-tokens]
+        recv: [partner-releases]
+        readonly: true
+  coalition-partner-system:
+    processed: [partner-releases]
+    links:
+      Partner Pull:
+        to: partner-api-mt2-prod
+        does: >
+          Retrieves approved releases through the DMZ edge and API Management (F7) with External
+          Certificate Authority or federated partner PKI credentials.
+        protocol: https
+        authn: client-certificate
+        authz: technical-user
+        recv: [partner-releases]
+        readonly: true
+        ip: false
+  security-monitoring-platform:
+    out_of_scope: >
+      Splunk has its own register entry, TM-013. This model shows only the pipeline sending its run events to it.
+    processed: [security-logs]
+    stored: [security-logs]
+
+boundaries:
+  site-data-center: { nested: [seg-dc-mt1-data-lake, seg-dc-security-monitoring] }
+  seg-dc-mt1-data-lake: { inside: [sanitizing-pipeline, mission-data-lake] }
+  seg-dc-security-monitoring: { inside: [security-monitoring-platform] }
+  azure-government: { nested: [kestrel-cloud] }
+  kestrel-cloud: { nested: [vnet-plat-prod, vnet-mt2-prod] }
+  vnet-plat-prod: { nested: [snet-plat-prod-aks] }
+  snet-plat-prod-aks: { nested: [aks-plat-prod-prod] }
+  aks-plat-prod-prod: { nested: [ns-plat-prod-gitlab-runners] }
+  ns-plat-prod-gitlab-runners: { inside: [gitlab-runners-plat-prod] }
+  vnet-mt2-prod: { nested: [snet-mt2-prod-aks] }
+  snet-mt2-prod-aks: { nested: [aks-mt2-prod-prod] }
+  aks-mt2-prod-prod: { nested: [ns-mt2-prod-partner-api] }
+  ns-mt2-prod-partner-api: { inside: [partner-api-mt2-prod] }
+
+runtimes:
+  pool-plat-prod-runners: [gitlab-runners-plat-prod]
+  pool-mt2-prod-apps: [partner-api-mt2-prod]
+
+requirements:
+  Device and Infrastructure:
+    sections: [AC-6, CM-6, SI-2, SI-4, AC-17, SC-28]
+  Artificial Intelligence:
+    sections: all
+    not_applicable:
+      AISVS C2.1: no prompt or natural-language content reaches the model, which reads only frames (see the AI inputs and outputs checklist item).
+      AISVS C2.2: no prompt or natural-language content reaches the model, which reads only frames (see the AI inputs and outputs checklist item).
+      AISVS C4.2: the pipeline runs on the zone's virtual machines and controls no accelerators (see the AI deployment checklist item).
+      AISVS C4.3: no model in this use case runs on an edge device (see the AI deployment checklist item).
+      AISVS C5.3: each zone runs its own pipeline for one team, so it holds no other tenant's data (see the Multi-tenancy checklist item).
+      AISVS C7.4: the model cites no source (see the Agent capabilities checklist item).
+      AISVS C8.1: the model keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.2: the model keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.3: the model keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C9.1: the model calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.2: the model calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.3: the model calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.4: no agent is involved (see the Agent capabilities checklist item).
+      AISVS C9.5: no agent is involved (see the Agent capabilities checklist item).
+      AISVS C9.6: no agent is involved (see the Agent capabilities checklist item).
+      AISVS C10.1: no MCP server is involved (see the Agent capabilities checklist item).
+      AISVS C10.2: no MCP server is involved (see the Agent capabilities checklist item).
+      AISVS C10.3: no MCP server is involved (see the Agent capabilities checklist item).
+      AISVS C10.4: no MCP server is involved (see the Agent capabilities checklist item).
+  Data:
+    sections: [ASVS V11.1, ASVS V11.2, ASVS V14.1, ASVS V14.2]

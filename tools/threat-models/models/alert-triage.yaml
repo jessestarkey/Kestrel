@@ -1,0 +1,123 @@
+# TM-010, AI-assisted alert triage (AIUC-006). Data-flow rigor.
+# build_models.py turns this spec into the model's generated fragments.
+register: TM-010
+application: AI-assisted alert triage
+folder: alert-triage
+
+header: |
+  The library blocks that apply to AI-assisted alert triage, chosen from its feature
+  checklist (01-metadata.yml) and its technical asset tags (05-tech-assets.yml).
+
+    ARTIFICIAL INTELLIGENCE: ai:indirect-prompt-input on the triage service, and the AI
+      security agent and LLM endpoint technologies, fire. The service uses a vendor-hosted
+      model only, so C1, C3, C6, C11.2, and C11.3 are ruled out, with the vendor covering
+      the last two. It calls no tool, keeps no memory, and cites no source, so C7.4, C8,
+      C9, and C10 are ruled out.
+    DEVICE AND INFRASTRUCTURE: machine:virtual fires on the triage service.
+  Identity, Network and Environment, Application, Data, Detection, Response, and
+  Recovery have no trigger on an in-scope asset. Analysts read the summaries in Splunk,
+  which has its own register entry, TM-013.
+
+assets:
+  security-monitoring-platform:
+    out_of_scope: >
+      Splunk Enterprise, Enterprise Security, and SOAR have their own register entry, TM-013. This model covers the
+      SOAR playbook's call to the triage service and the summary it returns.
+    processed: [security-logs, prompts-and-responses]
+    stored: [security-logs, prompts-and-responses]
+    links:
+      Triage Request:
+        to: alert-triage-service
+        does: >
+          The SOAR playbook sends a new notable event's fields and its raw events to the triage service
+          over TLS inside the security monitoring segment, and attaches the returned summary to the
+          event for the analyst on duty.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        recv: [prompts-and-responses]
+  alert-triage-service:
+    processed: [security-logs, prompts-and-responses, workload-tokens]
+    links:
+      Completion:
+        to: foundation-model
+        does: >
+          Sends the system prompt and the alert content, marked as untrusted data, to the Azure OpenAI
+          deployment over F32, through the circuit, the IPsec tunnel between the hubs, and the private
+          endpoint, with its workload identity and no API key.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [prompts-and-responses, security-logs, workload-tokens]
+        recv: [prompts-and-responses]
+      Service Logs:
+        to: security-monitoring-platform
+        does: >
+          Sends each request's alert identifier, token counts, filter results, and outcome to Splunk's
+          HTTP Event Collector, with no prompt text.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        usage: devops
+  foundation-model:
+    processed: [prompts-and-responses, security-logs]
+    links:
+      Deployment Logs:
+        to: law-kestrel-security
+        does: >
+          Request metadata and content filter results sent to the security workspace through the
+          deployment's diagnostic setting. Provider-side prompt logging is disabled.
+        protocol: https
+        authn: token
+        authz: technical-user
+        sent: [security-logs]
+        ip: false
+        usage: devops
+        tags: [flow:platform-delivered]
+  law-kestrel-security:
+    processed: [security-logs]
+    stored: [security-logs]
+
+boundaries:
+  site-data-center: { nested: [seg-dc-security-monitoring] }
+  seg-dc-security-monitoring: { inside: [security-monitoring-platform, alert-triage-service] }
+  azure-government: { nested: [azure-paas-services] }
+  azure-paas-services: { inside: [foundation-model, law-kestrel-security] }
+
+requirements:
+  Device and Infrastructure:
+    sections: [AC-6, CM-6, SI-2, SI-4, AC-17, SC-28]
+  Artificial Intelligence:
+    sections: all
+    not_applicable:
+      AISVS C1.1: the service trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C1.2: the service trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C1.3: the service trains no model and uses the foundation model as the provider delivers it (see the AI use and model sourcing checklist item).
+      AISVS C3.1: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.2: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.3: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.4: the service deploys no model of its own, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C3.5: the service trains no model (see the AI use and model sourcing checklist item).
+      AISVS C4.2: the service controls no accelerators (see the AI deployment checklist item).
+      AISVS C4.3: no model in this use case runs on an edge device (see the AI deployment checklist item).
+      AISVS C5.3: the service serves the Security Team alone (see the Multi-tenancy checklist item).
+      AISVS C6.1: the service loads no model artifact, since the provider hosts the foundation model (see the AI use and model sourcing checklist item).
+      AISVS C6.2: the service loads no model artifact, and its own dependencies follow the program's SBOM process (see the AI use and model sourcing checklist item).
+      AISVS C7.4: the summaries cite no source beyond the alert they sit beside (see the Agent capabilities checklist item).
+      AISVS C8.1: the service keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.2: the service keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C8.3: the service keeps no memory or RAG index (see the Agent capabilities checklist item).
+      AISVS C9.1: the service calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.2: the service calls no tools and takes no action (see the Agent capabilities checklist item).
+      AISVS C9.3: the service calls no tools (see the Agent capabilities checklist item).
+      AISVS C9.4: the service is not an agent (see the Agent capabilities checklist item).
+      AISVS C9.5: the service is not an agent (see the Agent capabilities checklist item).
+      AISVS C9.6: the service is not an agent (see the Agent capabilities checklist item).
+      AISVS C10.1: the service uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.2: the service uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.3: the service uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C10.4: the service uses no MCP server (see the Agent capabilities checklist item).
+      AISVS C11.2: the provider covers membership inference and inversion for the foundation model it hosts (see the AI use and model sourcing checklist item).
+      AISVS C11.3: the provider covers extraction defense for the foundation model it hosts (see the AI use and model sourcing checklist item).

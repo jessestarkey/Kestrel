@@ -1,10 +1,9 @@
 # Intake record. The ML Team requested this AI use case through Application Intake,
 # and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
 # them the AI review, which is with the board, and a draft threat model seeded from these
-# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
-# wait for the threat model to confirm them.
-# The interface and API answers were added on 2028-01-02, when intake began asking them
-# under CCB-2027-072. They wait for the threat model to confirm them.
+# answers. The AI answers were self-reported. Its threat model is TM-005 in the threat model
+# register, which confirms the answers once marked, including the interface
+# and API answers added on 2028-01-02 under CCB-2027-072.
 record: Onboard detection
 backfilled: false
 status: Approved
@@ -20,8 +19,8 @@ fields:
   extends: None
 answers:
   Users and exposure: Internal users
-  Interfaces exposed: None [ANSWER REQUIRED]
-  APIs it calls: None [ANSWER REQUIRED]
+  Interfaces exposed: None
+  APIs it calls: None
   Authorization boundary crossings: None
   Cross-domain solution roles: None
   Sensitive data handled: None
@@ -30,7 +29,7 @@ answers:
   AI use and model sourcing: Self-hosted model, Training or fine-tuning, Model served in production, Model delivered into an air-gapped enclave
   Agent capabilities: None
   Called by AI agents: 'No'
-  AI inputs and outputs: Output that can reach OT or safety-critical processes [ANSWER REQUIRED]
+  AI inputs and outputs: Output that can reach OT or safety-critical processes
   Development and delivery: Custom-developed code, CI/CD pipeline the team runs, Container images the team builds
   Vendor-hosted or SaaS components: 'No'
   Administrative and support access: Administrative interface

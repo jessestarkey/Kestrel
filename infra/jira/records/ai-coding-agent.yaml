@@ -1,10 +1,11 @@
 # Intake record. The Platform Team requested this AI use case through Application Intake,
 # and the PMO ISSE approved the request on 2027-12-16. Approval opened its routed items, among
 # them the AI review, which is with the board, and a draft threat model seeded from these
-# answers. The AI answers are self-reported and unverified. Answers marked [ANSWER REQUIRED]
-# wait for the threat model to confirm them.
-# The interface and API answers were added on 2028-01-02, when intake began asking them
-# under CCB-2027-072. They wait for the threat model to confirm them.
+# answers. The AI answers were self-reported. Its threat model is TM-011 in the threat model
+# register, which confirms the answers once marked [ANSWER REQUIRED], including the interface
+# and API answers added on 2028-01-02 under CCB-2027-072. It does not confirm Interfaces
+# exposed. Developers reach the agent's interface over F54, so that answer stays marked until
+# the Platform Team records the interface and its schema.
 record: Coding agent
 backfilled: false
 status: Approved
@@ -21,7 +22,7 @@ fields:
 answers:
   Users and exposure: Internal users
   Interfaces exposed: None [ANSWER REQUIRED]
-  APIs it calls: Internal services, Third-party model APIs [ANSWER REQUIRED]
+  APIs it calls: Internal services, Third-party model APIs
   Authorization boundary crossings: None
   Cross-domain solution roles: None
   Sensitive data handled: None
