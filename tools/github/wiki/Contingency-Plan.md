@@ -6,7 +6,7 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 
 **NIST Control Mapping:** CP-1 (partial) and CP-2 (full), held through RC-4.1.
 
-> **Phasing.** This plan is approved in Phase 2. Backups at the 4-hour objective, immutability, and their provisional objectives already run from Phase 1, under the provisional objectives in Section 3. The business impact analysis confirms them in Phase 2. Fleet restores and fleet drills start in Phase 3, when the fleet integrates.
+> **Phasing.** This plan is approved in Phase 2. Backups at the 4-hour objective and immutability already run from Phase 1. The business impact analysis confirmed the objectives in Section 3 on 2028-08-04. Fleet restores and fleet drills start in Phase 3, when the fleet integrates.
 >
 > **A printed copy.** This plan is printed and kept at the data center, the alternate site, and each operating site. It must be readable when the identity provider is down.
 
@@ -42,6 +42,8 @@ This plan sets how KESTREL keeps its mission running through a disruption and re
 | 0.10 | 2028-07-18 | Platform Team lead | Added holding the recovery objectives to measured restores to Section 3 |
 | 0.11 | 2028-08-05 | Platform Team lead | Confirmed the recovery objectives, and added backup policy binding, service exports, compliance monitoring, and restore testing to Sections 4 and 5 |
 
+**Handling.** *Traces to RC-4.1.1.* This plan would help an adversary who obtained it, since it names the critical assets, the restoration order, and who acts during a disruption. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the holders under Approval and editable only by the Platform Team lead, Fleet Operations' operations lead for the fleet sections, and the ISSM. The printed copies are kept locked at each site, and a superseded printed copy is destroyed when its replacement arrives. Confluence's audit log records every view and change.
+
 ---
 
 ## Purpose and Scope
@@ -66,6 +68,8 @@ This CP covers every system and mission process inside KESTREL's boundary, in ev
 | Retraining models | 7 days | The training cluster and the snapshots | `7d` |
 
 Every function also rests on identity, the PKI, the hubs and circuits, and the security monitoring platform. Each asset's recovery objective is a tag in Jira Service Management Assets, separate from its mission criticality. A system takes the fastest objective of the processes that depend on it, so the runbooks the signing chain is restored from take the 4-hour objective.
+
+**Critical assets.** *Traces to RC-4.1.1.* This plan names its critical assets from the IRP's [business impact classification register](https://github.com/jessestarkey/Kestrel/blob/main/infra/inventory/criticality.yaml) rather than rating them again, so both plans read one register. Its ten mission-critical systems are the identity provider and directory, DNS, the PKI and HSMs, the privileged access platform, the hubs' rule base, the spoke Key Vaults, the source repository and pipeline, the artifact and model registry, the vulnerability monitor, and the ground segment's configuration. Each sits at the 4-hour objective.
 
 **What each objective backs up.**
 
@@ -97,6 +101,8 @@ No system is marked a gap. The documentation platform's shared home, the last on
 
 *Traces to RC-4.1.4.*
 
+The [contingency plan register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/plan.yaml) holds this roster, and a check holds the table to it. Every role has a backup who is not its primary, so no role rests on one person.
+
 | Role | Primary | Backup |
 |---|---|---|
 | Recovery coordinator | Platform Team lead | IT Operations lead |
@@ -107,7 +113,7 @@ No system is marked a gap. The documentation platform's shared home, the last on
 | Fleet operations authority | Fleet Operations' operations lead | Fleet Operations' deputy operations lead |
 | Authority to declare fallback and activate the alternate site | Program manager | Chief engineer |
 
-**Reaching people.** Each person on the roster has two ways to be reached that do not need the identity provider. The paging service sends an incident ID and severity only. The printed call tree beside each copy of this plan lists each person's government phone. The names and numbers sit in the printed roster, updated each quarter and whenever someone on it changes.
+**Reaching people.** Each person on the roster has two ways to be reached at any hour that do not need the identity provider. The paging service sends an incident ID and severity only. The printed call tree beside each copy of this plan lists each person's government phone. Email, Microsoft Teams, and the service desk are never the way a contingency role is reached, since each needs the identity provider. The names and numbers sit in the printed roster, updated each quarter and whenever someone on it changes.
 
 ---
 
@@ -297,46 +303,51 @@ Every contingency role trains within 30 days of assignment, after a system chang
 
 *Traces to RC-4.1.1 and RC-4.1.5.*
 
-**Who a real disruption brings in.**
+**Who a real disruption brings in.** Each party below was consulted while this plan was written, on the subjects the table names (CP-2(1)). The record of each consultation sits with the plan in Confluence, and the [contingency plan register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/plan.yaml) lists each party, which a check holds this table to.
 
-| Party | Its plan or role |
-|---|---|
-| Security Team lead | Owns the IRP, which runs alongside this plan whenever an adversary caused the disruption |
-| The parent organization | Its continuity of operations plan and occupant emergency plans for the data center and the alternate site |
-| The alternate site's facility manager | Operates the site under the facility agreement |
-| Fleet Operations' operations lead | The fleet's operations authority |
-| The CSSP | Monitors the recovery, under its service agreement |
-| Microsoft | Restores provider services, under its authorization |
-| The circuit carriers | Restore the circuits, under priority restoration |
+| Party | Its plan or role | Consulted on |
+|---|---|---|
+| ISSM | The IRP, which runs alongside this plan whenever an adversary caused the disruption | The handoff from containment to restoration, and the known state after an incident |
+| The parent organization | Its continuity of operations plan and occupant emergency plans for the data center and the alternate site | Where its plans and this one meet, and its emergencies that take the facilities first |
+| The alternate site's facility manager | The facility agreement | Activation, staging, work seats, and priority access |
+| Fleet Operations' operations lead | The fleet's operations authority, and the fleet and ground segment sections | Station-only operation, the fleet's manual fallbacks, and restoring the ground segment |
+| The CSSP | Its service agreement | Monitoring during recovery, and its contacts during a disruption |
+| Microsoft | Its authorization and service restoration | Restoring provider services, and the recovery spokes in US Gov Arizona |
+| The circuit carriers | Their priority restoration and contingency plans | Circuit restoration, diverse paths, and the alternate site's circuit |
 
-Each party was consulted while this plan was drafted. The record of that coordination sits with the plan in Confluence.
+**Sharing during a disruption.** *Traces to RC-4.1.5.* Contingency information is CUI, and nothing classified is shared through any KESTREL channel. Program counsel and the PSO set the rules below, since disclosure is a classification and legal question before it is an operational one. A reportable incident follows the IRP's Section 3 instead, and these rules do not apply to it.
 
-**Sharing during a disruption.** Contingency information is CUI.
-
-- The program manager decides what is shared with any outside party.
-- Anything shared with a partner nation goes through the foreign disclosure officer first.
-- Carriers and Microsoft receive only what their restoration needs, such as circuit or service identifiers.
-- Reporting to DC3 and the CSSP follows the IRP.
+| Recipient | May be told | Released by | Through |
+|---|---|---|---|
+| A partner nation | That a release is delayed, and when it is expected | Program manager | The foreign disclosure officer, first |
+| The parent organization or another agency giving mutual aid | The services down, the sites affected, and the help asked for | Program manager | The recovery coordinator |
+| Microsoft or a circuit carrier | Only the service or circuit identifiers its restoration needs | Recovery coordinator | The carrier's or provider's support channel |
+| The CSSP | What it needs to monitor the recovery, under its service agreement | ISSM | The IRP's channels |
+| The press or the public | Nothing, beyond what the program manager approves after public affairs review | Program manager | The program office's public affairs officer |
 
 ---
 
 ## Approval
 
-**Approved By:** Pending. The ISSM reviews version 0.1, and the Configuration Control Board approves it in Phase 2.
+**Reviewed By:** The ISSM, before the board's decision.
 
-**Circulated To:** the Platform Team, IT Operations, Fleet Operations, every team lead, the Security Team, the CSSP, and the alternate site's facility manager.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, in CCB-PENDING.
 
-**Approval Date:** Pending.
+**Circulated To:** *Traces to RC-4.1.2.* The whole plan goes to the Platform Team, IT Operations, Fleet Operations and its operations lead, the Security Team, the ISSM, every team lead, and the CSSP. Outside parties receive the portions that name them. The parent organization receives Sections 6 and 7, and the alternate site's facility manager Sections 2 and 6. Microsoft receives the provider service identifiers in Section 7, and each circuit carrier its own circuits in Section 6. A printed copy is kept at the data center, the alternate site, and each operating site, so the plan can be read while systems are down. Each holder confirms receipt, and the [contingency plan register](https://github.com/jessestarkey/Kestrel/blob/main/tools/contingency/plan.yaml) lists every holder.
+
+**Approval Date:** DATE-PENDING.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor, and after every exercise.
+**Review Cadence:** Annually, as a floor, and after every exercise. The first annual review falls a year after approval.
+
+**How a revision is made.** *Traces to RC-4.1.3.* The Platform Team lead reads each section against what KESTREL has built and the findings from restore tests, failovers, exercises, and objective validation. Fleet Operations' operations lead reads the fleet sections. Each revision goes to every holder under Approval, and the printed copies are replaced within 5 business days, so no stale copy stays in circulation. Lessons also go into Recovery Testing Strategy and the contingency training drills, not only into this plan's text.
 
 **Revision Triggers:**
 - A change to the organization, the systems the plan covers, or where they run
-- The business impact analysis completing in Phase 2, or changing after it
+- A change to the business impact analysis
 - The fleet's arrival in Phase 3
 - A problem found while running or testing the plan
 - A restore test, failover, or exercise showing an objective, a site, or a procedure no longer matches what KESTREL can do

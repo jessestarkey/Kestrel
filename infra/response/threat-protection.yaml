@@ -1,0 +1,172 @@
+# The cloud provider's threat protection, bound into KESTREL's response path, and the
+# response actions the runbooks invoke. RS-1.1.2, under IRP Sections 2 and 5.
+#
+# Defender for Cloud raises the findings. Splunk already collects them (the
+# platform-alerts source, DE-1.1), so responders work from the Jira Service Management
+# incident record rather than from each subscription's portal. Each finding that opens or
+# joins an incident is bound to the record by the fields below, and the two close
+# together. check.py holds this file to the Defender plans the landing zone enables, the
+# IRP's Section 5 action table, the identity baseline's groups, and runbooks.yaml.
+#
+# NOTIONAL: KESTREL is fictional. The Azure CLI commands and the Defender for Cloud REST
+# operation are documented by Microsoft (see evidence/RS-1.1.2/README.md). Their behavior
+# in KESTREL's Azure Government tenant is confirmed on the live system.
+
+binding:
+  provider: Microsoft Defender for Cloud
+  # Where the findings reach Splunk. The source must exist in infra/splunk/sources.yaml.
+  source: platform-alerts
+  # Every Defender plan a spoke or the hub enables must be bound here, so a plan turned on
+  # later cannot raise findings nobody responds to. Values are the resource_type names in
+  # infra/landing-zone/*/defender.tf.
+  plans: [KeyVaults, StorageAccounts, SqlServers, OpenSourceRelationalDatabases, CloudPosture]
+  # Fields copied from the finding onto the incident record, so the record carries what a
+  # responder needs to find the resource and run its runbook.
+  record_fields:
+    defender_alert_id: The finding's alert name, which the provider's state operations take
+    defender_alert_type: The alert type, which selects the runbook
+    resource_id: The affected resource's full Azure resource ID
+    subscription: The subscription, and so the spoke and its owning team
+    severity: The provider's severity, one input to the IRP's severity, never the result
+    tactics: The MITRE ATT&CK tactics the provider assigned
+  # How the two records stay in step. The incident record is the master.
+  state_sync:
+    on_declared: The finding is set in progress, so the provider's view shows it is being worked
+    on_closed: The finding is resolved, with the incident ID in the change reference
+    on_closed_false_positive: The finding is dismissed, and the Security Team tunes the detection under DE-1.1
+    # A finding the provider closes itself while the incident is open is reopened on the
+    # record's side only. The provider's state never closes an incident.
+    provider_closed_first: Recorded on the incident record, which stays open
+  # Findings that select a runbook. Each pattern is matched against the alert type, and
+  # each runbook must exist in runbooks.yaml. Unmatched findings still open a record and
+  # follow the IRP's general handling.
+  runbook_for:
+    - { match: "Storage.Blob_*", runbook: CR-01 }
+    - { match: "KV_*", runbook: CR-05 }
+    - { match: "SQL.*", runbook: CR-01 }
+    - { match: "*Anomalous*Principal*", runbook: CR-02 }
+    - { match: "ARM_*", runbook: CR-03 }
+    - { match: "K8S*", runbook: CR-04 }
+    - { match: "VM_*", runbook: CR-04 }
+
+# The response actions the runbooks invoke. runs says how each one executes:
+#   soar-unattended  Splunk SOAR runs it with no approval, under an IRP Section 5 row
+#   soar-approval    Splunk SOAR runs it after the Security Team approves, under a row
+#   manual           a member of the named group runs it after activating that group
+#   pipeline         a protected pipeline job runs it, never a person
+# A SOAR action names the IRP Section 5 row it runs under, word for word, so no playbook
+# can take an action the IRP does not list. A manual action names its group in
+# infra/identity/roles.yaml, which is the account and role a responder needs.
+actions:
+  dfc-alert-state:
+    does: Set a Defender for Cloud finding in progress, resolved, or dismissed
+    how: az security alert update --location <region> --name <alert> --status inprogress|resolve|dismiss
+    runs: soar-unattended
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  incident-enrich:
+    does: Copy the finding's fields, the asset's owner and criticality from Assets, and recent changes onto the incident record
+    how: The Splunk SOAR enrichment playbook, through the Jira Service Management request API
+    runs: soar-unattended
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  disk-snapshot:
+    does: Snapshot a virtual machine's disks into the evidence subscription before anything changes
+    how: az snapshot create, run by the RS-2.3 evidence playbook
+    runs: soar-unattended
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  workload-quarantine:
+    does: Move a cloud workload into a Panorama quarantine policy
+    how: The Panorama quarantine playbook, tagging the workload's address into the quarantine group
+    runs: soar-approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+  account-disable:
+    does: Disable a person's account and revoke its sessions
+    how: Entra ID's account disable and sign-in session revocation, through the containment playbook
+    runs: soar-approval
+    irp_row: Disable an account and revoke its sessions in Entra ID and Defender XDR
+  identity-suspend:
+    does: Suspend a workload or AI agent identity, so it can obtain no new token
+    how: Disable the service principal, through the containment playbook
+    runs: soar-approval
+    irp_row: Suspend a workload or AI agent identity
+  storage-network-off:
+    does: Close a storage account to every network and to anonymous reads
+    how: az storage account update --public-network-access Disabled --allow-blob-public-access false
+    runs: manual
+    group: KESTREL Platform Cloud Administrators
+  storage-keys-renew:
+    does: Regenerate both access keys and revoke every user delegation key, which voids every SAS token issued from them
+    how: az storage account keys renew, for each key, then az storage account revoke-delegation-keys
+    runs: manual
+    group: KESTREL Platform Cloud Administrators
+  sp-credential-remove:
+    does: List and remove a service principal's secrets and certificates
+    how: az ad sp credential list --id <app>, then az ad sp credential delete --id <app> --key-id <key>
+    runs: manual
+    group: KESTREL Tier 0 Identity Administrators
+  federated-credential-remove:
+    does: Remove a managed identity's federated credential, so the external workload can no longer sign in as it
+    how: az identity federated-credential delete --identity-name <identity> --name <credential> --resource-group <group>
+    runs: manual
+    group: KESTREL Platform Cloud Administrators
+  role-assignment-remove:
+    does: Remove a role assignment the attacker added or abused
+    how: az role assignment delete --ids <assignment>
+    runs: manual
+    group: KESTREL Tier 0 Identity Administrators
+  vm-deallocate:
+    does: Stop and deallocate a virtual machine after its disks are snapshotted
+    how: az vm deallocate --ids <vm>
+    runs: manual
+    group: KESTREL Platform Cloud Administrators
+  vault-secret-disable:
+    does: Disable an exposed Key Vault secret while its replacement is issued
+    how: az keyvault secret set-attributes --vault-name <vault> --name <secret> --enabled false
+    runs: manual
+    group: KESTREL Platform Cloud Administrators
+  activity-review:
+    does: Read the activity, sign-in, and resource logs for the identity and the resource across the finding's window
+    how: Splunk Enterprise Security, over the azure and alerts indexes
+    runs: manual
+    group: KESTREL Security Readers
+  cluster-workload-stop:
+    does: Scale a workload in a production cluster to zero and cordon what it ran on
+    how: kubectl scale --replicas=0 and kubectl cordon, under the cluster's administrator role
+    runs: manual
+    group: KESTREL Platform Cluster Administrators
+  # AI actions. RS-1.1.3. The model registry and the deployment inventory are AI-6 and
+  # AP-5.5 mechanisms. These entries record how a responder reaches them.
+  registry-lookup:
+    does: Find every serving deployment and aircraft load of the affected model version
+    how: The Assets records' observed_version and observed_environment, which the runtime audit writes daily (AP-5.5.1), and the fleet's load records for onboard models
+    runs: manual
+    group: KESTREL Security Readers
+  serving-quarantine:
+    does: Take a model's serving endpoint out of traffic while keeping it for investigation
+    how: kubectl scale --replicas=0 on the endpoint's deployment in ML Prod, leaving its image and logs in place
+    runs: manual
+    group: KESTREL ML Cluster Administrators
+  model-withdraw:
+    does: Mark the model version withdrawn in the model registry, which blocks every new pull and every release that names it
+    how: A protected job in the model's release project clears the version's kestrel.certified property in Artifactory, which the release gate requires, on the ML lead's approval
+    # NOTIONAL: the job is written with the model's release project. Until it exists, the
+    # ML lead asks the Platform Team to clear the property through the release runner.
+    runs: pipeline
+  model-rollback:
+    does: Redeploy the prior certified version of the model, the kill switch the AI/ML Security Plan defines
+    how: The release pipeline's redeploy of the previous certified version, which Certification to Field already approved
+    runs: pipeline
+  agent-sessions-end:
+    does: End every open session of an AI agent and hold it to read-only drafting
+    how: Restart the agent's deployment with its tool permissions set to read-only in its OPA bundle
+    runs: manual
+    group: KESTREL ML Cluster Administrators
+  edge-model-revert:
+    does: Load the prior certified onboard model on the affected aircraft on the ground
+    how: Fleet Operations' maintenance load procedure, on the ground only, under IRP Section 5
+    runs: manual
+    group: KESTREL Fleet Operations Maintainers
+  datalink-supersede:
+    does: Supersede the datalink keys of a lost or tampered aircraft across the whole fleet
+    how: The KMP's datalink key supersession, run by the key custodians from the HSMs
+    runs: manual
+    group: KESTREL Tier 0 Key Custodians

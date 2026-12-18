@@ -1,0 +1,395 @@
+# KESTREL's incident response runbooks. RS-1.1.1 (cloud) and RS-1.1.3 (AI/ML), under
+# the IRP.
+#
+# Each runbook is the step layer under one incident type the IRP names. It says which
+# detection raises it, which team executes it, and what each phase does: triage,
+# contain, collect, eradicate, and restore. A step either invokes an action from
+# threat-protection.yaml, which carries its command and who may run it, or names the
+# group from infra/identity/roles.yaml whose member performs it. Either way the runbook
+# names the account and role a responder needs. wiki.py renders this file into the
+# Incident Response Runbooks page in Confluence, and check.py holds the two together.
+#
+# irp_version is the IRP version a runbook was last reviewed against. It must be a
+# version the IRP's history records, and the runbooks are reviewed with the IRP each year
+# and on its revision (RS-4.1.3).
+#
+# NOTIONAL: KESTREL is fictional. Alert type names follow Defender for Cloud's naming,
+# and the exact types each plan raises in Azure Government are confirmed on the live
+# tenant before a runbook is exercised.
+
+runbooks:
+  # Cloud platform runbooks. RS-1.1.1. Each uses the provider's own response actions.
+  - id: CR-01
+    title: Exposed storage service
+    class: cloud
+    raised_by: A Defender for Storage or Defender for SQL finding of anonymous access, unusual extraction, or access from an unexpected location
+    team: Security Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: incident-enrich
+        - action: dfc-alert-state
+        - action: activity-review
+      contain:
+        - action: storage-network-off
+        - action: storage-keys-renew
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the store's audit records for the finding's window and the 7 days before it to the evidence store, under IRP Section 4
+      eradicate:
+        - action: role-assignment-remove
+        - by: KESTREL Platform Cloud Administrators
+          do: Restore the store's network rules and policy from its OpenTofu, so the code is the known state
+      restore:
+        - by: KESTREL Platform Cloud Administrators
+          do: Reissue the access the store's consumers need, through their managed identities rather than keys
+        - action: dfc-alert-state
+
+  - id: CR-02
+    title: Stolen workload identity
+    class: cloud
+    raised_by: An Entra ID Protection risky workload identity, an anomalous service principal sign-in, or a token used from outside the spoke's network
+    team: Security Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: incident-enrich
+        - action: activity-review
+      contain:
+        - action: identity-suspend
+        - action: sp-credential-remove
+        - action: federated-credential-remove
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the identity's service principal sign-ins and every control-plane operation it made to the evidence store
+      eradicate:
+        - action: role-assignment-remove
+        - by: KESTREL Tier 0 Identity Administrators
+          do: Confirm the identity holds only the grants infra/identity/workloads.yaml lists for it
+      restore:
+        - by: KESTREL Platform Cloud Administrators
+          do: Issue a new credential or federation through the pipeline, then re-enable the identity on the incident lead's approval
+        - action: dfc-alert-state
+
+  - id: CR-03
+    title: Compromised subscription or control-plane privilege escalation
+    class: cloud
+    raised_by: A Defender for Cloud resource manager finding, or a detection of a role assignment or policy change outside the pipeline
+    team: Security Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: incident-enrich
+        - action: activity-review
+        - by: KESTREL Security Readers
+          do: List every role assignment, policy exemption, and resource created in the subscription since the finding's window opened
+      contain:
+        - action: account-disable
+        - action: identity-suspend
+        - action: role-assignment-remove
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the subscription's activity log and the tenant's audit log for the window to the evidence store
+      eradicate:
+        - by: KESTREL Platform Cloud Administrators
+          do: Run the spoke's OpenTofu plan and remove every resource and setting the plan shows the code does not hold
+      restore:
+        - by: KESTREL Tier 0 Identity Administrators
+          do: Restore PIM eligibility for the affected groups once their members' credentials are rotated
+        - action: dfc-alert-state
+
+  - id: CR-04
+    title: Unauthorized compute workload
+    class: cloud
+    raised_by: A virtual machine or Kubernetes finding of a crypto miner, a reverse shell, or a workload from an image the release gate did not admit
+    team: Security Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: incident-enrich
+        - action: activity-review
+      contain:
+        - action: disk-snapshot
+        - action: workload-quarantine
+        - action: cluster-workload-stop
+      collect:
+        - by: KESTREL EDR Responders
+          do: Collect memory and files through Defender XDR live response before the workload is stopped, under IRP Section 4
+      eradicate:
+        - action: vm-deallocate
+        - by: KESTREL Platform Cloud Administrators
+          do: Delete the workload and redeploy what belongs there from its signed image
+      restore:
+        - by: KESTREL Platform Cloud Administrators
+          do: Return the redeployed workload to its policy once the runtime audit shows it at its certified digest
+        - action: dfc-alert-state
+
+  - id: CR-05
+    title: Key Vault secret exposure or anomalous vault access
+    class: cloud
+    raised_by: A Defender for Key Vault finding of unusual access, an access policy change, or access from an unexpected identity
+    team: Security Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: incident-enrich
+        - action: activity-review
+      contain:
+        - action: vault-secret-disable
+        - action: identity-suspend
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the vault's audit records for the window to the evidence store
+      eradicate:
+        - by: KESTREL Platform Cloud Administrators
+          do: Rotate every secret the identity read, under the KMP's rotation procedure
+      restore:
+        - by: KESTREL Platform Cloud Administrators
+          do: Re-enable the identity's vault access only for the secrets workloads.yaml grants it
+        - action: dfc-alert-state
+
+  # AI/ML runbooks. RS-1.1.3. One for each AI incident type in IRP Section 2, plus a lost
+  # aircraft. Containment is a model action, not host isolation, and triage always finds
+  # every deployment of the affected version first.
+  - id: AR-01
+    title: Training data poisoning
+    class: ai
+    incident_type: Training data poisoning
+    raised_by: A snapshot integrity failure in lakeFS, a provenance check failure, or an evaluation regression at certification
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL Security Readers
+          do: Identify the snapshot and every model version trained on it from the model's lineage in the registry
+      contain:
+        - action: model-withdraw
+        - action: model-rollback
+      collect:
+        - by: KESTREL ML Cloud Administrators
+          do: Preserve the snapshot and its lakeFS commit history, read-only, as evidence
+      eradicate:
+        - by: KESTREL ML Cloud Administrators
+          do: Rebuild the training snapshot from the last provenance-verified commit
+      restore:
+        - by: KESTREL ML Cloud Administrators
+          do: Retrain and recertify before the model returns, under Certification to Field
+
+  - id: AR-02
+    title: Prompt injection through retrieved reports
+    class: ai
+    incident_type: Prompt injection
+    raised_by: The guardrail's injection finding on a retrieved document, or an output that breaks its system prompt's rules
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL Security Readers
+          do: Find the retrieved report that carried the instructions and every session that retrieved it
+      contain:
+        - action: serving-quarantine
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the sessions' prompts, retrievals, and outputs from the app index to the evidence store
+      eradicate:
+        - by: KESTREL ML Cloud Administrators
+          do: Remove the report's embeddings from the report index and add its pattern to the guardrail
+      restore:
+        - by: KESTREL ML Cluster Administrators
+          do: Return the endpoint to traffic once the guardrail rejects the injected report in test
+
+  - id: AR-03
+    title: Jailbreak abuse
+    class: ai
+    incident_type: Jailbreak abuse
+    raised_by: Abuse monitoring's jailbreak finding on the foundation model or the analyst assistant
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - action: activity-review
+      contain:
+        - action: account-disable
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the user's sessions and the model's outputs to the evidence store
+      eradicate:
+        - by: KESTREL ML Cloud Administrators
+          do: Add the technique to the guardrail and the red team suite
+      restore:
+        - by: KESTREL ML Cloud Administrators
+          do: Confirm the guardrail refuses the technique before the user's access is reviewed
+
+  - id: AR-04
+    title: Model theft
+    class: ai
+    incident_type: Model theft
+    raised_by: A registry download or a serving endpoint extraction pattern outside the model's approved consumers
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - action: activity-review
+      contain:
+        - action: identity-suspend
+        - action: serving-quarantine
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the registry's download records and the endpoint's request logs to the evidence store
+      eradicate:
+        - action: sp-credential-remove
+      restore:
+        - by: KESTREL ML Cluster Administrators
+          do: Return the endpoint with rate limits the investigation sets, and record the stolen version's exposure in the risk register
+
+  - id: AR-05
+    title: Personal information in model output
+    class: ai
+    incident_type: Personal information in model output
+    raised_by: The output filter's personal information finding, or a user report
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL Security Readers
+          do: Tell the privacy officer within 1 hour, under IRP Section 3
+      contain:
+        - action: serving-quarantine
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the outputs and the source the personal information came from to the evidence store
+      eradicate:
+        - by: KESTREL ML Cloud Administrators
+          do: Remove the source from the index or the training snapshot it came from
+      restore:
+        - action: model-rollback
+
+  - id: AR-06
+    title: Adversarial concept drift
+    class: ai
+    incident_type: Concept drift by an adversary
+    raised_by: The drift monitor's accuracy or distribution alert on a detection model
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL ML Cloud Administrators
+          do: Compare the drifting inputs with the model's certified envelope to tell an adversary from a seasonal change
+      contain:
+        - action: model-rollback
+      collect:
+        - by: KESTREL ML Cloud Administrators
+          do: Preserve the drifting inputs as an evaluation set
+      eradicate:
+        - by: KESTREL ML Cloud Administrators
+          do: Retrain on the new signatures through Continuous Training
+      restore:
+        - by: KESTREL ML Cloud Administrators
+          do: Recertify the retrained version before it replaces the rollback
+
+  - id: AR-07
+    title: AI agent misuse
+    class: ai
+    incident_type: AI agent misuse
+    # Covers agentic scope violation, an approval gate bypass, and unauthorized tool-call
+    # chaining, which differ only in their first containment step.
+    raised_by: The agent tool-call log showing a call outside the agent's reachable set, a high-risk action without its approval, or a chain of calls it was not granted
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL Security Readers
+          do: Reconstruct the session from the agent's tool-call and action log
+      contain:
+        - action: identity-suspend
+        - action: agent-sessions-end
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the tool-call log, the prompts, and the OPA decisions for the session to the evidence store
+      eradicate:
+        - by: KESTREL ML Cloud Administrators
+          do: Narrow the agent's reachable set, or find why the approval gate did not fire and fix its policy
+      restore:
+        - by: KESTREL ML Cloud Administrators
+          do: Re-enable the agent's identity only after its policy passes the red team suite again
+
+  - id: AR-08
+    title: Tampered or misbehaving onboard edge model
+    class: ai
+    incident_type: Tampered or misbehaving edge model
+    raised_by: The aircraft's model hash check at load, or behavior outside the model's certified envelope in flight
+    team: Fleet Operations
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL Fleet Operations Maintainers
+          do: Ground the aircraft at its next landing and read its load record, under the airborne rule in IRP Section 5
+      contain:
+        - action: edge-model-revert
+        - action: model-withdraw
+      collect:
+        - by: KESTREL Fleet Operations Maintainers
+          do: Copy the loaded model artifact and the flight's recordings to the evidence store on the ground
+      eradicate:
+        - by: KESTREL Fleet Operations Maintainers
+          do: Wipe and reload the model storage on every aircraft that carried the version
+      restore:
+        - by: KESTREL Fleet Operations Maintainers
+          do: Return the aircraft to flight on its prior certified model, with the operations lead's approval
+
+  - id: AR-09
+    title: Foundation model compromise on the provider's side
+    class: ai
+    incident_type: Foundation model compromise
+    raised_by: The provider's notice of a compromise of the deployment KESTREL uses
+    team: ML Team
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL Security Readers
+          do: Find every use case that calls the deployment from the AI component catalog
+      contain:
+        - action: identity-suspend
+      collect:
+        - by: KESTREL Security Readers
+          do: Export the deployment's request logs for the window the provider names
+      eradicate:
+        - by: KESTREL ML Cloud Administrators
+          do: Move the use cases to the version the provider names as fixed, pinned in the catalog
+      restore:
+        - by: KESTREL ML Cloud Administrators
+          do: Re-test the pinned version under AI/ML Security Plan Section 3 before the identity is re-enabled
+
+  - id: AR-10
+    title: Lost aircraft
+    class: ai
+    incident_type: Lost aircraft
+    raised_by: Fleet Operations declares an aircraft lost
+    team: Fleet Operations
+    irp_version: "1.4"
+    phases:
+      triage:
+        - action: registry-lookup
+        - by: KESTREL Fleet Operations Maintainers
+          do: Treat the aircraft's onboard model and datalink module as exposed from the moment it was lost
+      contain:
+        - action: datalink-supersede
+        - action: model-withdraw
+      collect:
+        - by: KESTREL Fleet Operations Maintainers
+          do: Preserve the last telemetry and the ground station's records of the flight
+      eradicate:
+        - by: KESTREL Tier 0 Key Custodians
+          do: Revoke the aircraft's device certificates, under the KMP
+      restore:
+        - by: KESTREL ML Cloud Administrators
+          do: Assess with the review board whether the exposed model version must be retrained before the fleet keeps flying it

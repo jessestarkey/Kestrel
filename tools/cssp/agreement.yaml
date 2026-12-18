@@ -1,5 +1,5 @@
 # KESTREL's terms with its CSSP, and the directives the CSSP has issued. RS-1.7.1 to
-# RS-1.7.3, under IRP Section 8.
+# RS-1.7.4, under IRP Section 8.
 #
 # The terms come from the CSSP service agreement's KESTREL annex
 # (evidence/RS-1.7.1/delivery-cssp.md). check.py tests them against the IRP's division
@@ -64,6 +64,32 @@ reporting:
     tracked_in: Jira Service Management
     # A directive that cannot be met by its deadline goes to the AO with a plan.
     unmet: ISSM to the CSSP and the AO before the deadline
+
+# Provider advisories and assistance, reached from the incident record without a person
+# copying them across. RS-1.7.4, under IRP Section 8.
+# The advisory sync pulls the CSSP's advisory collection on a timer, and advisories.py
+# decides where each one lands: on every open incident it matches, or in the advisory
+# queue when it matches none. A sync that stops succeeding raises the stall detection in
+# infra/splunk/detections/cssp-feed.yaml.
+advisories:
+  feed: STIX 2.1 report objects in the CSSP's TAXII 2.1 advisory collection
+  flow: F31
+  # The sync asks only for what was added since its last successful pull (added_after).
+  pull_minutes: 15
+  run_by: The Splunk SOAR advisory playbook, under its own service identity, with read access to the collection alone
+  match_on: [indicators, cves, techniques]
+  lands_on: An internal comment on each open incident record the advisory matches
+  unmatched: The CSSP Advisories queue in Jira Service Management, triaged by the on-call analyst each business day
+  stall_detection: CSSP advisory feed stalled
+  stall_alert_minutes: 120
+assistance:
+  request_type: CSSP assistance request
+  opened_from: The incident record, which links the request
+  channel: Jira Service Management notification to the CSSP's operations center, over F11
+  # The CSSP's own ticket number and each status change come back onto the request, so a
+  # responder follows the request from the incident record.
+  returns: The CSSP's ticket number and status, synced back to the linked request
+  fallback: Secure phone to the CSSP's operations center when the service desk is down
 
 # Each directive the CSSP issues, from receipt to closure. RS-1.7.3.
 # Fields: id, received, summary, deadline, owner (a team), status (open or closed), and

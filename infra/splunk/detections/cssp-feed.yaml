@@ -21,3 +21,24 @@ detections:
     drilldown:
       name: The indexer's forwarding errors over the last day
       search: index=_internal sourcetype=splunkd component=TcpOutputProc host="$indexer$*" earliest=-24h
+
+  # The CSSP's advisories, pulled by the Splunk SOAR advisory playbook every 15 minutes.
+  # Each pull writes one event to the app index through the HTTP Event Collector, with its
+  # result. A pull that fails, or a playbook that stops running, leaves no success, so the
+  # search counts successes and alerts on none. RS-1.7.4.
+  - name: CSSP advisory feed stalled
+    description: The advisory playbook has not pulled the CSSP's advisory collection successfully for two hours, so advisories are not reaching incident records. The Security Team restores the pull and asks the CSSP's operations center what it sent in the gap. RS-1.7.4.
+    search: >-
+      | makeresults
+      | eval pulls=0
+      | append [search index=app sourcetype="kestrel:app" event=cssp_advisory_pull result=success | stats count AS pulls]
+      | stats sum(pulls) AS pulls
+      | where pulls = 0
+    severity: high
+    security_domain: threat
+    schedule: "*/30 * * * *"
+    earliest: -120m
+    suppress_fields: [pulls]
+    drilldown:
+      name: The advisory playbook's pulls over the last day
+      search: index=app sourcetype="kestrel:app" event=cssp_advisory_pull earliest=-24h

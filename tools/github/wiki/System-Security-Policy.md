@@ -113,7 +113,7 @@ Every document in the framework, with its tier, owner, and scope.
 | [Data Management Plan (DMP)](Data-Management-Plan) | Standard | Data Team | All | All |
 | [Key Management Plan (KMP)](Key-Management-Plan) | Standard | Platform Team (Tier 0 administrators) | All | Government staff with a KESTREL account, Performer and subcontractor staff |
 | [Incident Response Plan (IRP)](Incident-Response-Plan) | Standard | ISSM | All | All |
-| [Contingency Plan (CP)](Contingency-Plan) | Standard | IT Operations | All | Government staff with a KESTREL account, Performer and subcontractor staff, CSSP analysts |
+| [Contingency Plan (CP)](Contingency-Plan) | Standard | Platform Team | All | Government staff with a KESTREL account, Performer and subcontractor staff, CSSP analysts |
 | [Supply Chain Risk Management Plan (SCRM)](Supply-Chain-Risk-Management-Plan) | Standard | Supply chain lead | All | Government staff with a KESTREL account, Performer and subcontractor staff, Vendor support staff |
 | [Continuous Monitoring Plan (ConMon)](Continuous-Monitoring-Plan) | Standard | ISSM | All | Government staff with a KESTREL account, Performer and subcontractor staff, CSSP analysts |
 | [Privacy Program Charter and Policy](Privacy-Program-Charter-and-Policy) | Standard | Privacy officer | All | All |

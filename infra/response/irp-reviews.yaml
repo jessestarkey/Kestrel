@@ -1,0 +1,56 @@
+# Periodic reviews of the Incident Response Plan. RS-4.1.3, under the IRP's Periodic
+# Review and Revision section.
+#
+# Each review records the IRP version it read, who took part, and every finding with the
+# section it concerns and the correction made. A finding is never left without a
+# correction or a reason it was declined. check.py holds this file to the IRP's history
+# and requires every runbook to carry the latest version a review read or a later one.
+#
+# NOTIONAL: KESTREL is fictional. A date left as DATE-PENDING is set by the coordinator
+# when the review is recorded on the demo clock.
+
+cadence: annual
+owner: Security Team (ISSM)
+# What forces a review before the year is out, as the IRP lists them.
+triggers:
+  - A change to the response team, its roles, or its resourcing
+  - A change to KESTREL's reporting obligations or the CSSP's service agreement
+  - A change to the criticality or severity models, including approval of the business impact analysis
+  - A change to the systems this plan covers, such as the fleet's integration in Phase 3
+  - A problem found during an incident, an exercise, or the plan's own execution
+
+reviews:
+  - date: DATE-PENDING
+    by: Marcus Oyelaran, ISSM
+    with: [Priya Raman, ISSO, the ML lead, Fleet Operations' operations lead, the CSSP's KESTREL liaison]
+    irp_version: "1.4"
+    why: Held ahead of the annual date, since the business impact analysis was confirmed on 2028-08-04 and the runbooks were written for the full IRP
+    findings:
+      - section: "2"
+        finding: The asset ratings were called provisional until the business impact analysis was approved, though it was confirmed on 2028-08-04
+        correction: Removed the sentence, and pointed the section to the business impact classification register
+        status: made
+      - section: "2"
+        finding: The ground segment's configuration was rated mission-essential, though flight control cannot run without it
+        correction: Rated mission-critical, the floor the business impact analysis sets
+        status: made
+      - section: "2"
+        finding: The rating table named neither DNS, the vulnerability monitor, the backup repository, nor the evidence store, so their response commitment was unstated
+        correction: Each now sits under its level, from the classification register
+        status: made
+      - section: "2"
+        finding: The AI incident table had no entry for a lost aircraft, though the SADD treats its model and datalink module as exposed
+        correction: Added the type, with severity 1, and tied every type to its runbook
+        status: made
+      - section: "8"
+        finding: The division said advisories land on incident records automatically, but nothing described how
+        correction: Added the advisory pull and the assistance request, under RS-1.7.4
+        status: made
+      - section: Appendix
+        finding: The appendix said no runbook was written
+        correction: Points to the written runbooks and states what each set covers
+        status: made
+      - section: Periodic Review and Revision
+        finding: The section did not say the runbooks are reviewed with the plan, or where a review's findings are kept
+        correction: Added both, and how exercise and lessons-learned items are absorbed between reviews
+        status: made
