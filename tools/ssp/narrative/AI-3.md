@@ -4,6 +4,6 @@ Each workspace sees only the data its line of work needs. A grant names a de-ide
 
 The code behind the experiments is protected like any other source. Training scripts and feature-engineering code live in ML Team repositories that only its members can read. Clones on performer laptops fall under the same performer controls as other source code, and mission data is worked on only inside the workspaces, never on a laptop.
 
-Every run is also tracked well enough to reproduce. From Phase 2, Azure Machine Learning's tracking records every run's code revision, dependencies, environment, hyperparameters, dataset snapshot, and metrics. A checkpoint without a complete run record cannot be promoted. Sampled reproduction of past runs starts in Phase 4.
+Every run is also tracked well enough to reproduce. Azure Machine Learning's MLflow tracking records each training job's hyperparameters and metrics. The signing job then assembles a run record with the code revision, dependency lock, image digest, dataset snapshots, base model, and who launched it. The record is signed with the model, and a checkpoint without a complete run record cannot be signed or promoted. Sampled reproduction of past runs starts in Phase 4.
 
 A checkpoint chosen as a reference model will be signed with the pipeline's dev/test key and bound to its run record. The training pipeline accepts only signed reference models as starting points, so an altered checkpoint cannot seed a new model.

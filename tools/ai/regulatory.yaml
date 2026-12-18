@@ -1,0 +1,232 @@
+# KESTREL's AI regulatory and framework mapping. GV-4.5.1 to GV-4.5.3, under the AI/ML
+# Governance Charter's Section 5.
+#
+# Notional. The decomposition and the positions are invented for the demonstration. The
+# NIST AI RMF subcategory identifiers and wording are taken from NIST AI 100-1. The other
+# instruments are paraphrased, and their requirement identifiers are KESTREL's own.
+#
+# These rows are the AI slice of the Compliance focus area's regulatory mapping register
+# (CO-1.1), which takes them in as they stand when it is built. They are not a second
+# register. Each requirement names the outcomes that satisfy it, or an owned gap. The
+# reverse index, from each outcome to the requirements it answers, is generated on the
+# AI Regulatory Mapping wiki page, so a change to either end shows what it touches. The
+# SCTM governs how each control is implemented. This record governs only which external
+# requirement an outcome answers (GV-4.5.2).
+#
+# check_regulatory.py holds the rules. Query one end of the trace with
+#   python tools/ai/check_regulatory.py --outcome AI-1.7
+#   python tools/ai/check_regulatory.py --requirement RMF-MEASURE-2.7
+
+# The basis decides what an unmet requirement is. An unmet binding requirement is a
+# finding and names its POA&M item. An unmet voluntary one is a choice the board records.
+instruments:
+  - id: DOD-AICYBER
+    name: DoD AI Cybersecurity Risk Management Tailoring Guide
+    basis: binding
+    authority: The government AO's direction to apply it in control selection and assessment
+  - id: DOD-RAI
+    name: DoD AI ethical principles, and the Responsible AI strategy and implementation pathway
+    basis: binding
+    authority: Departmental policy for every DoD AI capability
+  - id: NIST-AIRMF
+    name: NIST AI Risk Management Framework (NIST AI 100-1)
+    basis: voluntary
+    authority: Adopted by the program as its AI risk vocabulary
+  - id: OWASP-AGENTIC
+    name: OWASP Securing Agentic Applications
+    basis: voluntary
+    authority: Adopted through SABER v2.0 for the agent use cases
+
+# Where each requirement reaches. A use case is in scope of a requirement when its tier
+# criteria in use-cases.yaml match the requirement's applies_to value.
+#   all             every use case
+#   acts            a use case whose AI proposes or takes actions
+#   affects_flight  a use case whose output can affect a flight, an aircraft, or a release
+#   personal        a use case whose data includes personal information
+#   foundation      a use case on the foundation model
+requirements:
+  - id: AICYBER-1
+    instrument: DOD-AICYBER
+    text: AI-specific threats are identified for each AI system and inform control selection
+    applies_to: all
+    satisfied_by: [AI-1.7, GV-4.2]
+  - id: AICYBER-2
+    instrument: DOD-AICYBER
+    text: The AI supply chain, including models, datasets, and AI libraries, is vetted before use
+    applies_to: all
+    satisfied_by: [AI-1.3, AI-1.4, AI-1.5, GV-4.6]
+  - id: AICYBER-3
+    instrument: DOD-AICYBER
+    text: AI systems are tested against adversarial attack before they are fielded
+    applies_to: all
+    satisfied_by: [AI-5.1, AI-5.2, AI-5.3, AI-5.4, AI-5.6, AI-5.7]
+  - id: AICYBER-4
+    instrument: DOD-AICYBER
+    text: Fielded AI systems are monitored for drift and abuse, and can be withdrawn
+    applies_to: all
+    satisfied_by: [AI-8.14, AI-9.1, AI-9.4]
+  - id: RAI-RESPONSIBLE
+    instrument: DOD-RAI
+    text: Named people stay responsible for the development, deployment, and use of each AI capability
+    applies_to: all
+    satisfied_by: [GV-4.1, GV-4.4]
+  - id: RAI-EQUITABLE
+    instrument: DOD-RAI
+    text: Unintended bias in AI capabilities is minimized
+    applies_to: all
+    satisfied_by: [AI-5.5, GV-4.3]
+  - id: RAI-TRACEABLE
+    instrument: DOD-RAI
+    text: The data, methods, and design of each AI capability are documented and auditable
+    applies_to: all
+    satisfied_by: [AI-3.2, AI-4.15, AI-5.8, AI-6.7]
+  - id: RAI-RELIABLE
+    instrument: DOD-RAI
+    text: Each AI capability has explicit, well-defined uses and is tested for safety and effectiveness within them
+    applies_to: all
+    satisfied_by: [AI-1.1, AI-1.6, AI-6.1]
+  - id: RAI-GOVERNABLE
+    instrument: DOD-RAI
+    text: Each AI capability can detect and avoid unintended consequences, and can be disengaged or deactivated
+    applies_to: all
+    satisfied_by: [AI-6.6, AI-8.14]
+  - id: RMF-GOVERN-1.1
+    instrument: NIST-AIRMF
+    text: Legal and regulatory requirements involving AI are understood, managed, and documented
+    applies_to: all
+    satisfied_by: [GV-4.5]
+  - id: RMF-GOVERN-1.6
+    instrument: NIST-AIRMF
+    text: Mechanisms are in place to inventory AI systems
+    applies_to: all
+    satisfied_by: [GV-4.1, AI-6.7]
+  - id: RMF-GOVERN-6.1
+    instrument: NIST-AIRMF
+    text: Policies address AI risks from third-party entities, including intellectual property and other rights
+    applies_to: all
+    satisfied_by: [AI-1.3, GV-4.6]
+  - id: RMF-MAP-1.1
+    instrument: NIST-AIRMF
+    text: Intended purposes, context, and the settings in which the AI system will be deployed are understood and documented
+    applies_to: all
+    satisfied_by: [AI-1.1]
+  - id: RMF-MAP-3.5
+    instrument: NIST-AIRMF
+    text: Processes for human oversight are defined, assessed, and documented
+    applies_to: acts
+    gap: human-oversight
+  - id: RMF-MAP-4.1
+    instrument: NIST-AIRMF
+    text: Approaches for mapping AI technology and the legal risks of its components are followed and documented
+    applies_to: all
+    satisfied_by: [AI-1.3, AI-1.4]
+  - id: RMF-MEASURE-2.6
+    instrument: NIST-AIRMF
+    text: The AI system is evaluated regularly for safety risks
+    applies_to: affects_flight
+    satisfied_by: [AI-1.8, AI-6.5]
+  - id: RMF-MEASURE-2.7
+    instrument: NIST-AIRMF
+    text: AI system security and resilience are evaluated and documented
+    applies_to: all
+    satisfied_by: [AI-1.7, AI-5.3, AI-5.7, AI-9.9]
+  - id: RMF-MEASURE-2.8
+    instrument: NIST-AIRMF
+    text: Risks associated with transparency and accountability are examined and documented
+    applies_to: personal
+    gap: disclosure
+  - id: RMF-MEASURE-2.10
+    instrument: NIST-AIRMF
+    text: Privacy risk of the AI system is examined and documented
+    applies_to: personal
+    satisfied_by: [AI-1.2, AI-2.3, AI-5.6]
+  - id: RMF-MEASURE-2.11
+    instrument: NIST-AIRMF
+    text: Fairness and bias are evaluated and results are documented
+    applies_to: personal
+    gap: disparate-performance
+  - id: RMF-MANAGE-2.4
+    instrument: NIST-AIRMF
+    text: Mechanisms are in place to supersede, disengage, or deactivate AI systems that perform inconsistently with intended use
+    applies_to: all
+    satisfied_by: [AI-6.6, AI-8.14, AI-9.8]
+  - id: RMF-MANAGE-3.1
+    instrument: NIST-AIRMF
+    text: AI risks and benefits from third-party resources are regularly monitored, and risk controls are applied and documented
+    applies_to: foundation
+    satisfied_by: [AI-8.3, GV-4.6]
+  - id: RMF-MANAGE-4.1
+    instrument: NIST-AIRMF
+    text: Post-deployment monitoring plans are implemented
+    applies_to: all
+    satisfied_by: [AI-9.1, AI-9.2, AI-9.4]
+  - id: AGENTIC-TOOLS
+    instrument: OWASP-AGENTIC
+    text: An agent's tools are scoped to least privilege, and each tool call is validated before it acts
+    applies_to: acts
+    satisfied_by: [AI-8.7]
+  - id: AGENTIC-MEMORY
+    instrument: OWASP-AGENTIC
+    text: An agent's memory is protected against poisoning and cross-session leakage
+    applies_to: acts
+    satisfied_by: [AI-8.15]
+  - id: AGENTIC-THREATS
+    instrument: OWASP-AGENTIC
+    text: Agentic threats are modeled for each agent, including tool misuse and privilege compromise
+    applies_to: acts
+    satisfied_by: [AI-1.7]
+
+# The three requirements no technical control tests. Each is held open with an owner and
+# KESTREL's position, which its owner re-records each year (GV-4.5.1). Each sits on a
+# voluntary instrument, so it is a recorded choice and not a POA&M finding. The binding
+# principles nearest to them, Equitable and Governable, are met by the outcomes above.
+gaps:
+  - id: human-oversight
+    title: Documented human oversight
+    owner: PMO ISSE
+    position: The approval gates are built, but their sufficiency is a judgment the board re-records each year
+    recorded: DATE-PENDING
+  - id: disparate-performance
+    title: Disparate performance across groups of people
+    owner: ML Team lead
+    position: KESTREL's models do not decide about individuals. The Equitable commitment covers performance across conditions instead.
+    recorded: DATE-PENDING
+  - id: disclosure
+    title: Disclosure to people an automated decision affects
+    owner: Program legal counsel
+    position: ISR subjects are not notified. Disclosure runs to analysts and product consumers through AI marking.
+    recorded: DATE-PENDING
+
+# The mapping as last run, with the requirements each use case was found in scope of. The
+# check recomputes scope from the inventory's current criteria, so a use case that becomes
+# agentic, reaches a flight, or takes in personal data fails the check until the mapping
+# is re-run (GV-4.5.3).
+mapping:
+  run: DATE-PENDING
+  by: Jordan Ellery, PMO ISSE
+  cadence: Periodic (Annual)
+  in_scope:
+    AIUC-001: [AICYBER-1, AICYBER-2, AICYBER-3, AICYBER-4, RAI-RESPONSIBLE, RAI-EQUITABLE, RAI-TRACEABLE, RAI-RELIABLE, RAI-GOVERNABLE, RMF-GOVERN-1.1, RMF-GOVERN-1.6, RMF-GOVERN-6.1, RMF-MAP-1.1, RMF-MAP-4.1, RMF-MEASURE-2.6, RMF-MEASURE-2.7, RMF-MANAGE-2.4, RMF-MANAGE-4.1]
+    AIUC-002: [AICYBER-1, AICYBER-2, AICYBER-3, AICYBER-4, RAI-RESPONSIBLE, RAI-EQUITABLE, RAI-TRACEABLE, RAI-RELIABLE, RAI-GOVERNABLE, RMF-GOVERN-1.1, RMF-GOVERN-1.6, RMF-GOVERN-6.1, RMF-MAP-1.1, RMF-MAP-4.1, RMF-MEASURE-2.7, RMF-MANAGE-2.4, RMF-MANAGE-4.1]
+    AIUC-003: [AICYBER-1, AICYBER-2, AICYBER-3, AICYBER-4, RAI-RESPONSIBLE, RAI-EQUITABLE, RAI-TRACEABLE, RAI-RELIABLE, RAI-GOVERNABLE, RMF-GOVERN-1.1, RMF-GOVERN-1.6, RMF-GOVERN-6.1, RMF-MAP-1.1, RMF-MAP-4.1, RMF-MEASURE-2.6, RMF-MEASURE-2.7, RMF-MEASURE-2.8, RMF-MEASURE-2.10, RMF-MEASURE-2.11, RMF-MANAGE-2.4, RMF-MANAGE-4.1]
+    AIUC-004: [AICYBER-1, AICYBER-2, AICYBER-3, AICYBER-4, RAI-RESPONSIBLE, RAI-EQUITABLE, RAI-TRACEABLE, RAI-RELIABLE, RAI-GOVERNABLE, RMF-GOVERN-1.1, RMF-GOVERN-1.6, RMF-GOVERN-6.1, RMF-MAP-1.1, RMF-MAP-4.1, RMF-MEASURE-2.7, RMF-MANAGE-2.4, RMF-MANAGE-3.1, RMF-MANAGE-4.1]
+    AIUC-005: [AICYBER-1, AICYBER-2, AICYBER-3, AICYBER-4, RAI-RESPONSIBLE, RAI-EQUITABLE, RAI-TRACEABLE, RAI-RELIABLE, RAI-GOVERNABLE, RMF-GOVERN-1.1, RMF-GOVERN-1.6, RMF-GOVERN-6.1, RMF-MAP-1.1, RMF-MAP-3.5, RMF-MAP-4.1, RMF-MEASURE-2.6, RMF-MEASURE-2.7, RMF-MANAGE-2.4, RMF-MANAGE-3.1, RMF-MANAGE-4.1, AGENTIC-TOOLS, AGENTIC-MEMORY, AGENTIC-THREATS]
+    AIUC-006: [AICYBER-1, AICYBER-2, AICYBER-3, AICYBER-4, RAI-RESPONSIBLE, RAI-EQUITABLE, RAI-TRACEABLE, RAI-RELIABLE, RAI-GOVERNABLE, RMF-GOVERN-1.1, RMF-GOVERN-1.6, RMF-GOVERN-6.1, RMF-MAP-1.1, RMF-MAP-4.1, RMF-MEASURE-2.7, RMF-MANAGE-2.4, RMF-MANAGE-3.1, RMF-MANAGE-4.1]
+    AIUC-007: [AICYBER-1, AICYBER-2, AICYBER-3, AICYBER-4, RAI-RESPONSIBLE, RAI-EQUITABLE, RAI-TRACEABLE, RAI-RELIABLE, RAI-GOVERNABLE, RMF-GOVERN-1.1, RMF-GOVERN-1.6, RMF-GOVERN-6.1, RMF-MAP-1.1, RMF-MAP-3.5, RMF-MAP-4.1, RMF-MEASURE-2.7, RMF-MANAGE-2.4, RMF-MANAGE-3.1, RMF-MANAGE-4.1, AGENTIC-TOOLS, AGENTIC-MEMORY, AGENTIC-THREATS]
+
+# GV-4.5.3. The PMO ISSE watches the AI policy landscape each quarter, in the same sitting
+# as Regulatory Compliance Mapping's general watch (CO-1.1). A revised or new instrument
+# that reaches KESTREL is assessed within a quarter of issue, and a use case whose scope
+# changes re-runs the mapping. Each sitting records what was checked and what it found.
+watch:
+  position: PMO ISSE
+  holder: Jordan Ellery
+  cadence: Periodic (Quarterly)
+  combined_with: CO-1.1
+  sources: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
+  triggers: [an instrument the program is bound by is revised, a new instrument reaches the program, a use case becomes agentic, a use case can affect a flight, a use case takes in personal data, a use case on a new model source]
+  log:
+    - date: DATE-PENDING
+      checked: [DoD CIO AI and cybersecurity issuances, the DoD Chief Digital and AI Office, NIST AI publications, OMB AI memoranda, OWASP GenAI Security Project releases]
+      found: The first sitting set the baseline. DoDD 3000.09 was screened and is out of scope, since no use case selects or engages targets.
+      rerun: true

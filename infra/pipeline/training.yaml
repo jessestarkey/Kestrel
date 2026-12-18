@@ -352,3 +352,32 @@ artifact_signing:
   annotations: [kestrel.run-id, kestrel.definition-sha384, kestrel.environment-sha256, kestrel.snapshots]
   registry: artifactory.kestrel.mil/ml-models
   verify_before: [the AI-BOM attestation, every serving deployment, Certification to Field's validation jobs]
+
+# AI-3.2.1. Every run's record is assembled from the run and the systems that launched it,
+# never from anything a researcher enters afterward. The sign job assembles it on Platform
+# Prod's ML runner and stops before signing when a field is missing, so a checkpoint
+# without a complete record never reaches the model registry. The AI-BOM is built from
+# this record, so its required fields are a subset of these.
+run_record:
+  script: infra/pipeline/scripts/run_record.py
+  tracking: Azure Machine Learning's MLflow tracking in mlw-kestrel-ml-devtest, which every job on the training cluster logs to without configuring it
+  fields:
+    run_id: the job's name, which is its MLflow run ID
+    experiment: the job's experiment name
+    code_revision: the kestrel.commit tag the submit job sets
+    definition_sha384: the kestrel.definition_sha384 tag the submit job sets from the signed manifest
+    pipeline: the kestrel.pipeline tag the submit job sets
+    image: the image digest the entry point ran in
+    environment_sha256: the environment hash the entry point verified against the signed baseline
+    dependency_lock_sha256: the lock file at the run's commit
+    hyperparameters: the job's literal inputs, which the signed definition fixes
+    snapshots: each mounted snapshot's identifier, content hash, zone, and payload vendor terms, from its provenance entry
+    base_model: the kestrel.base_model tag, a registry path by digest, or none for a model trained from scratch
+    approach: the kestrel.approach tag the definition sets
+    task: the kestrel.task tag the definition sets
+    metrics: the last value of each metric the run logged to MLflow
+    launched_by: the job's creator and the GitLab user who started the submit job
+    started: the time the entry point verified the environment
+    ended: the time the command returned
+    model: the model name and the weights file's SHA-256 digest
+  enforced_in: .model-sign

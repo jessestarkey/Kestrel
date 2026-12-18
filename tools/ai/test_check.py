@@ -49,6 +49,16 @@ AI_RECORD = {'record': 'Sample', 'status': 'Approved', 'answers': {'AI use and m
 OPENAI = 'resource "azurerm_cognitive_account" "openai" {\n  kind = "OpenAI"\n}\n'
 
 
+def platform(**over):
+    """A sound platform model, admitted ten days ago, whose likeliest use could affect a flight."""
+    p = {'model': 'embedding', 'sponsor': 'ML Team lead', 'tier': 'High', 'admitted': ago(10), 'removal_review': ago(-150),
+         'condition': 'Experimentation only, reached from ML Dev/Test, with no training or fine-tuning on mission data',
+         'likely_uses': [{'affects_flight': True, 'acts': 'none', 'output': 'mission', 'reviewed': True, 'data': [], 'reach': ['internal']},
+                         {'affects_flight': False, 'acts': 'none', 'output': 'support', 'reviewed': True, 'data': [], 'reach': ['internal']}]}
+    p.update(over)
+    return p
+
+
 def case(name, expect, edit=None, record=None, tf=None, iac=None):
     reg, disc = copy.deepcopy(REG), copy.deepcopy(DISC)
     if edit:
@@ -88,6 +98,16 @@ CASES = [
     case('a retired use case still linking models fails', 'retired without', retire),
     case('a platform model past its removal review fails', 'past its removal review',
          lambda r, d: r['platform_models'].append({'model': 'embedding', 'sponsor': 'ML Team lead', 'tier': 'Moderate', 'removal_review': ago(5)})),
+    case('a sound platform model passes', None, lambda r, d: r['platform_models'].append(platform())),
+    case('a platform model tiered below its likely uses fails', 'but its likely uses reach High',
+         lambda r, d: r['platform_models'].append(platform(tier='Moderate'))),
+    case('a platform model with no likely uses fails', 'no likely uses', lambda r, d: r['platform_models'].append(platform(likely_uses=[]))),
+    case('a platform model not held to experimentation fails', 'not held to experimentation',
+         lambda r, d: r['platform_models'].append(platform(condition='Any use'))),
+    case('a platform model whose removal review is too far off fails', 'more than 180 days',
+         lambda r, d: r['platform_models'].append(platform(removal_review=ago(-400)))),
+    case('a platform model intake record that submits another model fails', 'not filed or submits another model',
+         lambda r, d: r['platform_models'].append(platform(intake='ai-cloud-detection'))),
     case('an intake record with an AI answer and no use case fails', 'maps to no use case', record=AI_RECORD),
     case('a vendor feature naming an unknown contract fails', 'does not hold', lambda r, d: feature(d, 'GitLab').update(contract='C99')),
     case('a vendor feature with an unknown state fails', 'valid state', lambda r, d: feature(d, 'GitLab').update(state='paused')),

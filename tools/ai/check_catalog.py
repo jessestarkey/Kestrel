@@ -10,12 +10,23 @@ The rules, from the AI-1.4 design and AISP Section 2:
       inventory, relies on at least one approved entry, and nothing relies on an entry
       that is not approved. Every model an entry names exists in the inventory.
   (5) The AISP links the catalog page, and the committed page is what this file writes.
+  (6) The ML Team lead owns the catalog, which is reviewed each year, and each trigger
+      event that touches an entry has a review within the board's turnaround. Each review
+      cites a board catalog decision. AI-1.4.2.
+  (7) A suspension rests on one of the fast-track grounds, was made by the ML Team lead and
+      confirmed by the ISSO within 24 hours, names what it affected, and had its
+      enforcement updated. Every enforcement step the catalog's categories need is
+      written, and every drill names its worksheet. AI-1.4.3.
+  (8) Every component request carries its required fields and a known status, the ML
+      Team lead reviewed it within the SLA, an approved one became an entry the board
+      approved, and two returned or rejected requests for one component led to a review
+      of the criteria. AI-1.4.4.
 
 Run from the repository root:
     python tools/ai/check_catalog.py [catalog.yaml] [aisp.md]
     python tools/ai/check_catalog.py --write     # rewrite the wiki page
 """
-import os, re, sys
+import datetime, json, os, re, sys
 
 import yaml
 
@@ -36,6 +47,18 @@ EVIDENCE = {'model': ['Provenance', 'Vulnerability history', 'ModelScan result',
             'library': ['Known vulnerabilities', 'Hash verification', 'Maintenance activity'],
             'guardrail': ['Provenance', 'Vulnerability history', 'ModelScan result', 'MITRE ATLAS results', 'Vendor terms']}
 errors = []
+clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.json'), encoding='utf-8'))['as_of'])
+
+
+def day(v):
+    # DATE-PENDING is a lane's placeholder the coordinator dates. Until then it reads as the clock.
+    if str(v).strip() == 'DATE-PENDING':
+        return clock
+    return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v)[:10])
+
+
+def business_days(a, b):
+    return sum(1 for n in range(1, (b - a).days + 1) if (a + datetime.timedelta(days=n)).weekday() < 5)
 
 
 def render():
@@ -119,6 +142,85 @@ for m in sorted(known | set(apps.get('models') or {}) | set(apps.get('vendor_mod
     for e in rel:
         if e['status'] != 'approved':
             errors.append(f"(4) model {m} relies on {e['id']}, which is {e['status']}")
+
+# (6) Ownership and review cadence.
+rv = cat.get('review') or {}
+holder = next((m.get('holder') for m in board.get('members') or [] if m.get('position') == 'ml-lead'), None)
+if rv.get('owner') != 'ML Team lead' or cat.get('owner') != 'ML Team lead' or not holder:
+    errors.append('(6) the ML Team lead must own the catalog and hold the board seat')
+if rv.get('cadence') != 'Periodic (Annual)' or not rv.get('triggers'):
+    errors.append('(6) the catalog is reviewed each year and on its trigger events')
+cat_decisions = {d['id']: d for d in board.get('catalog_decisions') or []}
+reviews = cat.get('reviews') or []
+for r in reviews:
+    if r.get('decision') not in cat_decisions:
+        errors.append(f"(6) the review of {r.get('date')} cites {r.get('decision')}, which is not a board catalog decision")
+periodic = [day(r['date']) for r in reviews if r.get('kind') in ('publication', 'annual')]
+if not periodic or (clock - max(periodic)).days > 365:
+    errors.append('(6) the catalog has had no annual review in the last year')
+for ev in cat.get('events') or []:
+    touched = set(ev.get('entries') or [])
+    if not touched or not touched <= ids or not ev.get('kind') or not ev.get('date'):
+        errors.append(f"(6) trigger event {ev.get('id')} names no listed entry, kind, or date")
+        continue
+    done = [r for r in reviews if r.get('kind') == 'trigger' and r.get('event') == ev.get('id')]
+    limit = rv.get('trigger_review_business_days', 10)
+    if not done and business_days(day(ev['date']), clock) > limit:
+        errors.append(f"(6) trigger event {ev.get('id')} has had no review within {limit} business days")
+    for r in done:
+        if business_days(day(ev['date']), day(r['date'])) > limit:
+            errors.append(f"(6) trigger event {ev.get('id')} was reviewed after {limit} business days")
+
+# (7) Fast-track suspension.
+sp = cat.get('suspension') or {}
+for k in cat['categories']:
+    if not (sp.get('enforcement') or {}).get(k):
+        errors.append(f'(7) the suspension procedure has no enforcement step for {k}')
+if sp.get('suspended_by') != 'ML Team lead' or sp.get('confirmed_by') != 'ISSO' or sp.get('confirm_hours') != 24:
+    errors.append('(7) the ML Team lead suspends and the ISSO confirms within 24 hours')
+for e in cat['entries']:
+    if e.get('status') != 'suspended':
+        continue
+    s = e.get('suspension') or {}
+    if s.get('grounds') not in (sp.get('grounds') or []):
+        errors.append(f"(7) {e['id']} is suspended on grounds the procedure does not list")
+    if s.get('by') != 'ML Team lead' or s.get('confirmed_by') != 'ISSO' or not isinstance(s.get('hours_to_confirm'), (int, float)) \
+            or s['hours_to_confirm'] > sp.get('confirm_hours', 24):
+        errors.append(f"(7) {e['id']} was not suspended by the ML Team lead and confirmed by the ISSO within 24 hours")
+    if not s.get('worksheet') or not s.get('enforcement_updated'):
+        errors.append(f"(7) {e['id']} names no affected-deployment worksheet or enforcement update")
+for dr in sp.get('drills') or []:
+    if dr.get('entry') not in ids or dr.get('grounds') not in (sp.get('grounds') or []) \
+            or not os.path.exists(os.path.join(ROOT, str(dr.get('worksheet', '')))):
+        errors.append(f"(7) the drill on {dr.get('entry')} names no entry, ground, or worksheet that exists")
+
+# (8) New component requests.
+sla = cat.get('request_sla') or {}
+STATUSES = ('pending', 'returned', 'referred', 'approved', 'rejected')
+REQUIRED = ('id', 'component', 'category', 'source', 'use_case', 'requester', 'justification', 'evidence', 'received', 'status')
+refused = {}
+for q in cat.get('requests') or []:
+    qid = q.get('id', '?')
+    missing = [f for f in REQUIRED if not q.get(f)]
+    if missing or q.get('status') not in STATUSES or q.get('category') not in cat['categories']:
+        errors.append(f"(8) {qid} lacks {', '.join(missing) or 'a known status or category'}")
+        continue
+    if q['use_case'] not in {u['id'] for u in reg['use_cases']}:
+        errors.append(f"(8) {qid} names use case {q['use_case']}, which the inventory does not hold")
+    seen = day(q['reviewed']) if q.get('reviewed') else clock
+    if business_days(day(q['received']), seen) > sla.get('lead_review_business_days', 5) or (q.get('reviewed') is None and q['status'] != 'pending'):
+        errors.append(f"(8) {qid} was not reviewed by the ML Team lead within {sla.get('lead_review_business_days')} business days")
+    if q['status'] in ('returned', 'rejected') and not q.get('outcome'):
+        errors.append(f'(8) {qid} is {q["status"]} without the reason')
+    if q['status'] == 'approved':
+        e = next((x for x in cat['entries'] if x.get('request') == qid), None)
+        if not e or e.get('approved_by') not in decisions:
+            errors.append(f'(8) {qid} is approved, but no entry approved by the board names it')
+    if q['status'] in ('returned', 'rejected'):
+        refused.setdefault(q['component'], []).append(day(q.get('reviewed') or q['received']))
+for comp, dates in refused.items():
+    if len(dates) >= 2 and not any(r.get('kind') == 'criteria' and day(r['date']) >= sorted(dates)[1] for r in reviews):
+        errors.append(f'(8) {comp} was refused twice, and the criteria were not reviewed after the second')
 
 # (5) The page.
 if '(AI-Component-Catalog)' not in aisp:

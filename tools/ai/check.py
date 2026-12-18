@@ -9,7 +9,9 @@ The rules, from the GV-4.1 design and the AI/ML Governance Charter's Section 1:
       other within a year, and no assessment is dated after the demo clock.
   (4) An approved use case names its intake request and the board's decision. A retired
       one names its date and reason and has no model links. A platform model names its
-      sponsor and provisional tier, and its removal review is not past.
+      sponsor, its likely uses, and the provisional tier the highest of them reaches. It is
+      held to experimentation in ML Dev/Test, its removal review falls within 180 days of
+      its admission, and that review is not past (AI-1.1.5).
   (5) Every intake request with an AI answer maps to a use case in the inventory, and
       every intake record a use case names is filed and submits that use case.
   (6) Every vendor AI feature names a contract in the license register and a valid
@@ -46,6 +48,7 @@ clock = datetime.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', '
 charter = open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'AI-ML-Governance-Charter.md'), encoding='utf-8').read()
 licenses = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'inventory', 'licenses.yaml'), encoding='utf-8'))
 rulebase = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'network', 'rulebase.yaml'), encoding='utf-8'))
+apps = yaml.safe_load(open(os.environ.get('AI_CHECK_APPS', os.path.join(ROOT, 'infra', 'inventory', 'applications.yaml')), encoding='utf-8'))
 FIELDS = ('id', 'name', 'sponsor', 'purpose', 'models', 'criteria', 'can_act', 'tier', 'assessed', 'status', 'intake')
 CRITERIA = {'affects_flight': (True, False), 'acts': ('none', 'proposes', 'autonomous'), 'output': ('mission', 'code', 'support'),
             'reviewed': (True, False)}
@@ -104,18 +107,45 @@ for u in reg['use_cases']:
         errors.append(f'(4) {uid} is approved without its intake request and the board\'s decision')
     if u['status'] == 'retired' and (not u.get('retired') or not u.get('reason') or u['models']):
         errors.append(f'(4) {uid} is retired without its date and reason, or still links models')
+# AI-1.1.5. A platform model's provisional tier is the highest its likely uses could
+# reach, it is held to experimentation in ML Dev/Test, and it expires: its removal review
+# falls no more than PLATFORM_DAYS after the board admits it, and passing that date
+# without a certified use case fails the check until the board reviews it.
+PLATFORM_DAYS = 180
 for p in reg.get('platform_models') or []:
     if p.get('model') not in models or not p.get('sponsor') or p.get('tier') not in REVIEW_DAYS or not p.get('removal_review'):
         errors.append(f'(4) platform model {p.get("model")} lacks a listed model, sponsor, provisional tier, or removal review date')
-    elif day(p['removal_review']) < clock:
+        continue
+    if day(p['removal_review']) < clock:
         errors.append(f'(4) platform model {p["model"]} is past its removal review date {p["removal_review"]}')
+    uses = p.get('likely_uses') or []
+    if not uses:
+        errors.append(f'(4) platform model {p["model"]} records no likely uses to set its provisional tier from')
+    else:
+        try:
+            top = max((tier(c) for c in uses), key=['Low', 'Moderate', 'High'].index)
+        except (KeyError, TypeError):
+            top = None
+        if top != p['tier']:
+            errors.append(f'(4) platform model {p["model"]} is tiered {p["tier"]}, but its likely uses reach {top}')
+    if 'experimentation' not in str(p.get('condition', '')).lower() or 'ML Dev/Test' not in str(p.get('condition', '')):
+        errors.append(f'(4) platform model {p["model"]} is not held to experimentation in ML Dev/Test')
+    if not p.get('admitted') or (day(p['removal_review']) - day(p['admitted'])).days > PLATFORM_DAYS:
+        errors.append(f'(4) platform model {p["model"]} has no admission date, or its removal review is more than {PLATFORM_DAYS} days after it')
+    inv = (apps.get('models') or {}).get(p['model']) or {}
+    if inv.get('segment') and inv['segment'] != 'ML Dev/Test':
+        errors.append(f'(4) platform model {p["model"]} is deployed in {inv["segment"]}, beyond ML Dev/Test')
+    if p.get('intake') and (not os.path.exists(os.path.join(RECORDS, f"{p['intake']}.yaml"))
+                            or yaml.safe_load(open(os.path.join(RECORDS, f"{p['intake']}.yaml"), encoding='utf-8')).get('ai_platform_model') != p['model']):
+        errors.append(f'(4) platform model {p["model"]} names intake record {p["intake"]}, which is not filed or submits another model')
 
 # (5) Intake requests with an AI answer.
 for path in sorted(glob.glob(os.path.join(RECORDS, '*.yaml'))):
     rec = yaml.safe_load(open(path, encoding='utf-8'))
     answers = rec.get('answers') or {}
-    if any(str(answers.get(q, 'None')).split(' [')[0] != 'None' for q in AI_QUESTIONS) and rec.get('ai_use_case') not in ids:
-        errors.append(f'(5) intake record {os.path.basename(path)} has an AI answer but maps to no use case in the inventory')
+    if any(str(answers.get(q, 'None')).split(' [')[0] != 'None' for q in AI_QUESTIONS) and rec.get('ai_use_case') not in ids \
+            and rec.get('ai_platform_model') not in platform:
+        errors.append(f'(5) intake record {os.path.basename(path)} has an AI answer but maps to no use case or platform model in the inventory')
 for u in reg['use_cases']:
     if u.get('intake') in (None, 'pending'):
         continue

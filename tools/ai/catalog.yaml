@@ -181,4 +181,69 @@ entries:
       Vendor terms: Self-hosted under KESTREL's JFrog subscription, so no data leaves the boundary.
 
 # Guardrail models: none is approved yet. The first agent use case to need one brings its
-# candidate through the request path in AISP Section 2.
+# candidate through the request path in AISP Section 2, as AICR-2028-001 below does.
+
+# AI-1.4.2. The ML Team lead owns the whole catalog, every category alike, as the SADD
+# tailors the SABER's ISSE owner for KESTREL. The catalog is reviewed each year, and again
+# within the board's turnaround of any trigger event that touches a listed entry. Each
+# review is recorded as a board catalog decision, the AI governance decision record, so
+# catalog changes sit with the board's other decisions.
+review:
+  owner: ML Team lead
+  cadence: Periodic (Annual)
+  triggers: [a red team finding, a CVE disclosure, a confirmed supply chain incident, maintainer abandonment]
+  trigger_review_business_days: 10
+reviews:
+  - { date: 2028-01-15, kind: publication, decision: AIRB-2028-001, entries: all }
+# Each trigger event names the entries it touches, the date it was confirmed, and the
+# review that handled it. None has touched a listed entry since publication.
+events: []
+
+# AI-1.4.3. The ML Team lead suspends an entry at once on these grounds, and the ISSO
+# confirms within 24 hours. Before removal is final, suspend.py cross-references the
+# component catalog, the use case inventory, and the registry's AI-BOMs to name every
+# affected model version and deployment. The enforcement points that read the catalog are
+# updated within 24 hours of confirmation. A deployment not remediated within the VPMP's
+# deadline for the triggering severity goes to Risk Acceptance Process (RK-1.4) with a
+# remediation deadline. A suspended entry records the block below, and drills record each
+# exercise of the procedure.
+suspension:
+  grounds: [a confirmed critical or high CVE, maintainer abandonment, a supply chain compromise]
+  suspended_by: ML Team lead
+  confirmed_by: ISSO
+  confirm_hours: 24
+  enforcement_hours: 24
+  enforcement:
+    model: Remove it from the model registry's allow-list, so serving admission and the training submit job refuse it
+    guardrail: Remove it from the model registry's allow-list, so serving admission refuses it
+    library: Add it to the PyPI remote's exclude pattern, and fail its pin in every lock file through the pin clock
+    dataset: Mark its snapshots excluded in lakeFS, so the training job gate refuses a job that mounts one
+  drills:
+    - date: DATE-PENDING
+      entry: onnxruntime
+      grounds: a confirmed critical or high CVE
+      worksheet: evidence/AI-1.4.3/drill-onnxruntime.md
+      result: The worksheet named both detection models, the two use cases on them, and the enforcement step. No model version is in the registry yet, so no AI-BOM was searched
+
+# AI-1.4.4. A team asks for a new component through Jira Service Management. The ML Team
+# lead reviews the request against its category's criteria within 5 business days, and
+# refers it to the board or returns it for missing evidence. The board decides within its
+# 10 business days. An approved request becomes a catalog entry naming the request, and the
+# registry's allow-list and each dependent AI-BOM entry take it in the same change. Two
+# returned or rejected requests for one component prompt a review of its category's
+# criteria, recorded as a review of kind criteria.
+request_sla: { lead_review_business_days: 5, board_business_days: 10 }
+requests:
+  - id: AICR-2028-001
+    component: The prompt injection classifier model that LLM Guard's scanner loads
+    category: guardrail
+    version: The release the LLM Guard version under evaluation pins
+    source: The publisher's model hub, through intake, by digest
+    use_case: AIUC-007
+    requester: Platform Team lead
+    justification: The coding agent's memory screens each entry for embedded instructions when stored and recalled (AISP Section 9)
+    evidence: Provenance and license only. No ModelScan result or MITRE ATLAS result exists yet.
+    received: DATE-PENDING
+    reviewed: DATE-PENDING
+    status: returned
+    outcome: Returned to the Platform Team for the ModelScan result and the injection detection results from AISP Section 3, which the model publisher criteria require
