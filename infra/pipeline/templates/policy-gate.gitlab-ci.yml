@@ -16,7 +16,14 @@
 # each network policy the release carries must match an approved one word for word. A release
 # may not carry a namespace or a Cilium policy at all. AP-2.17.1.
 #
-# Every gate fails the job on any violation. The release project's checkout of this
+# Network policy changes. On a merge request that changes the approved namespaces or the
+# flow map, .network-policy-diff compares each policy with the merge base, rule by rule,
+# and attaches the added, broadened, and removed rules to the merge request. It warns
+# rather than fails, since only a reviewer can tell a needed flow from an over-permissive
+# one, and the code owners file already requires the Platform Team's and the Security
+# Team's approval. AP-2.17.2.
+
+# Every other gate fails the job on any violation. The release project's checkout of this
 # repository supplies the policies.
 #
 #   include:
@@ -25,6 +32,7 @@
 #       file: policy-gate.gitlab-ci.yml
 #   plan:      { extends: .policy-gate-plan, script: [tofu plan -out=plan.tfplan, !reference [.policy-gate-plan, script]] }
 #   manifests: { extends: .policy-gate-manifests, variables: { MANIFESTS: deploy/ } }
+#   network-policy-diff: { extends: .network-policy-diff }
 
 .policy-gate-plan:
   script:
@@ -36,3 +44,22 @@
     - test -n "$MANIFESTS"
     - gator test --filename "$MANIFESTS" --filename infra/kubernetes/admission/policies/templates --filename infra/kubernetes/admission/policies/constraints
     - conftest test --combine --policy infra/policy/network --namespace network "$MANIFESTS" infra/kubernetes/namespaces
+
+.network-policy-diff:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: [infra/kubernetes/namespaces/**/*, infra/network/flows.yaml]
+  variables:
+    GIT_DEPTH: "0"
+  allow_failure:
+    exit_codes: [3]
+  script:
+    - git worktree add --detach base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+    - python3.12 infra/policy/network/policy_diff.py base/infra/kubernetes/namespaces infra/kubernetes/namespaces --report network-policy-diff.md
+  artifacts:
+    when: always
+    expose_as: Network policy changes
+    paths: [network-policy-diff.md]
+    expire_in: 1 year

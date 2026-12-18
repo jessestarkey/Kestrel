@@ -77,7 +77,7 @@ implementations:
   platform-health: { what: 'Platform and workload health detections, including resource exhaustion', ref: infra/splunk/detections/platform-health.yaml }
   dedicated-hosts: { what: 'Every node pool on Azure Dedicated Host in its own subscription', ref: infra/landing-zone/modules/dedicated-hosts/main.tf }
   container-isolation: { what: 'Each process in its own container, under the restricted Pod Security Standard', ref: infra/kubernetes/runtime-baseline/baseline.yaml }
-  stig-tracking: { what: 'Open STIG findings bound to POA&M items, under STIG Risk Tracking', ref: tools/github/wiki/Plan-of-Action-and-Milestones.md }
+  stig-tracking: { what: 'Open STIG findings bound to POA&M items, under STIG Risk Tracking', ref: infra/policy/asd-stig/register.yaml }
   sadd: { what: 'The design document for each release, the SADD with the application threat model', ref: docs/03-sadd/05-application.md }
   pipeline-guard: { what: 'The pipeline integrity guard and the code-owned pipeline paths', ref: infra/pipeline/scripts/pipeline_guard.py }
   malware-scanning: { what: 'Malware scanning of dependencies, build outputs, and images before signing', ref: infra/policy/malware/scanning.yaml }

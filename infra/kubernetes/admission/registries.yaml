@@ -1,0 +1,37 @@
+# The registries a running workload may resolve to. AP-5.3.1 and AP-5.3.2.
+#
+# Admission (kestrel-allowed-registry) refuses a pod whose image is not from Artifactory,
+# but it skips the namespaces Gatekeeper exempts, and it judges the reference a pod asks
+# for rather than the digest the node pulled. The runtime audit resolves every running
+# container's image ID, by registry host and digest, against this list instead. check.py
+# holds the list to the constraint, so the two can only differ where this file says why.
+#
+# Each entry is a registry host or an image prefix, the namespaces it may run in, and the
+# containers it may run as. A running image matching no entry is untrusted, and its job
+# fails so Splunk alerts the Security Team.
+
+approved:
+  - id: artifactory
+    prefix: artifactory.kestrel.mil/
+    namespaces: all
+    why: The program registry, and the only one admission allows
+
+  # The mesh add-on's two injected containers, admitted by name under CCB-2027-055.
+  - id: mesh-sidecars
+    prefix: mcr.microsoft.com/oss/istio/proxyv2
+    namespaces: all
+    containers: [istio-proxy, istio-validation]
+    why: The Istio add-on injects them, and the program cannot rebuild them (CCB-2027-055)
+
+  # AKS manages these namespaces' workloads and pulls their images from Microsoft's
+  # registry. Admission exempts kube-system. The mesh add-on's control plane in
+  # aks-istio-system and its ingress gateways in aks-istio-ingress are managed the same
+  # way, though admission does not yet exempt those two namespaces.
+  - id: aks-managed
+    prefix: mcr.microsoft.com/
+    namespaces: [kube-system, aks-istio-system, aks-istio-ingress]
+    why: AKS-managed system components and the mesh add-on's control plane and gateways, which Microsoft builds and updates
+
+# Every pull-through cache Artifactory runs, and the upstream namespaces each may serve,
+# come from infra/artifactory/repositories.yaml. The report lists them beside its results.
+pull_through: infra/artifactory/repositories.yaml

@@ -310,9 +310,9 @@
 
 ### AP-2.7: Trusted Internal Package Repository
 
-**Selected Tool / Product / Service:** JFrog Artifactory, JFrog Xray
+**Selected Tool / Product / Service:** JFrog Artifactory, JFrog Xray, JFrog Curation, with JFrog Catalog
 
-**Environment-Specific Tailoring:** Artifactory in Platform Prod is the only source builds resolve from, and the cloud hub blocks every other route to public package indexes. Each ecosystem's remote repository draws only from its approved upstream, including registry.gitlab.com for the scanners' images and advisory data. KESTREL's internal package names are reserved, so a public package of the same name cannot replace one.
+**Environment-Specific Tailoring:** Artifactory in Platform Prod is the only source builds resolve from, and the cloud hub blocks every other route to public package indexes. Each ecosystem's remote repository draws only from its approved upstream, including registry.gitlab.com for the scanners' images and advisory data. KESTREL's internal package names are reserved, so a public package of the same name cannot replace one. From Phase 2, JFrog Curation blocks any package version published fewer than 14 days ago, with a Security Team waiver for an urgent fix.
 
 **Accountable Team:** Platform Team
 

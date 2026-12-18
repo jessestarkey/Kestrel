@@ -33,5 +33,8 @@ object_types:
 # beyond the required attributes above. AP-4.7, AI-6.7, GV-3.1.4, and GV-4.6.3 write them.
 # infra/inventory/check_applications.py checks them.
 record_attributes: [origin, lifecycle, owner, product_owner, mission_criticality, classification]
+# What the deployment inventory observes running, written daily beside the authorized
+# release attributes and never over them, so drift stays visible. AP-5.5.1.
+observed_attributes: [observed_version, observed_image, observed_environment, observed_at]
 origins: [first-party, third-party]
 lifecycle: [proposed, in development, fielded, retired]

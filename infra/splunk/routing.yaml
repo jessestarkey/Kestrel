@@ -28,6 +28,8 @@ queues:
   platform-secret-owners: Worked by the Platform Team member who owns each vaulted secret, who replaces it at its issuer before it expires
   certificate-owners: Worked by the team each certificate's Owner metadata names, which renews or replaces the certificate before it expires
   npe-owners: Worked by the lead of the team that owns each non-person entity, who removes an idle grant or records why it stays. ID-3.1.2 and ID-3.2.2
+  image-owners: Worked by the team that owns each stale image, named in the lineage report, which rebuilds it on a current base in its own pipeline. AP-2.14.2
+  platform-registry: Worked by the Platform Team member on registry duty, who restores a missing release or rollback target and fixes the retention job. AP-5.4
 
 # A detection may name its queue instead of taking its severity's. queue: owner means the
 # search sets kestrel_queue itself from the owner a lookup records for the resource, as the

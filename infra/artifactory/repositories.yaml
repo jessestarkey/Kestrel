@@ -126,6 +126,49 @@ quarantine:
   key: quarantine
   readers: Security Team
 
+# The quarantine window for newly published versions, AP-2.7.3. JFrog Curation, a module
+# of the JFrog Platform that needs JFrog Catalog installed beside Xray, blocks any version
+# its upstream published fewer than `days` days ago, at the remote, before the version is
+# ever cached. The window is the release-age criterion in
+# infra/policy/dependencies/criteria.yaml and ASP Section 3, and check.py keeps the three
+# equal. Curation policies are set in the platform's administration, not by this
+# repository's OpenTofu, so this entry is the approved setting the Platform Team applies
+# and confirms on the instance.
+#
+# Exception path. An urgent fix may need a version inside the window. The owning team
+# requests a waiver through Curation, and only the Security Team, the policy's decision
+# owner, approves it, for that package version and at most max_days. Each approval is
+# recorded on the dependency review's merge request.
+curation:
+  policy: kestrel-release-age
+  condition: Package version is immature
+  days: 14
+  action: block
+  scope: every package remote
+  waivers: { approval: manual, decision_owner: Security Team, max_days: 30 }
+  # Image remotes stay outside the window. Builds start only from golden images pinned by
+  # digest (AP-2.14), and every other image is pinned by digest in reviewed code, so no
+  # newly published tag reaches a build unreviewed.
+  not_scoped: images
+
+# Registry retention for KESTREL's own images, AP-5.4.1 and AP-5.4.2, under ASP Section 5.
+# The registry hygiene job (infra/artifactory/registry_hygiene.py) applies it weekly and
+# reports monthly. An image is kept while any of these holds, whatever its age:
+#   fielded        it is a release an application record shows as fielded
+#   rollback       it is one of the rollback_depth certified releases before the fielded
+#                  one, the recovery path Application Rollback (AP-4.6) requires
+#   il6-baseline   it is a release baselined to the IL6 enclave
+#   running        the deployment inventory observed it running in any spoke
+# Any other image is deleted once it is older than its class's window. A release tag
+# names a candidate, and every other tag a development or test build. Cosign's
+# signature, attestation, and SBOM tags for a deleted digest are deleted with it.
+retention:
+  repository: platform
+  rollback_depth: 1
+  windows: { candidate: 90, devtest: 30 }
+  release_tag: '^v?\d+\.\d+\.\d+$'
+  delete_weekday: Sunday
+
 # C and C++ code builds only against vendor SDKs, which enter through vendor intake
 # rather than a package index. Models enter through the AI component catalog.
 not_an_ecosystem: [C, C++]

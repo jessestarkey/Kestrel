@@ -51,6 +51,14 @@ expect('a build argument resolves', rc == 0 and rec['base']['digest'] == D2)
 rc, rec, _ = run(f'FROM {MINIMAL}@{D1} AS build\nFROM scratch\nCOPY --from=build /app /app\n')
 expect('a final stage from scratch has no base, and copying from a stage is not an image', rc == 0 and rec['base'] is None and not rec['copied_from'])
 
+# A base past its upstream's end of life is a finding, judged on the build's date. AP-2.14.2.
+import datetime as dt  # noqa: E402
+eol = bl.end_of_life()[IRONBANK]
+cf = os.path.join(INFRA, 'images', 'containers', 'ubi9-minimal', 'Containerfile')
+expect('a base the day before its end of life passes', not bl.problems(bl.lineage(cf, IMAGE, today=eol - dt.timedelta(days=1))))
+expect('a base on its end of life fails', any('end of life' in p for p in bl.problems(bl.lineage(cf, IMAGE, today=eol))))
+expect('a KESTREL image inherits its upstream end of life', bl.end_of_life()[MINIMAL] == eol)
+
 # Findings. The predicate is still written, so the record shows what was found.
 for name, text, finding in [
     ('a base by tag', f'FROM {MINIMAL}:2028.01\n', 'not pinned by digest'),

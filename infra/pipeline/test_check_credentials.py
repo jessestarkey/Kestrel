@@ -26,7 +26,7 @@ CASES = {
     'a team runner reading the governance token': ('infra/identity/workloads.yaml',
                                                    '      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }\n    azure_roles: [{ spoke: ml-devtest',
                                                    '      - { spoke: plat-prod, kind: secret, name: gitlab-guard-token, role: Key Vault Secrets User }\n      - { spoke: plat-prod, kind: secret, name: gitlab-governance-token, role: Key Vault Secrets User }\n    azure_roles: [{ spoke: ml-devtest'),
-    'a masked CI/CD variable': ('infra/pipeline/credentials.yaml', '    type: file\n', '    type: file\n    masked: true\n'),
+    'a masked CI/CD variable': ('infra/pipeline/credentials.yaml', '    level: instance\n    type: file\n', '    level: instance\n    type: file\n    masked: true\n'),
     'a credential allowed as a CI/CD variable': ('infra/pipeline/credentials.yaml', '  - key: KESTREL_ROOT_CA', '  - key: KESTREL_DEPLOY_TOKEN'),
     'a registered credential no template uses': ('infra/pipeline/credentials.yaml', 'credentials:\n',
                                                  'credentials:\n  - name: OLD_SIGNING_PASSWORD\n    mechanism: vault-secret\n    vault: kv-kestrel-plat-prod\n    secret: old-signing\n    runners: [platform]\n    used_for: Nothing now\n'),

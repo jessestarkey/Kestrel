@@ -1,0 +1,148 @@
+# The runtime audit, registry hygiene, and STIG Risk Tracking. AP-2.14.2, AP-5.2.2,
+# AP-5.3.2, AP-5.4.2, AP-5.5.2, and AP-5.8.1.
+#
+# Each report runs as a scheduled GitLab job that fails when it finds something, and the
+# heavy forwarders keep those jobs' events (render.py's KEPT_JOBS). GitLab names a matrix
+# job with its variable, as registry-source: [mt1-prod]. A failed run carries its
+# findings in the job's report, and a missing run means nothing is checking. The
+# untrusted registry detection also reads the clusters' Kubernetes audit log (AKSAudit,
+# routed to the k8s index), which names the identity that deployed the workload. Its
+# field names are AKSAudit's columns, confirmed against the first records.
+detections:
+  # AP-5.3.2. Admission refuses a pod outside Artifactory, so a running one means a gap in
+  # enforcement or a namespace it exempts.
+  - name: Workload running an image from an untrusted registry
+    description: The daily registry source report found a container whose running image resolves to a registry outside the approved list, or reports no digest. The job's registry-source.md names the image, namespace, and workload. The Security Team treats it as a possible incident under the IRP, since a deployment bypassed admission. A known-benign source is added to infra/kubernetes/admission/registries.yaml through review, never suppressed here.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="registry-source*" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS clusters BY project_name pipeline_id
+    severity: high
+    security_domain: threat
+    schedule: "30 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The registry source report's runs over the last week
+      search: index=app sourcetype="gitlab:job" build_name="registry-source*" earliest=-7d
+
+  # AP-5.3.2. The same event at the moment of deployment, with the identity that made it.
+  # A service account suggests a broken pipeline, and a person suggests something worse.
+  - name: Workload deployed with an image outside Artifactory
+    description: The Kubernetes audit log shows a workload created or changed with a container image outside Artifactory, other than the AKS-managed images the runtime list approves in their own namespaces. The finding names the image, the namespace, and the identity that deployed it. The Security Team confirms whether admission refused it and, if it runs, handles it as an incident under the IRP.
+    search: >-
+      index=k8s Type=AKSAudit Verb IN ("create", "update", "patch") ResponseStatus.code<300
+      ObjectRef.resource IN ("pods", "deployments", "statefulsets", "daemonsets", "replicasets", "jobs", "cronjobs")
+      | spath input=RequestObject output=pod_images path=spec.containers{}.image
+      | spath input=RequestObject output=tpl_images path=spec.template.spec.containers{}.image
+      | spath input=RequestObject output=job_images path=spec.jobTemplate.spec.template.spec.containers{}.image
+      | eval image=mvappend(pod_images, tpl_images, job_images), namespace='ObjectRef.namespace', identity='User.username'
+      | mvexpand image
+      | where NOT like(image, "artifactory.kestrel.mil/%")
+        AND NOT (like(image, "mcr.microsoft.com/%") AND namespace IN ("kube-system", "aks-istio-system", "aks-istio-ingress"))
+        AND NOT like(image, "mcr.microsoft.com/oss/istio/proxyv2%")
+      | stats latest(_time) AS deployed values(image) AS images values(Verb) AS verbs BY identity namespace ObjectRef.name
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [identity, namespace]
+    drilldown:
+      name: Everything the identity did in the clusters over the last day
+      search: index=k8s Type=AKSAudit User.username="$identity$" earliest=-24h
+
+  # AP-5.5.2. Drift from the certified record. An unauthorized or unrecorded version goes
+  # to incident handling, and the job's drift.json says which class each finding is.
+  - name: Deployment drift from the certified record
+    description: The daily deployment inventory found a workload running a version Certification to Field did not approve, an application with no record, an authorized version in the wrong spoke, or a fielded release missing. drift.json names each finding's class and route. An unauthorized or unrecorded version is handled as an incident under the IRP, and the rest go to the owning team through the change process. Drift is never closed by changing the authorized record.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="deployment-inventory*" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS clusters BY project_name pipeline_id
+    severity: high
+    security_domain: audit
+    schedule: "35 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The deployment inventory's runs over the last week
+      search: index=app sourcetype="gitlab:job" build_name="deployment-inventory*" earliest=-7d
+
+  # AP-5.8.1. Each finding is closed by a disposition record under ASP Section 6 (AP-5.8.2).
+  - name: Runtime secret audit finding
+    description: The daily runtime secret audit found a secret written into a pod definition, a Kubernetes Secret nothing syncs from the vault, a secret in a running image's layers, a vault secret the register does not record, a mount of an object the vault lacks, or a secret nothing has read since its rotation. runtime-secrets.json lists each. The Security Team opens a disposition record for each finding and has the credential rotated through the vault.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="runtime-secrets*" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS clusters BY project_name pipeline_id
+    severity: high
+    security_domain: identity
+    schedule: "40 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The runtime secret audit's runs over the last week
+      search: index=app sourcetype="gitlab:job" build_name="runtime-secrets*" earliest=-7d
+
+  # AP-2.14.2. The rebuild happens in each owning team's pipeline.
+  - name: Running image on a stale base
+    description: The daily lineage report found a running image whose base has been superseded, is older than the staleness threshold, or is past end of life. lineage-report.md names each image and its owning team, which rebuilds the image on the current base through its own pipeline.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="lineage-report*" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS clusters BY project_name pipeline_id
+    severity: low
+    security_domain: audit
+    queue: image-owners
+    schedule: "45 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The lineage report's runs over the last week
+      search: index=app sourcetype="gitlab:job" build_name="lineage-report*" earliest=-7d
+
+  # AP-5.4.2. A departure from the retention rules.
+  - name: Registry retention departure
+    description: The registry hygiene job failed, either deleting images or in its monthly report, which found an application with fewer rollback targets than the minimum depth or a fielded release missing from the registry. The Platform Team restores the release from its backup or rebuilds the rollback target, and retention-report.md lists what departs.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="registry-hygiene" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: medium
+    security_domain: audit
+    queue: platform-registry
+    schedule: "50 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The registry hygiene job's runs over the last quarter
+      search: index=app sourcetype="gitlab:job" build_name="registry-hygiene" earliest=-90d
+
+  # AP-5.2.2. An unbound finding or an escalation the tracking rules set.
+  - name: STIG finding unbound or escalated
+    description: The monthly STIG tracking job found an open ASD STIG finding in a fielded release with no POA&M item, a POA&M milestone missed, or a category above its tolerance. stig-trend.md lists each. The Security Team sends the escalation to the PMO ISSE and the ISSM, since a slipped milestone changes authorization posture.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="stig-tracking" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: medium
+    security_domain: audit
+    schedule: "55 7 * * *"
+    earliest: -24h
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The STIG tracking job's runs over the last quarter
+      search: index=app sourcetype="gitlab:job" build_name="stig-tracking" earliest=-90d
+
+  - name: Runtime audit stale
+    description: No runtime audit report has succeeded for every production cluster in more than 26 hours, so nothing is confirming that running images, versions, and secrets match what was approved. The Platform Team restores the scheduled pipeline.
+    search: >-
+      | makeresults
+      | append [ search index=app sourcetype="gitlab:job" object_kind=build (build_name="registry-source*" OR build_name="deployment-inventory*" OR build_name="runtime-secrets*") build_status=success earliest=-7d
+      | stats max(_time) AS last_success BY build_name ]
+      | stats min(last_success) AS last_success dc(build_name) AS jobs
+      | eval age_hours=round((now() - coalesce(last_success, 0)) / 3600, 1)
+      | where age_hours > 26 OR jobs < 12
+      | table last_success jobs age_hours
+    severity: medium
+    security_domain: audit
+    schedule: "55 * * * *"
+    earliest: -7d
+    suppress_fields: [last_success]
+    drilldown:
+      name: The runtime audit's runs over the last week
+      search: index=app sourcetype="gitlab:job" (build_name="registry-source*" OR build_name="deployment-inventory*" OR build_name="runtime-secrets*") earliest=-7d

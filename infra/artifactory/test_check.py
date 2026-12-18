@@ -18,6 +18,12 @@ CASES = {
     'an image path that does not match its upstream': ('      paths: [ironbank/]\n', '      paths: [redhat/]\n'),
     'a manifest image from a namespace the remote does not serve': ('clamav/, aquasec/]', 'clamav/]'),
     'an upstream over plain HTTP': ('    upstream: https://proxy.golang.org\n', '    upstream: http://proxy.golang.org\n'),
+    'a quarantine window shorter than the release-age criterion': ('  days: 14\n', '  days: 7\n'),
+    'a quarantine window that only reports': ('  action: block\n', '  action: dry run\n'),
+    'waivers anyone may approve': ('decision_owner: Security Team', 'decision_owner: Developers'),
+    'waivers that last a year': ('max_days: 30 }', 'max_days: 365 }'),
+    'no rollback target kept': ('  rollback_depth: 1\n', '  rollback_depth: 0\n'),
+    'a retention window the ASP does not state': ('candidate: 90,', 'candidate: 60,'),
     'an image repository the runners need, missing': ('    gitlab:\n      upstream: https://registry.gitlab.com\n      hosts: [registry.gitlab.com]\n      paths: [gitlab-org/, security-products/]\n      purpose: GitLab\'s runner helper, and its security scanner images under security-products\n', ''),
 }
 failed = []

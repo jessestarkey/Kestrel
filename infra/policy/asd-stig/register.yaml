@@ -1,0 +1,13 @@
+# The ASD STIG finding register for fielded applications. AP-5.2.1, under ASP Section 5.
+#
+# Written by stig_tracking.py from each fielded release's scan results, never by hand.
+# Each finding carries its application's project, the release it was found in, its
+# category, whether it is open or held under a deviation, the date it was first seen, and
+# the POA&M item that owns its remediation. A closure records whether the finding was
+# fixed or moved under a deviation. stig_tracking.py check holds every open finding to a
+# POA&M item and every held one to its deviation's decision.
+#
+# No first-party application is fielded yet, so the register holds no finding.
+
+findings: []
+closures: []

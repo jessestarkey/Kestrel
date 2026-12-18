@@ -1,0 +1,51 @@
+# Registry hygiene for KESTREL's own images, on the infrastructure project's weekly and
+# monthly schedules. AP-5.4.1 and AP-5.4.2, under ASP Section 5.
+#
+# registry-hygiene runs each Sunday. It queries the platform repository's tag manifests
+# with AQL, including each one's sha256 checksum and properties, and plans the deletions
+# infra/artifactory/registry_hygiene.py allows under the retention rules in
+# infra/artifactory/repositories.yaml. References come before age: anything running,
+# fielded, a rollback target, or an IL6 baseline stays. Each planned tag is then deleted
+# with the JFrog CLI, with Cosign's tags for its digest, and the deletions are kept.
+#
+# On the first of each month, with HYGIENE_REPORT set, it also writes the retention
+# report from the month's deletion records, then starts the next month's. A departure,
+# an application below the rollback depth or a fielded release missing from the
+# registry, fails the job, so Splunk raises it for the Platform Team
+# (infra/splunk/detections/runtime-audit.yaml).
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: registry-hygiene.gitlab-ci.yml
+
+registry-hygiene:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $REGISTRY_HYGIENE == "true"
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - >-
+      jf rt curl -s -XPOST /api/search/aql -H "Content-Type: text/plain"
+      -d 'items.find({"repo":"platform","name":"manifest.json"}).include("path","created","sha256","property")' > items.json
+    # applications.yaml stands in here for the Assets export the job reads first.
+    - python3.12 infra/artifactory/registry_hygiene.py --items items.json --apps infra/inventory/applications.yaml --plan plan.json
+    - mkdir -p deleted && jq -r '.[].path' plan.json | while read -r p; do jf rt del --quiet "platform/$p" && echo "$p" >> "deleted/$(date -u +%F).txt"; done
+    - >-
+      if [ -n "$HYGIENE_REPORT" ]; then
+      cat deleted/*.txt 2>/dev/null | jq -R '{path: ., class: "deleted"}' | jq -s . > deleted.json;
+      python3.12 infra/artifactory/registry_hygiene.py --items items.json --apps infra/inventory/applications.yaml --plan plan.json
+      --report retention-report.md --deleted deleted.json || DEPART=1;
+      mkdir -p reported && mv deleted/*.txt reported/ 2>/dev/null; test -z "$DEPART"; fi
+  cache:
+    key: registry-hygiene-deletions
+    paths: [deleted/]
+  artifacts:
+    when: always
+    paths: [plan.json, deleted/, reported/, retention-report.md]
+    expire_in: 1 year
