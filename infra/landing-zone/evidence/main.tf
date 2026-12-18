@@ -133,8 +133,9 @@ resource "azurerm_role_assignment" "access" {
   description          = each.key
 }
 
-# The evidence filing job's runner, from infra/identity/workloads.yaml, which is the only
-# identity with an evidence grant.
+# The evidence filing job's runner and the release runner, whose collection job files each
+# release's artifacts, from infra/identity/workloads.yaml. They are the only identities
+# with an evidence grant. AP-5.11.1.
 locals {
   filers = [for w in yamldecode(file("${path.module}/../../identity/workloads.yaml")).identities : w.name if contains(try(w.evidence_grants, []), "append")]
 }

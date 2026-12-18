@@ -278,7 +278,7 @@ All of these findings come together in one Splunk dashboard, which combines ever
 
 Some risks are accepted rather than fixed. Design risks that a threat model identified and that were accepted go into one architecture risk register in Jira. The AO accepts them, or the PMO ISSE does under the AO's standing delegation. Each entry carries its owner, rationale, compensating measures, and review date. The register feeds the program's risk register, so the AO sees every accepted design risk.
 
-Finally, the pipeline files every scan result, gate decision, approval, attestation, and conformance report in immutable Blob Storage as it is produced. Each is tagged to its outcome and control. Certification to Field and the SCA both draw their evidence from that store, rather than asking teams to gather it.
+Finally, the pipeline files every scan result, gate decision, approval, attestation, and conformance report in immutable Blob Storage as it is produced. Each is tagged to its outcome and control. A nightly report flags each control whose evidence is stale or missing, and each quarter the current set is exported as OSCAL assessment results. Certification to Field and the SCA both draw their evidence from that store, rather than asking teams to gather it.
 
 Even so, runtime protection inside the applications comes last. Contrast Protect starts in Phase 4, and each application begins in monitor mode, so until its rules are tuned it reports attacks rather than stopping them. Before then, internet-reachable applications are protected at the edge by the WAF and API Management, and by what the pipeline caught before release. The Vulnerability Disclosure Program also reaches only the edge, since researchers cannot sign in.
 
@@ -294,7 +294,7 @@ Even so, runtime protection inside the applications comes last. Contrast Protect
 | AP-5.8: Secrets Management Audit | Currently Does | IA-5(7) | [AP-5.8](../04-sip/05-application.md#ap-58-secrets-management-audit) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
 | AP-5.9: Runtime Application Self-Protection (RASP) | Planned | SI-7(17) | [AP-5.9](../04-sip/05-application.md#ap-59-runtime-application-self-protection-rasp) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
 | AP-5.10: Vulnerability Disclosure Program | Planned | RA-5(11) | [AP-5.10](../04-sip/05-application.md#ap-510-vulnerability-disclosure-program) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
-| AP-5.11: Compliance Evidence Collection Automation | Planned | CA-7(6) | [AP-5.11](../04-sip/05-application.md#ap-511-compliance-evidence-collection-automation) |  |
+| AP-5.11: Compliance Evidence Collection Automation | Planned | CA-7(6) | [AP-5.11](../04-sip/05-application.md#ap-511-compliance-evidence-collection-automation) | ASP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/Application-Security-Plan#6-runtime-protection-and-vulnerability-disclosure) |
 | AP-5.12: Fielded Dependency Vulnerability Monitoring | Currently Does | SI-2, RA-5 | [AP-5.12](../04-sip/05-application.md#ap-512-fielded-dependency-vulnerability-monitoring) | VPMP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Vulnerability-and-Patch-Management-Plan#1-remediation-timeframes-by-asset-class) |
 
 ## AP-6: Application Security Planning

@@ -108,7 +108,7 @@ Each sweep's results are checked against CCSD Section 2, the discovery scope, an
 
 **Keeping the ledger.** Each entry is locked for 10 years, the longest fixed period in the retention schedule. Entries for rows 3 and 4 describe records kept for the life of the system, so the Data Team extends their locks before they lapse. An entry is disposed of only after every record it describes has been.
 
-**Provenance at each point of use, from Phase 2.** Every record's origin is in the provenance ledger from ingest. Where its record cannot be verified, each point of use either blocks it or flags it.
+**Provenance at each point of use, from Phase 2.** *Traces to DA-1.3.3.* Every record's origin is in the provenance ledger from ingest. Each point of use in [`consumers.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/consumers.yaml) asks [`verify_use.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/verify_use.py) before it reads a record. A record verifies only when all four of the following conditions hold at the moment it is read. First, the ledger chain verifies, including every signature. Second, the record's first entry is its ingest from a registered feed that may land in its store. Third, each later step takes the previous step's output as an input. Fourth, the object's current hash is the last entry's output. Where a record fails any of them, the point of use blocks it or flags it as the table sets, and logs the decision for the Data Team. Federated updates are checked from Phase 3, when that feed starts.
 
 | Point of use | Unverified provenance | Why |
 |---|---|---|

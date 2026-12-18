@@ -22,7 +22,8 @@
 #     store, which writes new versions but never deletes one. RC-1.2.1.
 #   - evidence_grants give the append role on the program evidence repository's container,
 #     which adds and reads artifacts but never deletes one. Only the evidence filing job's
-#     runner holds it. CO-1.3.1.
+#     runner holds it, and the release runner, whose collection job files each release's
+#     artifacts and the daily runtime audit's as they are produced. CO-1.3.1 and AP-5.11.1.
 # The spoke roots build the grants and roles for their own spoke, from the identities'
 # principal IDs in spokes/common.tfvars. check_workloads.py tests this file against the
 # runners, the clusters, the Kubernetes manifests, and the spokes.
@@ -135,6 +136,7 @@ identities:
       - { spoke: ml-prod, role: Contributor }
       - { spoke: mt1-prod, role: Contributor }
       - { spoke: mt2-prod, role: Contributor }
+    evidence_grants: [append]
     # AP-4.3.2. The release gate resolves each merge's approvers and authors to a person,
     # and checks each approver's entitlement, through Graph. The Entra root grants these.
     graph_roles: [User.Read.All, GroupMember.Read.All]

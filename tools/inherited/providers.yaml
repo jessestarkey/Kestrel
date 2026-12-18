@@ -285,3 +285,145 @@ open_items:
     status: confirmed
     resolved: 2028-05-22
     result: The parent organization amended the facility agreement to host three StorageGRID storage nodes in KESTREL's cage at the alternate site, on the alt-backup segment
+
+# Reciprocity and joint authorization terms. GV-5.12.4, carrying CA-6(2) (partial).
+#
+# Each entry records an authority whose decision KESTREL relies on, or which shares
+# authority over part of the system with the government AO. kind is reciprocity where the
+# government AO accepts the other authority's authorization in place of assessing that
+# part again, and joint where both authorities must approve. Each entry names what each
+# side accepts of the other's decisions, the conditions each imposes, and how a change one
+# side approves reaches the other, with the notice it needs. KESTREL holds no SCI or SAP
+# data, so the SABER's rule that these terms are mandatory for a system holding both does
+# not bind it. check.py requires an entry for every provider KESTREL inherits from and
+# every agreement that names another AO. recorded is when both sides confirmed the terms.
+reciprocity:
+  - id: azure-pa
+    provider: azure
+    kind: reciprocity
+    authority: DISA, which issues Azure Government's DoD IL5 provisional authorization
+    instrument: The provisional authorization and the Cloud Computing SRG
+    kestrel_accepts: The provisional authorization for each service inside the IL5 audit scope in both US Gov regions, so the government AO inherits its controls without assessing them again
+    they_accept: Nothing of KESTREL's. A provisional authorization covers the offering, never a mission owner's use of it.
+    conditions:
+      kestrel_ao: [Only services inside the IL5 audit scope are inherited, "A service outside the scope is assessed as KESTREL's own, or not used"]
+      other: ["The Cloud Computing SRG's IL5 separation, which KESTREL meets with dedicated hosts", The customer responsibility matrix's mission owner controls]
+    change_path:
+      from_them: A change to the authorization, its scope, or the matrix reaches KESTREL through the quarterly status check, which routes it to the SIA
+      to_them: None needed, since a mission owner's changes do not alter the provisional authorization
+    notice_days: 0
+    recorded: DATE-PENDING
+
+  - id: m365-pa
+    provider: m365
+    kind: reciprocity
+    authority: DISA, which issues the Microsoft 365 DoD provisional authorization
+    instrument: The provisional authorization and the Cloud Computing SRG
+    kestrel_accepts: The provisional authorization for the tenant's services KESTREL uses, for the controls the SCTM marks inherited
+    they_accept: Nothing of KESTREL's. The authorization covers the offering only.
+    conditions:
+      kestrel_ao: [Only the tenant's services inside the IL5 audit scope are inherited]
+      other: [The customer responsibility matrix's mission owner controls]
+    change_path:
+      from_them: A change to the authorization or the matrix reaches KESTREL through the quarterly status check and the SIA
+      to_them: None needed
+    notice_days: 0
+    recorded: DATE-PENDING
+
+  - id: disa-connection
+    provider: disa
+    kind: reciprocity
+    authority: DISA's AO, for the Boundary Cloud Access Point and DISN
+    instrument: The BCAP connection approval
+    kestrel_accepts: The access point's and DISN's authorizations, for the boundary protection the SCTM marks inherited
+    they_accept: The government AO's authorization of KESTREL, as the basis for its connection approval
+    conditions:
+      kestrel_ao: [Every connection into the IL5 cloud crosses the access point]
+      other: [A current authorization of KESTREL, "The registered ports, protocols, and addresses"]
+    change_path:
+      from_them: DISA's notices of a change to the access point or its terms reach the ISSM and go to the SIA
+      to_them: A change the government AO approves that adds an address range, a port, or a protocol at the boundary goes to DISA's connection approval process before it is applied
+    notice_days: 30
+    recorded: DATE-PENDING
+
+  - id: dod-pki
+    provider: pki
+    kind: reciprocity
+    authority: DISA's AO, for DoD PKI
+    instrument: KESTREL-RPA-2027-01
+    kestrel_accepts: DoD PKI's authorization, for the identity credentials and certificate status KESTREL relies on
+    they_accept: Nothing of KESTREL's beyond its relying party terms
+    conditions:
+      kestrel_ao: [KESTREL checks revocation as the AMP sets]
+      other: [The relying party terms of the agreement]
+    change_path:
+      from_them: A change to DoD PKI's authorization or its credential profiles reaches KESTREL through the quarterly status check and the SIA
+      to_them: None needed
+    notice_days: 0
+    recorded: DATE-PENDING
+
+  - id: cssp-certification
+    provider: cssp
+    kind: reciprocity
+    authority: The CSSP's certifying authority under DoDI 8530.01
+    instrument: KESTREL-ISA-2027-01
+    kestrel_accepts: The CSSP's certification, for the monitoring and response services the SCTM marks inherited or hybrid
+    they_accept: The government AO's authorization of KESTREL, as the basis for providing service to it
+    conditions:
+      kestrel_ao: [The CSSP keeps its certification current, The CSSP keeps KESTREL's telemetry under its CUI program]
+      other: [KESTREL forwards all security telemetry, KESTREL reports incidents as the agreement sets]
+    change_path:
+      from_them: A change to the CSSP's certification or its services reaches the ISSM under the service agreement and goes to the SIA
+      to_them: A change the government AO approves that alters the telemetry, the containment playbooks, or the CSSP host pool goes to the CSSP before it takes effect
+    notice_days: 30
+    recorded: DATE-PENDING
+
+  - id: il6-enclave
+    provider: cds
+    kind: joint
+    authority: The IL6 enclave's AO, with the enterprise cross domain service provider
+    instrument: KESTREL-ISA-2027-02
+    kestrel_accepts: The cross domain solution's accreditation and the IL6 enclave AO's decisions on what is released to IL5
+    they_accept: The government AO's authorization of KESTREL's side of F12 and F13, and KESTREL's signature on each baseline it sends
+    conditions:
+      kestrel_ao: [Each release coming down passes the ingest gate and its provenance, Transfers stop on a filter failure or a compromise until both AOs agree to resume]
+      other: [Baselines going up are signed and in the agreed formats, "Nothing KESTREL sends leaves the enclave without the enclave AO's release"]
+    change_path:
+      from_them: A change the IL6 enclave's AO approves to the enclave, the cross domain solution, or its filters reaches the ISSM under the agreement and goes to the SIA before KESTREL relies on it
+      to_them: A change the government AO approves to the transfer gateway, the baseline formats, or the signing key goes to the IL6 enclave's AO and the provider, and takes effect only once they accept it
+    notice_days: 30
+    recorded: DATE-PENDING
+
+  - id: alternate-site
+    provider: parent
+    kind: reciprocity
+    authority: The parent organization, whose facility accreditation covers the alternate site
+    instrument: KESTREL-ISA-2027-04 and the facility agreement
+    kestrel_accepts: The facility's accreditation and the PSO's physical security program, for the physical controls the SCTM marks inherited
+    they_accept: Nothing of KESTREL's beyond the facility agreement's terms
+    conditions:
+      kestrel_ao: [The facility keeps its accreditation current]
+      other: ["KESTREL's equipment stays in its cage, under the facility's access rules"]
+    change_path:
+      from_them: A change to the facility's accreditation or access rules reaches the ISSM under the facility agreement and goes to the SIA
+      to_them: A change the government AO approves that adds equipment, power, or ports at the site goes to the parent organization under the facility agreement first
+    notice_days: 30
+    recorded: DATE-PENDING
+
+  # Not a provider KESTREL inherits from, but an authority over the same aircraft and
+  # stations. Airworthiness is certified separately, so neither authority accepts the
+  # other's decision in place of its own.
+  - id: airworthiness
+    kind: joint
+    authority: The program's airworthiness and systems-safety authority
+    instrument: The program's airworthiness certification process
+    kestrel_accepts: Nothing in place of its own decision. The authority's safety-impact determinations feed the government AO's decision on fielded software.
+    they_accept: Nothing in place of its own decision. The government AO's authorization feeds the authority's decision on the same software.
+    conditions:
+      kestrel_ao: [No change to aircraft or station software is fielded without the government AO's approval through the Configuration Control Board]
+      other: [No change to aircraft or station software is fielded without a current safety-impact determination]
+    change_path:
+      from_them: A change the authority requires, such as a flight safety fix, enters the Configuration Control Board as a change with its SIA
+      to_them: Every SIA that touches software on an aircraft or station goes to the authority for its safety-impact determination before the board decides
+    notice_days: 30
+    recorded: DATE-PENDING

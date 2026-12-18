@@ -17,10 +17,17 @@ tier_model:
     systems: [Active Directory and Entra ID, Entra Connect, the PKI and nShield HSMs, CyberArk, the cloud tenant-owner roles, the privileged access workstations]
     admin_device: paw
     account_group: tier0_accounts
+    # ID-4.2.4. Each tier's accounts carry its name prefix, so a sign-in or logon names
+    # its tier without a directory lookup, and the hosts are the inventory groups that
+    # make up the tier, which the tiering detections read as a lookup.
+    account_prefix: t0-
+    host_groups: [domain_controllers, adfs_servers, directory_sync_servers, hsm_clients, certificate_authorities,
+                  privileged_access_workstations, configmgr_site_servers, veeam_backup_servers, cyberark_vaults]
   tier1:
     systems: [The cloud hub and spokes, every AKS cluster, data center and alternate site servers, the network fabric and firewalls, the security monitoring platform]
     admin_device: admin-vdi
     account_group: tier1_accounts
+    account_prefix: t1-
   tier2:
     systems: [VDI desktops, ground control station workstations]
     admin_device: none

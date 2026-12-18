@@ -65,8 +65,8 @@ run "no_group_may_delete" {
     error_message = "The SCA only reads."
   }
   assert {
-    condition     = keys(azurerm_role_assignment.filer) == ["runner-platform"] && azurerm_role_assignment.filer["runner-platform"].role_definition_id == azurerm_role_definition.appender.role_definition_resource_id
-    error_message = "Only the evidence filing job's runner appends, from the workload identity register."
+    condition     = keys(azurerm_role_assignment.filer) == ["runner-platform", "runner-release"] && alltrue([for k, a in azurerm_role_assignment.filer : a.role_definition_id == azurerm_role_definition.appender.role_definition_resource_id])
+    error_message = "Only the evidence filing and collection jobs' runners append, from the workload identity register."
   }
 }
 

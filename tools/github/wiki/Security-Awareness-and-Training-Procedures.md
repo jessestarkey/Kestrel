@@ -109,6 +109,32 @@ A Tier 0 account is never disabled by the play. Its lapse opens a Tier 0 task in
 
 ---
 
+## 4. Simulated Social Engineering Exercise
+
+*Traces to GV-2.3.2.*
+
+KESTREL tests what the baseline teaches twice a year, in two kinds of round. KESTREL runs no enterprise email of its own, so the phishing rounds are inherited, while the pretext test is KESTREL's own.
+
+| Round | Run by | Reaches | Results |
+|---|---|---|---|
+| Phishing | The parent organization's enterprise email | Government staff | Per person, by DoD ID number: reported, no action, clicked, or submitted |
+| Phishing | The performer's enterprise email | Performer staff | The same |
+| Pretext | The Security Team (ISSM) | IT Operations staff at the service desk | Per person: refused and reported, refused, or complied |
+
+**The pretext test.** A Security Team member, by phone or through a service desk request, poses as an administrator who has lost a card. The caller asks for an account reset, an enrollment change, or a group change without the verification that Service Desk Identity Verification teaches. The service desk lead and the ISSM know the round's window, and no one else does. A request the agent completes is reversed at once, and the round's records name each change made.
+
+**Who is not tested.** CSSP analysts and penetration testers are tested by their own organizations under their agreements, and partners by their own nation. Vendor engineers hold one support case's access for at most 30 days, so no round reaches them.
+
+**Follow-up.** The Security Team enters each round's results, and the [follow-up decider](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/exercise_followup.py) applies three rules.
+
+1. A person who clicked, submitted, or complied takes Recognizing and Reporting Social Engineering at KESTREL within 14 days. It is recorded through the Training Completion request type like any other course.
+2. A person who fails two rounds in a row goes to their team lead and the ISSM, who decide what more the person needs.
+3. A team whose failure rate passes 10 percent, with at least five people tested, gets a briefing from the Security Team within 30 days.
+
+A missed refresher goes to the person's team lead and the ISSM rather than suspending the account, since the baseline courses that gate access are still current. The ISSM also reads each round's results when refreshing the KESTREL Security Reporting Briefing, so a lure that worked shapes the next year's content.
+
+---
+
 ## Approval
 
 **Approved By:** ISSM Marcus Oyelaran approved version 1.0, as the procedure tier's approver, recorded in decision [CCB-2027-119](Configuration-Control-Board-Decision-Log) (Notional).

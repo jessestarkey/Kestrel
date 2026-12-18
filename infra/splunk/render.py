@@ -188,6 +188,35 @@ def index_sizes(p, s):
     return sizes
 
 
+def alert_sizes(p):
+    """Each alert index's hot and cold limits on one indexer, in MB, held for the alert
+    period rather than the logs' year. DE-3.2.4."""
+    ret, c, a = p['retention'], p['cluster'], p['alert_retention']
+    per_gb = (c['search_factor'] * (ret['rawdata_ratio'] + ret['index_ratio'])
+              + (c['replication_factor'] - c['search_factor']) * ret['rawdata_ratio']) / len(c['peers'])
+    sizes = {}
+    for i in a['indexes'] + [a['records_index']]:
+        mb_per_day = a['gb_per_day'][i] * per_gb * 1024 * ret['headroom']
+        sizes[i] = {'hot_mb': math.ceil(mb_per_day * ret['hot_days']),
+                    'cold_mb': math.ceil(mb_per_day * (a['searchable_days'] - ret['hot_days']))}
+    return sizes
+
+
+def rule_version(d):
+    """A detection's version: the first 12 hex digits of SHA-256 over its definition."""
+    import hashlib
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode('utf-8')).hexdigest()[:12]
+
+
+def archive_search(a):
+    """The daily report that writes each dispositioned finding as a standalone record."""
+    return ('`notable` | where review_time>=relative_time(now(), "-1d@d") AND review_time<relative_time(now(), "@d")'
+            ' | eval asset_owner=coalesce(dest_owner, src_owner, user_owner), asset_team=coalesce(dest_bunit, src_bunit, user_bunit),'
+            ' asset_criticality=coalesce(dest_priority, src_priority, user_priority), window_start=info_min_time, window_end=info_max_time,'
+            ' disposition=status_label, disposition_reason=comment, analyst=owner, incident_record=kestrel_incident'
+            f" | collect index={a['records_index']}")
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
@@ -214,6 +243,17 @@ def render():
                    'frozenTimePeriodInSecs': ret['searchable_days'] * 86400,
                    'enableDataIntegrityControl': str(p['integrity']['data_integrity_control']).lower()})
         for i in s['indexes'])
+    # Findings, risk events, and the alert record archive, held longer than the logs.
+    # DE-3.2.4. These stanzas set the retention of Enterprise Security's own indexes too.
+    al = p['alert_retention']
+    files['kestrel_indexes/default/indexes.conf'] += f"# Alert records stay searchable for {al['searchable_days']} days, DE-3.2.4.\n\n" + ''.join(
+        stanza(i, {'homePath': f'volume:hot/{i}/db', 'coldPath': f'volume:cold/{i}/colddb',
+                   'thawedPath': f'$SPLUNK_DB/{i}/thaweddb', 'repFactor': 'auto',
+                   'homePath.maxDataSizeMB': z['hot_mb'], 'coldPath.maxDataSizeMB': z['cold_mb'],
+                   'maxTotalDataSizeMB': z['hot_mb'] + z['cold_mb'],
+                   'frozenTimePeriodInSecs': al['searchable_days'] * 86400,
+                   'enableDataIntegrityControl': str(p['integrity']['data_integrity_control']).lower()})
+        for i, z in alert_sizes(p).items())
 
     # The object-locked copy, which is also the archive tier, on every peer. DE-3.3.1 and
     # DE-3.2.2. The clone ruleset that sends every event here is built on the cluster
@@ -362,6 +402,9 @@ def render():
             # A detection routed to its owner sets kestrel_queue in its own search.
             q = d.get('queue', sev['queue'])
             route = '' if q == 'owner' else f' | eval kestrel_queue="{q}"'
+            # Each finding carries its rule's version, so an archived record names the rule
+            # as it stood when it fired. DE-3.2.4.
+            route += f' | eval kestrel_rule_version="{rule_version(d)}"'
             out += stanza(f"KESTREL - {d['name']}", {
                 'description': d['description'],
                 'search': d['search'].strip() + route,
@@ -374,6 +417,11 @@ def render():
                 'action.notable.param.drilldown_searches': json.dumps([{'name': d['drilldown']['name'], 'search': d['drilldown']['search'],
                                                                          'earliest_offset': '$info_min_time$', 'latest_offset': '$info_max_time$'}]),
                 'alert.suppress': 'true', 'alert.suppress.fields': ','.join(d['suppress_fields']), 'alert.suppress.period': sev['suppress']})
+    # The alert record archive, from platform.yaml's alert_retention. DE-3.2.4.
+    out += '# The daily alert record archive, which raises no finding.\n\n' + stanza('KESTREL Report - Alert record archive', {
+        'description': 'Writes each finding an analyst dispositioned the day before to the alert record index, carrying its rule version, asset context, window, disposition, and incident record. DE-3.2.4.',
+        'search': archive_search(al), 'cron_schedule': al['archive_schedule'],
+        'dispatch.earliest_time': '-1095d', 'dispatch.latest_time': 'now', 'enableSched': 1})
     files['kestrel_detections/default/savedsearches.conf'] = out
     # The configuration compliance dashboards, from infra/drift/monitoring.yaml. DI-4.4.2,
     # DI-4.5.2, and DI-4.6.2.
@@ -405,6 +453,12 @@ def render():
     zone_of = {c['class']: c.get('zone', '') for c in ot['classes']}
     files['kestrel_detections/lookups/kestrel_ot_devices.csv'] = 'mac,device,device_class,zone,switch_port\n' + ''.join(
         f"{d['mac']},{d['id']},{d['class']},{zone_of[d['class']]},{d['switch_port']}\n" for d in ot['devices'])
+    # Every Tier 0 host, from the tier's inventory groups, which the tiering detections
+    # read. ID-4.2.4, from infra/identity/privileged.yaml. A host matches on its short
+    # name, since Windows records may carry either form.
+    t0 = yaml.safe_load(open(os.path.join(IDENTITY, 'privileged.yaml'), encoding='utf-8'))['tier_model']['tier0']
+    t0_hosts = sorted({h.split('.')[0] for g in t0['host_groups'] for h in (group_hosts(g) or [])})
+    files['kestrel_detections/lookups/kestrel_tier0_hosts.csv'] = 'host,tier\n' + ''.join(f'{h}*,tier0\n' for h in t0_hosts)
     # The directions, transports, and ports the PPS baseline registers at the access point,
     # the internet access points, and the data center's DISN egress, which the boundary
     # reachability detection reads. The circuits' tunnels end on the firewalls themselves,
@@ -417,7 +471,8 @@ def render():
         'kestrel_npe_grants', {'filename': 'kestrel_npe_grants.csv'}) + stanza(
         'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'}) + stanza(
         'kestrel_ot_devices', {'filename': 'kestrel_ot_devices.csv'}) + stanza(
-        'kestrel_ppsm', {'filename': 'kestrel_ppsm.csv'})
+        'kestrel_ppsm', {'filename': 'kestrel_ppsm.csv'}) + stanza(
+        'kestrel_tier0_hosts', {'filename': 'kestrel_tier0_hosts.csv', 'match_type': 'WILDCARD(host)', 'max_matches': 1})
 
     # Reports, dashboards, and the lookups the network and data detections read, from
     # views.py. NE-3.1.2, NE-3.5.2, DE-2.6.2, DE-2.7.4, DE-2.7.5, and DA-1.4.2.

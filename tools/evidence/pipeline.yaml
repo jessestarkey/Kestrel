@@ -1,0 +1,98 @@
+# The evidence artifacts the pipeline files as it produces them. AP-5.11.1 to AP-5.11.3,
+# under ASP Section 6.
+#
+# Each type names the job that writes it, the pipeline template that defines that job,
+# the file the job leaves, and the activity whose work it records. collect.py files each
+# one in the program evidence repository under pipeline/<project>/<release>/<type>/, with
+# the activity, its outcome, and the controls that outcome claims in the SADD as blob
+# metadata. freshness.py reads the same metadata to flag what is stale, and export.py
+# hands the current set to the traceability artifact as OSCAL assessment results.
+# check_pipeline.py holds this file to the templates, the SIP, and the SADD.
+
+# How long an artifact stays current, by when its job runs. A release's artifacts stay
+# current while that release is the newest for its project, and the runtime audit's while
+# the audit keeps running each night. A project with no release in a year is reported
+# stale, since its evidence describes a release nobody has rebuilt or rechecked.
+runs:
+  per-release: { superseded_by: next release, at_most_days: 365 }
+  daily: { at_most_days: 2 }
+
+# Evidence records in the repository's evidence/ folder take their window from their
+# activity's ConMon Activity value in the SADD, plus a grace period for the cycle's
+# closing. Continuous, event-driven, and one-time records do not age, since a continuous
+# activity's currency shows in its pipeline artifacts. Before the first ConMon cycle,
+# a window runs from the ATO decision, since no cycle falls due before it.
+periodic_days:
+  Periodic (Monthly): 31
+  Periodic (Quarterly): 92
+  Periodic (Semi-Annual): 183
+  Periodic (Annual): 366
+grace_days: 14
+
+types:
+  - id: sast
+    job: semgrep-sast
+    template: sast.gitlab-ci.yml
+    file: gl-sast-report.json
+    activity: AP-2.3.1
+    runs: per-release
+  - id: iac-scan
+    job: kics-iac-sast
+    template: iac-scanning.gitlab-ci.yml
+    file: gl-sast-report.json
+    activity: AP-2.15.1
+    runs: per-release
+  - id: container-scan
+    job: container_scanning
+    template: container-scanning.gitlab-ci.yml
+    file: gl-container-scanning-report.json
+    activity: AP-2.5.1
+    runs: per-release
+  - id: container-hardening
+    job: container-hardening-scan
+    template: container-hardening.gitlab-ci.yml
+    file: hardening-image.json
+    activity: AP-2.16.1
+    runs: per-release
+  - id: sbom
+    job: sbom
+    template: sbom.gitlab-ci.yml
+    file: sbom.cdx.json
+    activity: AP-2.11.1
+    runs: per-release
+  - id: provenance
+    job: attest-provenance
+    template: provenance.gitlab-ci.yml
+    file: statement.json
+    activity: AP-2.24.1
+    runs: per-release
+  - id: asd-stig
+    job: asd-stig-scan
+    template: asd-stig.gitlab-ci.yml
+    file: asd-stig-results.json
+    activity: AP-3.3.2
+    runs: per-release
+  - id: release-decision
+    job: release-gate
+    template: release-gate.gitlab-ci.yml
+    file: release-bundle/release-decision.json
+    activity: AP-4.5.2
+    runs: per-release
+  - id: release-manifest
+    job: assemble-bundle
+    template: bundle-integrity.gitlab-ci.yml
+    file: release-manifest.json
+    activity: AP-4.2.1
+    runs: per-release
+  - id: registry-source
+    job: registry-source
+    template: runtime-audit.gitlab-ci.yml
+    file: registry-source.json
+    activity: AP-5.3.1
+    runs: daily
+
+# The quarterly export, and the one run on demand before an assessment.
+export:
+  cadence: Periodic (Quarterly)
+  format: OSCAL 1.1.2 assessment results
+  owner: Platform Team

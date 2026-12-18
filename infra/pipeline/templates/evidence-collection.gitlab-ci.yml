@@ -1,0 +1,50 @@
+# Files the pipeline's evidence artifacts as they are produced. AP-5.11.1, under ASP
+# Section 6 and tools/evidence/pipeline.yaml.
+#
+# Two jobs, both on the protected release runner, whose workload identity holds the
+# append role on the evidence repository's container under evidence_grants in
+# infra/identity/workloads.yaml. That role adds and reads artifacts but never deletes one.
+#   - .collect-release-evidence runs last in each release pipeline, after the bundle is
+#     assembled. It fetches each release artifact pipeline.yaml names from the job that
+#     wrote it, with the read_api group token the release runner already holds, and files
+#     it under the release's tag. A pipeline missing one of those jobs fails here.
+#   - collect-runtime-evidence runs after each night's runtime audit and files each
+#     cluster's registry source results under the day's date.
+# Each artifact carries its activity, outcome, controls, release, environment, pipeline,
+# production time, and SHA-384 hash as blob metadata.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [release-gate.gitlab-ci.yml, bundle-integrity.gitlab-ci.yml, evidence-collection.gitlab-ci.yml]
+#   collect-release-evidence: { extends: .collect-release-evidence, needs: [assemble-bundle] }
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
+
+.collect-evidence:
+  extends: .azure-workload-identity
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  variables:
+    EVIDENCE_ENVIRONMENT: production
+  before_script:
+    - export PIPELINE_GUARD_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-guard-token)"
+
+.collect-release-evidence:
+  extends: .collect-evidence
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - python3.12 tools/evidence/collect.py --runs per-release
+
+collect-runtime-evidence:
+  extends: .collect-evidence
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RUNTIME_AUDIT == "true"
+  needs: [registry-source]
+  script:
+    - python3.12 tools/evidence/collect.py --runs daily

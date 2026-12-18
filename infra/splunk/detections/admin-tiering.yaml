@@ -1,0 +1,75 @@
+# Logons that cross an administrative tier boundary. ID-4.2.4, under AMP Section 10 and
+# infra/identity/privileged.yaml.
+#
+# Conditional Access and the Tier 0 silo already refuse these logons (ID-4.2.3). A refused
+# attempt still means the credential was typed on the wrong device, so every attempt is
+# raised, success or failure, and the analyst treats it as a credential exposure: the
+# account's sessions are revoked and its credential rotated before the finding closes.
+# Each tier's accounts carry the account_prefix privileged.yaml sets, and the device
+# prefixes are the ones its admin_devices rules match. kestrel_tier0_hosts is rendered
+# from the tier's host_groups. check_tiering_monitor.py holds this file to all three.
+# Field names are the SigninLogs table's and the Windows Security log's 4624 and 4625
+# records, and are confirmed against the first records each delivers.
+detections:
+  - name: Tier 0 account used outside a privileged access workstation
+    description: A Tier 0 account signed in to Entra ID, or tried to, from a device that is not a privileged access workstation. Conditional Access blocks the sign-in, but the credential was still entered on a lower-tier device. The analyst confirms the device with the account's owner, revokes the account's sessions, and a Tier 0 administrator rotates the credential.
+    search: >-
+      index=azure Type=SigninLogs UserPrincipalName="t0-*"
+      NOT DeviceDetail.displayName="KPAW-*"
+      | stats count latest(_time) AS last_seen values(ResultType) AS result values(DeviceDetail.displayName) AS device values(IPAddress) AS ip BY UserPrincipalName
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's sign-ins over the last day
+      search: index=azure Type=SigninLogs UserPrincipalName="$UserPrincipalName$" earliest=-24h
+
+  - name: Tier 1 account used outside the platform VDI pool
+    description: A Tier 1 account signed in to Entra ID, or tried to, from a device that is not a platform VDI session host. Conditional Access blocks the sign-in, but the credential was still entered elsewhere. The analyst confirms the device with the account's owner, revokes the account's sessions, and the credential is rotated.
+    search: >-
+      index=azure Type=SigninLogs UserPrincipalName="t1-*"
+      NOT DeviceDetail.displayName="avd-plat-*"
+      | stats count latest(_time) AS last_seen values(ResultType) AS result values(DeviceDetail.displayName) AS device values(IPAddress) AS ip BY UserPrincipalName
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [UserPrincipalName]
+    drilldown:
+      name: The account's sign-ins over the last day
+      search: index=azure Type=SigninLogs UserPrincipalName="$UserPrincipalName$" earliest=-24h
+
+  - name: Tier 0 account logged on to a host outside Tier 0
+    description: A Tier 0 account logged on, or tried to, at a Windows host outside Tier 0. The silo refuses its Kerberos ticket there, but the credential may now sit on a lower-tier host. The analyst isolates the host for review, and a Tier 0 administrator rotates the credential and checks the account's recent activity.
+    search: >-
+      (index=wineventlog OR index=os) (EventCode=4624 OR EventCode=4625) TargetUserName="t0-*"
+      | lookup kestrel_tier0_hosts host OUTPUT tier
+      | where isnull(tier)
+      | stats count latest(_time) AS last_seen values(EventCode) AS event values(LogonType) AS logon_type values(IpAddress) AS source BY host TargetUserName
+    severity: critical
+    security_domain: access
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [host, TargetUserName]
+    drilldown:
+      name: The account's logons over the last day
+      search: (index=wineventlog OR index=os) (EventCode=4624 OR EventCode=4625) TargetUserName="$TargetUserName$" earliest=-24h
+
+  - name: Lower-tier account logged on to a Tier 0 host
+    description: An account outside Tier 0 logged on interactively, or tried to, at a Tier 0 host. Only Tier 0 accounts and the directory break-glass account administer Tier 0, so the analyst confirms who held the account and whether the host's compliance baseline still holds. The account's credential is rotated, since the Tier 0 host may have captured it.
+    search: >-
+      (index=wineventlog OR index=os) (EventCode=4624 OR EventCode=4625) LogonType IN (2, 7, 10, 11)
+      NOT TargetUserName="t0-*" NOT TargetUserName="kbg-*" NOT TargetUserName="*$"
+      | lookup kestrel_tier0_hosts host OUTPUT tier
+      | where tier="tier0"
+      | stats count latest(_time) AS last_seen values(EventCode) AS event values(LogonType) AS logon_type values(IpAddress) AS source BY host TargetUserName
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [host, TargetUserName]
+    drilldown:
+      name: Interactive logons at the host over the last day
+      search: (index=wineventlog OR index=os) (EventCode=4624 OR EventCode=4625) host="$host$" LogonType IN (2, 7, 10, 11) earliest=-24h
