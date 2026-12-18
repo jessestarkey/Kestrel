@@ -299,18 +299,21 @@ sources:
 
   - id: backup-jobs
     outcome: RC-1.6
-    what: Veeam's job started and finished events for every agent, file, and copy job session, each finished event carrying its result
+    what: Veeam's job started and finished events for every agent, file, and copy job session, each finished event carrying its result, with its health check results, four-eyes requests, and job and retention changes
     collected_at: data_center
     transport: A universal forwarder on the Veeam backup server reads its Veeam Backup event log
     index: backup
     parser: { kind: vendor-addon, product: Microsoft Windows }
     no_cim: Backup job results fit no CIM data model
     # Veeam writes 410 and 490 when a copy job session starts and finishes, and 710 and 790
-    # for an agent or file job. Confirm the log's name and fields on the installed release.
+    # for an agent or file job. The whole log is kept, since the health check (RC-1.6.3) and
+    # the four-eyes and job change events (RC-2.1.2) carry other IDs. Confirm the log's
+    # name, fields, and those events' IDs on the installed release, then narrow the input
+    # to them.
     forward:
       groups: [veeam_backup_servers]
       inputs:
-        "WinEventLog://Veeam Backup": { renderXml: "true", whitelist: "410,490,710,790" }
+        "WinEventLog://Veeam Backup": { renderXml: "true" }
     # A few megabytes a day, which rounds to nothing against the license.
     gb_per_day: 0
     status: configured
@@ -326,6 +329,22 @@ sources:
     # A few megabytes a day, which rounds to nothing against the license.
     gb_per_day: 0
     status: configured
+
+  # NE-2.10.5. The transfer gateway logs every check and disposition it makes, and the
+  # cross domain service provider sends the guard's record of each transfer under the
+  # interconnection agreement. Both carry the transfer and request IDs, so one search joins
+  # the two sides. The records also reach the archive's compliance-mode copy.
+  - id: cross-domain-transfers
+    outcome: NE-2.10
+    what: The transfer gateway's record of each transfer's checks and disposition, and the provider's guard record of each transfer's filters, reviewer, and release
+    collected_at: cloud
+    transport: The gateway posts each record to the HTTP Event Collector on the heavy forwarders over F10, and the provider's feed arrives over the same agreement's TLS session
+    index: app
+    parser: { kind: kestrel-app, sourcetype: ["kestrel:cds:transfer", "kestrel:cds:provider"] }
+    no_cim: A cross domain transfer's filter record fits no CIM data model
+    # A few hundred transfers a month, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: Waits on the transfer gateway, built in Phase 3, and the provider's feed under KESTREL-ISA-2027-02
 
   - id: source-control
     outcome: AP-2.18

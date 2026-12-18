@@ -19,6 +19,9 @@
 # system's policy, since the file job can copy only what the export has written, unless
 # the export is secondary_to another mechanism that already meets it.
 
+# The coverage baseline version this file was built against. RC-1.1.3.
+baseline_version: "2.0"
+
 share:
   host: dc-vbr-01.kestrel.mil
   path: D:\Exports

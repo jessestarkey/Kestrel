@@ -14,7 +14,10 @@ The rules:
   (4) The sinkhole the DNS detection watches is the one dns.yaml names.
   (5) The posture dashboard shows segmentation coverage, rule health, DoS floods, WAF
       blocks, and intrusion prevention. The flow dashboard shows top talkers, the
-      volume baseline, first-seen conversations, and unexpected egress.
+      volume baseline, first-seen conversations, and unexpected egress. The backup
+      dashboard shows job success and copy age by objective, failed health checks, and
+      open gaps. RC-1.6.4.
+  (6) A dashboard limited to readers names roles, and the backup dashboard is limited.
 
 Run from the repository root: python infra/splunk/check_views.py [reports-dir] [dashboards-dir] [detections-dir]
 """
@@ -97,6 +100,8 @@ NEEDS = {
                                 'DoS floods': 'log_subtype="flood"', 'WAF blocks': 'AGWFirewallLogs', 'intrusion prevention': 'Intrusion_Detection'},
     'kestrel_network_flows': {'top talkers': 'sort - bytes', 'the volume baseline': 'kestrel_conversation_baseline.csv',
                               'first-seen conversations': 'first_seen', 'unexpected egress': 'isnull(dest_segment)'},
+    'kestrel_backup_posture': {'job success by objective': 'BY objective', 'copy age against the recovery point': 'kestrel_backup_objectives',
+                               'failed health checks': 'Backup health check failed', 'open gaps': 'kestrel_backup_gaps'},
 }
 for did, needs in NEEDS.items():
     text = '\n'.join(panels.get(did, []))
@@ -105,6 +110,15 @@ for did, needs in NEEDS.items():
     for what, token in needs.items():
         if text and token not in text:
             errors.append(f'dashboard {did}: shows no {what}')
+
+# (6) A dashboard limited to readers names roles, never every role. RC-1.6.4. The backup
+# view maps what KESTREL cannot recover, so it must be limited.
+for d in dashboards:
+    readers = d.get('readers')
+    if readers is not None and (not readers or '*' in readers):
+        errors.append(f"dashboard {d.get('id')}: readers must name roles, not every role")
+if not any(d.get('id') == 'kestrel_backup_posture' and d.get('readers') for d in dashboards):
+    errors.append('dashboard kestrel_backup_posture: must be limited to named readers')
 
 if errors:
     print('\n'.join(errors))

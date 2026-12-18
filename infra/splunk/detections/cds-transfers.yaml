@@ -1,0 +1,97 @@
+# Cross domain transfer detections. NE-2.10.2 to NE-2.10.5, under infra/transfer/cds.yaml.
+#
+# Both sides of every transfer reach the app index: the transfer gateway's record of its
+# checks and disposition, and the provider's guard record. The kestrel_cds_rules lookup,
+# generated from cds.yaml, lists each release rule and its flow. A higher classification
+# marking coming down is handled as a possible spill, at once, under the IRP's spillage
+# response. The Security Team also reviews the week's transfers each week, which the last
+# detection assembles. The records start with the first transfers in Phase 3.
+detections:
+  - name: Cross domain transfer without an approved request
+    description: The gateway or the guard released a transfer that names no approved request in the cross domain queue, or one approved by its own requester. Transfers stop until the Security Team and the provider find how it was released.
+    search: >-
+      index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") disposition IN ("release", "strip", "released")
+      | where isnull(request_id) OR isnull(approver) OR approver=requester
+      | stats count latest(_time) AS last values(transfer_id) AS transfers BY flow sourcetype
+    severity: critical
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [flow]
+    drilldown:
+      name: The flow's transfers over the last day
+      search: index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") flow="$flow$" earliest=-24h
+
+  - name: Cross domain transfer outside its release rule
+    description: The guard released a low-to-high transfer automatically under a rule KESTREL never asked for, or a high-to-low product without a reviewer. Every automatic release must match a rule in cds.yaml, and nothing comes down without a person.
+    search: >-
+      index=app sourcetype="kestrel:cds:provider" disposition="released" release_mode="automatic"
+      | lookup kestrel_cds_rules rule OUTPUT flow AS rule_flow
+      | where isnull(rule_flow) OR rule_flow!=flow OR flow="F13"
+      | stats count latest(_time) AS last values(transfer_id) AS transfers BY rule flow
+    severity: high
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [rule, flow]
+    drilldown:
+      name: The rule's releases over the last week
+      search: index=app sourcetype="kestrel:cds:provider" rule="$rule$" earliest=-7d
+
+  - name: Cross domain content blocked or quarantined
+    description: The gateway or the guard blocked, stripped, or quarantined a transfer's content. An ISSO reviews each quarantine with the requester, and the requester fixes and resubmits a blocked transfer through a new request.
+    search: >-
+      index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") disposition IN ("block", "quarantine", "strip", "blocked", "quarantined")
+      | stats count latest(_time) AS last values(checks) AS reasons values(transfer_id) AS transfers BY flow disposition
+    severity: medium
+    security_domain: network
+    schedule: "*/15 * * * *"
+    earliest: -20m
+    suppress_fields: [flow, disposition]
+    drilldown:
+      name: The flow's filter actions over the last day
+      search: index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") flow="$flow$" earliest=-24h
+
+  - name: Cross domain possible spillage
+    description: A product coming down carried a higher classification marking, so the gateway quarantined it as a possible spill. The on-call analyst starts the IRP's spillage response, and both AOs and the provider are told within an hour, as the interconnection agreement requires.
+    search: >-
+      index=app sourcetype="kestrel:cds:transfer" flow="F13" disposition="quarantine" checks="*classification marking*"
+      | stats count latest(_time) AS last values(transfer_id) AS transfers values(checks) AS reasons BY flow
+    severity: critical
+    security_domain: network
+    schedule: "*/5 * * * *"
+    earliest: -10m
+    suppress_fields: [flow]
+    drilldown:
+      name: The quarantined products over the last day
+      search: index=app sourcetype="kestrel:cds:transfer" disposition="quarantine" earliest=-24h
+
+  - name: Cross domain provider log silent
+    description: The gateway recorded transfers in the last day but the provider's guard records stopped, so filter actions on the far side cannot be reviewed. The Platform Team raises it with the provider under the interconnection agreement.
+    search: >-
+      index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") earliest=-24h
+      | stats count(eval(sourcetype="kestrel:cds:transfer")) AS gateway count(eval(sourcetype="kestrel:cds:provider")) AS provider
+      | where gateway > 0 AND provider = 0
+    severity: medium
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -24h
+    suppress_fields: [gateway]
+    drilldown:
+      name: Both sides' records over the last day
+      search: index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") earliest=-24h
+
+  - name: Cross domain weekly transfer review
+    description: The week's transfers by flow, rule, and disposition, with every exception and quarantine, for the Security Team's weekly review. An ISSO signs the week's record, and any transfer that should not have crossed is raised as an incident.
+    search: >-
+      index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") earliest=-7d
+      | stats count AS transfers values(rule) AS rules BY flow disposition
+    severity: low
+    queue: security-team-review
+    security_domain: audit
+    schedule: "0 7 * * 1"
+    earliest: -7d
+    suppress_fields: [flow, disposition]
+    drilldown:
+      name: The week's transfers
+      search: index=app sourcetype IN ("kestrel:cds:transfer", "kestrel:cds:provider") earliest=-7d

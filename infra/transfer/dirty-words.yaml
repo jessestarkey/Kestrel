@@ -1,0 +1,14 @@
+# Terms the transfer gateway refuses in any cross domain transfer. NE-2.10.4.
+#
+# The provider's guard holds the authoritative dirty word list for the enterprise
+# solution, which is itself controlled and is not kept here. This list holds KESTREL's own
+# additions, terms that must not cross in either direction, and is matched as whole
+# words, ignoring case. A match quarantines the transfer for an ISSO's review.
+#
+# NOTIONAL: the terms are invented placeholders.
+owner: Security Team
+review: Periodic (Annual)
+words:
+  - EXAMPLE-CODEWORD-ALPHA
+  - EXAMPLE-CODEWORD-BRAVO
+  - EXAMPLE-SOURCE-NAME

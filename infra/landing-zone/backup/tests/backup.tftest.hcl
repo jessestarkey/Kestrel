@@ -104,3 +104,20 @@ run "the_account_firewall_denies_by_default" {
     error_message = "The account's firewall denies every source, with no trusted service exception (NE-2.3.1)."
   }
 }
+
+run "destructive_vault_operations_need_the_guard" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_data_protection_resource_guard.backup.vault_critical_operation_exclusion_list) == 0 && azurerm_data_protection_resource_guard.backup.name == "rguard-kestrel-backup"
+    error_message = "The Resource Guard excludes no critical operation, so every one needs a Tier 0 grant (RC-2.1.2)."
+  }
+  assert {
+    condition     = azurerm_resource_group.guard.name != azurerm_resource_group.backup.name && azurerm_resource_group.guard.location == "usgovarizona"
+    error_message = "The guard sits in its own resource group, apart from the vaults it protects."
+  }
+  assert {
+    condition     = azurerm_management_lock.guard.lock_level == "CanNotDelete"
+    error_message = "A delete lock keeps the guard from removal by anyone without Owner or User Access Administrator."
+  }
+}

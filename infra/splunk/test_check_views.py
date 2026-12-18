@@ -22,6 +22,8 @@ CASES = {
     'a sinkhole detection watching the wrong address': ('detections/dns-threats.yaml', 'dest_ip="10.10.30.250"', 'dest_ip="10.10.30.251"'),
     'a posture view without DoS floods': ('dashboards/network-posture.yaml', 'log_subtype="flood"', 'log_subtype="spyware"'),
     'a flow view without egress': ('dashboards/network-flows.yaml', '        | where isnull(dest_segment)\n', ''),
+    'a backup view every role can open': ('dashboards/backup-posture.yaml', 'readers: [admin, user]', 'readers: ["*"]'),
+    'a backup view without health checks': ('dashboards/backup-posture.yaml', 'rule_name="Backup health check failed"', 'rule_name="Backup job failed"'),
 }
 
 failed = []

@@ -52,7 +52,7 @@ This CP covers every system and mission process inside KESTREL's boundary, in ev
 
 ## 1. Essential Functions, Critical Assets, and Coverage Scope
 
-*Traces to RK-3.2.2 and RC-1.1.1.*
+*Traces to RK-3.2.2, RC-1.1.1, RC-1.1.2, and RC-1.1.3.*
 
 **Essential functions.** The program manager owns the business impact analysis, which the mission leads and Fleet Operations' operations lead fill in. The mission owners confirmed the results below in the full analysis, which traced each function to the systems it cannot run without and to the ones it relies on less directly. The program manager reviews it each year, and reruns it for a process whenever its mission or its systems change materially.
 
@@ -80,6 +80,16 @@ Every objective also backs up its runbooks and its OpenTofu, so a restore never 
 **The coverage baseline.** The table above summarizes the [coverage baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage.yaml) (`infra/backup/coverage.yaml`), which is the record. It names each system's recovery objective, mechanism, frequency, and retention, and marks what the code already does, what the backup work still builds, and what has no confirmed mechanism yet. Configuration-only resources are rebuilt from code, so the source repository is their backup. A check in the Validate infrastructure workflow confirms every resource the OpenTofu creates and every site segment is accounted for, and that each frequency meets its objective's recovery point.
 
 No system is marked a gap. The documentation platform's shared home, the last one, is copied by its own job into the immutable backup store, as Section 4 describes.
+
+**Gap analysis across the workstreams.** Each system names the workstream that protects it. The supported workstream enrolls hosts in Veeam and cloud resources in Azure Backup. The unsupported workstream holds native and custom exports, and the OT/legacy workstream holds the ground segment from Phase 3. Rebuilt systems hold configuration only. The analysis asks whether any workstream can protect each asset at all, which the weekly reconciliation in Section 4 does not ask. Three assets fall between the workstreams today, each with an owner and a disposition of protect, accept, or retire:
+
+| Gap | Asset | Disposition | Owner | Due |
+|---|---|---|---|---|
+| `SG-001` | The Veeam backup server's configuration database | Protect, through Veeam's own configuration backup to the alternate site | Platform Team | 2029-03-31 |
+| `SG-002` | The StorageGRID grid's configuration and recovery package | Protect, through a custom export staged for a file job | Platform Team | 2029-03-31 |
+| `SG-003` | Entra ID directory objects | Accept, since users are re-created from the personnel feeds | Security Team (ISSM) | 2029-03-31 |
+
+**Review and reissue.** The Platform Team reviews the baseline each year, and revises it whenever a system is added or retired, a recovery tier changes, or a recovery point is revised. The baseline is at version 2.0. A check fails as soon as any of those change without a new version, and it fails until the policy standard, the jobs, and the exports name the current version.
 
 ---
 
@@ -145,7 +155,7 @@ Raw collection has an extra safeguard. Aircraft storage modules keep each record
 
 ## 4. Backup Policy, Retention, and Geographic Protection
 
-*Traces to RC-1.2.1, RC-1.2.2, RC-1.3.1, RC-1.3.2, RC-1.5.1, RC-1.5.2, RC-1.6.1, RC-1.6.2, RC-1.7.1, RC-1.7.2, RC-2.1.1, RC-2.2.1, RC-2.2.2, RC-2.3.1, and RC-2.3.2.*
+*Traces to RC-1.2.1, RC-1.2.2, RC-1.3.1, RC-1.3.2, RC-1.5.1, RC-1.5.2, RC-1.6.1 to RC-1.6.4, RC-1.7.1, RC-1.7.2, RC-2.1.1, RC-2.1.2, RC-2.2.1, RC-2.2.2, RC-2.3.1, and RC-2.3.2.*
 
 **Policy by objective.** One policy per recovery objective sets schedule, retention, and immutability. The pipeline binds it to each resource from its recovery-objective tag, and an untagged resource cannot be deployed. Azure Backup applies it in the cloud, and Veeam applies it on premises.
 
@@ -189,13 +199,31 @@ Each objective's lock period covers its longest retention, so a locked copy neve
 
 The Arizona copy of the Veeam jobs stays in governance mode because Veeam supports neither a default policy on its container nor locked per-version policies. The alternate site's object-locked bucket therefore holds every Veeam backup set's compliance-mode copy. Each quarter, and after any change to a repository, the backup operators try a privileged deletion and a shortened retention against a test restore point in each compliance-mode copy, and both must be refused. A spill caught in a locked copy is sanitized by destroying that backup set's key, under the KMP.
 
-**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, landing on its hardened repository and in its object-locked bucket. The other goes over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. Replication runs often enough to meet each objective's recovery point. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
+**Geographic protection.** Copies leave the data center on two paths. One goes to the alternate site over F19, landing on its hardened repository and in its object-locked bucket. The other goes over F20 to the immutable backup store in US Gov Arizona, which is encrypted with a key held in Arizona. No single site or region holds every copy. While the cloud hub is down, the data center keeps local copies, and the alternate site's standby runs on its last replication.
 
-**Who operates the backups.** The Veeam backup server holds every domain controller's image, so every Veeam role is Tier 0. Three vaulted accounts carry the roles, each bound to its own directory group. The Restore Operator and Backup Operator accounts, which restore systems and run jobs, sit in the KESTREL-BackupOps safe. The Backup Administrator account, the only one that can delete copies or shorten retention, sits in KESTREL-Backup with the repositories' root accounts, and every checkout needs an ISSO's approval. The local and domain administrator groups hold no Veeam role, and the console requires MFA. The register is [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml), and Ansible applies it to the backup server.
+Separation means no shared failure, not distance alone. The [redundancy register](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/redundancy.yaml) names each failure domain's site, platform, and administering credentials. A copy counts only when it sits in a domain apart from its primary. Every Veeam backup set therefore keeps one copy at the alternate site, outside the Azure tenant, and one in US Gov Arizona, away from both on-premises sites. The transfer window is how stale an off-site copy may grow, and a check fails any window longer than its system's recovery point.
+
+| Placement | Primary | Off-site copies | Transfer window |
+|---|---|---|---|
+| Veeam backup sets | Data center | Alternate site hardened repository and object-locked bucket, and US Gov Arizona | As each restore point completes, so one job interval at most |
+| Backup key manager | Data center | Alternate site KeyControl node | Continuous replication |
+| Spoke Key Vaults | US Gov Virginia | Each spoke's recovery vault in US Gov Arizona | As each key is created or rotated |
+| Documentation platform shared home | US Gov Virginia | Immutable backup store in US Gov Arizona | 15 minutes |
+| Evidence store | US Gov Virginia | Geo-redundant storage in the paired region | Usually under 15 minutes |
+
+One gap remains open. Gap `RG-001` covers the documentation platform and vulnerability monitor databases, whose point-in-time backups stay in US Gov Virginia. The Platform Team closes it by 2029-03-31 with a nightly verified dump of each database into a locked container in Arizona. KESTREL runs no air-gapped enclave, so no copy depends on rotating offline media.
+
+**Who operates the backups.** The Veeam backup server holds every domain controller's image, so every Veeam role is Tier 0. Three vaulted accounts carry the roles, each bound to its own directory group. The Restore Operator and Backup Operator accounts, which restore systems and run jobs, sit in the KESTREL-BackupOps safe. The Backup Administrator account, the only one that can delete copies or shorten retention, sits in KESTREL-Backup with the repositories' root accounts, and every checkout needs an ISSO's approval. The local and domain administrator groups hold no Veeam role, and the console requires MFA.
+
+**Destructive operations.** Deleting a backup or a repository, or changing a Veeam user, role, or MFA setting, also needs Veeam's four-eyes approval. The approver is the Security Administrator account, which the key custodians hold in its own safe, so no backup operator can approve their own request. An unapproved request expires after one day. Four-eyes does not cover shortening retention, disabling a job, or removing a lock. Those rest on the Backup Administrator safe's dual control, and the compliance-mode copies cannot be unlocked at all. Every Azure Backup vault must be associated with the backup store's Resource Guard, so disabling soft delete, reducing retention, or deleting data needs a Tier 0 administrator's grant for that one operation. Every request, approved, rejected, or expired, reaches the Security Team in Splunk with both identities. The register is [`infra/backup/security.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/security.yaml), and Ansible applies it to the backup server.
 
 **Encryption.** Every Veeam job is encrypted under its own key pair in the backup key manager, which is rooted in the HSMs. A copy job keeps each source job's key, so a system's copies at the alternate site and in Arizona form one backup set. Veeam encrypts all of its traffic, and copies reach the immutable store only over HTTPS. Copies taken before encryption was turned on stay locked until their period ends, under each store's own encryption, and the last of them expires no later than 2029-03-31. The KMP's Section 3 sets each key's rotation and escrow.
 
 **Monitoring.** Every backup job reports its result to Splunk's `backup` index. Veeam's backup server forwards its job events, and the shared home job posts a summary of each run. A generated list of the jobs in [`infra/backup/jobs.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/jobs.yaml) gives each one's objective and owner. Three detections raise a finding when a job fails, when its last success is older than twice its policy's interval, or when a run takes more than twice its 14-day median. A job that stops reporting is treated as stale, not as quiet. Each finding goes to the Platform Team's backup operators, at high severity for a `4h` system, medium for `24h`, and low for `7d`. A finding still unworked after 30 minutes at high, 4 hours at medium, or a day at low escalates to the Platform Team lead.
+
+**Integrity verification.** On the last Friday of each month, Veeam's full health check rereads every copy's blocks against their checksums, in every repository and object store. A copy that fails is a finding against the system its job protects, in the same queue and at the same severity as a failed job. The finding stays open until a new copy passes, rather than closing when the job is rerun. The shared home job stores each file's MD5 with its copy instead, and the quarterly restore tests in Section 5 sample both kinds.
+
+**Posture dashboard.** One Splunk view shows, by recovery objective, each job's success rate, the age of its last good copy against the objective's recovery point, failed health checks, and every open coverage, strategy, and redundancy gap. It reports what the other records decide and changes none of them. Because it maps what the program cannot recover, only the Security Team, the CSSP's readers, and Splunk's administrators can open it.
 
 **Compliance and coverage.** Each week a job compares what is protected with what should be, in two ways. First, it measures each protected resource's applied settings against its objective's policy: the policy applied, the schedule, the copies kept, and the lock period. Each divergence is reported under the objective it failed, naming who changed the setting and when, so the exception process can act on a local override. Retention shorter than the DMP's schedule for the same data is a records finding as well as a recovery one. Second, it reconciles the asset inventory in Jira Service Management Assets with the protected set, and opens a ticket to the owning team for each resource with no protection. Each such gap closes one of three ways: binding a policy, an approved exception under the risk acceptance process, or retiring the resource. A resource with no owning team goes to asset inventory and discovery, not to the backup queue. The open gaps are kept in [`infra/backup/coverage-gaps.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/backup/coverage-gaps.yaml), and fleet capture gaps go to Fleet Operations. Each month the Platform Team reviews every gap, so none is found only when its first restore is needed.
 

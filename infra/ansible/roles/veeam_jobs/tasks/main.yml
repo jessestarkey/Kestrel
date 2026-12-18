@@ -124,3 +124,29 @@
   loop: "{{ veeam_jobs.jobs | selectattr('kind', 'defined') | selectattr('kind', 'equalto', 'backup-copy') | list }}"
   loop_control:
     label: "{{ item.id }}"
+
+# RC-1.6.3. Every agent, file, and copy job rereads its copies each month against their
+# checksums, as jobs.yaml's health_check sets. Confirm on the installed release that
+# Set-VBRComputerBackupJob and Set-VBRBackupCopyJob take -HealthCheckOptions before the
+# first run.
+- name: Check every job's copies for corruption each month
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Type, [string]$DayNumber, [string]$DayOfWeek, [bool]$Full)
+      $opts = @{ Enable = $true; ScheduleType = $Type; DayNumber = $DayNumber; DayOfWeek = $DayOfWeek }
+      if ($Full) { $opts.EnableFullHealthCheck = $true }
+      $check = New-VBRHealthCheckOptions @opts
+      $Ansible.Changed = $false
+      foreach ($j in Get-VBRComputerBackupJob) {
+        Set-VBRComputerBackupJob -Job $j -HealthCheckOptions $check | Out-Null
+        $Ansible.Changed = $true
+      }
+      foreach ($j in Get-VBRBackupCopyJob) {
+        Set-VBRBackupCopyJob -Job $j -HealthCheckOptions $check | Out-Null
+        $Ansible.Changed = $true
+      }
+    parameters:
+      Type: "{{ veeam_jobs.health_check.schedule.type }}"
+      DayNumber: "{{ veeam_jobs.health_check.schedule.day_number }}"
+      DayOfWeek: "{{ veeam_jobs.health_check.schedule.day_of_week }}"
+      Full: "{{ veeam_jobs.health_check.full }}"

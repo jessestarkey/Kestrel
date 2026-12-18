@@ -89,6 +89,32 @@ def quiet_parents():
     return [{'parent': q['parent'], 'detections': ' '.join(q['detections'])} for q in am.get('quiet_parents') or []]
 
 
+def backup_objectives():
+    """Each recovery objective's recovery point, from the business impact analysis. RC-1.6.4."""
+    bia = _y(HERE, '..', 'inventory', 'business-impact.yaml')
+    return [{'objective': str(k), 'rpo_minutes': v['rpo']} for k, v in bia['objectives'].items()]
+
+
+def backup_gaps():
+    """Every open backup gap, coverage, retention, strategy, or redundancy. RC-1.6.4."""
+    b = os.path.join(HERE, '..', 'backup')
+    cov = _y(b, 'coverage.yaml')
+    obj = {s['name']: str(s['recovery_objective']) for s in cov['systems']}
+    rows = [{'id': g['id'], 'kind': g['kind'], 'objective': obj.get(g['system'], ''), 'asset': g['system'],
+             'disposition': g['disposition'], 'owner': g['owner'], 'due': g['due']} for g in _y(b, 'coverage-gaps.yaml').get('gaps') or []]
+    rows += [{'id': g['id'], 'kind': 'strategy', 'objective': str(g['recovery_objective']), 'asset': g['asset'],
+              'disposition': g['disposition'], 'owner': g['owner'], 'due': g['due']} for g in cov.get('strategy_gaps') or []]
+    rows += [{'id': g['id'], 'kind': 'redundancy', 'objective': obj.get(n, ''), 'asset': n, 'disposition': g['disposition'],
+              'owner': g['owner'], 'due': g['due']} for g in _y(b, 'redundancy.yaml').get('gaps') or [] for n in g['systems']]
+    return rows
+
+
+def cds_rules():
+    """Each cross domain release rule and its flow, from infra/transfer/cds.yaml. NE-2.10.5."""
+    cds = _y(HERE, '..', 'transfer', 'cds.yaml')
+    return [{'rule': r['id'], 'flow': r['flow'], 'marking': r['marking']} for r in cds['release_rules']]
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
@@ -128,7 +154,8 @@ def dashboard_xml(d):
 
 
 def render_views(places):
-    """Return the lookup and dashboard files, the report stanzas, and the lookups' transforms."""
+    """Return the lookup and dashboard files, the report stanzas, the lookups' transforms, and
+    the metadata stanzas that limit a dashboard to its readers."""
     files = {}
     rep = '# Scheduled reports, which build records and baselines and raise no finding.\n\n'
     for r in reports():
@@ -141,11 +168,19 @@ def render_views(places):
         'kestrel_sign_in_paths': (['path', 'application'], sign_in_paths(), {'match_type': 'WILDCARD(path)', 'max_matches': 1}),
         'kestrel_firewall_rules': (['rule', 'flows', 'from', 'to', 'action'], firewall_rules(), {}),
         'kestrel_dns_quiet_parents': (['parent', 'detections'], quiet_parents(), {}),
+        'kestrel_backup_objectives': (['objective', 'rpo_minutes'], backup_objectives(), {}),
+        'kestrel_backup_gaps': (['id', 'kind', 'objective', 'asset', 'disposition', 'owner', 'due'], backup_gaps(), {}),
+        'kestrel_cds_rules': (['rule', 'flow', 'marking'], cds_rules(), {}),
     }
     trans = ''
     for name, (cols, rows, opts) in lookups.items():
         files[f'kestrel_detections/lookups/{name}.csv'] = _csv(cols, rows)
         trans += stanza(name, {'filename': f'{name}.csv', **opts})
+    # A dashboard that names readers is opened only by those roles, rather than by every
+    # role the app's default grants. RC-1.6.4.
+    meta = ''
     for d in dashboards():
         files[f"kestrel_detections/default/data/ui/views/{d['id']}.xml"] = dashboard_xml(d)
-    return files, rep, trans
+        if d.get('readers'):
+            meta += stanza(f"views/{d['id']}", {'access': f"read : [ {', '.join(d['readers'])} ], write : [ admin ]"})
+    return files, rep, trans, meta

@@ -17,6 +17,9 @@
 # against them. Three tiers, one per recovery objective, keep the policies easy to tell
 # apart. A fourth would need its own objective in the business impact analysis first.
 
+# The coverage baseline version this file was built against. RC-1.1.3.
+baseline_version: "2.0"
+
 review_cycle: Periodic (Annual)
 
 policies:

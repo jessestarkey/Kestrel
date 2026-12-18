@@ -466,7 +466,7 @@ A display name reads "prefix surname, given name". The prefixes are CTR for perf
 | Group | Tier | Team | Surfaces | Activation | Roles |
 |---|---|---|---|---|---|
 | KESTREL Tier 0 Identity Administrators | Tier 0 | Tier 0 | tenant | PIM for Groups | entra: Privileged Role Administrator, entra: Privileged Authentication Administrator, entra: Conditional Access Administrator, entra: Hybrid Identity Administrator, entra: Security Administrator, entra: Application Administrator, entra: User Administrator, entra: Groups Administrator, entra: Authentication Administrator, azure: Owner, azure: User Access Administrator |
-| KESTREL Tier 0 Key Custodians | Tier 0 | Tier 0 | pki-hsm, vault | CyberArk checkout | cyberark: Safe user, cyberark: Vault Admins |
+| KESTREL Tier 0 Key Custodians | Tier 0 | Tier 0 | pki-hsm, vault, backup | CyberArk checkout | cyberark: Safe user, cyberark: Vault Admins, veeam: Veeam Security Administrator |
 | KESTREL HSM Custodians | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
 | KESTREL PKI Officers | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
 | KESTREL Tier 0 Backup Operators | Tier 0 | Tier 0 | backup | CyberArk checkout | cyberark: Safe user, veeam: Veeam Backup Administrator, veeam: Veeam Backup Operator, veeam: Veeam Restore Operator |
@@ -513,7 +513,6 @@ Built-in roles not adopted:
 | Azure | Security Admin | Owner, held only by the Tier 0 group, already covers Defender for Cloud settings, so a second write role is not needed |
 | AKS | Azure Kubernetes Service Cluster Admin Role | It lists the cluster's local admin credential, and every cluster has local accounts disabled |
 | Splunk | can_delete | Deleting audit records needs Configuration Control Board approval, AMP Section 10, so no standing role carries it |
-| Veeam | Veeam Security Administrator | It approves four-eyes requests, which start with RC-2.1.2 in Phase 2, and it manages every stored credential, which stays with the Backup Administrator account until then |
 | Veeam | Veeam Backup Viewer | The Security Team audits backups from Splunk, so no Tier 1 account signs in to the Tier 0 backup server |
 | Veeam | Veeam Tape Operator | KESTREL runs no tape |
 | Veeam | Incident API Operator | No tool reports malware events to Veeam's API in Phase 1 |

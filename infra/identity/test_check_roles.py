@@ -33,7 +33,7 @@ CASES = {
     'a SOAR role over every repository': ('      repositories: [kestrel-containment]', "      repositories: ['*']"),
     'a custom role held by a group and a pipeline': ('      repositories: [kestrel-containment]', '      held_by: The containment pipeline\n      repositories: [kestrel-containment]'),
     'a containment group the exception does not name': ('containment: [KESTREL Containment Operators, KESTREL CSSP Containment Operators]', 'containment: [KESTREL Containment Operators]'),
-    'a group spanning the HSMs and the tenant': ('jit: cyberark, surfaces: [pki-hsm, vault]', 'jit: cyberark, surfaces: [pki-hsm, vault, tenant]'),
+    'a group spanning the HSMs and the tenant': ('jit: cyberark, surfaces: [pki-hsm, vault, backup]', 'jit: cyberark, surfaces: [pki-hsm, vault, backup, tenant]'),
     'a standing administering group': ('team: Mission Team 1, jit: pim-azure', 'team: Mission Team 1, jit: standing'),
     'a cluster group whose ID does not match the spoke': ('object_id: 00000000-0000-0000-0000-000000000113', 'object_id: 00000000-0000-0000-0000-000000000199'),
     'a safe user missing from the baseline': ('  - { group: KESTREL Platform Database Administrators', '  - { group: KESTREL Platform DB Administrators'),

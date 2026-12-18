@@ -24,6 +24,86 @@ frequencies: {continuous: 0, every 5 minutes: 5, every 15 minutes: 15, hourly: 6
 # is then reconfigured from its records, never from memory.
 documentation: Each system's runbook is a Confluence page, backed up with the documentation platform. Its OpenTofu and Ansible are in the source repository, backed up with it. A system whose configuration lives only on the device exports it daily into the backup.
 
+# The baseline's review and reissue. RC-1.1.3, under the Contingency Plan's Section 1.
+# The baseline is reviewed each year, and revised whenever a trigger below fires. The
+# fingerprint covers each system's name, objective, frequency, status, and workstream,
+# and the recovery points in the business impact analysis, so check_strategy.py fails
+# the moment one changes without a revision. A revision raises the version and the
+# fingerprint together. The policy standard (policies.yaml), the supported workstream's
+# jobs (jobs.yaml), and the unsupported workstream's exports (exports.yaml) each name the
+# version they were built against, so a revision is not finished until all three are
+# reissued against it. python infra/backup/check_strategy.py fingerprint prints the
+# current value.
+review:
+  cycle: Periodic (Annual)
+  owner: Platform Team
+  version: "2.0"
+  reviewed: DATE-PENDING
+  next_due: 2029-09-30
+  triggers:
+    - A system is added to or retired from the baseline
+    - A system's recovery tier changes
+    - A recovery objective's recovery point is revised in the business impact analysis
+    - A system moves between workstreams, or a strategy gap opens or closes
+  fingerprint: 658f31ba2ebdf0ed
+
+# The three execution workstreams, and what each can protect. RC-1.1.2. Every system
+# names one, or rebuilt where the source repository is its only copy. An asset no
+# workstream can protect is a strategy gap below, with an owner and a disposition.
+workstreams:
+  supported:
+    activities: [RC-1.2, RC-1.5]
+    protects: Hosts the Veeam agent enrolls and cloud resources Azure Backup supports, each on its policy through binding.yaml
+  unsupported:
+    activities: [RC-1.3]
+    protects: Services with a native backup or export of their own, or a purpose-written custom job, staged under exports.yaml or held by the service's own retention setting
+  ot-legacy:
+    activities: [RC-1.4]
+    protects: Ground segment and OT configuration and firmware, exported by the manufacturer's tools, which the OT backup workstream builds when the fleet integrates in Phase 3
+  rebuilt:
+    activities: [RC-1.1]
+    protects: Configuration only, rebuilt from the source repository, which the 4h policy protects
+
+# Assets that fall between the workstreams, found by the gap analysis. RC-1.1.2. Each was
+# checked against all three workstreams, and none yet protects it. disposition is protect
+# (a workstream takes it on by the due date), accept (the risk is accepted through the
+# Risk Acceptance Process by the due date), or retire. check_strategy.py rejects a gap
+# for an asset the baseline already protects, and one past its due date.
+strategy_gaps:
+  - id: SG-001
+    asset: Veeam backup server configuration database
+    segment: dc-tier0
+    recovery_objective: 4h
+    considered: [supported, unsupported]
+    finding: The Backup repository entry covers the restore points, but no job protects the backup server's own configuration database. Rebuilding the server without it means re-creating every job, key binding, and repository by hand before the first restore.
+    disposition: protect
+    workstream: unsupported
+    plan: Veeam's own configuration backup, encrypted and written daily to the alternate site's hardened repository, so it survives the loss of the data center
+    owner: Platform Team
+    due: 2029-03-31
+  - id: SG-002
+    asset: StorageGRID grid configuration and recovery package
+    segment: dc-mt1-data-lake, dc-mt2-data-lake, dc-shared-reports
+    recovery_objective: 24h
+    considered: [supported, unsupported]
+    finding: The Mission data lake entry protects objects, not the grid itself. The recovery package needed to rebuild a failed grid node is downloaded by hand after each topology change, and no export stages it for a file job.
+    disposition: protect
+    workstream: unsupported
+    plan: A custom export that fetches the recovery package after every grid change and stages it for a Veeam file job on the 24h policy
+    owner: Platform Team
+    due: 2029-03-31
+  - id: SG-003
+    asset: Entra ID directory objects
+    segment: tenant
+    recovery_objective: 4h
+    considered: [supported, unsupported, rebuilt]
+    finding: Neither workstream can enroll the Microsoft-hosted directory. Conditional access, groups, and roles are code in infra/identity/entra, but user objects and their authentication methods survive only the 30-day deleted-items window.
+    disposition: accept
+    workstream: rebuilt
+    plan: Users are re-created from the personnel feeds and re-enroll their authenticators, so the residual risk is the time that takes. The ISSM takes it to the Risk Acceptance Process.
+    owner: Security Team (ISSM)
+    due: 2029-03-31
+
 systems:
   # Four-hour objective. Losing these stops identity, signing, or release, or the
   # restoring of them, or flight control's fallback.
@@ -36,6 +116,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: supported
     verify: { file: infra/backup/jobs.yaml, has: ['id: dc-directory'] }
   - name: Data center DNS
     segment: dc-infrastructure
@@ -46,6 +127,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: unsupported
     verify: { file: infra/backup/jobs.yaml, has: ['id: dc-dns-exports'] }
   - name: PKI and HSMs
     segment: dc-tier0
@@ -57,6 +139,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: supported
     verify: { file: infra/backup/jobs.yaml, has: ['id: dc-pki'] }
   - name: Backup key manager
     segment: dc-tier0
@@ -67,6 +150,7 @@ systems:
     full: daily
     retention: Every retired job key for 400 days, longer than any copy
     status: in-place
+    workstream: unsupported
     verify: { file: infra/backup/security.yaml, has: ['alt-kc-01.kestrel.mil', 'retired_kept_days: 400'] }
   - name: Privileged access platform
     segment: dc-tier0
@@ -77,6 +161,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: supported
     verify: { file: infra/backup/jobs.yaml, has: ['id: dc-cyberark-vault'] }
   - name: Firewall rule base
     segment: dc-oob-management
@@ -87,6 +172,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: unsupported
     verify: { file: infra/backup/jobs.yaml, has: ['id: dc-config-exports'] }
   - name: Spoke Key Vaults
     segment: Platform Prod
@@ -97,6 +183,7 @@ systems:
     frequency: continuous
     retention: 90 days of soft delete
     status: in-place
+    workstream: unsupported
     verify: {file: infra/landing-zone/modules/key-vault/main.tf, has: [purge_protection_enabled      = true, soft_delete_retention_days    = 90]}
   - name: Source repository and CI/CD pipeline
     segment: Platform Prod
@@ -107,6 +194,7 @@ systems:
     full: daily
     retention: 35 days, 1 year in the immutable copy
     status: planned
+    workstream: unsupported
   - name: Artifact and model registry
     segment: Platform Prod
     recovery_objective: 4h
@@ -116,6 +204,7 @@ systems:
     full: daily
     retention: Every signed release for the life of the program
     status: planned
+    workstream: unsupported
   - name: Documentation platform
     segment: Platform Prod
     resource_types: [azurerm_postgresql_flexible_server, azurerm_postgresql_flexible_server_database, azurerm_postgresql_flexible_server_configuration, azurerm_postgresql_flexible_server_active_directory_administrator]
@@ -126,6 +215,7 @@ systems:
     full: daily
     retention: 35 days of point-in-time restore
     status: in-place
+    workstream: unsupported
     verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = local.backup_retention_days, "policies[var.tags[\"recovery-objective\"]]"]}
   - name: Documentation platform shared home
     segment: Platform Prod
@@ -136,6 +226,7 @@ systems:
     frequency: every 15 minutes
     retention: 1 year, with every version locked
     status: in-place
+    workstream: unsupported
     verify: { file: infra/backup/jobs.yaml, has: ['id: confluence-shared-home'] }
   - name: Service desk platform
     segment: Platform Prod
@@ -146,6 +237,7 @@ systems:
     full: daily
     retention: 35 days, 1 year in the immutable copy
     status: planned
+    workstream: unsupported
   - name: Vulnerability monitor
     segment: Platform Prod
     recovery_objective: 4h
@@ -154,6 +246,7 @@ systems:
     frequency: every 5 minutes
     retention: 35 days of point-in-time restore
     status: in-place
+    workstream: unsupported
     verify: {file: infra/landing-zone/databases/main.tf, has: [backup_retention_days         = local.backup_retention_days, "policies[var.tags[\"recovery-objective\"]]"]}
   - name: Evidence store
     segment: Platform Prod
@@ -164,6 +257,7 @@ systems:
     frequency: continuous
     retention: 1095 days under the immutability policy
     status: in-place
+    workstream: unsupported
     verify: {file: infra/landing-zone/evidence/main.tf, has: [versioning_enabled  = true, account_replication_type          = "GRS"]}
   - name: Ground segment configuration
     segment: Fleet operating sites
@@ -174,6 +268,7 @@ systems:
     full: daily
     retention: Every fielded configuration for the life of the aircraft
     status: planned
+    workstream: ot-legacy
 
   # One-day objective. Losing these stops analysis, the data lake, partner access, or monitoring.
   - name: Mission data lake
@@ -184,6 +279,7 @@ systems:
     frequency: daily
     retention: Under each payload vendor's data rights, and at least 1 year
     status: planned
+    workstream: unsupported
   - name: Security monitoring platform
     segment: dc-security-monitoring
     recovery_objective: 24h
@@ -192,6 +288,7 @@ systems:
     frequency: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: planned
+    workstream: supported
   - name: Vulnerability scanners
     segment: dc-vulnerability-scanning
     recovery_objective: 7d
@@ -201,6 +298,7 @@ systems:
     full: weekly
     retention: 35 days on disk
     status: planned
+    workstream: supported
   - name: Data center application hosts
     segment: dc-app-hosts
     recovery_objective: 24h
@@ -209,6 +307,7 @@ systems:
     frequency: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: planned
+    workstream: supported
   - name: IT/OT staging servers
     segment: it-ot-dmz
     recovery_objective: 24h
@@ -217,6 +316,7 @@ systems:
     frequency: daily
     retention: 35 days on disk
     status: planned
+    workstream: supported
   - name: Mission team applications and databases
     segment: Mission Team 1 Prod, Mission Team 2 Prod
     recovery_objective: 24h
@@ -225,6 +325,7 @@ systems:
     frequency: daily
     retention: 35 days
     status: planned
+    workstream: unsupported
   - name: Edge services
     segment: DMZ
     resource_types: [azurerm_application_gateway, azurerm_web_application_firewall_policy, azurerm_api_management, azurerm_api_management_api,
@@ -235,6 +336,7 @@ systems:
     frequency: daily
     retention: Every committed version, in the source repository
     status: in-place
+    workstream: rebuilt
   - name: Model serving
     segment: ML Prod
     recovery_objective: 24h
@@ -243,6 +345,7 @@ systems:
     frequency: daily
     retention: Every model version, in the registry
     status: planned
+    workstream: rebuilt
 
   # Services the backup platform cannot enroll, which export themselves into the staging
   # share under infra/backup/exports.yaml. RC-1.3.1 and RC-1.3.2.
@@ -255,6 +358,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: unsupported
     verify: { file: infra/network/aci/main.tf, has: ['resource "aci_configuration_export_policy" "nightly"'] }
   - name: Configuration manager site
     segment: dc-infrastructure
@@ -265,6 +369,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: unsupported
     verify: { file: infra/ansible/roles/service_exports/tasks/configmgr.yml, has: ['-MaintenanceTask BackupSiteServer'] }
   - name: Automation platform
     segment: dc-infrastructure
@@ -275,6 +380,7 @@ systems:
     full: daily
     retention: 35 days on disk, 1 year in the immutable copy
     status: in-place
+    workstream: unsupported
     verify: { file: infra/ansible/roles/service_exports/tasks/aap.yml, has: ['pg_dump', 'verify_export.py'] }
 
   # Seven-day objective. Development, test, training scratch, and experimentation.
@@ -287,6 +393,7 @@ systems:
     full: weekly
     retention: 30 days
     status: planned
+    workstream: supported
   - name: Dev/test spokes
     segment: Platform Dev/Test, Mission Team 1 Dev/Test, Mission Team 2 Dev/Test
     recovery_objective: 7d
@@ -296,6 +403,7 @@ systems:
     full: weekly
     retention: 30 days
     status: planned
+    workstream: unsupported
 
   # The backups themselves.
   - name: Backup repository
@@ -307,6 +415,7 @@ systems:
     full: daily
     retention: 1 year in the immutable copy
     status: in-place
+    workstream: supported
     verify: { file: infra/backup/jobs.yaml, has: ['id: copies'] }
 
 # Segments whose devices hold configuration only, covered by another entry.
@@ -371,6 +480,9 @@ rebuilt_from_code:
   # Defender for Key Vault's plan and the continuous export of its alerts. DA-3.12.2.
   - azurerm_security_center_subscription_pricing
   - azurerm_security_center_automation
+  # The backup vaults' Resource Guard and the lock that keeps it from deletion. RC-2.1.2.
+  - azurerm_data_protection_resource_guard
+  - azurerm_management_lock
   # The firewalls and clusters are stateless. Their configuration is code, and their
   # workloads' data is in the databases and shares above.
   - azurerm_linux_virtual_machine

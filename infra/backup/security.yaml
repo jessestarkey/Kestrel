@@ -33,6 +33,14 @@ access:
         safe: KESTREL-BackupOps
         duties: Restore a system from its copies during a recovery or a restore test
         destructive: false
+      # The second person on every four-eyes request. RC-2.1.2. The key custodians hold its
+      # vaulted account, so no backup operator can approve their own deletion.
+      - role: Veeam Security Administrator
+        cmdlet_role: SecurityAdmin
+        principal: KESTREL\KESTREL-T0-Veeam-Security
+        safe: KESTREL-BackupApproval
+        duties: Approve or reject four-eyes requests, and nothing else in the console
+        destructive: false
     # Principals that must hold no Veeam role. Veeam gives the local Administrators group
     # the Backup Administrator role at installation. Removing it and requiring MFA is
     # what keeps a domain or local administrator out of the console.
@@ -43,6 +51,9 @@ access:
       auto_logoff_minutes: 15
       fips_mode: true
       service_account: LocalSystem
+      # RC-2.1.2. Veeam rejects a request nobody approves within this many days.
+      four_eyes: true
+      four_eyes_expiry_days: 1
     # Veeam's MFA does not cover PowerShell, so Ansible signs in as a service account that
     # Veeam exempts from MFA. Its password sits in the dual control safe, Ansible
     # Automation Platform reads it for each run, and the run is the change record's.
@@ -68,9 +79,38 @@ access:
     root: infra/landing-zone/backup/main.tf
     data_roles: [Storage Blob Data Contributor, KESTREL Backup Writer, KESTREL Veeam Immutability]
 
-  # Azure Backup vaults arrive in Phase 2 with RC-1.2, and their Resource Guard, held by
-  # the Tier 0 administrators, with RC-2.1.2.
-  azure_backup: { status: planned, phase: 2 }
+  # Azure Backup's multi-user authorization. RC-2.1.2. The Resource Guard is built in the
+  # backup store's root, and every Recovery Services or Backup vault the OpenTofu creates
+  # must be associated with it, which check_security.py enforces. No vault exists yet,
+  # since no cloud virtual machine holds state (binding.yaml, azure-backup-vm). The Tier 0
+  # administrators grant Backup MUA Operator on the guard through PIM for one operation,
+  # and the backup administrators hold only Reader on it.
+  azure_backup:
+    resource_guard: { root: infra/landing-zone/backup/main.tf, name: rguard-kestrel-backup }
+    excluded_operations: []
+    held_by: KESTREL Tier 0 Identity Administrators
+
+# Destructive operations and what guards each. RC-2.1.2, under the Contingency Plan's
+# Section 4. Veeam's four-eyes authorization covers deleting backups and repositories and
+# changing users, roles, and MFA, but not retention, job state, or locks. Those rest on the
+# KESTREL-Backup safe's dual control, since only the Backup Administrator account can make
+# them. Every request is recorded with both identities, approved or not, and the backup
+# detections raise each one.
+destructive_operations:
+  - operation: Delete a backup or its restore points
+    guards: [four-eyes, dual-control]
+  - operation: Remove a repository or object storage
+    guards: [four-eyes, dual-control]
+  - operation: Shorten a retention period or edit a policy
+    guards: [dual-control]
+  - operation: Disable or delete a job
+    guards: [dual-control]
+  - operation: Remove an immutability lock
+    guards: [dual-control, lock]
+  - operation: Change a Veeam user, role, or MFA setting
+    guards: [four-eyes, dual-control]
+  - operation: Disable soft delete, reduce retention, stop protection, or disable immutability in an Azure Backup vault
+    guards: [resource-guard]
 
 encryption:
   # In transit. Veeam's global traffic rule encrypts every data path, including inside
