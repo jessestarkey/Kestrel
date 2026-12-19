@@ -1,0 +1,110 @@
+# KESTREL's enterprise remediation ranking. RK-3.1.1 to RK-3.1.3, under Section 5 of the
+# Risk Management Program Charter.
+#
+# One ranking orders remediation across every team. It is built on records that already
+# decide each finding's urgency rather than a parallel scale: the VPMP's remediation tiers
+# (infra/vpmp/tiers.yaml, from CISA BOD 26-04's decision model, CCB-2027-076), the
+# directive deadlines in infra/vpmp/directives.yaml, the risk register's Section 1 scores
+# and tolerance tiers, and the business impact analysis's mission criticality.
+# ranking.py applies the model, check_ranking.py holds it to those records, and the
+# charter's Section 5 tables are generated from this file.
+#
+# NOTIONAL: KESTREL is fictional. Weights, names, and dates are invented.
+
+model:
+  version: 1
+  owner: Jordan Ellery, PMO ISSE
+
+  # The classes, worked in this order. Within the first, the earliest compliance date
+  # comes first. Within the others, the highest priority score comes first.
+  classes:
+    - id: directive
+      name: A directive deadline
+      rule: The finding is named by an open IAVM notice or CYBERCOM order, whose compliance date governs
+    - id: exploited-critical
+      name: Known exploited, where it hurts most
+      rule: The VPMP tier is 3-day-triage, or the flaw is in CISA's KEV catalog and the asset is public-facing, Tier 0, or fleet equipment
+    - id: scored
+      name: Everything else
+      rule: By priority score
+
+  # Each finding starts from a score on Section 1's 1 to 25 scale. A register risk uses its
+  # own likelihood times impact. A vulnerability uses the floor score of the rating its
+  # VPMP tier corresponds to, so the tier the decision model set is never recomputed.
+  vpmp_tier_score:
+    3-day-triage: 20
+    3-day: 20
+    14-day: 15
+    60-day: 8
+    next-upgrade: 4
+
+  # A finding outside its tolerance tier's carried bands weighs more, and one in a band
+  # no authority may carry weighs most, since it must be treated before anything ships.
+  tolerance_weight: { carried: 1, treated: 1.5, never: 2 }
+
+  # The business impact analysis's ratings, from infra/inventory/business-impact.yaml.
+  criticality_weight: { mission-critical: 3, mission-essential: 2, mission-support: 1.5, administrative: 1 }
+
+  # Effort divides the score, because a ranking that ignores effort gets worked from the
+  # bottom anyway. The team's estimate is recorded on the finding.
+  effort_factor: { under-a-day: 1, under-a-week: 1.5, longer: 2 }
+
+  # Ties go to the earlier deadline, then the older finding, then the lower record ID.
+  tie_break: [deadline, opened, id]
+
+  # Fleet work happens only in Fleet Operations' weekly maintenance window. A fleet item
+  # keeps its rank and is worked at the next window, while the rest of the queue moves on.
+  constraints:
+    - { applies_to: fleet, rule: Worked only in the next OT maintenance window under the CMP }
+
+# RK-3.1.2. The weekly forum that works the ranked backlog.
+forum:
+  cadence: weekly
+  chair: ISSM
+  members: [ISSM, Platform Team lead, IT Operations lead, Fleet Operations' operations lead, Data Team lead, ML Team lead, Mission Team 1 lead, Mission Team 2 lead, PMO ISSE]
+  # Each team states its remediation capacity for the week in hours, and the forum assigns
+  # work in rank order until that capacity is spent.
+  capacity: Each team's lead states the week's remediation hours, and work is assigned in rank order until they are spent
+  # Who may approve working out of order. A deviation inside one team's queue needs the
+  # ISSM. One that moves capacity between teams, or defers a directive or an
+  # exploited-critical item, goes to the steering committee.
+  approvers:
+    within-team: ISSM
+    cross-team: steering committee
+    directive-or-exploited: steering committee
+  # A deviation that moves a POA&M milestone rebaselines that item under its procedure,
+  # rather than keeping a second schedule. A finding no capacity can reach before its
+  # deadline goes to the Risk Acceptance Process.
+  monthly_report: The month's deviations, by direction and reason, go to the steering committee
+
+# Every time the forum worked an item out of the model's order. An entry looks like this:
+#   - id: DEV-2028-001
+#     date: 2028-11-02
+#     item: VULN-412               # the record worked out of order
+#     ranked: 7                    # its place in the model's order
+#     worked_instead_of: VULN-388  # the higher-ranked item it jumped, or that was deferred
+#     direction: up                # up when the item was worked early, down when deferred
+#     scope: within-team           # within-team, cross-team, or directive-or-exploited
+#     reason: Why the forum departed from the model
+#     approved_by: ISSM            # the approver scope requires
+#     ref: GOV-2028-008            # the steering committee item, when the committee approved it
+#     poam_rebaseline: POAM-2028-004   # when the deviation moved a POA&M milestone
+deviations: []
+
+# RK-3.1.3. Recalibration, each quarter, and sooner when the deviations keep pointing one
+# way or Section 1's scales or Section 2's bands change. A recalibration record looks like:
+#   - date: 2029-03-20
+#     by: Jordan Ellery
+#     deviations_read: 12
+#     exploited_read: [CVE-...]    # flaws exploited in the wild or against KESTREL this quarter
+#     finding: What the record showed, such as a weight overridden the same way each time
+#     changes: [{ field: criticality_weight.mission-support, from: 1.5, to: 2 }]   # empty for no change
+#     version: 2                   # the model version after the change
+#     reranked: true               # the whole backlog re-ranked after any change
+recalibration:
+  cadence_months: 3
+  first_due: 2029-03-31
+  # Three or more deviations in one direction for one input since the last recalibration
+  # brings it forward.
+  early_trigger: 3
+recalibrations: []

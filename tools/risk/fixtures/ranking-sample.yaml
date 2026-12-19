@@ -1,0 +1,12 @@
+# A Notional week's remediation queue, shaped like the weekly job's export from the VULN,
+# EXPO, and POA&M queues and the risk register. RK-3.1.1. test_ranking.py checks the order
+# the model gives it, and the evidence record shows the ranked result.
+findings:
+  - { id: VULN-501, kind: vulnerability, vpmp_tier: 60-day, kev: false, labels: [exposure-internal], criticality: mission-support, effort: under-a-day, deadline: 2099-03-01, opened: 2099-01-01 }
+  - { id: VULN-502, kind: vulnerability, vpmp_tier: 14-day, kev: true, labels: [exposure-internal, admin-tier0], criticality: mission-critical, effort: under-a-week, deadline: 2099-01-15, opened: 2099-01-01 }
+  - { id: VULN-503, kind: vulnerability, vpmp_tier: 3-day-triage, kev: true, labels: [exposure-public], criticality: mission-essential, effort: under-a-day, deadline: 2099-01-04, opened: 2099-01-01 }
+  - { id: VULN-504, kind: vulnerability, vpmp_tier: 14-day, kev: false, labels: [exposure-internal], directive_date: 2099-01-20, criticality: mission-support, effort: under-a-day, deadline: 2099-01-15, opened: 2099-01-02 }
+  - { id: VULN-505, kind: vulnerability, vpmp_tier: next-upgrade, kev: false, labels: [exposure-internal], criticality: administrative, effort: longer, deadline: 2099-06-30, opened: 2099-01-01 }
+  - { id: VULN-506, kind: vulnerability, vpmp_tier: 14-day, kev: false, labels: [exposure-internal, fleet], criticality: mission-critical, effort: under-a-week, deadline: 2099-01-15, opened: 2099-01-03 }
+  - { id: RISK-2099-001, kind: risk, likelihood: 3, impact: 5, ccsd_rows: [6], criticality: mission-critical, effort: longer, deadline: 2099-02-28, opened: 2098-12-01 }
+  - { id: RISK-2099-002, kind: risk, likelihood: 2, impact: 3, ccsd_rows: [11], criticality: mission-essential, effort: under-a-week, deadline: 2099-03-31, opened: 2098-12-01 }

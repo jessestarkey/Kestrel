@@ -151,6 +151,7 @@ not_exceptions:
   - { file: infra/gitlab/secret-detection/settings.yaml, path: push_protection.overrides, why: "Who may adjudicate a skipped push, not a standing permission" }
   - { file: infra/policy/dependencies/criteria.yaml, path: licenses.accepted, why: The licenses the standard allows }
   - { file: tools/risk/acceptances.yaml, path: "acceptances[].extensions", why: "Risk acceptance extensions, held to the Risk Acceptance Process by its own check" }
+  - { file: tools/risk/ranking.yaml, path: deviations, why: "Times the weekly remediation forum worked an item out of the ranking's order, a record of how work was sequenced rather than a departure from a requirement" }
   - { file: "infra/kubernetes/admission/policies/constraints/*", path: spec.parameters.exemptions, why: "The admission register's entries, mirrored into each constraint and compared by the admission check" }
   - { file: "infra/kubernetes/admission/policies/templates/*", path: spec.crd.spec.validation.openAPIV3Schema.properties.exemptions, why: The schema of the mirrored entries }
 

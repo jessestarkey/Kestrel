@@ -141,6 +141,45 @@ def improvement_items():
              'closed': i.get('closed', '')} for i in items]
 
 
+def leadership_risks():
+    """Every risk register entry with its tolerance tier, for the leadership posture view.
+    GV-1.4.4. The tier is the first tier, lowest appetite first, holding any of the
+    entry's CCSD rows, and an entry with none falls in the last tier."""
+    root = os.path.join(HERE, '..', '..', 'tools', 'risk')
+    tiers = _y(root, 'appetite.yaml')['tiers']
+    rows = []
+    for r in _y(root, 'register.yaml')['risks']:
+        tier = next((t['name'] for t in tiers if set(r.get('ccsd_rows') or []) & set(t['ccsd_rows'])), tiers[-1]['name'])
+        rows.append({'id': r['id'], 'rating': r['rating'], 'tier': tier, 'treatment': r['treatment'], 'status': r['status'],
+                     'owner': r['owner'], 'review_date': r['review_date']})
+    return rows
+
+
+def leadership_poam():
+    """Every POA&M item, for the leadership posture view. GV-1.4.4."""
+    return [{'id': i['id'], 'severity': i['severity'], 'status': i['status'], 'owner': i['owner'],
+             'scheduled_completion': i['scheduled_completion'], 'rebaselines': len(i.get('rebaselines') or [])}
+            for i in _y(HERE, '..', '..', 'tools', 'poam', 'poam.yaml')['items']]
+
+
+def governance_items():
+    """The steering committee's decision and action items, from its log. GV-1.4.3 and GV-1.4.4."""
+    s = _y(HERE, '..', '..', 'tools', 'governance', 'steering.yaml')
+    return [{'id': i['id'], 'kind': i['kind'], 'source': i['source']['kind'], 'owner': i['owner'], 'due': i['due'],
+             'status': i['status']} for i in s['items']]
+
+
+def ai_posture():
+    """The AI/ML Governance Posture Report's measures, from the report's own builder, so
+    the two cannot differ. GV-4.4.4 and GV-1.4.4."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('ai_posture', os.path.join(HERE, '..', '..', 'tools', 'ai', 'posture.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows = [line.strip().strip('|').split('|') for line in mod.measures(mod.load())[2:]]
+    return [{'measure': a.strip(), 'value': b.strip()} for a, b in rows]
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
@@ -199,6 +238,10 @@ def render_views(places):
         'kestrel_cds_rules': (['rule', 'flow', 'marking'], cds_rules(), {}),
         'kestrel_sources': (['source', 'index', 'sourcetype', 'gb_per_day', 'status'], monitored_sources(), {}),
         'kestrel_improvements': (['id', 'source', 'source_ref', 'target_kind', 'target', 'owner', 'opened', 'due', 'status', 'closed'], improvement_items(), {}),
+        'kestrel_risks': (['id', 'rating', 'tier', 'treatment', 'status', 'owner', 'review_date'], leadership_risks(), {}),
+        'kestrel_poam': (['id', 'severity', 'status', 'owner', 'scheduled_completion', 'rebaselines'], leadership_poam(), {}),
+        'kestrel_governance_items': (['id', 'kind', 'source', 'owner', 'due', 'status'], governance_items(), {}),
+        'kestrel_ai_posture': (['measure', 'value'], ai_posture(), {}),
     }
     trans = ''
     for name, (cols, rows, opts) in lookups.items():

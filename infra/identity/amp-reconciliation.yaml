@@ -1,0 +1,119 @@
+# AMP-to-Configuration Reconciliation. ID-5.2.1, under the AMP's Compliance Verification
+# Cross-Reference.
+#
+# Each determination is a value the AMP states and KESTREL configures. It is held three
+# ways, and amp_reconcile.py compares them:
+#   amp        what the AMP says, with the sentence or table row that says it
+#   intended   where the repository configures it, read from the file at run time
+#   live       which export shows the running value, and the comparison that reads it
+# On every change, --check compares the AMP with the repository, so the plan and the code
+# cannot drift apart unseen. Each month, --live compares the exports with the repository,
+# so the running systems cannot drift from either. Each disagreement is a variance, held in
+# amp-variances.yaml until it is remediated or accepted (ID-5.2.2).
+#
+# The ground control stations' account settings join from Phase 3, when the fleet
+# integrates, as the determinations marked phase: 3.
+
+schedule:
+  cadence: monthly
+  run_by: Platform Team (Tier 0 administrators), from a privileged access workstation
+  read_by: ISSM
+  report: Attached to the month's ID-5.2 cycle issue in Jira, and summarized on the identity posture dashboard
+
+# The exports each run reads, all saved to one folder. Each tool's own export is used, so
+# the run needs no new access.
+exports:
+  scubagear:
+    file: scubagear.json
+    from: ScubaGear's provider settings export, from the run Identity Platform Protection Tool Hardening already schedules, with M365Environment dod
+  assignment-policies:
+    file: assignment-policies.json
+    from: Microsoft Graph, GET /identityGovernance/entitlementManagement/assignmentPolicies with $expand=accessPackage, read by the Security Readers group
+  cyberark-safes:
+    file: cyberark-safes.json
+    from: The CyberArk PAM REST API's Safes list, with each safe's members from its Safe Members call nested under it as members, read by the Auditors group
+  ad-password-policy:
+    file: ad-password-policy.json
+    from: Get-ADDefaultDomainPasswordPolicy, converted with ConvertTo-Json, from a Tier 0 privileged access workstation
+
+determinations:
+  - id: AMP-R-01
+    section: 7
+    what: Entra ID asks for a fresh sign-in after the user session maximum
+    amp: { value: 8, says: "| User sessions, direct or through single sign-on | 8 hours | 15 minutes |" }
+    intended: { file: infra/identity/sessions.yaml, path: sign_in_frequency_hours }
+    live: { export: scubagear, check: sign_in_frequency_hours }
+  - id: AMP-R-02
+    section: 7
+    what: The browser never keeps a session after it closes
+    amp: { value: never, says: "the browser never keeps the session after it closes" }
+    intended: { file: infra/identity/sessions.yaml, path: persistent_browser }
+    live: { export: scubagear, check: persistent_browser }
+  - id: AMP-R-03
+    section: 7
+    what: A Tier 0 role is activated for at most one hour
+    amp: { value: PT1H, says: "| Tier 0 activation | 1 hour |" }
+    intended: { file: infra/identity/privileged.yaml, path: tiers.tier0.max_activation }
+    live: { export: scubagear, check: tier0_activation }
+  - id: AMP-R-04
+    section: 10
+    what: A Tier 0 activation waits for another Tier 0 administrator's approval
+    amp: { value: true, says: "approved by a second Tier 0 administrator" }
+    intended: { file: infra/identity/privileged.yaml, path: tiers.tier0.require_approval }
+    live: { export: scubagear, check: tier0_approval }
+  - id: AMP-R-05
+    section: 10
+    what: A Tier 1 role is activated for at most four hours
+    amp: { value: PT4H, says: "for up to four hours" }
+    intended: { file: infra/identity/privileged.yaml, path: tiers.tier1.max_activation }
+    live: { export: scubagear, check: tier1_activation }
+  - id: AMP-R-06
+    section: 10
+    what: An eligible assignment lapses after 90 days unless the review renews it
+    amp: { value: P90D, says: "Eligibility lasts at most 90 days" }
+    intended: { file: infra/identity/privileged.yaml, path: tiers.tier0.eligible_expire_after }
+    live: { export: scubagear, check: eligibility_expiry }
+  - id: AMP-R-07
+    section: 2
+    what: The phone, mailbox, and authenticator app methods are disabled
+    amp: { value: [Email, MicrosoftAuthenticator, Sms, Voice], says: "SMS, voice, email, and Microsoft Authenticator" }
+    intended: { file: infra/identity/tenant-baseline.yaml, path: disabled_methods }
+    live: { export: scubagear, check: disabled_methods }
+  - id: AMP-R-08
+    section: 11
+    what: Only the two cloud break-glass accounts hold Global Administrator
+    amp: { value: 2, says: "Cloud tenant, two accounts" }
+    intended: { derive: cloud_break_glass_count }
+    live: { export: scubagear, check: global_administrators }
+  - id: AMP-R-09
+    section: 10
+    what: Each class of built-in account has its own safe, rotated by the central policy manager after each use
+    amp: { value: PasswordManager, says: "The central policy manager rotates the account after each use" }
+    intended: { file: infra/identity/privileged.yaml, path: cyberark.managing_cpm }
+    live: { export: cyberark-safes, check: safes_and_cpm }
+  - id: AMP-R-10
+    section: 10
+    what: The safes holding Tier 0 and vendor credentials need an approver before each use
+    amp: { value: [KESTREL-Backup, KESTREL-Directory, KESTREL-HSM, KESTREL-Logging, KESTREL-PKI, KESTREL-Tier0State, KESTREL-VendorFleet, KESTREL-VendorPlatform],
+           says: "The HSM, PKI, directory, Tier 0 state, backup, logging, and vendor support safes need a second person" }
+    intended: { derive: dual_control_safes }
+    live: { export: cyberark-safes, check: dual_control }
+  - id: AMP-R-11
+    section: 2
+    what: Three failed domain logons in 15 minutes lock the account
+    amp: { value: 3, says: "| Server, workstation, and domain logons | 3 failed logons | 15 minutes |" }
+    intended: { derive: domain_lockout_limit }
+    live: { export: ad-password-policy, check: domain_lockout }
+  - id: AMP-R-12
+    section: 6
+    what: Each VDI host pool's access package members are reviewed each quarter, and unreviewed access is removed
+    amp: { value: quarterly, says: "| VDI host pools | Members of each pool's access package | Quarterly |" }
+    intended: { derive: access_package_review }
+    live: { export: assignment-policies, check: access_package_reviews }
+  - id: AMP-R-13
+    section: 10
+    what: Ground control station local accounts are vaulted, with the station's own lockout and session settings
+    amp: { value: KESTREL-GroundSegment, says: "Each class of built-in account has its own CyberArk safe" }
+    intended: { derive: ground_segment_safe }
+    live: { export: station-baseline, check: station_accounts }
+    phase: 3

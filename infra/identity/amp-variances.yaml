@@ -1,0 +1,67 @@
+# AMP compliance variances. ID-5.2.2, under the AMP's Compliance Verification
+# Cross-Reference.
+#
+# Every disagreement amp_reconcile.py finds, between the AMP, the repository, and the
+# running systems, is entered here and tracked until it closes. A variance closes when the
+# configuration is fixed, or when the AMP is revised through the Configuration Control
+# Board, whichever is right. One still open 30 days after it was found is escalated to the
+# ISSM, who carries it into the POA&M or sends it to the Risk Acceptance Process.
+# check_amp_variances.py holds every entry to that procedure.
+#
+# A variance looks like this:
+#   - id: AMPV-2028-001
+#     determination: AMP-R-04          # the determination in amp-reconciliation.yaml
+#     found: 2028-10-17                # the run that found it
+#     run: change                      # change (the check on every change) or monthly
+#     kind: plan-understates           # plan-understates, plan-overstates, or drift
+#     finding: What disagreed, in one sentence
+#     owner: Marcus Oyelaran           # a named person
+#     status: closed                   # open, escalated, or closed
+#     remediation: What closed it
+#     closed: 2028-10-17
+#     escalated: { date, poam: POAM-..., or acceptance: ACC-... }   # for escalated
+#
+# NOTIONAL: KESTREL is fictional. Names are invented. The four entries below are real: the
+# first run of the reconciliation found each one in this repository.
+threshold_days: 30
+variances:
+  - id: AMPV-2028-001
+    determination: AMP-R-04
+    found: DATE-PENDING
+    run: change
+    kind: plan-understates
+    finding: The PIM policy for the Tier 0 group requires another Tier 0 administrator's approval for each activation, but AMP Section 10 did not say so
+    owner: Marcus Oyelaran
+    status: closed
+    remediation: AMP Section 10 now states the approval, in the same revision as the other three
+    closed: DATE-PENDING
+  - id: AMPV-2028-002
+    determination: AMP-R-07
+    found: DATE-PENDING
+    run: change
+    kind: plan-understates
+    finding: The tenant disables SMS, voice, email, and Microsoft Authenticator, but AMP Section 2 never named the disabled methods
+    owner: Marcus Oyelaran
+    status: closed
+    remediation: AMP Section 2 now names the four disabled methods
+    closed: DATE-PENDING
+  - id: AMPV-2028-003
+    determination: AMP-R-10
+    found: DATE-PENDING
+    run: change
+    kind: plan-understates
+    finding: Eight CyberArk safes need an approver before each use, but AMP Section 10 named only the HSM, PKI, backup, and logging safes, leaving out the directory, Tier 0 state, and both vendor support safes
+    owner: Marcus Oyelaran
+    status: closed
+    remediation: AMP Section 10 now names all eight safes
+    closed: DATE-PENDING
+  - id: AMPV-2028-004
+    determination: AMP-R-12
+    found: DATE-PENDING
+    run: change
+    kind: plan-understates
+    finding: Each VDI host pool's access package is reviewed every quarter, and unreviewed access is removed, but AMP Section 6 listed no campaign for the pools
+    owner: Marcus Oyelaran
+    status: closed
+    remediation: AMP Section 6 now lists the VDI host pool campaign
+    closed: DATE-PENDING
