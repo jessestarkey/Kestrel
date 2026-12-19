@@ -1,0 +1,86 @@
+# Training data privacy controls. AI-2.3.1 and AI-2.3.2, under AISP Section 6.
+#
+# This file applies the privacy baseline (requirements.yaml) to training data. It does not
+# set any technique of its own. Each kind of training record maps to a baseline category,
+# and training.py applies that category's technique before the record's first copy into
+# the training zone's tiers, so no untransformed original sits in a training store. Text
+# fields go through the same Presidio settings release.yaml sets for released datasets.
+# Imagery of people is blurred or cropped by a Data Team reviewer until the person-detection
+# model is certified, and only then by the model. The snapshot record notes the technique
+# each object received. The second part names the people who may read the raw staging
+# prefix, where frames wait for that review, and the quarterly re-attestation of that list.
+# training.py check holds this file to the baseline, the storage baselines, and the clock.
+#
+# NOTIONAL: KESTREL is fictional. Names are invented.
+
+baseline_version: '1.0'
+
+# AI-2.3.1. Each kind of training record, the baseline category whose technique applies,
+# and how training.py applies it.
+kinds:
+  - kind: imagery
+    category: devtest-imagery
+    applied_by: person-review
+  - kind: annotation-text
+    category: training-text
+    applied_by: presidio
+  - kind: correction-text
+    category: training-text
+    applied_by: presidio
+  # RF captures carry no image of a person and no free text, so the baseline's
+  # mission-collection category applies with no technique.
+  - kind: rf-capture
+    category: mission-collection
+    applied_by: none
+
+# PR-2. A training set keeps imagery of people only where a detection task needs it. Only
+# these tasks keep unblurred people, and each cites the requirement that allows it.
+person_tasks:
+  - { task: person-detection, retained_under: PR-2, why: The model learns to find people so the sanitizing pipelines can blur them }
+
+# Until the person-detection model is certified (Phase 3), every frame that may show a
+# person goes to the raw staging prefix and waits there for a reviewer. The reviewer's
+# record names who reviewed, the technique (blur or crop), and the date. Once the model is
+# certified, its record replaces the reviewer's and the reviewer checks a sample.
+person_review:
+  until: The person-detection model's Certification to Field, delivered to the zone over F26
+  techniques: [blur, crop]
+  model: null
+  sample_after_certification: 0.02
+
+# Residuals the techniques do not reach. Each goes to the ISSM as a risk acceptance request
+# for the program risk register, rather than being reported as covered. The request is
+# opened in Jira Service Management, so its record ID is filled in once the ISSM scores it.
+residuals:
+  - what: Personal details in free text that Presidio scores below its threshold, such as a misspelled name
+    acceptance_request: RACC-PENDING
+  - what: People in imagery a reviewer misses, until the model's recall target is shown
+    acceptance_request: RACC-PENDING
+  - what: Audio, which KESTREL does not collect today, so no technique is set for it
+    acceptance_request: RACC-PENDING
+
+# AI-2.3.2. The raw staging prefix in the ML training zone holds frames waiting for person
+# review, before any transformation. Only the group below reads or writes it, and the
+# storage baselines admit no other person to it. Each member states the need for
+# unredacted records. The Data Team lead and the privacy officer re-attest the list each
+# quarter, and a member no longer needed is removed through the Access Request's removal.
+raw_access:
+  store: kestrel-ml-training
+  prefix: raw/
+  principal: training-raw
+  group: KESTREL-DAT-Raw-Training-Reviewers
+  requires_bundle: data-engineer
+  max_members: 4
+  members:
+    - { name: Elena Vasquez, need: Reviews and blurs or crops people in Mission Team 1 frames before they enter the training tiers }
+    - { name: Marco Lindqvist, need: Reviews and blurs or crops people in Mission Team 2 frames before they enter the training tiers }
+  # The curation job that stages frames for review is a member of the group through its
+  # service identity. The other principals that reach the prefix are services that only
+  # read: the catalog's scan, which looks for personal data there too, and the backup service.
+  services: [catalog-scan, backup-service]
+  attestation:
+    cadence: Periodic (Quarterly)
+    by: [Data Team lead, Privacy officer]
+    # Each re-attestation, once one is made. An entry names the date, who attested, the
+    # members confirmed, and the members removed.
+    records: []

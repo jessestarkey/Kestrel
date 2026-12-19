@@ -1,0 +1,65 @@
+# Tests and watches on the training platform itself. AI-4.10.1, AI-4.10.2, and AI-4.17.1,
+# under infra/pipeline/training.yaml.
+#
+#   apifuzzer_fuzz         GitLab API Fuzzing over the workspace's control plane, from the
+#                          trimmed Azure Machine Learning schema, as the runner's identity
+#   .training-authz        the authorization matrix: each operation unauthenticated, from
+#                          outside the owning team, and with another run's or model's
+#                          identifiers, judged by training_authz.py
+#   .gate-threshold-change on the default branch, reports a change to any file holding a
+#                          training gate threshold, which Splunk raises for review
+#
+# The platform tests run on a platform upgrade, not on each program release: a pipeline
+# started with TRAINING_PLATFORM_UPGRADE set, after the Platform Team adopts a new API
+# version or changes the workspace or its compute. They run against ML Dev/Test.
+#
+#   include:
+#     - template: Security/API-Fuzzing.gitlab-ci.yml
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [training-platform.gitlab-ci.yml]
+#   training-authz: { extends: .training-authz }
+#   gate-threshold-change: { extends: .gate-threshold-change }
+
+variables:
+  FUZZAPI_PROFILE: Medium-20
+  FUZZAPI_OPENAPI: platform-tests/aml-control-plane.openapi.json
+  FUZZAPI_TARGET_URL: https://management.usgovcloudapi.net/subscriptions/$ML_SUBSCRIPTION_ID/resourceGroups/rg-kestrel-ml-devtest-training/providers/Microsoft.MachineLearningServices/workspaces/mlw-kestrel-ml-devtest
+  # The runner's Entra token, renewed every five minutes, is the Authorization header.
+  FUZZAPI_OVERRIDES_FILE: gl-overrides.json
+  FUZZAPI_OVERRIDES_CMD: platform-tests/renew_token.sh
+  FUZZAPI_OVERRIDES_INTERVAL: "300"
+  AML_API_VERSION: "2024-04-01"
+
+# AI-4.10.1.
+apifuzzer_fuzz:
+  rules:
+    - if: $TRAINING_PLATFORM_UPGRADE == "true"
+
+# AI-4.10.2. Each caller's token comes from its own federated identity. The outside-team
+# caller is the Data Team's pipeline identity, which holds no role on the workspace.
+.training-authz:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $TRAINING_PLATFORM_UPGRADE == "true"
+  script:
+    - test -n "$ML_SUBSCRIPTION_ID" && test -r "$AZURE_FEDERATED_TOKEN_FILE" && test -r platform-tests/requests.json
+    - python3 infra/pipeline/scripts/training_authz.py matrix matrix.json
+    - python3 platform-tests/run_matrix.py matrix.json platform-tests/requests.json results.json
+    - python3 infra/pipeline/scripts/training_authz.py judge matrix.json results.json findings.json
+  artifacts:
+    when: always
+    paths: [matrix.json, results.json, findings.json]
+    expire_in: 1 year
+
+# AI-4.17.1. Gate thresholds change only through a merge, so the merge itself is the
+# event. The job succeeds and its event is kept, and the detection reads the success.
+.gate-threshold-change:
+  stage: .post
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      changes: [infra/catalog/poisoning.yaml, infra/catalog/annotation-sources.yaml, infra/pipeline/training.yaml, infra/pipeline/model-integrity.yaml, tools/ai/robustness.yaml, tools/privacy/training.yaml]
+  script:
+    - git diff --stat "$CI_COMMIT_BEFORE_SHA" "$CI_COMMIT_SHA" -- infra/catalog/poisoning.yaml infra/catalog/annotation-sources.yaml infra/pipeline/training.yaml infra/pipeline/model-integrity.yaml tools/ai/robustness.yaml tools/privacy/training.yaml

@@ -1,0 +1,61 @@
+# Detections over training job audit records. AI-4.16.1 and AI-4.16.2, under the audit
+# section of infra/pipeline/training.yaml.
+#
+# The Azure Machine Learning tables reach the azure index through the security workspace's
+# export, and the submit job's GitLab event names the person behind each run. Column
+# names are Microsoft's (Azure Monitor table reference for AmlRunStatusChangedEvent and
+# AmlComputeJobEvent). The ISSO reads the weekly review, which lists the sequences the
+# register names rather than every record. Field extraction from the export is confirmed
+# against the first training jobs.
+detections:
+  - name: Training job cancelled and resubmitted
+    description: The same identity cancelled a training job in ML Dev/Test and wrote another within the hour, the pattern of a run restarted with a changed configuration after review. The ML Team confirms within one business day that the new job used a definition from an approved merge, and the ISSO reads the count in the weekly review.
+    search: >-
+      index=azure Type=AzureActivity SubscriptionId="00000000-0000-0000-0000-000000000005" ActivityStatusValue=Success
+      OperationNameValue IN ("MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/CANCEL/ACTION", "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE")
+      | eval op=if(like(OperationNameValue, "%CANCEL%"), "cancel", "write")
+      | stats min(eval(if(op="cancel", _time, null()))) AS cancelled max(eval(if(op="write", _time, null()))) AS written BY Caller
+      | where isnotnull(cancelled) AND written > cancelled AND written - cancelled <= 3600
+    severity: low
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -2h
+    suppress_fields: [Caller]
+    drilldown:
+      name: The identity's job writes and cancellations over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" OperationNameValue="MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/*" earliest=-24h
+
+  - name: Training job submitted with no person behind it
+    description: The ML Team runner wrote more training jobs in ML Dev/Test in the last hour than GitLab ran submit jobs, so at least one run cannot be tied to the person who started it. Scheduled retraining runs through the same submit job, so it is not an exception. The ML Team explains the extra job within one business day, and an unexplained one is handled as an incident under the IRP.
+    search: >-
+      index=azure Type=AzureActivity SubscriptionId="00000000-0000-0000-0000-000000000005" ActivityStatusValue=Success
+      OperationNameValue="MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE" Caller="00000000-0000-0000-0000-000000000213"
+      | stats count AS job_writes
+      | appendcols [search index=app sourcetype="gitlab:job" object_kind=build build_name="submit" build_status=success earliest=-1h | stats count AS submit_jobs values(user.username) AS submitted_by]
+      | fillnull value=0 submit_jobs
+      | where job_writes > submit_jobs
+      | eval runner="runner-ml"
+    severity: medium
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [runner]
+    drilldown:
+      name: The runner's job writes and the submit jobs over the last day
+      search: (index=azure Type=AzureActivity Caller="00000000-0000-0000-0000-000000000213" OperationNameValue="MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE") OR (index=app sourcetype="gitlab:job" build_name="submit") earliest=-24h
+
+  - name: Training job audit weekly review
+    description: The ISSO's weekly review of training job records, listing each run's submitter, status changes, and cancellations, so the sequences the register names can be read without reading every record. An unexplained sequence opens an incident under the IRP, with the ML Team lead as the run's owner.
+    search: >-
+      index=azure Type IN ("AmlRunStatusChangedEvent", "AmlComputeJobEvent") earliest=-7d
+      | eval run=coalesce(RunId, JobName), who=coalesce(TriggeringUserName, Identity)
+      | stats values(Status) AS statuses values(EventType) AS events values(ExperimentName) AS experiment values(who) AS identity earliest(_time) AS first latest(_time) AS last BY run
+    severity: low
+    queue: security-team-review
+    security_domain: audit
+    schedule: "0 6 * * 1"
+    earliest: -7d
+    suppress_fields: [run]
+    drilldown:
+      name: The run's records over the last week
+      search: index=azure Type IN ("AmlRunStatusChangedEvent", "AmlComputeJobEvent") (RunId="$run$" OR JobName="$run$") earliest=-7d

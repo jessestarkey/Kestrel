@@ -1,0 +1,73 @@
+# The training data pipeline, for the Data Team's curation repositories. AI-2.1.1 to
+# AI-2.1.3 and AI-2.3.1, under infra/catalog/poisoning.yaml and tools/privacy/training.yaml.
+#
+# A candidate corpus moves from a zone's released-for-training prefix to a training
+# snapshot through three jobs, each of which fails rather than passing a record on:
+#   .training-privacy   apply the privacy baseline to every record before its first copy
+#                       into the training tiers, and write each record's privacy note
+#   .poison-screen      validate the corpus with Great Expectations, find label, outlier,
+#                       and near-duplicate issues with cleanlab's Datalab, and judge them
+#                       against poisoning.yaml's floors
+#   .training-snapshot  mark each object's screen state, refuse the snapshot while any
+#                       sample is held, and record the snapshot with its privacy notes
+# The ingest gate has already refused any object outside its feed's tier or formats.
+# Each job's failure is kept in Splunk, which raises it to the Data Team.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: [training-data.gitlab-ci.yml]
+#   training-privacy:  { extends: .training-privacy }
+#   poison-screen:     { extends: .poison-screen, needs: [training-privacy] }
+#   training-snapshot: { extends: .training-snapshot, needs: [poison-screen] }
+
+variables:
+  CORPUS_DIR: corpus
+  GX_CHECKPOINT: training-corpus
+
+# AI-2.3.1. Text goes through Presidio with release.yaml's settings, and every image needs
+# a reviewer's record unless its task needs people (PR-2). A refused record stops the job.
+.training-privacy:
+  stage: build
+  image: artifactory.kestrel.mil/platform/privacy-base:2028.09.1
+  script:
+    - test -r "$CORPUS_DIR/manifest.json"
+    - python3 tools/privacy/training.py apply "$CORPUS_DIR/manifest.json" "$CORPUS_DIR/transformed.json"
+  artifacts:
+    paths: [corpus/transformed.json]
+    expire_in: 30 days
+
+# AI-2.1.2. Runs on assembly of every candidate corpus. The features and out-of-sample
+# predictions come from the signed reference model the corpus is screened against.
+.poison-screen:
+  stage: test
+  image: artifactory.kestrel.mil/platform/ml-screen-base:2028.09.1
+  script:
+    - test -r "$CORPUS_DIR/corpus.json" && test -r "$CORPUS_DIR/features.json" && test -r "$CORPUS_DIR/pred_probs.json"
+    - |
+      python3 - "$GX_CHECKPOINT" > gx-result.json <<'PY'
+      import json, sys
+      import great_expectations as gx
+      result = gx.get_context().checkpoints.get(sys.argv[1]).run()
+      print(json.dumps({'success': bool(result.success)}))
+      PY
+    - python3 infra/catalog/datalab_issues.py "$CORPUS_DIR/corpus.json" "$CORPUS_DIR/features.json" "$CORPUS_DIR/pred_probs.json" issues.json
+    - python3 infra/catalog/poison_screen.py decide "$CORPUS_DIR/corpus.json" issues.json gx-result.json screen-result.json
+  artifacts:
+    when: always
+    paths: [gx-result.json, issues.json, screen-result.json]
+    expire_in: 1 year
+
+# AI-2.1.3. A sample still held fails the job, so no snapshot exists for a run to read.
+# The adjudications come from poisoning.yaml, where the Data Team lead records each one.
+.training-snapshot:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - test -r "$CORPUS_DIR/listing.json" && test -n "$LAKEFS_COMMIT"
+    - python3 -c 'import json, sys, yaml; json.dump(yaml.safe_load(open(sys.argv[1]))["quarantine"]["adjudications"], open(sys.argv[2], "w"))' infra/catalog/poisoning.yaml adjudications.json
+    - python3 infra/catalog/poison_screen.py mark "$CORPUS_DIR/listing.json" screen-result.json adjudications.json marked.json
+    - python3 infra/catalog/snapshot.py record marked.json "$LAKEFS_COMMIT" "gitlab:pipeline/$CI_PIPELINE_ID" "$GITLAB_USER_LOGIN" snapshot-record.json
+  artifacts:
+    paths: [marked.json, snapshot-record.json]
+    expire_in: 1 year

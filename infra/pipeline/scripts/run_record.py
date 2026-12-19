@@ -26,7 +26,7 @@ import datetime, hashlib, json, os, re, sys
 # required fields are a subset, and check_training.py holds the two together.
 SCHEMA = ['run_id', 'experiment', 'code_revision', 'definition_sha384', 'pipeline', 'image', 'environment_sha256',
           'dependency_lock_sha256', 'hyperparameters', 'snapshots', 'base_model', 'approach', 'task', 'metrics',
-          'launched_by', 'started', 'ended', 'model']
+          'launched_by', 'started', 'ended', 'model', 'hyperparameter_diff']
 HEX = {'code_revision': 40, 'definition_sha384': 96, 'environment_sha256': 64, 'dependency_lock_sha256': 64}
 IMAGE = re.compile(r'^artifactory\.kestrel\.mil/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$')
 BASE = re.compile(r'^(?P<path>artifactory\.kestrel\.mil/[a-z0-9._/-]+)@sha256:(?P<sha>[0-9a-f]{64})$')
@@ -79,6 +79,9 @@ def assemble(job, env, mets, snaps, lock, weights, model, requester):
         'started': env.get('started'),
         'ended': env.get('ended'),
         'model': {'name': model, 'sha256': sha256(weights)},
+        # AI-4.18.1. The entry point's diff of the values the run used against the
+        # pipeline's approved baseline, a first-class field rather than only an alert.
+        'hyperparameter_diff': env.get('hyperparameter_diff'),
     }
 
 
@@ -97,6 +100,11 @@ def check(rec):
         problems.append('base_model names no digest')
     if not re.fullmatch(r'[0-9a-f]{64}', str((rec.get('model') or {}).get('sha256', ''))):
         problems.append('model names no weights digest')
+    hd = rec.get('hyperparameter_diff') or {}
+    if rec.get('hyperparameter_diff') and (not re.fullmatch(r'[0-9a-f]{64}', str(hd.get('baseline_sha256', ''))) or 'decision' not in hd):
+        problems.append('hyperparameter_diff names no approved baseline or decision')
+    if hd.get('decision', {}).get('halt'):
+        problems.append('the run halted on a hyperparameter change, so its output is not promoted')
     lb = rec.get('launched_by') or {}
     if rec.get('launched_by') and (not lb.get('job_creator') or not lb.get('requested_by')):
         problems.append('launched_by needs both the job creator and the requester')

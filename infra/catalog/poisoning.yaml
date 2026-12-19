@@ -1,0 +1,106 @@
+# Data poisoning prevention and detection for training data. AI-2.1.1 to AI-2.1.3, under
+# AISP Section 6.
+#
+# Three parts, one per activity. trust_boundary draws the line around the training data
+# pipeline: nothing enters the ML training zone except through the ingest gate, from a
+# feed in the source register (feeds.yaml) that carries a training tier, in a format
+# listed here. screen sets how poison_screen.py judges each candidate corpus from the
+# outputs of Great Expectations and cleanlab. quarantine sets what happens to a flagged
+# sample, and records each adjudication and each retraining decision. The source register
+# stays the only list of sources. This file adds only the training terms.
+# check_training_data.py holds this file to feeds.yaml, the label audit, and the
+# response runbooks.
+#
+# NOTIONAL: KESTREL is fictional. The thresholds are the program's own starting values,
+# which the first quarter of screens tunes.
+
+# AI-2.1.1.
+trust_boundary:
+  boundary: The ML training zone's ingest gate (ingest_gate.py). Every object reaches the zone through it, and the gate refuses a feed with no training tier, a key outside the feed's tier prefix, or a format not listed for the feed
+  # Lower rank is more trusted. A snapshot names the tiers it draws on, so a change in
+  # tier mix shows in its record.
+  tiers:
+    - { id: program, rank: 1, what: "KESTREL's own collection and corrections, released by a zone's owner under F18" }
+    - { id: government-furnished, rank: 2, what: "Prior collection the government AO admits for training before the ATO, over F28" }
+    - { id: edge, rank: 3, what: "Federated updates computed on an aircraft, which a captured or compromised aircraft could craft" }
+  # Each tier lands under its own prefix, and only the ingest gate's identity writes there.
+  prefix: tiers/{tier}/
+  # Moving a feed to a more trusted tier changes what models learn from, so it needs an
+  # accountable approver and a board decision, through a merge request to feeds.yaml.
+  promotion:
+    approver: ML Team lead, with the Data Team lead
+    through: A merge request to feeds.yaml that both leads approve, recorded by the Configuration Control Board
+  # Formats a training object may take, by extension. A format that runs code when it
+  # loads is refused, whatever its source.
+  approved_formats:
+    geotiff: [.tif, .tiff]
+    nitf: [.ntf, .nitf]
+    sigmf: [.sigmf-data, .sigmf-meta]
+    parquet: [.parquet]
+    json: [.json]
+    safetensors: [.safetensors]
+  restricted_formats:
+    pickle: [.pkl, .pickle]
+    joblib: [.joblib]
+    numpy: [.npy, .npz]
+    pytorch: [.pt, .pth, .bin]
+    hdf5: [.h5, .hdf5]
+  # Corpora the program decided in advance to refuse.
+  refused_sources:
+    - Corpora scraped from the internet, since no owner can attest what they contain
+    - Community-hosted datasets, which enter only through AI intake as a catalog component with an owner and an approved path
+
+# AI-2.1.2. Each candidate corpus is screened when it is assembled, before the snapshot
+# job may commit it. Great Expectations validates each batch against its expectation
+# suite (schema, value ranges, and per-class counts). cleanlab's Datalab then finds
+# label, outlier, and near-duplicate issues from the reference model's embeddings and
+# out-of-sample predictions. Its quality scores lie between 0 and 1, and a lower score is
+# a worse issue. poison_screen.py adds two signatures cleanlab does not judge: a class
+# whose share moves, and one submitter whose work dominates a class.
+screen:
+  script: infra/catalog/poison_screen.py
+  runs_on: Assembly of every candidate corpus, as the poison-screen job in infra/pipeline/templates/training.gitlab-ci.yml
+  owner: Data Team
+  expectations: Great Expectations suite per modality, in the corpus repository's gx/ directory
+  # A sample is flagged when a score falls below its floor.
+  floors: { label_score: 0.10, outlier_score: 0.05, near_duplicate_score: 0.02 }
+  # A near-duplicate set spanning more than one submitter, or at least this many samples,
+  # is flagged as a cluster, since seeded copies of one trigger look like this.
+  cluster_min_size: 5
+  # A class's share may move this far from the corpus baseline, the label audit's ceiling.
+  max_class_shift: 0.10
+  # No submitter may account for more than this share of a class's new samples, so a
+  # correction flood from one account is flagged.
+  max_submitter_share: 0.25
+  # A negative result is not proof of a clean corpus, since a backdoor trigger can sit
+  # inside the expected distribution. The robustness tests measure what the screen misses.
+  limits: Probabilistic. Detects seeded clusters, outliers, and label shifts, and not a trigger built to look ordinary
+
+# AI-2.1.3. A flagged sample is held, never trained on. The snapshot job refuses a
+# corpus with any held sample, so a run cannot start on a corpus pending adjudication.
+quarantine:
+  prefix: quarantine/
+  on_flag: Hold the flagged samples under the quarantine prefix and refuse the snapshot until each is adjudicated
+  adjudicator: Data Team lead, with the ML Team lead
+  # cleared returns a sample to the corpus. poisoned and mislabeled keep it out.
+  outcomes: [cleared, poisoned, mislabeled]
+  # Quarantined samples are kept as evidence and to tune the screen, under DMP row 7.
+  retention: Kept until the next screen tuning after adjudication, and while any investigation cites them
+  # A sample confirmed poisoned after a model was trained on it opens a retraining
+  # decision. model_lineage.py's forward query finds every model it reached, and the
+  # data poisoning runbook (AR-01) handles the withdrawal and the retraining.
+  retraining:
+    script: infra/catalog/poison_screen.py backtrace
+    runbook: AR-01
+    decided_by: ML Team lead, with the PMO ISSE
+  # Each adjudication, once one is made. An entry looks like this:
+  #   - corpus: CORPUS-2029-001
+  #     sample: kestrel-ml-training/tiers/program/eoir/f17.tif
+  #     reasons: [outlier_score 0.01 below 0.05]
+  #     outcome: cleared
+  #     by: Data Team lead
+  #     date: 2029-03-01
+  adjudications: []
+  # Each retraining decision, once one is opened. An entry names the sample, the models
+  # the backtrace found, the decision, who made it, and the date.
+  retraining_decisions: []

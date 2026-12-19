@@ -1,5 +1,5 @@
-"""Check the annotation source register and the snapshot register. AI-2.2 and AI-2.4, under
-AISP Section 6.
+"""Check the annotation source register, the snapshot register, and the poisoning terms.
+AI-2.1, AI-2.2, and AI-2.4, under AISP Section 6.
 
 The rules:
   (1) Every annotation source names a registered feed and is in the same state, so a
@@ -16,6 +16,14 @@ The rules:
       binds the run uses only fields the ledger defines.
   (7) Retention follows DMP row 7, and every retired snapshot names its approver, its
       date, and that no model in service traced to it.
+  (8) Every feed that may land in the ML training zone has a trust tier poisoning.yaml
+      defines and formats it approves, no approved format shares an extension with a
+      restricted one, and a tier promotion names its approver (AI-2.1.1).
+  (9) The screen's floors are scores between 0 and 1, its class shift ceiling is the label
+      audit's, and a submitter share and cluster size are set (AI-2.1.2).
+  (10) Quarantine has its three outcomes and an adjudicator, its retraining runbook
+      exists, every adjudication is complete and dated no later than the clock, and every
+      retraining decision names the models its backtrace found (AI-2.1.3).
 
 Run from the repository root: python infra/catalog/check_training_data.py
 """
@@ -40,6 +48,8 @@ def load_all():
         'stores': y('infra', 'catalog', 'stores.yaml'),
         'consumers': y('infra', 'catalog', 'consumers.yaml'),
         'ledger': y('infra', 'catalog', 'ledger.yaml'),
+        'poison': y('infra', 'catalog', 'poisoning.yaml'),
+        'runbooks': y('infra', 'response', 'runbooks.yaml'),
         'suppliers': open(os.path.join(ROOT, 'tools', 'suppliers', 'suppliers.yaml'), encoding='utf-8').read()
         if os.path.exists(os.path.join(ROOT, 'tools', 'suppliers', 'suppliers.yaml')) else '',
         'dmp': open(os.path.join(ROOT, 'tools', 'github', 'wiki', 'Data-Management-Plan.md'), encoding='utf-8').read(),
@@ -112,7 +122,7 @@ def check(d):
         errors.append('(5) each commit carries the content hash and the pipeline run')
 
     # (6)
-    sample = snapshot.record([{'path': 'a', 'sha256': '0' * 64, 'record': 'r', 'source': 'training-release', 'vendor_terms': ['t']}], '1' * 64, 'run', 'who')
+    sample = snapshot.record([{'path': 'a', 'sha256': '0' * 64, 'record': 'r', 'source': 'training-release', 'vendor_terms': ['t'], 'privacy': 'p', 'screen': 'passed'}], '1' * 64, 'run', 'who')
     if set(sample) != set(snap['binding']['record_fields']):
         errors.append(f"(6) snapshot.py writes {sorted(sample)}, but the register lists {sorted(snap['binding']['record_fields'])}")
     _meta, event = snapshot.binding(sample)
@@ -128,6 +138,50 @@ def check(d):
     for r in rt.get('retired') or []:
         if not r.get('snapshot') or not r.get('approved_by') or not r.get('date') or r.get('in_service_models') != []:
             errors.append(f"(7) retired snapshot {r.get('snapshot')} names no approver or date, or a model in service still traced to it")
+
+    # (8)
+    tb = d['poison']['trust_boundary']
+    tiers = {t['id'] for t in tb['tiers']}
+    for f in d['feeds']['feeds']:
+        if 'kestrel-ml-training' not in (f.get('stores') or []):
+            continue
+        t = f.get('training') or {}
+        if t.get('tier') not in tiers:
+            errors.append(f"(8) {f['id']}: lands in the ML training zone with no trust tier poisoning.yaml defines")
+        for fmt in t.get('formats') or [None]:
+            if fmt not in tb['approved_formats']:
+                errors.append(f"(8) {f['id']}: format {fmt} is not an approved training format")
+    approved = {e for v in tb['approved_formats'].values() for e in v}
+    restricted = {e for v in tb['restricted_formats'].values() for e in v}
+    if approved & restricted:
+        errors.append(f'(8) extensions {sorted(approved & restricted)} are both approved and restricted')
+    if not (tb.get('promotion') or {}).get('approver'):
+        errors.append('(8) a tier promotion must name its approver')
+
+    # (9)
+    sc = d['poison']['screen']
+    for k, v in (sc.get('floors') or {}).items():
+        if not isinstance(v, (int, float)) or not 0 < v < 1:
+            errors.append(f'(9) the {k} floor must be a score between 0 and 1')
+    if set(sc.get('floors') or {}) != {'label_score', 'outlier_score', 'near_duplicate_score'}:
+        errors.append('(9) the screen sets floors for label, outlier, and near-duplicate scores')
+    if sc.get('max_class_shift') != ann['audit']['max_class_shift']:
+        errors.append("(9) the screen's class shift ceiling must be the label audit's")
+    if not 0 < (sc.get('max_submitter_share') or 0) < 1 or (sc.get('cluster_min_size') or 0) < 2:
+        errors.append('(9) the screen needs a submitter share below 1 and a cluster size of at least 2')
+
+    # (10)
+    q = d['poison']['quarantine']
+    if set(q.get('outcomes') or []) != {'cleared', 'poisoned', 'mislabeled'} or not q.get('adjudicator'):
+        errors.append('(10) quarantine needs its adjudicator and the outcomes cleared, poisoned, and mislabeled')
+    if q['retraining'].get('runbook') not in {r['id'] for r in d['runbooks']['runbooks']}:
+        errors.append(f"(10) the retraining runbook {q['retraining'].get('runbook')} is not in the response runbooks")
+    for a in q.get('adjudications') or []:
+        if a.get('outcome') not in q['outcomes'] or not a.get('by') or not a.get('sample') or not a.get('date') or day(a['date']) > d['clock']:
+            errors.append(f"(10) adjudication of {a.get('sample')} is incomplete or dated after the clock")
+    for r in q.get('retraining_decisions') or []:
+        if not r.get('sample') or not r.get('models') or not r.get('decision') or not r.get('by') or not r.get('date'):
+            errors.append(f"(10) the retraining decision for {r.get('sample')} needs its models, decision, decider, and date")
     return errors
 
 
@@ -137,4 +191,5 @@ if __name__ == '__main__':
         print('Training data register check failed:', *errs, sep='\n  ')
         sys.exit(1)
     d = load_all()
-    print(f"{len(d['ann']['sources'])} annotation sources, no outside labeling service, and snapshots by lakeFS commit with lineage")
+    print(f"{len(d['ann']['sources'])} annotation sources, no outside labeling service, snapshots by lakeFS commit with lineage, "
+          f"and {len(d['poison']['trust_boundary']['tiers'])} training trust tiers with the poisoning screen and quarantine")

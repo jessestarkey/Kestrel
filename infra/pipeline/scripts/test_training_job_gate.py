@@ -15,13 +15,14 @@ import training_job_gate as gate  # noqa: E402
 IMAGE = 'artifactory.kestrel.mil/ml/training-base@sha256:' + 'e' * 64
 SOUND = {
     'code': '../src',
-    'command': 'kestrel-train --baseline ${{inputs.environment_baseline}} -- python -m detection.train --data ${{inputs.snapshot}}',
+    'command': 'kestrel-train --baseline ${{inputs.environment_baseline}} --hyperparameters ${{inputs.hyperparameter_baseline}} -- python -m detection.train --data ${{inputs.snapshot}}',
     'compute': 'azureml:gpu-training',
     'environment': {'image': IMAGE},
     'identity': {'type': 'managed'},
     'environment_variables': {'MLFLOW_EXPERIMENT_NAME': 'cloud-detection', 'OMP_NUM_THREADS': '8', 'KESTREL_IMAGE_DIGEST': IMAGE},
     'inputs': {'snapshot': {'type': 'uri_folder', 'mode': 'ro_mount', 'path': 'azureml://datastores/training_snapshots/paths/cloud-detection/4f2a/'},
-               'environment_baseline': {'type': 'uri_file', 'path': '../environment-baseline.json'}},
+               'environment_baseline': {'type': 'uri_file', 'path': '../environment-baseline.json'},
+               'hyperparameter_baseline': {'type': 'uri_file', 'path': '../hyperparameter-baseline.json'}},
     'outputs': {'model': {'type': 'uri_folder', 'path': 'azureml://datastores/training_outputs/paths/runs/${{name}}/model/'}},
 }
 
@@ -33,6 +34,7 @@ def repo():
     os.makedirs(os.path.join(d, 'tests'))
     open(os.path.join(d, 'src', 'detection', 'train.py'), 'w').write('print("train")\n')
     open(os.path.join(d, 'environment-baseline.json'), 'w').write('{}\n')
+    open(os.path.join(d, 'hyperparameter-baseline.json'), 'w').write('{}\n')
     return d
 
 
@@ -83,6 +85,8 @@ CASES = {
     'a registered environment by name': (changed(environment='azureml:torch-env:3'), None, 'approved training image by digest'),
     'a digest the entry point is not told': (env({'KESTREL_IMAGE_DIGEST': 'artifactory.kestrel.mil/ml/training-base@sha256:' + 'f' * 64}), None, 'KESTREL_IMAGE_DIGEST'),
     'a command that skips the entry point': (changed(command='python -m detection.train'), None, 'kestrel-train'),
+    'no hyperparameter baseline given to the entry point': (changed(command=SOUND['command'].replace(' --hyperparameters ${{inputs.hyperparameter_baseline}}', '')), None, 'hyperparameter_baseline'),
+    'a hyperparameter baseline from outside the repository': (changed(inputs={**SOUND['inputs'], 'hyperparameter_baseline': {'type': 'uri_file', 'path': '../../hyperparameter-baseline.json'}}), None, 'hyperparameter_baseline'),
     'no environment baseline': (changed(inputs={'snapshot': SOUND['inputs']['snapshot']}), None, 'environment_baseline'),
     'a baseline file that is missing': (changed(inputs={**SOUND['inputs'], 'environment_baseline': {'type': 'uri_file', 'path': '../other/environment-baseline.json'}}), None, 'environment_baseline'),
     'an input outside the snapshots': (changed(inputs={**SOUND['inputs'], 'extra': {'type': 'uri_folder', 'path': 'azureml://datastores/training_outputs/paths/runs/other/'}}), None, 'must be a snapshot'),

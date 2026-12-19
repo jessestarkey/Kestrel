@@ -380,4 +380,124 @@ run_record:
     started: the time the entry point verified the environment
     ended: the time the command returned
     model: the model name and the weights file's SHA-256 digest
+    hyperparameter_diff: the entry point's diff of the values the run used against the pipeline's approved baseline, with its alert and halt decision
   enforced_in: .model-sign
+
+# AI-4.18.1 and AI-4.18.2. Each pipeline's approved hyperparameters, their bounds, and the
+# names a run may never change without review sit in a baseline under the definitions
+# directory, so the signed manifest covers it. The entry point diffs what the run used and
+# halts on a halt name outside its bounds, and the hyperparameter-diff job alerts the ML
+# Team and the PMO ISSE on any deviation no change request accounts for. A certified
+# model's envelope narrows the bounds from Phase 3, and edge models never use it as a
+# fast path to promotion.
+hyperparameters:
+  script: infra/pipeline/scripts/hyperparameters.py
+  baseline: definitions/hyperparameter-baseline.json
+  # Names an attacker would move to change what a model learns, held tighter than others.
+  halt_on: [sample_weights*, class_balance*, augmentation_*]
+  # A change request cited in the kestrel.request tag accounts for an alert. A halt
+  # name's bounds change only through a merged baseline, so no tag excuses a halt.
+  accounted_by: A change request (CHG) cited in the kestrel.request tag
+  alert_to: [ML Team, PMO ISSE]
+  envelope: Set at each model's Certification to Field, from Phase 3
+  edge_fast_path: false
+
+# AI-4.10.1 and AI-4.10.2. The training platform's control plane is tested from its
+# schema on each platform upgrade, not each program release, since the program does not
+# change the platform's code. GitLab API Fuzzing drives the schema-derived tests, and
+# training_authz.py runs the authorization matrix: every operation as an unauthenticated
+# caller, as an authenticated identity outside the owning team, and with another run's or
+# model's identifiers substituted. A permitted case is a finding. The operations favour
+# those that take a reference to something the caller does not own. Paths are under the
+# workspace's Azure Resource Manager scope.
+api_tests:
+  template: infra/pipeline/templates/training-platform.gitlab-ci.yml
+  script: infra/pipeline/scripts/training_authz.py
+  fuzzing: { include: Security/API-Fuzzing.gitlab-ci.yml, job: apifuzzer_fuzz, stage: fuzz, profile: Medium-20 }
+  spec: The Azure Machine Learning REST API's OpenAPI description from Microsoft's published specifications, trimmed to the operations below and kept with the platform tests
+  runs_on: [a new Azure Machine Learning API version the platform adopts, a change to the workspace or its compute, a service change Microsoft announces for the workspace]
+  operations:
+    - { id: job-submit, method: PUT, path: "/jobs/{job}", what: Job submission, references: [snapshot, run] }
+    - { id: job-read, method: GET, path: "/jobs/{job}", what: Run metadata retrieval, references: [run] }
+    - { id: data-read, method: GET, path: "/data/{name}/versions/{version}", what: Dataset mount, references: [snapshot] }
+    - { id: model-register, method: PUT, path: "/models/{name}/versions/{version}", what: Model registration, references: [model] }
+  # Who calls. owner is the ML Team's runner, the only identity that should succeed.
+  callers:
+    - { id: owner, identity: runner-ml, expect: allow }
+    - { id: unauthenticated, identity: none, expect: [401] }
+    - { id: outside-team, identity: "The Data Team's pipeline identity, which holds no role on the training workspace", expect: [403, 404] }
+  # The owner again, with an identifier it does not own substituted, which the job gate
+  # and the custom submitter role must refuse.
+  substitutions:
+    - { reference: snapshot, with: "Another run's snapshot, outside the job's declared snapshots", expect: [400, 403, 404] }
+    - { reference: run, with: Another run's job name, expect: [403, 404] }
+    - { reference: model, with: A model name another pipeline owns, expect: [403, 404] }
+  owner_team: ML Team, on Platform Team tooling
+  # Each run of the matrix. An entry names the date, the trigger, the cases run, and every
+  # case the platform permitted, each of which becomes a finding with an owner.
+  runs: []
+
+# AI-4.16.1 and AI-4.16.2. Every training job event reaches Splunk with its initiating
+# identity. The training platform's diagnostic setting sends its Azure Machine Learning
+# tables to the security workspace, whose export carries them to Splunk's azure index.
+# The submit job's GitLab job event names the person who started it, which ties the
+# runner's submission to a human. Splunk hashes every record and copies it to an
+# object-locked bucket, and no training platform administrator holds a Splunk role
+# beyond search or any role on the security workspace, so none can change the record.
+audit:
+  events:
+    - { event: submission, tables: [AzureActivity, AmlComputeJobEvent], identity: "The activity log's Caller, and the submit job's GitLab user through the kestrel.pipeline tag" }
+    - { event: configuration, tables: [AmlComputeJobEvent], identity: "The submit job's GitLab user, with the signed definition's digest in the kestrel.definition_sha384 tag" }
+    - { event: data mount, tables: [AmlDataStoreEvent], identity: "The Identity column, and the run ID in each storage client's user agent in the object store audit" }
+    - { event: completion, tables: [AmlRunStatusChangedEvent], identity: The Identity and TriggeringUserName columns }
+    - { event: failure, tables: [AmlRunStatusChangedEvent, AmlComputeJobEvent], identity: The Identity and TriggeringUserName columns }
+    - { event: cancellation, tables: [AzureActivity, AmlRunStatusChangedEvent], identity: "The activity log's Caller" }
+  # Scheduled retraining runs come through the same submit job, so they are recorded on
+  # the same terms.
+  human_behind: The submit job's GitLab user, from the kept job event, for every run including scheduled retraining
+  administrators: [KESTREL ML Cloud Administrators, KESTREL ML Cluster Administrators]
+  detections: infra/splunk/detections/training-audit.yaml
+  # AI-4.16.2. A model can serve longer than Splunk keeps records, so the sign job also
+  # attests each run's own event record to the model by digest. That copy lasts as long
+  # as the model stays in the registry, which is its service life.
+  retention:
+    splunk: The 12-month searchable period and the 30-month object-locked archive, under DE-3.2
+    service_life: The training-audit attestation on the model's artifact, kept while the model or a rollback target is in the registry
+    attestation_type: https://kestrel.mil/attestations/training-audit/v1
+  review:
+    reader: ISSO
+    cadence: weekly
+    # The ISSO reads the named sequences, not every record.
+    sequences: [a run cancelled and resubmitted with a changed configuration, a run reading a snapshot no earlier run of its pipeline read, a model registered outside its pipeline's registry path]
+    escalate: An unexplained sequence opens an incident under the IRP, with the ML Team lead as the run's owner
+  # The ISSO and the ML Team lead review the retention and the sequences each quarter.
+  workflow_review: { cadence: Periodic (Quarterly), by: [ISSO, ML Team lead], reviews: [] }
+
+# AI-4.17.1 and AI-4.17.2. Live changes to the training platform's privileged
+# configuration alert the Security Team, since role bindings and storage policies rarely
+# pass through a commit. Gate thresholds do pass through a commit, so a job on the
+# default branch reports each change to them. The detections watch their own
+# configuration too. The Security Team's triage analysts, who make none of these changes,
+# confirm each against an approved change request and record the disposition in the
+# finding. A change with no request is escalated as an incident.
+privileged_changes:
+  subscription: ML Dev/Test
+  operations:
+    - Microsoft.Authorization/roleAssignments/write
+    - Microsoft.Authorization/roleAssignments/delete
+    - Microsoft.Authorization/policyAssignments/write
+    - Microsoft.ManagedIdentity/userAssignedIdentities/write
+    - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write
+    - Microsoft.MachineLearningServices/workspaces/write
+    - Microsoft.MachineLearningServices/workspaces/computes/write
+    - Microsoft.MachineLearningServices/workspaces/computes/delete
+    - Microsoft.MachineLearningServices/workspaces/datastores/write
+    - Microsoft.MachineLearningServices/workspaces/datastores/delete
+    - Microsoft.Storage/storageAccounts/write
+    - Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/write
+  # The files that hold the gate thresholds the training outcomes set.
+  threshold_files: [infra/catalog/poisoning.yaml, infra/catalog/annotation-sources.yaml, infra/pipeline/training.yaml, infra/pipeline/model-integrity.yaml, tools/ai/robustness.yaml, tools/privacy/training.yaml]
+  detections: infra/splunk/detections/training-config.yaml
+  reviewer: Security Team triage analysts, independent of the Platform Team and the ML Team that make these changes
+  dispositions: [matches an approved request, emergency change with its record filed after, no request]
+  escalate: A change with no approved request after one business day is opened as an incident under the IRP

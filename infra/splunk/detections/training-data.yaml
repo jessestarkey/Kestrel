@@ -1,0 +1,49 @@
+# Detections over the training data pipeline. AI-2.1.2, AI-2.1.3, and AI-2.3.1, under
+# infra/catalog/poisoning.yaml and tools/privacy/training.yaml.
+#
+# Each job in infra/pipeline/templates/training-data.gitlab-ci.yml fails rather than pass
+# a record on, and its failure is kept in Splunk. A held corpus is not an incident on its
+# own, since most flags are noise or honest mistakes, so the Data Team adjudicates it. A
+# held sample later confirmed poisoned opens a retraining decision under runbook AR-01.
+detections:
+  - name: Training corpus held by the poisoning screen
+    description: The poison-screen job held a candidate corpus, so cleanlab flagged a sample, a near-duplicate cluster, a class shift, or one submitter dominating a class, or the Great Expectations suite failed. The Data Team lead adjudicates each flagged sample in poisoning.yaml within five business days, and a sample confirmed poisoned is handled under runbook AR-01.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="poison-screen" build_status=failed
+      | stats latest(build_status_changed_at) AS held_at values(user.username) AS started_by BY project_name ref pipeline_id
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's poisoning screens over the last month
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="poison-screen" earliest=-30d
+
+  - name: Training record refused for privacy handling
+    description: The training-privacy job refused a record, so an image reached the curation path with no person review on a task that does not need people, or a record had no technique in the privacy baseline. The Data Team routes the image to a reviewer, and the privacy officer reads the weekly count, since a rising count means frames are bypassing review.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="training-privacy" build_status=failed
+      | stats latest(build_status_changed_at) AS refused_at values(user.username) AS started_by BY project_name ref pipeline_id
+    severity: low
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's privacy jobs over the last month
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="training-privacy" earliest=-30d
+
+  - name: Training snapshot refused with samples held
+    description: The training-snapshot job refused to record a snapshot, so a sample was still held by the poisoning screen or a record carried no privacy technique. No run can read the corpus until the Data Team lead adjudicates it. A refusal on a corpus the screen passed means a listing was edited after the screen, which the Security Team investigates.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="training-snapshot" build_status=failed
+      | stats latest(build_status_changed_at) AS refused_at values(user.username) AS started_by BY project_name ref pipeline_id
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's snapshot jobs over the last month
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name IN ("poison-screen", "training-snapshot") earliest=-30d

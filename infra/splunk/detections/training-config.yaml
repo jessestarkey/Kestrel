@@ -1,0 +1,91 @@
+# Detections over the training platform's configuration. AI-4.10.2, AI-4.17.1, AI-4.17.2,
+# and AI-4.18.2, under infra/pipeline/training.yaml.
+#
+# Role bindings, identities, compute, datastores, and storage policies change on the live
+# platform, rarely through a commit, so the activity log is watched for them. The
+# operation names are Microsoft's (Azure RBAC permissions, AI and machine learning,
+# identity, storage, and management and governance). Gate thresholds change only through
+# a merge, which the gate-threshold-change job reports. The Security Team's triage
+# analysts review each finding, since the Platform Team and the ML Team make these
+# changes. Each is confirmed against an approved change request, and the disposition is
+# recorded on the finding: it matches an approved request, it was an emergency change
+# whose record was filed after, or it has no request. A change with no request after one
+# business day is opened as an incident under the IRP. These detections also watch their
+# own configuration, since a silenced rule hides every later change.
+detections:
+  - name: Privileged training configuration changed
+    description: A role assignment, policy assignment, managed identity, federated credential, workspace, compute, datastore, or storage policy in ML Dev/Test changed. A Security Team triage analyst confirms it against an approved change request within one business day and records the disposition on the finding. A change with no request is opened as an incident under the IRP.
+    search: >-
+      index=azure Type=AzureActivity SubscriptionId="00000000-0000-0000-0000-000000000005" ActivityStatusValue=Success
+      OperationNameValue IN ("MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE", "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/DELETE",
+      "MICROSOFT.AUTHORIZATION/POLICYASSIGNMENTS/WRITE", "MICROSOFT.MANAGEDIDENTITY/USERASSIGNEDIDENTITIES/WRITE",
+      "MICROSOFT.MANAGEDIDENTITY/USERASSIGNEDIDENTITIES/FEDERATEDIDENTITYCREDENTIALS/WRITE",
+      "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/WRITE", "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/COMPUTES/WRITE",
+      "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/COMPUTES/DELETE", "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/WRITE",
+      "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/DELETE", "MICROSOFT.STORAGE/STORAGEACCOUNTS/WRITE",
+      "MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/IMMUTABILITYPOLICIES/WRITE")
+      | stats count values(OperationNameValue) AS operation values(_ResourceId) AS resource latest(_time) AS last_change BY Caller
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller]
+    drilldown:
+      name: The caller's changes in ML Dev/Test over the last day
+      search: index=azure Type=AzureActivity SubscriptionId="00000000-0000-0000-0000-000000000005" Caller="$Caller$" earliest=-24h
+
+  - name: Training gate threshold changed
+    description: A merge to the default branch changed a file holding a training gate threshold, such as the poisoning screen's floors, the label audit's ceilings, or the hyperparameter bounds. A Security Team triage analyst confirms the merge cites an approved change request and records the disposition. A threshold loosened with no request is opened as an incident under the IRP.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="gate-threshold-change" build_status=success
+      | stats latest(build_status_changed_at) AS changed_at values(user.username) AS merged_by BY project_name sha pipeline_id
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, sha]
+    drilldown:
+      name: The project's threshold changes over the last month
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="gate-threshold-change" earliest=-30d
+
+  - name: Training detection changed outside the pipeline
+    description: A user other than the detection deployer changed one of these training detections in Splunk. Detection content deploys only through the pipeline, so an edit in place may be an attempt to silence the watch on the training platform. The Security Team lead reviews it at once and restores the rendered detection.
+    search: >-
+      index=_internal sourcetype=splunkd_access method IN ("POST", "DELETE") uri="*/saved/searches/*Training*" user!="kestrel_detection_deployer"
+      | stats count values(uri) AS changed latest(_time) AS last_change BY user
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [user]
+    drilldown:
+      name: The user's changes to saved searches over the last day
+      search: index=_internal sourcetype=splunkd_access uri="*/saved/searches/*" user="$user$" earliest=-24h
+
+  - name: Training hyperparameters changed without a request
+    description: The hyperparameter-diff job failed, so a run used hyperparameters that differ from its pipeline's approved baseline with no change request accounting for them. The ML Team and the PMO ISSE review the run before its output may be promoted, and a certified model's run outside its envelope needs full Certification to Field.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="hyperparameter-diff" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at values(user.username) AS started_by BY project_name pipeline_id
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's hyperparameter checks over the last month
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="hyperparameter-diff" earliest=-30d
+
+  - name: Training platform authorization test found a permitted case
+    description: The training-authz job found a case the training platform permitted, so an unauthenticated caller, an identity outside the ML Team, or a run with another run's or model's identifiers reached a control-plane operation. The ML Team records each case as a finding with an owner, and the Platform Team removes the grant or setting that allowed it.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_name="training-authz" build_status=failed
+      | stats latest(build_status_changed_at) AS failed_at BY project_name pipeline_id
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's authorization tests over the last quarter
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name="training-authz" earliest=-90d
