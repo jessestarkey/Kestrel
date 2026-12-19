@@ -396,6 +396,9 @@ def render():
              'kestrel:inventory:orphans': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:mdatp:health': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
+             # Artifactory's webhook events. DE-2.3.3. The payload carries no time, so each
+             # record takes the time the collector receives it.
+             'jfrog:webhook': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'DATETIME_CONFIG': 'CURRENT'},
              'gitlab:audit': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false'},
              'gitlab:job': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false',
                             'TRANSFORMS-keep_guard': 'kestrel_gitlab_job_drop, kestrel_gitlab_job_keep'}}

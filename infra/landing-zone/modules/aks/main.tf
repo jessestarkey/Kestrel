@@ -183,6 +183,14 @@ resource "azurerm_kubernetes_cluster" "this" {
     msi_auth_for_monitoring_enabled = true
   }
 
+  # The Defender for Containers sensor on every node, reporting to the security workspace.
+  # Its runtime detections, such as a privileged container, a shell in a container, or a
+  # binary added after the image was built, leave through each subscription's continuous
+  # export as alerts. DE-2.3.2.
+  microsoft_defender {
+    log_analytics_workspace_id = var.log_analytics_workspace_id
+  }
+
   # The secrets store CSI driver, which reads istiod's plug-in CA and any secret a
   # workload mounts. It reaches only the secrets it is granted one at a time.
   key_vault_secrets_provider {
@@ -247,6 +255,52 @@ resource "azurerm_monitor_diagnostic_setting" "cluster" {
   enabled_log {
     category = "guard"
   }
+}
+
+# What Container Insights collects from each node, set here rather than left to the
+# default rule, so every cluster built from this module collects the same streams.
+# DE-2.3.2 and DE-2.3.4. KubeEvents carries each container's start, stop, image pull, and
+# failed mount. KubePodInventory and ContainerInventory tie each container ID to its pod,
+# namespace, node, and image digest at collection, since container IDs last minutes.
+# ContainerLogV2 carries every container's own output, which application logs ride on.
+resource "azurerm_monitor_data_collection_rule" "container_insights" {
+  name                = "dcr-kestrel-ci-${var.name}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.cluster.name
+  tags                = var.tags
+
+  destinations {
+    log_analytics {
+      workspace_resource_id = var.log_analytics_workspace_id
+      name                  = "security-workspace"
+    }
+  }
+
+  data_flow {
+    streams      = var.container_insights_streams
+    destinations = ["security-workspace"]
+  }
+
+  data_sources {
+    extension {
+      name           = "ContainerInsightsExtension"
+      extension_name = "ContainerInsights"
+      streams        = var.container_insights_streams
+      extension_json = jsonencode({
+        dataCollectionSettings = {
+          interval               = "1m"
+          namespaceFilteringMode = "Off"
+          enableContainerLogV2   = true
+        }
+      })
+    }
+  }
+}
+
+resource "azurerm_monitor_data_collection_rule_association" "container_insights" {
+  name                    = "ContainerInsightsExtension"
+  target_resource_id      = azurerm_kubernetes_cluster.this.id
+  data_collection_rule_id = azurerm_monitor_data_collection_rule.container_insights.id
 }
 
 # Workload identities for this cluster's pods. ID-3.1.1 and ID-3.1.3. Each identity is

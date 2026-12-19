@@ -1,8 +1,9 @@
-"""Check the actions KESTREL's detections take before an analyst reads a finding. DE-3.1.4.
+"""Check the actions KESTREL's detections take before an analyst reads a finding. DE-3.1.4,
+and the incident records those actions open, RS-2.1.1 to RS-2.1.3.
 
 The rules:
-  (1) The actions allowed before an analyst are only enrichment, ticketing, tagging,
-      suppression, and notification. Each names an IRP Section 5 row, word for word,
+  (1) The actions allowed before an analyst are only enrichment, ticketing, declaration,
+      tagging, suppression, and notification. Each names an IRP Section 5 row, word for word,
       whose disruption is None and which runs unattended.
   (2) No action held for after an analyst is also allowed before one.
   (3) Every severity routing.yaml defines selects exactly one playbook. Every playbook
@@ -12,6 +13,12 @@ The rules:
   (5) The rendered correlation searches match this file. A human-only detection sends
       nothing to SOAR, and every other detection sends its finding to the named server
       with the label its severity selects.
+  (6) Incident records. Every playbook that declares enriches first, and the urgent one
+      declares. declare_when, the record fields, and the discovered time are set. Every
+      enrichment field names its source and what happens when the source has no value,
+      and an empty owner opens an inventory defect. Jira Service Management is the sync
+      master, every platform closes with the record, Defender for Cloud follows
+      threat-protection.yaml's state_sync, and grouping uses routing.yaml's windows.
 
 Run from the repository root:
     python infra/splunk/check_automation.py [automation] [routing] [detections-dir] [savedsearches] [irp]
@@ -27,7 +34,7 @@ R = yaml.safe_load(open(args[1] or os.path.join(HERE, 'routing.yaml'), encoding=
 DET = args[2] or os.path.join(HERE, 'detections')
 CONF = open(args[3] or os.path.join(HERE, 'apps', 'kestrel_detections', 'default', 'savedsearches.conf'), encoding='utf-8').read()
 IRP = open(args[4] or os.path.join(ROOT, 'tools', 'github', 'wiki', 'Incident-Response-Plan.md'), encoding='utf-8').read()
-ALLOWED = {'enrich', 'ticket', 'tag', 'suppress', 'notify'}
+ALLOWED = {'enrich', 'ticket', 'declare', 'tag', 'suppress', 'notify'}
 errors = []
 
 # The IRP Section 5 table: action, disruption, how it runs.
@@ -39,7 +46,7 @@ rows = {m.group(1).strip(): (m.group(2).strip(), m.group(3).strip())
 before = A.get('before_analyst') or {}
 for name, act in before.items():
     if name not in ALLOWED:
-        errors.append(f'{name}: only enrichment, ticketing, tagging, suppression, and notification may run before an analyst')
+        errors.append(f'{name}: only enrichment, ticketing, declaration, tagging, suppression, and notification may run before an analyst')
     row = rows.get(act.get('irp_row', ''))
     if not row:
         errors.append(f"{name}: names no IRP Section 5 row, or one the IRP does not list: {act.get('irp_row')!r}")
@@ -104,7 +111,43 @@ for path in sorted(glob.glob(os.path.join(DET, '*.yaml'))):
             elif f'action.{act}.param.label = {want}\n' not in body or f"action.{act}.param.phantom_server = {soar.get('server')}\n" not in body:
                 errors.append(f"{d['name']}: is not sent to {soar.get('server')} with the label {want} its severity selects")
 
+# (6) Incident records.
+inc = A.get('incidents') or {}
+pbs = A.get('playbooks') or {}
+for label, pb in pbs.items():
+    acts = pb.get('actions') or []
+    if 'declare' in acts and ('enrich' not in acts or acts.index('enrich') > acts.index('declare')):
+        errors.append(f'{label}: declares an incident before enriching it, so the record opens without its context')
+if not any('declare' in (pb.get('actions') or []) for pb in pbs.values() if 'critical' in (pb.get('severities') or [])):
+    errors.append('the playbook for critical findings does not declare incidents')
+if not inc.get('declare_when') or not inc.get('queue'):
+    errors.append('incidents: names no declaration criteria or queue')
+if 'discovered' not in (inc.get('record_fields') or []):
+    errors.append('incidents: the record does not carry its discovered time')
+enr = inc.get('enrichment') or {}
+for f in ('owner', 'team', 'mission_criticality', 'containment_disposition', 'prior_incidents', 'recent_changes'):
+    if f not in enr:
+        errors.append(f'incidents: enrichment does not add {f}')
+for f, e in enr.items():
+    if not (e or {}).get('source') or not (e or {}).get('on_missing'):
+        errors.append(f'incidents: enrichment field {f} names no source, or nothing for a missing value')
+if 'inventory defect' not in str((enr.get('owner') or {}).get('on_missing', '')):
+    errors.append('incidents: an asset with no owner must open an inventory defect')
+sync = inc.get('sync') or {}
+if sync.get('master') != 'Jira Service Management':
+    errors.append('incidents: Jira Service Management must be the sync master')
+for name, p in (sync.get('platforms') or {}).items():
+    if p.get('closes_with_record') is not True or p.get('direction') not in ('two-way', 'manual') or not p.get('how'):
+        errors.append(f'incidents: {name} does not close with the record, two-way or by a manual step')
+tp = yaml.safe_load(open(os.path.join(ROOT, 'infra', 'response', 'threat-protection.yaml'), encoding='utf-8'))
+if 'threat-protection.yaml' not in str((sync.get('platforms') or {}).get('defender-for-cloud', {}).get('how')) or not tp['binding'].get('state_sync'):
+    errors.append('incidents: Defender for Cloud must sync through the state_sync in threat-protection.yaml')
+grp = inc.get('grouping') or {}
+if not grp.get('entity_keys') or 'routing.yaml' not in str(grp.get('window')) or not all(R['severities'][s].get('suppress') for s in R['severities']):
+    errors.append("incidents: grouping needs entity keys and routing.yaml's window for every severity")
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f'{len(before)} actions allowed before an analyst, {len(label_of)} severities each with one playbook, every rendered detection consistent')
+print(f'{len(before)} actions allowed before an analyst, {len(label_of)} severities each with one playbook, every rendered detection consistent, '
+      f'and incident records enriched with {len(enr)} fields and synced with {len(sync.get("platforms") or {})} platforms')

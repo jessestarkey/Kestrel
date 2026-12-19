@@ -47,6 +47,7 @@ CASES = {
     'an accepted risk scored apart from its acceptance': lambda r: risk(r, 'RISK-2028-005').update(impact=2, rating='Low'),
     'a mitigated risk with no POA&M item': lambda r: risk(r, 'RISK-2028-001').update(poam=['POAM-1999-001']),
     'an accepted risk with no acceptance': lambda r: risk(r, 'RISK-2028-006').update(acceptance='ACC-1999-001'),
+    'a closed risk whose acceptance is still granted': lambda r: (risk(r, 'RISK-2028-005').update(status='closed'), risk(r, 'RISK-2028-005')['updates'].append({'date': d(0), 'by': risk(r, 'RISK-2028-005')['owner'], 'status': 'closed', 'note': 'Notional'})),
     'a treatment outside the taxonomy': lambda r: risk(r, 'RISK-2028-002').update(treatment='ignore'),
     'a status the treatment does not allow': lambda r: risk(r, 'RISK-2028-002').update(status='accepted'),
     'a team as owner': lambda r: risk(r, 'RISK-2028-001').update(owner='Platform Team'),

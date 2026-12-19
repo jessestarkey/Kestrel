@@ -35,23 +35,6 @@
    "summary": "Confluence threat model: missing-token-binding"
   },
   {
-   "ticket": "ACC-2028-003",
-   "model": "TM-001",
-   "application": "Confluence",
-   "kind": "acceptance",
-   "owner": "Program Office (PMO ISSE)",
-   "severity": "high",
-   "due": "2028-09-30",
-   "converted": "2028-03-27",
-   "categories": [
-    "undocumented-containment-disposition"
-   ],
-   "findings": [
-    "undocumented-containment-disposition@agw-dmz-edge"
-   ],
-   "summary": "Confluence threat model: undocumented-containment-disposition"
-  },
-  {
    "ticket": "PLAT-1201",
    "model": "TM-001",
    "application": "Confluence",
@@ -399,40 +382,6 @@
     "insufficient-audit-logging@confluence-plat-prod"
    ],
    "summary": "Confluence threat model: insufficient-audit-logging"
-  },
-  {
-   "ticket": "PLAT-1219",
-   "model": "TM-001",
-   "application": "Confluence",
-   "kind": "remediation",
-   "owner": "Security Team",
-   "severity": "elevated",
-   "due": "2028-09-30",
-   "converted": "2028-01-10",
-   "categories": [
-    "undocumented-containment-disposition"
-   ],
-   "findings": [
-    "undocumented-containment-disposition@aks-plat-prod",
-    "undocumented-containment-disposition@confluence-backup-plat-prod",
-    "undocumented-containment-disposition@confluence-plat-prod",
-    "undocumented-containment-disposition@entra-id",
-    "undocumented-containment-disposition@istio-ingress-plat-prod",
-    "undocumented-containment-disposition@kv-kestrel-plat-prod",
-    "undocumented-containment-disposition@law-kestrel-security",
-    "undocumented-containment-disposition@lb-hub-firewalls",
-    "undocumented-containment-disposition@pe-kv-kestrel-plat-prod",
-    "undocumented-containment-disposition@pe-psql-kestrel-confluence",
-    "undocumented-containment-disposition@pe-stkestrelbackupaz",
-    "undocumented-containment-disposition@pe-stkestrelconfhomeva",
-    "undocumented-containment-disposition@psql-kestrel-confluence",
-    "undocumented-containment-disposition@secrets-csi-plat-prod",
-    "undocumented-containment-disposition@stkestrelbackupaz",
-    "undocumented-containment-disposition@stkestrelconfhomeva",
-    "undocumented-containment-disposition@vm-hub-fw1",
-    "undocumented-containment-disposition@vm-hub-fw2"
-   ],
-   "summary": "Confluence threat model: undocumented-containment-disposition"
   },
   {
    "ticket": "PLAT-1220",

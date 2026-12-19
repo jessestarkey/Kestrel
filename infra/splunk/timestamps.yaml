@@ -61,6 +61,10 @@ sources:
   object-store: { zone: utc, granularity: subsecond }
   clusters: { zone: utc, granularity: subsecond }
   applications: { zone: offset, granularity: subsecond }
+  registry-events:
+    zone: utc
+    granularity: subsecond
+    confirm: Artifactory's webhook payload carries no event time, so Splunk stamps each record at receipt, within a second of the event
   vault-network: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   endpoint-posture: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   configuration-drift: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }

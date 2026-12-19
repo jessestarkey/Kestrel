@@ -1,0 +1,149 @@
+# How responders investigate a declared incident in Splunk. RS-2.2.2 and RS-2.2.3, under
+# IRP Section 2.
+#
+# Investigation runs on the Enterprise Security head that raised the finding, against the
+# same indexes, rather than on a second platform. Each query below is rendered by
+# render.py as a search macro in the detections app, taking the entity as its argument,
+# so a responder runs `kestrel_inv_account_signins(jdoe)` over the incident's window from
+# any search bar or from the workbench dashboard. check_investigation.py holds this file
+# to the runbooks, the source register, and the rendered macros.
+#
+# Queries match the entity as a term in each record, which works across sourcetypes whose
+# field names differ, and then name the fields a responder reads. The field names are the
+# sourcetypes' documented ones, confirmed against the first records each source sends.
+#
+# NOTIONAL: KESTREL is fictional.
+
+# The query sets, one per kind of entity an incident centers on. Each query searches only
+# indexes sources.yaml defines, and uses $entity$ for the account, host, resource,
+# image digest, or address under investigation.
+query_sets:
+  account:
+    what: A person or workload identity suspected of misuse or theft
+    queries:
+      signins:
+        name: Sign-ins by the identity, with location, device, and result
+        search: (index=azure sourcetype="azure:aad:signin" "$entity$") OR (index=wineventlog EventCode IN (4624, 4625, 4648) "$entity$") | table _time index sourcetype user src_ip app result
+      privilege:
+        name: Role grants, group changes, and vault checkouts for the identity
+        search: (index=azure sourcetype IN ("azure:aad:audit", "mscs:azure:eventhub") "$entity$") OR (index=pam "$entity$") | table _time index sourcetype user action object
+      resources:
+        name: Every resource the identity read or changed
+        search: index IN (azure, storage, k8s, hsm) "$entity$" | stats count earliest(_time) AS first latest(_time) AS last BY index sourcetype object
+  host:
+    what: A server, workstation, or node suspected of compromise
+    queries:
+      processes:
+        name: Process starts and endpoint alerts on the host
+        search: (index IN (os, wineventlog) host="$entity$" (EventCode=4688 OR sourcetype="linux:audit")) OR (index=alerts "$entity$") | table _time host user process parent_process signature
+      logons:
+        name: Logons to and from the host
+        search: index IN (wineventlog, os, pam) "$entity$" (EventCode IN (4624, 4648, 4672) OR sourcetype IN ("linux_secure", "cyberark:epv")) | table _time host user src dest action
+      connections:
+        name: The host's connections, with what each crossed
+        search: index IN (pan, corelight, network) "$entity$" | stats count sum(bytes) AS bytes earliest(_time) AS first latest(_time) AS last BY src dest dest_port app
+  cloud-resource:
+    what: A subscription, resource, or service principal in Azure Government
+    queries:
+      control_plane:
+        name: Control-plane operations on the resource
+        search: index=azure "$entity$" sourcetype="mscs:azure:eventhub" | table _time user operationName resultType properties.resource
+      data_plane:
+        name: Data-plane reads and writes on the resource
+        search: index IN (azure, storage) "$entity$" | stats count BY sourcetype operationName callerIpAddress identity
+      alerts:
+        name: Defender alerts naming the resource
+        search: index=alerts "$entity$" | table _time signature severity entities
+  container:
+    what: A pod, container, or image digest in a cluster
+    queries:
+      runtime:
+        name: Starts, stops, pulls, and Kubernetes events for the workload
+        search: index=k8s "$entity$" Type IN (KubeEvents, KubePodInventory, ContainerInventory) | table _time Type ClusterName Namespace Name Image ImageID Reason Message
+      api:
+        name: API server requests that touched the workload
+        search: index=k8s "$entity$" Category=kube-audit | table _time user verb objectRef.resource objectRef.name responseStatus.code
+      registry:
+        name: Registry pushes, promotions, and deletions of the image
+        search: index=k8s sourcetype="jfrog:webhook" "$entity$" | table _time event_type data.repo_key data.image_name data.tag data.sha256 userContext.id
+      output:
+        name: The container's own output
+        search: index=k8s "$entity$" PodName=* LogMessage=* | table _time PodNamespace PodName ContainerName LogMessage
+  data-store:
+    what: A bucket, database, or share holding mission data
+    queries:
+      access:
+        name: Reads and writes on the store, by identity and address
+        search: index IN (storage, azure) "$entity$" | stats count sum(bytes) AS bytes BY user src operation
+      transfers:
+        name: Transfers out of the store's zone
+        search: index IN (pan, corelight, edge) "$entity$" | stats sum(bytes) AS bytes BY src dest app action
+  ai:
+    what: A model, its serving endpoint, an agent, or a training run
+    queries:
+      requests:
+        name: Requests to the model or agent, with the caller and the guardrail result
+        search: index=app sourcetype="kestrel:app" "$entity$" | table _time user model tool action guardrail
+      registry:
+        name: Model registry and artifact store events for the model
+        search: index IN (app, storage, k8s) "$entity$" (sourcetype="kestrel:app" OR sourcetype="jfrog:webhook") | table _time sourcetype user action version
+  address:
+    what: An outside or inside address seen in an incident
+    queries:
+      flows:
+        name: Every flow to or from the address, with the rule that admitted it
+        search: index IN (pan, corelight, network) "$entity$" | stats count sum(bytes) AS bytes BY src dest dest_port rule action
+      dns:
+        name: Names resolved to or from the address
+        search: index=dns "$entity$" | stats count BY query answer src
+
+# The workbench macros, used by the dashboard for any entity.
+timeline:
+  name: Every record naming the entity, on one UTC clock, from every searchable index
+  search: index IN (azure, wineventlog, os, network, pam, hsm, storage, k8s, backup, app, edge, pan, corelight, dns, alerts) "$entity$" | eval utc=strftime(_time, "%Y-%m-%dT%H:%M:%S.%3QZ") | sort 0 _time | table utc index sourcetype host user src dest action signature
+relationships:
+  name: What the entity reached, and what reached it, by kind
+  search: index IN (azure, wineventlog, os, pam, k8s, pan, corelight, storage) "$entity$" | eval peer=coalesce(dest, object, host, src) | where peer!="$entity$" | stats count earliest(_time) AS first latest(_time) AS last values(index) AS seen_in BY peer | sort - count
+
+# Each runbook's query sets, so the responder opens the right ones first.
+runbooks:
+  CR-01: [cloud-resource, data-store, address]
+  CR-02: [account, cloud-resource]
+  CR-03: [account, cloud-resource]
+  CR-04: [cloud-resource, container, account]
+  CR-05: [cloud-resource, account]
+  AR-01: [data-store, ai, account]
+  AR-02: [ai, data-store]
+  AR-03: [ai, account]
+  AR-04: [ai, data-store, address]
+  AR-05: [ai, account]
+  AR-06: [ai]
+  AR-07: [ai, account, cloud-resource]
+  AR-08: [ai, host]
+  AR-09: [ai, cloud-resource]
+  AR-10: [ai, host, account]
+
+# RS-2.2.2. Preserving what the investigation found. Each step is recorded on the incident
+# record.
+preservation:
+  - Export each result set a finding or decision rests on as CSV from the search's job, with the search text and its job ID, to the incident's folder in the evidence store
+  - Record each export's SHA-256 hash and the analyst's name on the incident record, under IRP Section 4's chain of custody
+  - Extend each search job's lifetime to 30 days, so a later reviewer can reopen the original job
+  - Never edit an export. A corrected search is run again and preserved as a new export
+
+# RS-2.2.2. Raising logging where the default cannot answer the question. The incident lead
+# asks for a raise, the owner applies it within 60 minutes, and the owner returns the
+# component to its baseline at closure. The record lists each raise and its return, and
+# the closure check refuses a record with a raise still open.
+logging_raise:
+  limit_minutes: 60
+  returns_at: closure
+  classes:
+    - { class: Azure resource, owner: Platform Team, raise: Add the resource's optional categories, such as storage reads, to its diagnostic setting through an emergency merge request, baseline: The resource logging initiative's categories }
+    - { class: AKS cluster, owner: Platform Team, raise: Set the audit policy's level to RequestResponse for the affected namespace and turn on namespace filtering's include list for it, baseline: The AKS module's settings }
+    - { class: Windows server, owner: Platform Team, raise: Apply the incident audit group policy, which adds command lines, object access, and PowerShell transcription, baseline: The STIG audit policy }
+    - { class: Linux server, owner: Platform Team, raise: Load the incident auditd rules through the hardening role's incident tag, which add execve and file watches, baseline: The hardening role's rules }
+    - { class: Network sensor, owner: Platform Team, raise: Start a full packet capture on the affected segment's Corelight sensor for the incident's addresses, baseline: Connection records only }
+    - { class: Application, owner: The application's owning team, raise: Set the service's log level to debug through its configuration repository, baseline: The level in its configuration repository }
+    - { class: AI serving endpoint, owner: ML Team, raise: Log full prompts and responses for the affected endpoint to the app index, under the endpoint's data handling, baseline: Metadata and guardrail results only }
+    - { class: Fleet and ground segment, owner: Fleet Operations, raise: Ask the vendor through Fleet Operations, who must concur, since a change to a safety-critical system follows its own release process, baseline: The vendor's certified configuration }

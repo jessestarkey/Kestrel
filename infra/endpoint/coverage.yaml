@@ -120,7 +120,7 @@ classes:
     tier: tier1
     os: linux
     antimalware: { engine: none, note: Defender for Endpoint does not run on AKS nodes. Runtime protection comes from DI-5.2.5 in Phase 2, and Microsoft maintains the node images }
-    sensor: { method: Defender for Containers sensor, mode: audit, status: waits on DE-2.3, note: Defender for Endpoint does not run on AKS nodes, and DE-2.3 decides the container runtime sensor }
+    sensor: { method: Defender for Containers sensor, deployed by the AKS module on every node, mode: audit, note: Defender for Endpoint does not run on AKS nodes. The Containers plan in each spoke raises the sensor runtime detections, exported to Splunk as alerts. DE-2.3.2 }
     scanner: none
     scanner_reason: Microsoft builds and patches the node images, which AKS upgrades on the cluster's schedule, and the container images are scanned in the pipeline
     boot: { method: Trusted Launch, status: planned, note: Needs azurerm 5.14 or later, where KESTREL pins 4.14. The VDI pilot already confirmed Trusted Launch on dedicated hosts }

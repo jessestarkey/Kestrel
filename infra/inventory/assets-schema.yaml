@@ -38,3 +38,8 @@ record_attributes: [origin, lifecycle, owner, product_owner, mission_criticality
 observed_attributes: [observed_version, observed_image, observed_environment, observed_at]
 origins: [first-party, third-party]
 lifecycle: [proposed, in development, fielded, retired]
+
+# The response attribute the inventory sync writes from infra/response/containment.yaml,
+# so SOAR enrichment copies each asset's containment disposition onto its incident record.
+# IRP Section 5 and RS-2.1.2. An asset with none is enriched as undecided.
+response_attributes: [containment-disposition]

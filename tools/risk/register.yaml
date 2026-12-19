@@ -210,10 +210,11 @@ risks:
       compensating: from the acceptance
     opened: 2028-09-28
     review_date: 2028-09-30
-    status: accepted
+    status: closed
     updates:
       - { date: 2028-09-28, by: Kendra Voss, status: accepted, note: Above the mission data tier's carried bands, so the AO holds it. PLAT-1219 records the disposition }
       - { date: 2028-09-29, by: Kendra Voss, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142, and is reviewed by its acceptance's expiry on 2028-09-30 }
+      - { date: DATE-PENDING, by: Kendra Voss, status: closed, note: PLAT-1219 recorded the gateway's disposition as prohibited in IRP Section 5 and on its Assets record. The AO closed ACC-2028-003, and the threat model marks the finding mitigated }
   - id: RISK-2028-008
     risk: A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade
     source: { route: risk-acceptance, ref: ACC-2028-004 }

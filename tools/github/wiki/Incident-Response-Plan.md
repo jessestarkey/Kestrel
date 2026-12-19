@@ -117,7 +117,19 @@ A detection the analyst cannot yet confirm is scored one level lower until it is
 
 Each type has its runbook in the [Incident Response Runbooks](Incident-Response-Runbooks), and a check fails if a type here has none.
 
-**Declaring an incident.** A correlated Splunk Enterprise Security alert above the declaration threshold opens a record in Jira Service Management. The record carries the asset's owner, team, mission criticality, and recent changes from Assets. The on-call analyst confirms and declares the incident, or closes the record with a reason.
+**Declaring an incident.** *Traces to RS-2.1.1 to RS-2.1.3.* The Splunk SOAR triage playbook that enriches a finding also opens its incident record in Jira Service Management's Security Incidents queue. It does so when the finding meets any of the criteria below, and otherwise opens a triage request. The [automation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/automation.yaml) (`infra/splunk/automation.yaml`) holds the criteria, the fields, and their sources.
+
+- The finding is critical, or high on a mission-critical or mission-essential asset.
+- Findings from two or more detections name one entity inside the first finding's suppression window.
+- The finding names a technique in a CSSP advisory issued in the last 30 days.
+- A Defender for Cloud finding selects a runbook.
+- A network or OT anomaly meets an adjudication rule below.
+
+The record opens with the source findings, their entities, and the discovered time, which is the earliest finding's time and starts the reporting clocks. Enrichment adds the asset's owner, team, mission criticality, and containment disposition from Assets, along with the data classification, network segment, identity record, prior incidents from the last 180 days, and recent changes. An asset with no owner opens an inventory defect in the Platform Team's Assets queue rather than leaving the field blank. The on-call analyst confirms and declares the incident, or closes the record with a reason.
+
+The incident record is the master for state, owner, and closure. The ES notable, the SOAR container, the Defender for Cloud finding, and the Defender XDR incident carry its key and follow it in both directions. A platform that closes its copy first is noted on the record, which stays open. The enclave's analyst copies state across by hand at each shift handover, since no connection crosses that boundary.
+
+**Investigating an incident.** *Traces to RS-2.2.1 to RS-2.2.3.* Findings that name one entity inside their severity's suppression window join one record, and a repeat of one detection raises the record's count rather than opening another. A Defender XDR or Defender for Cloud incident with matching entities joins the open record as well. Only the incident lead splits a record. Responders investigate from the KESTREL Investigation Workbench in Splunk Enterprise Security, which shows an entity's records from every index on one UTC clock and what it reached. Each runbook names the [query sets](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/investigation.yaml) it opens first, and each query also runs from the search bar as a macro. A result set that a finding or decision rests on is exported with its search text and job ID to the incident's folder in the evidence store, and its SHA-256 hash goes on the record under Section 4. Where the default logging cannot answer a question, the incident lead asks the component's owner to raise it, which the owner does within 60 minutes. The owner returns it to baseline at closure, and a record with a raise still open cannot close. A raise on a fleet or ground segment system goes to the vendor through Fleet Operations, who must concur.
 
 **Network and OT anomalies.** The CSSP triages a network or OT anomaly first. Platform Team network engineers adjudicate IT anomalies, and Fleet Operations' OT maintainers adjudicate ground segment ones. The adjudicator saves the Corelight or Nozomi capture to the incident record before the sensor buffer rolls. An anomaly becomes an incident when any of these holds:
 
@@ -212,6 +224,30 @@ A false positive goes back to the Security Team, who tune the detection or its t
 | Suspend a workload or AI agent identity | High | Security Team approval in the playbook |
 
 An approval request carries the incident record and the action requested. The on-call ISSO or the ISSM decides within 15 minutes for severity 1 and within 1 hour otherwise. The decision is recorded before the action runs. If nobody answers in time, the action stays held, unless the CSSP judges the incident cannot wait. The CSSP may then run the playbook on its own authority, which pages the Security Team at once. The Security Team reviews or reverses every CSSP run by the next business day.
+
+**Asset dispositions.** *Traces to RS-3.3.1, and closes PLAT-1219.* Each asset in a mission-essential or mission-critical system has a containment disposition, agreed in advance by its owning team and the Security Team. Automatic means SOAR may isolate it unattended, which this section allows only outside production. Approval means SOAR isolates it after the approver below agrees. Prohibited means no playbook isolates it, and responders use the manual containment named instead. The [containment register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/containment.yaml) holds each disposition and its reason, and the inventory sync writes it to the asset's record in Assets. Enrichment then copies it onto the incident record, so the approver reads it beside the action requested.
+
+| Asset | Disposition | Approver | Contained by |
+|---|---|---|---|
+| agw-dmz-edge | Prohibited | The incident lead, and the ISSM before a change that takes more than one application offline | A Platform Cloud Administrator blocks the offending source in the gateway's WAF policy, or removes the affected application's listener, through an emergency merge request at the incident lead's direction |
+| aks-plat-prod | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| confluence-plat-prod | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| confluence-backup-plat-prod | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| istio-ingress-plat-prod | Approval | The ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| secrets-csi-plat-prod | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Suspend a workload or AI agent identity" |
+| psql-kestrel-confluence | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| pe-psql-kestrel-confluence | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| stkestrelconfhomeva | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| pe-stkestrelconfhomeva | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| pe-kv-kestrel-plat-prod | Approval | The ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| pe-stkestrelbackupaz | Approval | The on-call ISSO or the ISSM | SOAR, under the row "Move a cloud workload into a Panorama quarantine policy" |
+| entra-id | Prohibited | The ISSM, with a Tier 0 administrator | Disable the compromised accounts and revoke their sessions under the account row, which waits for approval |
+| kv-kestrel-plat-prod | Prohibited | The ISSM, with a Tier 0 administrator | Revoke the compromised identity's grant and rotate the secrets it read, under Incident Eradication |
+| law-kestrel-security | Prohibited | The ISSM | Revoke the compromised identity's role on the workspace, while records already exported stay in Splunk |
+| stkestrelbackupaz | Prohibited | The ISSM | Revoke the compromised identity's role on the store, while version locks keep every copy unchanged |
+| lb-hub-firewalls | Prohibited | The ISSM, with the Platform Team lead | Add a deny rule for the offending flow to the shared rule base through an emergency change |
+| vm-hub-fw1 | Prohibited | The ISSM, with the Platform Team lead | Add a deny rule for the offending flow to the shared rule base through an emergency change, or drain the firewall from the load balancer if it is itself compromised |
+| vm-hub-fw2 | Prohibited | The ISSM, with the Platform Team lead | Add a deny rule for the offending flow to the shared rule base through an emergency change, or drain the firewall from the load balancer if it is itself compromised |
 
 **Ending remote sessions.** The Security Team can end any remote session within 15 minutes of deciding to. The ISSO on call or the ISSM approves, under the same timings as a playbook approval. A Platform Cloud Administrator then activates Contributor on the VDI spoke through PIM and runs [`end_sessions.py`](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/end_sessions.py) from a privileged access workstation. It works in two ways:
 

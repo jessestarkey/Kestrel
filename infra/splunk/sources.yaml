@@ -153,13 +153,26 @@ sources:
 
   - id: clusters
     outcome: DE-2.3
-    what: AKS audit logs, Defender for Containers runtime events, and Artifactory registry events
+    what: AKS audit logs, and each node's Kubernetes events, pod and container inventories, and container output from Container Insights. Defender for Containers' runtime detections arrive as alerts through the platform-alerts source
     collected_at: cloud
-    transport: Diagnostic settings in resource-specific tables, the Event Hub export, and routing on each record's table, and Artifactory's HTTP Event Collector output
+    transport: Diagnostic settings in resource-specific tables and the AKS module's Container Insights rule, the Event Hub export with routing on each record's table, and the container_logs query for container output
     index: k8s
     parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
     data_models: [Change, Authentication]
     gb_per_day: 60
+    status: configured
+
+  # Registry events, DE-2.3.3. Artifactory's webhooks post every push, tag, promotion, and
+  # deletion, and every file deployed, moved, copied, or deleted in a local repository.
+  - id: registry-events
+    outcome: DE-2.3
+    what: Artifactory's push, tag, promotion, and deletion events for images, and deployment, move, copy, and deletion events for models and other files, each with its repository, path, checksum, and user
+    collected_at: cloud
+    transport: Artifactory's webhooks in infra/artifactory/webhooks.tf, to the HTTP Event Collector on the heavy forwarders
+    index: k8s
+    parser: { kind: kestrel-app, sourcetype: "jfrog:webhook" }
+    data_models: [Change]
+    gb_per_day: 1
     status: configured
 
   - id: applications

@@ -32,7 +32,10 @@ soar:
 # IRP Section 5 row it runs under, word for word, and how it runs.
 before_analyst:
   enrich:
-    does: Add the asset's owner, team, and criticality from Assets, the identity's directory record, and the last 24 hours of changes to the resource
+    does: Add the fields incidents.enrichment lists from their authoritative sources, so a triage request and an incident record carry the same context
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  declare:
+    does: Open an incident record in Jira Service Management's Security Incidents queue when the finding meets incidents.declare_when, or join it to the open record its grouping matches, awaiting the on-call analyst's confirmation
     irp_row: Enrich an alert, open a ticket, or send a notification
   ticket:
     does: Open a triage request in Jira Service Management's Security Triage queue, linked to the finding, or add the finding to an open request for the same entity
@@ -61,11 +64,11 @@ playbooks:
   kestrel_triage_urgent:
     severities: [critical, high]
     soar_severity: high
-    actions: [enrich, tag, suppress, ticket, notify]
+    actions: [enrich, tag, suppress, declare, ticket, notify]
   kestrel_triage_standard:
     severities: [medium]
     soar_severity: medium
-    actions: [enrich, tag, suppress, ticket]
+    actions: [enrich, tag, suppress, declare, ticket]
   kestrel_triage_review:
     severities: [low, informational]
     soar_severity: low
@@ -78,3 +81,53 @@ human_only:
   reason: Fleet and ground segment systems are safety-critical, so every finding about them is worked by an analyst with Fleet Operations, under IRP Section 5's fleet table
   indexes: [ot]
   files: [ot-authentication.yaml, ot-conduits.yaml, ot-device-identity.yaml]
+
+# Incident records. RS-2.1.1 to RS-2.1.3, and the grouping RS-2.2.1 sets, under IRP Section 2.
+#
+# The same triage playbooks open the incident record, so an incident is enriched once, by
+# the enrich action above, and never along a second path. A finding that meets none of
+# declare_when gets a triage request instead, and an analyst can still declare it by hand.
+incidents:
+  queue: Security Incidents
+  # RS-2.1.1. A playbook opens an incident record when any of these holds.
+  declare_when:
+    - The finding is critical, or high on a mission-critical or mission-essential asset
+    - Findings from two or more detections name one entity inside the first finding's suppression window
+    - The finding names a technique in a CSSP advisory issued in the last 30 days
+    - A Defender for Cloud finding selects a runbook under threat-protection.yaml
+    - A network or OT anomaly meets an IRP Section 2 adjudication rule, which the adjudicator records on its triage request
+  # The fields every record carries from the moment it opens. discovered is the earliest
+  # source finding's time, kept apart from opened, so time to detect and time to respond
+  # are measured from the right moments.
+  record_fields: [discovered, opened, confirmed, detections, severity, entities, source_findings, playbook, state]
+  # RS-2.1.2. Each field enrichment adds, and the one authoritative source it comes from. A
+  # source with no value adds the on_missing note rather than leaving the field blank.
+  enrichment:
+    owner: { source: Assets, the asset's owner attribute, on_missing: Opens an inventory defect in the Platform Team's Assets queue, and names the owning team from the subscription or site }
+    team: { source: Assets, the asset's team attribute, on_missing: Opens an inventory defect in the Platform Team's Assets queue }
+    mission_criticality: { source: Assets, the mission-criticality tag from infra/inventory/criticality.yaml, on_missing: Treated as mission-essential until the owner rates it }
+    data_classification: { source: The data catalog's classification for each store the entity holds, on_missing: Treated as CUI until the data owner states otherwise }
+    segment: { source: The kestrel_network_segments lookup, by the entity's address, on_missing: Recorded as outside every known segment, which the analyst reads as a lead }
+    containment_disposition: { source: Assets, the containment-disposition attribute from infra/response/containment.yaml, on_missing: Recorded as undecided, so any isolation waits for the ISSM }
+    identity: { source: Entra ID, the identity's directory record, manager, and group grants, on_missing: Recorded as an unknown identity, which the analyst reads as a lead }
+    prior_incidents: { source: Jira Service Management, incident records on the same entity in the last 180 days, on_missing: None }
+    recent_changes: { source: The Change data model, changes to the entity in the last 24 hours, on_missing: None }
+  # RS-2.1.3. How records stay in step across the platforms that raise or hold a finding.
+  # The incident record is the master for state and closure. A platform that closes its
+  # own copy first is recorded on the record, which stays open.
+  sync:
+    master: Jira Service Management
+    platforms:
+      enterprise-security: { how: SOAR sets the notable's status and owner from the record, and the record links the notable, direction: two-way, closes_with_record: true }
+      soar: { how: The container carries the record's key and is closed by the record's closure, direction: two-way, closes_with_record: true }
+      defender-for-cloud: { how: The state_sync in infra/response/threat-protection.yaml, direction: two-way, closes_with_record: true }
+      defender-xdr: { how: SOAR updates the Defender XDR incident's status, assignedTo, classification, and determination through Microsoft Graph, with SecurityIncident.ReadWrite.All, direction: two-way, closes_with_record: true }
+      enclave: { how: The enclave's analyst copies the record's state to the enclave's own record and back at each shift handover, since no connection crosses the boundary, direction: manual, closes_with_record: true }
+  # RS-2.2.1. How findings join one record rather than opening many, across detections and platforms.
+  grouping:
+    entity_keys: [host, user, cloud resource ID, image digest, source address]
+    # The window is the first finding's severity window in routing.yaml.
+    window: routing.yaml suppression
+    same_signature: A repeat of one detection on one entity joins the record and raises its count, never a second record
+    cross_platform: A Defender XDR or Defender for Cloud incident whose entities match an open record joins it, and the record links the platform's incident
+    split: Only the incident lead splits a record, and each part keeps the discovered time of its own earliest finding

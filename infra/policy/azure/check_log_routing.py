@@ -96,6 +96,15 @@ for ref in init['properties']['policyDefinitions']:
         cats = re.findall(r'logs\[\*\]\.category", "equals": "([^"]+)"', cond) or ['*']
     add(where, tables_for(where, rtype, dedicated, cats))
 
+# 2b. Container Insights, through the AKS module's data collection rule.
+aks_vars = open(os.path.join(LZ, 'modules', 'aks', 'variables.tf'), encoding='utf-8').read()
+block = re.search(r'variable "container_insights_streams" \{.*?default\s*=\s*\[(.*?)\]', aks_vars, re.S)
+for st in re.findall(r'"([\w-]+)"', block.group(1)) if block else []:
+    if st not in (m.get('container_insights') or {}):
+        errors.append(f'Container Insights stream {st} has no table in log-tables.yaml')
+    else:
+        add('the AKS module\'s Container Insights rule', [m['container_insights'][st]])
+
 # 3. How tables leave the workspace.
 tfvars = open(os.path.join(LZ, 'logging', 'kestrel.auto.tfvars'), encoding='utf-8').read()
 exported = re.findall(r'"(\w+)"', re.search(r'exported_tables\s*=\s*\[(.*?)\]', tfvars, re.S).group(1))

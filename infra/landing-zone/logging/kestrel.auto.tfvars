@@ -38,6 +38,9 @@ exported_tables = [
   "AmlEnvironmentEvent", "AmlInferencingEvent", "AmlModelsEvent", "AmlPipelineEvent", "AmlRunEvent",
   "WVDCheckpoints", "WVDErrors", "WVDManagement", "WVDConnections", "WVDHostRegistrations",
   "WVDConnectionNetworkData", "WVDSessionHostManagement", "WVDFeeds",
+  "CDBDataPlaneRequests", "CDBMongoRequests", "CDBCassandraRequests", "CDBGremlinRequests", "CDBTableApiRequests",
+  "CDBControlPlaneRequests",
+  "KubeEvents", "KubePodInventory", "ContainerInventory", "KubeNodeInventory",
 ]
 
 tags = {

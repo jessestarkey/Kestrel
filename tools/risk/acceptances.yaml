@@ -124,10 +124,11 @@ acceptances:
     granted_by: AO
     decided: 2028-03-27
     expires: 2028-06-30
-    status: granted
+    status: closed
     reviews:
       - { date: 2028-06-27, by: AO, decision: extend, note: Re-scored 2 x 4 Moderate. PLAT-1219 was not done, since the Security Team spent the quarter on the CSSP annex and the VDI pools. IRP Section 5 still holds every cloud quarantine for approval }
       - { date: 2028-09-26, by: AO, decision: continue, note: Re-scored 2 x 4 Moderate. PLAT-1219 is still due on 2028-09-30, the expiry, and no second extension is granted. If it is not done by then the acceptance expires and the gap becomes a finding }
+      - { date: DATE-PENDING, by: AO, decision: close, note: PLAT-1219 is done. IRP Section 5 and the gateway's Assets record give its disposition as prohibited, with the WAF block or listener removal used instead, so the condition is fixed and the threat model finding is mitigated }
     extensions:
       - { date: 2028-06-27, by: AO, expires: 2028-09-30, reason: PLAT-1219 moved to 2028-09-30. A second extension would be a finding about the program }
     reopened: null

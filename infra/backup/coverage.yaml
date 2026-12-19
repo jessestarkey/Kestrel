@@ -510,6 +510,8 @@ logs:
   - azurerm_log_analytics_data_export_rule
   - azurerm_monitor_diagnostic_setting
   - azurerm_monitor_aad_diagnostic_setting
+  - azurerm_monitor_data_collection_rule
+  - azurerm_monitor_data_collection_rule_association
   - azurerm_network_watcher_flow_log
   - azurerm_eventhub_namespace
   - azurerm_eventhub
