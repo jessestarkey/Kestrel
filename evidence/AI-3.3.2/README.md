@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AI-3.3](https://github.com/jessestarkey/Kestrel/issues/745) |
+| Issue | [#747](https://github.com/jessestarkey/Kestrel/issues/747) |
 | Performed by | ML Team, on Platform Team tooling |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-139](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CM-14 (partial), SI-7(15) (partial) |
 
 ## What Was Done
 
-The training submit job now runs a base gate before it submits a run that starts from a checkpoint. The gate admits the checkpoint only when its scan attestation verifies and exactly one origin is proven. The three origins are an external checkpoint with verified provenance, a signed reference model, or a signed training run. Refusal is the default, so a missing, invalid, or unrecognized signature stops the run.
+The training submit job now runs a base gate before it submits a run that starts from a checkpoint. The gate admits the checkpoint only when its scan attestation verifies and a single origin is proven. The three origins are an external checkpoint with verified provenance, a signed reference model, or a signed training run. Refusal is the default, so a missing, invalid, or unrecognized signature stops the run.
 
 Externally obtained checkpoints go through Model Provenance and Integrity Verification rather than an exception. The signed definition declares the base's file digests, and the entry point checks the mounted files against them before the job's code loads them.
 

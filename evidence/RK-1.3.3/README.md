@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-1.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [RK-1.3](https://github.com/jessestarkey/Kestrel/issues/1512) |
+| Issue | [#1515](https://github.com/jessestarkey/Kestrel/issues/1515) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-141](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-3 (partial) |
 
 ## What Was Done
@@ -29,4 +29,4 @@ The report shows the population's shape rather than a list. It gives open entrie
 ## How It Was Verified
 
 - `register_report.py --check` confirms the page matches the register.
-- The register check fails when the first review is past due, when a quarter passes without a review, when an owner is absent, or when a review does not report to the steering committee and the ISSM. Its test confirms each.
+- The register check fails when the first review is past due, or when a quarter passes without a review. It also fails when an owner is absent, or when a review does not report to the steering committee and the ISSM. Its test confirms each.

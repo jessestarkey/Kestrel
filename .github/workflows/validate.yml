@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/architecture-risks/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/architecture-risks/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -57,6 +57,11 @@ jobs:
           python3 tools/risk/wiki.py --check
           python3 tools/risk/check_acceptances.py
           python3 tools/risk/test_check_acceptances.py
+      - name: Check the risk register against its procedure
+        run: |
+          python3 tools/risk/check_register.py
+          python3 tools/risk/test_check_register.py
+          python3 tools/risk/register_report.py --check
       - name: Check the CMP's configuration items, baselines, and approval
         run: |
           python3 tools/cmp/check.py
@@ -109,6 +114,14 @@ jobs:
           python3 tools/contingency/check.py
           python3 tools/contingency/test_check.py
           python3 tools/cssp/test_advisories.py
+      - name: Check the exercises, improvement register, security contacts, and vulnerability disclosure program
+        run: |
+          python3 infra/response/check_improvement.py
+          python3 infra/response/test_check_improvement.py
+          python3 infra/response/check_contacts.py
+          python3 infra/response/test_check_contacts.py
+          python3 infra/vdp/check.py
+          python3 infra/vdp/test_check.py
       - name: Check the board's decision log
         run: |
           python3 tools/ccb/check.py
@@ -261,6 +274,36 @@ jobs:
           python3 tools/privacy/check.py
           python3 tools/privacy/test_check.py
           python3 tools/privacy/wiki.py --check
+      - name: Check the privacy requirements, release tiers, and public content
+        run: |
+          python3 tools/privacy/check_requirements.py
+          python3 tools/privacy/test_check_requirements.py
+          python3 tools/privacy/release.py check
+          python3 tools/privacy/test_release.py
+          python3 tools/privacy/check_public.py
+          python3 tools/privacy/test_check_public.py
+          python3 tools/privacy/plans.py --check
+      - name: Check the IDE security plugins and dismissals
+        run: |
+          python3 infra/endpoint/check_ide.py
+          python3 infra/endpoint/test_check_ide.py
+          python3 infra/pipeline/scripts/test_ide_dismissals.py
+      - name: Check the external runtime services and client-side code
+        run: |
+          python3 infra/inventory/check_external_services.py
+          python3 infra/inventory/test_check_external_services.py
+          python3 infra/pipeline/scripts/test_external_services_gate.py
+          python3 infra/pipeline/scripts/test_client_code_gate.py
+      - name: Check the runtime API inventory and discovery
+        run: |
+          python3 infra/inventory/check_apis.py
+          python3 infra/inventory/test_check_apis.py
+          python3 infra/inventory/test_api_discovery.py
+      - name: Check the architecture risk register and trend report
+        run: |
+          python3 tools/architecture-risks/check.py
+          python3 tools/architecture-risks/test_check.py
+          python3 tools/architecture-risks/test_trend.py
       - name: Check the media protection procedures
         run: |
           python3 tools/media/check.py
@@ -396,6 +439,12 @@ jobs:
           python3 infra/splunk/test_check.py
           python3 infra/splunk/check_views.py
           python3 infra/splunk/test_check_views.py
+      - name: Check the response automation and timestamp formats
+        run: |
+          python3 infra/splunk/check_automation.py
+          python3 infra/splunk/test_check_automation.py
+          python3 infra/splunk/check_timestamps.py
+          python3 infra/splunk/test_check_timestamps.py
       - name: Check the customer-managed key register
         run: |
           python3 infra/crypto/keys/check.py
@@ -507,6 +556,20 @@ jobs:
           python3 infra/pipeline/scripts/test_ai_bom.py
           python3 infra/pipeline/scripts/test_training_env.py
           python3 infra/pipeline/scripts/test_model_intake.py
+      - name: Check the AI integrity registers
+        run: |
+          python3 infra/pipeline/check_model_integrity.py
+          python3 infra/pipeline/test_check_model_integrity.py
+          python3 infra/pipeline/scripts/test_model_provenance.py
+          python3 infra/pipeline/scripts/test_base_gate.py
+          python3 infra/pipeline/scripts/test_reference_model.py
+          python3 infra/pipeline/scripts/test_offline_package.py
+          python3 infra/catalog/check_training_data.py
+          python3 infra/catalog/test_check_training_data.py
+          python3 tools/ai/check_robustness.py
+          python3 tools/ai/test_check_robustness.py
+          python3 tools/ai/check_vendor_apis.py
+          python3 tools/ai/test_check_vendor_apis.py
       - name: Check the experimentation workspaces
         run: |
           python3 infra/kubernetes/jupyterhub/render.py --check
@@ -549,6 +612,11 @@ jobs:
         run: |
           python3 infra/gitlab/check.py
           python3 infra/gitlab/test_check.py
+      - name: Check adversarial code review
+        run: |
+          python3 infra/gitlab/check_adversarial_review.py
+          python3 infra/gitlab/test_check_adversarial_review.py
+          python3 infra/pipeline/scripts/test_adversarial_scope.py
       - name: Check the branch protection standard and the approval record
         run: |
           python3 infra/gitlab/check_branch_protection.py
@@ -802,6 +870,11 @@ jobs:
           python3 infra/inventory/test_orphans.py
           python3 infra/inventory/check_operations.py
           python3 infra/inventory/test_assets_export.py
+      - name: Check technical control compliance monitoring
+        run: |
+          python3 infra/compliance/check.py
+          python3 infra/compliance/test_check.py
+          python3 infra/compliance/test_status.py
       - name: Check the insecure protocol register
         run: |
           python3 infra/network/check_insecure_protocols.py

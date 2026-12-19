@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AP-2.1](https://github.com/jessestarkey/Kestrel/issues/504) |
+| Issue | [#505](https://github.com/jessestarkey/Kestrel/issues/505) |
 | Performed by | Security Team (Priya Raman, ISSO), with the performer's endpoint team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-140](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-11(1) (partial) |
 
 ## What Was Done
@@ -32,6 +32,6 @@ Developers work on performer laptops, so the performer's device management insta
 
 ## How It Was Verified
 
-- The IDE check confirms every approved language is covered by a plugin or named as pipeline-only, that pipeline-only languages are in the SAST coverage, and that the settings allow exactly the register's extensions with telemetry off.
+- The IDE check confirms every approved language is covered by a plugin or named as pipeline-only, and that pipeline-only languages are in the SAST coverage. It also confirms the settings allow only the register's extensions, with telemetry off.
 - Its test rejects 15 broken copies, among them a plugin in connected mode, a plugin that sends code, telemetry turned on, and an approved language left uncovered.
 - On a live system, the performer confirms the C and C++ analyzer's post-install download carries no KESTREL code, as the delivery records.

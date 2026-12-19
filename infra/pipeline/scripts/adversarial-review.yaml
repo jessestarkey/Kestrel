@@ -15,7 +15,7 @@
 
 # The criteria are revisited each year, and whenever a threat model adds a trust
 # boundary, by the PMO ISSE with the Security Team lead.
-reviewed: DATE-PENDING
+reviewed: 2028-09-28
 next_review: 2029-08-31
 
 criteria:
@@ -69,20 +69,20 @@ reviewers:
     - name: Priya Raman
       gitlab: praman
       team: security
-      designated: DATE-PENDING
+      designated: 2028-09-28
       founding: true
       basis: Designated at the process's start by the ISSM, as one of its first reviewers
     - name: Tomás Herrera
       gitlab: therrera
       team: security
-      designated: DATE-PENDING
+      designated: 2028-09-28
       founding: true
       basis: Designated at the process's start by the ISSM, as one of its first reviewers
     # The Security Team's own high-risk changes need a reviewer from outside it.
     - name: Jordan Ellery
       gitlab: jellery
       team: pmo
-      designated: DATE-PENDING
+      designated: 2028-09-28
       founding: true
       basis: The PMO ISSE, who reviews the Security Team's own high-risk changes
   # Reviewers working toward the designation. Each review here is done alongside a

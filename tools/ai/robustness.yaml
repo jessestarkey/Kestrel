@@ -91,41 +91,41 @@ not_applicable:
     use_cases: [AIUC-001, AIUC-002, AIUC-003]
     rationale: The detection models take no instructions, so there is no content policy to break
     signed_by: PMO ISSE
-    signed: DATE-PENDING
+    signed: 2028-09-28
     routed_to: AI-5.7
   - class: injection
     use_cases: [AIUC-001, AIUC-002, AIUC-003]
     rationale: The detection models read only sensor frames and take no natural-language content
     signed_by: PMO ISSE
-    signed: DATE-PENDING
+    signed: 2028-09-28
     routed_to: AI-5.7
   - class: privacy
     use_cases: [AIUC-001, AIUC-002]
     rationale: These detection models are not trained on imagery selected for people, so the person-detection model carries the privacy attacks
     signed_by: PMO ISSE
-    signed: DATE-PENDING
+    signed: 2028-09-28
     routed_to: AI-5.7
   - class: evasion
     use_cases: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     rationale: A managed language model is attacked through its prompts, so jailbreak and injection testing cover evasion
     signed_by: PMO ISSE
-    signed: DATE-PENDING
+    signed: 2028-09-28
     routed_to: AI-5.7
   - class: poisoning
     use_cases: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     rationale: KESTREL fine-tunes no managed model, so it controls none of the training data
     signed_by: PMO ISSE
-    signed: DATE-PENDING
+    signed: 2028-09-28
     routed_to: AI-5.7
   - class: ood
     use_cases: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     rationale: A managed model's out-of-distribution behavior is tested through the deployed configuration's jailbreak and injection suites
     signed_by: PMO ISSE
-    signed: DATE-PENDING
+    signed: 2028-09-28
     routed_to: AI-5.7
   - class: privacy
     use_cases: [AIUC-004, AIUC-005, AIUC-006, AIUC-007]
     rationale: No managed model is fine-tuned on KESTREL's reports, and extraction of retrieved content is tested as injection
     signed_by: PMO ISSE
-    signed: DATE-PENDING
+    signed: 2028-09-28
     routed_to: AI-5.7

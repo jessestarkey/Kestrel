@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.9](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AP-2.9](https://github.com/jessestarkey/Kestrel/issues/536) |
+| Issue | [#538](https://github.com/jessestarkey/Kestrel/issues/538) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-140](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-7 (partial) |
 
 ## What Was Done
@@ -29,6 +29,6 @@ Each web application's pipeline now runs a client code gate on its built assets.
 
 ## How It Was Verified
 
-- The edge test passes 20 runs, among them one that confirms the policy rewrite covers exactly the first-party hosts and one that rejects an unknown client code value.
+- The edge test passes 20 runs, among them one that confirms the policy rewrite covers only the first-party hosts and one that rejects an unknown client code value.
 - The gate's test passes 15 cases, among them an external script with no digest, a SHA-256 digest, a missing crossorigin attribute, and a CSS import from another origin.
 - On a live system, the Platform Team confirms the rewrite's host condition and the header on a first-party response, since the provider's variable spelling was not read from the registry.

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AI-8.3](https://github.com/jessestarkey/Kestrel/issues/882) |
+| Issue | [#884](https://github.com/jessestarkey/Kestrel/issues/884) |
 | Performed by | Platform Team, with the ISSO |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-139](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IA-5(6) (partial), IA-5(7) (partial) |
 
 ## What Was Done
@@ -28,4 +28,4 @@ The register records the rule that would apply if key access were ever enabled: 
 
 ## How It Was Verified
 
-- The vendor API check fails key access enabled, a credential register that no longer denies the key, a missing policy definition, a plan rule that allows keys, and any vault secret named like a model API key. [Its test](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/test_check_vendor_apis.py) proves each.
+- The vendor API check fails key access enabled, a credential register that no longer denies the key, and a missing policy definition. It also fails a plan rule that allows keys, and any vault secret named like a model API key. [Its test](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/test_check_vendor_apis.py) proves each.

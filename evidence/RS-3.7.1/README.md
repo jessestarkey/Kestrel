@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-3.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [RS-3.7](https://github.com/jessestarkey/Kestrel/issues/1276) |
+| Issue | [#1277](https://github.com/jessestarkey/Kestrel/issues/1277) |
 | Performed by | Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-138](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-4 (partial) |
 
 ## What Was Done
@@ -27,5 +27,5 @@ The incident lead runs it, with the responders, the owning team's lead, the perf
 
 ## How It Was Verified
 
-- The check confirms the review follows every severity 1 and 2 incident, convenes within the interval IRP Section 7 states, is blameless, writes findings against detection, procedure, and architecture, and sends design findings to the PMO ISSE.
+- The check confirms the review follows every severity 1 and 2 incident, convenes within the interval IRP Section 7 states, and is blameless. It also confirms the review writes findings against detection, procedure, and architecture, and sends design findings to the PMO ISSE.
 - Its test rejects a review that skips severity 2, one slower than the IRP, one that assigns blame, and design findings kept in the Security Team.

@@ -15,8 +15,8 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 1.6 |
-| Date | 2028-09-11 |
+| DMP Version | 1.7 |
+| Date | 2028-09-29 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -35,6 +35,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | 1.4 | 2028-08-05 | Data Team lead | Added column-level classification to Section 1 |
 | 1.5 | 2028-08-24 | Data Team lead | Added data service threat detection, its thresholds, and its investigation to Section 2 |
 | 1.6 | 2028-09-11 | Data Team lead | Added provenance verification at each point of use to Section 2 |
+| 1.7 | 2028-09-29 | Data Team lead | Added release tiers, dataset release, and publicly accessible content to Section 4 |
 
 ---
 
@@ -195,7 +196,7 @@ It never covers personal accounts, devices KESTREL does not own, or the content 
 | 18 | No | All | Not released. Service desk records are not released, since their free text cannot be de-identified with confidence | Not applicable | Not applicable |
 <!-- release-tiers:end -->
 
-**Releasing a dataset.** A [release gate](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/release.py) decides each release manifest, and it refuses a release unless six conditions hold. First, every row in the dataset is releasable. Second, the techniques applied are exactly the ones its row sets. Third, the basis for disclosure is recorded, stating why the technique and parameters suffice for this recipient. Fourth, a motivated-intruder re-identification test is filed. Fifth, every record's provenance verified at the partner-release point. Sixth, the privacy officer and the foreign disclosure officer each approved before release. Text is de-identified with Presidio, using the program's own recognizer for the DoD ID number alongside Presidio's own.
+**Releasing a dataset.** A [release gate](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/release.py) decides each release manifest, and it refuses a release unless six conditions hold. First, every row in the dataset is releasable. Second, the techniques applied are the ones its row sets. Third, the basis for disclosure is recorded, stating why the technique and parameters suffice for this recipient. Fourth, a motivated-intruder re-identification test is filed. Fifth, every record's provenance is verified at the partner-release point. Sixth, the privacy officer and the foreign disclosure officer each approved before release. Text is de-identified with Presidio, using the program's own recognizer for the DoD ID number alongside Presidio's own.
 
 **Publicly accessible content.** *Traces to DA-1.7.3.* KESTREL's only public content is its scope listing on the DoD Vulnerability Disclosure Program. The program manager designates the PMO ISSE as the only poster, after the public release, OPSEC, and foreign disclosure briefing. Every item passes the OPSEC program manager's review and the foreign disclosure officer's review before it is posted or changed. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/check_public.py) scans each item for CUI markings, private addresses, internal host names, cloud identifiers, aircraft or payload detail, and the names of program staff. The PMO ISSE rechecks every posted item each year, and removes anything nonpublic found, recording what was removed in the [register](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/public-content.yaml).
 

@@ -21,8 +21,8 @@ baseline:
   version: '1.0'
   digest: 4d73f24221dc8840bd578c6dc8f1695b278949bc474d95a6cc8f3aa35d2cde87
   approved_by: Configuration Control Board, chaired by the chief engineer
-  decision: CCB-PENDING
-  approved: DATE-PENDING
+  decision: CCB-2027-141
+  approved: 2028-09-28
   # Each signatory reviewed the set before the board approved it. The privacy officer is
   # required, since the PT-2 authority determination is theirs to confirm (AI-1.2.3).
   signatories:

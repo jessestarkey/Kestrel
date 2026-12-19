@@ -6,7 +6,7 @@
 |---|---|
 | Party | The DoD Cyber Crime Center (DC3), which runs the DoD Vulnerability Disclosure Program |
 | Delivered | Written confirmation of KESTREL's enrollment, its scope, and how DC3 relays reports to KESTREL (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-28 |
 | Received by | Program Office (PMO ISSE), Jordan Ellery, with the Security Team lead |
 | Unblocks | AP-5.10.1, AP-5.10.2, AP-5.10.3 |
 

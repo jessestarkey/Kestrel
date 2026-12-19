@@ -34,7 +34,7 @@ external_models:
       signature: none
     # Written by the first intake run, from the file that passed the prefix check.
     full_sha256: null
-    recorded: DATE-PENDING
+    recorded: 2028-09-28
     recorded_by: ML Team lead
     revalidate_on: [a new torchvision release that changes the URL, a catalog review, a trigger event in the catalog]
 
@@ -124,8 +124,8 @@ offline_packages:
   # rotation and re-pinning dates set at import. The checker fails a pin due within 60
   # days of the clock with no re-pin scheduled, so expiry never causes an outage.
   pins:
-    - { destination: spare-station, key: devtest-signing, imported: DATE-PENDING, import_record: filed at import, rotate_by: 2029-09-30, approved_by: ISSO }
-    - { destination: spare-station, key: fleet-signing, imported: DATE-PENDING, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
-    - { destination: spare-aircraft, key: fleet-signing, imported: DATE-PENDING, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
+    - { destination: spare-station, key: devtest-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2029-09-30, approved_by: ISSO }
+    - { destination: spare-station, key: fleet-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
+    - { destination: spare-aircraft, key: fleet-signing, imported: 2028-09-28, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
   # The Phase 2 spares package is a test model that passed Certification to Field's gate.
   spares_trial: { model: A test detection model, gate: AP-4.5, status: planned }

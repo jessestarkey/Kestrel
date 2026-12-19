@@ -15,8 +15,8 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ConMon Version | 1.1 |
-| Date | 2028-07-18 |
+| ConMon Version | 1.2 |
+| Date | 2028-09-29 |
 | Prepared By | KESTREL ISSM, with the Platform Team and the Security Team as owners of the monitoring tools |
 | Approved By | The AO, as the interim plan, on 2027-11-27 |
 | Source SADD Version | 1.0 |
@@ -31,6 +31,7 @@ This plan sets what KESTREL monitors, how often each control is checked and asse
 | 0.1 | 2026-11-25 | KESTREL ISSM | Initial draft, marking the metrics that form the interim plan for Phase 1 |
 | 1.0 | 2027-11-27 | KESTREL ISSM | Re-dated the tailoring action 3 metric to 2028-12-31, started each metric in its producing outcome's phase, named who schedules checks before CO-1.2 exists, and approved by the AO as the interim plan |
 | 1.1 | 2028-07-18 | KESTREL ISSM | The first annual review. Read all 36 metrics, set the yearly review in Section 5, and proposed six changes for the full plan |
+| 1.2 | 2028-09-29 | KESTREL ISSM | Added the compliance status store and the tracking of each compliance finding to Section 4 |
 
 ---
 
@@ -156,7 +157,7 @@ The Security Team has confirmed it can staff these frequencies. A frequency nobo
 
 **From failed check to finding.** A failed check opens a Jira Service Management ticket to the asset's owning team. The ticket carries the VPMP deadline for its severity. A finding that will miss its deadline becomes a POA&M item in eMASS before the deadline passes. Plan of Action and Milestones (`RK-1.8`) governs it. An ISSO closes a finding only after verifying the fix by the original check.
 
-**One compliance status store.** *Traces to CO-1.2.1, CO-1.2.2, and CO-1.2.3.* Every hour, the last step of the configuration drift job takes each evaluation's machine-readable result into one store, keyed to the asset and the baseline it was checked against. It reads Azure Policy states, compliant and not, and the STIG checklists the ISSOs accepted in STIG Manager, and it can also read OpenSCAP ARF, kube-bench, and fleet results entered by hand. An asset in the inventory with no result inside its surface's window reads stale, so a scanner that stops reporting never shows a clean view. A rule that passed and now fails, or a newly covered rule that fails, alerts the asset's owning team. A rule that keeps failing raises nothing new. Fleet drift alerts the owner and stops there, with no automated correction.
+**One compliance status store.** *Traces to CO-1.2.1, CO-1.2.2, and CO-1.2.3.* Every hour, the last step of the configuration drift job takes each evaluation's machine-readable result into one store. The store keys each result to the asset and the baseline it was checked against. It reads Azure Policy states, compliant and not, and the STIG checklists the ISSOs accepted in STIG Manager, and it can also read OpenSCAP ARF, kube-bench, and fleet results entered by hand. An asset in the inventory with no result inside its surface's window reads stale, so a scanner that stops reporting never shows a clean view. A rule that passed and now fails, or a newly covered rule that fails, alerts the asset's owning team. A rule that keeps failing raises nothing new. Fleet drift alerts the owner and stops there, with no automated correction.
 
 **Tracking each finding.** Every non-compliant finding goes into the [compliance finding register](https://github.com/jessestarkey/Kestrel/blob/main/infra/compliance/findings.yaml) and ends as fixed, deviated, or accepted. Its deadline is the configuration monitoring deadline for its severity. A fix is verified by an ISSO through a rescan. A deviation cites its entry in a register the policy exception index lists, and an acceptance cites a granted risk acceptance. A finding that will miss its deadline binds to the POA&M item that owns it, and the register holds no milestones of its own. ASD STIG findings in fielded applications stay with STIG Risk Tracking (`AP-5.2`).
 

@@ -6,7 +6,7 @@
 |---|---|
 | Party | The performer's endpoint team, under the performer agreement and KESTREL-ISA-2027-03 |
 | Delivered | The rollout of the IDE plugin register's extensions and managed settings, and a coverage report of the laptops used for KESTREL work |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-28 |
 | Received by | ISSO Priya Raman, with PMO ISSE Jordan Ellery |
 | Unblocks | AP-2.1.1 |
 

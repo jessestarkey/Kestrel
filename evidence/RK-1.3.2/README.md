@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-1.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [RK-1.3](https://github.com/jessestarkey/Kestrel/issues/1512) |
+| Issue | [#1514](https://github.com/jessestarkey/Kestrel/issues/1514) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-141](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-3 (partial) |
 
 ## What Was Done
@@ -25,5 +25,5 @@ Every entry is assigned to one named person. Owen Pritchard holds the Platform T
 
 ## How It Was Verified
 
-- The check fails when an owner is a team, when anyone but the owner records an update, when an open entry has gone 35 days without one, and when a risk the program cannot own is not escalated.
+- The check fails when an owner is a team, or when anyone but the owner records an update. It also fails when an open entry has gone 35 days without one, and when a risk the program cannot own is not escalated.
 - Its test confirms each of these is rejected.

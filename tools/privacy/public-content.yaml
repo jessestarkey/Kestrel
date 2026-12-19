@@ -14,9 +14,9 @@ posters:
   - name: Jordan Ellery
     role: PMO ISSE
     designated_by: Dana Whitfield, program manager
-    designated: DATE-PENDING
+    designated: 2028-09-28
     briefing: Public release, OPSEC, and foreign disclosure briefing, given by the OPSEC program manager
-    briefed: DATE-PENDING
+    briefed: 2028-09-28
 
 # The reviews every item passes before it is posted, and again before a change to it.
 reviews_required:
@@ -42,10 +42,10 @@ items:
     content: tools/privacy/public/vdp-listing.md
     poster: Jordan Ellery
     reviews:
-      - { kind: opsec, by: Nadia Kowalczyk, date: DATE-PENDING, result: cleared }
-      - { kind: foreign-disclosure, by: Victor Alvarado, date: DATE-PENDING, result: cleared }
+      - { kind: opsec, by: Nadia Kowalczyk, date: 2028-09-28, result: cleared }
+      - { kind: foreign-disclosure, by: Victor Alvarado, date: 2028-09-28, result: cleared }
     # Posted when DC3 enrolled KESTREL in the Vulnerability Disclosure Program, recorded
     # in the AP-5.10.1 evidence. Its first yearly recheck follows twelve months later.
-    posted: DATE-PENDING
+    posted: 2028-09-28
     rechecks: []
     removed: []

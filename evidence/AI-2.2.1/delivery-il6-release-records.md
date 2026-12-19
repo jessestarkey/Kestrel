@@ -6,7 +6,7 @@
 |---|---|
 | Party | The IL6 enclave's owner, under the interconnection agreement |
 | Delivered | Confirmation that every model correction the enclave releases to IL5 carries its release record ID (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-09-28 |
 | Received by | Data Team lead |
 | Unblocks | AI-2.2.1 |
 

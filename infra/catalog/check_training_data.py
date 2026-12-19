@@ -121,8 +121,9 @@ def check(d):
 
     # (7)
     rt = snap['retention']
-    row = next((l for l in d['dmp'].splitlines() if l.startswith(f"| {rt.get('dmp_row')} |")), '')
-    if 'While any certified model traces to it' not in row:
+    # The DMP has more than one table keyed by CCSD row, so look for the retention row by its rule.
+    rows = [l for l in d['dmp'].splitlines() if l.startswith(f"| {rt.get('dmp_row')} |")]
+    if not any('While any certified model traces to it' in l for l in rows):
         errors.append('(7) retention must follow DMP row 7, kept while any certified model traces to it')
     for r in rt.get('retired') or []:
         if not r.get('snapshot') or not r.get('approved_by') or not r.get('date') or r.get('in_service_models') != []:

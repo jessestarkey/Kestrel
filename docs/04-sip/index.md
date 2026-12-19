@@ -101,16 +101,16 @@ Each record's status is its story's status on the board, from the board snapshot
 | Protect | [ID: Identity](02-identity.md) | 32 | 141 | 6 | 5 | 0 | 21 |
 | Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 6 | 4 | 0 | 19 |
 | Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 7 | 1 | 0 | 20 |
-| Protect | [AP: Application](05-application.md) | 55 | 152 | 16 | 1 | 0 | 38 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 59 | 1 | 0 | 20 |
-| Protect | [DA: Data](07-data.md) | 27 | 83 | 4 | 2 | 0 | 21 |
-| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 10 | 4 | 0 | 6 |
-| Operate | [RS: Response](09-response.md) | 20 | 62 | 16 | 1 | 0 | 3 |
+| Protect | [AP: Application](05-application.md) | 55 | 152 | 10 | 3 | 0 | 42 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 51 | 2 | 0 | 27 |
+| Protect | [DA: Data](07-data.md) | 27 | 83 | 3 | 2 | 0 | 22 |
+| Operate | [DE: Detection](08-detection.md) | 20 | 97 | 10 | 3 | 0 | 7 |
+| Operate | [RS: Response](09-response.md) | 20 | 62 | 13 | 3 | 0 | 4 |
 | Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 4 | 0 | 0 | 12 |
 | Manage | [GV: Governance](11-governance.md) | 34 | 123 | 9 | 6 | 0 | 19 |
-| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 8 | 1 | 0 | 5 |
-| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 7 | 1 | 0 | 2 |
-| | **Total** | **365** | **1204** | **152** | **27** | **0** | **186** |
+| Manage | [RK: Risk](12-risk.md) | 14 | 45 | 7 | 2 | 0 | 5 |
+| Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 6 | 1 | 0 | 3 |
+| | **Total** | **365** | **1204** | **132** | **32** | **0** | **201** |
 
 ---
 

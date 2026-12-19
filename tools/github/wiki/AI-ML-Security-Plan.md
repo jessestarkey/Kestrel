@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.5 |
-| Date | 2028-09-11 |
+| AISP Version | 1.6 |
+| Date | 2028-09-29 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -37,6 +37,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.3 | 2028-08-05 | ML Team lead, with the PMO ISSE | Added the training pipeline rules and their deviations to Section 6 |
 | 1.4 | 2028-08-24 | ML Team lead, with the PMO ISSE | Added rule TR-10 and the training environment, access, network, and model artifact controls to Section 6 |
 | 1.5 | 2028-09-11 | ML Team lead, with the PMO ISSE | Recorded the first annual review. Added platform model expiry to Section 1, selection evidence and the catalog lifecycle to Section 2, the AI threat taxonomy and design gate to Section 4, and experiment tracking to Section 6 |
+| 1.6 | 2028-09-29 | ML Team lead, with the PMO ISSE | Added the privacy requirements baseline to Section 1, outside model APIs to Section 2, the robustness register to Section 3, and model provenance, reference models, annotations, snapshots, and offline packages to Section 6 |
 
 ---
 
@@ -80,9 +81,9 @@ The answers are self-reported and unverified. Each option maps onto the tier cri
 
 **The expiry rule.** A platform model's removal review falls no more than 180 days after the board admits it. If no use case is certified on it by then, the board reviews it for removal. The use case inventory's check then fails from the day after the date until the board records a removal or a new date. A model therefore cannot stay in the program without an owner and a use.
 
-**Regimes in scope.** *Traces to AI-1.2.1.* Training and inference data are CUI. Payload vendor data falls under each vendor's data rights terms, so vendor A and B data never share a training set. The Privacy Act applies to any record of a person, though KESTREL's models make no decision about individuals. The privacy officer derives the requirements below from the label set and the PIA, so a category is personal whenever one of its CCSD rows carries the General Privacy category or draws on a PIA collection.
+**Regimes in scope.** *Traces to AI-1.2.1.* Training and inference data are CUI. Payload vendor data falls under each vendor's data rights terms, so vendor A and B data never share a training set. The Privacy Act applies to any record of a person, though KESTREL's models make no decision about individuals. The privacy officer derives the requirements below from the label set and the PIA. A category is personal whenever one of its CCSD rows carries the General Privacy category or draws on a PIA collection.
 
-**Privacy requirements.** Incidental imagery of people is the main personal information a model reads. The requirements are held in [`requirements.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/requirements.yaml), and the list and table below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/plans.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/check_requirements.py) fails when a category's personal marking differs from its labels, when an approved use case reads no category, or when a personal category has neither a technique nor a requirement it is kept under.
+**Privacy requirements.** Incidental imagery of people is the main personal information a model reads. The requirements are held in [`requirements.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/requirements.yaml), and the list and table below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/plans.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/check_requirements.py) fails when a category's personal marking differs from its labels, or when an approved use case reads no category. It also fails when a personal category has neither a technique nor a requirement it is kept under.
 
 <!-- privacy-requirements:start -->
 1. No model is trained to identify, track, or re-identify individuals. *(Verified under `AI-5.6`.)*

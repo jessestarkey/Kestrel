@@ -55,16 +55,16 @@ platforms:
     refresh:
       to: The PostgreSQL release the next Ansible Automation Platform version supports, moved with that upgrade
       starts: 2028-04-01
-      completes: 2028-09-30
+      completes: 2028-12-31
       owner: IT Operations
       record: A change under CMP Section 2
     # Refresh planning found this one already past support. It is carried until the
     # upgrade under risk acceptance ACC-2028-004, extended on 2028-06-27 when the upgrade
-    # moved from 2028-06-30 to 2028-09-30.
+    # moved from 2028-06-30 to 2028-09-30, and by the AO on 2028-09-26 when it moved to 2028-12-31.
     kept_past_support:
       by: ACC-2028-004
       offsetting: [pg_hba.conf admits only the controller nodes, The host sits in the management segment, pgaudit records DDL and role changes]
-      until: 2028-09-30
+      until: 2028-12-31
 
   - platform: Microsoft SQL Server 2022
     assets: Keyfactor Command's database

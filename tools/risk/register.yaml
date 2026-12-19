@@ -71,11 +71,11 @@ risks:
     owner_role: Platform Team lead
     program_owned: true
     poam: [POAM-2028-002]
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-03-31
     status: treating
     updates:
-      - { date: DATE-PENDING, by: Owen Pritchard, status: treating, note: Entered from the POA&M because the slip puts ATO condition C2 at risk. The backup milestone is due 2028-09-30 }
+      - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: Entered from the POA&M because the slip puts ATO condition C2 at risk. The backup milestone is due 2028-09-30 }
   - id: RISK-2028-002
     risk: Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing
     source: { route: poam, ref: POAM-2028-003 }
@@ -89,11 +89,11 @@ risks:
     owner_role: ISSO, for the Security Team
     program_owned: true
     poam: [POAM-2028-003]
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-03-31
     status: treating
     updates:
-      - { date: DATE-PENDING, by: Kendra Voss, status: treating, note: The estate scan that names each module is due 2028-10-12 }
+      - { date: 2028-09-28, by: Kendra Voss, status: treating, note: The estate scan that names each module is due 2028-10-12 }
   - id: RISK-2028-003
     risk: Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined
     source: { route: poam, ref: POAM-2028-004 }
@@ -107,11 +107,11 @@ risks:
     owner_role: PMO ISSE
     program_owned: true
     poam: [POAM-2028-004]
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-03-31
     status: treating
     updates:
-      - { date: DATE-PENDING, by: Jordan Ellery, status: treating, note: The POA&M item is Delayed after two rebaselines. The seven platform models are due 2028-10-31 }
+      - { date: 2028-09-28, by: Jordan Ellery, status: treating, note: The POA&M item is Delayed after two rebaselines. The seven platform models are due 2028-10-31 }
   - id: RISK-2028-004
     risk: Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing
     source: { route: threat-model, ref: TM-001 }
@@ -125,11 +125,11 @@ risks:
     owner_role: Platform Team lead
     program_owned: true
     poam: [POAM-2028-005]
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-03-31
     status: treating
     updates:
-      - { date: DATE-PENDING, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
+      - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
   - id: RISK-2028-005
     risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
     source: { route: risk-acceptance, ref: ACC-2028-001 }
@@ -143,11 +143,11 @@ risks:
     owner_role: Platform Team lead
     program_owned: true
     acceptance: ACC-2028-001
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-02-28
     status: accepted
     updates:
-      - { date: DATE-PENDING, by: Owen Pritchard, status: accepted, note: Carried under the acceptance until it expires on 2029-02-28 }
+      - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Carried under the acceptance until it expires on 2029-02-28 }
   - id: RISK-2028-006
     risk: Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends
     source: { route: risk-acceptance, ref: ACC-2028-002 }
@@ -161,11 +161,11 @@ risks:
     owner_role: Platform Team lead
     program_owned: true
     acceptance: ACC-2028-002
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-03-31
     status: accepted
     updates:
-      - { date: DATE-PENDING, by: Owen Pritchard, status: accepted, note: Token binding under ID-2.6.6 retires it in Phase 2 }
+      - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Token binding under ID-2.6.6 retires it in Phase 2 }
   - id: RISK-2028-007
     risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it
     source: { route: risk-acceptance, ref: ACC-2028-003 }
@@ -179,11 +179,11 @@ risks:
     owner_role: ISSO, for the Security Team
     program_owned: true
     acceptance: ACC-2028-003
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-03-31
     status: accepted
     updates:
-      - { date: DATE-PENDING, by: Kendra Voss, status: accepted, note: Above the mission data tier's carried bands, so the AO holds it. PLAT-1219 records the disposition }
+      - { date: 2028-09-28, by: Kendra Voss, status: accepted, note: Above the mission data tier's carried bands, so the AO holds it. PLAT-1219 records the disposition }
   - id: RISK-2028-008
     risk: A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade
     source: { route: risk-acceptance, ref: ACC-2028-004 }
@@ -197,8 +197,8 @@ risks:
     owner_role: IT Operations lead
     program_owned: true
     acceptance: ACC-2028-004
-    opened: DATE-PENDING
+    opened: 2028-09-28
     review_date: 2029-03-31
     status: accepted
     updates:
-      - { date: DATE-PENDING, by: Marisol Vega, status: accepted, note: The Ansible Automation Platform upgrade retires it }
+      - { date: 2028-09-28, by: Marisol Vega, status: accepted, note: The Ansible Automation Platform upgrade retires it }

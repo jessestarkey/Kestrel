@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AP-5.7](https://github.com/jessestarkey/Kestrel/issues/664) |
+| Issue | [#666](https://github.com/jessestarkey/Kestrel/issues/666) |
 | Performed by | Security Team (Kendra Voss, ISSO) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-140](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None of its own, since Shadow/Undocumented API Discovery carries the outcome's mappings |
 
 ## What Was Done
@@ -31,4 +31,4 @@ The alert triage endpoint's authentication is recorded as unknown, with SEC-2101
 ## How It Was Verified
 
 - The inventory check confirms every application whose intake shows an API has an entry with the recorded schema and the record's owner, and that partner product routes equal the OpenAPI paths.
-- Its test rejects 16 broken copies, among them an owner outside the tagging framework, a type that is not a CCSD row, an unknown method with no task, and a gateway API missing from the inventory.
+- Its test rejects 16 broken copies, among them an owner outside the tagging framework and a type that is not a CCSD row. Others include an unknown method with no task, and a gateway API missing from the inventory.

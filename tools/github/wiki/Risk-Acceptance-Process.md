@@ -110,10 +110,10 @@ Generated from the register. The authority is the role that made the latest deci
 <!-- acceptances:start -->
 | ID | Risk | Source | Owner | Rating | Decided by | Decided | Expires | Extensions | Last re-review | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ACC-2028-001 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating, and read or alter attachments that hold plans and runbooks. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-03-27 | 2029-02-28 | 0 | 2028-06-27, continue | Granted |
-| ACC-2028-002 | Confluence's session cookie is not bound to the device that signed in, so a cookie stolen from an endpoint works from another host until the session ends. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-03-27 | 2028-12-31 | 0 | 2028-06-27, continue | Granted |
-| ACC-2028-003 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it during an incident without knowing it cuts every user off from Confluence and the other applications behind it. | Threat model, TM-001 | Security Team | Moderate (2 x 4) | The government AO | 2028-03-27 | 2028-09-30 | 1 | 2028-06-27, extend | Granted |
-| ACC-2028-004 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the platform upgrade. | Other, DI-2.3.3 refresh forecast | IT Operations | Low (2 x 3) | The PMO ISSE | 2028-05-12 | 2028-09-30 | 1 | 2028-06-27, extend | Granted |
+| ACC-2028-001 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating, and read or alter attachments that hold plans and runbooks. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-03-27 | 2029-02-28 | 0 | 2028-09-26, continue | Granted |
+| ACC-2028-002 | Confluence's session cookie is not bound to the device that signed in, so a cookie stolen from an endpoint works from another host until the session ends. | Threat model, TM-001 | Platform Team | Low (2 x 3) | The PMO ISSE | 2028-03-27 | 2028-12-31 | 0 | 2028-09-26, continue | Granted |
+| ACC-2028-003 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it during an incident without knowing it cuts every user off from Confluence and the other applications behind it. | Threat model, TM-001 | Security Team | Moderate (2 x 4) | The government AO | 2028-03-27 | 2028-09-30 | 1 | 2028-09-26, continue | Granted |
+| ACC-2028-004 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the platform upgrade. | Other, DI-2.3.3 refresh forecast | IT Operations | Low (2 x 3) | The PMO ISSE | 2028-05-12 | 2028-12-31 | 2 | 2028-09-26, extend | Granted |
 <!-- acceptances:end -->
 
 ---

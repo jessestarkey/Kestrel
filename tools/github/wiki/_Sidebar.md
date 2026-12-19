@@ -30,6 +30,7 @@
 - [Privacy Impact Assessment](Privacy-Impact-Assessment)
 - [Risk Management Program Charter](Risk-Management-Program-Charter)
 - [Risk Acceptance Process](Risk-Acceptance-Process)
+- [Risk Register](Risk-Register)
 
 **Records**
 

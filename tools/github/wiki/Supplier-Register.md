@@ -20,8 +20,8 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | Contrast Security | C19 | Mission data | 1 | Proceed with conditions | Not yet | 2028-12-06 |
 | CyberArk (Palo Alto Networks, since February 2026) | C07 | Keys | 1 | Proceed | 2027-06-14 | 2029-05-12 |
 | Entrust | C10 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-01 |
-| GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2028-09-20 |
-| JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2028-09-22 |
+| GitLab | C04 | Builds | 1 | Proceed | 2027-10-25 | 2029-09-19 |
+| JFrog | C05 | Builds | 1 | Proceed with conditions | 2027-10-25 | 2029-09-21 |
 | Keyfactor | C11 | Keys | 1 | Proceed | 2027-07-12 | 2029-06-02 |
 | Microsoft | C02 | Mission data, builds | 1 | Proceed | 2027-03-15 | 2029-02-10 |
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2029-04-20 |

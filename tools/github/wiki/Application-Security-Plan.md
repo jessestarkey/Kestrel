@@ -15,8 +15,8 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| ASP Version | 1.17 |
-| Date | 2028-09-11 |
+| ASP Version | 1.18 |
+| Date | 2028-09-29 |
 | Prepared By | PMO ISSE, with the Platform Team for the pipeline sections, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -47,6 +47,7 @@ This plan sets how KESTREL's software is taken in, designed, written, reviewed, 
 | 1.15 | 2028-08-05 | PMO ISSE, with the Platform Team | Added threat model staleness to Section 2 and the paved road to Section 3 |
 | 1.16 | 2028-08-24 | PMO ISSE, with the Platform Team | Added the package quarantine window, base image staleness, and network policy changes to Section 3, STIG risk tracking, deployment inventory, and registry retention to Section 5, and runtime secrets to Section 6 |
 | 1.17 | 2028-09-11 | PMO ISSE, with the Platform Team | Added evidence collection, freshness tracking, and export to Section 6 |
+| 1.18 | 2028-09-29 | PMO ISSE, with the Platform Team | Added IDE security tools, external services and client-side code, adversarial code review, architecture risk tracking, and the runtime API inventory to Sections 2 to 5, and rewrote the vulnerability disclosure program in Section 6 |
 
 ---
 
@@ -331,7 +332,7 @@ Each criterion is checkable from the change itself, in two ways. First, it names
 
 **Who reviews.** A designated reviewer from outside the authoring team. A Security Team member is designated after three reviews done alongside a designated reviewer, and the criteria file lists each one with their shadow reviews. The ISSM designated the first two Security Team reviewers when the process began. The PMO ISSE reviews the Security Team's own high-risk changes, since a reviewer never sits in the authoring team.
 
-**What the reviewer tries.** The reviewer reads the change as an attacker would. They try to bypass the control it implements, chain it with weaknesses already in the threat model or the scanners' results, and abuse logic the scanners cannot see, such as order of operations and trust in inputs. For an agent tool, they also try to make the agent misuse it through its instructions or the content it reads. Any AI-assisted analysis runs on a model hosted in ML Prod. Code the coding agent wrote gets the same review as any other change.
+**What the reviewer tries.** The reviewer reads the change as an attacker would. They try to bypass the control it implements, and to chain it with weaknesses already in the threat model or the scanners' results. They also abuse logic the scanners cannot see, such as order of operations and trust in inputs. For an agent tool, they also try to make the agent misuse it through its instructions or the content it reads. Any AI-assisted analysis runs on a model hosted in ML Prod. Code the coding agent wrote gets the same review as any other change.
 
 **The record.** The reviewer approves and leaves a review note on the merge request, opening with the heading `## Adversarial review`. The note names each criterion the change met and lists every attempt, settled as sound or as a finding. Recording what held up matters as much as what failed, since it shows later what the review covered. Each finding is either fixed in the same merge request or settled as a ticket. The job reads the note and passes only when the approval comes from a designated reviewer outside the authoring team, who is not the author, and the note is complete. The reviewer then re-runs the job.
 

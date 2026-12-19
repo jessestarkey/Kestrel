@@ -15,7 +15,7 @@ Each activity files a record when its work is done. After each merge, the filing
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | CO-1.1: Regulatory Compliance Mapping | Planned | None | [CO-1.1](../04-sip/13-compliance.md#co-11-regulatory-compliance-mapping) | Compliance Program Plan [Section 1](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#1-regulatory-and-framework-requirement-mapping), [its appendix](https://github.com/jessestarkey/Kestrel/wiki/Compliance-Program-Plan#appendix-reference-data-and-live-registers) |
-| CO-1.2: Automated Technical Control Compliance Monitoring | Planned | CA-7(6) | [CO-1.2](../04-sip/13-compliance.md#co-12-automated-technical-control-compliance-monitoring) |  |
+| CO-1.2: Automated Technical Control Compliance Monitoring | Currently Does | CA-7(6) | [CO-1.2](../04-sip/13-compliance.md#co-12-automated-technical-control-compliance-monitoring) |  |
 | CO-1.3: Compliance Evidence Collection and Retention | Partially Does | SI-12, PM-6 | [CO-1.3](../04-sip/13-compliance.md#co-13-compliance-evidence-collection-and-retention) |  |
 
 ## CO-2: Continuous Monitoring Program

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-1.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [RS-1.3](https://github.com/jessestarkey/Kestrel/issues/1210) |
+| Issue | [#1213](https://github.com/jessestarkey/Kestrel/issues/1213) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-138](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-3(3) (full), IR-3(2) (full) |
 
 ## What Was Done
@@ -28,5 +28,5 @@ The register yields four measures: items open, items overdue, the oldest item's 
 
 ## How It Was Verified
 
-- The check confirms each item comes from a scheduled exercise or an incident record, aims at a target that exists for its kind, has a team owner and dates in order, and records its closing change once closed.
-- Its test first proves a valid item passes, then rejects an item from an exercise never scheduled, one aimed at a missing IRP section, one owned by a person, one due before it opened, and a closed item with no closing change.
+- The check confirms each item comes from a scheduled exercise or an incident record, and aims at a target that exists for its kind. It also confirms each has a team owner and dates in order, and records its closing change once closed.
+- Its test first proves a valid item passes. It then rejects an item from an exercise never scheduled, one aimed at a missing IRP section, one owned by a person, one due before it opened, and a closed item with no closing change.

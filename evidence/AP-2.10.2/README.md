@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-2.10](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AP-2.10](https://github.com/jessestarkey/Kestrel/issues/539) |
+| Issue | [#541](https://github.com/jessestarkey/Kestrel/issues/541) |
 | Performed by | Security Team (ISSM Marcus Oyelaran), with the PMO ISSE |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-140](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-11(4) (full), the body of code it applies to |
 
 ## What Was Done
 
-The ISSM and the PMO ISSE set six criteria for a high-risk change: authentication and sessions, cryptography, partner release logic, the code that keeps payload vendor A and B data apart, any tool an AI agent can call, and a new trust boundary or parser of untrusted input. Each names the paths it covers and the patterns in added lines that also meet it.
+The ISSM and the PMO ISSE set six criteria for a high-risk change. They are authentication and sessions, cryptography, partner release logic, and the code that keeps payload vendor A and B data apart. The last two are any tool an AI agent can call, and a new trust boundary or parser of untrusted input. Each names the paths it covers and the patterns in added lines that also meet it.
 
 The paths form a required CODEOWNERS section, so GitLab holds every matching merge request for an adversarial reviewer. The patterns catch a high-risk change outside those paths. The criteria are reviewed each year against the threat models and the findings, with the first review due 2029-08-31.
 

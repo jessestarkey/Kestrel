@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DE-3.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [DE-3.1](https://github.com/jessestarkey/Kestrel/issues/1177) |
+| Issue | [#1181](https://github.com/jessestarkey/Kestrel/issues/1181) |
 | Performed by | Security Team, with the Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-138](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-4(12) (partial) |
 
 ## What Was Done
@@ -18,7 +18,7 @@ Every finding Splunk Enterprise Security raises now goes to Splunk SOAR through 
 
 These five actions are the only ones allowed before an analyst reads a finding. None of them changes a system KESTREL operates, so each runs under the IRP Section 5 row for actions with no disruption, which runs unattended. Isolation, account disablement, workload quarantine, and identity suspension are held for after an analyst reads the finding, under Automated Containment and Isolation Procedures. The register names each held action, and a playbook that names one fails the check.
 
-Fleet and ground segment detections take no automated action at all. A detection is human only when it searches the ot index or sits in one of the three ground segment detection files, which covers detections that watch fleet systems through another index, such as the ground segment's credential checkouts. Five detections are human only today, and 168 send their findings to SOAR.
+Fleet and ground segment detections take no automated action at all. A detection is human only when it searches the ot index or sits in one of the three ground segment detection files. The files cover detections that watch fleet systems through another index, such as the ground segment's credential checkouts. Five detections are human only today, and 168 send their findings to SOAR.
 
 render.py writes each detection's SOAR settings from the register, so the rendered correlation searches and the design cannot differ. Splunk documents the Send to SOAR action, its sendtophantom command, and its server, severity, sensitivity, label, and container name parameters on the App for SOAR Export's adaptive response page. The page does not give the savedsearches.conf form, so the action.sendtophantom keys follow Splunk's standard alert action convention and are confirmed on the live search head.
 
@@ -40,4 +40,4 @@ Items to confirm on a live system:
 
 - The check confirms that only enrichment, ticketing, tagging, suppression, and notification run before an analyst, each under an IRP Section 5 row with no disruption that runs unattended. It also confirms every severity selects one playbook and every playbook takes only allowed actions.
 - It confirms the ot index is human only, and that every rendered detection either sends nothing to SOAR, for a fleet detection, or sends its finding to the named server with its severity's label.
-- Its test rejects isolation allowed before an analyst, an action under a row the IRP lacks or a disruptive one, a playbook taking a held action, a severity with no playbook or two, a fleet detection sent to SOAR, a rendered detection with no SOAR action, and an IRP whose enrichment row needs approval.
+- Its test rejects isolation allowed before an analyst, an action under a row the IRP lacks or a disruptive one, and a playbook taking a held action. It also rejects a severity with no playbook or two, and a fleet detection sent to SOAR. The last cases are a rendered detection with no SOAR action, and an IRP whose enrichment row needs approval.

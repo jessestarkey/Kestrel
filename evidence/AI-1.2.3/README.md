@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AI-1.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AI-1.2](https://github.com/jessestarkey/Kestrel/issues/696) |
+| Issue | [#699](https://github.com/jessestarkey/Kestrel/issues/699) |
 | Performed by | Program Office (privacy officer) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-141](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PT-2 (partial) |
 
 ## What Was Done
 
-The privacy requirement set is baselined as version 1.0. Four signatories reviewed it: Mei Hartigan as privacy officer, Samuel Okafor as program legal counsel, Ingrid Solberg as ML Team lead, and Marcus Oyelaran as ISSM. The privacy officer is a required signatory, since confirming the PT-2 authority determination is that role's. The Configuration Control Board approved it under CCB-PENDING.
+The privacy requirement set is baselined as version 1.0. Four signatories reviewed it: Mei Hartigan as privacy officer, Samuel Okafor as program legal counsel, Ingrid Solberg as ML Team lead, and Marcus Oyelaran as ISSM. The privacy officer is a required signatory, since confirming the PT-2 authority determination is that role's. The Configuration Control Board approved it under [CCB-2027-141](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log).
 
 The baseline records a SHA-256 digest of the regimes, categories, and requirements. A changed requirement therefore fails the check until a new version is approved and its digest recorded, and the superseded version stays in the history. Training set approvals, the training data privacy controls, privacy-attack testing, and inference-time PII handling each cite the baseline version they were measured against.
 

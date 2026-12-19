@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.5 |
-| Date | 2028-09-11 |
+| IRP Version | 1.6 |
+| Date | 2028-09-29 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -37,6 +37,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.3 | 2028-07-18 | KESTREL ISSM | Added ending remote desktop sessions during an incident to Section 5 |
 | 1.4 | 2028-08-24 | KESTREL ISSM | Added data service threat findings to Section 2 |
 | 1.5 | 2028-09-11 | KESTREL ISSM | Recorded the first annual review. Added business impact ratings, the lost aircraft type, and the response runbooks to Section 2, and CSSP advisories and assistance to Section 8 |
+| 1.6 | 2028-09-29 | KESTREL ISSM | Added provider security contacts to Section 3, the actions taken before an analyst reads a finding to Section 5, and exercises and the improvement register to Section 7 |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -161,7 +162,7 @@ A false positive goes back to the Security Team, who tune the detection or its t
 
 **Who speaks for the program.** Only the program manager speaks for KESTREL outside the reporting chain. The program office's public affairs officer reviews each statement first. No responder speaks to the press or posts about an incident.
 
-**Provider security contacts.** *Traces to RS-1.4.1 and RS-1.4.2.* Every security contact KESTREL keeps with an outside provider is a monitored role address, never a person's mailbox, so a provider's notice still lands when someone is away. The [contact register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/contacts.yaml) lists each one, including Defender for Cloud's contact on the hub and every spoke subscription, which the landing zone code sets to the Security Team's address and the CSSP's operations center. Subscription owners are not mailed, since they are named people. The other contacts sit in the Entra ID tenant, the Azure support agreement, and the vendors' advisory portals. The ISSM reviews them each quarter and whenever the Security Team's rotation changes. Each review sends a test message to every address and records who answered, and a contact that reaches nobody is fixed that day.
+**Provider security contacts.** *Traces to RS-1.4.1 and RS-1.4.2.* Every security contact KESTREL keeps with an outside provider is a monitored role address, never a person's mailbox. A provider's notice then still lands when someone is away. The [contact register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/contacts.yaml) lists each one, including Defender for Cloud's contact on the hub and every spoke subscription, which the landing zone code sets to the Security Team's address and the CSSP's operations center. Subscription owners are not mailed, since they are named people. The other contacts sit in the Entra ID tenant, the Azure support agreement, and the vendors' advisory portals. The ISSM reviews them each quarter and whenever the Security Team's rotation changes. Each review sends a test message to every address and records who answered, and a contact that reaches nobody is fixed that day.
 
 **Exchange with the CSSP.** During an incident, the Security Team and the CSSP share indicators, scope, and techniques on the incident record. Indicators also travel as STIX over TAXII on F31, and the Security Team vets each one before use. Both sides handle what they share as CUI.
 
@@ -197,7 +198,7 @@ A false positive goes back to the Security Team, who tune the detection or its t
 
 *Traces to NE-2.7.8, RS-3.1.3, RS-3.3.1, and RS-3.3.2.*
 
-**Before an analyst reads a finding.** *Traces to DE-3.1.4.* Every finding Splunk Enterprise Security raises goes to Splunk SOAR, whose triage playbook for the finding's severity may enrich, tag, open a triage request, join a repeat to the first finding, and page the on-call analyst. Those actions change no system, so they run under the first row below. The [automation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/automation.yaml) lists them, and a check holds every detection to it. Fleet and ground segment findings take no automated action at all.
+**Before an analyst reads a finding.** *Traces to DE-3.1.4.* Every finding Splunk Enterprise Security raises goes to Splunk SOAR. The triage playbook for the finding's severity may enrich, tag, open a triage request, join a repeat to the first finding, and page the on-call analyst. Those actions change no system, so they run under the first row below. The [automation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/automation.yaml) lists them, and a check holds every detection to it. Fleet and ground segment findings take no automated action at all.
 
 **Automated actions.** Splunk SOAR runs each containment playbook and updates the incident record at each step. Its service identity can take only the actions below. It cannot change policy beyond quarantine or touch break-glass accounts, Tier 0, or fleet systems.
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DE-3.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [DE-3.4](https://github.com/jessestarkey/Kestrel/issues/1193) |
+| Issue | [#1197](https://github.com/jessestarkey/Kestrel/issues/1197) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-138](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | AU-8 (full) |
 
 ## What Was Done
@@ -21,7 +21,7 @@ KESTREL requires sub-second timestamps. Eighteen sources record only whole secon
 The work found a gap in the Splunk deployment. The indexers parse what the universal forwarders send, but they did not take kestrel_parsing, so KESTREL's own timestamp settings applied only to records arriving through the heavy forwarders. The deployment playbook now stages kestrel_parsing to the peers as well. A new detection raises a finding whenever Splunk logs that it could not parse a source's timestamp.
 
 Items to confirm on a live system:
-- The timestamp formats the register marks for confirmation: the APIC, the management controllers, the privileged access vault, the HSM audit log, GitLab's events, PAN-OS high-resolution timestamps, and, when they arrive, the transfer gateway and the ground segment.
+- The register marks these timestamp formats for confirmation: the APIC, the management controllers, the privileged access vault, the HSM audit log, GitLab's events, and PAN-OS high-resolution timestamps. The transfer gateway and the ground segment join them when they arrive.
 - The parser warning's context format, which the parse detection reads.
 
 ## Artifacts
@@ -38,4 +38,4 @@ Items to confirm on a live system:
 ## How It Was Verified
 
 - The check confirms every source has an entry, each is utc, offset, or normalized, each normalized sourcetype is read as UTC, and each whole-second source is flagged. It confirms KESTREL's own formats agree with their entries, the indexers take kestrel_parsing, and the parse detection exists.
-- Its test rejects a missing or unknown source, local time, a normalized source nobody sets to UTC or not read as UTC, an unflagged whole-second source, a literal Z not read as UTC, an offset source with no offset, a whole-second format called sub-second, and indexers without the parsing.
+- Its test rejects a missing or unknown source, local time, and a normalized source nobody sets to UTC or not read as UTC. It also rejects an unflagged whole-second source, a literal Z not read as UTC, and an offset source with no offset. The last cases are a whole-second format called sub-second, and indexers without the parsing.

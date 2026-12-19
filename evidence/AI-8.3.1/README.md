@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AI-8.3](https://github.com/jessestarkey/Kestrel/issues/882) |
+| Issue | [#883](https://github.com/jessestarkey/Kestrel/issues/883) |
 | Performed by | ISSM Marcus Oyelaran, with the ML Team lead |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-139](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-9(5) (partial) |
 
 ## What Was Done

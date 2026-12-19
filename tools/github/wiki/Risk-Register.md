@@ -15,19 +15,20 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 0.1 |
-| Date | DATE-PENDING |
+| Procedure Version | 1.0 |
+| Date | 2028-09-29 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
-| Source SIP Version | 0.18 |
+| Source SIP Version | 1.2 |
 | Classification / Handling | CUI |
 
 ### Version History
 
 | Version | Date | Author | Description of Changes |
 |---|---|---|---|
-| 0.1 | DATE-PENDING | KESTREL ISSM | Initial procedure for Configuration Control Board review |
+| 0.1 | 2028-09-28 | KESTREL ISSM | Initial procedure for Configuration Control Board review |
+| 1.0 | 2028-09-29 | KESTREL ISSM | Approved by the board |
 
 ---
 
@@ -72,7 +73,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2028-09-11):
+**Open entries by rating and age** (as of 2028-09-28):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
@@ -121,7 +122,9 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 
 ## Approval
 
-**Approved By:** Pending. The Configuration Control Board approves version 1.0 under CCB-PENDING.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, in [CCB-2027-141](Configuration-Control-Board-Decision-Log).
+
+**Approval Date:** 2028-09-29.
 
 **Circulated To:** every risk owner, the Security Team, the PMO ISSE, the program manager, and the steering committee.
 

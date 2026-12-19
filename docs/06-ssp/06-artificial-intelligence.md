@@ -27,11 +27,11 @@ Before an onboard model or the agent is fielded, and each year after, it gets an
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AI-1.1: AI Use Case Intake and Onboarding | Currently Does | SA-3 | [AI-1.1](../04-sip/06-artificial-intelligence.md#ai-11-ai-use-case-intake-and-onboarding) | AISP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#1-use-case-intake-and-privacy-requirements) |
-| AI-1.2: Privacy Requirements Definition | Planned | PT-2, PT-3, RA-8, SI-19, SI-19(4), SI-19(6) | [AI-1.2](../04-sip/06-artificial-intelligence.md#ai-12-privacy-requirements-definition) | AISP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#1-use-case-intake-and-privacy-requirements) |
+| AI-1.2: Privacy Requirements Definition | Currently Does | PT-2, PT-3, RA-8, SI-19, SI-19(4), SI-19(6) | [AI-1.2](../04-sip/06-artificial-intelligence.md#ai-12-privacy-requirements-definition) | AISP [Section 1](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#1-use-case-intake-and-privacy-requirements) |
 | AI-1.3: Model Selection and Justification | Currently Does | RA-3(1), SA-4, SR-5(2), SR-6 | [AI-1.3](../04-sip/06-artificial-intelligence.md#ai-13-model-selection-and-justification) | AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance)<br>AI Model Selection Records [the page](https://github.com/jessestarkey/Kestrel/wiki/AI-Model-Selection-Records) |
 | AI-1.4: Approved AI Component Catalog | Currently Does | SA-15 | [AI-1.4](../04-sip/06-artificial-intelligence.md#ai-14-approved-ai-component-catalog) | Approved AI Component Catalog [the page](https://github.com/jessestarkey/Kestrel/wiki/AI-Component-Catalog)<br>AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance) |
-| AI-1.5: Model Provenance and Integrity Verification | Planned | SI-7(15), SR-4, SR-4(3) | [AI-1.5](../04-sip/06-artificial-intelligence.md#ai-15-model-provenance-and-integrity-verification) |  |
-| AI-1.6: Robustness Requirements Definition | Planned | RA-9, SA-15(1) | [AI-1.6](../04-sip/06-artificial-intelligence.md#ai-16-robustness-requirements-definition) | AISP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#3-robustness-requirements-and-cyber-te-methodology) |
+| AI-1.5: Model Provenance and Integrity Verification | Currently Does | SI-7(15), SR-4, SR-4(3) | [AI-1.5](../04-sip/06-artificial-intelligence.md#ai-15-model-provenance-and-integrity-verification) |  |
+| AI-1.6: Robustness Requirements Definition | Currently Does | RA-9, SA-15(1) | [AI-1.6](../04-sip/06-artificial-intelligence.md#ai-16-robustness-requirements-definition) | AISP [Section 3](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#3-robustness-requirements-and-cyber-te-methodology) |
 | AI-1.7: AI Threat Modeling | Currently Does | SA-11(2), SA-15, SA-15(2) | [AI-1.7](../04-sip/06-artificial-intelligence.md#ai-17-ai-threat-modeling) | AISP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#4-ai-threat-modeling-and-abuse-scenarios) |
 | AI-1.8: OT and Safety-Critical AI Governance | Planned | AC-3(2) | [AI-1.8](../04-sip/06-artificial-intelligence.md#ai-18-ot-and-safety-critical-ai-governance) | AI/ML Governance Charter [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Governance-Charter#4-aiml-governance-review-board)<br>AISP [Section 5](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#5-ot-and-safety-critical-ai-risk-assessment-and-architecture) |
 
@@ -52,9 +52,9 @@ Screening has a known limit. It finds statistical anomalies and labels that disa
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
 | AI-2.1: Data Poisoning Prevention and Detection | Planned | SI-7(1), SI-7(5), SI-10(5) | [AI-2.1](../04-sip/06-artificial-intelligence.md#ai-21-data-poisoning-prevention-and-detection) |  |
-| AI-2.2: Label Integrity Verification | Planned | SI-10, SR-6 | [AI-2.2](../04-sip/06-artificial-intelligence.md#ai-22-label-integrity-verification) |  |
+| AI-2.2: Label Integrity Verification | Currently Does | SI-10, SR-6 | [AI-2.2](../04-sip/06-artificial-intelligence.md#ai-22-label-integrity-verification) |  |
 | AI-2.3: Training Data Privacy Controls | Planned | AC-3(11), SI-19, SI-19(4), SI-19(6) | [AI-2.3](../04-sip/06-artificial-intelligence.md#ai-23-training-data-privacy-controls) |  |
-| AI-2.4: Dataset Lineage and Version Control | Planned | AU-10(1), AU-10(2) | [AI-2.4](../04-sip/06-artificial-intelligence.md#ai-24-dataset-lineage-and-version-control) |  |
+| AI-2.4: Dataset Lineage and Version Control | Currently Does | AU-10(1), AU-10(2) | [AI-2.4](../04-sip/06-artificial-intelligence.md#ai-24-dataset-lineage-and-version-control) |  |
 
 ## AI-3: Experimentation
 
@@ -72,7 +72,7 @@ A checkpoint a researcher wants to reuse or share is promoted through a merge re
 |---|---|---|---|---|
 | AI-3.1: Secure Experimentation Environment | Currently Does | SA-3(1), SC-39, AC-6 | [AI-3.1](../04-sip/06-artificial-intelligence.md#ai-31-secure-experimentation-environment) |  |
 | AI-3.2: Experiment Tracking and Reproducibility | Partially Does | CM-2(2), SA-15 | [AI-3.2](../04-sip/06-artificial-intelligence.md#ai-32-experiment-tracking-and-reproducibility) |  |
-| AI-3.3: Signed/Hashed Reference Models | Planned | CM-14, SI-7(15) | [AI-3.3](../04-sip/06-artificial-intelligence.md#ai-33-signedhashed-reference-models) |  |
+| AI-3.3: Signed/Hashed Reference Models | Currently Does | CM-14, SI-7(15) | [AI-3.3](../04-sip/06-artificial-intelligence.md#ai-33-signedhashed-reference-models) |  |
 | AI-3.4: Training Script and Feature-Engineering IP Protection | Planned | AC-3, SI-4 | [AI-3.4](../04-sip/06-artificial-intelligence.md#ai-34-training-script-and-feature-engineering-ip-protection) |  |
 
 ## AI-4: Development and Continuous Integration
@@ -230,7 +230,7 @@ LLM Guard screens entries when they are stored and when they are recalled, and a
 
 The models themselves are protected as files. Model artifacts are encrypted at rest under Key Vault keys in the registry and on serving nodes. Edge models are encrypted under a key rooted in the nShield HSMs and loaded into each aircraft during maintenance, and watermarking them follows in Phase 4. Onboard, they run in each aircraft's trusted execution environment, stored encrypted with keys held in its crypto module. They are zeroized on tamper or loss, so a captured aircraft yields neither weights nor keys. Fleet Operations builds and proves this on a spare aircraft in Phase 2, and applies it across the fleet in Phase 3.
 
-Every model leaving for a disconnected destination travels as a signed ORAS package. It holds the weights, configuration, preprocessing assets, version, AI-BOM, model card, and certification record, with a manifest of each file's SHA-384 digest. The package job signs the manifest with the dev/test key, and each edge package is counter-signed with the fleet signing key in the HSMs after Certification to Field. No public key travels inside a package. The spare station and the spare aircraft verify the signatures against keys pinned through the approved key import, then every digest, before any member loads, and refuse the load on any failure or a missing pin. Fleet Operations proves this on the spares in Phase 2. From Phase 3, the transfer gateway verifies packages before staging them for the IL6 enclave.
+Every model leaving for a disconnected destination travels as a signed ORAS package. It holds the weights, configuration, preprocessing assets, version, AI-BOM, model card, and certification record, with a manifest of each file's SHA-384 digest. The package job signs the manifest with the dev/test key, and each edge package is counter-signed with the fleet signing key in the HSMs after Certification to Field. No public key travels inside a package. Before any member loads, the spare station and the spare aircraft verify the signatures against keys pinned through the approved key import, then every digest. They refuse the load on any failure or a missing pin. Fleet Operations proves this on the spares in Phase 2. From Phase 3, the transfer gateway verifies packages before staging them for the IL6 enclave.
 
 When something goes wrong, each endpoint can return to its previous certified version in minutes. The owning team operates each kill switch directly, while the Security Team and the CSSP trigger one only through the containment playbook. Each aircraft keeps its prior certified edge model. An agent that misbehaves is first limited to read-only drafting, then suspended, and its session record is kept as evidence.
 
@@ -240,7 +240,7 @@ Several of these protections depend on decisions or tools that are not fully in 
 |---|---|---|---|---|
 | AI-8.1: Extraction Abuse Monitoring | Planned | SI-4, SI-4(7) | [AI-8.1](../04-sip/06-artificial-intelligence.md#ai-81-extraction-abuse-monitoring) |  |
 | AI-8.2: API Abuse Protection | Planned | SC-5 | [AI-8.2](../04-sip/06-artificial-intelligence.md#ai-82-api-abuse-protection) |  |
-| AI-8.3: Third-Party/Foundation Model API Dependency Governance | Planned | IA-5(6), SA-9, SA-9(5), SR-6 | [AI-8.3](../04-sip/06-artificial-intelligence.md#ai-83-third-partyfoundation-model-api-dependency-governance) | AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance) |
+| AI-8.3: Third-Party/Foundation Model API Dependency Governance | Partially Does | IA-5(6), SA-9, SA-9(5), SR-6 | [AI-8.3](../04-sip/06-artificial-intelligence.md#ai-83-third-partyfoundation-model-api-dependency-governance) | AISP [Section 2](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#2-model-selection-component-vetting-and-third-party-api-governance) |
 | AI-8.4: Retrieval-Augmented Generation (RAG) and Vector Store Security | Planned | AC-3, AC-16(3), SI-7(1) | [AI-8.4](../04-sip/06-artificial-intelligence.md#ai-84-retrieval-augmented-generation-rag-and-vector-store-security) |  |
 | AI-8.5: Input Validation | Planned | SI-10 | [AI-8.5](../04-sip/06-artificial-intelligence.md#ai-85-input-validation) |  |
 | AI-8.6: Output Validation | Planned | SI-15 | [AI-8.6](../04-sip/06-artificial-intelligence.md#ai-86-output-validation) |  |
@@ -250,7 +250,7 @@ Several of these protections depend on decisions or tools that are not fully in 
 | AI-8.10: System Prompt Governance | Planned | CM-3, CM-2(2), CM-4 | [AI-8.10](../04-sip/06-artificial-intelligence.md#ai-810-system-prompt-governance) |  |
 | AI-8.11: Model Artifact Encryption and Watermarking | Planned | SC-28(1) | [AI-8.11](../04-sip/06-artificial-intelligence.md#ai-811-model-artifact-encryption-and-watermarking) |  |
 | AI-8.12: On-Device Extraction Resistance | Planned | SC-39(1) | [AI-8.12](../04-sip/06-artificial-intelligence.md#ai-812-on-device-extraction-resistance) |  |
-| AI-8.13: Offline/Air-Gapped Model Integrity Verification | Planned | SI-7(6) | [AI-8.13](../04-sip/06-artificial-intelligence.md#ai-813-offlineair-gapped-model-integrity-verification) |  |
+| AI-8.13: Offline/Air-Gapped Model Integrity Verification | Currently Does | SI-7(6) | [AI-8.13](../04-sip/06-artificial-intelligence.md#ai-813-offlineair-gapped-model-integrity-verification) |  |
 | AI-8.14: Rollback/Kill-Switch Mechanism | Planned | CP-10(4), CP-12 | [AI-8.14](../04-sip/06-artificial-intelligence.md#ai-814-rollbackkill-switch-mechanism) |  |
 | AI-8.15: Agent Memory Security | Planned | AC-3, SI-7(1), SI-12 | [AI-8.15](../04-sip/06-artificial-intelligence.md#ai-815-agent-memory-security) | AISP [Section 9](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#9-agent-memory-scopes-and-retention) |
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | STORY-PENDING |
-| Issue | ISSUE-PENDING |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AI-2.2](https://github.com/jessestarkey/Kestrel/issues/729) |
+| Issue | [#730](https://github.com/jessestarkey/Kestrel/issues/730) |
 | Performed by | Data Team lead, with the ML Team lead |
-| Approved by | Configuration Control Board, CCB-PENDING |
+| Approved by | Configuration Control Board, [CCB-2027-139](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-6 (partial) |
 
 ## What Was Done
@@ -30,4 +30,4 @@ The IL6 enclave's owner confirmed that each model correction it releases carries
 
 ## How It Was Verified
 
-- [The training data check](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/check_training_data.py) fails a source with an unregistered feed, one accepted before its feed, one in an unregistered zone, an outside service not in the supplier register, and a review cadence other than annual. [Its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/test_check_training_data.py) proves each.
+- [The training data check](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/check_training_data.py) fails a source with an unregistered feed, one accepted before its feed, and one in an unregistered zone. It also fails an outside service missing from the supplier register, and a review cadence other than annual. [Its test](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/test_check_training_data.py) proves each.

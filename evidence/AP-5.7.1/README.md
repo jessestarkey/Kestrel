@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AP-5.7](https://github.com/jessestarkey/Kestrel/issues/664) |
+| Issue | [#665](https://github.com/jessestarkey/Kestrel/issues/665) |
 | Performed by | Security Team (Kendra Voss, ISSO) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-140](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-11(6) (partial), CM-7(1) (partial) |
 
 ## What Was Done
@@ -29,5 +29,5 @@ It reads a gRPC method from the call's path. A response of 404, 405, or 501 mean
 
 ## How It Was Verified
 
-- The discovery test passes 10 cases, among them an undeclared route, a wrong method on a declared path, a retired version, an unknown host, a refused route, a gRPC method, and an unused route sent to its owner.
+- The discovery test passes 10 cases, among them an undeclared route, a wrong method on a declared path, and a retired version. Others cover an unknown host, a refused route, a gRPC method, and an unused route sent to its owner.
 - On a live system, the Platform Team confirms the mesh sidecars write JSON access logs and Container Insights collects them, since the column names were not confirmed for that table.

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-1.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [RS-1.4](https://github.com/jessestarkey/Kestrel/issues/1214) |
+| Issue | [#1216](https://github.com/jessestarkey/Kestrel/issues/1216) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-138](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-7(2) (partial) |
 
 ## What Was Done
@@ -28,5 +28,5 @@ Each review sends a test message to every address on every record, since a valid
 
 ## How It Was Verified
 
-- The check confirms the review runs at least quarterly and on a rotation change, requires a test message, records an answer from every address on every record, and falls next after the clock and within one interval of the last.
+- The check confirms the review runs at least quarterly and on a rotation change, and requires a test message. It also confirms an answer is recorded from every address, and that the next review falls after the clock and within one interval of the last.
 - Its test rejects a semiannual review, a review with no test message, one no rotation change triggers, a review where an address went unanswered, and a next review on or before the clock.

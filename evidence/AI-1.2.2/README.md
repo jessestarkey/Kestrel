@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AI-1.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AI-1.2](https://github.com/jessestarkey/Kestrel/issues/696) |
+| Issue | [#698](https://github.com/jessestarkey/Kestrel/issues/698) |
 | Performed by | Program Office (privacy officer) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-141](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-19 (partial), SI-19(4) (partial), SI-19(6) (partial) |
 
 ## What Was Done
@@ -32,6 +32,6 @@ The AISP's technique table is generated from the file, so the plan and the requi
 
 ## How It Was Verified
 
-- The check fails when a technique is not one the AISP allows, when a technique lacks its parameters, utility floor, or the team it was set with, and when personal data is kept with no technique and no requirement citing it.
+- The check fails when a technique is not one the AISP allows, or lacks its parameters, utility floor, or the team it was set with. It also fails when personal data is kept with no technique and no requirement citing it.
 - `plans.py --check` confirms the AISP's table matches the file.
 - The parameters themselves are confirmed against the first training set under Training Data Privacy Controls.

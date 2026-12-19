@@ -13,8 +13,8 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SSP Version | 0.100 |
-| Date | 2028-09-11 |
+| SSP Version | 0.101 |
+| Date | 2028-09-29 |
 | Prepared By | KESTREL ISSM, with the PMO ISSE |
 | System Owner | KESTREL program manager |
 | Source CCSD Version | 1.1 |
@@ -127,6 +127,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.98 | 2028-08-05 | KESTREL ISSM | Recorded the second Phase 2 batch: OT device identity, outbound TLS inspection, attack surface management, the training pipeline, backup binding and restore testing, and the AI use case threat models |
 | 0.99 | 2028-08-24 | KESTREL ISSM | Recorded the third Phase 2 batch: configuration monitoring, pipeline and registry reports, training infrastructure controls, and network and data detection |
 | 0.100 | 2028-09-11 | KESTREL ISSM | Recorded the fourth Phase 2 batch: response runbooks and the Contingency Plan, AI threat modeling and regulatory mapping, cross domain transfers and backup resilience, and evidence collection |
+| 0.101 | 2028-09-29 | KESTREL ISSM | Recorded the fifth Phase 2 batch: SIEM automation and response readiness, AI model and data integrity, application security reviews and inventories, and privacy, compliance monitoring, and the risk register |
 
 ---
 
@@ -136,7 +137,7 @@ This SSP records how KESTREL has implemented the tailored control set that SADD 
 
 An assessor can read this plan for orientation without the SADD or the Security Implementation Plan open beside it. Full traceability still runs back to both by outcome ID.
 
-**Status today.** 365 in-scope outcomes: 151 planned, 28 partially does, 186 currently does. The board snapshot was taken on 2026-12-13.
+**Status today.** 365 in-scope outcomes: 131 planned, 33 partially does, 201 currently does. The board snapshot was taken on 2026-12-13.
 
 ---
 
@@ -622,16 +623,16 @@ Section 6 tells how security works in KESTREL, one focus area at a time, in the 
 | [ID: Identity](02-identity.md) | 32 | 5 | 6 | 21 | 0 |
 | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 6 | 4 | 19 | 0 |
 | [NE: Network and Environment](04-network-and-environment.md) | 28 | 7 | 1 | 20 | 0 |
-| [AP: Application](05-application.md) | 55 | 16 | 1 | 38 | 0 |
-| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 59 | 1 | 20 | 0 |
-| [DA: Data](07-data.md) | 27 | 4 | 2 | 21 | 0 |
-| [DE: Detection](08-detection.md) | 20 | 10 | 4 | 6 | 0 |
-| [RS: Response](09-response.md) | 20 | 16 | 1 | 3 | 0 |
+| [AP: Application](05-application.md) | 55 | 10 | 3 | 42 | 0 |
+| [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 51 | 2 | 27 | 0 |
+| [DA: Data](07-data.md) | 27 | 3 | 2 | 22 | 0 |
+| [DE: Detection](08-detection.md) | 20 | 10 | 3 | 7 | 0 |
+| [RS: Response](09-response.md) | 20 | 13 | 3 | 4 | 0 |
 | [RC: Recovery](10-recovery.md) | 16 | 4 | 0 | 12 | 0 |
 | [GV: Governance](11-governance.md) | 34 | 9 | 6 | 19 | 0 |
-| [RK: Risk](12-risk.md) | 14 | 8 | 1 | 5 | 0 |
-| [CO: Compliance](13-compliance.md) | 10 | 7 | 1 | 2 | 0 |
-| **Total** | **365** | **151** | **28** | **186** | **0** |
+| [RK: Risk](12-risk.md) | 14 | 7 | 2 | 5 | 0 |
+| [CO: Compliance](13-compliance.md) | 10 | 6 | 1 | 3 | 0 |
+| **Total** | **365** | **131** | **33** | **201** | **0** |
 
 ---
 

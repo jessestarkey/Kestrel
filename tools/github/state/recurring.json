@@ -599,7 +599,8 @@
  "RK-1.4.3@2028-Q3": {
   "number": 1751,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhSeI6U",
-  "due": "2028-09-26"
+  "due": "2028-09-26",
+  "closed": "2028-09-29"
  },
  "RK-1.4.3@2028-Q4": {
   "number": 1752,
@@ -950,5 +951,40 @@
   "number": 1821,
   "item": "PVTI_lAHOCZ5vBc4BrOtizhS4nKc",
   "due": "2029-01-31"
+ },
+ "RS-1.4.2@2029-Q1": {
+  "number": 1822,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhTB3K8",
+  "due": "2029-03-31"
+ },
+ "RS-1.3.1@2029-H1": {
+  "number": 1823,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhTB3Mg",
+  "due": "2029-03-31"
+ },
+ "RS-3.7.1@2029": {
+  "number": 1824,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhTB3Oc",
+  "due": "2029-11-30"
+ },
+ "AI-2.2.1@2029": {
+  "number": 1825,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhTB3RY",
+  "due": "2029-02-28"
+ },
+ "AP-2.10.2@2029": {
+  "number": 1826,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhTB3Ug",
+  "due": "2029-08-31"
+ },
+ "AP-5.1.2@2029-Q1": {
+  "number": 1827,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhTB3XU",
+  "due": "2029-03-31"
+ },
+ "RK-1.3.3@2029-Q1": {
+  "number": 1828,
+  "item": "PVTI_lAHOCZ5vBc4BrOtizhTB3Zk",
+  "due": "2029-03-31"
  }
 }

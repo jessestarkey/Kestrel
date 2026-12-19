@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DA-1.7](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [DA-1.7](https://github.com/jessestarkey/Kestrel/issues/989) |
+| Issue | [#990](https://github.com/jessestarkey/Kestrel/issues/990) |
 | Performed by | Program Office (privacy officer) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-141](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-19 (partial), SI-19(3) (partial), SI-19(4) (partial) |
 
 ## What Was Done
@@ -17,7 +17,7 @@
 KESTREL releases no datasets today, so this work decided every classification tier in advance and built the gate a first release must pass.
 
 - **The tiers.** Each of the 18 CCSD rows has a release decision. Rows 1, 2, 3, 7, and 16 may be released once de-identified, each with a technique for its imagery, text, and geospatial detail, its parameters, and a utility floor. The other 13 are never released as datasets, each with its reason. A row holding people uses the dev/test techniques the privacy officer already approved, rather than a second set.
-- **The gate.** `release.py gate` refuses a release unless six conditions hold: each row is releasable, the techniques applied are exactly its row's, the basis for disclosure is recorded, a re-identification test is filed, provenance verified at the partner-release point, and both approvers signed before release.
+- **The gate.** `release.py gate` refuses a release unless six conditions hold. Each row is releasable, the techniques applied are its row's, and the basis for disclosure is recorded. A re-identification test is filed, provenance is verified at the partner-release point, and both approvers signed before release.
 - **Text de-identification.** `release.py text` runs Presidio with the program's own recognizer for the ten-digit DoD ID number added to Presidio's predefined ones.
 - **The plan.** DMP Section 4's release table is generated from the tiers.
 

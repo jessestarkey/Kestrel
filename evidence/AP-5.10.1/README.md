@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.10](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [AP-5.10](https://github.com/jessestarkey/Kestrel/issues/673) |
+| Issue | [#674](https://github.com/jessestarkey/Kestrel/issues/674) |
 | Performed by | Security Team, with the Program Office (PMO ISSE) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-138](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-5(11) (full) |
 
 ## What Was Done
@@ -31,5 +31,5 @@ DC3 relays each report to the Security Team's monitored Jira queue, which the Se
 
 ## How It Was Verified
 
-- The check confirms the scope is the public zone's names, the never-allowed testing is listed, and security.txt has a Contact, one Expires after the clock and within a year, the program's Policy, and a Canonical URL for every host. An unserved file needs a reason, an owner, and a due date after the clock.
-- Its test rejects a public host left out of scope, denial of service allowed, no contact, two expiry dates, an expired file or one more than a year ahead, a missing host, a different policy, and an unserved file with no owner.
+- The check confirms the scope is the public zone's names and that the never-allowed testing is listed. It confirms security.txt has a Contact, one Expires after the clock and within a year, the program's Policy, and a Canonical URL for every host. An unserved file needs a reason, an owner, and a due date after the clock.
+- Its test rejects a public host left out of scope, denial of service allowed, no contact, and two expiry dates. It also rejects an expired file or one more than a year ahead, a missing host, a different policy, and an unserved file with no owner.

@@ -67,6 +67,7 @@ acceptances:
     status: granted
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored at the same Low. Azure Files NFS still supports no client or user authentication, so nothing retires it }
+      - { date: 2028-09-26, by: PMO ISSE, decision: continue, note: Re-scored at the same Low. Azure Files NFS still supports no client or user authentication }
     extensions: []
     reopened: null
 
@@ -96,6 +97,7 @@ acceptances:
     status: granted
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low against the bands in force. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 is still scheduled for Phase 2 }
+      - { date: 2028-09-26, by: PMO ISSE, decision: continue, note: Re-scored 2 x 3 Low. The session limits and the CAC at every sign-in still hold, and ID-2.6.6 remains in Phase 2 ahead of the 2028-12-31 expiry }
     extensions: []
     reopened: null
 
@@ -125,6 +127,7 @@ acceptances:
     status: granted
     reviews:
       - { date: 2028-06-27, by: AO, decision: extend, note: Re-scored 2 x 4 Moderate. PLAT-1219 was not done, since the Security Team spent the quarter on the CSSP annex and the VDI pools. IRP Section 5 still holds every cloud quarantine for approval }
+      - { date: 2028-09-26, by: AO, decision: continue, note: Re-scored 2 x 4 Moderate. PLAT-1219 is still due on 2028-09-30, the expiry, and no second extension is granted. If it is not done by then the acceptance expires and the gap becomes a finding }
     extensions:
       - { date: 2028-06-27, by: AO, expires: 2028-09-30, reason: PLAT-1219 moved to 2028-09-30. A second extension would be a finding about the program }
     reopened: null
@@ -148,7 +151,7 @@ acceptances:
       - pg_hba.conf admits only the automation controller nodes
       - The host sits in the management segment, which no user network reaches
       - pgaudit records every DDL and role change, and Splunk alerts on them
-    ends_when: The Ansible Automation Platform upgrade moves the database to a supported PostgreSQL release, due 2028-09-30 under CMP Section 2.
+    ends_when: The Ansible Automation Platform upgrade moves the database to a supported PostgreSQL release, due 2028-12-31 under CMP Section 2.
     requested: 2028-05-12
     granted_by: PMO ISSE
     decided: 2028-05-12
@@ -156,6 +159,8 @@ acceptances:
     status: granted
     reviews:
       - { date: 2028-06-27, by: PMO ISSE, decision: extend, note: Re-scored at the same Low. The platform upgrade has not started, since Red Hat's supported release for KESTREL's controller version is still in test }
+      - { date: 2028-09-26, by: AO, decision: extend, note: Re-scored at the same Low. Red Hat's supported release for KESTREL's controller version is still in test, so the upgrade has not started }
     extensions:
       - { date: 2028-06-27, by: PMO ISSE, expires: 2028-09-30, reason: The Ansible Automation Platform upgrade moved to 2028-09-30 under CMP Section 2. A second extension goes to the AO }
+      - { date: 2028-09-26, by: AO, expires: 2028-12-31, reason: The upgrade moved to 2028-12-31 under CMP Section 2. A third extension would be a finding about the program }
     reopened: null

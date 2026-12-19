@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RS-1.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-09-29, on the demo clock |
+| Story | [RS-1.3](https://github.com/jessestarkey/Kestrel/issues/1210) |
+| Issue | [#1211](https://github.com/jessestarkey/Kestrel/issues/1211) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-138](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | IR-3 (full) |
 
 ## What Was Done
@@ -31,4 +31,4 @@ The incident lead, the on-call analyst, the CSSP, and the owning team's lead sit
 ## How It Was Verified
 
 - The check confirms each year's tabletops cover both scenario kinds and seat the core roles, the AO's representative, the PSO, and counsel. It confirms each packet rehearses an incident type the IRP lists, names detections and runbooks that exist, forces a decision, and, for AI, pairs two AI incident types.
-- Its test rejects a year with no AI tabletop or without the PSO, a tabletop without the CSSP, a cycle due before it opens, an unknown incident type, an AI packet with one type, and a missing runbook or detection.
+- Its test rejects a year with no AI tabletop or without the PSO, a tabletop without the CSSP, and a cycle due before it opens. It also rejects an unknown incident type, an AI packet with one type, and a missing runbook or detection.
