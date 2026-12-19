@@ -41,3 +41,9 @@
       - time_sync_sources.stdout_lines | select('search', '^\^\*') | list | length == 1
       - time_sync_sources.stdout_lines | select('search', '^\^') | list | length == time_sync_servers | length
     fail_msg: chrony does not have every time server as a source, or has selected none
+
+# Records whose format carries no zone, such as rsyslog's default file format, are read as
+# UTC at ingest, so every host's zone is UTC. DE-3.4.4.
+- name: Set the host's time zone to UTC
+  community.general.timezone:
+    name: UTC

@@ -23,6 +23,9 @@ CASES = {
     'a posture view without DoS floods': ('dashboards/network-posture.yaml', 'log_subtype="flood"', 'log_subtype="spyware"'),
     'a flow view without egress': ('dashboards/network-flows.yaml', '        | where isnull(dest_segment)\n', ''),
     'a backup view every role can open': ('dashboards/backup-posture.yaml', 'readers: [admin, user]', 'readers: ["*"]'),
+    'an operations view without ingestion health': ('dashboards/security-operations.yaml', '        | inputlookup kestrel_sources where status="configured"\n        | join type=left index sourcetype [| tstats latest(_time) AS last_seen WHERE index=* earliest=-24h',
+                                                    '        | inputlookup kestrel_feeds where status="configured"\n        | join type=left index sourcetype [| tstats latest(_time) AS last_seen WHERE index=* earliest=-24h'),
+    'an operations view without improvement items': ('dashboards/security-operations.yaml', '        | inputlookup kestrel_improvements\n', '        | inputlookup kestrel_sources\n'),
     'a backup view without health checks': ('dashboards/backup-posture.yaml', 'rule_name="Backup health check failed"', 'rule_name="Backup job failed"'),
 }
 

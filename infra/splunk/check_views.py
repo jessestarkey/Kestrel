@@ -16,7 +16,9 @@ The rules:
       blocks, and intrusion prevention. The flow dashboard shows top talkers, the
       volume baseline, first-seen conversations, and unexpected egress. The backup
       dashboard shows job success and copy age by objective, failed health checks, and
-      open gaps. RC-1.6.4.
+      open gaps. RC-1.6.4. The security operations dashboard shows ingestion health per
+      source and volume against the plan, the finding queue by age, response times, and
+      the improvement items. DE-3.1.5.
   (6) A dashboard limited to readers names roles, and the backup dashboard is limited.
 
 Run from the repository root: python infra/splunk/check_views.py [reports-dir] [dashboards-dir] [detections-dir]
@@ -70,8 +72,9 @@ for s in searches:
             errors.append(f'the lookup {name} is read but neither defined nor written by a report')
 indexes = set(load(os.path.join(HERE, 'sources.yaml'))['indexes'])
 for s in [r['search'] for r in reports] + [x for v in panels.values() for x in v]:
+    # Splunk's own indexes, such as _internal, are always present. DE-3.1.5.
     for i in re.findall(r'\bindex=([A-Za-z0-9_]+)', s):
-        if i not in indexes:
+        if i not in indexes and not i.startswith('_'):
             errors.append(f'the index {i} is searched but not defined in sources.yaml')
 
 # (3) The stitched session record.
@@ -102,6 +105,9 @@ NEEDS = {
                               'first-seen conversations': 'first_seen', 'unexpected egress': 'isnull(dest_segment)'},
     'kestrel_backup_posture': {'job success by objective': 'BY objective', 'copy age against the recovery point': 'kestrel_backup_objectives',
                                'failed health checks': 'Backup health check failed', 'open gaps': 'kestrel_backup_gaps'},
+    'kestrel_security_operations': {'ingestion health per source': 'kestrel_sources', 'volume against the plan': 'license_usage.log',
+                                    'the finding queue and its aging': 'BY age', 'response times': 'review_time',
+                                    'the improvement items': 'kestrel_improvements'},
 }
 for did, needs in NEEDS.items():
     text = '\n'.join(panels.get(did, []))

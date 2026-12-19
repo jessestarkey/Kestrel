@@ -148,3 +148,16 @@ run "defender_watches_every_data_service" {
     error_message = "Defender for Storage runs per storage account, without the sensitive data extension Azure Government lacks."
   }
 }
+
+run "the_security_contact_is_a_monitored_role_address" {
+  command = plan
+
+  assert {
+    condition     = azurerm_security_center_contact.security_team.name == "default" && azurerm_security_center_contact.security_team.alert_notifications && !azurerm_security_center_contact.security_team.alerts_to_admins
+    error_message = "Defender for Cloud mails its alerts to the security contact, not to the subscription's owners (RS-1.4.1)."
+  }
+  assert {
+    condition     = azurerm_security_center_contact.security_team.email == join(";", var.security_contact.emails) && length(var.security_contact.emails) >= 2
+    error_message = "The contact names the Security Team's monitored address and the CSSP's operations center (RS-1.4.1)."
+  }
+}

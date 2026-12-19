@@ -1,4 +1,4 @@
-# KESTREL's time hierarchy. DE-3.4.1 to DE-3.4.3, under CMP Section 15.
+# KESTREL's time hierarchy. DE-3.4.1 to DE-3.4.5, under CMP Section 15.
 #
 # Two GNSS-disciplined time servers, one at each site, serve every on-premises host. The
 # data center's server also compares itself against DoD's authoritative time service over
@@ -101,3 +101,34 @@ clients:
     reason: Ground segment devices join when the fleet integrates, falling back to each operating site's holdover reference
     owner: Fleet Operations
     due: Phase 3
+
+# DE-3.4.5, under CMP Section 15. How far a clock may drift before the Platform Team is
+# alerted, and how each side measures it. Correlation orders events from different hosts
+# by their timestamps, and the closest-spaced events KESTREL correlates are a sign-in and
+# the action it enables, often under a second apart. If every host stays within half a
+# second of the servers, no two hosts differ by more than a second, the granularity
+# Timestamp Format Validation (DE-3.4.4) requires every source to keep.
+drift_monitoring:
+  tolerance_ms: 500
+  # A host with no measurement for this long has lost its sync path or its probe. chrony
+  # logs only when it updates the clock, which maxpoll 16 lets happen about every 18 hours.
+  silent_hours: 48
+  # chrony's tracking log carries, in its seventh column, the clock's estimated offset
+  # from the servers in seconds, positive when the clock is fast.
+  linux:
+    path: /var/log/chrony/tracking.log
+    sourcetype: "chrony:tracking"
+  # A scheduled task runs w32tm's strip chart against each server and writes the offset.
+  windows:
+    path: 'C:\ProgramData\Kestrel\time\offset.json'
+    script: 'C:\ProgramData\Kestrel\time\time-offset.ps1'
+    sourcetype: "kestrel:time:offset"
+    interval_minutes: 15
+  # Cloud workloads keep the provider's time, which KESTREL cannot probe. A record whose
+  # timestamp is ahead of the moment Splunk indexed it came from a fast clock, so the
+  # comparison catches a fast cloud clock. A slow one looks like delivery delay, which
+  # the silent-source detections watch instead.
+  cloud:
+    method: Event time against index time, for every cloud source
+    tolerance_ms: 1000
+    indexes: [azure, alerts]

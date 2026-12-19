@@ -144,7 +144,7 @@ A false positive goes back to the Security Team, who tune the detection or its t
 
 ## 3. Reporting, Notification, and External Communications
 
-*Traces to RS-1.6.1, RS-1.6.2, and RS-1.6.4.*
+*Traces to RS-1.4.1, RS-1.4.2, RS-1.6.1, RS-1.6.2, and RS-1.6.4.*
 
 | Obligation | Trigger | Deadline from discovery | Who reports | How |
 |---|---|---|---|---|
@@ -160,6 +160,8 @@ A false positive goes back to the Security Team, who tune the detection or its t
 **What may be disclosed.** A vendor learns only what it needs to fix its product, and never CUI about KESTREL's missions. A partner nation learns what its agreement allows, cleared by the foreign disclosure officer. Nothing classified is disclosed through any KESTREL channel.
 
 **Who speaks for the program.** Only the program manager speaks for KESTREL outside the reporting chain. The program office's public affairs officer reviews each statement first. No responder speaks to the press or posts about an incident.
+
+**Provider security contacts.** *Traces to RS-1.4.1 and RS-1.4.2.* Every security contact KESTREL keeps with an outside provider is a monitored role address, never a person's mailbox, so a provider's notice still lands when someone is away. The [contact register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/contacts.yaml) lists each one, including Defender for Cloud's contact on the hub and every spoke subscription, which the landing zone code sets to the Security Team's address and the CSSP's operations center. Subscription owners are not mailed, since they are named people. The other contacts sit in the Entra ID tenant, the Azure support agreement, and the vendors' advisory portals. The ISSM reviews them each quarter and whenever the Security Team's rotation changes. Each review sends a test message to every address and records who answered, and a contact that reaches nobody is fixed that day.
 
 **Exchange with the CSSP.** During an incident, the Security Team and the CSSP share indicators, scope, and techniques on the incident record. Indicators also travel as STIX over TAXII on F31, and the Security Team vets each one before use. Both sides handle what they share as CUI.
 
@@ -194,6 +196,8 @@ A false positive goes back to the Security Team, who tune the detection or its t
 ## 5. Containment Authorities
 
 *Traces to NE-2.7.8, RS-3.1.3, RS-3.3.1, and RS-3.3.2.*
+
+**Before an analyst reads a finding.** *Traces to DE-3.1.4.* Every finding Splunk Enterprise Security raises goes to Splunk SOAR, whose triage playbook for the finding's severity may enrich, tag, open a triage request, join a repeat to the first finding, and page the on-call analyst. Those actions change no system, so they run under the first row below. The [automation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/automation.yaml) lists them, and a check holds every detection to it. Fleet and ground segment findings take no automated action at all.
 
 **Automated actions.** Splunk SOAR runs each containment playbook and updates the incident record at each step. Its service identity can take only the actions below. It cannot change policy beyond quarantine or touch break-glass accounts, Tier 0, or fleet systems.
 
@@ -255,7 +259,7 @@ The ISSM leads the spill response and traces every copy. The Data Team, Platform
 
 ## 7. Response Performance Metrics and Continuous Improvement
 
-*Traces to RS-2.5.4 and RS-3.7.1.*
+*Traces to RS-1.3.1, RS-1.3.3, RS-2.5.4, RS-3.7.1, and RS-3.7.2.*
 
 A response metrics dashboard in Splunk Enterprise Security tracks the measures below. The ISSM reports them in the monthly continuous monitoring report.
 
@@ -270,6 +274,10 @@ A response metrics dashboard in Splunk Enterprise Security tracks the measures b
 | Reporting adherence | The share of reports made within Section 3's deadlines |
 
 **Lessons-learned review.** Every severity 1 or 2 incident ends with a review within 10 business days of closure. The incident lead runs it, with the responders, the owning team's lead, and the CSSP. Fleet Operations joins when the fleet was involved, and the ML Team when a model was. The review is blameless. Its findings name the detection that missed, the procedure that failed, or the design weakness behind the incident. They never name a person. Each finding becomes a Jira item, and design findings go to the PMO ISSE. Exercises feed their findings through the exercise program instead.
+
+**Exercises.** *Traces to RS-1.3.1.* The response team runs two tabletops a year, one with an aircraft or ground segment scenario and one with an AI scenario. The [exercise program](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/exercises.yaml) holds each scenario packet, with the incident type it rehearses, the detections and runbooks the room walks, and the decisions it forces. Each AI scenario pairs two AI incident types, such as a prompt injection that becomes an agent acting outside its scope. The incident lead, the on-call analyst, the CSSP, and the owning team's lead sit at every tabletop. The government AO's representative, the PSO, and program counsel each join at least one tabletop a year. Fleet systems take part only by discussion. Every decision the room cannot reach becomes a finding, since a real incident would stall on it.
+
+**Tracking what reviews and exercises find.** *Traces to RS-1.3.3 and RS-3.7.2.* Every finding from a review or an exercise becomes an item in the [improvement register](https://github.com/jessestarkey/Kestrel/blob/main/infra/response/improvements.yaml). Each item names the runbook, IRP section, detection, plan, or design it changes, with an owning team and a due date. It is also a Jira issue on that team's own backlog, so the fix is planned with the team's other work. A design finding is owned by the PMO ISSE. The security operations dashboard reports open and overdue items, the oldest item's age, and the closure rate over 90 days, separately for exercises and incidents. The ISSM reports the same measures in the monthly continuous monitoring report, so successive exercises show whether response is improving.
 
 ---
 

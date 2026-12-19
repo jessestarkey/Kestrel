@@ -480,6 +480,8 @@ rebuilt_from_code:
   # Defender for Key Vault's plan and the continuous export of its alerts. DA-3.12.2.
   - azurerm_security_center_subscription_pricing
   - azurerm_security_center_automation
+  # Defender for Cloud's security contact on each subscription. RS-1.4.1.
+  - azurerm_security_center_contact
   # The backup vaults' Resource Guard and the lock that keeps it from deletion. RC-2.1.2.
   - azurerm_data_protection_resource_guard
   - azurerm_management_lock

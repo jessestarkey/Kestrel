@@ -1,0 +1,42 @@
+source,index,sourcetype,gb_per_day,status
+azure-control-plane,azure,(any),25,configured
+directory,wineventlog,(any),20,configured
+sdn-controller,network,cisco:apic:syslog,5,configured
+hypervisors,os,libvirt:qemu,10,configured
+hypervisors,os,linux_audit,10,configured
+hypervisors,os,linux_secure,10,configured
+management-controllers,network,redfish:syslog,1,configured
+privileged-access,pam,cyberark:epv:cef,5,configured
+hsm-audit,hsm,nshield:audit,1,configured
+cloud-data-services,azure,(any),40,configured
+object-store,storage,(any),30,"Waits on StorageGRID, which the storage baselines build"
+clusters,k8s,(any),60,configured
+applications,app,kestrel:app,30,configured
+vault-network,azure,kestrel:vault:network,0,configured
+endpoint-posture,azure,kestrel:endpoint:posture,0,configured
+configuration-drift,azure,kestrel:config:drift,0,configured
+orphaned-resources,azure,kestrel:inventory:orphans,0,configured
+certificate-authorities,wineventlog,(any),0,configured
+vault-alerts,alerts,(any),0,configured
+secret-expiry,azure,kestrel:secret:expiry,0,configured
+backup-jobs,backup,(any),0,configured
+backup-runs,backup,kestrel:backup:run,0,configured
+cross-domain-transfers,app,kestrel:cds:provider,0,"Waits on the transfer gateway, built in Phase 3, and the provider's feed under KESTREL-ISA-2027-02"
+cross-domain-transfers,app,kestrel:cds:transfer,0,"Waits on the transfer gateway, built in Phase 3, and the provider's feed under KESTREL-ISA-2027-02"
+source-control,app,gitlab:audit,1,configured
+source-control,app,gitlab:job,1,configured
+windows-hosts,wineventlog,kestrel:time:offset,45,configured
+linux-hosts,os,chrony:tracking,30,configured
+linux-hosts,os,linux_audit,30,configured
+linux-hosts,os,linux_secure,30,configured
+linux-hosts,os,syslog,30,configured
+endpoint-health,os,kestrel:mdatp:health,0,configured
+edge,edge,(any),20,configured
+firewalls,pan,pan:firewall,70,configured
+vnet-flows,network,(any),5,configured
+network-sensors,corelight,(any),35,configured
+dns,dns,infoblox:port,15,configured
+alternate-site,os,(any),15,configured
+ground-segment,ot,(any),5,"Waits on the fleet, which integrates in Phase 3"
+ground-segment-firewalls,pan,(any),3,"Waits on each site's firewall, which takes the conduit rules when the fleet integrates in Phase 3"
+platform-alerts,alerts,(any),2,configured

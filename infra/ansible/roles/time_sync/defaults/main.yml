@@ -12,3 +12,6 @@ time_sync_w32time: HKLM:\SYSTEM\CurrentControlSet\Services\W32Time
 
 # The PDC emulator lists every server in client mode, space separated, as w32tm expects.
 time_sync_pdc_peers: "{{ time_sync_servers | map('regex_replace', '$', ',' + time_sync_windows.pdc_peer_flags) | join(' ') }}"
+
+# How each host's drift is measured. DE-3.4.5.
+time_sync_drift: "{{ time_sync_register.drift_monitoring }}"

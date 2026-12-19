@@ -1,0 +1,122 @@
+# How every source writes its timestamps, and how Splunk reads them. DE-3.4.4, under CMP
+# Section 15.
+#
+# KESTREL requires every record to carry UTC, or an explicit offset, so events from
+# different zones and across daylight-saving changes sort correctly. A source is one of
+# three kinds:
+#   utc         its records carry UTC, as an epoch, a trailing Z, or the Windows event
+#               SystemTime
+#   offset      its records carry local time with an explicit offset
+#   normalized  its records carry a time with no zone, so the device's clock is set to
+#               UTC and Splunk reads the listed sourcetypes as UTC at ingest (TZ = UTC)
+# Local time with no offset and no normalization is never accepted.
+#
+# KESTREL requires sub-second timestamps. A source that records only whole seconds is
+# flagged with the reason it is accepted, so an analyst knows two of its records in one
+# second may be out of order. render.py writes the TZ settings into kestrel_parsing,
+# which the indexers and the heavy forwarders apply at parse time, and
+# check_timestamps.py holds the register to sources.yaml and the rendered props.
+#
+# Items marked confirm are read from the vendor's documentation or the device's default
+# and are confirmed on the live system's records.
+
+sources:
+  azure-control-plane: { zone: utc, granularity: subsecond }
+  directory: { zone: utc, granularity: subsecond }
+  sdn-controller:
+    zone: normalized
+    normalize: ["cisco:apic:syslog"]
+    clock_set_by: The APIC's date and time policy, set to UTC when the network devices join the time hierarchy, which time.yaml records as open
+    granularity: second
+    flagged: Syslog from the APIC carries whole seconds, and its audit records are ordered by their own sequence numbers
+    confirm: Whether the APIC's syslog format includes an offset, which would make it offset
+  hypervisors:
+    zone: normalized
+    normalize: [linux_secure]
+    clock_set_by: The time_sync role, which sets every RHEL host's zone to UTC
+    granularity: second
+    flagged: The secure log writes whole seconds, while the audit log and libvirt write sub-seconds
+  management-controllers:
+    zone: normalized
+    normalize: ["redfish:syslog"]
+    clock_set_by: Each controller's time zone, set to UTC when the controllers join the time hierarchy, which time.yaml records as open
+    granularity: second
+    flagged: The controllers' syslog carries whole seconds
+    confirm: The controllers' syslog timestamp format on the installed firmware
+  privileged-access:
+    zone: normalized
+    normalize: ["cyberark:epv:cef"]
+    clock_set_by: The vault servers, which follow the domain hierarchy and run in UTC
+    granularity: second
+    flagged: The vault's syslog carries whole seconds
+    confirm: The vault's syslog timestamp format on the installed release
+  hsm-audit:
+    zone: normalized
+    normalize: ["nshield:audit"]
+    clock_set_by: The HSM clients' hosts, which run in UTC
+    granularity: second
+    flagged: The HSM audit log carries whole seconds
+    confirm: The audit log's timestamp format on the installed nShield release
+  cloud-data-services: { zone: utc, granularity: subsecond }
+  object-store: { zone: utc, granularity: subsecond }
+  clusters: { zone: utc, granularity: subsecond }
+  applications: { zone: offset, granularity: subsecond }
+  vault-network: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
+  endpoint-posture: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
+  configuration-drift: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
+  orphaned-resources: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
+  certificate-authorities: { zone: utc, granularity: subsecond }
+  vault-alerts: { zone: utc, granularity: subsecond }
+  secret-expiry: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
+  backup-jobs: { zone: utc, granularity: subsecond }
+  backup-runs: { zone: utc, granularity: second, flagged: One result per job run, so no two records need ordering within a second }
+  cross-domain-transfers:
+    zone: utc
+    granularity: second
+    flagged: One record per transfer decision, ordered by its transfer ID
+    confirm: The provider's own record format, when the transfer gateway is built
+  source-control:
+    zone: utc
+    granularity: subsecond
+    confirm: GitLab's audit and job events carry created_at in UTC with milliseconds on the installed release
+  windows-hosts: { zone: utc, granularity: subsecond }
+  linux-hosts:
+    zone: normalized
+    normalize: [linux_secure, syslog, "chrony:tracking"]
+    clock_set_by: The time_sync role, which sets every RHEL host's zone to UTC
+    granularity: second
+    flagged: rsyslog's default file format and chrony's tracking log write whole seconds, while the audit log writes sub-seconds
+  endpoint-health: { zone: utc, granularity: second, flagged: One health report per host every 15 minutes }
+  edge: { zone: utc, granularity: subsecond }
+  firewalls:
+    zone: normalized
+    normalize: ["pan:firewall"]
+    clock_set_by: Panorama's device template, which sets every firewall's time zone to UTC when the network devices join the time hierarchy
+    granularity: second
+    flagged: PAN-OS syslog carries whole seconds, and sessions are ordered by their session IDs
+    confirm: Whether the firewalls can send high-resolution timestamps on the installed PAN-OS release
+  vnet-flows: { zone: utc, granularity: subsecond }
+  network-sensors: { zone: utc, granularity: subsecond }
+  dns:
+    zone: normalized
+    normalize: ["infoblox:port"]
+    clock_set_by: The NIOS grid's time zone, set to UTC when the network devices join the time hierarchy
+    granularity: second
+    flagged: NIOS syslog carries whole seconds
+  alternate-site:
+    zone: normalized
+    normalize: [linux_secure, syslog, "pan:firewall"]
+    clock_set_by: The time_sync role and Panorama's device template, as at the data center
+    granularity: second
+    flagged: The same host and firewall logs as the data center, with the same whole seconds
+  ground-segment:
+    zone: utc
+    granularity: subsecond
+    confirm: Guardian's syslog and the stations' log formats, when the fleet integrates in Phase 3
+  ground-segment-firewalls:
+    zone: normalized
+    normalize: ["pan:firewall"]
+    clock_set_by: Panorama's device template, as at the data center
+    granularity: second
+    flagged: PAN-OS syslog carries whole seconds
+  platform-alerts: { zone: utc, granularity: subsecond }

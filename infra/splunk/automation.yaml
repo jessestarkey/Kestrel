@@ -1,0 +1,80 @@
+# The actions a matched detection takes on its own, before an analyst reads the finding.
+# DE-3.1.4, under IRP Section 5.
+#
+# Every finding Enterprise Security raises is sent to Splunk SOAR with the label its
+# severity selects, and the playbook active on that label runs at once. Each playbook may
+# take only the actions listed under before_analyst: enrichment, ticketing, tagging,
+# suppression, and notification. None of them changes a system KESTREL operates, so each
+# runs under the IRP Section 5 row for actions with no disruption. Isolation, account
+# disablement, and every other containment step wait for an analyst, and Automated
+# Containment and Isolation Procedures (RS-3.2) owns them.
+#
+# Fleet and ground segment detections take no automated action at all. Their findings go
+# to the queue routing.yaml names, and the on-call analyst works them by hand, so nothing
+# automated touches a safety-critical system or the people who operate one. render.py
+# writes each detection's SOAR action from this file, and check_automation.py holds the
+# rendered searches to it.
+#
+# NOTIONAL: the SOAR server's name is the connection name configured in the Splunk App for
+# SOAR Export on the Enterprise Security head. Its token is written there from CyberArk.
+
+soar:
+  # The App for SOAR Export's "Send to SOAR" adaptive response action. Each finding arrives
+  # in SOAR as a container carrying the finding as an artifact.
+  action: sendtophantom
+  server: kestrel-soar
+  # SOAR's sensitivity marks every container as internal to KESTREL and the CSSP.
+  sensitivity: amber
+  # The container name is the detection's title, so SOAR groups repeats of one rule.
+  container_name: search_name
+
+# The actions a playbook may take before any analyst has read the finding. Each names the
+# IRP Section 5 row it runs under, word for word, and how it runs.
+before_analyst:
+  enrich:
+    does: Add the asset's owner, team, and criticality from Assets, the identity's directory record, and the last 24 hours of changes to the resource
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  ticket:
+    does: Open a triage request in Jira Service Management's Security Triage queue, linked to the finding, or add the finding to an open request for the same entity
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  tag:
+    does: Tag the finding with its ATT&CK techniques, its playbook label, and any matching CSSP advisory, so analysts can filter the queue
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  suppress:
+    does: Join a repeat for the same entity inside its severity's window to the first finding, under routing.yaml's suppression, rather than raising a second
+    irp_row: Enrich an alert, open a ticket, or send a notification
+  notify:
+    does: Page the on-call analyst through Jira Service Management and post the finding to the CSSP's operations center channel
+    irp_row: Enrich an alert, open a ticket, or send a notification
+
+# The actions that never run before an analyst reads the finding, and the outcome that
+# owns each. A playbook naming one of these fails the check.
+after_analyst:
+  isolate-nonproduction: RS-3.2, under the IRP Section 5 row for isolating a host outside production
+  quarantine-workload: RS-3.2, with Security Team approval in the playbook
+  disable-account: RS-3.2, with Security Team approval in the playbook
+  suspend-identity: RS-3.2, with Security Team approval in the playbook
+
+# One playbook per label. Each severity selects one label, and each playbook lists the
+# actions it takes, in order.
+playbooks:
+  kestrel_triage_urgent:
+    severities: [critical, high]
+    soar_severity: high
+    actions: [enrich, tag, suppress, ticket, notify]
+  kestrel_triage_standard:
+    severities: [medium]
+    soar_severity: medium
+    actions: [enrich, tag, suppress, ticket]
+  kestrel_triage_review:
+    severities: [low, informational]
+    soar_severity: low
+    actions: [enrich, tag, suppress]
+
+# Detections that take no automated action. A detection is excluded when it searches an
+# index listed here, or sits in a file listed here, which covers detections that watch
+# fleet systems through another index, such as the ground segment's credential checkouts.
+human_only:
+  reason: Fleet and ground segment systems are safety-critical, so every finding about them is worked by an analyst with Fleet Operations, under IRP Section 5's fleet table
+  indexes: [ot]
+  files: [ot-authentication.yaml, ot-conduits.yaml, ot-device-identity.yaml]

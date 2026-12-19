@@ -1,0 +1,25 @@
+# Managed by the time_sync role from infra/network/time.yaml. DE-3.4.5.
+# Measures this host's clock offset against each time server with w32tm and appends one
+# JSON line per server to the offset log, which Splunk's forwarder reads. The scheduled
+# task runs it every {{ time_sync_drift.windows.interval_minutes }} minutes.
+$ErrorActionPreference = 'Stop'
+$log = '{{ time_sync_drift.windows.path }}'
+# The forwarder has read the file long before it reaches 10 MB, so the old copy is kept
+# only as a margin.
+if ((Test-Path $log) -and (Get-Item $log).Length -gt 10MB) { Move-Item $log "$log.1" -Force }
+foreach ($server in @({% for s in time_sync_servers %}'{{ s }}'{% if not loop.last %}, {% endif %}{% endfor %})) {
+    $offset = $null
+    # /dataonly prints each sample as the local time, a comma, and the offset in seconds.
+    $out = & w32tm.exe /stripchart /computer:$server /samples:1 /dataonly 2>&1
+    foreach ($line in $out) {
+        if ("$line" -match ',\s*([+-]?\d+\.\d+)s\s*$') { $offset = [double]$Matches[1] }
+    }
+    $record = [ordered]@{
+        time     = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+        host     = $env:COMPUTERNAME
+        server   = $server
+        offset_s = $offset
+        reached  = ($null -ne $offset)
+    }
+    Add-Content -Path $log -Value ($record | ConvertTo-Json -Compress) -Encoding utf8
+}

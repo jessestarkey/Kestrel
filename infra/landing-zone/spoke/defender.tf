@@ -69,3 +69,15 @@ resource "azurerm_security_center_automation" "export" {
     event_source = "Assessments"
   }
 }
+
+# The subscription's security contact is the Security Team's monitored address and the
+# CSSP's operations center, never a person, so Microsoft's notices reach someone on every
+# shift. Subscription owners are not mailed, since they are named people. RS-1.4.1, with
+# the contacts held to infra/response/contacts.yaml. Only the name default is accepted.
+resource "azurerm_security_center_contact" "security_team" {
+  name                = "default"
+  email               = join(";", var.security_contact.emails)
+  phone               = var.security_contact.phone
+  alert_notifications = true
+  alerts_to_admins    = false
+}

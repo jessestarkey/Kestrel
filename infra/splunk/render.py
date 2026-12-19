@@ -1,5 +1,5 @@
 """Write KESTREL's Splunk apps from platform.yaml, sources.yaml, routing.yaml, and the
-detections. DE-3.1.1 to DE-3.1.3.
+detections. DE-3.1.1 to DE-3.1.5.
 
 Each app goes where Splunk expects it: the indexes and peer settings through the cluster
 manager's manager-apps, the outputs through the deployment server, and the rest onto the
@@ -37,6 +37,15 @@ def sourcetypes(x):
 
 def load(name):
     return yaml.safe_load(open(os.path.join(HERE, name), encoding='utf-8'))
+
+
+def utc_sourcetypes(stanzas):
+    """The sourcetypes Splunk must read as UTC: each a timestamps.yaml source normalizes,
+    and each parsed here whose format ends in a literal Z rather than an offset. DE-3.4.4."""
+    ts = load('timestamps.yaml')['sources']
+    sts = {st for x in ts.values() for st in x.get('normalize') or []}
+    sts |= {st for st, v in stanzas.items() if v.get('TIME_FORMAT', '').endswith('Z')}
+    return sorted(sts)
 
 
 INVENTORY = os.path.join(HERE, '..', 'ansible', 'inventories', 'datacenter', 'hosts.yml')
@@ -217,12 +226,32 @@ def archive_search(a):
             f" | collect index={a['records_index']}")
 
 
+def human_only(a, d, fname):
+    """Whether a detection takes no automated action: it sits in a listed file or searches a
+    listed index. DE-3.1.4."""
+    import re
+    ho = a['human_only']
+    ix = set(re.findall(r'\bindex=([A-Za-z0-9_]+)', d['search'] + ' ' + d['drilldown']['search']))
+    return fname in ho['files'] or bool(ix & set(ho['indexes']))
+
+
+def soar_action(a, severity):
+    """The Send to SOAR settings for a finding of this severity, from automation.yaml.
+    DE-3.1.4."""
+    label, pb = next((k, v) for k, v in a['playbooks'].items() if severity in v['severities'])
+    s, act = a['soar'], a['soar']['action']
+    return {f'action.{act}': 1, f'action.{act}.param.phantom_server': s['server'],
+            f'action.{act}.param.severity': pb['soar_severity'], f'action.{act}.param.sensitivity': s['sensitivity'],
+            f'action.{act}.param.label': label, f'action.{act}.param.container_name': s['container_name']}
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
 
 def render():
     p, s, r = load('platform.yaml'), load('sources.yaml'), load('routing.yaml')
+    auto = load('automation.yaml')
     c = p['cluster']
     manager_uri = f"https://{c['manager']}:8089"
     tls = p['tls']
@@ -377,8 +406,20 @@ def render():
                        f'LOOKUP-{seg}_dest': f'{seg} cidr AS {b} OUTPUT segment AS dest_segment'}
                   for st, a, b in (('pan:traffic', 'src_ip', 'dest_ip'), ('pan:threat', 'src_ip', 'dest_ip'),
                                    ('corelight_conn', 'src_ip', 'dest_ip'), ('mscs:azure:eventhub', 'SrcIp', 'DestIp'))}
-    files['kestrel_parsing/default/props.conf'] = HEAD + ''.join(stanza(st, props[st]) for st in sorted(own) if st in props) + ''.join(
-        stanza(st, v) for st, v in flow_props.items())
+    # The time drift records. DE-3.4.5. chrony repeats its column headings in the tracking
+    # log, and those lines are dropped rather than indexed with no time.
+    props['kestrel:time:offset'] = {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time":"', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%S.%3NZ'}
+    props['chrony:tracking'] = {'SHOULD_LINEMERGE': 'false', 'TIME_FORMAT': '%Y-%m-%d %H:%M:%S', 'MAX_TIMESTAMP_LOOKAHEAD': 19,
+                                'TRANSFORMS-kestrel_chrony_header': 'kestrel_chrony_header'}
+    stanzas = {st: dict(props[st]) for st in sorted(own) if st in props}
+    stanzas.update({st: dict(props[st]) for st in ('kestrel:time:offset', 'chrony:tracking')})
+    for st, v in flow_props.items():
+        stanzas.setdefault(st, {}).update(v)
+    # Every sourcetype whose records carry no zone, and every own format ending in a
+    # literal Z, is read as UTC, from timestamps.yaml. DE-3.4.4.
+    for st in utc_sourcetypes(stanzas):
+        stanzas.setdefault(st, {})['TZ'] = 'UTC'
+    files['kestrel_parsing/default/props.conf'] = HEAD + ''.join(stanza(st, v) for st, v in stanzas.items())
     cols = ['cidr', 'segment', 'site', 'telemetry', 'status', 'expect_traffic']
     files[f'kestrel_parsing/lookups/{seg}.csv'] = ','.join(cols) + '\n' + ''.join(
         ','.join([p['cidr'], p['segment'], p['site'], ' '.join(p.get('sources', [])), p.get('status', ''), str(p['expect_traffic']).lower()]) + '\n'
@@ -391,7 +432,8 @@ def render():
     # licensed. The heavy forwarders apply both, since they parse what HEC receives.
     files['kestrel_parsing/default/transforms.conf'] = HEAD + stanza('kestrel_gitlab_job_drop', {
         'REGEX': '.', 'DEST_KEY': 'queue', 'FORMAT': 'nullQueue'}) + stanza('kestrel_gitlab_job_keep', {
-        'REGEX': GUARD_JOB_REGEX, 'DEST_KEY': 'queue', 'FORMAT': 'indexQueue'}) + stanza(seg, {
+        'REGEX': GUARD_JOB_REGEX, 'DEST_KEY': 'queue', 'FORMAT': 'indexQueue'}) + stanza('kestrel_chrony_header', {
+        'REGEX': r'^(?:=|\s*Date \(UTC\))', 'DEST_KEY': 'queue', 'FORMAT': 'nullQueue'}) + stanza(seg, {
         'filename': f'{seg}.csv', 'match_type': 'CIDR(cidr)', 'max_matches': 1})
 
     # Detections, each raised as a finding with its routing.
@@ -416,7 +458,10 @@ def render():
                 'action.notable.param.security_domain': d['security_domain'], 'action.notable.param.severity': d['severity'],
                 'action.notable.param.drilldown_searches': json.dumps([{'name': d['drilldown']['name'], 'search': d['drilldown']['search'],
                                                                          'earliest_offset': '$info_min_time$', 'latest_offset': '$info_max_time$'}]),
-                'alert.suppress': 'true', 'alert.suppress.fields': ','.join(d['suppress_fields']), 'alert.suppress.period': sev['suppress']})
+                'alert.suppress': 'true', 'alert.suppress.fields': ','.join(d['suppress_fields']), 'alert.suppress.period': sev['suppress'],
+                # Every finding but a fleet one goes to SOAR, whose playbook for its label
+                # takes only the actions allowed before an analyst reads it. DE-3.1.4.
+                **({} if human_only(auto, d, os.path.basename(path)) else soar_action(auto, d['severity']))})
     # The alert record archive, from platform.yaml's alert_retention. DE-3.2.4.
     out += '# The daily alert record archive, which raises no finding.\n\n' + stanza('KESTREL Report - Alert record archive', {
         'description': 'Writes each finding an analyst dispositioned the day before to the alert record index, carrying its rule version, asset context, window, disposition, and incident record. DE-3.2.4.',

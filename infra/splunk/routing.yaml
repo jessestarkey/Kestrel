@@ -6,9 +6,9 @@
 # per problem. Detection logic is written by the Correlated Threat Detection and Analytics
 # outcome (DE-1.3) in detections/. This file sets only how its findings are handled.
 #
-# Paging, ticketing, and other actions a finding may take on its own come with Response
-# Action Automation (DE-3.1.4) in Phase 2. Until then, analysts work findings from the
-# queue, and the on-call analyst watches it for critical and high findings.
+# Enrichment, ticketing, tagging, and notification, the actions a finding takes on its
+# own before an analyst reads it, are set in automation.yaml by Response Action
+# Automation (DE-3.1.4). Fleet and ground segment findings take none of them.
 
 severities:
   critical: { suppress: 15m, queue: security-team-on-call }
@@ -30,6 +30,7 @@ queues:
   npe-owners: Worked by the lead of the team that owns each non-person entity, who removes an idle grant or records why it stays. ID-3.1.2 and ID-3.2.2
   image-owners: Worked by the team that owns each stale image, named in the lineage report, which rebuilds it on a current base in its own pipeline. AP-2.14.2
   platform-registry: Worked by the Platform Team member on registry duty, who restores a missing release or rollback target and fixes the retention job. AP-5.4
+  platform-time-owners: Worked by the Platform Team member on operations duty, who restores a host's sync path or probe within the business day. DE-3.4.5
   asset-owners: Worked by the team an asset's owner-team tag names, through the service desk request the configuration drift job opens, within the deadline its severity sets. DI-4.3.2
 
 # A detection may name its queue instead of taking its severity's. queue: owner means the

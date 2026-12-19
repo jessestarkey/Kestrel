@@ -1,4 +1,4 @@
-"""Check KESTREL's time hierarchy. DE-3.4.1 to DE-3.4.3.
+"""Check KESTREL's time hierarchy and its drift monitoring. DE-3.4.1 to DE-3.4.3 and DE-3.4.5.
 
 The rules:
   (1) There are at least two time servers, at different sites, so the secondary shares
@@ -15,6 +15,11 @@ The rules:
       provider is used, and every group the role is set on exists.
   (6) Every client class is configured, set by its provider, or open with a reason, an
       owner, and when it is due.
+  (7) Drift is measured and alerted. DE-3.4.5. The tolerance is at most 500 ms, so no two
+      hosts differ by more than a second. chrony logs its tracking where Splunk reads it,
+      the Windows probe's file is read too, and the drift detections compare against the
+      register's tolerances and silence interval. The silence interval outlasts chrony's
+      longest polling interval.
 
 Run from the repository root: python infra/network/check_time.py [path-to-register]
 """
@@ -112,6 +117,35 @@ for name, c in clients.items():
         errors.append(f'{name}: an open class needs a reason, an owner, and when it is due')
     if st == 'provider' and not c.get('by'):
         errors.append(f'{name}: a provider class names the service that sets it')
+
+# (7) Drift monitoring.
+dm = reg.get('drift_monitoring') or {}
+tol, cloud, silent = dm.get('tolerance_ms', 0), (dm.get('cloud') or {}), dm.get('silent_hours', 0)
+if not 0 < tol <= 500:
+    errors.append(f'the drift tolerance is {tol} ms, and must be at most 500 ms so no two hosts differ by more than a second')
+if silent * 3600 < 2 ** lx.get('maxpoll', 16):
+    errors.append(f"a host is called silent after {silent} hours, sooner than chrony's longest polling interval")
+chrony = open(os.path.join(ROOT, 'infra', 'ansible', 'roles', 'time_sync', 'templates', 'chrony.conf.j2'), encoding='utf-8').read()
+lpath = (dm.get('linux') or {}).get('path', '')
+if 'log tracking' not in chrony.splitlines() or f'logdir {os.path.dirname(lpath)}' not in chrony.splitlines():
+    errors.append(f'chrony must log its tracking into the folder that holds {lpath}')
+src = {x['id']: x for x in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'sources.yaml'), encoding='utf-8'))['sources']}
+for side, sid in (('linux', 'linux-hosts'), ('windows', 'windows-hosts')):
+    want = dm.get(side) or {}
+    got = ((src.get(sid) or {}).get('forward') or {}).get('inputs', {}).get(f"monitor://{want.get('path')}")
+    if not got or got.get('sourcetype') != want.get('sourcetype'):
+        errors.append(f"{sid}: does not read {want.get('path')} as {want.get('sourcetype')}")
+det = {d['name']: d['search'] for d in yaml.safe_load(open(os.path.join(ROOT, 'infra', 'splunk', 'detections', 'time.yaml'), encoding='utf-8'))['detections']}
+for name, needs in (('Linux host clock outside the drift tolerance', [f'offset_ms > {tol}', (dm.get('linux') or {}).get('sourcetype', '?')]),
+                    ('Windows host clock outside the drift tolerance', [f'offset_ms > {tol}', (dm.get('windows') or {}).get('sourcetype', '?')]),
+                    ('Host stopped measuring its clock offset', [f'"-{silent}h"']),
+                    ('Cloud records stamped ahead of their arrival', [f"skew_ms > {cloud.get('tolerance_ms')}", f"index IN ({', '.join(cloud.get('indexes') or [])})"])):
+    for n in needs:
+        if n not in det.get(name, ''):
+            errors.append(f'the detection {name!r} does not use {n}, from the register')
+tasks = open(os.path.join(ROOT, 'infra', 'ansible', 'roles', 'time_sync', 'tasks', 'windows.yml'), encoding='utf-8').read()
+if 'time-offset.ps1.j2' not in tasks or 'Register-ScheduledTask' not in tasks:
+    errors.append('the time_sync role must install the Windows offset probe and schedule it')
 
 if errors:
     print('\n'.join(errors))
