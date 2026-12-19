@@ -20,21 +20,46 @@ resource "azurerm_security_center_subscription_pricing" "key_vaults" {
 # each plan as generally available in Azure Government. Its sensitive data threat
 # detection is not, so the storage plan runs without that extension. Their alerts leave
 # through the same continuous export as Key Vault's.
+#
+# On-upload malware scanning checks every blob written to the subscription's storage
+# accounts, such as the source repository's uploads, before anyone else downloads it. A
+# malicious blob is tagged and raises an alert through the same export. DI-5.2.6, under
+# infra/endpoint/upload-scanning.yaml. Microsoft lists malware scanning as generally
+# available in Azure Government. The cap bounds each account's scanning a month.
 resource "azurerm_security_center_subscription_pricing" "data_services" {
   for_each      = toset(["StorageAccounts", "SqlServers", "OpenSourceRelationalDatabases"])
   tier          = "Standard"
   resource_type = each.key
   subplan       = each.key == "StorageAccounts" ? "DefenderForStorageV2" : null
+
+  dynamic "extension" {
+    for_each = each.key == "StorageAccounts" ? ["OnUploadMalwareScanning"] : []
+    content {
+      name = extension.value
+      additional_extension_properties = {
+        CapGBPerMonthPerStorageAccount = tostring(var.malware_scanning_cap_gb)
+        BlobScanResultsOptions         = "BlobIndexTags"
+      }
+    }
+  }
 }
 
-# Defender for Containers, for runtime threat detection on each AKS cluster in this
-# subscription. The AKS module deploys its sensor on every node. Microsoft lists the plan
-# and its sensor-based runtime detections as generally available in Azure Government. Its
-# alerts leave through the same continuous export, and the plan bills per node core, so a
-# spoke with no cluster pays nothing. DE-2.3.2.
+# Defender for Containers on every cluster in the subscription. Its sensor, which the AKS
+# module deploys, detects malicious processes, container escapes, and malware in running
+# containers, and its alerts leave through the same export. DI-5.2.5 and DE-2.3.2. Microsoft lists the
+# plan, its runtime protection, and its agentless discovery as generally available in
+# Azure Government. NOTIONAL: the extension names are confirmed on the live tenant.
 resource "azurerm_security_center_subscription_pricing" "containers" {
   tier          = "Standard"
   resource_type = "Containers"
+
+  extension {
+    name = "ContainerSensor"
+  }
+
+  extension {
+    name = "AgentlessDiscoveryForKubernetes"
+  }
 }
 
 # Defender CSPM assesses every resource in this subscription against the platform and

@@ -1,0 +1,67 @@
+---
+# Finds devices on KESTREL's networks that carry no Defender for Endpoint sensor.
+# DI-5.4.9, under infra/endpoint/coverage.yaml's device discovery settings.
+#
+# Ansible Automation Platform runs this daily on the key import host, beside the orphaned
+# resource job, with the same inventory export. It runs queries/unmanaged-devices.kql
+# through the Defender for Endpoint API in the DoD environment, then unmanaged.py
+# reconciles each device with the inventory and writes the ones needing action to a file
+# the host's universal forwarder sends to Splunk. Credentials come from Ansible
+# Automation Platform: mde_api_token and jira_token.
+- name: Find unmanaged devices
+  hosts: key_import
+  gather_facts: false
+  vars:
+    endpoint_dir: "{{ playbook_dir }}/../endpoint"
+    asset_inventory_dir: "{{ playbook_dir }}/../inventory"
+    work_dir: /var/lib/kestrel/unmanaged-devices
+    result_file: /var/log/kestrel/unmanaged-devices.json
+    # The GCC High and DoD API host Microsoft documents for Defender for Endpoint.
+    mde_api: https://api-gov.securitycenter.microsoft.us
+    # NOTIONAL: the service desk address.
+    jira_url: https://servicedesk.plat-prod.az.kestrel.mil
+    assets_aql: 'objectSchema = "KESTREL Inventory"'
+  tasks:
+    - name: Make the work and result directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0750"
+      loop: ["{{ work_dir }}", "{{ result_file | dirname }}"]
+
+    - name: Export the devices discovery found without a sensor
+      ansible.builtin.uri:
+        url: "{{ mde_api }}/api/advancedqueries/run"
+        method: POST
+        headers: { Authorization: "Bearer {{ mde_api_token }}" }
+        body_format: json
+        body:
+          Query: "{{ lookup('ansible.builtin.file', endpoint_dir ~ '/queries/unmanaged-devices.kql') }}"
+        dest: "{{ work_dir }}/discovered.json"
+        mode: "0640"
+      no_log: true
+
+    - name: Export the inventory's records
+      ansible.builtin.uri:
+        url: "{{ jira_url }}/rest/assets/1.0/aql/objects?qlQuery={{ assets_aql | urlencode }}&resultPerPage=5000"
+        headers: { Authorization: "Bearer {{ jira_token }}" }
+        dest: "{{ work_dir }}/assets-export.json"
+        mode: "0640"
+      no_log: true
+
+    - name: Flatten the inventory export
+      ansible.builtin.command:
+        argv: [python3, "{{ asset_inventory_dir }}/assets_export.py", "{{ work_dir }}/assets-export.json", "{{ work_dir }}/inventory.json"]
+      changed_when: false
+
+    - name: Reconcile each device and record the ones needing action
+      ansible.builtin.command:
+        argv:
+          - python3
+          - "{{ endpoint_dir }}/unmanaged.py"
+          - "{{ result_file }}"
+          - --discovered
+          - "{{ work_dir }}/discovered.json"
+          - --inventory
+          - "{{ work_dir }}/inventory.json"
+      changed_when: false

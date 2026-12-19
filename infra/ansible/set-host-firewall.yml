@@ -1,0 +1,31 @@
+---
+# Sets every agentable host's firewall to default deny inbound, with only the ports its
+# asset type offers. DI-5.3.3, under CMP Section 6 and infra/endpoint/host-protection.yaml.
+# Ansible Automation Platform runs it when a host is provisioned and after any change to
+# the register, and the daily endpoint verification fails a host whose firewall is off or
+# not default deny.
+- name: Set the host firewalls
+  hosts:
+    - rhel9
+    - domain_controllers
+    - adfs_servers
+    - directory_sync_servers
+    - hsm_clients
+    - privileged_access_workstations
+    - configmgr_site_servers
+    - cyberark_pvwa
+    - cyberark_vaults
+    - veeam_backup_servers
+    - splunk_search_heads
+    - splunk_cluster_manager
+    - splunk_indexers
+    - splunk_deployment_server
+    - splunk_heavy_forwarders
+    - postgresql_servers
+  become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
+  vars_files:
+    - ../endpoint/host-protection.yaml
+  vars:
+    host_firewall_policy: "{{ firewall }}"
+  roles:
+    - host_firewall

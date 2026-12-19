@@ -7,6 +7,10 @@
   ansible.builtin.include_tasks: verify_linux.yml
   when: ansible_facts.os_family == 'RedHat'
 
+- name: Verify host protection on RHEL
+  ansible.builtin.include_tasks: verify_protection_linux.yml
+  when: ansible_facts.os_family == 'RedHat'
+
 - name: Verify the sensor on Windows
   ansible.builtin.include_tasks: verify_windows.yml
   when: ansible_facts.os_family == 'Windows'

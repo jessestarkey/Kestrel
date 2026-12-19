@@ -184,9 +184,10 @@ resource "azurerm_kubernetes_cluster" "this" {
   }
 
   # The Defender for Containers sensor on every node, reporting to the security workspace.
-  # Its runtime detections, such as a privileged container, a shell in a container, or a
-  # binary added after the image was built, leave through each subscription's continuous
-  # export as alerts. DE-2.3.2.
+  # It detects malicious processes, container escapes, malware in running containers, a
+  # shell in a container, and a binary added after the image was built. Its alerts leave
+  # through the spoke's continuous export, not Defender XDR (CCB-2027-075). DI-5.2.5 and
+  # DE-2.3.2.
   microsoft_defender {
     log_analytics_workspace_id = var.log_analytics_workspace_id
   }

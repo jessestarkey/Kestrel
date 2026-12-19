@@ -1,0 +1,18 @@
+---
+# Host firewalls. DI-5.3.3, under CMP Section 6 and infra/endpoint/host-protection.yaml.
+#
+# set-host-firewall.yml loads the host protection register's firewall section as
+# host_firewall_policy. Each host opens the ports of every group it is in whose operating
+# system matches its own, and denies every other inbound connection.
+host_firewall_policy: {}
+# The inventory groups the host is in. Tests set it to stand in for a host.
+host_firewall_groups: "{{ group_names }}"
+host_firewall_os: "{{ 'windows' if ansible_facts.os_family == 'Windows' else 'rhel' }}"
+host_firewall_ports: >-
+  {{ (host_firewall_policy.groups | default({})) | dict2items
+     | selectattr('key', 'in', host_firewall_groups)
+     | selectattr('value.os', 'equalto', host_firewall_os)
+     | map(attribute='value.ports') | flatten | unique | sort }}
+# The prefix that marks the inbound rules this role owns on Windows, so it removes only
+# its own stale rules and leaves the STIG's and Windows' own alone.
+host_firewall_rule_prefix: KESTREL inbound

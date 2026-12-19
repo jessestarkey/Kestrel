@@ -1,5 +1,5 @@
-# KESTREL's endpoint coverage baseline. DI-5.2.1, DI-5.3.2, DI-5.4.1, DI-5.4.2, DI-5.4.7,
-# DI-5.4.8, and DI-5.4.10, under CCB-2027-075.
+# KESTREL's endpoint coverage baseline. DI-5.2.1, DI-5.2.5, DI-5.3.2, DI-5.4.1, DI-5.4.2,
+# DI-5.4.6 to DI-5.4.10, under CCB-2027-075.
 #
 # Every class of compute KESTREL runs is here once, with how its sensor gets there and
 # runs, which scanner reaches it with which credential, whether file integrity
@@ -13,11 +13,15 @@
 # not confirm Defender for Cloud in Azure Government reporting to a DoD tenant
 # (CCB-2027-075). The decision is revisited when it does.
 
-# The tenant settings that make Phase 1 audit mode. The portal holds them, so the
-# quarterly configuration review confirms each against this list.
+# The tenant settings. The portal holds them, so the quarterly configuration review
+# confirms each against this list.
 tenant:
   portal: https://security.apps.mil
-  edr_in_block_mode: false   # Turned on in Phase 2, DI-5.4.6.
+  # DI-5.4.6. EDR in block mode remediates what the EDR finds after the engine missed it.
+  # Microsoft offers it on Windows only, where it works with the engine in active mode.
+  # On RHEL the real-time engine with behavior monitoring blocks instead. Payload vendor
+  # hosts stay passive, and the CMP records them as the block-mode exclusion.
+  edr_in_block_mode: true
   onboarding: direct          # Onboarding packages, no Arc or Defender for Cloud.
   # Tamper protection, DI-5.3.2. The tenant-wide setting turns it on for every onboarded
   # Windows host, and Microsoft offers Linux only an audit mode, on by default. The Tier 0
@@ -37,6 +41,20 @@ tenant:
           changes tamper protection. A Defender unified RBAC role for the responders,
           without that permission, replaces it under ID-4.1.2. Until then the tamper
           protection detection in Splunk raises a finding on any change.
+
+  # DI-5.4.9. Device discovery from the onboarded hosts, which finds devices on their
+  # networks that carry no sensor. Standard discovery probes as well as listens. Networks
+  # where a probe could upset a device are excluded, and are discovered only passively.
+  # find-unmanaged-devices.yml reconciles what it finds against the inventory each day.
+  device_discovery:
+    mode: standard
+    monitored: [dc-infrastructure, dc-tier0, dc-security-monitoring, dc-vulnerability-scanning, dc-app-hosts, dc-backup, alt-infrastructure, alt-tier0, alt-backup]
+    excluded:
+      - { segments: [dc-oob-management, alt-oob-management], reason: Management controllers and appliance interfaces that the device baselines cover, where a probe adds load on embedded firmware }
+      - { segments: [it-ot-dmz], reason: The IT/OT boundary, where the ground segment's passive sensors already watch every device and no active probe crosses into OT }
+      - { segments: [dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-shared-reports], reason: StorageGRID nodes only, which take no agent and are listed in the inventory, so passive discovery suffices }
+      - { segments: [os1-aircraft-datalinks, os1-stations, os1-launch-recovery, os1-site-services, os1-payload-workstation, os2-aircraft-datalinks, os2-stations, os2-launch-recovery, os2-site-services, os2-payload-workstation], reason: Each operating site's ground segment, where no host runs a sensor and an active probe could upset fleet equipment. The ground segment's passive sensors and the OT device identity register cover these zones }
+    playbook: infra/ansible/find-unmanaged-devices.yml
 
 # The playbook that confirms each host's engine and tamper protection daily. DI-5.2.1.
 verification: infra/ansible/verify-endpoint-protection.yml
@@ -61,11 +79,11 @@ playbooks:
 
 classes:
   - name: Tier 0 Windows servers and workstations
-    groups: [domain_controllers, adfs_servers, directory_sync_servers, privileged_access_workstations, configmgr_site_servers, cyberark_pvwa, cyberark_vaults, veeam_backup_servers]
+    groups: [domain_controllers, adfs_servers, directory_sync_servers, certificate_authorities, privileged_access_workstations, configmgr_site_servers, cyberark_pvwa, cyberark_vaults, veeam_backup_servers]
     tier: tier0
     os: windows
     antimalware: { engine: real_time, tamper: block }
-    sensor: { method: onboarding script at provisioning, mode: audit }
+    sensor: { method: onboarding script at provisioning, mode: block }
     integrity: audited writes to the watched paths
     scanner: tier0
     boot: { method: Secure Boot and a TPM 2.0, from the image build on servers, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_windows.yml, text: "Confirm-SecureBootUEFI" } }
@@ -75,7 +93,7 @@ classes:
     tier: tier0
     os: rhel
     antimalware: { engine: real_time, tamper: audit }
-    sensor: { method: image, then onboarding script at provisioning, mode: audit }
+    sensor: { method: "image, then onboarding script at provisioning", mode: block }
     integrity: AIDE
     scanner: tier0
     boot: { method: Secure Boot and a vTPM from the image build, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_linux.yml, text: "mokutil --sb-state" } }
@@ -85,7 +103,7 @@ classes:
     tier: tier1
     os: rhel
     antimalware: { engine: real_time, tamper: audit }
-    sensor: { method: image, then onboarding script at provisioning, mode: audit }
+    sensor: { method: "image, then onboarding script at provisioning", mode: block }
     scanner: general
     boot: { method: Secure Boot and a vTPM from the image build, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_linux.yml, text: "mokutil --sb-state" } }
 
@@ -94,7 +112,7 @@ classes:
     tier: tier1
     os: rhel
     antimalware: { engine: real_time, tamper: audit, note: A host with kestrel_payload_vendor runs passive, with no behavior monitoring, until its software is profiled }
-    sensor: { method: image, then onboarding script at provisioning, mode: passive }
+    sensor: { method: "image, then onboarding script at provisioning", mode: passive }
     scanner: general
     boot: { method: Secure Boot and a vTPM from the image build, checked daily on each host, status: in-place, verify: { file: infra/ansible/roles/defender_endpoint/tasks/verify_linux.yml, text: "mokutil --sb-state" } }
     note: A host with kestrel_payload_vendor stays passive until its software is profiled and its exclusions are in the CMP. The rest of the group runs like any RHEL server.
@@ -104,7 +122,7 @@ classes:
     tier: tier1
     os: rhel
     antimalware: { engine: real_time, tamper: audit }
-    sensor: { method: image, then onboarding script at provisioning, mode: audit }
+    sensor: { method: "image, then onboarding script at provisioning", mode: block }
     scanner: general
     boot: { method: Secure Boot and TPM 2.0 confirmed through Redfish, status: in-place, verify: { file: infra/ansible/roles/bmc_hardening/tasks/main.yml, text: "SecureBootCurrentBoot" } }
 
@@ -112,15 +130,15 @@ classes:
     tier: tier2
     os: windows
     antimalware: { engine: real_time, tamper: block, status: planned, note: The image carries the Defender Antivirus STIG, and the engine starts with the first host pool }
-    sensor: { method: onboarding script in the session host build, mode: audit, status: planned, note: The host pools are not built yet }
+    sensor: { method: onboarding script in the session host build, mode: block, status: planned, note: The host pools are not built yet }
     scanner: general
     boot: { method: Trusted Launch, status: in-place, verify: { file: infra/landing-zone/vdi-images/main.tf, text: "trusted_launch_enabled = true" }, note: The pilot session host confirmed Trusted Launch on the VDI spoke's dedicated hosts (evidence/DI-5.4.10). Attestation alerts wait on Defender for Cloud, which CCB-2027-075 holds }
 
   - name: AKS nodes
     tier: tier1
     os: linux
-    antimalware: { engine: none, note: Defender for Endpoint does not run on AKS nodes. Runtime protection comes from DI-5.2.5 in Phase 2, and Microsoft maintains the node images }
-    sensor: { method: Defender for Containers sensor, deployed by the AKS module on every node, mode: audit, note: Defender for Endpoint does not run on AKS nodes. The Containers plan in each spoke raises the sensor runtime detections, exported to Splunk as alerts. DE-2.3.2 }
+    antimalware: { engine: none, note: Defender for Endpoint does not run on AKS nodes. The Defender for Containers sensor's runtime antimalware detects malware in running containers instead (DI-5.2.5), and Microsoft maintains the node images }
+    sensor: { method: Defender for Containers sensor, mode: detect, file: infra/landing-zone/modules/aks/main.tf, text: microsoft_defender, note: Defender for Endpoint does not run on AKS nodes. The Defender for Containers sensor runs on every node and raises its alerts through Defender for Cloud's continuous export (DI-5.2.5, DE-2.3.2) }
     scanner: none
     scanner_reason: Microsoft builds and patches the node images, which AKS upgrades on the cluster's schedule, and the container images are scanned in the pipeline
     boot: { method: Trusted Launch, status: planned, note: Needs azurerm 5.14 or later, where KESTREL pins 4.14. The VDI pilot already confirmed Trusted Launch on dedicated hosts }

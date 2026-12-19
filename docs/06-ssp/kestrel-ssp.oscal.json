@@ -15840,6 +15840,13 @@
               "value": "full"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.3.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-5.3.4"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -17396,6 +17403,31 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.2.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-5.2.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-5.2.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.2.3/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-5.2.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.2.4/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-5.2.4"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.2.5/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-5.2.5"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.2.6/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-5.2.6"
             }
           ],
           "by-components": [
@@ -18483,6 +18515,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.2.3/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.2.3"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for DI-5.3.1"
             }
           ],
           "by-components": [

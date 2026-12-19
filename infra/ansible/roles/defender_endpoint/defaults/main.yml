@@ -21,9 +21,10 @@ defender_endpoint_gpg_key: https://artifactory.kestrel.mil/artifactory/microsoft
 defender_endpoint_linux_onboarding: "{{ lookup('ansible.builtin.env', 'MDE_LINUX_ONBOARDING') }}"
 defender_endpoint_windows_onboarding: "{{ lookup('ansible.builtin.env', 'MDE_WINDOWS_ONBOARDING') }}"
 
-# Phase 1 runs the sensor in audit mode: it reports every detection, and EDR in block
-# mode stays off in the tenant until Phase 2 (DI-5.4.6). The antivirus engine runs in
-# real time on every host but one class.
+# The antivirus engine runs in real time on every host but one class, and from Phase 2
+# EDR in block mode is on in the tenant (DI-5.4.6). On RHEL the real-time engine with
+# behavior monitoring is what blocks, since Microsoft offers EDR in block mode on Windows
+# only.
 defender_endpoint_enforcement: real_time
 
 # Hosts running payload vendor software carry kestrel_payload_vendor in the inventory.
@@ -87,3 +88,62 @@ defender_endpoint_tpm_major_version: 2
 # How often each RHEL host reports the sensor's health to Splunk, in minutes. DE-2.5.4.
 # The host detection raises a finding when a host misses two reports in a row.
 defender_endpoint_health_report_minutes: 15
+
+# Host protection on Windows beyond the engine, under infra/endpoint/host-protection.yaml
+# and CMP Section 7. The role sets each with Set-MpPreference or the registry after
+# onboarding, and the daily verification reads each back. Every value here needs the
+# engine in active mode, which every Windows class runs.
+defender_endpoint_windows_protection:
+  # DI-5.2.2. 1 is block, 2 is audit. Windows protects the user profile folders by
+  # default, and these add the folders whose loss would cost the program most. The
+  # listed services may write to them. NOTIONAL: each path is confirmed on the installed
+  # release.
+  controlled_folder_access: 1
+  protected_folders:
+    veeam_backup_servers:
+      folders: ['C:\VeeamConfigBackup']
+      allowed: ['C:\Program Files\Veeam\Backup and Replication\Backup\Veeam.Backup.Service.exe']
+    cyberark_vaults:
+      folders: ['D:\PrivateArk\Safes']
+      allowed: ['D:\Program Files (x86)\PrivateArk\Server\dbmain.exe']
+  # DI-5.2.3. 1 blocks connections to addresses the reputation service or an indicator
+  # names. Windows Server also needs AllowNetworkProtectionOnWinServer.
+  network_protection: 1
+  network_protection_on_server: 1
+  # DI-5.4.6. Attack surface reduction rules in block mode (1). Each blocks a technique
+  # the CMP's blocking list names. Rules that would break Ansible or Configuration
+  # Manager, such as blocking process creation from WMI, are left off.
+  asr_rules:
+    9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2: { action: 1, blocks: Credential stealing from LSASS }
+    c1db55ab-c21a-4637-bb3f-a12568109d35: { action: 1, blocks: Ransomware, through advanced protection }
+    56a863a9-875e-4185-98a7-b882c64b5ce5: { action: 1, blocks: Abuse of exploited vulnerable signed drivers }
+    e6db77e5-3df2-4cf1-b95a-636979351e5b: { action: 1, blocks: Persistence through WMI event subscription }
+  # DI-5.3.1. The system-wide exploit protection settings, imported with
+  # Set-ProcessMitigation from exploit-protection.xml.j2.
+  exploit_protection:
+    dep: true
+    bottom_up_aslr: true
+    high_entropy_aslr: true
+    cfg: true
+    sehop: true
+    heap_terminate: true
+  # DI-5.3.4. Virtualization-based security with memory integrity on every Windows host,
+  # and Credential Guard with its UEFI lock on every host but a domain controller.
+  # Platform security 1 asks for Secure Boot only, since Azure virtual machines do not
+  # run memory integrity with DMA protection.
+  isolation:
+    vbs: 1
+    platform_security: 1
+    memory_integrity: 1
+    credential_guard: 1
+    credential_guard_except: [domain_controllers]
+
+# DI-5.3.1 and DI-5.3.4 on RHEL, which the RHEL 9 STIG already sets. The daily
+# verification reads each back, so a host that loses one fails.
+defender_endpoint_linux_protection:
+  sysctl:
+    kernel.randomize_va_space: "2"
+    kernel.kptr_restrict: "1"
+    kernel.yama.ptrace_scope: "1"
+  selinux: Enforcing
+  lockdown: integrity

@@ -1,0 +1,29 @@
+---
+# firewalld runs from the golden image under the RHEL 9 STIG. This sets the drop zone as
+# the default, so any port not opened here is dropped.
+- name: Start firewalld and keep it on
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: Read the default zone
+  ansible.builtin.command:
+    cmd: firewall-cmd --get-default-zone
+  register: host_firewall_zone
+  changed_when: false
+
+- name: Make the drop zone the default
+  ansible.builtin.command:
+    cmd: "firewall-cmd --set-default-zone={{ host_firewall_policy.rhel_default_zone }}"
+  when: host_firewall_zone.stdout | trim != host_firewall_policy.rhel_default_zone
+  changed_when: true
+
+- name: Open each port this host's groups offer
+  ansible.posix.firewalld:
+    zone: "{{ host_firewall_policy.rhel_default_zone }}"
+    port: "{{ item.split('/')[1] }}/{{ item.split('/')[0] }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ host_firewall_ports }}"

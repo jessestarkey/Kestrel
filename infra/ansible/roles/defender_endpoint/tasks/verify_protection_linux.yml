@@ -1,0 +1,53 @@
+---
+# Runs in the daily verification only, since a new host takes its firewall from
+# set-host-firewall.yml after onboarding.
+# Exploit protection and security function isolation. DI-5.3.1 and DI-5.3.4. The kernel's
+# exploit mitigations, SELinux enforcing, and the kernel lockdown Secure Boot brings, which
+# keeps root from changing the running kernel.
+- name: Read the kernel's exploit mitigations
+  ansible.builtin.command:
+    cmd: "sysctl -n {{ item.key }}"
+  loop: "{{ defender_endpoint_linux_protection.sysctl | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: defender_endpoint_sysctl
+  changed_when: false
+
+- name: Read SELinux's mode
+  ansible.builtin.command:
+    cmd: getenforce
+  register: defender_endpoint_selinux
+  changed_when: false
+
+- name: Read the kernel lockdown mode
+  ansible.builtin.slurp:
+    src: /sys/kernel/security/lockdown
+  register: defender_endpoint_lockdown
+  failed_when: false
+
+- name: Fail a host whose exploit mitigations or isolation differ
+  ansible.builtin.assert:
+    that:
+      - defender_endpoint_sysctl.results | map(attribute='stdout') | map('trim') | list
+        == defender_endpoint_sysctl.results | map(attribute='item.value') | list
+      - defender_endpoint_selinux.stdout | trim == defender_endpoint_linux_protection.selinux
+      - ('[' ~ defender_endpoint_linux_protection.lockdown ~ ']') in (defender_endpoint_lockdown.content | default('') | b64decode)
+    fail_msg: "{{ inventory_hostname }}: exploit mitigations, SELinux, or kernel lockdown differ from the baseline"
+    quiet: true
+
+# DI-5.3.3. firewalld runs with the default-deny zone the host_firewall role sets.
+- name: Read firewalld's state and default zone
+  ansible.builtin.command:
+    cmd: "firewall-cmd {{ item }}"
+  loop: [--state, --get-default-zone]
+  register: defender_endpoint_firewalld
+  changed_when: false
+  failed_when: false
+
+- name: Fail a host whose firewall is off or not default deny
+  ansible.builtin.assert:
+    that: defender_endpoint_firewalld.results | map(attribute='stdout') | map('trim') | list == ['running', 'drop']
+    fail_msg: >-
+      {{ inventory_hostname }}: firewalld is {{ defender_endpoint_firewalld.results | map(attribute='stdout') | list }},
+      not running with the drop zone
+    quiet: true

@@ -1,0 +1,108 @@
+# KESTREL's custom indicators of compromise in Defender for Endpoint. DI-5.4.4 and
+# DI-5.4.5, under CMP Section 7.
+#
+# The Security Team owns this file. An indicator comes from the CSSP's threat
+# intelligence, a DC3 or USCYBERCOM advisory, or the Security Team's own hunt or incident,
+# and is added through a merge request the Security Team approves. indicators.py renders
+# the file into the import body for the Defender for Endpoint API in the DoD environment,
+# and the indicator job loads it after each merge. check_indicators.py holds the file to
+# the rules below and to Microsoft's limits.
+#
+# File indicators (DI-5.4.4) are SHA-256 or SHA-1 hashes, or the thumbprints of signing
+# certificates, and Windows and RHEL both block a file hash. Defender for Endpoint takes
+# no YARA rules, so the CSSP's YARA rules go to the ClamAV engine that scans the pipeline
+# and every upload, under yara_rules below. A file attribute that is neither a hash nor a
+# certificate becomes an attribute rule, which Splunk searches in the endpoint events.
+#
+# Network indicators (DI-5.4.5) are single public IP addresses, domains, or URLs, since
+# Defender for Endpoint takes no ranges and no internal addresses. Windows blocks them
+# through network protection and SmartScreen. RHEL only detects, because Linux network
+# protection does not yet block, so the hub firewalls carry the same block on the network.
+#
+# NOTIONAL: KESTREL is fictional. The test indicators are real, and the others are drawn
+# from reserved documentation ranges and the .invalid domain, so none points anywhere.
+
+api: https://api-gov.securitycenter.microsoft.us/api/indicators/import
+# Microsoft's limit per tenant, which cannot be raised.
+tenant_limit: 15000
+# The longest an indicator may live before the Security Team re-reviews it, in days.
+max_days: 365
+# Who may approve an indicator, and the sources it may come from.
+approvers: [Security Team]
+sources: [CSSP, DC3, USCYBERCOM, Security Team hunt, Security Team incident, Test]
+
+file:
+  # The EICAR test file, which proves a file indicator blocks end to end on each system.
+  - id: IOC-F-0001
+    type: FileSha256
+    value: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+    action: BlockAndRemediate
+    severity: Informational
+    title: EICAR test file
+    source: Test
+    expires: 2029-09-15
+    approved_by: Security Team
+  - id: IOC-F-0002
+    type: FileSha1
+    value: 3395856ce81f2b7382dee72602f798b642f14140
+    action: BlockAndRemediate
+    severity: Informational
+    title: EICAR test file
+    source: Test
+    expires: 2029-09-15
+    approved_by: Security Team
+  - id: IOC-F-0003
+    type: FileSha256
+    value: 4b1e7c3a9d0f52e6b8a1c7d3e9f05a2b6c8d4e1f7a3b9c5d0e2f6a8b4c1d7e3f
+    action: BlockAndRemediate
+    severity: High
+    title: Notional loader dropped in a ground segment intrusion reported by the CSSP
+    source: CSSP
+    expires: 2029-03-31
+    approved_by: Security Team
+
+# Attributes no hash expresses, searched in Splunk against the hosts' process and file
+# events. Each renders into a detection in infra/splunk/detections/endpoint-indicators.yaml.
+attribute_rules:
+  - id: IOC-A-0001
+    title: Notional loader that renames itself after a Windows binary and runs from a user profile
+    match: { file_name: svchost.exe, path_not_under: 'C:\Windows\System32' }
+    source: CSSP
+    expires: 2029-03-31
+    approved_by: Security Team
+
+# YARA rules from the CSSP, loaded into ClamAV beside its signatures through Artifactory.
+yara_rules:
+  delivered_to: ClamAV in the pipeline's malware scan and in each upload scanner
+  path: artifactory.kestrel.mil/artifactory/clamav-signatures/kestrel-yara/
+
+network:
+  # A single address in TEST-NET-3, which routes nowhere, to prove a network block on
+  # Windows and a detection on RHEL.
+  - id: IOC-N-0001
+    type: IpAddress
+    value: 203.0.113.66
+    action: Block
+    severity: Informational
+    title: Network indicator test address
+    source: Test
+    expires: 2029-09-15
+    approved_by: Security Team
+  - id: IOC-N-0002
+    type: DomainName
+    value: kestrel-ioc-test.invalid
+    action: Block
+    severity: Informational
+    title: Network indicator test domain
+    source: Test
+    expires: 2029-09-15
+    approved_by: Security Team
+  - id: IOC-N-0003
+    type: Url
+    value: https://update-check.example.invalid/c2/beacon
+    action: Block
+    severity: High
+    title: Notional command and control beacon address from a DC3 advisory
+    source: DC3
+    expires: 2029-03-31
+    approved_by: Security Team

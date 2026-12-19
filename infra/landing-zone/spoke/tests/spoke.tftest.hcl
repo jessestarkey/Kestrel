@@ -151,8 +151,22 @@ run "defender_watches_every_data_service" {
   }
 
   assert {
-    condition     = azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].subplan == "DefenderForStorageV2" && length(azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].extension) == 0
-    error_message = "Defender for Storage runs per storage account, without the sensitive data extension Azure Government lacks."
+    condition     = azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].subplan == "DefenderForStorageV2" && [for e in azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].extension : e.name] == ["OnUploadMalwareScanning"]
+    error_message = "Defender for Storage runs per storage account with on-upload malware scanning, and without the sensitive data extension Azure Government lacks (DI-5.2.6)."
+  }
+
+  assert {
+    condition     = one(azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].extension).additional_extension_properties["BlobScanResultsOptions"] == "BlobIndexTags" && tonumber(one(azurerm_security_center_subscription_pricing.data_services["StorageAccounts"].extension).additional_extension_properties["CapGBPerMonthPerStorageAccount"]) > 0
+    error_message = "Each scanned blob is tagged with its result, under a monthly cap (DI-5.2.6)."
+  }
+}
+
+run "defender_watches_every_cluster" {
+  command = plan
+
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.containers.resource_type == "Containers" && azurerm_security_center_subscription_pricing.containers.tier == "Standard" && contains([for e in azurerm_security_center_subscription_pricing.containers.extension : e.name], "ContainerSensor")
+    error_message = "Defender for Containers is on for the subscription, with its runtime sensor (DI-5.2.5)."
   }
 }
 

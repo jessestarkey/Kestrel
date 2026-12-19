@@ -1,0 +1,92 @@
+---
+# Host protection on Windows beyond the engine. DI-5.2.2, DI-5.2.3, DI-5.3.1, DI-5.3.4,
+# and the attack surface reduction rules DI-5.4.6 blocks with. Tamper protection keeps a
+# local administrator from undoing the Defender settings once they are set.
+- name: Set controlled folder access, network protection, and the attack surface reduction rules
+  ansible.windows.win_powershell:
+    parameters:
+      Protection: "{{ defender_endpoint_windows_protection }}"
+      Folders: >-
+        {{ defender_endpoint_windows_protection.protected_folders | dict2items
+           | selectattr('key', 'in', group_names) | map(attribute='value.folders') | flatten }}
+      Allowed: >-
+        {{ defender_endpoint_windows_protection.protected_folders | dict2items
+           | selectattr('key', 'in', group_names) | map(attribute='value.allowed') | flatten }}
+      IsServer: "{{ ansible_facts.os_installation_type | default('Server') != 'Client' }}"
+    script: |
+      param($Protection, [string[]]$Folders, [string[]]$Allowed, [bool]$IsServer)
+      $Ansible.Changed = $false
+      $p = Get-MpPreference
+      if ($p.EnableControlledFolderAccess -ne $Protection.controlled_folder_access) {
+        Set-MpPreference -EnableControlledFolderAccess $Protection.controlled_folder_access
+        $Ansible.Changed = $true
+      }
+      foreach ($f in $Folders) {
+        if ($p.ControlledFolderAccessProtectedFolders -notcontains $f) {
+          Add-MpPreference -ControlledFolderAccessProtectedFolders $f
+          $Ansible.Changed = $true
+        }
+      }
+      foreach ($a in $Allowed) {
+        if ($p.ControlledFolderAccessAllowedApplications -notcontains $a) {
+          Add-MpPreference -ControlledFolderAccessAllowedApplications $a
+          $Ansible.Changed = $true
+        }
+      }
+      if ($IsServer -and $p.AllowNetworkProtectionOnWinServer -ne [bool]$Protection.network_protection_on_server) {
+        Set-MpPreference -AllowNetworkProtectionOnWinServer ([bool]$Protection.network_protection_on_server)
+        $Ansible.Changed = $true
+      }
+      if ($p.EnableNetworkProtection -ne $Protection.network_protection) {
+        Set-MpPreference -EnableNetworkProtection $Protection.network_protection
+        $Ansible.Changed = $true
+      }
+      foreach ($id in $Protection.asr_rules.Keys) {
+        $want = $Protection.asr_rules[$id].action
+        $i = [array]::IndexOf(@($p.AttackSurfaceReductionRules_Ids), $id)
+        if ($i -lt 0 -or @($p.AttackSurfaceReductionRules_Actions)[$i] -ne $want) {
+          Add-MpPreference -AttackSurfaceReductionRules_Ids $id -AttackSurfaceReductionRules_Actions $want
+          $Ansible.Changed = $true
+        }
+      }
+
+- name: Make KESTREL's data folder
+  ansible.windows.win_file:
+    path: C:\ProgramData\Kestrel
+    state: directory
+
+- name: Place the exploit protection settings
+  ansible.windows.win_template:
+    src: exploit-protection.xml.j2
+    dest: C:\ProgramData\Kestrel\exploit-protection.xml
+  notify: Import the exploit protection settings
+
+# Virtualization-based security, memory integrity, and Credential Guard take effect at
+# the next restart, which the host's patch window provides. The daily verification fails
+# the host until they run.
+- name: Turn on virtualization-based security and memory integrity
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: dword
+  loop:
+    - path: 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard'
+      name: EnableVirtualizationBasedSecurity
+      data: "{{ defender_endpoint_windows_protection.isolation.vbs }}"
+    - path: 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard'
+      name: RequirePlatformSecurityFeatures
+      data: "{{ defender_endpoint_windows_protection.isolation.platform_security }}"
+    - path: 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity'
+      name: Enabled
+      data: "{{ defender_endpoint_windows_protection.isolation.memory_integrity }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Turn on Credential Guard with its UEFI lock
+  ansible.windows.win_regedit:
+    path: 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
+    name: LsaCfgFlags
+    data: "{{ defender_endpoint_windows_protection.isolation.credential_guard }}"
+    type: dword
+  when: group_names | intersect(defender_endpoint_windows_protection.isolation.credential_guard_except) | length == 0

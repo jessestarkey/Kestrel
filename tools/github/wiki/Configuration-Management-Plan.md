@@ -348,7 +348,7 @@ The job moves the workstation back once it passes, and both moves alert the Plat
 
 ## 6. Service Restriction and Least Functionality
 
-*Traces to DI-4.2.1, DI-4.2.2, DI-4.3.1, DI-4.3.2, and NE-1.3.1 to NE-1.3.3.*
+*Traces to DI-4.2.1, DI-4.2.2, DI-4.3.1, DI-4.3.2, DI-5.3.3, and NE-1.3.1 to NE-1.3.3.*
 
 **The policy.** Every KESTREL host and network path denies all services, ports, and protocols except those its asset type needs. The [service restriction policy](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/service-restriction.yaml) is the authoritative least-functionality standard. It names each asset type, the inbound services it may offer, and where it sits, and the PPSM record lists what crosses a boundary. A service sharing a port with a prohibited protocol, such as SMB 3 on port 445, names the protocol it replaces and the baseline that keeps the two apart. These are prohibited everywhere:
 
@@ -368,6 +368,8 @@ The Security Team approves any protocol a manufacturer requires on fleet equipme
 **Retaining one.** A legacy system that cannot leave an insecure protocol keeps it only as a registered exception, approved by the Configuration Control Board. The exception confines the protocol to one segment and its named peers, carries it in a tunnel where the endpoints allow one, raises monitoring on it, and cites its entry in the PPS baseline. Each exception names a review date, and the check fails once it passes. No exception exists today. The payload processing workstation would become the one exception only if the AO re-dates CCSD tailoring action 3.
 
 **Scope and enforcement.** The policy covers every spoke, every data center and alternate site segment, the privileged access workstations, and the VDI desktops. Each asset type names its enforcement points, and every type has at least one built point on the host or the network. Windows Defender Firewall through Configuration Manager and firewalld through Ansible enforce it on each host. Each spoke's network security group, each managed service's own firewall, and each namespace's default-deny policy enforce it in the cloud. The shared Panorama rule base and the data center fabric enforce it between segments. Fleet equipment follows its manufacturer's service list from Phase 3, and the ground segment firewall permits only the zone model's conduits until then. The IL6 enclave is outside the policy, since it is a separate system.
+
+**The host firewall baseline.** Every server and privileged access workstation denies inbound connections by default, through Windows Defender Firewall on every profile and the firewalld drop zone on RHEL. Each host then opens only the ports of its inventory groups, which the [host protection register](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/host-protection.yaml) lists, and every one of those ports is a service its asset type above offers. The `set-host-firewall.yml` playbook applies the baseline when a host is provisioned and after each change to the register. A port is added only through a change under Section 2 that first adds the service to the asset type. The daily endpoint verification fails any host whose firewall is off or no longer denies by default.
 
 A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_service_restriction.py) in the Validate infrastructure workflow holds the policy together. It fails when an asset type offers a prohibited protocol, when a spoke or segment sits under no asset type, or when an enforcement point's code does not exist. It also fails when a spoke's network security group admits a port that no asset type placed there offers.
 
@@ -392,7 +394,7 @@ A finding past its deadline shows as overdue on the compute compliance dashboard
 
 ## 7. Endpoint Security Controls
 
-*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.2.1, DI-5.3.2, DI-5.4.2, DI-5.4.6 to DI-5.4.8, DI-5.4.10, DI-5.5.2, and DI-5.5.4.*
+*Traces to DI-5.1.2, DI-5.1.3, DI-5.1.5, DI-5.2.1 to DI-5.2.6, DI-5.3.1, DI-5.3.2, DI-5.3.4, DI-5.4.2, DI-5.4.4 to DI-5.4.10, DI-5.5.2, and DI-5.5.4.*
 
 **Device control.** Across the IT estate, removable storage is blocked by policy. The one exception is the media intake station, which reads only encrypted government media. Bluetooth, cameras, and microphones are disabled on the privileged access workstations and in the VDI image. Permitted peripherals are keyboards, mice, displays, CAC readers, and the YubiKeys used for cloud break-glass. No other exception exists. A request for one is a change under Section 2, and the Security Team must approve it.
 
@@ -404,14 +406,22 @@ A finding past its deadline shows as overdue on the compute compliance dashboard
 
 **Tamper protection.** Tamper protection is on for every Windows host, so no local administrator or Group Policy can turn off Defender. The Tier 0 administrators own the tenant-wide setting, and each change needs the Security Team's approval through a change record. On Red Hat Enterprise Linux Microsoft offers tamper protection only in audit mode, so Splunk raises every tampering attempt on any host as a high-severity alert. The settings are recorded in [`coverage.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/coverage.yaml).
 
-**EDR blocking.** Defender for Endpoint's EDR runs in audit mode in Phase 1 and in blocking mode from Phase 2. In blocking mode it kills, quarantines, or blocks these without waiting for an analyst:
+**EDR blocking.** Defender for Endpoint's EDR ran in audit mode in Phase 1 and blocks from Phase 2. EDR in block mode is on in the tenant, and on Windows four attack surface reduction rules run in block mode. As a result, these are killed, quarantined, or blocked without waiting for an analyst:
 
 - Malware that the antivirus engine missed, found from its behavior after the fact
 - Ransomware behavior, such as mass encryption or deletion of shadow copies
 - Credential theft, such as reading LSASS memory
-- Attack surface reduction rule violations on Windows hosts
+- Abuse of vulnerable signed drivers, and persistence through WMI event subscriptions
 
-Hosts running payload vendor software stay in audit mode until the Security Team profiles that software. Fleet equipment runs no EDR sensor. The sensor runs on every server and privileged access workstation, each onboarded when it is provisioned, and the VDI session hosts onboard in their host pool build.
+Microsoft offers EDR in block mode on Windows only, so on RHEL the real-time engine with behavior monitoring does the blocking. The block-mode scope and its one exclusion are recorded in the [coverage baseline](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/coverage.yaml). The exclusion is the hosts running payload vendor software, which stay passive until the Security Team profiles that software. No other host and no file path is excluded, and a new exclusion is a change under Section 2 that the Security Team approves. Fleet equipment runs no EDR sensor. The sensor runs on every server and privileged access workstation, each onboarded when it is provisioned, and the VDI session hosts onboard in their host pool build.
+
+**Host protection.** Five protections layer above the engine, as the [host protection register](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/host-protection.yaml) records for each operating system. First, controlled folder access blocks untrusted processes from changing protected folders on Windows, including the backup server's configuration backups and the vaults' safes. Second, network protection blocks connections to malicious addresses and domains on Windows, servers included. Third, web protection blocks malicious and phishing sites through SmartScreen in Edge and network protection elsewhere, and a web content filtering policy blocks five categories. Fourth, exploit protection turns on DEP, ASLR, control flow guard, and SEHOP system-wide on Windows, while the RHEL STIG's kernel settings do the same on RHEL. Fifth, virtualization-based security runs memory integrity on every Windows host and Credential Guard on every one but the domain controllers, and SELinux and kernel lockdown isolate RHEL's security functions. Where Microsoft offers less on Linux, the register names what covers the rest. The daily endpoint verification reads every setting back.
+
+**Custom indicators.** The Security Team loads file hashes, certificates, addresses, domains, and URLs into Defender for Endpoint from the [indicator register](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/indicators.yaml). Each indicator names its source, such as the CSSP or a hunt, its action, and an expiry no more than a year away. A check rejects a malformed value, an internal address, or an expired entry. Defender for Endpoint takes no YARA rules, so the CSSP's YARA rules run in the ClamAV engine that scans the pipeline and every upload.
+
+**Unmanaged devices.** Device discovery runs in standard mode from the onboarded hosts, and excludes the management, IT/OT, storage, and ground segment networks, where it only listens. A daily job reconciles every device without a sensor against the inventory. An inventory host that should carry a sensor is a coverage gap for the Platform Team, and an unrecorded device is treated as rogue until it is recorded or removed.
+
+**Containers and uploads.** The Defender for Containers sensor runs on every AKS node and detects malicious processes, container escapes, and malware in running containers. Every user upload is scanned with an engine the program already runs, as the [upload scanning register](https://github.com/jessestarkey/Kestrel/blob/main/infra/endpoint/upload-scanning.yaml) records for each application, together with the window before each scan finishes. An infected file is deleted, soft deleted, or quarantined, and the application's administrators and the Security Team are told.
 
 **File integrity.** The 13 Tier 0 and CyberArk hosts watch their own critical files, since Defender for Cloud's file integrity monitoring needs Azure Arc, which KESTREL does not use. The RHEL HSM clients run AIDE with the nShield software in its rules and check daily. The Windows hosts audit every write, deletion, and permission change on the driver store, local policy, the directory database, the domain's policies, and CyberArk's folders. Splunk alerts on each change, and an analyst matches it to a change record under Section 2 before closing it.
 
