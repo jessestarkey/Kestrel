@@ -12,7 +12,9 @@
 #
 # status is active when the feed may land now, or planned with the phase it starts in.
 # A planned feed is refused until a merge request the Data Team lead approves makes it
-# active. NOTIONAL: KESTREL is fictional.
+# active. A feed that may land in the ML training zone also carries its training trust
+# tier and formats, which infra/catalog/poisoning.yaml defines (AI-2.1.1).
+# NOTIONAL: KESTREL is fictional.
 
 feeds:
   - id: prior-collection
@@ -23,6 +25,8 @@ feeds:
     authorization: The government AO's admission of prior collection for training before the ATO, and the source's transfer terms
     stores: [prior-collection, kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-ml-training]
     rows: [1, 7]
+    # AI-2.1.1. The feed's trust tier and the formats it may land in the ML training zone in.
+    training: { tier: government-furnished, formats: [nitf, geotiff, sigmf] }
     status: active
 
   - id: training-release
@@ -31,6 +35,7 @@ feeds:
     flow: F18
     transfer: Data Team curation copies each released record from its zone's released-for-training prefix into the ML training zone
     authorization: The zone owner's release approval and the payload vendor's terms
+    training: { tier: program, formats: [geotiff, nitf, sigmf, parquet, json] }
     stores: [kestrel-ml-training]
     rows: [7]
     status: active
@@ -52,6 +57,7 @@ feeds:
     flow: F3
     transfer: Staged in the IT/OT DMZ with the recordings, and written to the ML training zone
     authorization: The AI/ML Security Plan's federated learning terms
+    training: { tier: edge, formats: [safetensors] }
     stores: [kestrel-ml-training]
     rows: [7]
     status: planned

@@ -24,7 +24,10 @@ JOB = {
                'learning_rate': 0.001, 'epochs': 40, 'optimizer': 'adamw'},
     'creation_context': {'created_by': 'ml-training-submit'},
 }
-ENV = {'environment_sha256': '7' * 64, 'verified': True, 'image': IMAGE, 'started': '2028-09-02T09:00:00Z', 'ended': '2028-09-02T14:05:00Z', 'exit_code': 0}
+HPDIFF = {'baseline_sha256': '8' * 64, 'pipeline': 'cloud-detection', 'changed': {}, 'added': {}, 'removed': [],
+          'decision': {'deviations': [], 'accounted_by': None, 'alert': False, 'halt': False, 'halt_reasons': []}}
+ENV = {'environment_sha256': '7' * 64, 'verified': True, 'image': IMAGE, 'started': '2028-09-02T09:00:00Z', 'ended': '2028-09-02T14:05:00Z', 'exit_code': 0,
+       'hyperparameter_diff': HPDIFF}
 METRICS = {'map50': 0.812, 'loss': 0.231}
 SNAPS = [{'input': 'snapshot', 'id': 'lakefs://ml-training/eoir-2028q3@4f2a', 'content_hash': '4' * 64, 'zone': 'ML training zone',
           'vendor_terms': ['Payload Vendor A, government purpose rights']}]
@@ -75,6 +78,9 @@ CASES = {
     'no end time, as after a crash': (lambda: build(env={k: v for k, v in ENV.items() if k != 'ended'}), 'ended is missing'),
     'an end before the start': (lambda: build(env=dict(ENV, ended='2028-09-01T00:00:00Z')), 'ended before it started'),
     'a short commit': (lambda: build(job=dict(JOB, tags=dict(JOB['tags'], **{'kestrel.commit': 'abc123'}))), 'code_revision is not'),
+    'a run with no hyperparameter baseline': (lambda: build(env={k: v for k, v in ENV.items() if k != 'hyperparameter_diff'}), 'hyperparameter_diff is missing'),
+    'a hyperparameter diff with no decision': (lambda: build(env=dict(ENV, hyperparameter_diff={k: v for k, v in HPDIFF.items() if k != 'decision'})), 'no approved baseline or decision'),
+    'a run halted on a hyperparameter change': (lambda: build(env=dict(ENV, hyperparameter_diff=dict(HPDIFF, decision=dict(HPDIFF['decision'], halt=True)))), 'halted on a hyperparameter'),
 }
 for label, (make, expect) in CASES.items():
     found = rr.check(make())

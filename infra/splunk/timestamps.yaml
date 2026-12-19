@@ -58,6 +58,7 @@ sources:
     flagged: The HSM audit log carries whole seconds
     confirm: The audit log's timestamp format on the installed nShield release
   cloud-data-services: { zone: utc, granularity: subsecond }
+  training-platform: { zone: utc, granularity: subsecond, confirm: "Azure Machine Learning's TimeGenerated in the exported records, on the first training jobs" }
   object-store: { zone: utc, granularity: subsecond }
   clusters: { zone: utc, granularity: subsecond }
   applications: { zone: offset, granularity: subsecond }

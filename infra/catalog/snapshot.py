@@ -3,7 +3,8 @@ infra/catalog/snapshots.yaml.
 
   record OBJECTS COMMIT PIPELINE_RUN CREATED_BY OUT
       OBJECTS is the snapshot job's listing, a JSON list of {"path", "sha256", "record",
-      "source", "release_approval", "vendor_terms"} for every object it committed. Write
+      "source", "release_approval", "vendor_terms", "privacy", "screen"} for every object
+      it committed, after training.py apply and poison_screen.py mark. Write
       the snapshot record with KESTREL's content hash, and print the lakectl --meta flags
       and the provenance ledger event that bind the pipeline run to it.
   verify RECORD OBJECTS
@@ -37,6 +38,14 @@ def problems_in(objects):
             out.append(f"{o.get('path')}: names no provenance record or source feed")
         if not o.get('vendor_terms'):
             out.append(f"{o.get('path')}: records no payload vendor terms")
+        # AI-2.3.1. Every object carries the privacy technique it received before its
+        # first copy into the training tiers.
+        if not o.get('privacy'):
+            out.append(f"{o.get('path')}: records no privacy technique")
+        # AI-2.1.3. A sample held by the poisoning screen and not yet adjudicated stops
+        # the snapshot, so no run trains on a corpus pending adjudication.
+        if o.get('screen') not in ('passed', 'cleared'):
+            out.append(f"{o.get('path')}: is {o.get('screen') or 'unscreened'} by the poisoning screen")
         if o.get('path') in seen:
             out.append(f"{o.get('path')}: listed twice")
         seen.add(o.get('path'))
@@ -61,6 +70,7 @@ def record(objects, commit, run, by, now=None):
         'release_approvals': sorted({o['release_approval'] for o in objects if o.get('release_approval')}),
         'vendor_terms': sorted({t for o in objects for t in o['vendor_terms']}),
         'records': sorted({o['record'] for o in objects}),
+        'privacy': sorted({o['privacy'] for o in objects}),
         'ledger_seq': None,
     }
 
@@ -69,7 +79,8 @@ def binding(rec):
     """The lakeFS commit metadata and the ledger event that bind the run to the snapshot."""
     meta = {'kestrel.content-sha256': rec['content_sha256'], 'kestrel.pipeline-run': rec['pipeline_run'],
             'kestrel.created-by': rec['created_by'], 'kestrel.sources': ','.join(rec['sources']),
-            'kestrel.release-approvals': ','.join(rec['release_approvals']), 'kestrel.vendor-terms': ';'.join(rec['vendor_terms'])}
+            'kestrel.release-approvals': ','.join(rec['release_approvals']), 'kestrel.vendor-terms': ';'.join(rec['vendor_terms']),
+            'kestrel.privacy': ';'.join(rec['privacy'])}
     event = {'record': rec['id'], 'source': ','.join(rec['sources']), 'flow': 'F18', 'step': REG['binding']['ledger_step'],
              'inputs': rec['records'], 'output': rec['content_sha256'], 'actor': rec['pipeline_run']}
     return meta, event

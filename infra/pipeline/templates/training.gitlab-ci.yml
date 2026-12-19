@@ -21,6 +21,8 @@
 #                           reference model
 #   .model-sign             the finished run's weights admitted, pushed, and signed
 #   .ai-bom                 the AI-BOM from the finished run, attested to the model
+#   .hyperparameter-diff    the run's hyperparameters diffed against the approved
+#                           baseline, alerting on a change no request accounts for
 #   .offline-package        a certified model packaged and signed for a disconnected place
 #
 #   include:
@@ -32,6 +34,7 @@
 #   submit:  { extends: .training-submit, variables: { JOB: definitions/jobs/train.yml } }
 #   sign:    { extends: .model-sign, needs: [submit] }
 #   ai-bom:  { extends: .ai-bom, needs: [sign] }
+#   hyperparameter-diff: { extends: .hyperparameter-diff, needs: [submit] }
 
 variables:
   TRAINING_DEFINITIONS: definitions
@@ -43,6 +46,7 @@ variables:
   MODEL_SCAN_TYPE: https://kestrel.mil/attestations/model-scan/v1
   MODEL_PROVENANCE_TYPE: https://kestrel.mil/attestations/model-provenance/v1
   REFERENCE_RECORD_TYPE: https://kestrel.mil/attestations/reference-record/v1
+  TRAINING_AUDIT_TYPE: https://kestrel.mil/attestations/training-audit/v1
   MODEL_REGISTRY: artifactory.kestrel.mil/ml-models
 
 # AI-4.4.1. Runs before the SAST jobs, which scan its artifacts with the checkout.
@@ -271,6 +275,9 @@ training-drift:
     - DIGEST=$(awk '/^Digest:/ {print $2}' push.txt)
     - cosign sign --key "$DEVTEST_SIGNING_KEY" --tlog-upload=false -a "kestrel.run-id=$RUN_ID" -a "kestrel.definition-sha384=$DEF" -a "kestrel.environment-sha256=$ENV" -a "kestrel.snapshots=$SNAP" "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
     - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$MODEL_SCAN_TYPE" --predicate model-scan.json --tlog-upload=false "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
+    # AI-4.16.2. The run's own record, with who launched it, its definition, snapshots, and
+    # hyperparameter diff, travels with the model for its service life.
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$TRAINING_AUDIT_TYPE" --predicate run-record.json --tlog-upload=false "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
     - cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog -a "kestrel.run-id=$RUN_ID" -a "kestrel.environment-sha256=$ENV" "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST" > /dev/null
     - echo "MODEL_ARTIFACT=$MODEL_REGISTRY/$MODEL_NAME@$DIGEST" > model.env
   artifacts:
@@ -296,6 +303,25 @@ training-drift:
     - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$MODEL_ARTIFACT" > /dev/null
   artifacts:
     paths: [ai-bom.cdx.json]
+    expire_in: 1 year
+
+# AI-4.18.1 and AI-4.18.2. Once the run ends, its environment record holds the entry
+# point's diff of the hyperparameters it used against the signed baseline. This job fails
+# on a deviation no change request accounts for, and Splunk raises the failure to the ML
+# Team and the PMO ISSE. The entry point has already halted a run that moved a halt name
+# outside its bounds.
+.hyperparameter-diff:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - test -r submitted.json && test -r definitions/hyperparameter-baseline.json
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+    - az ml job download --name "$(jq -r .name submitted.json)" --output-name kestrel --download-path job-output -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP"
+    - jq '.tags // {}' submitted.json > job-tags.json
+    - python3 infra/pipeline/scripts/hyperparameters.py redecide definitions/hyperparameter-baseline.json "$(find job-output -name environment.json | head -n 1)" job-tags.json hyperparameter-diff.json
+  artifacts:
+    when: always
+    paths: [hyperparameter-diff.json]
     expire_in: 1 year
 
 # AI-8.13.1. A certified model bound for a disconnected destination is assembled into one

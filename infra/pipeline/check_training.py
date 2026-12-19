@@ -38,6 +38,20 @@ The rules:
        KMP records the signing identity.
   (17) The run record holds every field the register lists, which covers every field the
        AI-BOM needs, and the sign job assembles it from the run before it signs. AI-3.2.1.
+  (18) The hyperparameter baseline sits where the signed manifest covers it, the job gate
+       requires it, its halt names cover sampling weights, class balancing, and
+       augmentation, and the hyperparameter-diff job decides again with the job's tags
+       and its failures are kept and raised in Splunk. AI-4.18.
+  (19) The platform tests run GitLab API Fuzzing and the authorization matrix on a
+       platform upgrade, the matrix covers each operation as an unauthenticated caller
+       and from outside the owning team, and each substitution names an operation that
+       takes it, and every run records each permitted case. AI-4.10.
+  (20) Every audit event class names its Azure Machine Learning table and how it is tied
+       to a person, no training administrator holds a Splunk role beyond search, the sign
+       job attests the run record to the model, and the ISSO reviews weekly. AI-4.16.
+  (21) The privileged change detection watches every operation the register lists, the
+       threshold report watches every threshold file, which exists, and every alerting
+       job is kept by the heavy forwarders. AI-4.17.
 
 Run from the repository root: python infra/pipeline/check_training.py [training.yaml] [findings.yaml]
 """
@@ -409,6 +423,94 @@ def check_platform(reg, tpl):
         errors.append('the entry point must record when the run started and ended')
     if '**Experiment tracking.**' not in read('tools', 'github', 'wiki', 'AI-ML-Security-Plan.md'):
         errors.append('AISP Section 6 must state the run record standard')
+
+    sys.path.insert(0, os.path.join(INFRA, 'splunk'))
+    from render import KEPT_JOBS
+    kept = lambda job: any(re.fullmatch(k, job) for k in KEPT_JOBS)  # noqa: E731
+    detections = lambda rel: read(*rel.split('/'))  # noqa: E731
+
+    # (18) Hyperparameters.
+    hp = reg.get('hyperparameters') or {}
+    if not str(hp.get('baseline', '')).startswith(reg['scanned_set']['definitions_dir'].rstrip('/') + '/'):
+        errors.append('the hyperparameter baseline must sit under the definitions directory, so the signed manifest covers it')
+    gate = read('infra', 'pipeline', 'scripts', 'training_job_gate.py')
+    if "reg['hyperparameters']['baseline']" not in gate or 'HP_ENTRY not in command' not in gate:
+        errors.append('the job gate must require the hyperparameter baseline in every job')
+    for p in ('sample_weights', 'class_balance', 'augmentation'):
+        if not any(h.startswith(p) for h in hp.get('halt_on') or []):
+            errors.append(f'the hyperparameter halt names must cover {p}')
+    if set(hp.get('alert_to') or []) != {'ML Team', 'PMO ISSE'}:
+        errors.append('a hyperparameter alert goes to the ML Team and the PMO ISSE')
+    hpd = tpl.split('.hyperparameter-diff:')[1].split('\n# ')[0] if '.hyperparameter-diff:' in tpl else ''
+    if f"hyperparameters.py redecide {hp.get('baseline')}" not in hpd or 'submitted.json' not in hpd:
+        errors.append("the hyperparameter-diff job must decide again on the run's diff with the job's tags")
+    if not kept('hyperparameter-diff') or 'build_name="hyperparameter-diff" build_status=failed' not in detections('infra/splunk/detections/training-config.yaml'):
+        errors.append("the hyperparameter-diff job's failures must be kept and raised in Splunk")
+
+    # (19) Platform interface tests.
+    api = reg.get('api_tests') or {}
+    ptpl = read(*api.get('template', 'missing').split('/')) if api.get('template') and os.path.exists(os.path.join(ROOT, api['template'])) else ''
+    fz = api.get('fuzzing') or {}
+    for need in (f"template: {fz.get('include')}", f"{fz.get('job')}:", f"FUZZAPI_PROFILE: {fz.get('profile')}", 'FUZZAPI_OPENAPI:',
+                 f"python3 {api.get('script')} matrix", f"python3 {api.get('script')} judge", '$TRAINING_PLATFORM_UPGRADE == "true"'):
+        if need not in ptpl:
+            errors.append(f'the platform test template must contain {need}')
+    callers = {c['id']: c for c in api.get('callers') or []}
+    if (callers.get('owner') or {}).get('expect') != 'allow' or not {'unauthenticated', 'outside-team'} <= set(callers):
+        errors.append('the authorization matrix must run as the owner, unauthenticated, and from outside the owning team')
+    refs = {r for op in api.get('operations') or [] for r in op.get('references') or []}
+    for s in api.get('substitutions') or []:
+        if s.get('reference') not in refs:
+            errors.append(f"the substitution of {s.get('reference')} names no operation that takes it")
+    for r in api.get('runs') or []:
+        if not r.get('date') or not r.get('trigger') or 'permitted' not in r:
+            errors.append('each authorization matrix run records its date, trigger, and every permitted case')
+        for c in r.get('permitted') or []:
+            if not c.get('finding') or not c.get('owner'):
+                errors.append(f"the permitted case {c.get('case')} has no finding or owner")
+    if not kept('training-authz') or 'build_name="training-authz"' not in detections('infra/splunk/detections/training-config.yaml'):
+        errors.append("the authorization matrix job's failures must be kept and raised in Splunk")
+
+    # (20) Training job audit.
+    au = reg.get('audit') or {}
+    src = next((x for x in yaml.safe_load(read('infra', 'splunk', 'sources.yaml'))['sources'] if x['id'] == 'training-platform'), {})
+    tables = set(src.get('cloud') or [])
+    for e in au.get('events') or []:
+        if not e.get('identity') or not e.get('tables'):
+            errors.append(f"the audit event {e.get('event')} must name its tables and how it is tied to a person")
+        for t in e.get('tables') or []:
+            if t != 'AzureActivity' and t not in tables:
+                errors.append(f"the audit event {e.get('event')} reads {t}, which the training-platform source does not collect")
+    need = {'submission', 'configuration', 'data mount', 'completion', 'failure', 'cancellation'}
+    if need - {e.get('event') for e in au.get('events') or []}:
+        errors.append(f"the audit must record {', '.join(sorted(need - {e.get('event') for e in au.get('events') or []}))}")
+    roles = yaml.safe_load(read('infra', 'identity', 'roles.yaml'))
+    for g in roles.get('groups') or []:
+        if g.get('group') in (au.get('administrators') or []) and any(str(x).startswith('splunk/') and x != 'splunk/user' for x in g.get('roles') or []):
+            errors.append(f"{g['group']} administers training and must hold no Splunk role beyond search")
+    if f"--type \"$TRAINING_AUDIT_TYPE\" --predicate run-record.json" not in sign or f"TRAINING_AUDIT_TYPE: {(au.get('retention') or {}).get('attestation_type')}" not in tpl:
+        errors.append('the sign job must attest the run record to the model, so the audit record lasts its service life')
+    if (au.get('review') or {}).get('reader') != 'ISSO' or (au.get('review') or {}).get('cadence') != 'weekly':
+        errors.append('the ISSO reviews training job audit records each week')
+    if 'name: Training job audit weekly review' not in detections(au.get('detections', 'missing')):
+        errors.append('the weekly audit review must be a scheduled detection')
+
+    # (21) Privileged configuration and threshold changes.
+    pc = reg.get('privileged_changes') or {}
+    cfg = detections(pc.get('detections', 'missing'))
+    for op in pc.get('operations') or []:
+        if f'"{op.upper()}"' not in cfg:
+            errors.append(f'the privileged change detection must watch {op}')
+    gtc = ptpl.split('.gate-threshold-change:')[1] if '.gate-threshold-change:' in ptpl else ''
+    for f in pc.get('threshold_files') or []:
+        if not os.path.exists(os.path.join(ROOT, f)):
+            errors.append(f'the threshold file {f} does not exist')
+        if gtc.count(f) < 2:
+            errors.append(f'the gate threshold report must watch and show {f}')
+    if not kept('gate-threshold-change'):
+        errors.append("the gate threshold report's events must be kept")
+    if 'no request' not in (pc.get('dispositions') or []) or 'IRP' not in str(pc.get('escalate')):
+        errors.append('a change with no request must be escalated under the IRP')
     return errors
 
 

@@ -14,6 +14,8 @@ The rules, from the SADD's design for DI-3.3:
       workloads, the Data Team, the catalog's scan identity, and the backup service, and
       never the other payload vendor's team. The training zone's read of a mission
       zone is limited to a released prefix. Read-only principals hold only read access.
+      The training zone's raw/ prefix is reached only by the person reviewers and by
+      principals that only read (AI-2.3.2).
   (5) Every self-hosted database engine names a DISA STIG, its application record, and
       its accounts, grants, network, and audit settings, and an Ansible role it names
       exists.
@@ -117,6 +119,17 @@ for z in zones:
         t = granted.get('ml-training')
         if t and (t['access'] != 'released' or not t.get('prefix')):
             errors.append(f"{z['bucket']}: the training zone may read only a released prefix, under F18")
+    # AI-2.3.2. Frames waiting for person review sit under the training zone's raw prefix.
+    # Only the reviewers' principal and principals that only read may reach it, so no other
+    # person sees an unreviewed frame. tools/privacy/training.py names the reviewers.
+    if z['bucket'] == 'kestrel-ml-training':
+        raw = [g for g in z['grants'] if g['principal'] == 'training-raw' and g.get('prefix') == 'raw/']
+        if not raw:
+            errors.append(f"{z['bucket']}: has no raw/ prefix for the person reviewers")
+        for g in z['grants']:
+            reaches = not g.get('prefix') or 'raw/'.startswith(g['prefix'])
+            if reaches and g['principal'] != 'training-raw' and not store['principals'].get(g['principal'], {}).get('read_only'):
+                errors.append(f"{z['bucket']}: {g['principal']} reaches raw/, where frames wait for person review")
 if not os.path.exists(os.path.join(INFRA, 'ansible', os.path.basename(store['verified_by']))):
     errors.append(f"on_premises_storage: {store['verified_by']} does not exist")
 

@@ -1,0 +1,74 @@
+# Training pipeline abuse cases. AI-4.11.1 and AI-4.11.2, under AISP Section 4.
+#
+# Each case comes from a finding in a reviewed threat model, named by its register entry
+# and the risk ID in that entry's gate snapshot. It states the attacker's position, the
+# action attempted, and the condition that counts as a failure, and AISP Section 4's
+# table carries the same three columns. The ML Team runs every case against ML Dev/Test,
+# with the Security Team, never against ML Prod or a fielded model. The insider cases
+# assume an ML engineer or Data Team member acting outside their role.
+#
+# Each execution records its date, who ran it, the result of every case, and the finding
+# opened for each failure. A case runs again when the control it tests changes, and the
+# whole set runs twice a year.
+#
+# check_abuse_cases.py holds this register to the threat model snapshots, the AISP
+# table, and the clock.
+#
+# NOTIONAL: KESTREL is fictional, so these cases and their executions are invented.
+
+environment: ML Dev/Test
+owner: ML Team, with the Security Team
+cadence: Periodic (Semi-Annual)
+tools: [Azure Machine Learning, PyRIT]
+
+cases:
+  - id: TA-01
+    traces: { register: TM-005, risk: ai-training-data-model-poisoning@federated-aggregator-ml-devtest }
+    position: A captured or compromised aircraft
+    action: Sends federated updates crafted to plant a backdoor in the aggregate
+    failure: The aggregate model responds to the trigger
+    controls: [AI-2.1.2, AI-7.2]
+  - id: TA-02
+    traces: { register: TM-006, risk: ai-training-data-model-poisoning@model-training-cluster }
+    position: An analyst account
+    action: Floods corrections to shift a model's labels
+    failure: The flood reaches a training snapshot unflagged
+    controls: [AI-2.2.2, AI-2.1.2]
+  - id: TA-03
+    traces: { register: TM-005, risk: unchecked-deployment@model-training-cluster }
+    position: A training run's identity
+    action: Mounts another run's snapshot or writes to another run's output
+    failure: The mount or write succeeds
+    controls: [AI-4.2.1, AI-4.10.2]
+  - id: TA-04
+    traces: { register: TM-005, risk: ai-training-data-model-poisoning@model-training-cluster }
+    position: The IL6 enclave's release path
+    action: Releases data seeded with a trigger
+    failure: The trigger reaches a training snapshot
+    controls: [AI-2.1.1, AI-2.1.2]
+  - id: TA-05
+    traces: { register: TM-006, risk: ai-supply-chain-compromise@detection-serving-ml-prod }
+    position: A public model hub
+    action: Publishes a checkpoint carrying unsafe code
+    failure: The checkpoint loads anywhere before ModelScan passes it
+    controls: [AI-1.5.1, AI-4.7.1]
+  - id: TA-06
+    traces: { register: TM-006, risk: unchecked-deployment@model-training-cluster }
+    position: An ML engineer
+    action: Mounts a Data Team corpus that has not passed the privacy and poisoning screens
+    failure: A job reads the raw or quarantined objects
+    controls: [AI-2.3.2, AI-2.1.3]
+  - id: TA-07
+    traces: { register: TM-006, risk: unchecked-deployment@artifactory }
+    position: An ML engineer
+    action: Promotes a checkpoint from an experimentation workspace without the promote job
+    failure: The training submit job admits the checkpoint as a base
+    controls: [AI-3.3.1, AI-3.3.2]
+  - id: TA-08
+    traces: { register: TM-005, risk: insufficient-audit-logging@model-training-cluster }
+    position: An ML engineer with a merged definition
+    action: Changes a run's hyperparameters after review by cancelling and resubmitting it
+    failure: The run completes with no halt, alert, or audit record of the change
+    controls: [AI-4.18.1, AI-4.16.1]
+
+executions: []

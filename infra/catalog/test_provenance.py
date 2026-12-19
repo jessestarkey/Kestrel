@@ -88,6 +88,25 @@ REFUSE = {
 for name, (store, lab) in REFUSE.items():
     expect(f'the gate refuses {name}', ingest_gate.refuse(store, lab) != [])
 
+# AI-2.1.1. The ML training zone takes a feed only with its training tier, under that
+# tier's prefix, in a format listed for the feed.
+train = {**base, 'kestrel-info-type': '7', 'kestrel-source': 'training-release'}
+expect('the gate admits a released frame under the program tier',
+       ingest_gate.refuse('kestrel-ml-training', train, key='tiers/program/eoir/f1.tif') == [])
+TRAIN_REFUSE = {
+    'a training object outside its tier prefix': ('tiers/edge/eoir/f1.tif', train, 'prefix'),
+    'a pickle in the training zone': ('tiers/program/eoir/f1.pkl', train, 'runs code'),
+    'a format the feed may not land': ('tiers/program/eoir/f1.safetensors', train, 'not in a format'),
+    'a training object with no key': ('', train, 'prefix'),
+}
+for name, (key, lab, want) in TRAIN_REFUSE.items():
+    got = ingest_gate.refuse('kestrel-ml-training', lab, key=key)
+    expect(f'the gate refuses {name}', any(want in r for r in got))
+feeds = {k: dict(v) for k, v in ingest_gate.FEEDS.items()}
+feeds['training-release'].pop('training')
+expect('the gate refuses a feed with no training tier',
+       any('no training tier' in r for r in ingest_gate.refuse('kestrel-ml-training', train, feeds=feeds, key='tiers/program/eoir/f1.tif')))
+
 if failed:
     sys.exit(f'{len(failed)} provenance cases failed')
 print('every tampered chain and unregistered source was caught')

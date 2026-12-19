@@ -140,6 +140,24 @@ sources:
     gb_per_day: 40
     status: configured
 
+  # Azure Machine Learning's job, run, datastore, and model records from the training
+  # workspace, AI-4.16.1. The workspace's diagnostic setting writes them to the security
+  # workspace, whose export carries them to the azure index with the other cloud data.
+  # The training audit detections read them, and infra/pipeline/training.yaml says which
+  # table records each event and how each is tied to a person.
+  - id: training-platform
+    outcome: AI-4.16
+    what: Every training job's submission, status change, cancellation, datastore access, and model registration in the ML Dev/Test training workspace
+    collected_at: cloud
+    transport: The workspace's diagnostic setting to the security workspace, its export to Event Hub, and the Microsoft Cloud Services add-on's Event Hub input
+    index: azure
+    parser: { kind: vendor-addon, product: Microsoft Azure and Entra ID }
+    data_models: [Change]
+    cloud: [AmlComputeJobEvent, AmlRunStatusChangedEvent, AmlRunEvent, AmlDataStoreEvent, AmlDataSetEvent, AmlModelsEvent, AmlPipelineEvent, AmlEnvironmentEvent]
+    # NOTIONAL: a few thousand job records a day, which rounds up to 1 GB.
+    gb_per_day: 1
+    status: configured
+
   - id: object-store
     outcome: DE-2.2
     what: StorageGRID audit logs for every data lake zone

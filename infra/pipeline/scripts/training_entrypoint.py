@@ -2,7 +2,7 @@
 
 Every training job's command runs through it, and the job gate refuses one that does not:
 
-  kestrel-train --baseline BASELINE -- python -m package.train ...
+  kestrel-train --baseline BASELINE --hyperparameters HP_BASELINE -- python -m package.train ...
 
 It does four things, in order:
   (1) Refuses a node that is not fresh: the scratch directory still holds files, a
@@ -20,6 +20,14 @@ KESTREL_BASE_DIGESTS map its signed definition declares, before the command runs
 exits 73 on any difference (AI-1.5.2 and AI-3.3.2). The submit job's base gate has already
 matched that map to the model's signed evidence.
 
+The hyperparameters the command will use are diffed against the pipeline's approved
+baseline, named by --hyperparameters, and the difference goes into the environment
+record for the run record (AI-4.18.1). A deviation that moves a name the baseline holds
+outside its bounds exits 74 before the command runs, since only a merged baseline changes
+those bounds (AI-4.18.2). The hyperparameter-diff job decides afterward whether a change
+request accounts for the remaining deviations. A run with no baseline records none, so
+its checkpoint cannot be promoted.
+
 The node itself is deallocated when the cluster scales to zero after its last job
 (TR-10), which is what clears the temporary disk and device memory for good.
 """
@@ -29,8 +37,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import training_env  # noqa: E402
 import model_provenance  # noqa: E402
+import hyperparameters  # noqa: E402
 
-NOT_FRESH, MISMATCH, WIPE_FAILED, BASE_CHANGED = 70, 71, 72, 73
+NOT_FRESH, MISMATCH, WIPE_FAILED, BASE_CHANGED, HYPER_HALT = 70, 71, 72, 73, 74
 
 
 def now():
@@ -79,6 +88,9 @@ def wipe(paths):
 
 
 def run(argv, scratch, caches, ceiling, query=training_env.run_query, image=None, dists=None):
+    hp_path = None
+    if len(argv) >= 4 and argv[2] == '--hyperparameters':
+        hp_path, argv = argv[3], argv[:2] + argv[4:]
     if len(argv) < 4 or argv[0] != '--baseline' or argv[2] != '--':
         print(__doc__, file=sys.stderr)
         return 2
@@ -105,6 +117,17 @@ def run(argv, scratch, caches, ceiling, query=training_env.run_query, image=None
     os.makedirs(record, exist_ok=True)
     env_record = {'environment_sha256': training_env.env_hash(comp), 'verified': True,
                   'image': image or os.environ.get('KESTREL_IMAGE_DIGEST', ''), 'started': now()}
+    # AI-4.18.1 and AI-4.18.2. Diff what the command will use, not what the file says.
+    if hp_path:
+        hp_base = json.load(open(hp_path, encoding='utf-8'))
+        d = hyperparameters.diff(hp_base, hyperparameters.capture(command, os.environ))
+        d['decision'] = hyperparameters.decide(hp_base, d, {})
+        env_record['hyperparameter_diff'] = d
+        if d['decision']['halt']:
+            json.dump(env_record, open(os.path.join(record, 'environment.json'), 'w', encoding='utf-8'))
+            print('The hyperparameters moved outside their bounds with no change request, so the run halts:',
+                  *d['decision']['halt_reasons'], sep='\n  ', file=sys.stderr)
+            return HYPER_HALT
     json.dump(env_record, open(os.path.join(record, 'environment.json'), 'w', encoding='utf-8'))
     os.makedirs(scratch, exist_ok=True)
     code = 1

@@ -84,6 +84,9 @@ on_premises_storage:
     mt2-workloads: { group: kestrel-mt2-workloads, team: Mission Team 2 }
     data-team: { group: kestrel-data-team, team: Data Team }
     ml-training: { group: kestrel-ml-training, team: ML Team }
+    # AI-2.3.2. The named reviewers who read frames before person review, and the curation
+    # job that stages them. tools/privacy/training.yaml lists the members and their need.
+    training-raw: { group: kestrel-training-raw, team: Data Team }
     report-readers: { group: kestrel-report-readers, team: every team }
     catalog-scan: { group: kestrel-catalog-scan, team: Data Team, read_only: true }
     backup-service: { group: kestrel-backup-service, team: Platform Team, read_only: true }
@@ -116,9 +119,13 @@ on_premises_storage:
         - { principal: backup-service, access: read }
     - segment: dc-ml-training-zone
       bucket: kestrel-ml-training
+      # AI-2.3.2. lakeFS keeps the training tiers and snapshots under lakefs/. Frames waiting
+      # for person review sit under raw/, which only the reviewers and services that only
+      # read can reach, so the ML Team never sees an unreviewed frame.
       grants:
-        - { principal: ml-training, access: read }
-        - { principal: data-team, access: write }
+        - { principal: ml-training, access: read, prefix: lakefs/ }
+        - { principal: data-team, access: write, prefix: lakefs/ }
+        - { principal: training-raw, access: write, prefix: raw/ }
         - { principal: catalog-scan, access: read }
         - { principal: backup-service, access: read }
     - segment: dc-shared-reports

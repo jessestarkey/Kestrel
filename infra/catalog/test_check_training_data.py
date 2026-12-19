@@ -50,6 +50,17 @@ REG_CASES = {
     'a record field the script does not write': (lambda d: d['snap']['binding']['record_fields'].append('approved_by'), 'snapshot.py writes'),
     'retention against another DMP row': (lambda d: d['snap']['retention'].update(dmp_row=8), 'DMP row 7'),
     'a retirement while a model still traces to it': (lambda d: d['snap']['retention']['retired'].append({'snapshot': 'x', 'approved_by': 'ML Team lead', 'date': '2028-01-01', 'in_service_models': ['m']}), 'still traced'),
+    'a training feed with no tier': (lambda d: next(f for f in d['feeds']['feeds'] if f['id'] == 'training-release').pop('training'), 'no trust tier'),
+    'a training feed landing pickles': (lambda d: next(f for f in d['feeds']['feeds'] if f['id'] == 'federated-updates')['training']['formats'].append('pickle'), 'not an approved training format'),
+    'an extension both approved and restricted': (lambda d: d['poison']['trust_boundary']['approved_formats']['json'].append('.pkl'), 'both approved and restricted'),
+    'a tier promotion with no approver': (lambda d: d['poison']['trust_boundary']['promotion'].pop('approver'), 'name its approver'),
+    'a screen floor above one': (lambda d: d['poison']['screen']['floors'].update(outlier_score=5), 'between 0 and 1'),
+    'a screen with no near-duplicate floor': (lambda d: d['poison']['screen']['floors'].pop('near_duplicate_score'), 'near-duplicate'),
+    'a class shift ceiling looser than the audit': (lambda d: d['poison']['screen'].update(max_class_shift=0.3), "label audit's"),
+    'quarantine with no mislabeled outcome': (lambda d: d['poison']['quarantine'].update(outcomes=['cleared', 'poisoned']), 'outcomes'),
+    'a retraining runbook that does not exist': (lambda d: d['poison']['quarantine']['retraining'].update(runbook='AR-99'), 'not in the response runbooks'),
+    'an adjudication after the clock': (lambda d: d['poison']['quarantine']['adjudications'].append({'sample': 's', 'outcome': 'cleared', 'by': 'Data Team lead', 'date': (CLOCK + datetime.timedelta(days=5)).isoformat()}), 'after the clock'),
+    'a retraining decision naming no models': (lambda d: d['poison']['quarantine']['retraining_decisions'].append({'sample': 's', 'models': [], 'decision': 'retrain', 'by': 'ML Team lead', 'date': '2028-01-01'}), 'needs its models'),
 }
 found = ct.check(REAL)
 expect('the real registers', not found, found)
@@ -99,7 +110,8 @@ expect('names the failing item for relabeling', 'f7' in la.audit(b)['relabel'])
 
 # Snapshots, their binding, and lineage.
 OBJS = [{'path': f'eoir/f{i}.tif', 'sha256': f'{i:064x}', 'record': f'kestrel-ml-training/eoir/f{i}.tif', 'source': 'training-release',
-         'release_approval': 'REL-MT1-0042', 'vendor_terms': ['Payload Vendor A, government purpose rights']} for i in range(3)]
+         'release_approval': 'REL-MT1-0042', 'vendor_terms': ['Payload Vendor A, government purpose rights'],
+         'privacy': 'blurring-cropping, blur by Elena Vasquez on 2099-01-02, baseline 1.0', 'screen': 'passed'} for i in range(3)]
 COMMIT = 'c' * 64
 rec = sn.record(OBJS, COMMIT, 'gitlab:pipeline/9911', 'runner-data')
 expect('a snapshot is named by its commit', rec['id'] == f'lakefs://ml-training/{COMMIT}')
@@ -112,6 +124,9 @@ meta, event = sn.binding(rec)
 expect('the ledger event binds the run to the content hash', event['actor'] == 'gitlab:pipeline/9911' and event['output'] == rec['content_sha256'])
 for label, objs, commit in (('an object without vendor terms', [dict(OBJS[0], vendor_terms=[])], COMMIT),
                             ('an object without provenance', [dict(OBJS[0], record='')], COMMIT),
+                            ('an object without a privacy technique', [dict(OBJS[0], privacy='')], COMMIT),
+                            ('an object held by the poisoning screen', [dict(OBJS[0], screen='held')], COMMIT),
+                            ('an unscreened object', [{k: v for k, v in OBJS[0].items() if k != 'screen'}], COMMIT),
                             ('a snapshot named by a branch', OBJS, 'main')):
     try:
         sn.record(objs, commit, 'run', 'who')

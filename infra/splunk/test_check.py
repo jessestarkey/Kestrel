@@ -9,7 +9,7 @@ import os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ['platform.yaml', 'sources.yaml', 'routing.yaml', 'detections/platform-health.yaml', 'detections/audit-integrity.yaml',
          'detections/backup-health.yaml', 'detections/log-storage.yaml', 'detections/cssp-feed.yaml',
-         'detections/network-telemetry.yaml', 'network.yaml']
+         'detections/network-telemetry.yaml', 'detections/training-data.yaml', 'network.yaml']
 CASES = {
     'a TLS listener allowing P-256': ('platform.yaml', 'ecdh_curves: secp384r1', 'ecdh_curves: prime256v1'),
     'a syslog listener open to every network': ('sources.yaml', 'accept_from: [10.10.4.0/22, 10.30.4.0/22, 10.20.74.0/28]', 'accept_from: ["0.0.0.0/0"]'),
@@ -73,6 +73,7 @@ CASES = {
     'an exception for a segment that does not exist': ('network.yaml', '  dc-oob-management:\n', '  dc-oob:\n'),
     'cloud flow analytics mapped to nothing': ('sources.yaml', '  - id: vnet-flows\n', '  - id: vnet-flow-analytics\n'),
     'a silent segment detection slower than the register': ('detections/network-telemetry.yaml', 'last < relative_time(now(), "-60m")', 'last < relative_time(now(), "-120m")'),
+    'a detection over a GitLab job the forwarders drop': ('detections/training-data.yaml', 'build_name="poison-screen" build_status=failed', 'build_name="poison-scan" build_status=failed'),
     'no log store change detection': ('detections/log-storage.yaml', "  - name: Change to a log store's retention, deletion, or export", "  - name: Log store change"),
 }
 

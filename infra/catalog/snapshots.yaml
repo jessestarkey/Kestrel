@@ -29,7 +29,7 @@ lakefs:
   # Garbage collection runs only on working branches. Snapshot branches are deleted only
   # through retirement below.
   gc: { default_retention_days: 30, snapshot_branches: never collected }
-  commit_metadata: [kestrel.content-sha256, kestrel.pipeline-run, kestrel.created-by, kestrel.sources, kestrel.release-approvals, kestrel.vendor-terms, kestrel.ledger-seq]
+  commit_metadata: [kestrel.content-sha256, kestrel.pipeline-run, kestrel.created-by, kestrel.sources, kestrel.release-approvals, kestrel.vendor-terms, kestrel.privacy, kestrel.ledger-seq]
 
 # AI-2.4.1. The content hash is SHA-256 over the sorted lines "<path>\t<object SHA-256>\n",
 # so an edit anywhere produces a new hash instead of hiding under an old name.
@@ -41,7 +41,9 @@ content_hash: sha256 over sorted path and object digest lines
 binding:
   ledger_step: snapshot for training
   actor: The snapshot job's pipeline run, writing through the ledger's processing-pipelines grant
-  record_fields: [id, commit, content_sha256, pipeline_run, created_by, created, sources, release_approvals, vendor_terms, records, ledger_seq]
+  # privacy holds the technique notes training.py wrote, so the record shows which
+  # technique each release used (AI-2.3.1).
+  record_fields: [id, commit, content_sha256, pipeline_run, created_by, created, sources, release_approvals, vendor_terms, records, privacy, ledger_seq]
 
 # AI-2.4.1. Retention follows the service life of the models trained on a snapshot, as
 # DMP row 7 sets: a snapshot is kept while any certified model traces to it. Retirement is

@@ -18,7 +18,8 @@ The rules:
       schedule, suppression fields, and a drilldown that brings back its records. A
       detection that names its queue names one that exists, or sets its owner's from a
       lookup. An escalation detection waits the intervals routing.yaml sets, and every
-      backup job's owner queue exists. RC-1.6.2.
+      backup job's owner queue exists. RC-1.6.2. A detection over GitLab job events
+      searches only jobs the heavy forwarders keep.
   (7) Every configured infrastructure and identity source (DE-2.1) has its path in code:
       forwarder inputs for inventory groups that exist and hold hosts, a TLS listener, an
       Ansible role that exists, cloud tables the security workspace exports, or other
@@ -150,6 +151,21 @@ for path in sorted(glob.glob(os.path.join(args[3] or os.path.join(HERE, 'detecti
                         errors.append(f'{n}: does not escalate a {sev} finding after {minutes} minutes, as routing.yaml sets')
                 if q != esc['to']:
                     errors.append(f"{n}: escalates to {q}, but routing.yaml names {esc['to']}")
+# A detection over GitLab job events sees only the jobs the heavy forwarders keep, so
+# every job name it searches must match a kept job. A wildcard stands for any letters.
+sys.path.insert(0, HERE)
+from render import KEPT_JOBS
+for path in sorted(glob.glob(os.path.join(args[3] or os.path.join(HERE, 'detections'), '*.yaml'))):
+    for d in yaml.safe_load(open(path, encoding='utf-8'))['detections']:
+        for q in (d.get('search', ''), (d.get('drilldown') or {}).get('search', '')):
+            if 'sourcetype="gitlab:job"' not in q:
+                continue
+            names = re.findall(r'build_name="([^"]+)"', q)
+            for group in re.findall(r'build_name IN \(([^)]*)\)', q):
+                names += re.findall(r'"([^"]+)"', group)
+            for nm in (n for n in names if "$" not in n):
+                if not any(re.fullmatch(k, nm.replace('*', 'x')) for k in KEPT_JOBS):
+                    errors.append(f"{d.get('name')}: searches job {nm}, which the heavy forwarders do not keep")
 for sev, v in r['severities'].items():
     if v['queue'] not in r['queues']:
         errors.append(f'{sev}: routes to {v["queue"]}, which is not a queue')

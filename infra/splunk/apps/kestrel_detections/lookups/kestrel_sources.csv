@@ -9,6 +9,7 @@ management-controllers,network,redfish:syslog,1,configured
 privileged-access,pam,cyberark:epv:cef,5,configured
 hsm-audit,hsm,nshield:audit,1,configured
 cloud-data-services,azure,(any),40,configured
+training-platform,azure,(any),1,configured
 object-store,storage,(any),30,"Waits on StorageGRID, which the storage baselines build"
 clusters,k8s,(any),60,configured
 registry-events,k8s,jfrog:webhook,1,configured
