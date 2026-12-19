@@ -5626,6 +5626,13 @@
               "value": "partial"
             }
           ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-5.1.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-5.1.2"
+            }
+          ],
           "by-components": [
             {
               "component-uuid": "bb4544c9-9102-5aae-bdb9-8ef5181c5245",
@@ -6844,6 +6851,11 @@
             }
           ],
           "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-5.7.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-5.7.1"
+            },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.3.1/README.md",
               "rel": "evidence",
@@ -14394,6 +14406,11 @@
               "text": "Evidence record for AP-4.5.3"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-5.1.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-5.1.1"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-4.8.7/README.md",
               "rel": "evidence",
               "text": "Evidence record for DI-4.8.7"
@@ -15043,6 +15060,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.9.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.9.1"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-3.2.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for GV-3.2.1"
@@ -15140,6 +15162,13 @@
               "name": "tailoring",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "Action 5: added"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.9.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.9.1"
             }
           ],
           "by-components": [
@@ -17739,6 +17768,11 @@
             }
           ],
           "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.9.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AP-2.9.2"
+            },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/DI-5.3.2/README.md",
               "rel": "evidence",

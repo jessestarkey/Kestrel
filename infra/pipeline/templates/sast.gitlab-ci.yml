@@ -22,3 +22,17 @@ include:
 variables:
   SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
   GITLAB_ADVANCED_SAST_ENABLED: "true"
+  IDE_DISMISSALS_REF: v1.0.0
+
+# Every dismissal of an inline IDE finding is recorded in the project's
+# .kestrel/ide-dismissals.yaml, with its reason. AP-2.1.3, under ASP Section 3. A merge
+# request that changes the record fails here on an incomplete entry.
+ide-dismissals:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: [.kestrel/ide-dismissals.yaml]
+  script:
+    - git clone --quiet --depth 1 --branch "$IDE_DISMISSALS_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/ide
+    - python3.12 /tmp/ide/scripts/ide_dismissals.py check .kestrel/ide-dismissals.yaml

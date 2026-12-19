@@ -1,0 +1,37 @@
+# Adversarial code review on every merge request. AP-2.10.1 and AP-2.10.2, under ASP
+# Section 4.
+#
+# The job reads the change against the high-risk criteria in
+# scripts/adversarial-review.yaml, by the paths it touches and the lines it adds. A
+# change that meets none passes at once. A change that meets one fails until a designated
+# reviewer from outside the authoring team approves and leaves a review note in the
+# record's format (infra/pipeline/scripts/adversarial_scope.py). The reviewer re-runs the
+# job after the review, and the merge waits for a passing pipeline. The paths are also a
+# required CODEOWNERS section, so GitLab holds the merge on them even without this job.
+#
+# Every project's pipeline includes it through the paved road templates.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: adversarial-review.gitlab-ci.yml
+
+variables:
+  ADVERSARIAL_REF: v1.0.0
+
+adversarial-review:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  allow_failure: false
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - git clone --quiet --depth 1 --branch "$ADVERSARIAL_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/adversarial
+    - export PIPELINE_GUARD_TOKEN="$(python3.12 /tmp/adversarial/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-guard-token)"
+    - python3.12 /tmp/adversarial/scripts/adversarial_scope.py /tmp/adversarial/scripts/adversarial-review.yaml
+  artifacts:
+    when: always
+    paths: [adversarial-scope.json]
+    expire_in: 1 year

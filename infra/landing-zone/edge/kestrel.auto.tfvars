@@ -16,13 +16,13 @@ cipher_suites = [
 
 apps = {
   access-proxy   = { host = "access.kestrel.mil", backend = "proxy.dmz.az.kestrel.mil", health_path = "/ping", requests_per_minute = 600, phase = 1 }
-  analyst-portal = { host = "portal.kestrel.mil", backend = "portal.mt1-prod.az.kestrel.mil", health_path = "/healthz", requests_per_minute = 600, phase = 2 }
-  workbench      = { host = "workbench.kestrel.mil", backend = "workbench.mt2-prod.az.kestrel.mil", health_path = "/healthz", requests_per_minute = 600, phase = 2 }
+  analyst-portal = { host = "portal.kestrel.mil", backend = "portal.mt1-prod.az.kestrel.mil", health_path = "/healthz", requests_per_minute = 600, phase = 2, client_code = "first-party" }
+  workbench      = { host = "workbench.kestrel.mil", backend = "workbench.mt2-prod.az.kestrel.mil", health_path = "/healthz", requests_per_minute = 600, phase = 2, client_code = "first-party" }
   # Held at TLS 1.2 with CNSA suites until each partner confirms TLS 1.3, as the cryptographic inventory records.
-  partner-api  = { host = "partner-api.kestrel.mil", backend = "apim.dmz.az.kestrel.mil", health_path = "/status-0123456789abcdef", requests_per_minute = 300, phase = 2, tls = "1.2" }
+  partner-api  = { host = "partner-api.kestrel.mil", backend = "apim.dmz.az.kestrel.mil", health_path = "/status-0123456789abcdef", requests_per_minute = 300, phase = 2, tls = "1.2", client_code = "none" }
   confluence   = { host = "confluence.kestrel.mil", backend = "confluence.plat-prod.az.kestrel.mil", health_path = "/status", requests_per_minute = 600, phase = 1 }
   service-desk = { host = "servicedesk.kestrel.mil", backend = "servicedesk.plat-prod.az.kestrel.mil", health_path = "/status", requests_per_minute = 600, phase = 1 }
-  assistant    = { host = "assistant.kestrel.mil", backend = "assistant.mt1-prod.az.kestrel.mil", health_path = "/healthz", requests_per_minute = 120, phase = 2 }
+  assistant    = { host = "assistant.kestrel.mil", backend = "assistant.mt1-prod.az.kestrel.mil", health_path = "/healthz", requests_per_minute = 120, phase = 2, client_code = "first-party" }
 }
 
 tags = {

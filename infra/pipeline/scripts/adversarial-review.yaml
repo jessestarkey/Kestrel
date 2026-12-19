@@ -1,0 +1,116 @@
+# Adversarial code review. AP-2.10.1 and AP-2.10.2, under ASP Section 4.
+#
+# A change that meets any criterion below needs a second review by a designated Security
+# Team reviewer from outside the authoring team, who reads it as an attacker would. Two
+# mechanisms find such a change, and both read only the change itself:
+#   - paths: the [Adversarial review] section of CODEOWNERS lists them, and code owner
+#     approval is required on every protected branch, so GitLab holds the merge.
+#   - content: lines the change adds that match a pattern. The adversarial-review job
+#     (infra/pipeline/templates/adversarial-review.gitlab-ci.yml) finds them, and fails
+#     the merge request pipeline until a designated reviewer's approval and complete
+#     review note are on the merge request.
+# The file sits beside adversarial_scope.py, which applies it, so the pipeline templates
+# repository carries both. infra/gitlab/check_adversarial_review.py holds it to
+# CODEOWNERS, the ASP, and the reviewer rules.
+
+# The criteria are revisited each year, and whenever a threat model adds a trust
+# boundary, by the PMO ISSE with the Security Team lead.
+reviewed: DATE-PENDING
+next_review: 2029-08-31
+
+criteria:
+  - id: AR-1
+    name: Authentication, authorization, or session handling
+    paths: [auth/, authz/, session/, auth.py, auth.go, auth.ts, authz.py, authz.go, session.py, session.go]
+    content:
+      - '\b(jwt|jose|msal|oauth2?|oidc|openid)\b'
+      - '\b(golang-jwt|jsonwebtoken|@azure/msal-\w+|fastapi\.security)\b'
+      - '\b(Depends\(\s*auth\.|require_role|check_scope|has_permission)\b'
+  - id: AR-2
+    name: Cryptography or key use
+    paths: [crypto/, crypto.py, crypto.go, crypto.ts, keys/, signing/]
+    content:
+      - '^\s*(import|from)\s+(hashlib|hmac|secrets|ssl|cryptography|Crypto)\b'
+      - '"crypto/(aes|cipher|ecdsa|ed25519|hmac|rand|rsa|sha\d+|tls|x509)"'
+      - '\b(node:crypto|webcrypto|subtle\.(encrypt|sign|importKey))\b'
+      - '\b(ring|rustls|openssl|aes_gcm|pkcs11)::'
+  - id: AR-3
+    name: Partner release logic
+    paths: [release/, releasability/, partner/, disclosure/]
+    content:
+      - '\b(releasab\w*|REL TO|foreign_disclosure|partner_nation)\b'
+  - id: AR-4
+    name: The code that keeps payload vendor A and B data apart
+    paths: [vendor_split/, vendor-split/, payload_vendor/]
+    content:
+      - '\b(vendor_a|vendor_b|VendorA|VendorB|payload_vendor)\b'
+  - id: AR-5
+    name: Any tool an AI agent can call, or an agent's instructions and tool configuration
+    paths: [agent_tools/, mcp/, prompts/, CLAUDE.md, AGENTS.md, .mcp.json, /.claude/, /.cursor/]
+    content:
+      - '@(mcp\.)?tool\b'
+      - '\b(StructuredTool|tool_choice|function_call|register_tool|McpServer)\b'
+  - id: AR-6
+    name: A new trust boundary, external interface, or parser of untrusted input
+    paths: [openapi.yaml, openapi.json, '*.proto', '*.graphql', parsers/]
+    content:
+      - '@(app|router)\.(get|post|put|patch|delete)\('
+      - '\b(HandleFunc|grpc\.NewServer|xml\.etree|lxml|yaml\.load\(|pickle\.loads?)\b'
+
+# Who reviews. A Security Team member holds the designation after three reviews done
+# alongside a designated reviewer, and is never from the authoring team. Each entry is
+# the reviewer's GitLab account, home team, and the three shadow reviews, by merge request.
+# The founding reviewers were designated by the ISSM when the process began, since no
+# designated reviewer existed to shadow.
+reviewers:
+  group: kestrel/adversarial-reviewers
+  shadow_reviews_required: 3
+  designated:
+    - name: Priya Raman
+      gitlab: praman
+      team: security
+      designated: DATE-PENDING
+      founding: true
+      basis: Designated at the process's start by the ISSM, as one of its first reviewers
+    - name: Tomás Herrera
+      gitlab: therrera
+      team: security
+      designated: DATE-PENDING
+      founding: true
+      basis: Designated at the process's start by the ISSM, as one of its first reviewers
+    # The Security Team's own high-risk changes need a reviewer from outside it.
+    - name: Jordan Ellery
+      gitlab: jellery
+      team: pmo
+      designated: DATE-PENDING
+      founding: true
+      basis: The PMO ISSE, who reviews the Security Team's own high-risk changes
+  # Reviewers working toward the designation. Each review here is done alongside a
+  # designated reviewer, whose approval is the one that counts.
+  in_training:
+    - name: Kendra Voss
+      gitlab: kvoss
+      team: security
+      shadow_reviews: []
+
+# What the reviewer attempts. The review note names at least one attempt for each
+# criterion the change meets, and settles each attempt as sound or as a finding.
+attempts:
+  - Bypass the control the change implements, with a request the happy path never sends
+  - Chain the change with weaknesses already in the threat model or the scanners' results
+  - Abuse logic the scanners cannot see, such as order of operations, state, and trust in inputs
+  - For an agent tool, make the agent misuse it through its instructions or the content it reads
+
+# The review note the reviewer leaves on the merge request. It opens with the heading
+# below, and adversarial_scope.py reads it.
+record:
+  heading: '## Adversarial review'
+  fields: [Criteria, Attempted, Findings]
+  results: [sound, finding]
+
+# Findings. An accepted finding becomes a record under infra/gitlab/adversarial-findings/
+# and a ticket, and closes only on a designated reviewer's re-review. AP-2.10.4.
+findings:
+  directory: infra/gitlab/adversarial-findings
+  ticket_project: APPSEC
+  severities: [Critical, High, Medium, Low]

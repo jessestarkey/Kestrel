@@ -51,6 +51,9 @@ variable "apps" {
     requests_per_minute = number
     phase               = number
     tls                 = optional(string, "1.3")
+    # Who writes the code a browser runs: first-party for KESTREL's own web applications,
+    # vendor for a COTS product that sets its own policy, none for an API. AP-2.9.2.
+    client_code = optional(string, "vendor")
   }))
 
   validation {
@@ -61,6 +64,11 @@ variable "apps" {
   validation {
     condition     = alltrue([for a in values(var.apps) : endswith(a.backend, ".az.kestrel.mil")])
     error_message = "Backends are internal names in a spoke's private zone, never public addresses."
+  }
+
+  validation {
+    condition     = alltrue([for a in values(var.apps) : contains(["first-party", "vendor", "none"], a.client_code)])
+    error_message = "Each application's client code is first-party, vendor, or none."
   }
 }
 

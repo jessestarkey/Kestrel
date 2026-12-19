@@ -1,0 +1,138 @@
+# External runtime services KESTREL's applications call. AP-2.9.1, under ASP Section 3.
+#
+# Each entry is a provider-hosted service an application calls in its request path: the
+# provider, the owning team, the applications that call it and why, the data classes they
+# send, the credential each authenticates with, and the residency, retention, and
+# incident-notification terms the provider is held to. Residency stays within the SA-9(5)
+# parameter CCSD tailoring action 5 sets: United States regions inside the cloud
+# provider's IL5 authorization, and KESTREL's Microsoft 365 DoD tenant.
+#
+# The release pipeline refuses a release whose configuration names a provider host that
+# no entry here lists for that application (infra/pipeline/scripts/
+# external_services_gate.py), so an entry exists before a new dependency is fielded. An
+# entry changes on that event, and on a provider's change of terms.
+#
+# Every private endpoint in infra/network/private-endpoints.yaml is either an entry's
+# egress or listed under platform_endpoints with the reason no application calls it.
+# check_external_services.py holds this file to those rules, the provider register, the
+# inventory, and the intake records.
+#
+# The foundation model's entries are shared with Third-Party/Foundation Model API
+# Dependency Governance (AI-8.3), which holds the model-specific terms. Contractual
+# flow-down stays with the Manage pillar.
+#
+# NOTIONAL: KESTREL is fictional, so the terms and identities below are invented.
+
+# The SA-9(5) parameter, from CCSD tailoring action 5.
+residency:
+  azure: [US Gov Virginia, US Gov Arizona]
+  m365: [Microsoft 365 DoD]
+
+services:
+  foundation-model:
+    service: Azure OpenAI, the foundation and embedding model deployments
+    provider: azure
+    owner: ML Team
+    status: in use
+    consumers:
+      analyst-assistant: { purpose: Answers analyst questions and embeds reports for search, data: [CUI], credential: the assistant's workload identity }
+      alert-triage: { purpose: Drafts a triage summary for each alert, data: [CUI], credential: the alert triage service's managed identity }
+      mission-planning-agent: { purpose: Drafts mission plans for operator approval, data: [CUI, Mission imagery and signals], credential: the planning agent's workload identity }
+      coding-agent: { purpose: Serves the coding agent's model calls, made by its server outside the sandbox, data: [CUI], credential: the coding agent server's workload identity }
+    residency: [US Gov Virginia]
+    retention: Prompts and completions are not stored, under the abuse monitoring exemption the provider approved
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { private_endpoint: foundation-model }
+    governed_with: AI-8.3
+
+  report-index:
+    service: Azure AI Search, the finished report index
+    provider: azure
+    owner: Mission Team 1
+    status: in use
+    consumers:
+      analyst-assistant: { purpose: Retrieves the finished reports an answer cites, data: [CUI], credential: the assistant's workload identity }
+    residency: [US Gov Virginia]
+    retention: The index holds what KESTREL writes to it until KESTREL deletes it
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { private_endpoint: report-index }
+
+  portal-database:
+    service: Azure SQL Database, the analyst portal's database
+    provider: azure
+    owner: Mission Team 1
+    status: in use
+    consumers:
+      analyst-portal: { purpose: Stores the portal's saved queries and annotations, data: [CUI], credential: the portal's workload identity, through Entra authentication }
+    residency: [US Gov Virginia]
+    retention: Point-in-time backups for the period the backup baseline sets, then deleted by the provider
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { private_endpoint: portal-database }
+
+  confluence-database:
+    service: Azure Database for PostgreSQL flexible server, Confluence's database
+    provider: azure
+    owner: Platform Team
+    status: in use
+    consumers:
+      confluence: { purpose: Stores pages, users, and permissions, data: [CUI], credential: Confluence's database login, read from the spoke vault }
+    residency: [US Gov Virginia]
+    retention: Point-in-time backups for the period the backup baseline sets, then deleted by the provider
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { private_endpoint: confluence-database }
+
+  vuln-database:
+    service: Azure Database for PostgreSQL flexible server, Dependency-Track's database
+    provider: azure
+    owner: Security Team
+    status: in use
+    consumers:
+      dependency-track: { purpose: Stores SBOMs, findings, and analysis decisions, data: [CUI], credential: Dependency-Track's database login, read from the spoke vault }
+    residency: [US Gov Virginia]
+    retention: Point-in-time backups for the period the backup baseline sets, then deleted by the provider
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { private_endpoint: vuln-database }
+
+  confluence-shared-home:
+    service: Azure Files NFS, Confluence's shared home
+    provider: azure
+    owner: Platform Team
+    status: in use
+    consumers:
+      confluence: { purpose: Holds attachments and the shared index, data: [CUI], credential: none, since NFS has no client authentication (ACC-2028-001) }
+    residency: [US Gov Virginia]
+    retention: Snapshots for the period the backup baseline sets
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { private_endpoint: confluence-shared-home }
+
+  security-export:
+    service: Azure Event Hubs, the security log export stream
+    provider: azure
+    owner: Security Team
+    status: in use
+    consumers:
+      splunk: { purpose: Reads the cloud logs the workspace exports, data: [CUI], credential: the Splunk add-on's Entra application, with a certificate }
+    residency: [US Gov Virginia]
+    retention: Events expire from the hub after its retention period, once Splunk has read them
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { private_endpoint: security-export }
+
+  rights-protection:
+    service: Purview Information Protection, in the Microsoft 365 DoD tenant
+    provider: m365
+    owner: Mission Team 2
+    status: planned
+    phase: 3
+    consumers:
+      partner-api: { purpose: Applies the partner release label and protection to each released product, data: [CUI, Mission imagery and signals], credential: the partner API's workload identity, federated into the DoD tenant }
+    residency: [Microsoft 365 DoD]
+    retention: Usage logs for the period the tenant's audit retention sets
+    incident_notification: The provider's IL5 terms, through its incident notification to the AO's designated contacts
+    egress: { pending: The rule to the tenant's rights management endpoints is added with the partner release flow in Phase 3 }
+
+# Private endpoints that no application calls in its request path, and why.
+platform_endpoints:
+  spoke-vaults: Applications read secrets through the CSI driver at start, and the vault register governs them
+  security-workspace: Diagnostic settings write to it, and only the Security Team and the runtime audit query it
+  evidence-repository: The evidence collection job writes to it, under CO-1.3
+  backup-store: The backup service writes to it, under the backup coverage baseline

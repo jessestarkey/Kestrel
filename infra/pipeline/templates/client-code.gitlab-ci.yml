@@ -1,0 +1,39 @@
+# Client-side code integrity for KESTREL's own web applications. AP-2.9.2, under ASP
+# Section 3.
+#
+# The job reads the web application's built assets, before its image is built, and
+# fails on any script, stylesheet, font, or module import loaded from another origin
+# without a sha384 or sha512 subresource integrity digest and an origin the edge's
+# content security policy allows (infra/pipeline/scripts/client_code_gate.py). The edge
+# allows no other origin, so it passes no --allow, and the build stops on any external
+# reference. The edge sets the policy on every response from a first-party application
+# (infra/landing-zone/edge/main.tf).
+#
+# Each first-party web application's pipeline includes it and names its build output.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: client-code.gitlab-ci.yml
+#   variables: { WEB_DIST: dist }
+
+variables:
+  CLIENT_CODE_REF: v1.0.0
+  WEB_DIST: dist
+
+client-code:
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  needs: [build]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+  allow_failure: false
+  script:
+    - git clone --quiet --depth 1 --branch "$CLIENT_CODE_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/platform/pipeline-templates.git" /tmp/client-code
+    - python3.12 /tmp/client-code/scripts/client_code_gate.py "$WEB_DIST" --report client-code.json
+  artifacts:
+    when: always
+    paths: [client-code.json]
+    expire_in: 1 year

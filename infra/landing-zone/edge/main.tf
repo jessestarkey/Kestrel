@@ -42,6 +42,15 @@ locals {
   # Each application's entry, with blocking defaults, so a missing entry fails the
   # policy's precondition rather than the plan.
   app_waf = { for k in keys(var.apps) : k => merge({ mode = "Prevention", methods = [], blocked_paths = [], sign_in_paths = [] }, try(local.waf.applications[k], {})) }
+
+  # KESTREL's own web applications serve all their client code themselves, with no
+  # third-party scripts, fonts, or analytics, so the browser may load only from the
+  # application's own origin. A COTS product keeps the policy its vendor sets. AP-2.9.2.
+  first_party_hosts = sort([for a in values(var.apps) : a.host if a.client_code == "first-party"])
+  content_security_policy = join("; ", [
+    "default-src 'self'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data:",
+    "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+  ])
 }
 
 # The gateway-level policy. Every listener has its own application's policy, so this one
@@ -381,6 +390,24 @@ resource "azurerm_application_gateway" "edge" {
       request_header_configuration {
         header_name  = local.api.gateway.verification_header
         header_value = "{var_client_certificate_verification}"
+      }
+    }
+    # The content security policy, on every response from KESTREL's own web
+    # applications, replacing any the backend sent. AP-2.9.2.
+    dynamic "rewrite_rule" {
+      for_each = length(local.first_party_hosts) > 0 ? [1] : []
+      content {
+        name          = "content-security-policy"
+        rule_sequence = 110
+        condition {
+          variable    = "var_host"
+          pattern     = "^(${join("|", [for h in local.first_party_hosts : replace(h, ".", "\\.")])})$"
+          ignore_case = true
+        }
+        response_header_configuration {
+          header_name  = "Content-Security-Policy"
+          header_value = local.content_security_policy
+        }
       }
     }
   }

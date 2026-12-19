@@ -253,3 +253,30 @@ run "every_call_is_logged_with_its_caller" {
     error_message = "Each call records the caller's verified fingerprint and never its body."
   }
 }
+
+run "first_party_apps_load_only_their_own_client_code" {
+  command = plan
+
+  assert {
+    condition     = toset(local.first_party_hosts) == toset(["assistant.kestrel.mil", "portal.kestrel.mil", "workbench.kestrel.mil"])
+    error_message = "The content security policy covers KESTREL's own web applications, and no COTS product or API (AP-2.9.2)."
+  }
+  assert {
+    condition     = strcontains(local.content_security_policy, "script-src 'self'") && strcontains(local.content_security_policy, "object-src 'none'") && !strcontains(local.content_security_policy, "unsafe-inline") && !strcontains(local.content_security_policy, "https:")
+    error_message = "The browser may load scripts only from the application's own origin."
+  }
+  assert {
+    condition     = one([for r in one(azurerm_application_gateway.edge.rewrite_rule_set).rewrite_rule : r if r.name == "content-security-policy"]).response_header_configuration[0].header_name == "Content-Security-Policy"
+    error_message = "The edge sets the content security policy on every first-party response."
+  }
+}
+
+run "an_unknown_client_code_is_rejected" {
+  command = plan
+
+  variables {
+    apps = { odd = { host = "odd.kestrel.mil", backend = "odd.plat-prod.az.kestrel.mil", health_path = "/", requests_per_minute = 60, phase = 2, client_code = "third-party" } }
+  }
+
+  expect_failures = [var.apps]
+}

@@ -3,6 +3,7 @@
 The rules:
   (1) CODEOWNERS has two required sections, one owned by the Platform Team and one by the
       Security Team, listing the same paths, so a sensitive change needs both approvals.
+      The adversarial review section is held to check_adversarial_review.py instead.
   (2) The paths cover every category the SIP names: pipeline definitions, infrastructure
       as code, admission policy, security configuration, AI agent instruction and tool
       files, and the hubs' rule base. They cover the dependency manifests of every
@@ -53,6 +54,9 @@ for line in co.splitlines():
         sections[current] = {'optional': bool(m.group(1)), 'count': int(m.group(3) or 1), 'owners': m.group(4).split(), 'paths': []}
     elif current:
         sections[current]['paths'].append(line.split()[0])
+# The adversarial review section names high-risk application code, not sensitive pipeline
+# paths, and check_adversarial_review.py holds it to its own rules. AP-2.10.2.
+sections.pop('Adversarial review', None)
 owners = sorted(o for s in sections.values() for o in s['owners'])
 if owners != ['@kestrel/platform', '@kestrel/security-reviewers'] or len(sections) != 2:
     errors.append(f'CODEOWNERS: needs one section owned by the Platform Team and one by the Security Team, not {owners}')

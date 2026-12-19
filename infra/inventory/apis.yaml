@@ -1,0 +1,285 @@
+# KESTREL's runtime API inventory. AP-5.7.1 and AP-5.7.2, under ASP Section 5.
+#
+# One entry for each API an application declared at intake (ASP Section 1). The intake
+# record's "Interfaces exposed" answer says whether an application has an API, and its
+# api_schemas field names the schema. An entry carries the routes that schema declares,
+# so the daily discovery job (api_discovery.py) can compare what answers in production
+# with them, and the facts a responder needs under time pressure:
+#   owner           the accountable team, from the owner-team tag (tagging.yaml)
+#   info_types      the CCSD information types it carries, from the Data focus area's
+#                   label set (infra/catalog/labels.yaml)
+#   authentication  how a caller proves who it is, one of the methods below
+#   authorization   what decides what the caller may do
+# An authentication method nobody has confirmed is "unknown" with a task to find it. A
+# confirmed absence is "none", and is a finding with its ticket.
+#
+# infra/network/api-protection.yaml keeps the gateway's protection settings for each API
+# it publishes. Each of those APIs has its entry here, with the same owner and schema.
+# check_apis.py holds this file to the intake records, the gateway, and the taxonomies.
+#
+# Routes are written METHOD /path, with {name} for a path parameter and a trailing /* for
+# a vendor product whose published schema the entry names rather than copies. gRPC
+# methods are written /package.Service/Method, as the :path pseudo-header carries them.
+#
+# NOTIONAL: KESTREL is fictional. Hosts follow the private zone's naming, and a COTS
+# product's routes are the prefixes its vendor's schema publishes.
+
+# The authentication methods the Identity focus area maintains (AMP Section 2).
+authentication_methods:
+  entra-token: An Entra ID access token for the API's audience, verified on every route, as the paved road requires (APR-010)
+  partner-certificate: A partner system's certificate the edge verifies, under the partner-hardware strength
+  mesh-mtls: The calling workload's mesh identity, by mutual TLS and an authorization policy
+  product-sso: The product's own sign-in, federated to Entra ID, with its personal access tokens for automation
+  unknown: Not yet confirmed. The entry names the task that will confirm it
+  none: Confirmed absent. The entry names the finding
+
+apis:
+  - id: partner-products
+    application: partner-api
+    kind: rest
+    schema: infra/network/apis/partner-products.openapi.yaml
+    hosts: [partner-api.kestrel.mil, apim.dmz.az.kestrel.mil]
+    observed_by: [appgw, apim]
+    routes:
+      - GET /partner/v1/nations/{nation}/products
+      - GET /partner/v1/nations/{nation}/products/{productId}
+      - POST /partner/v1/nations/{nation}/products/search
+    owner: Mission Team 2
+    info_types: [4]
+    authentication: partner-certificate
+    authorization: The API's policy refuses a nation in the path other than the caller's own
+
+  - id: analyst-assistant-questions
+    application: analyst-assistant
+    kind: rest
+    schema: openapi.yaml in the analyst assistant's repository, for the question endpoint the mission teams call
+    hosts: [assistant.kestrel.mil, assistant.mt1-prod.az.kestrel.mil]
+    observed_by: [appgw, mesh]
+    routes:
+      - POST /v1/questions
+      - GET /v1/questions/{questionId}
+      - GET /healthz
+    retired: [/v0/]
+    owner: Mission Team 1
+    info_types: [3]
+    authentication: entra-token
+    authorization: The analyst's Entra group, and the report index's document-level filter
+
+  - id: alert-triage-summaries
+    application: alert-triage
+    kind: rest
+    schema: openapi.yaml in the alert triage service's repository, for the endpoint Splunk SOAR calls
+    hosts: [triage.security.kestrel.mil]
+    observed_by: []
+    unobserved_reason: It runs in the data center's security monitoring segment, outside the cloud gateways and mesh, so only its own logs show its routes
+    routes:
+      - POST /v1/summaries
+    owner: Security
+    info_types: [14]
+    authentication: unknown
+    task: SEC-2101, confirm how Splunk SOAR authenticates to the triage endpoint
+    authorization: Only Splunk SOAR's service account may call it
+
+  - id: cloud-detection-inference
+    application: cloud-detection
+    kind: rest
+    schema: openapi.yaml in the cloud detection service's repository, for its inference endpoint
+    hosts: [detection-serving.ml-prod.az.kestrel.mil]
+    observed_by: [mesh]
+    routes:
+      - POST /v2/models/{model}/infer
+      - GET /v2/models/{model}
+      - GET /v2/health/ready
+    owner: ML
+    info_types: [2]
+    authentication: mesh-mtls
+    authorization: The serving namespace's authorization policy admits only the ingest and analyst workloads
+
+  - id: planning-agent-drafts
+    application: mission-planning-agent
+    kind: rest
+    schema: openapi.yaml in the mission-planning agent's repository, for the endpoint the operator approval queue reads drafts from
+    hosts: [planning-agent.mt2-prod.az.kestrel.mil]
+    observed_by: [mesh]
+    routes:
+      - GET /v1/drafts
+      - GET /v1/drafts/{draftId}
+      - GET /healthz
+    owner: Mission Team 2
+    info_types: [5]
+    authentication: entra-token
+    authorization: Only the operator approval queue's identity may read drafts
+
+  - id: confluence-rest
+    application: confluence
+    kind: rest
+    schema: Atlassian's published OpenAPI 3.0 file for the Confluence Data Center REST API, checked against 10.2.22
+    hosts: [confluence.kestrel.mil, confluence.plat-prod.az.kestrel.mil]
+    observed_by: [appgw, mesh]
+    routes:
+      - ANY /rest/api/*
+      - ANY /rest/*
+      - GET /status
+    owner: Platform
+    info_types: [11, 12]
+    authentication: product-sso
+    authorization: Confluence's space and page permissions
+
+  - id: jira-rest
+    application: jira
+    kind: rest
+    schema: Atlassian's published REST API specifications for Jira Data Center, matched to the deployed version
+    hosts: [servicedesk.kestrel.mil, servicedesk.plat-prod.az.kestrel.mil]
+    observed_by: [appgw, mesh]
+    routes:
+      - ANY /rest/api/2/*
+      - ANY /rest/servicedeskapi/*
+      - ANY /rest/assets/1.0/*
+      - GET /status
+    owner: Platform
+    info_types: [18]
+    authentication: product-sso
+    authorization: Jira's project roles and the service desk's permissions
+
+  - id: gitlab-rest
+    application: gitlab
+    kind: rest
+    schema: doc/api/openapi/openapi_v3.yaml from GitLab's 17.11 source
+    hosts: [gitlab.plat-prod.az.kestrel.mil]
+    observed_by: [mesh]
+    routes:
+      - ANY /api/v4/*
+    owner: Platform
+    info_types: [9, 10]
+    authentication: product-sso
+    authorization: GitLab's group and project roles, and the protected branch rules
+
+  - id: gitlab-graphql
+    application: gitlab
+    kind: graphql
+    schema: the GraphQL schema from the instance's introspection
+    hosts: [gitlab.plat-prod.az.kestrel.mil]
+    observed_by: [mesh]
+    routes:
+      - POST /api/graphql
+    owner: Platform
+    info_types: [9, 10]
+    authentication: product-sso
+    authorization: GitLab's group and project roles
+
+  - id: artifactory-rest
+    application: artifactory
+    kind: rest
+    schema: JFrog's published OpenAPI 3.0 specifications for the Artifactory REST APIs, matched to the deployed version
+    hosts: [artifactory.kestrel.mil]
+    observed_by: [mesh]
+    routes:
+      - ANY /artifactory/api/*
+      - ANY /xray/api/*
+      - ANY /access/api/*
+      - GET /artifactory/*
+    owner: Platform
+    info_types: [10]
+    authentication: product-sso
+    authorization: Artifactory's permission targets
+
+  - id: dependency-track-rest
+    application: dependency-track
+    kind: rest
+    schema: The OpenAPI file Dependency-Track serves at /api/openapi.json
+    hosts: [dtrack.plat-prod.az.kestrel.mil]
+    observed_by: [mesh]
+    routes:
+      - ANY /api/v1/*
+      - GET /api/openapi.json
+      - GET /api/version
+    owner: Security
+    info_types: [11]
+    authentication: product-sso
+    authorization: Dependency-Track's teams and permissions
+
+  - id: pomerium-proxy
+    application: pomerium
+    kind: rest
+    schema: Pomerium's published Enterprise API reference for the deployed version
+    hosts: [access.kestrel.mil, proxy.dmz.az.kestrel.mil]
+    observed_by: [appgw]
+    routes:
+      - ANY /.pomerium/*
+      - GET /ping
+    owner: Identity
+    info_types: [15]
+    authentication: product-sso
+    authorization: Pomerium's route policies
+
+  - id: aap-controller
+    application: aap
+    kind: rest
+    schema: Red Hat's published Automation Controller API reference for the deployed version
+    hosts: [aap.mgmt.kestrel.mil]
+    observed_by: []
+    unobserved_reason: It runs in the data center's management segment, outside the cloud gateways and mesh
+    routes:
+      - ANY /api/controller/v2/*
+    owner: Platform
+    info_types: [11]
+    authentication: product-sso
+    authorization: The controller's organizations and team roles
+
+  - id: cyberark-rest
+    application: cyberark
+    kind: rest
+    schema: CyberArk's published REST API reference for the deployed version
+    hosts: [pam.mgmt.kestrel.mil]
+    observed_by: []
+    unobserved_reason: It runs in the data center's management segment, outside the cloud gateways and mesh
+    routes:
+      - ANY /PasswordVault/API/*
+    owner: Identity
+    info_types: [12]
+    authentication: product-sso
+    authorization: The vault's safe memberships
+
+  - id: keyfactor-rest
+    application: keyfactor
+    kind: rest
+    schema: Keyfactor's published REST API reference for the deployed version
+    hosts: [pki.mgmt.kestrel.mil]
+    observed_by: []
+    unobserved_reason: It runs in the data center's management segment, outside the cloud gateways and mesh
+    routes:
+      - ANY /KeyfactorAPI/*
+    owner: Data
+    info_types: [12, 13]
+    authentication: product-sso
+    authorization: Keyfactor's security roles and collection permissions
+
+  - id: panorama-api
+    application: panorama
+    kind: rest
+    schema: Palo Alto Networks' published PAN-OS XML and REST API references for the deployed version
+    hosts: [panorama.mgmt.kestrel.mil]
+    observed_by: []
+    unobserved_reason: It runs in the data center's management segment, outside the cloud gateways and mesh
+    routes:
+      - ANY /api/*
+      - ANY /restapi/*
+    owner: Network
+    info_types: [11]
+    authentication: product-sso
+    authorization: Panorama's administrator roles and access domains
+
+  - id: splunk-rest
+    application: splunk
+    kind: rest
+    schema: Splunk's published REST API reference for the deployed version
+    hosts: [splunk.security.kestrel.mil]
+    observed_by: []
+    unobserved_reason: It runs in the data center's security monitoring segment, outside the cloud gateways and mesh
+    routes:
+      - ANY /services/*
+      - ANY /servicesNS/*
+    owner: Security
+    info_types: [14]
+    authentication: product-sso
+    authorization: Splunk's roles and index permissions

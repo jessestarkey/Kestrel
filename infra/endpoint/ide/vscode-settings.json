@@ -1,0 +1,19 @@
+{
+  "_comment": "The VS Code settings the performer's device management writes on each laptop used for KESTREL work. AP-2.1.1. extensions.allowed is also set as the AllowedExtensions policy, so a developer cannot widen it. Setting names are from the sonarlint-vscode package manifest and VS Code's enterprise documentation. check_ide.py holds this file to plugins.yaml.",
+  "extensions.allowed": {
+    "SonarSource.sonarlint-vscode": true,
+    "redhat.java": true,
+    "golang.go": true,
+    "ms-python.python": true,
+    "rust-lang.rust-analyzer": true,
+    "ms-vscode.cpptools": true,
+    "dbaeumer.vscode-eslint": true
+  },
+  "extensions.autoUpdate": false,
+  "telemetry.telemetryLevel": "off",
+  "sonarlint.disableTelemetry": true,
+  "sonarlint.ideLabsEnabled": false,
+  "sonarlint.automaticAnalysis": true,
+  "sonarlint.connectedMode.connections.sonarqube": [],
+  "sonarlint.connectedMode.connections.sonarcloud": []
+}
