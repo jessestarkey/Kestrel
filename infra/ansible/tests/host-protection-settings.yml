@@ -1,0 +1,85 @@
+---
+# Renders the host firewall ports and the Windows host protection without a host, and
+# checks them. DI-5.2.2, DI-5.2.3, DI-5.3.1, DI-5.3.3, and DI-5.3.4.
+# Run from infra/ansible: ansible-playbook tests/host-protection-settings.yml
+- name: Check the host protection settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/host_firewall/defaults/main.yml
+    - ../roles/defender_endpoint/defaults/main.yml
+    - ../../endpoint/host-protection.yaml
+  # Loaded as a vars file, the role's defaults outrank play vars, so each firewall case sets
+  # the policy itself and keeps the ports it computes in a fact.
+  vars:
+    exploit_xml: "{{ lookup('ansible.builtin.template', '../roles/defender_endpoint/templates/exploit-protection.xml.j2') }}"
+  tasks:
+    - name: Compute a Splunk indexer's ports
+      vars:
+        host_firewall_policy: "{{ firewall }}"
+        host_firewall_groups: [rhel9, splunk_indexers]
+        host_firewall_os: rhel
+      ansible.builtin.set_fact:
+        indexer_ports: "{{ host_firewall_ports }}"
+
+    - name: A Splunk indexer opens SSH and Splunk's ports, and nothing else
+      ansible.builtin.assert:
+        that: indexer_ports == ['tcp/22', 'tcp/8089', 'tcp/9887', 'tcp/9997']
+
+    - name: Compute an issuing authority's ports
+      vars:
+        host_firewall_policy: "{{ firewall }}"
+        host_firewall_groups: [hsm_clients, certificate_authorities]
+        host_firewall_os: windows
+      ansible.builtin.set_fact:
+        authority_ports: "{{ host_firewall_ports }}"
+
+    - name: An issuing authority takes only its Windows group's ports, not the HSM clients' SSH
+      ansible.builtin.assert:
+        that:
+          - "'tcp/22' not in authority_ports"
+          - "'tcp/5986' in authority_ports"
+
+    - name: Compute a privileged access workstation's ports
+      vars:
+        host_firewall_policy: "{{ firewall }}"
+        host_firewall_groups: [privileged_access_workstations]
+        host_firewall_os: windows
+      ansible.builtin.set_fact:
+        workstation_ports: "{{ host_firewall_ports }}"
+
+    - name: A privileged access workstation accepts only WinRM
+      ansible.builtin.assert:
+        that: workstation_ports == ['tcp/5986']
+
+    - name: Both systems deny inbound by default
+      ansible.builtin.assert:
+        that:
+          - firewall.windows_default_inbound == 'Block'
+          - firewall.rhel_default_zone == 'drop'
+
+    - name: Controlled folder access and network protection block, and every ASR rule blocks
+      ansible.builtin.assert:
+        that:
+          - defender_endpoint_windows_protection.controlled_folder_access == 1
+          - defender_endpoint_windows_protection.network_protection == 1
+          - defender_endpoint_windows_protection.network_protection_on_server == 1
+          - defender_endpoint_windows_protection.asr_rules.values() | map(attribute='action') | unique | list == [1]
+
+    - name: The exploit protection file turns on DEP, ASLR, CFG, and SEHOP system-wide
+      ansible.builtin.assert:
+        that:
+          - "'<DEP Enable=\"true\"' in exploit_xml"
+          - "'BottomUp=\"true\"' in exploit_xml"
+          - "'<ControlFlowGuard Enable=\"true\"' in exploit_xml"
+          - "'<SEHOP Enable=\"true\"' in exploit_xml"
+
+    - name: Isolation runs memory integrity everywhere and Credential Guard off the domain controllers
+      ansible.builtin.assert:
+        that:
+          - defender_endpoint_windows_protection.isolation.memory_integrity == 1
+          - defender_endpoint_windows_protection.isolation.credential_guard == 1
+          - defender_endpoint_windows_protection.isolation.credential_guard_except == ['domain_controllers']
+          - defender_endpoint_linux_protection.sysctl['kernel.randomize_va_space'] == '2'
+          - defender_endpoint_linux_protection.selinux == 'Enforcing'

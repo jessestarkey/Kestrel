@@ -264,6 +264,24 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # The daily unmanaged device job's results, from the same host. DI-5.4.9, under
+  # infra/endpoint/coverage.yaml's device discovery settings.
+  - id: endpoint-discovery
+    outcome: DI-5.4
+    what: Each device Defender for Endpoint's discovery found without a sensor that the inventory does not record or that should carry one, and a line for each run
+    collected_at: data_center
+    transport: A universal forwarder on the key import host reads the job's result file
+    index: os
+    parser: { kind: kestrel-app, sourcetype: "kestrel:endpoint:discovery" }
+    no_cim: Device reconciliation results fit no CIM data model
+    forward:
+      groups: [key_import]
+      inputs:
+        "monitor:///var/log/kestrel/unmanaged-devices.json": { sourcetype: "kestrel:endpoint:discovery" }
+    # A few lines a day, which rounds to nothing.
+    gb_per_day: 0
+    status: configured
+
   # Each online issuing authority's Certification Services audit events, and the Keyfactor
   # Command alerts its event logger handler writes to the same hosts' Application log.
   # DA-3.9.1 and DA-3.9.3, under infra/crypto/pki/monitoring.yaml.
@@ -392,6 +410,8 @@ sources:
     index: wineventlog
     parser: { kind: vendor-addon, product: Microsoft Windows }
     # The Defender operational channel carries detections and remediations (1116 to 1119),
+    # controlled folder access blocks and audits (1123 and 1124), network protection
+    # blocks and audits (1126 and 1125),
     # real-time protection turned off (5001), configuration changes (5007), tamper
     # protection blocking a change (5013), and failed signature updates (2001), DE-2.5.4.
     forward:
@@ -403,6 +423,9 @@ sources:
         "WinEventLog://Application": { renderXml: "true" }
         "WinEventLog://Microsoft-Windows-PowerShell/Operational": { renderXml: "true" }
         "WinEventLog://Microsoft-Windows-Windows Defender/Operational": { renderXml: "true" }
+        # Exploit protection's blocks and audits. DI-5.3.1.
+        "WinEventLog://Microsoft-Windows-Security-Mitigations/KernelMode": { renderXml: "true" }
+        "WinEventLog://Microsoft-Windows-Security-Mitigations/UserMode": { renderXml: "true" }
         # The time_sync role's offset probe, for Time Drift Monitoring. DE-3.4.5.
         'monitor://C:\ProgramData\Kestrel\time\offset.json': { sourcetype: "kestrel:time:offset" }
     # VDI desktops join when their host pools are built, with the forwarder in the VDI

@@ -1,0 +1,96 @@
+# KESTREL's host protection beyond the behavioral engine. DI-5.2.2 to DI-5.2.4, DI-5.3.1,
+# DI-5.3.3, and DI-5.3.4, under CMP Sections 6 and 7.
+#
+# The file holds three things. First, what each protection does on each operating system
+# the coverage baseline names, and where Microsoft offers less on Linux, what covers the
+# rest. Second, the web protection policy, which the Defender portal holds. Third, the
+# host firewall map, which set-host-firewall.yml applies and which takes every inbound
+# port from the service restriction policy. check_host_protection.py holds this file to
+# the coverage baseline, the defender_endpoint role, the service restriction policy, the
+# inventory, and the CMP.
+#
+# The Windows values live in the defender_endpoint role's defaults, which the role
+# applies and the daily verification reads back. The RHEL values come from the RHEL 9
+# STIG, which the same verification reads back.
+
+settings: infra/ansible/roles/defender_endpoint/defaults/main.yml
+
+protections:
+  controlled_folders:
+    activity: DI-5.2.2
+    windows: { mode: block, setting: controlled_folder_access }
+    rhel: { mode: none, reason: Microsoft offers controlled folder access on Windows only, covered_by: "Each RHEL host's data sits on hosts whose backups are immutable under the backup baseline, AIDE watches the Tier 0 hosts, and fapolicyd limits what may run from Phase 3" }
+  network_protection:
+    activity: DI-5.2.3
+    windows: { mode: block, setting: network_protection }
+    rhel: { mode: detect, reason: "Network protection on Linux detects suspicious outbound connections, and Microsoft states it does not yet block them", covered_by: The hub firewalls' threat prevention and the DNS resolvers' malicious domain filtering block the same connections on the network }
+  web_protection:
+    activity: DI-5.2.4
+    windows: { mode: block, setting: network_protection, note: Web threat protection blocks malicious and phishing sites in Edge through SmartScreen, which the Edge STIG enforces, and in every other process through network protection in block mode }
+    rhel: { mode: none, reason: Servers run no browser, and Linux web protection needs network protection in block mode, which Linux does not offer, covered_by: The hub firewalls' URL filtering and the DNS resolvers' malicious domain filtering }
+  exploit_protection:
+    activity: DI-5.3.1
+    windows: { mode: block, setting: exploit_protection }
+    rhel: { mode: block, setting: sysctl, stig_rules: [sysctl_kernel_randomize_va_space, sysctl_kernel_kptr_restrict, sysctl_kernel_yama_ptrace_scope] }
+  isolation:
+    activity: DI-5.3.4
+    windows: { mode: block, setting: isolation, note: "Virtualization-based security runs memory integrity and Credential Guard in an isolated environment the hypervisor enforces. Defender Antivirus runs as a protected process, and memory integrity keeps an unsigned driver from reaching the kernel to alter it" }
+    rhel: { mode: block, setting: selinux, stig_rules: [selinux_state], note: "SELinux enforcing confines each service, and the kernel lockdown that Secure Boot brings keeps root from changing the running kernel or loading an unsigned module" }
+
+# DI-5.2.4. The tenant's web content filtering policy, which the Defender portal holds. The
+# quarterly configuration review confirms it against this list.
+web_content_filtering:
+  policy: KESTREL Web Content Filtering
+  scope: All device groups
+  blocked_categories: [Adult content, High bandwidth, Legal liability, Leisure, Uncategorized]
+  note: Microsoft's documentation does not state web content filtering's availability in a DoD tenant, so the first policy is confirmed in the portal before the quarterly review relies on it.
+
+# DI-5.2.4. Desktops that reach only the endpoints they need. Edge blocks every other site
+# by URLBlocklist, and network protection blocks malicious sites in every other process.
+browser_allowlists:
+  - class: Tier 0 Windows servers and workstations
+    applies_to: privileged access workstations
+    status: in-place
+    file: infra/ansible/roles/paw_baseline/defaults/main.yml
+  - class: VDI session hosts
+    status: planned
+    note: The VDI image takes the same allowlist, set to the management endpoints the administrative desktops need, when the host pool code is written. No session host runs before then.
+    allowed:
+      - https://portal.azure.us
+      - https://entra.microsoft.us
+      - https://login.microsoftonline.us
+      - https://security.apps.mil
+      - https://pvwa.kestrel.mil
+      - https://splunk-es.kestrel.mil
+
+# DI-5.3.3. Each inventory group's inbound ports, all of which its asset type in the
+# service restriction policy lists. A host takes the ports of every group it is in, and
+# denies the rest. The rule base and the data center fabric decide which sources may reach
+# them.
+firewall:
+  playbook: infra/ansible/set-host-firewall.yml
+  policy: infra/network/service-restriction.yaml
+  windows_default_inbound: Block
+  rhel_default_zone: drop
+  groups:
+    rhel9: { os: rhel, asset_type: rhel-server, ports: [tcp/22] }
+    datacenter: { os: rhel, asset_type: rhel-server, ports: [tcp/53, udp/53] }
+    alternate_site: { os: rhel, asset_type: rhel-server, ports: [tcp/53, udp/53] }
+    app_hosts: { os: rhel, asset_type: rhel-server, ports: [tcp/443] }
+    veeam_hardened_repositories: { os: rhel, asset_type: rhel-server, ports: [tcp/6162, tcp/2500-3300] }
+    hsm_clients: { os: rhel, asset_type: rhel-server, ports: [tcp/22] }
+    postgresql_servers: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/5432] }
+    splunk_search_heads: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/443, tcp/8089] }
+    splunk_cluster_manager: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/8089] }
+    splunk_indexers: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/9997, tcp/8089, tcp/9887] }
+    splunk_deployment_server: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/8089] }
+    splunk_heavy_forwarders: { os: rhel, asset_type: rhel-server, ports: [tcp/22, tcp/9997, tcp/8089, tcp/6514] }
+    domain_controllers: { os: windows, asset_type: domain-controller, ports: [tcp/88, udp/88, tcp/389, tcp/636, tcp/3269, tcp/53, udp/53, tcp/445, tcp/135, tcp/49152-65535, udp/123, tcp/5986, tcp/3389] }
+    adfs_servers: { os: windows, asset_type: windows-server, ports: [tcp/443, tcp/5986, tcp/3389] }
+    directory_sync_servers: { os: windows, asset_type: windows-server, ports: [tcp/5986, tcp/3389] }
+    certificate_authorities: { os: windows, asset_type: windows-server, ports: [tcp/5986, tcp/3389, tcp/135, tcp/49152-65535] }
+    configmgr_site_servers: { os: windows, asset_type: windows-server, ports: [tcp/443, tcp/5986, tcp/3389] }
+    cyberark_pvwa: { os: windows, asset_type: windows-server, ports: [tcp/443, tcp/5986, tcp/3389] }
+    cyberark_vaults: { os: windows, asset_type: windows-server, ports: [tcp/1858, tcp/5986] }
+    veeam_backup_servers: { os: windows, asset_type: windows-server, ports: [tcp/9392, tcp/5986, tcp/3389] }
+    privileged_access_workstations: { os: windows, asset_type: privileged-access-workstation, ports: [tcp/5986] }

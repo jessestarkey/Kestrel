@@ -52,3 +52,19 @@
     fail_msg: "{{ inventory_hostname }}: Secure Boot {{ defender_endpoint_boot.output[0].secure_boot }}, TPM {{ defender_endpoint_boot.output[0].tpm }}"
     quiet: true
   when: defender_endpoint_require_boot_integrity
+
+# Host protection. DI-5.2.2, DI-5.2.3, DI-5.3.1, DI-5.3.3, DI-5.3.4, and DI-5.4.6. Each
+# setting protection_windows.yml applies is read back, with the host firewall's default.
+- name: Read the host protection state
+  ansible.windows.win_powershell:
+    parameters:
+      Protection: "{{ defender_endpoint_windows_protection }}"
+      CredentialGuard: "{{ group_names | intersect(defender_endpoint_windows_protection.isolation.credential_guard_except) | length == 0 }}"
+    script: "{{ lookup('ansible.builtin.file', 'verify-protection.ps1') }}"
+  register: defender_endpoint_protection
+
+- name: Fail a host whose protection differs
+  ansible.builtin.assert:
+    that: defender_endpoint_protection.output[0].failed | length == 0
+    fail_msg: "{{ inventory_hostname }}: {{ defender_endpoint_protection.output[0].failed | join(', ') }}"
+    quiet: true

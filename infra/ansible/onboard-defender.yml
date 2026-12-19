@@ -21,6 +21,7 @@
     - splunk_indexers
     - splunk_deployment_server
     - splunk_heavy_forwarders
+    - postgresql_servers
   become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
   roles:
     - defender_endpoint

@@ -1,0 +1,29 @@
+---
+# The DoD Windows Defender Firewall STIG GPOs already turn on every profile and block
+# inbound by default. This confirms that default and adds the host's allow rules, one per
+# port, removing any rule of its own the host no longer needs.
+- name: Deny inbound by default and allow only this host's ports
+  ansible.windows.win_powershell:
+    parameters:
+      Ports: "{{ host_firewall_ports }}"
+      Prefix: "{{ host_firewall_rule_prefix }}"
+      Default: "{{ host_firewall_policy.windows_default_inbound }}"
+    script: |
+      param([string[]]$Ports, [string]$Prefix, [string]$Default)
+      $Ansible.Changed = $false
+      if (Get-NetFirewallProfile | Where-Object { -not $_.Enabled -or $_.DefaultInboundAction -ne $Default }) {
+        Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -DefaultInboundAction $Default
+        $Ansible.Changed = $true
+      }
+      $want = @{}
+      foreach ($p in $Ports) { $want["$Prefix $p"] = $p }
+      foreach ($r in Get-NetFirewallRule -DisplayName "$Prefix *" -ErrorAction SilentlyContinue) {
+        if (-not $want.ContainsKey($r.DisplayName)) { Remove-NetFirewallRule -Name $r.Name; $Ansible.Changed = $true }
+      }
+      foreach ($name in $want.Keys) {
+        if (-not (Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue)) {
+          $proto, $port = $want[$name] -split '/'
+          New-NetFirewallRule -DisplayName $name -Direction Inbound -Action Allow -Profile Domain -Protocol $proto.ToUpper() -LocalPort $port | Out-Null
+          $Ansible.Changed = $true
+        }
+      }

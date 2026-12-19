@@ -1,0 +1,68 @@
+# Detections for KESTREL's custom indicators and unmanaged devices. DI-5.4.4, DI-5.4.5,
+# and DI-5.4.9, under infra/endpoint/indicators.yaml and infra/endpoint/coverage.yaml.
+#
+# Defender for Endpoint raises an alert on every indicator hit, which the platform-alerts
+# source pulls from the Graph security alerts API. Attribute rules that no hash expresses
+# are searched here in each Windows host's process creation events. The unmanaged device
+# job's results arrive from the key import host's forwarder.
+detections:
+  - name: Custom indicator matched on an endpoint
+    description: A file, address, domain, or URL in KESTREL's indicator register matched on a host. Windows blocked it, and RHEL blocked a file but only detected a network indicator, so on RHEL the analyst confirms the hub firewalls blocked the connection. The analyst opens an incident under the IRP for any indicator not sourced as a test. DI-5.4.4 and DI-5.4.5.
+    search: >-
+      index=alerts serviceSource=microsoftDefenderForEndpoint detectionSource="customTi"
+      | eval host=coalesce(mvindex('evidence{}.deviceDnsName', 0), host), indicator=title
+      | stats count min(_time) AS first max(_time) AS last values(indicator) AS indicators values(status) AS status BY host
+    severity: high
+    security_domain: threat
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's Defender alerts over the last day
+      search: index=alerts serviceSource=microsoftDefenderForEndpoint "$host$" earliest=-24h
+
+  - name: Indicator attribute rule matched
+    description: A process matched an attribute rule in the indicator register that no hash expresses. IOC-A-0001 is a binary named svchost.exe running outside System32, which the CSSP reported as a loader's disguise. The analyst confirms the file in Defender XDR and opens an incident under the IRP. DI-5.4.4.
+    search: >-
+      index=wineventlog source="XmlWinEventLog:Security" EventCode=4688 New_Process_Name="*\\svchost.exe" NOT New_Process_Name="C:\\Windows\\System32\\*"
+      | eval rule="IOC-A-0001"
+      | stats count min(_time) AS first max(_time) AS last values(New_Process_Name) AS images values(Creator_Process_Name) AS parents BY host rule
+    severity: high
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host, rule]
+    drilldown:
+      name: The host's process creation over the last day
+      search: index=wineventlog source="XmlWinEventLog:Security" EventCode=4688 host="$host$" earliest=-24h
+
+  - name: Unmanaged device on a KESTREL network
+    description: Device discovery found a device without a Defender for Endpoint sensor that the inventory does not record, or an inventory host whose class carries a sensor that is not onboarded. The Platform Team records or removes an unrecorded device, which network access control quarantines in the meantime, and re-runs onboarding for a coverage gap. DI-5.4.9.
+    search: >-
+      index=os sourcetype="kestrel:endpoint:discovery" kind=device result IN ("unrecorded", "coverage-gap")
+      | stats latest(_time) AS last latest(result) AS result latest(reason) AS reason values(ip) AS ip values(device_type) AS device_type BY device
+    severity: medium
+    security_domain: endpoint
+    schedule: "30 6 * * *"
+    earliest: -24h
+    suppress_fields: [device]
+    drilldown:
+      name: The device's discovery results over the last month
+      search: index=os sourcetype="kestrel:endpoint:discovery" device="$device$" earliest=-30d
+
+  - name: Unmanaged device job did not run
+    description: The daily unmanaged device job wrote no run line for two days, so devices without a sensor go unreconciled. The Platform Team checks the job in Ansible Automation Platform. DI-5.4.9.
+    search: >-
+      | makeresults
+      | append [ search index=os sourcetype="kestrel:endpoint:discovery" kind=run earliest=-48h | stats max(_time) AS last_run ]
+      | stats max(last_run) AS last_run
+      | eval age_hours=round((now() - coalesce(last_run, 0)) / 3600, 1)
+      | where age_hours > 48
+    severity: low
+    security_domain: audit
+    schedule: "0 8 * * *"
+    earliest: -48h
+    suppress_fields: [last_run]
+    drilldown:
+      name: The job's runs over the last week
+      search: index=os sourcetype="kestrel:endpoint:discovery" kind=run earliest=-7d

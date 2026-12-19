@@ -21,7 +21,7 @@ CASES = {
     'a placement that does not exist': ('    placed_in: [vdi]', '    placed_in: [vdi, vdi-legacy]'),
     'an NSG port no asset type offers': ('      - { name: PostgreSQL over TLS, ports: [tcp/5432] }\n', ''),
     'an exempt citation with no reason': ('  F48: The vulnerability', '  F48: ""\n  F49: The vulnerability'),
-    'an asset type with no services and no reason': ('    note: A workstation offers no inbound service. It reaches only administrative destinations outbound.\n', ''),
+    'an asset type with no services and no reason': ("    note: Session hosts take connections only through Azure Virtual Desktop's reverse connect, so they offer no inbound service.\n", ''),
 }
 failed = []
 for name, (old, new) in CASES.items():

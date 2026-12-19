@@ -1,0 +1,108 @@
+# How every KESTREL application that takes user uploads scans them. DI-5.2.6, under CMP
+# Section 7.
+#
+# The endpoint agent never sees an uploaded file, because the server stores it without
+# running it. So each application that accepts uploads scans them with an engine the
+# program already runs, and keeps that engine's signatures on the fleet's update path.
+# Every fielded application in infra/inventory/applications.yaml is listed, either with
+# its scanner or with the reason it takes no file a user could pass to another. A
+# first-party application declares this here before it is fielded. check_upload_scanning.py
+# holds the file to the inventory and to the code that deploys each scanner.
+
+engines:
+  clamav:
+    what: ClamAV, the engine the pipeline's malware scan runs, with the CSSP's YARA rules beside its signatures
+    signatures: The ClamAV image and signature mirror in Artifactory, under AP-2.6
+    file: infra/pipeline/templates/malware-scanning.gitlab-ci.yml
+    text: artifactory.kestrel.mil/dockerhub/clamav/clamav
+  defender-for-storage:
+    what: Defender for Storage's on-upload malware scanning, on every storage account in every spoke
+    signatures: Microsoft's, updated by the service
+    file: infra/landing-zone/spoke/defender.tf
+    text: OnUploadMalwareScanning
+  xray:
+    what: JFrog Xray's malicious package detection, with the pipeline's ClamAV quarantine job
+    signatures: JFrog's database, updated by Xray, and the ClamAV mirror above
+    file: infra/pipeline/templates/malware-scanning.gitlab-ci.yml
+    text: malware-quarantine
+  defender-for-containers:
+    what: The Defender for Containers sensor's runtime antimalware, on every AKS node
+    signatures: Microsoft's, updated by the service
+    file: infra/landing-zone/modules/aks/main.tf
+    text: microsoft_defender
+
+applications:
+  confluence:
+    uploads: Page and blog attachments
+    engine: clamav
+    mechanism: Akeles Attachment Checker for Confluence calls clamdscan against the clamd sidecar in each Confluence pod
+    status: in-place
+    file: infra/kubernetes/confluence/values.yaml
+    text: "name: clamd"
+    on_infected: The app deletes the attachment and emails the Confluence administrators, who tell the uploader's supervisor
+    window: Attachment Checker queues each upload for scanning, so its restrict-access option keeps others from opening an attachment until the scan is done
+    note: The clamdscan client arrives with the program's Confluence image under AP-2.6, and the app treats any non-zero exit from it as infected, so a scan error also removes the file.
+
+  jira:
+    uploads: Issue attachments, and the files service desk customers attach to requests
+    engine: clamav
+    mechanism: Akeles Attachment Checker for Jira calls clamdscan against a clamd sidecar in each Jira pod, as in Confluence
+    status: notional
+    note: Jira's deployment values are not held in this repository, so the app and its sidecar are configured on the live service desk. The Platform Team adds them with the Confluence pattern when Jira's values move here.
+    on_infected: The app deletes the attachment and emails the Jira administrators, who tell the uploader's supervisor
+    window: As in Confluence, access to an attachment is restricted until its scan is done
+
+  gitlab:
+    uploads: Issue, merge request, and wiki attachments, which GitLab keeps in its uploads object store
+    engine: defender-for-storage
+    mechanism: GitLab writes uploads to a blob container in Platform Prod, and Defender for Storage scans each blob as it is written
+    status: in-place
+    file: infra/landing-zone/spoke/defender.tf
+    text: OnUploadMalwareScanning
+    on_infected: Defender for Storage tags the blob as malicious and soft deletes it, and its alert reaches Splunk, which notifies the Security Team and the GitLab administrators
+    window: The scan runs as the blob is written, so a download in the seconds before it finishes is possible. Each downloading endpoint's engine still inspects the file.
+    note: GitLab's object storage settings live on the live instance, and the Platform Prod storage account holding the uploads container is scanned like every other account in the spoke.
+
+  artifactory:
+    uploads: Packages, images, and build artifacts, deployed only by pipelines
+    engine: xray
+    mechanism: Xray flags known malicious packages, and the pipeline's ClamAV job scans every artifact and cached package and quarantines what it finds
+    status: in-place
+    file: infra/pipeline/templates/malware-scanning.gitlab-ci.yml
+    text: malware-quarantine
+    on_infected: The quarantine job moves the file to the quarantine repository and fails, which Splunk raises as a high finding
+    window: A file is released only after the pipeline's scan passes
+
+  jupyterhub:
+    record: none
+    uploads: Notebooks and data files users upload to their own workspace volumes
+    engine: defender-for-containers
+    mechanism: The Defender for Containers sensor watches each workspace pod and detects malware written or run in it
+    status: in-place
+    file: infra/landing-zone/modules/aks/main.tf
+    text: microsoft_defender
+    on_infected: The sensor's alert reaches Splunk, and the Security Team removes the file and tells the user and the ML lead
+    window: A workspace is private to its user, so no other user downloads the file. The sensor detects rather than blocks.
+    note: JupyterHub is part of the ML platform's record rather than an application record of its own.
+
+  splunk:
+    uploads: none
+    reason: Users upload no files. Apps and lookups come from Git through the deployment server.
+  cyberark:
+    uploads: none
+    reason: Users upload no files. Session recordings are written by the session managers, not uploaded.
+  keyfactor:
+    uploads: none
+    reason: Certificate requests are parsed and signed, never stored or served as files to other users
+  panorama:
+    uploads: none
+    reason: Only the Network Team loads signed PAN-OS images and content, through change control
+  pomerium:
+    uploads: none
+    reason: An identity-aware proxy that stores no user content
+  aap:
+    uploads: none
+    reason: Playbooks come from Git, and users upload no files
+  dependency-track:
+    uploads: none
+    reason: Pipelines upload SBOM documents, which Dependency-Track parses into components and never serves as files

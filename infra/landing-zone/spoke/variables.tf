@@ -164,3 +164,16 @@ variable "security_contact" {
     error_message = "The contact names the Security Team's address and the CSSP's operations center."
   }
 }
+
+# DI-5.2.6. The most each storage account may scan for malware in a month, in GB. A
+# month that reaches it stops scanning, and Defender raises a recommendation.
+variable "malware_scanning_cap_gb" {
+  description = "Monthly on-upload malware scanning cap per storage account, in GB."
+  type        = number
+  default     = 5000
+
+  validation {
+    condition     = var.malware_scanning_cap_gb > 0
+    error_message = "A cap of zero or less would scan nothing or without limit."
+  }
+}

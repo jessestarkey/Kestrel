@@ -18,11 +18,19 @@ CASES = {
     'a host in no class': ('baseline', '    groups: [infoblox_grid_master]\n', '', 'in no class or exclusion'),
     'a group the inventory lacks': ('baseline', '    groups: [kvm_hosts, image_builders]\n', '    groups: [kvm_hosts, image_builders, gpu_hosts]\n', 'does not have'),
     'a Tier 0 host in a lower class': ('baseline', '    groups: [rhel9, splunk_search_heads,', '    groups: [rhel9, hsm_clients, splunk_search_heads,', 'also sits in a lower tier'),
-    'a sensor that blocks in Phase 1': ('baseline', "    sensor: { method: onboarding script at provisioning, mode: audit }\n    integrity: audited",
-                                        "    sensor: { method: onboarding script at provisioning, mode: block }\n    integrity: audited", 'must be audit or passive'),
-    'passive mode outside the payload vendor hosts': ('baseline', '    sensor: { method: image, then onboarding script at provisioning, mode: audit }\n    integrity: AIDE',
-                                                      '    sensor: { method: image, then onboarding script at provisioning, mode: passive }\n    integrity: AIDE', 'only payload vendor hosts'),
-    'EDR in block mode turned on early': ('baseline', '  edr_in_block_mode: false', '  edr_in_block_mode: true', 'stays off until DI-5.4.6'),
+    'a sensor left in audit mode': ('baseline', "    sensor: { method: onboarding script at provisioning, mode: block }\n    integrity: audited",
+                                    "    sensor: { method: onboarding script at provisioning, mode: audit }\n    integrity: audited", 'must be block, passive, or detect'),
+    'passive mode outside the payload vendor hosts': ('baseline', '    sensor: { method: "image, then onboarding script at provisioning", mode: block }\n    integrity: AIDE',
+                                                      '    sensor: { method: "image, then onboarding script at provisioning", mode: passive }\n    integrity: AIDE', 'only payload vendor hosts'),
+    'a host sensor that only detects': ('baseline', '    sensor: { method: "image, then onboarding script at provisioning", mode: block }\n    integrity: AIDE',
+                                        '    sensor: { method: "image, then onboarding script at provisioning", mode: detect }\n    integrity: AIDE', 'only the container sensor runs in detect mode'),
+    'a container sensor the code does not deploy': ('baseline', 'text: microsoft_defender,', 'text: microsoft_defender_disabled,', 'only the container sensor runs in detect mode'),
+    'EDR in block mode left off': ('baseline', '  edr_in_block_mode: true', '  edr_in_block_mode: false', 'EDR in block mode must be on'),
+    'an attack surface reduction rule only auditing': ('defender', '    9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2: { action: 1,', '    9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2: { action: 2,', 'attack surface reduction rules'),
+    'discovery in basic mode': ('baseline', '    mode: standard\n', '    mode: basic\n', 'standard mode'),
+    'a segment discovery forgets': ('baseline', '    monitored: [dc-infrastructure, dc-tier0,', '    monitored: [dc-infrastructure,', 'dc-tier0: device discovery neither monitors nor excludes it'),
+    'a segment placed twice': ('baseline', '    monitored: [dc-infrastructure, dc-tier0,', '    monitored: [dc-infrastructure, dc-oob-management, dc-tier0,', 'places it twice'),
+    'an excluded network with no reason': ('baseline', '      - { segments: [it-ot-dmz], reason: The IT/OT boundary, where the ground segment', '      - { segments: [it-ot-dmz], note: The IT/OT boundary, where the ground segment', 'gives its reason'),
     'a Tier 0 class with no file integrity monitoring': ('baseline', '    integrity: AIDE\n', '', 'needs file integrity monitoring'),
     'file integrity monitoring on hosts the playbook misses': ('baseline', '    scanner: general\n    boot: { method: Secure Boot and TPM 2.0',
                                                              '    integrity: AIDE\n    scanner: general\n    boot: { method: Secure Boot and TPM 2.0', 'differently from the baseline'),
@@ -39,9 +47,9 @@ CASES = {
     'boot integrity not required': ('defender', 'defender_endpoint_require_boot_integrity: true', 'defender_endpoint_require_boot_integrity: false', 'require Secure Boot and a TPM 2.0'),
     'a planned boot setting with nothing remaining': ('baseline', '    boot: { method: Trusted Launch, status: planned, note: Needs azurerm 5.14 or later, where KESTREL pins 4.14. The VDI pilot already confirmed Trusted Launch on dedicated hosts }',
                                                       '    boot: { method: Trusted Launch, status: planned }', 'says what remains'),
-    'an engine that only scans on demand': ('baseline', '    antimalware: { engine: real_time, tamper: audit }\n    sensor: { method: image, then onboarding script at provisioning, mode: audit }\n    integrity: AIDE',
-                                            '    antimalware: { engine: on_demand, tamper: audit }\n    sensor: { method: image, then onboarding script at provisioning, mode: audit }\n    integrity: AIDE', 'must run in real time'),
-    'a class with no engine and no reason': ('baseline', '    antimalware: { engine: none, note: Defender for Endpoint does not run on AKS nodes. Runtime protection comes from DI-5.2.5 in Phase 2, and Microsoft maintains the node images }',
+    'an engine that only scans on demand': ('baseline', '    antimalware: { engine: real_time, tamper: audit }\n    sensor: { method: "image, then onboarding script at provisioning", mode: block }\n    integrity: AIDE',
+                                            '    antimalware: { engine: on_demand, tamper: audit }\n    sensor: { method: "image, then onboarding script at provisioning", mode: block }\n    integrity: AIDE', 'must run in real time'),
+    'a class with no engine and no reason': ('baseline', '    antimalware: { engine: none, note: Defender for Endpoint does not run on AKS nodes. The Defender for Containers sensor\'s runtime antimalware detects malware in running containers instead (DI-5.2.5), and Microsoft maintains the node images }',
                                              '    antimalware: { engine: none }', 'says why'),
     'a passive engine outside the payload vendor hosts': ('baseline', 'note: A host with kestrel_payload_vendor runs passive, with no behavior monitoring', 'note: These hosts run passive, with no behavior monitoring', 'payload vendor hosts it applies to'),
     'behavior monitoring off on RHEL': ('defender', '    behaviorMonitoring: enabled', '    behaviorMonitoring: disabled', 'behavior monitoring and scheduled scans'),
@@ -62,7 +70,7 @@ check = os.path.join(HERE, 'check.py')
 failed = []
 for name, (which, old, new, expect) in CASES.items():
     assert ORIG[which].count(old) == 1, f'{name}: the case no longer matches its file'
-    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         base, rb, de = os.path.join(tmp, 'coverage.yaml'), os.path.join(tmp, 'rulebase.yaml'), os.path.join(tmp, 'defender.yml')
         for path, key in ((base, 'baseline'), (rb, 'rulebase'), (de, 'defender')):
             open(path, 'w', encoding='utf-8').write(ORIG[key].replace(old, new) if key == which else ORIG[key])

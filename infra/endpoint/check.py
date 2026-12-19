@@ -1,14 +1,16 @@
-"""Check KESTREL's endpoint coverage baseline. DI-5.2.1, DI-5.3.2, DI-5.4.1, DI-5.4.2,
-DI-5.4.7, DI-5.4.8, and DI-5.4.10.
+"""Check KESTREL's endpoint coverage baseline. DI-5.2.1, DI-5.2.5, DI-5.3.2, DI-5.4.1,
+DI-5.4.2, and DI-5.4.6 to DI-5.4.10.
 
 The rules:
   (1) Every host in the inventory belongs to a class or an exclusion, and every group
       the baseline names exists. No Tier 0 host also sits in a lower tier's class.
   (2) The onboarding playbook reaches every host a class onboards at provisioning, and
       the RHEL image installs the sensor without onboarding it.
-  (3) Every sensor runs in audit or passive mode. Passive is for payload vendor hosts
-      only, the role keeps them passive, and Windows refuses passive mode. EDR in block
-      mode stays off in the tenant until DI-5.4.6 is done.
+  (3) Every host sensor blocks, except payload vendor hosts, which run passive, and the
+      container sensor, which detects and names the code that deploys it. The role keeps
+      payload vendor hosts passive, and Windows refuses passive mode. EDR in block mode
+      is on in the tenant, and Windows blocks with the attack surface reduction rules.
+      DI-5.4.6.
   (4) File integrity monitoring watches exactly the Tier 0 classes' hosts, and its role
       watches the nShield software, the directory database, and CyberArk.
   (5) A Tier 0 class is scanned only by the Tier 0 scanner, and every other class by the
@@ -33,10 +35,13 @@ The rules:
       Security Team approves a change, and any other group whose role can change it is
       listed with its reason. DI-5.3.2.
   (10) The daily verification reaches every host the onboarding playbook reaches.
+  (11) Device discovery runs in standard mode. Every data center and alternate site
+      segment and every operating site zone is monitored or excluded with a reason, none
+      twice, and the reconciliation playbook exists. DI-5.4.9.
 
 Run from the repository root: python infra/endpoint/check.py [baseline]
 """
-import json, os, re, sys
+import os, re, sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,7 +56,6 @@ priv = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'privileged.yaml'), e
 roles = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'roles.yaml'), encoding='utf-8'))
 # The test points ENDPOINT_DEFENDER at an edited copy of the sensor role's defaults.
 DEFENDER = os.environ.get('ENDPOINT_DEFENDER') or os.path.join(ANS, 'roles', 'defender_endpoint', 'defaults', 'main.yml')
-status = json.load(open(os.path.join(ROOT, 'tools', 'ssp', 'status.json'), encoding='utf-8'))['status']
 errors = []
 classes = base.get('classes') or []
 excluded = base.get('excluded') or []
@@ -117,19 +121,27 @@ if any(c.get('sensor', {}).get('method', '').startswith('image') for c in classe
 # (3) Modes.
 de = yaml.safe_load(open(DEFENDER, encoding='utf-8'))
 for c in classes:
-    mode = c.get('sensor', {}).get('mode')
-    if mode not in ('audit', 'passive'):
-        errors.append(f"{c['name']}: its sensor mode must be audit or passive in Phase 1, not {mode!r}")
+    s = c.get('sensor', {})
+    mode = s.get('mode')
+    if mode not in ('block', 'passive', 'detect'):
+        errors.append(f"{c['name']}: its sensor mode must be block, passive, or detect, not {mode!r}")
     if mode == 'passive' and 'kestrel_payload_vendor' not in c.get('note', ''):
         errors.append(f"{c['name']}: only payload vendor hosts run passive")
+    if mode == 'detect':
+        f = s.get('file')
+        if 'container' not in s.get('method', '').lower() or not f or not os.path.exists(os.path.join(ROOT, f)) or s.get('text', '\0') not in read(f):
+            errors.append(f"{c['name']}: only the container sensor runs in detect mode, and it names the code that deploys it")
 if de.get('defender_endpoint_enforcement') != 'real_time' or de.get('defender_endpoint_payload_vendor_enforcement') != 'passive':
     errors.append('the sensor role must run the engine in real time, and passive only for payload vendor hosts')
 if 'kestrel_payload_vendor' not in read('infra/ansible/roles/defender_endpoint/templates/mdatp_managed.json.j2'):
     errors.append('the managed settings must read kestrel_payload_vendor')
 if 'not (kestrel_payload_vendor' not in read('infra/ansible/roles/defender_endpoint/tasks/windows.yml'):
     errors.append('Windows must refuse passive mode without a STIG deviation')
-if status.get('DI-5.4.6') != 'Done' and base.get('tenant', {}).get('edr_in_block_mode') is not False:
-    errors.append('EDR in block mode stays off until DI-5.4.6 is done')
+if base.get('tenant', {}).get('edr_in_block_mode') is not True:
+    errors.append('EDR in block mode must be on in the tenant from Phase 2, DI-5.4.6')
+asr = (de.get('defender_endpoint_windows_protection') or {}).get('asr_rules') or {}
+if not asr or any(r.get('action') != 1 for r in asr.values()):
+    errors.append('Windows must block with its attack surface reduction rules, DI-5.4.6')
 
 # (4) File integrity.
 fim_hosts, _ = pattern_hosts(base['playbooks']['integrity'])
@@ -267,11 +279,31 @@ verify_hosts, _ = pattern_hosts(base.get('verification') or base['playbooks']['s
 if verify_hosts != sensor_hosts:
     errors.append(f'the verification playbook reaches {sorted(verify_hosts ^ sensor_hosts)} differently from onboarding')
 
+# (11) Device discovery. DI-5.4.9.
+dd = base.get('tenant', {}).get('device_discovery') or {}
+seg = yaml.safe_load(open(os.path.join(INFRA, 'network', 'segments.yaml'), encoding='utf-8'))['segments']
+known = {x['id'] for x in seg}
+if dd.get('mode') != 'standard':
+    errors.append('device discovery must run in standard mode')
+placed = list(dd.get('monitored') or [])
+for x in dd.get('excluded') or []:
+    if not str(x.get('reason') or '').strip():
+        errors.append(f"{x.get('segments')}: an excluded network gives its reason")
+    placed += x.get('segments') or []
+for sid in sorted(set(placed) - known):
+    errors.append(f'{sid}: device discovery names a segment the segment plan does not have')
+for sid in sorted(known - set(placed)):
+    errors.append(f'{sid}: device discovery neither monitors nor excludes it')
+for sid in sorted({x for x in placed if placed.count(x) > 1}):
+    errors.append(f'{sid}: device discovery places it twice')
+if not dd.get('playbook') or not os.path.exists(os.path.join(ROOT, dd['playbook'])):
+    errors.append('device discovery names a reconciliation playbook that exists')
+
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
 pilots = sum(1 for c in classes if c.get('boot', {}).get('status') == 'pilot')
 print(f'{len(classes)} endpoint classes and {len(excluded)} exclusions cover all {len(all_hosts)} inventory hosts, '
       f'{len(watched)} Tier 0 hosts under file integrity monitoring and the Tier 0 scanner, '
-      f'sensors in audit or passive mode with the engine in real time and tamper protection on, '
+      f'sensors blocking with the engine in real time and tamper protection on, '
       f'boot integrity checked daily, and {pilots} boot setting awaiting a pilot')

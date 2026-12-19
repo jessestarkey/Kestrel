@@ -235,3 +235,12 @@ run "container_insights_reports_to_the_security_workspace" {
     error_message = "Container Insights sends the cluster's container logs to the security workspace, signed in with the cluster's managed identity, so kube-bench and Gatekeeper audit results reach Splunk."
   }
 }
+
+run "the_defender_sensor_runs_on_every_node" {
+  command = plan
+
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.microsoft_defender[0].log_analytics_workspace_id == var.log_analytics_workspace_id
+    error_message = "The Defender for Containers sensor runs on the cluster and reports to the security workspace (DI-5.2.5)."
+  }
+}

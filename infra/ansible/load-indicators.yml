@@ -1,0 +1,30 @@
+---
+# Loads KESTREL's custom indicators into Defender for Endpoint. DI-5.4.4 and DI-5.4.5,
+# under infra/endpoint/indicators.yaml and CMP Section 7.
+#
+# Ansible Automation Platform runs this after each merge to the indicator register, on
+# the key import host, with the same API credential as the unmanaged device job. The
+# import replaces an indicator with the same value, so a re-run changes nothing, and
+# Defender for Endpoint removes each indicator at its expiry. Credentials come from
+# Ansible Automation Platform: mde_api_token.
+- name: Load the custom indicators
+  hosts: key_import
+  gather_facts: false
+  vars:
+    endpoint_dir: "{{ playbook_dir }}/../endpoint"
+    indicator_register: "{{ lookup('ansible.builtin.file', endpoint_dir ~ '/indicators.yaml') | from_yaml }}"
+  tasks:
+    - name: Render the import body from the register
+      ansible.builtin.command:
+        argv: [python3, "{{ endpoint_dir }}/indicators.py"]
+      register: indicators_body
+      changed_when: false
+
+    - name: Import the indicators
+      ansible.builtin.uri:
+        url: "{{ indicator_register.api }}"
+        method: POST
+        headers: { Authorization: "Bearer {{ mde_api_token }}" }
+        body_format: json
+        body: "{{ indicators_body.stdout | from_json }}"
+      no_log: true

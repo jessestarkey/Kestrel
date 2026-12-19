@@ -1,0 +1,6 @@
+---
+# DI-5.3.1. Windows applies the exploit protection file only when it is imported, so the
+# role imports it each time the file changes.
+- name: Import the exploit protection settings
+  ansible.windows.win_powershell:
+    script: Set-ProcessMitigation -PolicyFilePath C:\ProgramData\Kestrel\exploit-protection.xml

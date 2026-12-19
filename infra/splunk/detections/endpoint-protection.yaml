@@ -1,5 +1,6 @@
-# Detections for malware and for attempts to weaken the endpoint agent. DI-5.2.1 and
-# DI-5.3.2, fed by Host and Endpoint Logging, DE-2.5.4.
+# Detections for malware, for the host protections that block it, and for attempts to
+# weaken the endpoint agent. DI-5.2.1 to DI-5.2.6, DI-5.3.1, and DI-5.3.2, fed by Host and
+# Endpoint Logging, DE-2.5.4.
 #
 # Three paths carry the agent's events. Each Windows host's forwarder sends its Defender
 # Antivirus operational log to the wineventlog index (the windows-hosts source). Each RHEL
@@ -57,3 +58,76 @@ detections:
     drilldown:
       name: The host's update events over the last day
       search: (index=wineventlog source="XmlWinEventLog:Microsoft-Windows-Windows Defender/Operational" host="$host$" EventCode IN (2000, 2001, 2002, 2003)) OR (index=os sourcetype="kestrel:mdatp:health" host="$host$") earliest=-24h
+
+  - name: Controlled folder access blocked a process
+    description: An untrusted process tried to change a protected folder and controlled folder access stopped it. Ransomware does this first, so the analyst checks the process in Defender XDR at once. A program the backup or vault software needs that is wrongly blocked is added to its allowed applications through a change under CMP Section 2. DI-5.2.2.
+    search: >-
+      index=wineventlog source="XmlWinEventLog:Microsoft-Windows-Windows Defender/Operational" EventCode IN (1123, 1124)
+      | eval host=coalesce(Computer, host)
+      | stats count min(_time) AS first max(_time) AS last values(Process_Name) AS processes values(Path) AS paths values(EventCode) AS events BY host
+    severity: high
+    security_domain: endpoint
+    schedule: "*/5 * * * *"
+    earliest: -5m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's controlled folder access events over the last week
+      search: index=wineventlog source="XmlWinEventLog:Microsoft-Windows-Windows Defender/Operational" host="$host$" EventCode IN (1123, 1124) earliest=-7d
+
+  - name: Network or web protection blocked a connection
+    description: Network protection or web protection stopped a host connecting to a malicious address, domain, or site. A server reaching for one is likely compromised, so the analyst looks for the process behind it in Defender XDR. DI-5.2.3 and DI-5.2.4.
+    search: >-
+      index=wineventlog source="XmlWinEventLog:Microsoft-Windows-Windows Defender/Operational" EventCode IN (1125, 1126)
+      | eval host=coalesce(Computer, host)
+      | stats count min(_time) AS first max(_time) AS last values(Destination) AS destinations values(Process_Name) AS processes BY host
+    severity: medium
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's network protection events over the last day
+      search: index=wineventlog source="XmlWinEventLog:Microsoft-Windows-Windows Defender/Operational" host="$host$" EventCode IN (1125, 1126) earliest=-24h
+
+  - name: Exploit protection stopped a process
+    description: An exploit mitigation, such as control flow guard or DEP, ended or blocked a process. On a server this usually means an exploit attempt, so the analyst opens an incident under the IRP unless the process is a known incompatibility the CMP records. DI-5.3.1.
+    search: >-
+      index=wineventlog source IN ("XmlWinEventLog:Microsoft-Windows-Security-Mitigations/KernelMode", "XmlWinEventLog:Microsoft-Windows-Security-Mitigations/UserMode")
+      | eval host=coalesce(Computer, host)
+      | stats count min(_time) AS first max(_time) AS last values(ProcessName) AS processes values(EventCode) AS events BY host
+    severity: high
+    security_domain: endpoint
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [host]
+    drilldown:
+      name: The host's exploit protection events over the last week
+      search: index=wineventlog source="XmlWinEventLog:Microsoft-Windows-Security-Mitigations/*" host="$host$" earliest=-7d
+
+  - name: Container runtime threat
+    description: The Defender for Containers sensor raised an alert on a cluster, such as a malicious process, a container escape, or malware in a running container. The analyst finds the workload from the alert's entities and follows the IRP. DI-5.2.5.
+    search: >-
+      index=alerts Type=SecurityAlert AlertType="K8S*"
+      | stats count min(_time) AS first max(_time) AS last values(AlertName) AS alerts values(AlertSeverity) AS severities BY CompromisedEntity
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [CompromisedEntity]
+    drilldown:
+      name: The cluster's Defender alerts over the last week
+      search: index=alerts Type=SecurityAlert CompromisedEntity="$CompromisedEntity$" earliest=-7d
+
+  - name: Malware uploaded to an application
+    description: On-upload malware scanning found a malicious file in a storage account, such as an upload to the source repository. Defender for Storage tags the blob, and the owning application's administrators remove it if soft delete has not. The analyst tells the uploader's supervisor and opens an incident under the IRP. DI-5.2.6.
+    search: >-
+      index=alerts Type=SecurityAlert AlertType="Storage.Blob_AM.*"
+      | stats count min(_time) AS first max(_time) AS last values(AlertName) AS alerts BY CompromisedEntity
+    severity: high
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [CompromisedEntity]
+    drilldown:
+      name: The storage account's Defender alerts over the last week
+      search: index=alerts Type=SecurityAlert CompromisedEntity="$CompromisedEntity$" earliest=-7d

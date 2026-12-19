@@ -88,6 +88,9 @@ asset_types:
       - { name: DNS, ports: [tcp/53, udp/53] }
       - { name: SMB 3 with signing, for SYSVOL, ports: [tcp/445], distinct_from: smbv1, how: The Windows STIG disables SMBv1 and requires signing }
       - { name: RPC endpoint mapper and dynamic RPC, for replication, ports: [tcp/135, tcp/49152-65535] }
+      - { name: NTP, to the domain's Windows hosts, which follow the domain hierarchy, ports: [udp/123] }
+      - { name: WinRM over HTTPS, for Ansible from the Tier 0 controller, ports: [tcp/5986] }
+      - { name: RDP through the privileged access platform's session hosts, ports: [tcp/3389] }
     enforced_by: [windows-firewall, rule-base, data-center-fabric]
   - id: windows-server
     name: Windows Server hosts, such as the issuing authorities, AD FS, and the jump hosts
@@ -95,6 +98,9 @@ asset_types:
     services:
       - { name: RDP through the privileged access platform's session hosts, ports: [tcp/3389] }
       - { name: WinRM over HTTPS, for Ansible, ports: [tcp/5986] }
+      - { name: Certificate enrollment over DCOM, on the issuing authorities only, ports: [tcp/135, tcp/49152-65535] }
+      - { name: CyberArk Vault protocol, on the vaults only, ports: [tcp/1858] }
+      - { name: Veeam Backup Service, on the backup server only, ports: [tcp/9392] }
       - { name: HTTPS, where the host's application serves it, ports: [tcp/443] }
     enforced_by: [windows-firewall, rule-base, data-center-fabric]
   - id: rhel-server
@@ -107,6 +113,8 @@ asset_types:
       - { name: NTP, on the time servers only, ports: [udp/123] }
       - { name: Splunk receiving and management over TLS, on the Splunk tier only, ports: [tcp/9997, tcp/8089, tcp/9887] }
       - { name: Syslog over TLS, on the forwarders only, ports: [tcp/6514] }
+      - { name: PostgreSQL over TLS, on the database servers only, ports: [tcp/5432] }
+      - { name: Veeam Data Mover, on the hardened repositories only, ports: [tcp/6162, tcp/2500-3300] }
     enforced_by: [firewalld, rule-base, data-center-fabric]
   - id: storage-grid
     name: The StorageGRID object store for the data lake zones
@@ -117,8 +125,9 @@ asset_types:
   - id: privileged-access-workstation
     name: The privileged access workstations
     placed_in: [dc-tier0, alt-tier0]
-    services: []
-    note: A workstation offers no inbound service. It reaches only administrative destinations outbound.
+    services:
+      - { name: WinRM over HTTPS, for Ansible from the Tier 0 controller, ports: [tcp/5986] }
+    note: A workstation offers no inbound service to users or other hosts. Only the Tier 0 Ansible controller reaches it, over WinRM. It reaches only administrative destinations outbound.
     enforced_by: [paw-firewall, rule-base]
   - id: management-interface
     name: Management controllers and network device management interfaces

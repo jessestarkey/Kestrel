@@ -183,6 +183,14 @@ resource "azurerm_kubernetes_cluster" "this" {
     msi_auth_for_monitoring_enabled = true
   }
 
+  # The Defender for Containers sensor on every node, which detects malicious processes,
+  # container escapes, and malware in running containers. Its alerts leave through the
+  # spoke's continuous export to the security workspace, not Defender XDR (CCB-2027-075).
+  # DI-5.2.5.
+  microsoft_defender {
+    log_analytics_workspace_id = var.log_analytics_workspace_id
+  }
+
   # The secrets store CSI driver, which reads istiod's plug-in CA and any secret a
   # workload mounts. It reaches only the secrets it is granted one at a time.
   key_vault_secrets_provider {

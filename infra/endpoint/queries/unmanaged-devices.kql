@@ -1,0 +1,14 @@
+// Every device Defender for Endpoint's discovery has seen in the last day that carries no
+// onboarded sensor. DI-5.4.9. find-unmanaged-devices.yml runs it daily through the
+// Advanced Hunting API, and unmanaged.py reconciles the result against the inventory.
+DeviceInfo
+| where Timestamp > ago(1d)
+| summarize arg_max(Timestamp, *) by DeviceId
+| where OnboardingStatus != "Onboarded"
+| join kind=leftouter (
+    DeviceNetworkInfo
+    | where Timestamp > ago(1d)
+    | mv-expand IPAddresses
+    | summarize IPAddress = take_any(tostring(IPAddresses.IPAddress)) by DeviceId
+  ) on DeviceId
+| project DeviceId, DeviceName, DeviceType, OSPlatform, OnboardingStatus, IPAddress, SeenBy = tostring(AdditionalFields)

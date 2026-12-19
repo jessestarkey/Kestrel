@@ -17,6 +17,7 @@ endpoint-posture,azure,kestrel:endpoint:posture,0,configured
 configuration-drift,azure,kestrel:config:drift,0,configured
 compliance-status,azure,kestrel:compliance:status,0,configured
 orphaned-resources,azure,kestrel:inventory:orphans,0,configured
+endpoint-discovery,os,kestrel:endpoint:discovery,0,configured
 certificate-authorities,wineventlog,(any),0,configured
 vault-alerts,alerts,(any),0,configured
 secret-expiry,azure,kestrel:secret:expiry,0,configured

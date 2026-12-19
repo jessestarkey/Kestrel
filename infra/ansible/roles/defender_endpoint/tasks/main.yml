@@ -7,6 +7,12 @@
   ansible.builtin.include_tasks: windows.yml
   when: ansible_facts.os_family == 'Windows'
 
+# Controlled folder access, network protection, attack surface reduction, exploit
+# protection, and isolation. DI-5.2.2, DI-5.2.3, DI-5.3.1, DI-5.3.4, and DI-5.4.6.
+- name: Set host protection on Windows
+  ansible.builtin.include_tasks: protection_windows.yml
+  when: ansible_facts.os_family == 'Windows'
+
 # The sensor's health goes to Splunk from RHEL hosts, which have no event log for it.
 # DE-2.5.4. An image installs the report, and it runs once the host is onboarded.
 - name: Report the sensor's health on RHEL
