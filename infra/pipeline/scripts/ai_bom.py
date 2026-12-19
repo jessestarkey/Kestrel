@@ -13,7 +13,9 @@
 
 The AI-BOM sits beside the serving image's SBOM rather than inside it. The model is the
 metadata component, typed machine-learning-model. Each snapshot is a data component and
-the base checkpoint a machine-learning-model component, each with its digest. Each pinned
+the base checkpoint a machine-learning-model component, each with its digest. A model
+trained from scratch has no base component, so lineage still reaches it through its
+snapshots (AI-2.4.2). Each pinned
 package is a library component with its purl. CycloneDX has no field for hyperparameters
 or payload vendor terms, so KESTREL records them as properties under the kestrel: prefix,
 listed in infra/pipeline/training.yaml's ai_bom.added_properties.
@@ -57,7 +59,8 @@ def generate(run, lock_text, artifact_path):
         if not s.get('vendor_terms'):
             raise ValueError(f'snapshot {s["id"]} records no payload vendor terms')
     base = run['base_model']
-    if not re.fullmatch(r'[0-9a-f]{64}', str(base.get('sha256', ''))):
+    scratch = base.get('sha256') is None and str(base.get('name', '')).startswith('none')
+    if not scratch and not re.fullmatch(r'[0-9a-f]{64}', str(base.get('sha256', ''))):
         raise ValueError('the base model lacks its digest')
     packages = pins(lock_text)
     if not packages:
@@ -69,9 +72,9 @@ def generate(run, lock_text, artifact_path):
              'properties': [{'name': 'kestrel:zone', 'value': s.get('zone', '')}]
              + [{'name': 'kestrel:payload-vendor-terms', 'value': t} for t in s['vendor_terms']]}
             for s in run['snapshots']]
-    base_c = {'type': 'machine-learning-model', 'bom-ref': f"base:{base['sha256']}", 'name': base['name'],
-              'hashes': [{'alg': 'SHA-256', 'content': base['sha256']}]}
-    if base.get('registry_path'):
+    base_c = None if scratch else {'type': 'machine-learning-model', 'bom-ref': f"base:{base['sha256']}", 'name': base['name'],
+                                   'hashes': [{'alg': 'SHA-256', 'content': base['sha256']}]}
+    if base_c and base.get('registry_path'):
         base_c['properties'] = [{'name': 'kestrel:registry-path', 'value': base['registry_path']}]
     libs = [{'type': 'library', 'bom-ref': f'pkg:pypi/{n}@{v}', 'name': n, 'version': v, 'purl': f'pkg:pypi/{n}@{v}'} for n, v in packages]
     image = {'type': 'container', 'bom-ref': f"image:{run['image']}", 'name': run['image'].split('@')[0], 'version': run['image'].split('@')[-1]}
@@ -85,14 +88,14 @@ def generate(run, lock_text, artifact_path):
              'hashes': [{'alg': 'SHA-256', 'content': actual}],
              'modelCard': {'modelParameters': {'approach': {'type': run['approach']}, 'task': run['task'],
                                                'datasets': [{'ref': d['bom-ref']} for d in data]}},
-             'properties': props}
+             'properties': props + ([{'name': 'kestrel:base-model', 'value': 'none, trained from scratch'}] if scratch else [])}
     return {
         'bomFormat': 'CycloneDX', 'specVersion': '1.6',
         'serialNumber': f'urn:uuid:{uuid.uuid5(NS, actual)}', 'version': 1,
         'metadata': {'timestamp': run['ended'], 'component': model,
                      'tools': {'components': [{'type': 'application', 'name': 'kestrel ai_bom.py'}]}},
-        'components': [base_c, image] + data + libs,
-        'dependencies': [{'ref': model_ref, 'dependsOn': [base_c['bom-ref'], image['bom-ref']] + [d['bom-ref'] for d in data] + [x['bom-ref'] for x in libs]}],
+        'components': ([base_c] if base_c else []) + [image] + data + libs,
+        'dependencies': [{'ref': model_ref, 'dependsOn': ([base_c['bom-ref']] if base_c else []) + [image['bom-ref']] + [d['bom-ref'] for d in data] + [x['bom-ref'] for x in libs]}],
     }
 
 

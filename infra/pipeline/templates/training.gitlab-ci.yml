@@ -15,9 +15,13 @@
 #   training-definitions    the definitions signed on the default branch after a merge
 #   .training-submit        verify, check pins and overrides, then submit with its digest
 #   training-drift          hourly, compare each job the workspace ran with its definition
-#   .model-intake           a third-party checkpoint scanned, converted, and admitted
+#   .model-intake           a third-party checkpoint's origin verified, then scanned,
+#                           converted, admitted, and attested
+#   .reference-promote      an experiment checkpoint recorded, admitted, and signed as a
+#                           reference model
 #   .model-sign             the finished run's weights admitted, pushed, and signed
 #   .ai-bom                 the AI-BOM from the finished run, attested to the model
+#   .offline-package        a certified model packaged and signed for a disconnected place
 #
 #   include:
 #     - project: platform/pipeline-templates
@@ -37,6 +41,8 @@ variables:
   AML_RESOURCE_GROUP: rg-kestrel-ml-devtest-training
   AZURE_ENVIRONMENT: AZUREUSGOVERNMENT
   MODEL_SCAN_TYPE: https://kestrel.mil/attestations/model-scan/v1
+  MODEL_PROVENANCE_TYPE: https://kestrel.mil/attestations/model-provenance/v1
+  REFERENCE_RECORD_TYPE: https://kestrel.mil/attestations/reference-record/v1
   MODEL_REGISTRY: artifactory.kestrel.mil/ml-models
 
 # AI-4.4.1. Runs before the SAST jobs, which scan its artifacts with the checkout.
@@ -104,6 +110,9 @@ training-definitions:
 # AI-4.6.2, AI-4.12.1, and AI-4.12.2. A project's submit job extends this. It verifies
 # the signed manifest for this commit, holds the run to the pin clock, refuses any
 # override outside the allowed list, and tags the job with its definition's digest.
+# AI-1.5.2 and AI-3.3.2. A starting checkpoint must pass the base gate: it is admitted
+# only as an external checkpoint with verified provenance, a signed reference model, or
+# a signed training run, and the signed definition must declare its file digests.
 .training-submit:
   stage: deploy
   image: artifactory.kestrel.mil/platform/build-base:2028.01.1
@@ -124,6 +133,15 @@ training-definitions:
     - python3 infra/pipeline/scripts/training_pins.py "$(dirname "$JOB")/../environment/requirements.lock" training-findings.json "$(date -u +%F)"
     - BASE=$(python3 -c 'import sys, yaml; print((yaml.safe_load(open(sys.argv[1])).get("tags") or {}).get("kestrel.base_model", ""))' "$JOB")
     - if [ -n "$BASE" ]; then cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type "$MODEL_SCAN_TYPE" "$BASE" > /dev/null; fi
+    - |
+      if [ -n "$BASE" ]; then
+        set -o pipefail
+        mkdir -p base-evidence
+        att() { cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type "$1" "$BASE" 2>/dev/null | jq -se '.[0].payload | @base64d | fromjson | .predicate' > "base-evidence/$2" || rm -f "base-evidence/$2"; }
+        att "$MODEL_SCAN_TYPE" scan.json; att "$MODEL_PROVENANCE_TYPE" provenance.json; att "$REFERENCE_RECORD_TYPE" reference.json; att cyclonedx aibom.json
+        cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog -a kestrel.reference=true "$BASE" 2>/dev/null | jq -se '.[0].optional' > base-evidence/reference.sig || rm -f base-evidence/reference.sig
+        python3 infra/pipeline/scripts/base_gate.py decide "$BASE" base-evidence "$JOB" base-digests.json
+      fi
     - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
     - az ml job create --file "$JOB" -w "$AML_WORKSPACE" -g "$AML_RESOURCE_GROUP" --set "tags.kestrel.definition_sha384=$DIGEST" "tags.kestrel.commit=$CI_COMMIT_SHA" "tags.kestrel.pipeline=$CI_PIPELINE_ID" $SUBMIT_SETS -o json > submitted.json
   artifacts:
@@ -160,8 +178,10 @@ training-drift:
       done
       exit $fail
 
-# AI-4.7.1 and AI-4.7.2. A third-party checkpoint enters the registry only through this
-# job. Its bytes decide its format. A pickle-backed or HDF5 checkpoint must pass ModelScan,
+# AI-1.5.1, AI-1.5.2, AI-4.7.1, and AI-4.7.2. A third-party checkpoint enters the registry
+# only through this job. Its origin is checked first: SOURCE_FILE must have come from the
+# URL model-integrity.yaml approves for CATALOG_ID and match the publisher's digest, or
+# nothing else runs. Its bytes then decide its format. A pickle-backed or HDF5 checkpoint must pass ModelScan,
 # whose only passing exit is 0, and is converted to safetensors with an unpickler that
 # builds tensors only. The converted model is admitted as a whole or refused, pushed by
 # digest, and carries the scan result as an attestation both entrances verify.
@@ -171,7 +191,8 @@ training-drift:
   variables:
     COSIGN_YES: "true"
   script:
-    - test -n "$MODEL_DIR" && test -n "$MODEL_NAME" && test -n "$CATALOG_ID"
+    - test -n "$MODEL_DIR" && test -n "$MODEL_NAME" && test -n "$CATALOG_ID" && test -n "$MODEL_SOURCE_URL" && test -r "$MODEL_DIR/$SOURCE_FILE"
+    - python3 infra/pipeline/scripts/model_provenance.py verify "$CATALOG_ID" "$MODEL_SOURCE_URL" "$MODEL_DIR/$SOURCE_FILE"
     - python3 infra/pipeline/scripts/model_intake.py classify "$MODEL_DIR" | tee formats.txt
     - mkdir -p admitted
     - |
@@ -187,9 +208,41 @@ training-drift:
     - oras push "$MODEL_REGISTRY/$MODEL_NAME:$CATALOG_ID" --artifact-type application/vnd.kestrel.model.v1 admitted/ | tee push.txt
     - DIGEST=$(awk '/^Digest:/ {print $2}' push.txt)
     - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$MODEL_SCAN_TYPE" --predicate model-scan.json --tlog-upload=false "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
+    - python3 infra/pipeline/scripts/model_provenance.py predicate "$CATALOG_ID" "$MODEL_SOURCE_URL" "$MODEL_DIR/$SOURCE_FILE" admitted model-provenance.json
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$MODEL_PROVENANCE_TYPE" --predicate model-provenance.json --tlog-upload=false "$MODEL_REGISTRY/$MODEL_NAME@$DIGEST"
   artifacts:
     when: always
-    paths: [formats.txt, modelscan.json, model-scan.json]
+    paths: [formats.txt, modelscan.json, model-scan.json, model-provenance.json]
+    expire_in: 1 year
+
+# AI-3.3.1. On Platform Prod's ML runner, a merge request that names an experiment run
+# promotes its checkpoint. The record comes from the MLflow run and the merge request's
+# requester and approver, never from what a researcher types. An incomplete or
+# self-approved record stops the job before anything is signed. The checkpoint is admitted
+# like any other model, pushed under the reference path by digest, and signed with the
+# dev/test key, with the record's digest in the signature and the record attested beside it.
+.reference-promote:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/model-intake:2028.08.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $EXPERIMENT_RUN_ID
+      when: manual
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$EXPERIMENT_RUN_ID" && test -n "$MODEL_NAME" && test -n "$PROMOTION_APPROVER"
+    - az cloud set --name AzureUSGovernment && az login --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" > /dev/null
+    - python3 infra/pipeline/scripts/reference_model.py fetch "$EXPERIMENT_RUN_ID" run.json checkpoint
+    - python3 infra/pipeline/scripts/model_intake.py admit checkpoint model-scan.json
+    - RECORD=$(python3 infra/pipeline/scripts/reference_model.py record run.json checkpoint "$GITLAB_USER_LOGIN" "$PROMOTION_APPROVER" reference-record.json)
+    - oras push "$MODEL_REGISTRY/reference/$MODEL_NAME:$EXPERIMENT_RUN_ID" --artifact-type application/vnd.kestrel.model.v1 checkpoint/ | tee push.txt
+    - DIGEST=$(awk '/^Digest:/ {print $2}' push.txt)
+    - cosign sign --key "$DEVTEST_SIGNING_KEY" --tlog-upload=false -a kestrel.reference=true -a "kestrel.run-id=$EXPERIMENT_RUN_ID" -a "kestrel.experiment=$(jq -r .experiment reference-record.json)" -a "kestrel.record-sha256=$RECORD" "$MODEL_REGISTRY/reference/$MODEL_NAME@$DIGEST"
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$MODEL_SCAN_TYPE" --predicate model-scan.json --tlog-upload=false "$MODEL_REGISTRY/reference/$MODEL_NAME@$DIGEST"
+    - cosign attest --key "$DEVTEST_SIGNING_KEY" --type "$REFERENCE_RECORD_TYPE" --predicate reference-record.json --tlog-upload=false "$MODEL_REGISTRY/reference/$MODEL_NAME@$DIGEST"
+    - cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog -a kestrel.reference=true -a "kestrel.record-sha256=$RECORD" "$MODEL_REGISTRY/reference/$MODEL_NAME@$DIGEST" > /dev/null
+  artifacts:
+    paths: [reference-record.json, model-scan.json]
     expire_in: 1 year
 
 # AI-3.2.1, AI-4.7.1, AI-4.14.1, and AI-4.14.2. On Platform Prod's ML runner, the run
@@ -243,4 +296,26 @@ training-drift:
     - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$MODEL_ARTIFACT" > /dev/null
   artifacts:
     paths: [ai-bom.cdx.json]
+    expire_in: 1 year
+
+# AI-8.13.1. A certified model bound for a disconnected destination is assembled into one
+# package with its weights, configuration, preprocessing assets, version, AI-BOM, model
+# card, and certification record. The manifest's SHA-384 digests are written here and the
+# manifest is signed here, then pushed by digest with ORAS. An edge package goes on to the
+# HSM signing host for the fleet counter-signature. No public key travels in the package.
+.offline-package:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/model-intake:2028.08.1
+  variables:
+    COSIGN_YES: "true"
+  script:
+    - test -n "$MODEL_ARTIFACT" && test -n "$PACKAGE_NAME" && test -n "$PACKAGE_VERSION" && test -d package-src
+    - cosign verify --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog "$MODEL_ARTIFACT" > /dev/null
+    - python3 infra/pipeline/scripts/offline_package.py build package-src "$PACKAGE_NAME" "$PACKAGE_VERSION" package
+    - 'if find package -name "*.pub" -o -name "*.pem" | grep -q .; then echo "a public key may not travel inside the package it authenticates"; exit 1; fi'
+    - cosign sign-blob --key "$DEVTEST_SIGNING_KEY" --tlog-upload=false --output-signature package/manifest.sig package/manifest.json
+    - cosign verify-blob --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --signature package/manifest.sig package/manifest.json
+    - cd package && oras push "$MODEL_REGISTRY/offline/$PACKAGE_NAME:$PACKAGE_VERSION" --artifact-type application/vnd.kestrel.offline-model.v1 . | tee ../push.txt
+  artifacts:
+    paths: [package/manifest.json, package/manifest.sig, push.txt]
     expire_in: 1 year

@@ -1,0 +1,51 @@
+# Governance of every vendor-hosted model API in KESTREL's serving path. AI-8.3.1 and
+# AI-8.3.2, under AISP Section 2.
+#
+# KESTREL's only vendor-hosted models are the Azure OpenAI deployments in its own tenant.
+# For each, this file records what may be sent to it, judged against everything that
+# leaves the boundary in a request, retrieved context included, and the terms the provider
+# is held to for that content. It also records how calls authenticate. check_vendor_apis.py
+# holds it to the CCSD, the DMP's retention schedule, the use case inventory, the provider
+# register, the non-person credential register, and the AISP's table.
+#
+# NOTIONAL: KESTREL is fictional. The provider terms are those the AISP records.
+
+apis:
+  - id: azure-openai
+    provider: azure
+    account: oai-kestrel-ml-prod
+    catalog_ids: [azure-openai-chat, azure-openai-embedding]
+    # AI-8.3.1. CCSD Section 2 rows whose content may reach the API, each with the use
+    # cases that send it. Retrieved context counts, so the analyst assistant's retrieved
+    # reports are row 3 like the prompt that asks about them.
+    permitted:
+      - { row: 3, what: Analyst report excerpts and retrieved reports, use_cases: [AIUC-004, AIUC-005] }
+      - { row: 5, what: Collection requests the mission-planning agent drafts from, use_cases: [AIUC-005] }
+      - { row: 9, what: Code excerpts the coding agent works on, use_cases: [AIUC-007] }
+      - { row: 14, what: Alert fields the triage assistant summarizes, use_cases: [AIUC-006] }
+    # Rows that may never be sent, whatever a use case asks for. Raw collection carries
+    # the only incidental imagery of people and the payload vendors' raw data.
+    prohibited: [1, 6, 12, 13, 15]
+    includes_retrieved_context: true
+    enforced_by: [Inference-Time PII Handling, Output Validation, the Data focus area's DLP]
+    terms:
+      residency: United States regions inside the provider's IL5 authorization, as CCSD tailoring action 5 sets
+      regions: [usgovvirginia, usgovarizona]
+      retention: None. The provider stores no prompt or response, under the abuse monitoring exemption
+      retention_provider_item: abuse-monitoring
+      training_use: None. The provider does not train on KESTREL's prompts or responses
+      deletion: The provider confirms deletion when a deployment is retired, under AISP Section 8
+      confirmed_by: ISSM
+      confirm_cadence: Periodic (Annual)
+    # AI-8.3.2. Calls authenticate with each calling workload's Entra identity. Key-based
+    # access is disabled, so no API key exists to vault or rotate. If key access were ever
+    # turned on, the key would be a vaulted, rotated secret, and that change goes through
+    # the Configuration Control Board first.
+    credentials:
+      mechanism: workload identity
+      api_keys: none
+      local_auth: disabled
+      denied_by: kestrel-ai-local-auth-disabled
+      plan_rule: infra/policy/opa/secure_config.rego
+      npe_entry: Azure AI services and Azure OpenAI API keys
+      if_keys_were_enabled: { vault: ml-prod, rotation: rotator, cadence_days: 90, on_exposure: rotate at once, and treat spend above the baseline as a compromise signal }

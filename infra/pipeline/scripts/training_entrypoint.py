@@ -15,6 +15,11 @@ It does four things, in order:
   (4) Wipes the scratch directory and every cache, whatever the command's result, and
       confirms each is empty. A failed wipe exits 72, so the node's next job refuses it.
 
+A run that starts from a base model also has its mounted base files re-hashed against the
+KESTREL_BASE_DIGESTS map its signed definition declares, before the command runs, and
+exits 73 on any difference (AI-1.5.2 and AI-3.3.2). The submit job's base gate has already
+matched that map to the model's signed evidence.
+
 The node itself is deallocated when the cluster scales to zero after its last job
 (TR-10), which is what clears the temporary disk and device memory for good.
 """
@@ -23,8 +28,9 @@ import datetime, json, os, shutil, signal, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import training_env  # noqa: E402
+import model_provenance  # noqa: E402
 
-NOT_FRESH, MISMATCH, WIPE_FAILED = 70, 71, 72
+NOT_FRESH, MISMATCH, WIPE_FAILED, BASE_CHANGED = 70, 71, 72, 73
 
 
 def now():
@@ -86,6 +92,13 @@ def run(argv, scratch, caches, ceiling, query=training_env.run_query, image=None
     if diffs:
         print('The environment differs from its baseline, so the run halts:', *diffs, sep='\n  ', file=sys.stderr)
         return MISMATCH
+    # AI-1.5.2 and AI-3.3.2. Verify the base at load, not only at download, so a file
+    # substituted after intake is caught where it would be used.
+    if os.environ.get('KESTREL_BASE_DIGESTS'):
+        changed_base = model_provenance.load_problems(os.environ.get('KESTREL_BASE_DIR', ''), json.loads(os.environ['KESTREL_BASE_DIGESTS']))
+        if changed_base:
+            print('The base model differs from its verified digests, so the run halts:', *changed_base, sep='\n  ', file=sys.stderr)
+            return BASE_CHANGED
     # AI-3.2.1. The run record's environment half comes from the node itself, and the end
     # time is added once the command returns, whatever its result.
     record = os.environ.get('KESTREL_RUN_RECORD_DIR', os.path.join('outputs', 'kestrel'))

@@ -47,6 +47,12 @@ checks = {
     'the datasets in the model card': m['modelCard']['modelParameters']['datasets'][0]['ref'].startswith('snapshot:'),
     'a serial number fixed by the digest': bom['serialNumber'] == ai_bom.generate(run_record(digest), LOCK, weights)['serialNumber'],
 }
+scratch = run_record(digest)
+scratch['base_model'] = {'name': 'none, trained from scratch', 'sha256': None}
+sbom = ai_bom.generate(scratch, LOCK, weights)
+checks['a model trained from scratch, with no base component'] = (
+    not any(c['type'] == 'machine-learning-model' for c in sbom['components'])
+    and any(p['name'] == 'kestrel:base-model' for p in sbom['metadata']['component']['properties']))
 for label, ok in checks.items():
     print(f"{'written' if ok else 'MISSING'}: {label}")
     failed += [] if ok else [label]
@@ -64,6 +70,7 @@ BROKEN = {
     'a snapshot without its content hash': (broken(lambda r: r['snapshots'][0].update(content_hash='')), LOCK),
     'a snapshot without vendor terms': (broken(lambda r: r['snapshots'][0].update(vendor_terms=[])), LOCK),
     'a base model without a digest': (broken(lambda r: r['base_model'].update(sha256='latest')), LOCK),
+    'a named base model with no digest': (broken(lambda r: r['base_model'].update(sha256=None)), LOCK),
     'no hyperparameters': (broken(lambda r: r.update(hyperparameters={})), LOCK),
     'no definition digest': (broken(lambda r: r.pop('definition_sha384')), LOCK),
     'a lock file with a range': (run_record(digest), 'torch>=2.0\n'),

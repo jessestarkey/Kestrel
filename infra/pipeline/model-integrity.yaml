@@ -1,0 +1,131 @@
+# Model integrity across the AI lifecycle. AI-1.5, AI-3.3, and AI-8.13, under AISP Section 6.
+#
+# This register records where each externally obtained model comes from and what proves
+# it unaltered (AI-1.5), how a reference checkpoint from experimentation is signed and
+# promoted (AI-3.3), and how a model leaves for a disconnected destination (AI-8.13).
+# check_model_integrity.py holds it to the component catalog, the selection records, the
+# training and admission templates, the OPA plan rule, and the scripts that enforce it.
+#
+# NOTIONAL: KESTREL is fictional. The download URL and the digest prefix are the PyTorch
+# project's own (torchvision's faster_rcnn.py and the torch.hub documentation). The full
+# digest is written by the first intake run, and every date is set when it happens.
+
+# AI-1.5.1. Every pretrained checkpoint KESTREL downloads, with the publisher and the one
+# distribution path the program accepts. A legitimate model pulled from a mirror or a
+# same-named re-upload fails, since the intake compares the URL's host and path prefix,
+# not only the file. Publisher evidence is what the publisher declares: a digest, a
+# digest prefix, or a signature. A prefix proves little against a deliberate
+# substitution, so the first intake records the full SHA-256 after checking the prefix,
+# and every later intake and load compares against the full value.
+external_models:
+  - catalog_id: torchvision-detection-checkpoint
+    publisher: The PyTorch project
+    distribution:
+      url: https://download.pytorch.org/models/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth
+      host: download.pytorch.org
+      path_prefix: /models/
+      # torchvision's weights enum, FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1, names this URL.
+      named_by: torchvision.models.detection.FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1
+    publisher_evidence:
+      # torch.hub's convention: the filename carries "the first eight or more digits of
+      # the SHA256 hash of the contents of the file".
+      kind: sha256-prefix-in-filename
+      value: dd69338a
+      signature: none
+    # Written by the first intake run, from the file that passed the prefix check.
+    full_sha256: null
+    recorded: DATE-PENDING
+    recorded_by: ML Team lead
+    revalidate_on: [a new torchvision release that changes the URL, a catalog review, a trigger event in the catalog]
+
+# AI-1.5.1. Each hosted model deployment and the one model version KESTREL approved for it.
+# The OPA plan rule ai_models.rego refuses any other version, and any upgrade option but
+# NoAutoUpgrade, so the provider cannot move a deployment on its own schedule. Microsoft
+# Learn: a deployment that opts out of automatic upgrades stops accepting requests once its
+# version retires, so each retirement date drives a re-test well before it (AISP Section 3).
+hosted_models:
+  - catalog_id: azure-openai-chat
+    deployments: [gpt-4o-ml-prod, gpt-4o-ml-devtest]
+    format: OpenAI
+    name: gpt-4o
+    version: "2024-11-20"
+    version_upgrade_option: NoAutoUpgrade
+  - catalog_id: azure-openai-embedding
+    deployments: [embedding-ml-prod, embedding-ml-devtest]
+    format: OpenAI
+    name: text-embedding-ada-002
+    version: "2"
+    version_upgrade_option: NoAutoUpgrade
+
+# AI-1.5.2. The intake verifies the publisher evidence before ModelScan and conversion, and
+# attests the result to the admitted model by digest. The predicate carries both the
+# publisher's file digest and the admitted files' digests, since conversion to
+# safetensors changes the bytes. The training submit job's base gate verifies the
+# attestation, and the training entry point re-hashes the mounted files against it before
+# the job's code loads them. Serving takes only trained models, which carry the sign job's
+# signature, so the serving entrance checks that signature instead.
+provenance:
+  script: infra/pipeline/scripts/model_provenance.py
+  attestation_type: https://kestrel.mil/attestations/model-provenance/v1
+  verified_in: [.model-intake, .training-submit]
+  at_load: infra/pipeline/scripts/training_entrypoint.py
+
+# AI-3.3.1 and AI-3.3.2. A checkpoint from the experimentation workspaces is promoted only
+# through the promote job, which assembles its reference record from MLflow, admits it
+# through the model intake, pushes it under the reference path, and signs it with the
+# dev/test key. Only checkpoints a researcher asks to promote or share are signed, never
+# every save. The training submit job accepts a base model only when the base gate
+# finds one of the three admitted origins, and refuses everything else by default.
+reference_models:
+  script: infra/pipeline/scripts/reference_model.py
+  gate: infra/pipeline/scripts/base_gate.py
+  registry_path: artifactory.kestrel.mil/ml-models/reference
+  signing_key: devtest-signing
+  public_key: infra/crypto/signing/devtest-signing.pub
+  annotations: [kestrel.reference, kestrel.run-id, kestrel.experiment, kestrel.record-sha256]
+  record_fields: [run_id, experiment, workspace, code_revision, snapshots, base_model, metrics, requested_by, approved_by, weights_sha256]
+  # The three origins a starting checkpoint may have. Anything else is refused.
+  origins:
+    external: An intake-admitted checkpoint with a provenance attestation (AI-1.5)
+    reference: A promoted experiment checkpoint signed with kestrel.reference=true (AI-3.3)
+    trained: A finished training run's weights signed by the sign job (AI-4.14)
+  # A second ML engineer approves each promotion in the merge request that starts it.
+  approver: An ML Team engineer other than the requester
+
+# AI-8.13.1 and AI-8.13.2. Every model bound for a disconnected destination travels as one
+# package. The manifest names every member with its SHA-384 digest and size, and is signed
+# where it is built. Edge packages are counter-signed with the fleet key after
+# Certification to Field. Public keys and revocation state travel through the approved
+# key import, never inside the package they authenticate.
+offline_packages:
+  script: infra/pipeline/scripts/offline_package.py
+  artifact_type: application/vnd.kestrel.offline-model.v1
+  required_members: [weights, config, preprocessing, version, ai-bom, model-card, certification]
+  digest: sha384
+  signatures:
+    - { file: manifest.sig, key: devtest-signing, by: runner-ml, when: At package build, on Platform Prod's ML runner }
+    - { file: manifest.fleet.sig, key: fleet-signing, by: The HSM signing host under the card quorum, when: After Certification to Field, for edge packages only }
+  # Each destination verifies before any member loads, at every load, and refuses rather
+  # than warns. A destination without its pinned key refuses everything.
+  destinations:
+    - id: spare-station
+      phase: 2
+      verifier: The station's model loader, calling offline_package.py verify
+      requires: [manifest.sig, manifest.fleet.sig]
+    - id: spare-aircraft
+      phase: 2
+      verifier: The manufacturer's loader on the spare aircraft, during a maintenance window
+      requires: [manifest.fleet.sig]
+    - id: transfer-gateway
+      phase: 3
+      verifier: The transfer gateway in the DMZ, before IL6 staging
+      requires: [manifest.sig]
+  # AI-8.13.2. Each pinned key, imported through the approved key import with its
+  # rotation and re-pinning dates set at import. The checker fails a pin due within 60
+  # days of the clock with no re-pin scheduled, so expiry never causes an outage.
+  pins:
+    - { destination: spare-station, key: devtest-signing, imported: DATE-PENDING, import_record: filed at import, rotate_by: 2029-09-30, approved_by: ISSO }
+    - { destination: spare-station, key: fleet-signing, imported: DATE-PENDING, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
+    - { destination: spare-aircraft, key: fleet-signing, imported: DATE-PENDING, import_record: filed at import, rotate_by: 2030-06-30, approved_by: ISSO }
+  # The Phase 2 spares package is a test model that passed Certification to Field's gate.
+  spares_trial: { model: A test detection model, gate: AP-4.5, status: planned }

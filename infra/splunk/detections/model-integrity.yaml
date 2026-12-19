@@ -1,0 +1,42 @@
+# Detections over model integrity. AI-1.5.1, AI-1.5.2, and AI-3.3.2, under
+# infra/pipeline/model-integrity.yaml.
+#
+# A hosted model deployment changes only through the landing zone or release pipeline,
+# after the OPA plan rule has held its version to the approved list. A deployment written
+# by anyone else may serve a version KESTREL never tested, so it alerts the ML Team. The
+# second detection raises every refusal at the model intake, the reference promotion, and
+# the base gate, since a refused checkpoint is either a broken download or an attempt to
+# seed training with something unverified. The activity log's operation name for a
+# deployment write is Microsoft's (Azure RBAC permissions, AI and machine learning), and
+# that the portal's version changes appear under it is confirmed on the first deployment.
+detections:
+  - name: Hosted model deployment changed outside the pipeline
+    description: An Azure OpenAI deployment in ML Prod or ML Dev/Test was created or changed by an identity other than the landing zone or release runner, so it may serve a model version the OPA plan rule never checked. The ML Team compares the deployment's model version with model-integrity.yaml within one business day, and an unapproved version is rolled back and handled as an incident under the IRP.
+    search: >-
+      index=azure Type=AzureActivity OperationNameValue="MICROSOFT.COGNITIVESERVICES/ACCOUNTS/DEPLOYMENTS/WRITE" ActivityStatusValue=Success
+      SubscriptionId IN ("00000000-0000-0000-0000-000000000005", "00000000-0000-0000-0000-000000000006")
+      Caller!="00000000-0000-0000-0000-000000000216" Caller!="00000000-0000-0000-0000-000000000221"
+      | stats count latest(_time) AS last_write values(_ResourceId) AS deployment BY Caller
+    severity: high
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [Caller]
+    drilldown:
+      name: The caller's writes to Cognitive Services over the last day
+      search: index=azure Type=AzureActivity Caller="$Caller$" OperationNameValue="MICROSOFT.COGNITIVESERVICES/*" earliest=-24h
+
+  - name: Model refused at intake, promotion, or the base gate
+    description: The model intake, a reference promotion, or a training submit job failed its integrity step, so a checkpoint came from an unapproved path, failed its publisher digest, lacked a signature, or claimed an origin it could not prove. The ML Team lead reviews the job log within one business day. A digest mismatch from the approved path is treated as a possible supply chain compromise and triggers the catalog's fast-track suspension.
+    search: >-
+      index=app sourcetype="gitlab:job" object_kind=build build_status=failed
+      build_name IN ("model-intake", "reference-promote", "submit", "*-intake", "*-promote")
+      | stats latest(build_status_changed_at) AS failed_at values(build_name) AS job BY project_name pipeline_id
+    severity: medium
+    security_domain: threat
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [project_name, pipeline_id]
+    drilldown:
+      name: The project's model integrity jobs over the last week
+      search: index=app sourcetype="gitlab:job" project_name="$project_name$" build_name IN ("model-intake", "reference-promote", "submit", "*-intake", "*-promote") earliest=-7d

@@ -9289,6 +9289,11 @@
               "text": "Evidence record for AI-4.19.1"
             },
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-8.3.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-8.3.2"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AP-2.25.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for AP-2.25.1"
@@ -14495,6 +14500,11 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-1.6.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-1.6.1"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/RS-2.4.1/README.md",
               "rel": "evidence",
               "text": "Evidence record for RS-2.4.1"
@@ -15140,6 +15150,13 @@
               "name": "tailoring",
               "ns": "https://github.com/jessestarkey/Kestrel/ns/sctm",
               "value": "Action 5: added"
+            }
+          ],
+          "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-8.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-8.3.1"
             }
           ],
           "by-components": [
@@ -17935,6 +17952,21 @@
           ],
           "links": [
             {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-1.5.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-1.5.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-3.3.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-3.3.1"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-3.3.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-3.3.2"
+            },
+            {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-4.14.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for AI-4.14.2"
@@ -17977,6 +18009,11 @@
             }
           ],
           "links": [
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-2.2.2/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-2.2.2"
+            },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/ID-2.3.3/README.md",
               "rel": "evidence",
@@ -18586,6 +18623,11 @@
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-1.3.2/README.md",
               "rel": "evidence",
               "text": "Evidence record for AI-1.3.2"
+            },
+            {
+              "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/AI-2.2.1/README.md",
+              "rel": "evidence",
+              "text": "Evidence record for AI-2.2.1"
             },
             {
               "href": "https://github.com/jessestarkey/Kestrel/blob/main/evidence/GV-3.1.1/README.md",

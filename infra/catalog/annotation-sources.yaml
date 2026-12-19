@@ -1,0 +1,75 @@
+# Where training labels may come from, and how each batch is audited before training.
+# AI-2.2.1 and AI-2.2.2, under AISP Section 6.
+#
+# "Annotation" here means a training label, a class and box on a frame or an emitter
+# identity on a capture. It is not the classification label set in labels.yaml. KESTREL
+# accepts annotations from three sources only, and from no outside labeling service. Each
+# submission is authenticated to its source: an annotator's or analyst's own sign-in, or
+# the IL6 release record the enclave's release review approved. The annotation pipeline
+# writes that identity into each annotation's provenance entry, so one source's work can
+# be reviewed or withdrawn as a set. check_annotations.py holds this file to the source
+# register, the store register, and the audit script, and label_audit.py runs the audit.
+#
+# NOTIONAL: KESTREL is fictional. CVAT is CVAT.ai's open-source annotation tool, deployed
+# per zone, and the thresholds are the program's own.
+
+sources:
+  - id: data-team-annotators
+    what: The Data Team's cleared annotators, labeling frames and captures in their own zone's CVAT instance
+    feed: training-release
+    authenticated_by: The annotator's Entra ID sign-in to CVAT through single sign-on, with no local CVAT accounts
+    population: Cleared Data Team staff on the program, named in CVAT's per-zone organization, one organization per mission team zone
+    zones: [kestrel-mt1-data-lake, kestrel-mt2-data-lake]
+    status: active
+  - id: analyst-corrections
+    what: Corrections mission analysts make to a model's detections in the analyst portal and the signals workbench
+    feed: analyst-reports
+    authenticated_by: The analyst's Entra ID sign-in to the portal or workbench, written to the correction record
+    population: The mission teams' analysts, each correcting only records in their own team's zone
+    zones: [kestrel-mt1-data-lake, kestrel-mt2-data-lake]
+    status: planned
+    phase: 2
+  - id: il6-model-corrections
+    what: Model corrections the IL6 enclave's analysts make and its release review approves for IL5, over F13
+    feed: il6-releases
+    authenticated_by: The IL6 release record that approved the correction, which the cross domain transfer gateway checks before it writes
+    population: The IL6 enclave's analysts, under its owner's release review
+    zones: [kestrel-shared-reports]
+    status: planned
+    phase: 2
+
+# AI-2.2.1. KESTREL uses no outside labeling service. The criteria stay here so a future
+# request is assessed the same way, through the catalog's request path and the board, as
+# a dataset supplier under the supply chain criteria (SR-6).
+external_suppliers: []
+supplier_criteria:
+  - The supplier attests who its annotators are, their clearance, and their citizenship
+  - The supplier attests the access controls on the work environment, and that no item leaves it
+  - Annotators authenticate to KESTREL's own CVAT, so every submission carries a named identity
+  - The supplier's work passes the same audit as KESTREL's own, with its own gold items
+  - The supplier is approved in the supplier register before any item is sent
+
+# AI-2.2.1. The source list is reviewed each year by the Data Team lead with the ML Team
+# lead, confirming each source's population, its authentication, and that no outside
+# service has crept in.
+review:
+  cadence: Periodic (Annual)
+  owner: Data Team lead, with the ML Team lead
+  reviews: []
+
+# AI-2.2.2. Every annotation batch is audited before it may join a training snapshot. A
+# share of items is labeled twice by different annotators, and known-answer gold items are
+# seeded so an annotator who is consistently wrong is found. A batch that fails is held,
+# and its failing items go back for relabeling.
+audit:
+  script: infra/catalog/label_audit.py
+  overlap_share: 0.10
+  gold_share: 0.02
+  min_agreement: 0.85
+  min_gold_accuracy: 0.90
+  max_class_shift: 0.10
+  on_failure: hold the batch and return its failing items to the source for relabeling
+  enforced_by: The training snapshot job, which refuses a batch without a passing audit record
+  schema:
+    eoir: [vehicle, vessel, aircraft, person, structure, background]
+    rf: [radar, communications, datalink, jammer, unknown-emitter]

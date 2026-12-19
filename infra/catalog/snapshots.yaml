@@ -1,0 +1,64 @@
+# Training dataset snapshots and lineage. AI-2.4.1 and AI-2.4.2, under AISP Section 6 and
+# DMP Section 5, row 7.
+#
+# Every training run reads an immutable snapshot of the ML training zone, never a live
+# prefix. The snapshot job builds each snapshot only from records whose provenance verifies
+# (the training-snapshots point in consumers.yaml), commits them in lakeFS, and computes
+# KESTREL's own content hash over every object's path and SHA-256. The run record and the
+# AI-BOM name the snapshot by its lakeFS commit and that hash. snapshot.py writes and
+# verifies snapshot records, and model_lineage.py answers lineage questions in both
+# directions. check_snapshots.py holds this file to the store register, the consumers,
+# the provenance ledger, and the DMP.
+#
+# NOTIONAL: KESTREL is fictional. lakeFS behavior is from its documentation: a commit ID is
+# a digest of the commit's contents, commits are immutable, branch protection allows only
+# merges, and garbage collection removes an object only once no branch head holds it.
+
+lakefs:
+  repository: ml-training
+  storage_namespace: s3://kestrel-ml-training/lakefs/
+  store: kestrel-ml-training
+  # A snapshot is named by its commit ID, never by a tag, since lakeFS tags can be
+  # replaced with --force and do not hold objects back from garbage collection.
+  identifier: commit
+  # Each snapshot keeps its own branch, whose head holds its objects back from garbage
+  # collection. Protection blocks writes and commits on it, so only a merge can move it,
+  # and no merge targets a snapshot branch.
+  snapshot_branch: snapshots/{content_sha256_12}
+  protected_branches: [main, snapshots/*]
+  # Garbage collection runs only on working branches. Snapshot branches are deleted only
+  # through retirement below.
+  gc: { default_retention_days: 30, snapshot_branches: never collected }
+  commit_metadata: [kestrel.content-sha256, kestrel.pipeline-run, kestrel.created-by, kestrel.sources, kestrel.release-approvals, kestrel.vendor-terms, kestrel.ledger-seq]
+
+# AI-2.4.1. The content hash is SHA-256 over the sorted lines "<path>\t<object SHA-256>\n",
+# so an edit anywhere produces a new hash instead of hiding under an old name.
+content_hash: sha256 over sorted path and object digest lines
+# AI-2.4.1. The snapshot job binds itself to the snapshot as it is written. It adds a
+# provenance ledger entry whose inputs are the records' SHA-384 hashes, whose output is the
+# content hash, and whose actor is the pipeline run, signed by the provenance-ledger key in
+# the HSMs. A reviewer validates the binding by verifying that entry (AU-10(2)).
+binding:
+  ledger_step: snapshot for training
+  actor: The snapshot job's pipeline run, writing through the ledger's processing-pipelines grant
+  record_fields: [id, commit, content_sha256, pipeline_run, created_by, created, sources, release_approvals, vendor_terms, records, ledger_seq]
+
+# AI-2.4.1. Retention follows the service life of the models trained on a snapshot, as
+# DMP row 7 sets: a snapshot is kept while any certified model traces to it. Retirement is
+# refused while any model in service names the snapshot in its AI-BOM.
+retention:
+  rule: Kept while any model in service, or any model version a fielded system can roll back to, names it in its AI-BOM
+  dmp_row: 7
+  approver: ML Team lead, with the Data Team lead
+  retired: []
+
+# AI-2.4.2. Lineage is recorded as it is created: the snapshot record when a snapshot is
+# committed, and the AI-BOM when a run's model is signed. model_lineage.py reads both and
+# answers two questions on the day: which data a fielded model came from, and which models
+# a suspect source, record, snapshot, or base model reached.
+lineage:
+  script: infra/catalog/model_lineage.py
+  snapshot_records: s3://kestrel-ml-training/lineage/snapshots/
+  ai_boms: The model registry's CycloneDX attestations, pulled by digest
+  owner: ML Team, with the Data Team
+  runbook: The data poisoning runbook in infra/response/runbooks.yaml uses the forward query to scope retraining
