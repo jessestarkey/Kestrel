@@ -57,6 +57,10 @@ issm = {l['holder'] for l in appts['letters'] if l['role'] == 'ISSM' and l.get('
 
 
 def date(e, key, where):
+    # DATE-PENDING is a decision the board has yet to date. Until it is filled it reads as
+    # the clock's date, as in check_register.py.
+    if e.get(key) == 'DATE-PENDING':
+        return clock
     try:
         return A.day(e[key])
     except (KeyError, TypeError, ValueError):

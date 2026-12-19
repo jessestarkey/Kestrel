@@ -152,3 +152,18 @@ variable "mesh_ca" {
   })
   default = null
 }
+
+variable "container_insights_streams" {
+  description = "The Container Insights streams every cluster collects. DE-2.3.2 and DE-2.3.4."
+  type        = list(string)
+  default = [
+    "Microsoft-ContainerLogV2", "Microsoft-KubeEvents", "Microsoft-KubePodInventory",
+    "Microsoft-ContainerInventory", "Microsoft-KubeNodeInventory",
+  ]
+
+  validation {
+    condition = alltrue([for s in ["Microsoft-ContainerLogV2", "Microsoft-KubeEvents", "Microsoft-KubePodInventory", "Microsoft-ContainerInventory"] :
+    contains(var.container_insights_streams, s)])
+    error_message = "Every cluster collects container output, Kubernetes events, and the pod and container inventories that name each container."
+  }
+}

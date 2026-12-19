@@ -27,6 +27,16 @@ resource "azurerm_security_center_subscription_pricing" "data_services" {
   subplan       = each.key == "StorageAccounts" ? "DefenderForStorageV2" : null
 }
 
+# Defender for Containers, for runtime threat detection on each AKS cluster in this
+# subscription. The AKS module deploys its sensor on every node. Microsoft lists the plan
+# and its sensor-based runtime detections as generally available in Azure Government. Its
+# alerts leave through the same continuous export, and the plan bills per node core, so a
+# spoke with no cluster pays nothing. DE-2.3.2.
+resource "azurerm_security_center_subscription_pricing" "containers" {
+  tier          = "Standard"
+  resource_type = "Containers"
+}
+
 # Defender CSPM assesses every resource in this subscription against the platform and
 # storage baselines, which the configuration drift job reads (DI-4.4 to DI-4.6). Its
 # agentless scanning reads each virtual machine's disk from a snapshot for plaintext

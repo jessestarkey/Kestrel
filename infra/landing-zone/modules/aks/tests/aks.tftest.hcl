@@ -14,6 +14,11 @@ mock_provider "azurerm" {
       identity = { principal_id = "00000000-0000-0000-0000-000000000302" }
     }
   }
+  mock_resource "azurerm_monitor_data_collection_rule" {
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-aks/providers/Microsoft.Insights/dataCollectionRules/dcr-kestrel-ci-mt1-prod"
+    }
+  }
   mock_resource "azurerm_kubernetes_cluster" {
     defaults = {
       id              = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-mt1-prod-aks/providers/Microsoft.ContainerService/managedClusters/aks-mt1-prod"
@@ -234,4 +239,32 @@ run "container_insights_reports_to_the_security_workspace" {
     condition     = azurerm_kubernetes_cluster.this.oms_agent[0].log_analytics_workspace_id == var.log_analytics_workspace_id && azurerm_kubernetes_cluster.this.oms_agent[0].msi_auth_for_monitoring_enabled
     error_message = "Container Insights sends the cluster's container logs to the security workspace, signed in with the cluster's managed identity, so kube-bench and Gatekeeper audit results reach Splunk."
   }
+}
+
+run "runtime_events_and_inventories_reach_the_security_workspace" {
+  command = plan
+
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.microsoft_defender[0].log_analytics_workspace_id == var.log_analytics_workspace_id
+    error_message = "The Defender for Containers sensor runs on every node and reports to the security workspace."
+  }
+  assert {
+    condition = alltrue([for s in ["Microsoft-ContainerLogV2", "Microsoft-KubeEvents", "Microsoft-KubePodInventory", "Microsoft-ContainerInventory"] :
+    contains(azurerm_monitor_data_collection_rule.container_insights.data_sources[0].extension[0].streams, s)])
+    error_message = "Container Insights collects container output, Kubernetes events, and the inventories that name each container."
+  }
+  assert {
+    condition     = azurerm_monitor_data_collection_rule.container_insights.destinations[0].log_analytics[0].workspace_resource_id == var.log_analytics_workspace_id
+    error_message = "Container Insights writes to the security workspace."
+  }
+}
+
+run "a_cluster_without_kubernetes_events_is_refused" {
+  command = plan
+
+  variables {
+    container_insights_streams = ["Microsoft-ContainerLogV2", "Microsoft-KubePodInventory", "Microsoft-ContainerInventory"]
+  }
+
+  expect_failures = [var.container_insights_streams]
 }

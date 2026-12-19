@@ -807,25 +807,27 @@ risk_tracking:
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@agw-dmz-edge:
-    status: accepted
+    status: mitigated
     justification: >
-      Accepted by the AO as ACC-2028-003 in the risk acceptance register, rated Moderate
-      (2 x 4), since quarantining the gateway would stop every application behind it. IRP
-      Section 5 holds every cloud workload quarantine for Security Team approval, so Splunk
-      SOAR never isolates the gateway unattended. PLAT-1219 records its disposition and ends
-      the acceptance. The AO extended it on 2028-06-27 when PLAT-1219 slipped. Expiration: 2028-09-30.
-    ticket: ACC-2028-003
-    date: 2028-03-27
+      Mitigated: IRP Section 5 records the gateway's disposition as prohibited, agreed by the
+      Platform Team and the Security Team, so no playbook isolates it. Responders block the
+      offending source in its WAF policy or remove one application's listener instead. The
+      disposition is on the gateway's Assets record, from infra/response/containment.yaml,
+      and enrichment copies it onto each incident record. PLAT-1219 closed, and ACC-2028-003
+      closed with it.
+    ticket: PLAT-1219
+    date: DATE-PENDING
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@*:
-    status: in-progress
+    status: mitigated
     justification: >
-      Owner: Security Team. Due: 2028-09-30, moved from 2028-06-30. Record for each asset whether Splunk SOAR may
-      isolate it unattended, only with approval, or never, in IRP Section 5 and on its
-      Assets record. Raised when Confluence became mission-essential under CCB-2027-081.
+      Mitigated: IRP Section 5 records each asset's containment disposition, automatic,
+      approval, or prohibited, with its approver and the manual containment for a prohibited
+      one. The owning teams and the Security Team agreed them, and each is on the asset's
+      Assets record, from infra/response/containment.yaml. PLAT-1219 closed.
     ticket: PLAT-1219
-    date: 2028-01-10
+    date: DATE-PENDING
     checked_by: Jordan Ellery
 
   untested-incident-response-plan:

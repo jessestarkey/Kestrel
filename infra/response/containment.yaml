@@ -1,0 +1,174 @@
+# Each asset's containment disposition: whether Splunk SOAR may isolate it unattended,
+# only with approval, or never. IRP Section 5, closing PLAT-1219 for the Confluence
+# threat model's assets (TM-001).
+#
+# The owning team and the Security Team agree each disposition in advance, so nobody
+# decides it during an incident. The hourly inventory sync writes it to the asset's
+# containment-disposition attribute in Jira Service Management Assets, and SOAR's
+# enrichment copies it onto the incident record, so the approver reads it beside the
+# action requested. check_containment.py holds this file to IRP Section 5 and the threat
+# models.
+#
+# A disposition is one of three:
+#   automatic   SOAR may isolate it unattended, which IRP Section 5 allows only outside production
+#   approval    SOAR isolates it only after Security Team approval in the playbook
+#   prohibited  No playbook isolates it, and the manual containment named under instead is used
+# Each entry names the IRP Section 5 row its playbook runs under, for automatic and approval.
+#
+# NOTIONAL: KESTREL is fictional. Agreement dates are filled when the board records them.
+
+agreed: DATE-PENDING
+agreed_by: [Kendra Voss, Owen Pritchard]
+
+assets:
+  - asset: agw-dmz-edge
+    what: The DMZ application gateway, the one edge every user reaches Confluence and the mission applications through
+    owner: Platform Team
+    disposition: prohibited
+    reason: Quarantining the gateway cuts every user off from every application behind it, which is a larger outage than most compromises it would contain
+    instead: A Platform Cloud Administrator blocks the offending source in the gateway's WAF policy, or removes the affected application's listener, through an emergency merge request at the incident lead's direction
+    approver: The incident lead, and the ISSM before a change that takes more than one application offline
+
+  - asset: aks-plat-prod
+    what: Platform Prod's AKS cluster, which runs Confluence, the service desk, and the pipeline runners
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: A quarantine of one workload stops one service, so it waits only for approval
+    approver: The on-call ISSO or the ISSM
+
+  - asset: confluence-plat-prod
+    what: Confluence on Platform Prod's cluster
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Teams lose their runbooks while it is quarantined, so a person weighs that against the compromise
+    approver: The on-call ISSO or the ISSM
+
+  - asset: confluence-backup-plat-prod
+    what: Confluence's backup job
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Stopping the job pauses backups but harms nothing running
+    approver: The on-call ISSO or the ISSM
+
+  - asset: istio-ingress-plat-prod
+    what: Platform Prod's internal ingress gateway
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Quarantining it stops every Platform Prod application, so the approver weighs that outage first
+    approver: The ISSM
+
+  - asset: secrets-csi-plat-prod
+    what: The secrets store CSI driver on Platform Prod's cluster
+    owner: Platform Team
+    disposition: approval
+    irp_row: Suspend a workload or AI agent identity
+    reason: Suspending its identity stops new secret reads, while mounted secrets keep running workloads up
+    approver: The on-call ISSO or the ISSM
+
+  - asset: psql-kestrel-confluence
+    what: Confluence's database server
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Cutting it stops Confluence, so it waits for approval
+    approver: The on-call ISSO or the ISSM
+
+  - asset: pe-psql-kestrel-confluence
+    what: The database server's private endpoint
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Its address is quarantined with the server it reaches
+    approver: The on-call ISSO or the ISSM
+
+  - asset: stkestrelconfhomeva
+    what: Confluence's shared home
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Cutting it stops Confluence, so it waits for approval
+    approver: The on-call ISSO or the ISSM
+
+  - asset: pe-stkestrelconfhomeva
+    what: The shared home's private endpoint
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Its address is quarantined with the share it reaches
+    approver: The on-call ISSO or the ISSM
+
+  - asset: pe-kv-kestrel-plat-prod
+    what: Platform Prod's vault private endpoint
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Cutting it stops every new secret read in the spoke, so a person weighs that first
+    approver: The ISSM
+
+  - asset: pe-stkestrelbackupaz
+    what: The immutable backup store's private endpoint
+    owner: Platform Team
+    disposition: approval
+    irp_row: Move a cloud workload into a Panorama quarantine policy
+    reason: Cutting it pauses backup copies, which a person weighs against the compromise
+    approver: The on-call ISSO or the ISSM
+
+  - asset: entra-id
+    what: The identity provider
+    owner: Platform Team (Tier 0 administrators)
+    disposition: prohibited
+    reason: Isolating the identity provider stops every sign-in, the responders' included
+    instead: Disable the compromised accounts and revoke their sessions under the account row, which waits for approval
+    approver: The ISSM, with a Tier 0 administrator
+
+  - asset: kv-kestrel-plat-prod
+    what: Platform Prod's vault
+    owner: Platform Team (Tier 0 administrators)
+    disposition: prohibited
+    reason: Isolating the vault stops every workload in the spoke that reads a secret
+    instead: Revoke the compromised identity's grant and rotate the secrets it read, under Incident Eradication
+    approver: The ISSM, with a Tier 0 administrator
+
+  - asset: law-kestrel-security
+    what: The security workspace
+    owner: Platform Team
+    disposition: prohibited
+    reason: Isolating it stops cloud logs reaching Splunk, which blinds the investigation
+    instead: Revoke the compromised identity's role on the workspace, while records already exported stay in Splunk
+    approver: The ISSM
+
+  - asset: stkestrelbackupaz
+    what: The immutable backup store
+    owner: Platform Team
+    disposition: prohibited
+    reason: Its locked versions are the recovery path, and isolating it blocks recovery without protecting them further
+    instead: Revoke the compromised identity's role on the store, while version locks keep every copy unchanged
+    approver: The ISSM
+
+  - asset: lb-hub-firewalls
+    what: The cloud hub's firewall load balancer
+    owner: Platform Team
+    disposition: prohibited
+    reason: Every cloud flow crosses it, so isolating it stops the whole cloud environment
+    instead: Add a deny rule for the offending flow to the shared rule base through an emergency change
+    approver: The ISSM, with the Platform Team lead
+
+  - asset: vm-hub-fw1
+    what: Hub firewall FW1
+    owner: Platform Team
+    disposition: prohibited
+    reason: Isolating one firewall halves the cloud's inspection capacity and drops its sessions
+    instead: Add a deny rule for the offending flow to the shared rule base through an emergency change, or drain the firewall from the load balancer if it is itself compromised
+    approver: The ISSM, with the Platform Team lead
+
+  - asset: vm-hub-fw2
+    what: Hub firewall FW2
+    owner: Platform Team
+    disposition: prohibited
+    reason: Isolating one firewall halves the cloud's inspection capacity and drops its sessions
+    instead: Add a deny rule for the offending flow to the shared rule base through an emergency change, or drain the firewall from the load balancer if it is itself compromised
+    approver: The ISSM, with the Platform Team lead

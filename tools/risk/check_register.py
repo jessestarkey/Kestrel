@@ -106,8 +106,11 @@ for e in reg.get('risks') or []:
         errors.append(f'{rid}: a mitigated risk links to POA&M items that exist')
     if t == 'accept':
         a = acc.get(e.get('acceptance'))
-        if not a or a.get('status') != 'granted':
-            errors.append(f'{rid}: an accepted risk links to a granted acceptance')
+        # A closed entry's acceptance is closed or expired with it, since the fix or the
+        # expiry that ended one ends the other.
+        want = ('closed', 'expired') if e['status'] == 'closed' else ('granted',)
+        if not a or a.get('status') not in want:
+            errors.append(f"{rid}: an accepted risk links to a granted acceptance, or a closed or expired one once the risk is closed")
         elif (a['likelihood'], a['impact']) != (e['likelihood'], e['impact']):
             errors.append(f"{rid}: it is scored differently from {a['id']}")
     if e['status'] not in ('open', 'closed', TREATMENTS.get(t)):

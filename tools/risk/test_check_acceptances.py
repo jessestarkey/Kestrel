@@ -37,7 +37,7 @@ def overdue(reg):
 
 def expired(reg):
     e = entry(reg, 'ACC-2028-003')
-    e.update(requested=CLOCK - D(200), decided=CLOCK - D(200), expires=CLOCK - D(1), extensions=[],
+    e.update(status='granted', requested=CLOCK - D(200), decided=CLOCK - D(200), expires=CLOCK - D(1), extensions=[],
              reviews=[{'date': CLOCK - D(10), 'by': 'AO', 'decision': 'continue', 'note': 'Notional'}])
 
 
@@ -63,9 +63,9 @@ CASES = {
     'no compensating measure': (setv('ACC-2028-001', compensating=[]), 'missing compensating'),
     'scored by someone other than the ISSM': (setv('ACC-2028-001', scored_by='Jordan Ellery'), 'scored by the ISSM'),
     'a rating that does not match the score': (setv('ACC-2028-003', rating='Low'), 'rates Moderate, not Low'),
-    'a delegate accepting above the ladder': (setv('ACC-2028-003', granted_by='PMO ISSE'), 'to accept, not the PMO ISSE'),
+    'a delegate accepting above the ladder': (setv('ACC-2028-003', status='granted', granted_by='PMO ISSE'), 'to accept, not the PMO ISSE'),
     'a flight safety row in a delegated acceptance': (setv('ACC-2028-001', ccsd_rows=[11, 13]), 'to accept, not the PMO ISSE'),
-    'a never-carried risk accepted': (setv('ACC-2028-003', likelihood=5, impact=5, rating='Very High'), 'never carried'),
+    'a never-carried risk accepted': (setv('ACC-2028-003', status='granted', likelihood=5, impact=5, rating='Very High'), 'never carried'),
     'an authority accepting what blocks its own team': (setv('ACC-2028-001', blocks='Program Office (PMO ISSE)'), 'blocks its own team'),
     'an expiry more than a year out': (setv('ACC-2028-001', expires=CLOCK + D(400)), 'within a year'),
     'a decision before its request': (setv('ACC-2028-001', requested=CLOCK + D(1)), 'on or after its request'),
@@ -80,6 +80,7 @@ CASES = {
     'an expiration the threat model does not state': (setv('ACC-2028-002', expires=dt.date(2028, 11, 30)), 'Expiration: 2028-11-30'),
     'a source of no listed kind': (kind, 'listed kinds'),
     'a duplicate ID': (setv('ACC-2028-002', id='ACC-2028-001'), 'unique ID'),
+    'a closed acceptance whose finding is still accepted': (setv('ACC-2028-002', status='closed'), 'still marked accepted'),
 }
 
 

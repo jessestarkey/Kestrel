@@ -11,6 +11,7 @@ hsm-audit,hsm,nshield:audit,1,configured
 cloud-data-services,azure,(any),40,configured
 object-store,storage,(any),30,"Waits on StorageGRID, which the storage baselines build"
 clusters,k8s,(any),60,configured
+registry-events,k8s,jfrog:webhook,1,configured
 applications,app,kestrel:app,30,configured
 vault-network,azure,kestrel:vault:network,0,configured
 endpoint-posture,azure,kestrel:endpoint:posture,0,configured

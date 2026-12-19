@@ -39,6 +39,9 @@ mock_provider "azurerm" {
       identity = { principal_id = "00000000-0000-0000-0000-000000000302" }
     }
   }
+  mock_resource "azurerm_monitor_data_collection_rule" {
+    defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-aks/providers/Microsoft.Insights/dataCollectionRules/dcr-kestrel-ci-spoke" }
+  }
   mock_resource "azurerm_kubernetes_cluster" {
     defaults = {
       id = "/subscriptions/00000000-0000-0000-0000-000000000008/resourceGroups/rg-spoke-aks/providers/Microsoft.ContainerService/managedClusters/aks-spoke"
@@ -132,6 +135,10 @@ run "defender_watches_the_vaults_and_exports_its_alerts" {
   assert {
     condition     = contains([for s in azurerm_security_center_automation.export.source : s.event_source], "Assessments")
     error_message = "Defender's recommendations, among them each machine's secrets findings, are exported to the security workspace (ID-3.5.1)."
+  }
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.containers.resource_type == "Containers" && azurerm_security_center_subscription_pricing.containers.tier == "Standard"
+    error_message = "Defender for Containers is on, so its sensor's runtime detections on each cluster are raised and exported (DE-2.3.2)."
   }
 }
 

@@ -321,7 +321,7 @@
 
 **Selected Tool / Product / Service:** Azure Monitor and VNet flow logs, Defender for Containers, Splunk Enterprise, JFrog Artifactory
 
-**Environment-Specific Tailoring:** AKS audit logs, Defender for Containers runtime events, and Artifactory registry events go to Splunk. The landing zone modules enable them when a cluster is created, and Azure Policy flags any that lose them. Azure Machine Learning sends its compute logs through its own diagnostic settings.
+**Environment-Specific Tailoring:** AKS audit logs, Container Insights' container output, Kubernetes events, and pod and container inventories, Defender for Containers runtime alerts, and Artifactory registry webhooks go to Splunk. The AKS module enables them when a cluster is created, and a pipeline check fails any change that drops them. Azure Machine Learning sends its compute logs through its own diagnostic settings.
 
 **Accountable Team:** Platform Team
 

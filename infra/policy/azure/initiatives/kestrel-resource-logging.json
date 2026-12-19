@@ -189,6 +189,15 @@
             "value": "[parameters('logAnalytics')]"
           }
         }
+      },
+      {
+        "policyDefinitionReferenceId": "kestrel-log-cosmosdb",
+        "policyDefinitionName": "kestrel-log-cosmosdb",
+        "parameters": {
+          "logAnalytics": {
+            "value": "[parameters('logAnalytics')]"
+          }
+        }
       }
     ]
   }

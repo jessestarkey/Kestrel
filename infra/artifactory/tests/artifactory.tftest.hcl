@@ -7,6 +7,7 @@ variables {
   ironbank_username = "test-only"
   ironbank_token    = "test-only"
   state_passphrase  = "test-only-passphrase"
+  splunk_hec_token  = "test-only"
 }
 
 run "every_remote_excludes_kestrel_names_and_fails_closed" {
@@ -108,5 +109,22 @@ run "the_quarantine_is_out_of_every_build_path" {
   assert {
     condition     = artifactory_local_generic_repository.quarantine.archive_browsing_enabled == false && artifactory_local_generic_repository.quarantine.xray_index == false
     error_message = "Quarantined samples are neither browsable nor indexed."
+  }
+}
+
+run "every_local_registry_event_reaches_splunk" {
+  command = plan
+
+  assert {
+    condition     = toset(artifactory_docker_webhook.registry_events.event_types) == toset(["pushed", "deleted", "promoted"]) && alltrue([for c in artifactory_docker_webhook.registry_events.criteria : c.any_local])
+    error_message = "Every push, tag, promotion, and deletion in every local Docker repository is sent to Splunk (DE-2.3.3)."
+  }
+  assert {
+    condition     = toset(artifactory_artifact_webhook.artifact_events.event_types) == toset(["deployed", "deleted", "moved", "copied"]) && alltrue([for c in artifactory_artifact_webhook.artifact_events.criteria : c.any_local])
+    error_message = "Every file deployed, moved, copied, or deleted in every local repository is sent to Splunk (DE-2.3.3)."
+  }
+  assert {
+    condition     = alltrue([for h in concat(tolist(artifactory_docker_webhook.registry_events.handler), tolist(artifactory_artifact_webhook.artifact_events.handler)) : startswith(h.url, "https://dc-splunk-hf-01.kestrel.mil:8088/services/collector/raw")])
+    error_message = "Registry events go to the HTTP Event Collector on the heavy forwarders, over TLS."
   }
 }

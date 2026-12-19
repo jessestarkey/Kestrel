@@ -58,6 +58,12 @@ types:
               AmlDataSetEvent: AmlDataSetEvent, AmlDataStoreEvent: AmlDataStoreEvent, AmlDeploymentEvent: AmlDeploymentEvent,
               AmlEnvironmentEvent: AmlEnvironmentEvent, AmlInferencingEvent: AmlInferencingEvent,
               AmlModelsEvent: AmlModelsEvent, AmlPipelineEvent: AmlPipelineEvent, AmlRunEvent: AmlRunEvent }
+  # Cosmos DB, DE-2.2.5, from Microsoft's Cosmos DB monitoring reference, which recommends
+  # resource-specific mode. Each API writes its own operation table.
+  microsoft.documentdb/databaseaccounts:
+    mode: dedicated
+    tables: { DataPlaneRequests: CDBDataPlaneRequests, MongoRequests: CDBMongoRequests, CassandraRequests: CDBCassandraRequests,
+              GremlinRequests: CDBGremlinRequests, TableApiRequests: CDBTableApiRequests, ControlPlaneRequests: CDBControlPlaneRequests }
   microsoft.keyvault/vaults: { mode: azure_diagnostics }
   microsoft.dbforpostgresql/flexibleservers: { mode: azure_diagnostics }
   microsoft.network/networksecuritygroups: { mode: azure_diagnostics }
@@ -89,6 +95,15 @@ entra:
   ManagedIdentitySignInLogs: AADManagedIdentitySignInLogs
   AuditLogs: AuditLogs
   ProvisioningLogs: AADProvisioningLogs
+
+# Container Insights streams and the tables they write, from Microsoft's Kubernetes monitoring
+# page. The AKS module's data collection rule names the streams. DE-2.3.2 and DE-2.3.4.
+container_insights:
+  Microsoft-ContainerLogV2: ContainerLogV2
+  Microsoft-KubeEvents: KubeEvents
+  Microsoft-KubePodInventory: KubePodInventory
+  Microsoft-ContainerInventory: ContainerInventory
+  Microsoft-KubeNodeInventory: KubeNodeInventory
 
 # Tables other sources write: each subscription's activity log setting, and traffic
 # analytics on the VNet flow logs.

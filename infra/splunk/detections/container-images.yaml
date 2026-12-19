@@ -1,0 +1,49 @@
+# Image tracking from the registry to the clusters. DE-2.3.2 and DE-2.3.3.
+#
+# Artifactory's webhooks record every push, tag, promotion, and deletion in KESTREL's own
+# Docker repository (sourcetype jfrog:webhook), and Container Insights records the image
+# and digest every container runs (ContainerInventory, routed to the k8s index). Both are
+# keyed to the digest, never the tag, since a tag can be moved. Images from the Docker Hub
+# and JFrog mirrors are cached, not built by KESTREL, so only the platform repository is
+# held to its push records. Field names are the payload's and the table's columns,
+# confirmed against the first records.
+detections:
+  # DE-2.3.3. Every image KESTREL builds is pushed by its pipeline, so a running digest the
+  # registry never received means an image changed after it was pushed or came another way.
+  - name: Running image from the platform repository with no push record
+    description: A container in a cluster runs an image from KESTREL's platform repository whose digest Artifactory recorded no push for in the last 400 days, the registry's retention. The finding names the image, digest, cluster node, and container. The Security Team checks the image's build record and signature, and handles an image with neither as an incident under the IRP.
+    search: >-
+      index=k8s Type=ContainerInventory Image="artifactory.kestrel.mil/platform/*"
+      | rex field=ImageID "(?<digest>sha256:[0-9a-f]{64})"
+      | stats latest(_time) AS last_seen values(Computer) AS nodes values(ContainerHostname) AS containers BY Image digest
+      | join type=left digest [search index=k8s sourcetype="jfrog:webhook" event_type=pushed earliest=-400d
+          | eval digest="sha256:" . 'data.sha256' | stats latest(_time) AS pushed BY digest]
+      | where isnull(pushed)
+    severity: high
+    security_domain: threat
+    schedule: "20 * * * *"
+    earliest: -1h
+    suppress_fields: [Image, digest]
+    drilldown:
+      name: The registry's events for this image over the last 400 days
+      search: index=k8s sourcetype="jfrog:webhook" data.image_name="*$Image$*" earliest=-400d
+
+  # DE-2.3.3. A deleted image cannot be pulled again, so a node that restarts the workload
+  # fails, and a deletion nobody planned may be covering a tampered image.
+  - name: Image deleted from the registry while a cluster runs it
+    description: Artifactory recorded the deletion of an image that a container in a cluster ran within the last day. The finding names the image, tag, the user who deleted it, and the nodes running it. The Platform Team member on registry duty confirms the deletion was a planned retention or a withdrawal, and restores the image or moves the workload otherwise.
+    search: >-
+      index=k8s sourcetype="jfrog:webhook" event_type=deleted domain=docker
+      | eval image="artifactory.kestrel.mil/" . 'data.repo_key' . "/" . 'data.image_name', deleted_by='userContext.id'
+      | stats latest(_time) AS deleted values(data.tag) AS tags values(deleted_by) AS deleted_by BY image
+      | join type=inner image [search index=k8s Type=ContainerInventory earliest=-24h
+          | rex field=Image "^(?<image>[^:@]+)" | stats values(Computer) AS nodes latest(_time) AS last_running BY image]
+    severity: medium
+    security_domain: threat
+    queue: platform-registry
+    schedule: "*/30 * * * *"
+    earliest: -30m
+    suppress_fields: [image]
+    drilldown:
+      name: The containers that ran this image over the last day
+      search: index=k8s Type=ContainerInventory Image="$image$*" earliest=-24h

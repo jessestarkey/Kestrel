@@ -36,6 +36,9 @@ def clock():
 
 
 def day(v):
+    # DATE-PENDING is a date the board has yet to record, read as the clock's until then.
+    if v == 'DATE-PENDING':
+        return clock()
     return v if isinstance(v, dt.date) or v is None else dt.date.fromisoformat(str(v))
 
 

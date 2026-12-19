@@ -1,0 +1,147 @@
+# Every class of data-bearing service KESTREL operates or could adopt, the audit stream
+# each must produce, and the policy-as-code that turns it on. DE-2.2.5 to DE-2.2.7, under
+# CMP Section 13.
+#
+# A class names the Azure resource types in it, the logging definition in the resource
+# logging initiative that deploys each type's diagnostic setting, or the module that sets
+# it, and the OpenTofu resource types that create it. A deployIfNotExists definition runs
+# when a resource is created, so a new store inherits its audit setting at provisioning,
+# wherever it is created from. check_data_services.py holds this file to the initiative,
+# the log table map, the service integration register, the OpenTofu roots, and each
+# discovery export it is given.
+#
+# Four rules decide a class's entries:
+#   (1) Every managed service in infra/network/service-integration.yaml that holds data is
+#       an instance of exactly one class. The rest are listed under not_data_services.
+#   (2) A type with no definition and no module is either not_adopted, so the first one
+#       created fails the quarterly enumeration and the check, or has no audit stream at
+#       all and is listed under no_audit_stream with its compensating record.
+#   (3) A NoSQL type's definition enables every operation category its engine exposes,
+#       since those engines log requests rather than statements (DE-2.2.5).
+#   (4) Each on-premises data service names the record that audits it and how it reaches
+#       Splunk, or what it waits on.
+#
+# NOTIONAL: KESTREL is fictional. Category names come from each service's Microsoft
+# monitoring reference, confirmed on the live tenant where marked in the evidence.
+
+classes:
+  relational:
+    activity: DE-2.2.3
+    types:
+      - { type: microsoft.sql/servers, definitions: [kestrel-log-sql-auditing] }
+      - { type: microsoft.sql/servers/databases, definitions: [kestrel-log-sql-database] }
+      - { type: microsoft.dbformysql/flexibleservers, definitions: [kestrel-log-mysql] }
+      - { type: microsoft.dbforpostgresql/flexibleservers, module: databases/main.tf }
+    terraform: [azurerm_mssql_server, azurerm_mssql_database, azurerm_mysql_flexible_server, azurerm_postgresql_flexible_server]
+    instances: [portal-database, vuln-database, confluence-database]
+    on_premises:
+      - { id: aap-postgresql, what: Ansible Automation Platform's PostgreSQL database, audit: pgaudit DDL and role changes and every connection, in the host journal, reaches: the data center forwarders }
+      - { id: keyfactor-sqlserver, what: Keyfactor Command's SQL Server database, audit: SQL Server Audit of logins and permission and schema changes, in the Windows Security log, reaches: the data center forwarders }
+
+  # DE-2.2.5. Document, key-value, graph, and wide-column stores log each request or
+  # collection operation, with no statement text, so the rule is every operation category
+  # the engine exposes. KESTREL runs no managed NoSQL store today. The table service of
+  # every storage account is a key-value store and is logged regardless.
+  nosql:
+    activity: DE-2.2.5
+    types:
+      - type: microsoft.documentdb/databaseaccounts
+        definitions: [kestrel-log-cosmosdb]
+        operations: [DataPlaneRequests, MongoRequests, CassandraRequests, GremlinRequests, TableApiRequests, ControlPlaneRequests]
+      - type: microsoft.storage/storageaccounts/tableservices
+        definitions: [kestrel-log-storage-table]
+        operations: [StorageRead, StorageWrite, StorageDelete]
+    terraform: [azurerm_cosmosdb_account]
+    instances: []
+    on_premises:
+      - { id: splunk-kv-store, what: The key-value store Splunk keeps its lookups and Enterprise Security's review state in, audit: each REST call to a collection in splunkd's access log, reaches: the platform's own records the CSSP receives under Log Storage Operations }
+
+  object:
+    activity: DE-2.2.1
+    types:
+      - { type: microsoft.storage/storageaccounts, definitions: [kestrel-log-storage-blob, kestrel-log-storage-file, kestrel-log-storage-queue, kestrel-log-storage-table] }
+      - { type: microsoft.storage/storageaccounts/blobservices, definitions: [kestrel-log-storage-blob] }
+    terraform: [azurerm_storage_account]
+    instances: [evidence-repository, backup-store]
+    on_premises:
+      - { id: storagegrid, what: The StorageGRID data lake zones, audit: StorageGRID audit messages for every object read, write, and delete, reaches: syslog over TLS to the data center forwarders, waits_on: StorageGRID, which the storage baselines build }
+
+  file:
+    activity: DE-2.2.1
+    types:
+      - { type: microsoft.storage/storageaccounts/fileservices, definitions: [kestrel-log-storage-file], module: file-shares/main.tf }
+    terraform: [azurerm_storage_share]
+    instances: [confluence-shared-home]
+
+  secrets:
+    activity: DE-2.2.4
+    types:
+      - { type: microsoft.keyvault/vaults, definitions: [kestrel-log-keyvault], module: modules/key-vault/main.tf }
+    terraform: [azurerm_key_vault]
+    instances: [spoke-vaults]
+    on_premises:
+      - { id: nshield, what: The nShield HSMs, audit: the HSM audit log of every key operation, reaches: the hsm-audit source }
+
+  # DE-2.2.6. Message queues and event streams carry records between stores, so they are
+  # audited on the same terms as the stores themselves.
+  queue-stream:
+    activity: DE-2.2.6
+    types:
+      - { type: microsoft.storage/storageaccounts/queueservices, definitions: [kestrel-log-storage-queue] }
+      - { type: microsoft.servicebus/namespaces, definitions: [kestrel-log-servicebus] }
+      - { type: microsoft.eventhub/namespaces, definitions: [kestrel-log-eventhub] }
+    terraform: [azurerm_servicebus_namespace, azurerm_eventhub_namespace]
+    instances: [security-export]
+
+  search-index:
+    activity: DE-2.2.6
+    types:
+      - { type: microsoft.search/searchservices, definitions: [kestrel-log-search] }
+    terraform: [azurerm_search_service]
+    instances: [report-index]
+
+  model-and-analytics:
+    activity: DE-2.2.6
+    types:
+      - { type: microsoft.machinelearningservices/workspaces, definitions: [kestrel-log-ml-workspace] }
+      - { type: microsoft.cognitiveservices/accounts, definitions: [kestrel-log-ai-services] }
+    terraform: [azurerm_machine_learning_workspace, azurerm_cognitive_account]
+    instances: [aml-training, foundation-model]
+
+  # The security workspace's own reads, under Log Storage Operations.
+  log-platform:
+    activity: DE-2.2.2
+    types:
+      - { type: microsoft.operationalinsights/workspaces, definitions: [kestrel-log-workspace] }
+    terraform: [azurerm_log_analytics_workspace]
+    instances: [security-workspace]
+
+# Services in these classes KESTREL has not adopted. Adopting one means adding its
+# definition here first, so the first instance created fails the check until it has one.
+not_adopted:
+  - { type: microsoft.synapse/workspaces, class: warehouse }
+  - { type: microsoft.kusto/clusters, class: warehouse }
+  - { type: microsoft.datafactory/factories, class: pipeline }
+  - { type: microsoft.databricks/workspaces, class: pipeline }
+  - { type: microsoft.eventgrid/topics, class: queue-stream }
+
+# Data services that produce no operation-level audit stream. Each names what records its
+# use instead, and CMP Section 13 lists it. A service here is never adopted to hold
+# mission data without a CCB decision on its compensating record.
+no_audit_stream:
+  - type: microsoft.cache/redis
+    class: cache
+    terraform: [azurerm_redis_cache]
+    why: Azure Cache for Redis exposes only its connected client list as a diagnostic log, with no per-command record
+    compensating: Entra ID authentication with access keys disabled, so each connection names its identity, and the calling application's own data access events under Application Logging
+
+# Managed services in the integration register that hold no data of their own.
+not_data_services: [app-gateway, api-management, aks-plat-prod, aks-ml-prod, aks-mt1-prod, aks-mt2-prod, aci-agent-tools]
+
+# The resource provider namespaces whose types hold data. Any type under one of them in a
+# discovery export must appear above, so a newly adopted service is classed before it is
+# trusted with records (DE-2.2.6).
+data_providers: [microsoft.storage, microsoft.sql, microsoft.dbforpostgresql, microsoft.dbformysql, microsoft.documentdb,
+                 microsoft.cache, microsoft.servicebus, microsoft.eventhub, microsoft.eventgrid, microsoft.search,
+                 microsoft.keyvault, microsoft.synapse, microsoft.kusto, microsoft.datafactory, microsoft.databricks,
+                 microsoft.machinelearningservices, microsoft.cognitiveservices, microsoft.operationalinsights]

@@ -1,0 +1,50 @@
+# The investigation workbench. RS-2.2.3, under IRP Section 2.
+#
+# The surface a responder works a declared incident from, on the Enterprise Security head
+# rather than a second platform. The responder enters the entity and the incident's
+# window, and the panels show every record naming it on one UTC clock, what it reached
+# and what reached it, the findings and incident records that name it, and the query sets
+# its runbook opens first. Each panel's search is a macro from investigation.yaml, so the
+# same query runs from the search bar when a responder needs to change it.
+#
+# Readers are limited to the roles the Security Team's and the CSSP's readers hold and
+# Splunk's administrators, as for the backup dashboard, since the timeline shows any
+# record in the estate.
+id: kestrel_investigation_workbench
+label: KESTREL Investigation Workbench
+description: One entity's records across every source on one UTC clock, what it reached, the findings and incidents that name it, and the query sets for its runbook. RS-2.2.3.
+readers: [admin, user]
+inputs:
+  - { type: text, token: entity, label: "Account, host, resource, image digest, or address" }
+  - { type: time, token: window, label: Incident window, default: -7d }
+rows:
+  - - title: Timeline of every record naming the entity, in UTC
+      viz: table
+      earliest: $window.earliest$
+      latest: $window.latest$
+      search: |
+        `kestrel_inv_timeline("$entity$")`
+  - - title: What the entity reached, and what reached it
+      viz: table
+      earliest: $window.earliest$
+      latest: $window.latest$
+      search: |
+        `kestrel_inv_relationships("$entity$")`
+    - title: Records naming the entity per hour, by index
+      viz: chart
+      chart: column
+      earliest: $window.earliest$
+      latest: $window.latest$
+      search: |
+        `kestrel_inv_timeline("$entity$")` | eval _time=strptime(utc, "%Y-%m-%dT%H:%M:%S.%3QZ") | timechart span=1h count BY index
+  - - title: Findings that name the entity, with their incident records
+      viz: table
+      earliest: $window.earliest$
+      latest: $window.latest$
+      search: |
+        `notable` | search "$entity$" | table _time rule_name urgency status_label owner
+    - title: Query sets each runbook opens first
+      viz: table
+      search: |
+        | inputlookup kestrel_investigation_runbooks
+        | table runbook query_sets macros

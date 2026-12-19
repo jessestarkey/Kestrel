@@ -20,3 +20,9 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "splunk_hec_token" {
+  description = "The HTTP Event Collector token for registry events. Supplied by the pipeline from Key Vault."
+  type        = string
+  sensitive   = true
+}

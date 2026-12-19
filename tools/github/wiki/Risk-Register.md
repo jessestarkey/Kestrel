@@ -80,7 +80,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
 | High | 0 | 0 | 0 |
-| Moderate | 3 | 0 | 0 |
+| Moderate | 2 | 0 | 0 |
 | Low | 5 | 0 | 0 |
 | Very Low | 0 | 0 | 0 |
 
@@ -89,7 +89,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | Owner | Treating | Accepted | Escalated or open | Highest rating |
 |---|---|---|---|---|
 | Jordan Ellery | 1 | 0 | 0 | Moderate |
-| Kendra Voss | 1 | 1 | 0 | Moderate |
+| Kendra Voss | 1 | 0 | 0 | Low |
 | Marisol Vega | 0 | 1 | 0 | Low |
 | Owen Pritchard | 2 | 2 | 0 | Moderate |
 
@@ -99,7 +99,6 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 |---|---|---|---|
 | RISK-2028-001 | Moderate | Mission data | Treated |
 | RISK-2028-003 | Moderate | Mission data | Treated |
-| RISK-2028-007 | Moderate | Mission data | Accepted under ACC-2028-003 |
 <!-- report:end -->
 
 ---
@@ -115,7 +114,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2028-004 | Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing | threat-model, TM-001 | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-005 | 2029-03-31 | treating |
 | RISK-2028-005 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating | architecture-risk, TM-001 stkestrelconfhomeva | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-001 | 2029-02-28 | accepted |
 | RISK-2028-006 | Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends | architecture-risk, TM-001 entra-id | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-002 | 2028-12-31 | accepted |
-| RISK-2028-007 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it | architecture-risk, TM-001 agw-dmz-edge | 2 x 4, Moderate | accept | Kendra Voss, ISSO, for the Security Team | ACC-2028-003 | 2028-09-30 | accepted |
+| RISK-2028-007 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it | architecture-risk, TM-001 agw-dmz-edge | 2 x 4, Moderate | accept | Kendra Voss, ISSO, for the Security Team | ACC-2028-003 | 2028-09-30 | closed |
 | RISK-2028-008 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade | risk-acceptance, ACC-2028-004 | 2 x 3, Low | accept | Marisol Vega, IT Operations lead | ACC-2028-004 | 2029-03-31 | accepted |
 <!-- register:end -->
 
