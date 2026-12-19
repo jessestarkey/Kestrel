@@ -59,3 +59,9 @@ flow_log = {
   workspace_region      = "usgovvirginia"
   workspace_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/rg-plat-prod-logging/providers/Microsoft.OperationalInsights/workspaces/law-kestrel-security"
 }
+
+# Defender for Cloud's security contact, from infra/response/contacts.yaml. RS-1.4.1.
+security_contact = {
+  emails = ["kestrel-security-team@kestrel.mil", "cssp-operations-center@cssp.kestrel.mil"]
+  phone  = "+1-555-0142"
+}

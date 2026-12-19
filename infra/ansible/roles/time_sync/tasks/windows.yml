@@ -50,3 +50,35 @@
     type: string
   when: inventory_hostname != time_sync_windows.pdc_emulator
   notify: Restart w32time
+
+# DE-3.4.5. Every Windows host measures its offset against both servers and writes it
+# where Splunk's forwarder reads it, so drift raises a finding.
+- name: Create the offset log's folder
+  ansible.windows.win_file:
+    path: "{{ time_sync_drift.windows.path | win_dirname }}"
+    state: directory
+
+- name: Write the offset probe
+  ansible.windows.win_template:
+    src: time-offset.ps1.j2
+    dest: "{{ time_sync_drift.windows.script }}"
+
+- name: Run the offset probe on its interval as SYSTEM
+  ansible.windows.win_powershell:
+    script: |
+      param($Script, $Minutes)
+      $name = 'KESTREL time offset probe'
+      $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$Script`""
+      $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes $Minutes)
+      $existing = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+      $want = "$($action.Execute) $($action.Arguments) PT$($Minutes)M"
+      $have = if ($existing) { "$($existing.Actions[0].Execute) $($existing.Actions[0].Arguments) $($existing.Triggers[0].Repetition.Interval)" } else { '' }
+      if ($have -ne $want) {
+        Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
+        $Ansible.Changed = $true
+      } else {
+        $Ansible.Changed = $false
+      }
+    parameters:
+      Script: "{{ time_sync_drift.windows.script }}"
+      Minutes: "{{ time_sync_drift.windows.interval_minutes }}"

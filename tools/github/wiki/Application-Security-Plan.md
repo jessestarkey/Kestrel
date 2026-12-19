@@ -407,7 +407,7 @@ Candidate builds, the images a release tag names, are kept for 90 days, and deve
 
 ## 6. Runtime Protection and Vulnerability Disclosure
 
-*Traces to AP-5.8.1, AP-5.8.2, AP-5.9.2, AP-5.10.1, and AP-5.11.1 to AP-5.11.3.*
+*Traces to AP-5.8.1, AP-5.8.2, AP-5.9.2, AP-5.10.1 to AP-5.10.3, and AP-5.11.1 to AP-5.11.3.*
 
 **Runtime secrets.** The same daily audit enumerates the secrets in each production cluster: values written into pod definitions, Kubernetes Secrets the pods mount, and secrets in each running image's layers, which Trivy scans. The [audit](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/runtime_secrets.py) reconciles them with the spoke's Key Vault and the [secrets register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/secrets.yaml). It also reads each vault secret's last read from the vault's audit log. A mounted Secret passes only when a SecretProviderClass syncs it from the vault or a cert-manager Certificate in the repository issues it. A vault secret nobody has read since a rotation more than 30 days old is idle.
 
@@ -423,12 +423,14 @@ Candidate builds, the images a release tag names, are kept for 90 days, and deve
 
 Every event goes to Splunk. No application deviates from this default yet. A deviation is recorded here with its reason.
 
-**Vulnerability disclosure, from Phase 2.** KESTREL's internet-reachable endpoints are enrolled in the DoD Vulnerability Disclosure Program, which DC3 runs.
+**Vulnerability disclosure, from Phase 2.** *Traces to AP-5.10.1 to AP-5.10.3.* KESTREL's internet-reachable endpoints are enrolled in the DoD Vulnerability Disclosure Program, which DC3 runs. The [program record](https://github.com/jessestarkey/Kestrel/blob/main/infra/vdp/program.yaml) holds the terms below, and a check holds it to the public zone, the VPMP, and the published file.
 
-- **Scope.** The endpoints behind the access point, up to the sign-in page. Every role needs a CAC or ECA credential, so nothing past sign-in is in scope. The PMO ISSE confirms this scope with DC3 at enrollment.
-- **Allowed testing.** What the DoD program's policy permits. Denial of service, social engineering, and physical testing are never allowed.
-- **Response times.** DC3 acknowledges each report and sets disclosure timing. The Security Team triages each relayed report within 3 business days, and the fix follows the VPMP's deadlines.
-- **Intake.** DC3 relays reports to the Security Team's monitored Jira queue, which the Security Team lead owns. Each report is tracked to closure like a penetration test finding.
+- **Scope.** Every name in KESTREL's public zone, up to and including its sign-in page. Every role needs a CAC or ECA credential, so nothing past sign-in is in scope, and neither are fleet, partner, CSSP, or cloud provider systems. The PMO ISSE settled scope and authorization language with program counsel and the PSO, and DC3 confirmed the scope at enrollment.
+- **Allowed testing.** What the DoD program's policy permits. Denial of service, social engineering, physical testing, and reaching data beyond what proves a flaw are never allowed. The DoD policy's authorization statement is the safe harbor, and KESTREL adds no terms of its own, so a researcher reads one policy.
+- **Publication.** A [security.txt file](https://github.com/jessestarkey/Kestrel/blob/main/infra/vdp/security.txt) under RFC 9116 points researchers to the DoD program and its policy. It names each host's well-known path and expires within a year, so it is renewed before it lapses. The edge serves it on every host in scope once the public zone is published.
+- **Intake.** DC3 relays reports to the Security Team's monitored Jira queue, which the Security Team lead owns and the on-call analyst reads each business day.
+- **Triage and disposition.** The Security Team validates each relayed report against the fielded system within 3 business days and rates it on the VPMP's tiers. Every report gets a written disposition, sent back through DC3, including duplicates and rejections. A confirmed finding enters the VPMP's remediation path on the same terms as a scanner or penetration test finding, and the POA&M if it misses its deadline.
+- **Coordinated disclosure.** DC3 agrees a disclosure date with the researcher at triage, from KESTREL's remediation estimate. KESTREL updates DC3 at each milestone and at least every 30 days, so the researcher is kept informed. What KESTREL may say publicly is agreed with the PSO and the foreign disclosure officer at triage. The researcher is credited through DC3's acknowledgments unless they decline.
 
 **Evidence collection.** *Traces to AP-5.11.1.* The pipeline files its own evidence as each artifact is produced. The [evidence register](https://github.com/jessestarkey/Kestrel/blob/main/tools/evidence/pipeline.yaml) names each artifact type, the job that writes it, and the activity whose work it records. At the end of each release pipeline, a collection job on the release runner fetches each type from its job and files it in the program evidence repository under the release's tag. A second job files each night's runtime audit results under the day's date. Each artifact carries its activity, outcome, and controls as metadata, with the release, environment, pipeline, production time, and SHA-384 hash. The controls come from the outcome's claims in the SADD, so no one tags an artifact by hand. A release pipeline missing a job the register names fails the collection, so a release never ships with a gap in its evidence.
 

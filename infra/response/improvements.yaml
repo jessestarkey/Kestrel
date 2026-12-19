@@ -1,0 +1,57 @@
+# The lessons-learned review and every improvement it or an exercise produces. RS-1.3.3,
+# RS-3.7.1, and RS-3.7.2, under IRP Section 7.
+#
+# Two loops feed one register. Real incidents of severity 1 or 2 end with a blameless
+# lessons-learned review, whose findings name the detection, the procedure, or the
+# architecture behind the incident, never a person. Exercises feed their findings through
+# the exercise program in exercises.yaml. Every finding becomes an item here, owned by a
+# team, dated, and aimed at the specific runbook, IRP section, detection, procedure, or
+# design it changes. Each item is also a Jira issue on the owning team's own backlog, so
+# the fix is planned with the team's other work rather than on a security-only list.
+#
+# render.py turns the items into the improvement lookup, and the security operations
+# dashboard reports closure rate and age from it beside the response measures.
+# check_improvement.py holds the register to the IRP, the runbooks, the detections, and
+# the exercises.
+
+# The review that follows a real incident. RS-3.7.1.
+review:
+  # Severities on the IRP's scale whose incidents always get a review. The incident lead
+  # may call one for any other incident, such as a severity 3 that recurs.
+  trigger_severities: [1, 2]
+  convene_within_business_days: 10
+  lead: The incident lead
+  attendees: [The responders, The owning team's lead, The performer engineers who own the affected system, CSSP operations center]
+  # Who joins when the incident touched their systems.
+  joins_when_involved:
+    fleet: Fleet Operations
+    model: ML Team
+  format: blameless
+  # What every finding is written against. A finding against a person is rewritten.
+  finding_targets: [detection, procedure, architecture]
+  # Design findings go to the PMO ISSE, who decides whether the SADD changes.
+  design_findings_to: Program Office (PMO ISSE)
+  record: A lessons-learned page in Confluence for each incident, linked from its Jira Service Management record
+
+# The measures the register yields, reported monthly in the continuous monitoring report
+# and on the security operations dashboard. RS-1.3.3 and RS-3.7.2.
+measures:
+  closure_rate: Items closed in the last 90 days, over items opened in the same period
+  age: Days each open item has been open, and the oldest
+  overdue: Open items past their due date
+  by_source: Each measure split between exercise and incident items, so successive exercises show whether response is improving
+
+# The kinds of thing a finding may change, and where each one is named.
+targets:
+  runbook: an ID in runbooks.yaml
+  irp-section: a numbered section of the IRP
+  detection: a detection name in infra/splunk/detections
+  procedure: a governing plan page, by its wiki page name
+  architecture: a SADD outcome ID, which goes to the PMO ISSE
+
+# The items. Each has an id, its source (exercise or incident), the exercise cycle or
+# incident record it came from, the finding, the target kind and target, an owning team,
+# opened and due dates, a status of open or closed, and when closed, the closing date and
+# the change that closed it. No exercise has run and no severity 1 or 2 incident has
+# occurred yet, so the register holds none.
+items: []

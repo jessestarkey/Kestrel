@@ -1,0 +1,81 @@
+# KESTREL's vulnerability disclosure program. AP-5.10.1 to AP-5.10.3, under ASP Section 6.
+#
+# KESTREL does not run a disclosure program of its own. Its internet-reachable endpoints
+# are enrolled in the DoD Vulnerability Disclosure Program, which DC3 runs and which sets
+# what a researcher may test. DC3 receives every report, acknowledges it, and agrees the
+# disclosure date with the researcher. It relays each report about KESTREL to the
+# Security Team's monitored queue. The Security Team validates the report, rates it on the
+# VPMP's scale, and tracks a confirmed finding to closure like a penetration test finding.
+# check.py holds this file to the public zone, security.txt, and the VPMP.
+#
+# NOTIONAL: KESTREL is fictional, and so is its enrollment. DC3's confirmation of scope is
+# recorded in evidence/AP-5.10.1/delivery-dc3.md.
+
+program:
+  name: DoD Vulnerability Disclosure Program
+  operator: DoD Cyber Crime Center (DC3)
+  policy_url: https://www.dc3.mil/Missions/Vulnerability-Disclosure/Vulnerability-Disclosure-Program-VDP/
+  enrollment: evidence/AP-5.10.1/delivery-dc3.md
+  # The PMO ISSE settles scope and the authorization language with counsel and the PSO
+  # before enrollment, and confirms the scope with DC3.
+  scope_confirmed_by: Program Office (PMO ISSE), with program counsel and the PSO
+
+# What researchers may test. The hosts are every name in the public zone, and nothing
+# past each host's sign-in page, since every role needs a CAC or ECA credential.
+scope:
+  hosts: [access.kestrel.mil, portal.kestrel.mil, workbench.kestrel.mil, partner-api.kestrel.mil, confluence.kestrel.mil, servicedesk.kestrel.mil, assistant.kestrel.mil]
+  depth: Up to and including each host's sign-in page and the unauthenticated paths AMP Section 5 lists
+  out_of_scope: [Anything past sign-in, Fleet and ground segment systems, Partner nations' systems, The cyber defense service provider's systems, The cloud provider's own services]
+
+# Testing the DoD program never allows. Its policy governs everything else, and KESTREL
+# adds no terms of its own, so a researcher reads one policy.
+never_allowed: [Denial of service, Social engineering, Physical testing, Accessing data beyond what proves the vulnerability]
+# DC3's authorization statement in the DoD policy is KESTREL's safe harbor. Counsel
+# confirmed KESTREL needs none of its own, since a second statement could conflict.
+safe_harbor: The DoD program policy's authorization statement
+
+# Where a relayed report lands, and who reads it.
+intake:
+  queue: Vulnerability Disclosure Reports, in Jira Service Management
+  owner: Security Team lead
+  monitored_by: The on-call security analyst, every business day
+
+# The Security Team's commitments once DC3 relays a report. AP-5.10.2.
+triage:
+  # DC3 acknowledges the researcher. KESTREL validates within this many business days of
+  # DC3's relay.
+  validate_within_business_days: 3
+  severity_scale: VPMP
+  # Every report gets one of these, in writing, including duplicates and rejections.
+  dispositions: [confirmed, duplicate, not-reproducible, out-of-scope, not-a-vulnerability]
+  # A confirmed finding enters the remediation path a scanner or penetration test finding
+  # takes, under the VPMP's deadline for its severity.
+  confirmed_goes_to: The VPMP's remediation tickets and, when it misses its deadline, the POA&M
+
+# Coordinated disclosure. AP-5.10.3.
+disclosure:
+  # DC3 agrees a date with the researcher at triage, using KESTREL's remediation estimate.
+  date_agreed_at: triage
+  # KESTREL updates DC3 at each remediation milestone and at least this often, so DC3 can
+  # keep the researcher informed.
+  update_every_days: 30
+  # What KESTREL may say publicly is agreed with the PSO and the foreign disclosure officer
+  # at triage, rather than by going quiet later.
+  public_statement_agreed_with: [PSO, Foreign disclosure officer]
+  credit: Through DC3's acknowledgments, unless the researcher declines
+
+# Where security.txt is served. The public zone is not yet published, so no endpoint is
+# reachable from the internet yet. When it is, the edge serves the file on every host in
+# scope, and the Platform Team adds that path to the edge's routing.
+security_txt:
+  file: infra/vdp/security.txt
+  served: open
+  reason: The edge serves no static content today, and the public zone waits on its publication
+  owner: Platform Team
+  due: 2029-03-31
+
+# Every report DC3 has relayed. Each has an id, DC3's reference, the host, when DC3
+# relayed it, when the Security Team validated it, its severity, its disposition, the
+# written disposition sent back to DC3, and for a confirmed finding its remediation ticket,
+# its agreed disclosure date, and whether the researcher takes credit. None has arrived.
+reports: []

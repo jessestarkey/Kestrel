@@ -385,6 +385,8 @@ sources:
         "WinEventLog://Application": { renderXml: "true" }
         "WinEventLog://Microsoft-Windows-PowerShell/Operational": { renderXml: "true" }
         "WinEventLog://Microsoft-Windows-Windows Defender/Operational": { renderXml: "true" }
+        # The time_sync role's offset probe, for Time Drift Monitoring. DE-3.4.5.
+        'monitor://C:\ProgramData\Kestrel\time\offset.json': { sourcetype: "kestrel:time:offset" }
     # VDI desktops join when their host pools are built, with the forwarder in the VDI
     # image and a flow from the VDI spoke to the forwarding tier.
     waits: { what: VDI desktops, on: The VDI host pools and their forwarding flow, which come with the session hosts }
@@ -415,6 +417,8 @@ sources:
         "monitor:///var/log/secure": { sourcetype: linux_secure }
         "monitor:///var/log/messages": { sourcetype: syslog }
         "monitor:///var/log/cron": { sourcetype: syslog }
+        # chrony's clock updates, for Time Drift Monitoring. DE-3.4.5.
+        "monitor:///var/log/chrony/tracking.log": { sourcetype: "chrony:tracking" }
     # The search heads, cluster manager, and deployment server index locally until their
     # data is forwarded to the indexer tier, which DE-3.1's data source connections
     # decide.

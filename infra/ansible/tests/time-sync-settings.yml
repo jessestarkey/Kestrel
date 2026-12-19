@@ -43,3 +43,20 @@
         that:
           - play[0].hosts == time_sync_register.clients.linux.groups
           - play[1].hosts == time_sync_register.clients.windows.groups
+
+    - name: Chrony logs its clock updates where Splunk reads them
+      ansible.builtin.assert:
+        that:
+          - "'log tracking' in chrony"
+          - "('logdir ' + (time_sync_drift.linux.path | dirname)) in chrony"
+
+    - name: Render the Windows offset probe
+      ansible.builtin.set_fact:
+        probe: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/time_sync/templates/time-offset.ps1.j2') }}"
+
+    - name: The probe measures against both servers and writes where Splunk reads
+      ansible.builtin.assert:
+        that:
+          - "\"@('dc-time-01.kestrel.mil', 'alt-time-01.kestrel.mil')\" in probe"
+          - "(\"$log = '\" + time_sync_drift.windows.path + \"'\") in probe"
+          - "'/stripchart' in probe and '/dataonly' in probe"

@@ -1,0 +1,93 @@
+# Clock drift and timestamp faults. DE-3.4.4 and DE-3.4.5, under CMP Section 15.
+#
+# Correlation is only as good as the clocks behind it. The drift detections compare each
+# host's measured offset with the tolerance in infra/network/time.yaml, 500 ms, and the
+# cloud's event time with Splunk's index time against 1,000 ms. check_timestamps.py holds
+# their thresholds to that file. The parse detection catches a source whose timestamps
+# Splunk could not read, which Timestamp Format Validation fixes at ingest.
+detections:
+  - name: Linux host clock outside the drift tolerance
+    description: A RHEL host's chrony reports an offset from KESTREL's time servers beyond 500 ms, or has lost synchronization, so its records may sort out of order against other hosts. DE-3.4.5.
+    search: >-
+      index=os sourcetype="chrony:tracking"
+      | rex "^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\s+\S+\s+\S+\s+\S+\s+\S+\s+(?<offset_s>[-+]?[0-9.]+(?:e[-+]?\d+)?)\s+(?<leap>\S)"
+      | where isnotnull(offset_s)
+      | stats latest(offset_s) AS offset_s latest(leap) AS leap BY host
+      | eval offset_ms=round(abs(offset_s) * 1000, 1)
+      | where offset_ms > 500 OR leap="?"
+      | table host offset_ms leap
+    severity: medium
+    security_domain: endpoint
+    queue: platform-time-owners
+    schedule: "*/15 * * * *"
+    earliest: -48h
+    suppress_fields: [host]
+    drilldown:
+      name: The host's clock updates over the last two days
+      search: index=os sourcetype="chrony:tracking" host="$host$" earliest=-48h
+
+  - name: Windows host clock outside the drift tolerance
+    description: A Windows host's offset probe measured more than 500 ms against a KESTREL time server, or could not reach one, so its records may sort out of order against other hosts. DE-3.4.5.
+    search: >-
+      index=wineventlog sourcetype="kestrel:time:offset"
+      | stats latest(offset_s) AS offset_s latest(reached) AS reached BY host server
+      | eval offset_ms=if(isnull(offset_s), null(), round(abs(offset_s) * 1000, 1))
+      | where offset_ms > 500 OR reached="false"
+      | table host server offset_ms reached
+    severity: medium
+    security_domain: endpoint
+    queue: platform-time-owners
+    schedule: "*/15 * * * *"
+    earliest: -1h
+    suppress_fields: [host]
+    drilldown:
+      name: The host's offset measurements over the last day
+      search: index=wineventlog sourcetype="kestrel:time:offset" host="$host$" earliest=-24h
+
+  - name: Host stopped measuring its clock offset
+    description: A host that measured its offset in the last week has sent no measurement for 48 hours, so its drift is no longer watched. It has likely lost its sync path or its probe. DE-3.4.5.
+    search: >-
+      | tstats latest(_time) AS last_measured WHERE (index=os sourcetype="chrony:tracking") OR (index=wineventlog sourcetype="kestrel:time:offset") BY host
+      | where last_measured < relative_time(now(), "-48h")
+      | eval last_measured=strftime(last_measured, "%Y-%m-%dT%H:%M:%SZ")
+    severity: low
+    security_domain: endpoint
+    queue: platform-time-owners
+    schedule: "0 */4 * * *"
+    earliest: -7d
+    suppress_fields: [host]
+    drilldown:
+      name: The host's time records over the last week
+      search: (index=os sourcetype="chrony:tracking" host="$host$") OR (index=wineventlog sourcetype="kestrel:time:offset" host="$host$") earliest=-7d
+
+  - name: Cloud records stamped ahead of their arrival
+    description: Cloud records carry timestamps more than 1,000 ms after Splunk indexed them, which only a fast clock at the source produces. The cloud side and the data center side then disagree on the order of events. DE-3.4.5.
+    search: >-
+      index IN (azure, alerts)
+      | eval skew_ms=round((_time - _indextime) * 1000, 0)
+      | where skew_ms > 1000
+      | stats max(skew_ms) AS skew_ms count BY index sourcetype host
+    severity: medium
+    security_domain: audit
+    queue: platform-time-owners
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [sourcetype, host]
+    drilldown:
+      name: The source's records over the window, with their skew
+      search: index="$index$" sourcetype="$sourcetype$" host="$host$" earliest=-1h | eval skew_ms=round((_time - _indextime) * 1000, 0) | table _time _indextime skew_ms
+
+  - name: Source timestamps Splunk could not parse
+    description: Splunk could not read the timestamp on a source's records and fell back to another time, so those records sort at the wrong moment. The Logging Administrators fix the source's timestamp settings under Timestamp Format Validation. DE-3.4.4.
+    search: >-
+      index=_internal sourcetype=splunkd component=DateParserVerbose
+      | rex "Context: source=(?<data_source>[^|]+)\|host=(?<data_host>[^|]+)\|(?<data_sourcetype>[^|]+)\|"
+      | stats count AS records latest(_raw) AS example BY data_sourcetype data_host
+    severity: low
+    security_domain: audit
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [data_sourcetype, data_host]
+    drilldown:
+      name: The parser's warnings for the source over the last day
+      search: index=_internal sourcetype=splunkd component=DateParserVerbose "$data_sourcetype$" "$data_host$" earliest=-24h

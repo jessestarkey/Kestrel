@@ -1,0 +1,80 @@
+# Every security contact KESTREL keeps with an external provider. RS-1.4.1 and RS-1.4.2,
+# under IRP Section 3.
+#
+# A provider that finds something wrong in KESTREL's account, or has an advisory for a
+# product KESTREL runs, mails the contact it holds. Every such contact is a monitored role
+# address, never a person's mailbox, so a notice still lands when someone leaves or is on
+# leave. The role addresses are distribution lists whose members are the people on the
+# Security Team's rotation, and the on-call analyst reads them every shift.
+#
+# The Defender for Cloud contact on every subscription is set by the hub and spoke roots
+# from their tfvars, and check_contacts.py holds those values to this file. The other
+# contacts live in each provider's own portal, so they are recorded here and confirmed at
+# each review by a test message that a person must answer.
+#
+# NOTIONAL: addresses and the phone number are invented, and 555-01xx is reserved for
+# fiction.
+
+# The only addresses a contact may name.
+role_addresses:
+  kestrel-security-team@kestrel.mil:
+    kind: distribution list
+    members: The Security Team's on-call rotation, from the Entra ID group KESTREL Security Responders
+    monitored_by: The on-call security analyst, every shift
+    owner: Security Team (ISSM)
+  cssp-operations-center@cssp.kestrel.mil:
+    kind: shared mailbox at the CSSP
+    members: The CSSP's operations center watch floor
+    monitored_by: The CSSP's watch officer, around the clock
+    owner: CSSP, under the service agreement's KESTREL annex
+phone: "+1-555-0142"
+
+# Each contact record, where it is held, and how it is set.
+records:
+  - id: defender-subscriptions
+    provider: Microsoft, the IL5 cloud provider
+    where: Defender for Cloud's security contact on the hub and every spoke subscription
+    set_by: opentofu
+    roots: [landing-zone/hub, landing-zone/spoke]
+    addresses: [kestrel-security-team@kestrel.mil, cssp-operations-center@cssp.kestrel.mil]
+  - id: entra-tenant
+    provider: Microsoft, the IL5 cloud provider
+    where: The Entra ID tenant's technical contact and its security and privacy notification address
+    # The azuread provider cannot set these properties, so a Tier 0 administrator sets
+    # them in the Entra admin center and the review confirms them.
+    set_by: portal
+    addresses: [kestrel-security-team@kestrel.mil]
+  - id: azure-support
+    provider: Microsoft, the IL5 cloud provider
+    where: The security contact on KESTREL's Azure Government support agreement, which Microsoft's security response team uses
+    set_by: portal
+    addresses: [kestrel-security-team@kestrel.mil, cssp-operations-center@cssp.kestrel.mil]
+  - id: splunk-advisories
+    provider: Splunk
+    where: The security advisory subscription and the support portal's security contact
+    set_by: portal
+    addresses: [kestrel-security-team@kestrel.mil]
+  - id: palo-alto-advisories
+    provider: Palo Alto Networks
+    where: The customer support portal's security advisory notifications for the firewalls and Panorama
+    set_by: portal
+    addresses: [kestrel-security-team@kestrel.mil]
+  - id: cssp-contact
+    provider: The CSSP
+    where: The KESTREL annex's contact for advisories, directives, and assistance requests
+    set_by: agreement
+    addresses: [kestrel-security-team@kestrel.mil]
+
+# How the contacts are kept current. KESTREL reviews each quarter, more often than the
+# SADD's semiannual floor, and also whenever the Security Team's rotation changes.
+review:
+  owner: Security Team (ISSM)
+  interval_days: 92
+  triggers: [A member joins or leaves the Security Team's rotation, A provider is added or removed, A role address is created or retired]
+  # Each review sends a test message to every address on every record and records who
+  # answered and when. A record whose address reaches nobody is fixed that day.
+  test_message: required
+
+# Each review held. The first is due within one interval of the contacts being set.
+reviews: []
+next_due: 2029-03-31

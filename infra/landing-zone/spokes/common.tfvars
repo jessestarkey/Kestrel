@@ -51,3 +51,9 @@ workload_principal_ids = {
   secret-rotator      = "00000000-0000-0000-0000-000000000223"
   exposure-intake     = "00000000-0000-0000-0000-000000000224"
 }
+
+# Defender for Cloud's security contact, from infra/response/contacts.yaml. RS-1.4.1.
+security_contact = {
+  emails = ["kestrel-security-team@kestrel.mil", "cssp-operations-center@cssp.kestrel.mil"]
+  phone  = "+1-555-0142"
+}

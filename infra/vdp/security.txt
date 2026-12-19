@@ -1,0 +1,14 @@
+# KESTREL's security.txt (RFC 9116). AP-5.10.1, under ASP Section 6.
+# KESTREL's internet-reachable endpoints are enrolled in the DoD Vulnerability Disclosure
+# Program, which DC3 runs. Report through it. Its policy sets what you may test.
+Contact: https://www.dc3.mil/Missions/Vulnerability-Disclosure/Vulnerability-Disclosure-Program-VDP/
+Policy: https://www.dc3.mil/Missions/Vulnerability-Disclosure/Vulnerability-Disclosure-Program-VDP/
+Preferred-Languages: en
+Canonical: https://access.kestrel.mil/.well-known/security.txt
+Canonical: https://portal.kestrel.mil/.well-known/security.txt
+Canonical: https://workbench.kestrel.mil/.well-known/security.txt
+Canonical: https://partner-api.kestrel.mil/.well-known/security.txt
+Canonical: https://confluence.kestrel.mil/.well-known/security.txt
+Canonical: https://servicedesk.kestrel.mil/.well-known/security.txt
+Canonical: https://assistant.kestrel.mil/.well-known/security.txt
+Expires: 2029-08-31T00:00:00Z

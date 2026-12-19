@@ -151,3 +151,16 @@ variable "mesh_ca" {
   })
   default = null
 }
+
+variable "security_contact" {
+  description = "The monitored role addresses and phone Defender for Cloud notifies. RS-1.4.1."
+  type = object({
+    emails = list(string)
+    phone  = string
+  })
+
+  validation {
+    condition     = length(var.security_contact.emails) >= 2
+    error_message = "The contact names the Security Team's address and the CSSP's operations center."
+  }
+}

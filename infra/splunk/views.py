@@ -115,6 +115,32 @@ def cds_rules():
     return [{'rule': r['id'], 'flow': r['flow'], 'marking': r['marking']} for r in cds['release_rules']]
 
 
+def monitored_sources():
+    """Every source class, with its index, its sourcetypes where it names them, its planned
+    volume, and its status, for the ingestion health view. DE-3.1.5. A source that names
+    no sourcetype is matched on its index, as (any)."""
+    rows = []
+    for x in _y(HERE, 'sources.yaml')['sources']:
+        sts = set()
+        st = x['parser'].get('sourcetype', [])
+        sts |= set(st if isinstance(st, list) else [st])
+        sts |= {v['sourcetype'] for v in ((x.get('forward') or {}).get('inputs') or {}).values() if v.get('sourcetype')}
+        if x.get('listen'):
+            sts.add(x['listen']['sourcetype'])
+        for s in sorted(sts) or ['(any)']:
+            rows.append({'source': x['id'], 'index': x['index'], 'sourcetype': s, 'gb_per_day': x['gb_per_day'], 'status': x['status']})
+    return rows
+
+
+def improvement_items():
+    """Every lessons-learned and exercise finding, for the response posture view. RS-1.3.3
+    and RS-3.7.2, from infra/response/improvements.yaml."""
+    items = _y(HERE, '..', 'response', 'improvements.yaml').get('items') or []
+    return [{'id': i['id'], 'source': i['source'], 'source_ref': i['source_ref'], 'target_kind': i['target_kind'],
+             'target': i['target'], 'owner': i['owner'], 'opened': i['opened'], 'due': i['due'], 'status': i['status'],
+             'closed': i.get('closed', '')} for i in items]
+
+
 def stanza(name, settings):
     return f'[{name}]\n' + ''.join(f'{k} = {v}\n' for k, v in settings.items()) + '\n'
 
@@ -171,6 +197,8 @@ def render_views(places):
         'kestrel_backup_objectives': (['objective', 'rpo_minutes'], backup_objectives(), {}),
         'kestrel_backup_gaps': (['id', 'kind', 'objective', 'asset', 'disposition', 'owner', 'due'], backup_gaps(), {}),
         'kestrel_cds_rules': (['rule', 'flow', 'marking'], cds_rules(), {}),
+        'kestrel_sources': (['source', 'index', 'sourcetype', 'gb_per_day', 'status'], monitored_sources(), {}),
+        'kestrel_improvements': (['id', 'source', 'source_ref', 'target_kind', 'target', 'owner', 'opened', 'due', 'status', 'closed'], improvement_items(), {}),
     }
     trans = ''
     for name, (cols, rows, opts) in lookups.items():

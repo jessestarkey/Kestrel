@@ -24,6 +24,10 @@ CASES = {
     'a hypervisor time provider in use': ('    hypervisor_provider: disabled\n', '    hypervisor_provider: enabled\n'),
     'a group missing from the inventory': ('certificate_authorities, configmgr_site_servers', 'certificate_authorities, sccm_servers'),
     'an open class with no owner': ('    owner: Platform Team\n    due: Phase 2\n', '    due: Phase 2\n'),
+    'a drift tolerance wider than half a second': ('  tolerance_ms: 500\n', '  tolerance_ms: 2000\n'),
+    'a silence interval shorter than chrony polls': ('  silent_hours: 48\n', '  silent_hours: 12\n'),
+    'a tracking log Splunk does not read': ('    path: /var/log/chrony/tracking.log\n', '    path: /var/log/chrony/measurements.log\n'),
+    'a cloud tolerance the detection does not use': ('    tolerance_ms: 1000\n', '    tolerance_ms: 1500\n'),
 }
 
 failed = []

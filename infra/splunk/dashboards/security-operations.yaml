@@ -1,0 +1,82 @@
+# The security operations dashboard. DE-3.1.5, the SIEM capability's Visualize instance.
+#
+# It shows what KESTREL is detecting rather than what it can detect, in three bands read
+# top to bottom. Ingestion health comes first, since a silent source makes every other
+# panel look calmer than it is. The live finding queue and its aging come next, for the
+# analysts and the CSSP's readers. The posture summary that the ISSM and the program
+# manager read comes last, with the improvement items from lessons-learned reviews and
+# exercises (RS-1.3.3 and RS-3.7.2). Every panel reads Splunk's own records or a lookup
+# render.py builds from a register, so the view cannot drift from the design.
+#
+# Every role the detections app grants may open it, which includes the CSSP's readers.
+id: kestrel_security_operations
+label: KESTREL Security Operations
+description: Ingestion health by source, the live finding queue and its age, and the detection and response posture leadership reads, with the improvement items from reviews and exercises. DE-3.1.5.
+rows:
+  - - title: Sources by state, from the source register
+      viz: table
+      search: |
+        | inputlookup kestrel_sources where status="configured"
+        | join type=left index sourcetype [| tstats latest(_time) AS last_seen WHERE index=* earliest=-24h BY index sourcetype | append [| tstats latest(_time) AS last_seen WHERE index=* earliest=-24h BY index | eval sourcetype="(any)"]]
+        | eval minutes_since_last=if(isnull(last_seen), "none in 24h", round((now() - last_seen) / 60, 0)), state=if(isnull(last_seen) OR (now() - last_seen) > 3600, "silent", "receiving")
+        | sort - state source
+        | table source index sourcetype state minutes_since_last
+    - title: Volume yesterday against the plan, by index
+      viz: table
+      earliest: -1d@d
+      search: |
+        index=_internal source=*license_usage.log type=Usage earliest=-1d@d latest=@d
+        | stats sum(b) AS bytes BY idx
+        | rename idx AS index
+        | eval gb=round(bytes / 1024 / 1024 / 1024, 1)
+        | join type=left index [| inputlookup kestrel_sources | dedup source | stats sum(gb_per_day) AS planned_gb BY index]
+        | eval percent_of_plan=round(100 * gb / planned_gb, 0)
+        | table index gb planned_gb percent_of_plan
+  - - title: Open findings by queue and age
+      viz: chart
+      chart: column
+      earliest: -30d
+      search: |
+        `notable` | search status_label!="Closed"
+        | eval age=case(now() - _time < 3600, "under 1 hour", now() - _time < 14400, "1 to 4 hours", now() - _time < 86400, "4 to 24 hours", true(), "over a day")
+        | chart count OVER kestrel_queue BY age
+    - title: Oldest open critical and high findings
+      viz: table
+      earliest: -30d
+      search: |
+        `notable` | search status_label!="Closed" severity IN ("critical", "high")
+        | eval hours_open=round((now() - _time) / 3600, 1)
+        | sort - hours_open
+        | table _time rule_name severity kestrel_queue owner status_label hours_open
+  - - title: Findings raised in the last 30 days, by severity and week
+      viz: chart
+      chart: column
+      earliest: -30d
+      search: |
+        `notable`
+        | timechart span=1w count BY severity
+    - title: Median hours from finding to disposition, by severity, last 30 days
+      viz: table
+      earliest: -30d
+      search: |
+        `notable` | search status_label="Closed" review_time=*
+        | eval hours=round((review_time - _time) / 3600, 1)
+        | stats median(hours) AS median_hours count AS closed BY severity
+    - title: Configured sources receiving now
+      viz: single
+      search: |
+        | inputlookup kestrel_sources where status="configured"
+        | join type=left index sourcetype [| tstats latest(_time) AS last_seen WHERE index=* earliest=-1h BY index sourcetype | append [| tstats latest(_time) AS last_seen WHERE index=* earliest=-1h BY index | eval sourcetype="(any)"]]
+        | stats dc(eval(if(isnotnull(last_seen), source, null()))) AS receiving dc(source) AS configured
+        | eval receiving=receiving . " of " . configured
+        | fields receiving
+  - - title: Improvement items from reviews and exercises, open, overdue, and closure rate
+      viz: table
+      search: |
+        | inputlookup kestrel_improvements
+        | eval opened_t=strptime(opened, "%Y-%m-%d"), due_t=strptime(due, "%Y-%m-%d"), closed_t=strptime(closed, "%Y-%m-%d")
+        | eval is_open=if(status="open", 1, 0), overdue=if(status="open" AND due_t < now(), 1, 0), age_days=if(status="open", round((now() - opened_t) / 86400, 0), null())
+        | eval opened_90=if(opened_t >= relative_time(now(), "-90d"), 1, 0), closed_90=if(status="closed" AND closed_t >= relative_time(now(), "-90d"), 1, 0)
+        | stats sum(is_open) AS open sum(overdue) AS overdue max(age_days) AS oldest_days sum(opened_90) AS opened_90d sum(closed_90) AS closed_90d BY source
+        | eval closure_rate_percent=if(opened_90d > 0, round(100 * closed_90d / opened_90d, 0), null())
+        | table source open overdue oldest_days opened_90d closed_90d closure_rate_percent

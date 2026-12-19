@@ -778,7 +778,7 @@ These procedures cover maintenance of every KESTREL IT asset at the data center 
 
 ## 15. Audit and Accountability Procedures
 
-*Traces to DE-2.1.6, DE-2.2.2, DE-3.3.1 to DE-3.3.3, and DE-3.4.1 to DE-3.4.3.*
+*Traces to DE-2.1.6, DE-2.2.2, DE-3.3.1 to DE-3.3.3, and DE-3.4.1 to DE-3.4.5.*
 
 These procedures carry out the audit and accountability policy the program manager issues, across every logging outcome. The Security Team owns them and reviews them each year, and after any change to the logging platform.
 
@@ -799,6 +799,16 @@ These procedures carry out the audit and accountability policy the program manag
 - Cloud workloads take the host's time from Azure.
 
 The network devices, the management controllers, and the ground segment are not yet set, and the register names when each joins. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_time.py) holds the register to the rule base, the segment plan, and the inventory.
+
+**Watching for drift.** *Traces to DE-3.4.5.* No host's clock may drift more than 500 ms from KESTREL's time servers. The tolerance comes from what correlation needs. The closest-spaced events KESTREL correlates, such as a sign-in and the action it enables, are often under a second apart, and two hosts each within half a second of the servers differ by at most a second. Each side measures its own drift:
+
+- Every RHEL host's chrony logs each clock update with its offset, and Splunk reads that log.
+- Every Windows host runs an offset probe every 15 minutes, which measures against both servers with w32tm and writes the result where Splunk reads it.
+- Cloud workloads keep the provider's time, which KESTREL cannot probe. A cloud record stamped more than 1,000 ms after Splunk indexed it came from a fast clock, and that raises a finding.
+
+A host beyond the tolerance, or one that has sent no measurement for 48 hours, raises a finding for the Platform Team member on operations duty, who restores its sync path within the business day. The 48 hours outlast chrony's longest polling interval, about 18 hours, so a healthy host is never called silent. The [time register](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/time.yaml) holds the tolerances, and the check fails if the detections use any other.
+
+**Timestamp format.** *Traces to DE-3.4.4.* Every record must carry UTC or an explicit offset, so events from different zones sort correctly across daylight-saving changes. The [timestamp register](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/timestamps.yaml) records each source's format. A source that writes time with no zone, such as rsyslog's default file format or a firewall's syslog, has its device clock set to UTC, and Splunk reads its records as UTC at ingest. Local time with no offset is never accepted. KESTREL requires sub-second timestamps, and the register flags each source that records only whole seconds with the reason it is accepted. The indexers apply the same parsing as the forwarders, since they parse what the universal forwarders send. A detection raises a finding whenever Splunk cannot read a source's timestamp.
 
 **Reviewing it.** The detections in Splunk Enterprise Security review records as they arrive, and analysts work each finding from its queue. Log source health is checked every 5 minutes, under the Continuous Monitoring Plan.
 

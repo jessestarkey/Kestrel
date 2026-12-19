@@ -37,7 +37,8 @@
 
     # The peers' apps: the indexes and their tiers, the archive copy, the two feeds to the
     # CSSP, and the inputs that read each indexer's own host logs. DE-3.2.1, DE-3.3.1,
-    # DE-2.2.2, RS-1.7.2, and DE-2.5.3.
+    # DE-2.2.2, RS-1.7.2, and DE-2.5.3. The peers parse what the universal forwarders
+    # send, so they also take kestrel_parsing's timestamp settings. DE-3.4.4.
     - name: Stage the peers' apps in the bundle the manager pushes to every peer
       ansible.builtin.copy:
         src: "{{ apps }}/{{ item }}/"
@@ -45,7 +46,7 @@
         owner: splunk
         group: splunk
         mode: "0640"
-      loop: [kestrel_indexes, kestrel_archive, kestrel_cssp_audit_indexing, kestrel_cssp_telemetry, kestrel_uf_linux-hosts]
+      loop: [kestrel_indexes, kestrel_archive, kestrel_cssp_audit_indexing, kestrel_cssp_telemetry, kestrel_uf_linux-hosts, kestrel_parsing]
 
     - name: Write the archive's S3 key, which the bundle carries to the peers
       ansible.builtin.copy:
