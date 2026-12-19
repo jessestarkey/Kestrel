@@ -1,0 +1,69 @@
+# The leadership posture dashboard. GV-1.4.4, the Governance focus area's Visualize
+# instance, under Section 3 of the Governance Program Charter.
+#
+# The steering committee opens each monthly meeting with this view, and the program
+# manager and the AO's staff read it between meetings. It reports what other records
+# decide and recomputes none of them: the risk register and the POA&M through lookups
+# render.py builds from their files, the compliance status store's own events, the
+# detection queue, the AI/ML Governance Posture Report's measures from its own builder,
+# and the committee's log. A feeder view built later, such as the Risk or Compliance
+# posture dashboard, replaces a panel's source rather than adding a second answer.
+#
+# The register lists every risk KESTREL carries, so readers limits the view to Splunk's
+# administrators and the Security Team's and the CSSP's readers, as the backup view does.
+id: kestrel_leadership_posture
+label: KESTREL Leadership Security Posture
+description: The risk register by rating and tolerance tier, the POA&M by status, compliance status by surface, open findings, the AI governance measures, and the steering committee's open items. GV-1.4.4.
+readers: [admin, user]
+rows:
+  - - title: Open risks by rating and tolerance tier
+      viz: chart
+      chart: bar
+      search: |
+        | inputlookup kestrel_risks where status!="closed"
+        | chart count OVER tier BY rating
+    - title: Risks past their review date
+      viz: single
+      search: |
+        | inputlookup kestrel_risks where status!="closed"
+        | where strptime(review_date, "%Y-%m-%d") < now()
+        | stats count AS past_review
+  - - title: POA&M items by status and severity
+      viz: chart
+      chart: column
+      search: |
+        | inputlookup kestrel_poam where status!="Completed"
+        | chart count OVER status BY severity
+    - title: POA&M items delayed or rebaselined
+      viz: table
+      search: |
+        | inputlookup kestrel_poam where status!="Completed"
+        | where status="Delayed" OR rebaselines > 0
+        | sort scheduled_completion
+        | table id severity status owner scheduled_completion rebaselines
+  - - title: Compliance status by surface, from the status store's latest result per asset
+      viz: table
+      earliest: -24h
+      search: |
+        index=azure sourcetype="kestrel:compliance:status" kind=status
+        | stats latest(pass) AS pass latest(fail) AS fail latest(stale) AS stale BY asset baseline surface
+        | stats count AS assets sum(eval(if(fail > 0, 1, 0))) AS failing sum(eval(if(stale="true", 1, 0))) AS stale BY surface
+        | table surface assets failing stale
+    - title: Open critical and high findings
+      viz: single
+      earliest: -30d
+      search: |
+        `notable` | search status_label!="Closed" severity IN ("critical", "high")
+        | stats count AS open_findings
+  - - title: AI/ML governance measures, from the AI/ML Governance Posture Report
+      viz: table
+      search: |
+        | inputlookup kestrel_ai_posture
+        | table measure value
+    - title: Steering committee open items, by owner and due date
+      viz: table
+      search: |
+        | inputlookup kestrel_governance_items where status="open"
+        | eval days_to_due=round((strptime(due, "%Y-%m-%d") - now()) / 86400, 0)
+        | sort due
+        | table id kind source owner due days_to_due

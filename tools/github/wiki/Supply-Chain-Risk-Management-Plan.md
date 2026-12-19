@@ -4,9 +4,9 @@
 
 This plan sets who KESTREL buys from, what it requires of them, and how it checks what arrives. It is written for the contracting, procurement, and receiving staff outside the security organization, as much as for the security team. It is a standard beneath the [KESTREL System Security Policy](System-Security-Policy) 1.0, and carries out its acquisition and supply chain statements. It also carries out the design decisions in the [Governance](https://github.com/jessestarkey/Kestrel/blob/main/docs/03-sadd/11-governance.md) section of the SADD. The [Security Implementation Plan](https://github.com/jessestarkey/Kestrel/blob/main/docs/04-sip/11-governance.md) is the record of each product selection, and its contracting table lists every contract this plan governs.
 
-**NIST Control Mapping:** SR-1 (partial), SR-2 (full), and SR-2(1) (full), held through GV-3.5.
+**NIST Control Mapping:** PM-30 (partial), SR-1 (partial), SR-2 (full), and SR-2(1) (full), held through GV-3.5.
 
-> **Phasing.** This plan is approved in Phase 2. Vendor questionnaires, the clause library, trusted sourcing, and inspection at receipt start in Phase 1, before the first awards. They run on the supply chain lead's interim procedure until this plan replaces it. The supply chain assessment and the dependency map start in Phase 2. Fleet inspection and rescans start in Phase 3, when the fleet arrives.
+> **Phasing.** This plan is approved in Phase 2, and from its approval it replaces the supply chain lead's interim procedure that Phase 1's questionnaires, clause library, trusted sourcing, and inspection at receipt ran on. The supply chain assessment and the dependency map start in Phase 2. Fleet inspection and rescans start in Phase 3, when the fleet arrives.
 
 ---
 
@@ -66,6 +66,9 @@ The SCRM team is a standing group that meets each month and whenever a Tier 1 su
 - The yearly supply chain assessment and dependency map
 - Counterfeit reporting and disposal of suspect parts
 - Tracking every supplier finding to closure
+- Reviewing and revising this plan, under Periodic Review and Revision
+
+**Marking and storage.** This plan is CUI. Read together, its supplier names, concentrations, and inspection indicators would show an adversary where to attack KESTREL's supply chain. It is therefore held in the SCRM Confluence space, which only the SCRM team, the ISSM, the ISSOs, and the PMO ISSE can open. The Supplier Register, the dependency map, and the supply chain risk finding register sit on restricted pages in the same space. Staff outside the security organization receive a procedural extract under Approval, never the plan itself. The plan's [record](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/scrm.yaml) holds the team, the handling, the distribution, and every revision trigger, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/suppliers/check_scrm.py) holds this page to it.
 
 ---
 
@@ -169,7 +172,7 @@ Each finding is scored on the risk charter's scale, from likelihood and impact, 
 
 ## 5. Sourcing, Inspection, and Firmware Provenance
 
-*Traces to GV-3.4.1, GV-3.4.2, and GV-3.4.4.*
+*Traces to GV-3.4.1, GV-3.4.2, GV-3.4.3, and GV-3.4.4.*
 
 **Sourcing.** KESTREL buys aircraft, stations, and payloads only from their manufacturers, with spares and repairs through the aircraft manufacturer's depot exchange. Data center hardware, HSMs, and security keys come only from the manufacturer or an authorized reseller. A reseller proves its status with the manufacturer's current authorization, and the authorization's end date is recorded. Each manufacturer delivers three items of evidence. These are its authorization statement naming its channels, its signed firmware or published hashes, and, for anything that reaches the fleet, a component bill of materials.
 
@@ -211,6 +214,29 @@ Each disposal is recorded in Jira Service Management Assets with its method and 
 
 ---
 
+## 7. Supply Chain Risk Strategy
+
+*Traces to GV-3.5.1.*
+
+**NIST Control Mapping:** PM-30 (partial). The parent organization's supply chain strategy sits above this section, which applies it to KESTREL.
+
+**Appetite.** KESTREL scores supply chain risk on the Risk Management Program Charter's scale and holds it to the same tolerance tiers. A supplier risk that reaches CCSD rows 6, 8, 10, or 13, namely command and control, certified models, signed releases, or key material, falls in the flight safety and keys tier. KESTREL carries only Very Low risk there without treatment, so a Tier 1 supplier that touches those rows gives up schedule before KESTREL carries its risk. Every other supplier risk falls in the mission data tier, where Low is carried.
+
+**Accepted mitigations.** When a supplier cannot meet a requirement, these are the mitigations KESTREL accepts in its place, each for a stated term:
+
+| Shortfall | Accepted mitigation | Decided by |
+|---|---|---|
+| No SBOM for firmware | The image's hash is checked against the manufacturer's signed release list at receipt, until the SBOM arrives | The steering committee, for the aircraft manufacturer |
+| An SBOM without component hashes | Each release is installed only after its hash matches the supplier's signed list, and the supply chain lead matches the SBOM to the installed packages by hand | The steering committee, for Infoblox |
+| A foreign parent not yet reviewed | The product stays passive, with no outbound connection, and takes updates only through Artifactory | The steering committee, for Nozomi Networks |
+| A sole-source or obsolete part outside authorized channels | Heightened inspection at receipt and a risk acceptance, under Section 5's exceptions | The SCRM team, with the acceptance authority |
+
+A new kind of mitigation joins this table only through a revision of this plan. A supplier that will not close a finding goes to the steering committee, whose decision log tracks it.
+
+**Owning roles.** The supply chain lead owns this strategy and the plan. The contracting officer enforces it in contracts, the PSO decides ownership and FOCI questions with DCSA, and the PMO ISSE carries each supplier risk scored Moderate or above into the risk register.
+
+---
+
 ## Appendix: Reference Data and Live Registers
 
 Each item below is living data kept where the team works with it.
@@ -229,17 +255,23 @@ Each item below is living data kept where the team works with it.
 
 ## Approval
 
-**Approved By:** Pending. The ISSM and the PMO ISSE review version 0.1, and the Configuration Control Board approves it in Phase 2.
+*Traces to GV-3.5.2.*
 
-**Circulated To:** the SCRM team, the contracting officer, the Platform Team, Fleet Operations, the ML Team, and the Security Team.
+**Reviewed By:** The ISSM and the PMO ISSE, against the SADD's supply chain outcomes, the Supplier Register, and the Contract Security Register.
 
-**Approval Date:** Pending.
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, under [CCB-PENDING](Configuration-Control-Board-Decision-Log).
+
+**Circulated To:** the SCRM team, the Security Team, and the contracting officer receive the full plan. Procurement staff, the Platform Team's receiving staff, Fleet Operations' logistics and receiving staff, and the ML Team receive the procedural extract. It holds the sourcing rules, the inspection indicators, the suspect part steps, the disposal methods, and the clause sets a contract must carry, with no supplier findings or concentrations.
+
+**Approval Date:** DATE-PENDING.
 
 ---
 
 ## Periodic Review and Revision
 
-**Review Cadence:** Annually, as a floor.
+*Traces to GV-3.5.3.*
+
+**Review Cadence:** Annually, as a floor, within a year of the last approval. Each review reads the open findings in the Supplier Register and the supply chain risk finding register, the latest dependency map refresh, and every trigger event since the last review. The supply chain lead decides each trigger event within 30 days of learning of it, as a revision or as no change with the reason, and the plan's record keeps every decision.
 
 **Revision Triggers:**
 - A supplier acquisition, ownership change, or public compromise

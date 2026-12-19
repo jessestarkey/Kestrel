@@ -18,7 +18,9 @@ The rules:
       dashboard shows job success and copy age by objective, failed health checks, and
       open gaps. RC-1.6.4. The security operations dashboard shows ingestion health per
       source and volume against the plan, the finding queue by age, response times, and
-      the improvement items. DE-3.1.5.
+      the improvement items. DE-3.1.5. The leadership posture dashboard shows the risk
+      register, the POA&M, compliance status, open findings, the AI governance measures,
+      and the steering committee's open items. GV-1.4.4.
   (6) A dashboard limited to readers names roles, and the backup dashboard is limited.
 
 Run from the repository root: python infra/splunk/check_views.py [reports-dir] [dashboards-dir] [detections-dir]
@@ -108,6 +110,9 @@ NEEDS = {
     'kestrel_security_operations': {'ingestion health per source': 'kestrel_sources', 'volume against the plan': 'license_usage.log',
                                     'the finding queue and its aging': 'BY age', 'response times': 'review_time',
                                     'the improvement items': 'kestrel_improvements'},
+    'kestrel_leadership_posture': {'the risk register': 'kestrel_risks', 'the POA&M': 'kestrel_poam',
+                                   'compliance status': 'kestrel:compliance:status', 'open findings': '`notable`',
+                                   'the AI governance measures': 'kestrel_ai_posture', 'the steering committee log': 'kestrel_governance_items'},
 }
 for did, needs in NEEDS.items():
     text = '\n'.join(panels.get(did, []))

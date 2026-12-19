@@ -148,27 +148,57 @@ Every letter follows the [Appointment Letter Template](Appointment-Letter-Templa
 
 ## 3. Security Governance and Steering Committee
 
-*Traces to GV-1.4.1 and GV-1.4.2.*
+*Traces to GV-1.4.1, GV-1.4.2, GV-1.4.3, and GV-1.4.4.*
 
 **NIST Control Mapping:** PM-29 (partial) and PM-6 (partial).
 
-**Purpose.** The steering committee settles what one team or the Configuration Control Board cannot. That includes cross-team disputes, risk questions above the board, and schedule conflicts with security work.
+**Purpose.** The steering committee settles what one team or the Configuration Control Board cannot. That includes cross-team disputes, risk questions above the board, and schedule conflicts with security work. It is KESTREL's risk executive function, with a view across every team, while the parent organization appoints the senior official for risk above it.
 
-**Members.** The program manager chairs it. Its members are the chief engineer, the PMO ISSE, the ISSM, each team lead, and the intelligence mission leads. A quorum is the chair or the chief engineer as alternate, plus the PMO ISSE, the ISSM, and half the team leads.
+**Members.** The program manager chairs it, and membership is by position, so a change of holder changes nothing here. The tables below are generated from the [steering committee register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/steering.yaml), and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/check_steering.py) holds the register to this section and to the risk charter.
 
-**Cadence.** It meets monthly. The chair may call an out-of-cycle meeting within two business days for a decision that cannot wait.
+<!-- steering:start -->
+| Position | Role on the committee |
+|---|---|
+| Program manager | Chairs the committee and owns the decision |
+| Chief engineer | Alternate chair, and chairs the Configuration Control Board |
+| PMO ISSE | Ties each decision to the SADD and the CCSD, and holds the AO's delegation for the lowest risk bands |
+| ISSM | Brings the risk register, the POA&M, and incidents, and advises the AO |
+| Team leads | Each performer team's lead, who commits the team's capacity |
+| Intelligence mission leads | Speak for the mission processes and the information they own |
 
-**What it decides.**
+**Quorum.** The program manager or the chief engineer as alternate, plus the PMO ISSE and the ISSM, and at least half of the 8 team leads (Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Mission Team 1, Mission Team 2, Security Team).
 
-| It decides | It recommends to the AO | It may not decide |
-|---|---|---|
-| Cross-team disputes over security work | Accepting any risk or exception above the PMO ISSE's delegation | Accepting risk, which belongs to the AO and the PMO ISSE under Risk Acceptance Process (`RK-1.4`) |
-| Schedule conflicts, including a slip of up to 30 days on a security deliverable | A slip of more than 30 days on a deliverable the authorization depends on | Changing the CCSD's categorization or tailoring |
-| Escalations from the Configuration Control Board | Any change to the authorization boundary | Overriding a Certification to Field decision |
+| Matter | The committee decides | It recommends or refers | It may never |
+|---|---|---|---|
+| Risk | Treatment priority and resourcing for any risk on the register | Accepting any risk the ladder gives the AO, under the risk charter's acceptance-authority table | Accepting risk, which belongs to the AO and the PMO ISSE under the Risk Acceptance Process |
+| Schedule | A slip of up to 30 days on a security deliverable | A longer slip: recommended to the AO when the authorization depends on the deliverable, and decided by the committee otherwise | Changing the CCSD's categorization or tailoring |
+| Cost | A reallocation of up to $250,000 (Notional) | A larger one: referred to the program manager's acquisition chain, since the AO decides no funding | Overriding a Certification to Field decision |
 
-**Relationships.** The committee advises the AO through the ISSM and the PMO ISSE. The Configuration Control Board escalates to it. The AI/ML Governance Review Board reports its decisions to it each quarter.
+**What the AO keeps.** The committee recommends on these and never decides them:
 
-**Records.** Decisions and actions are tracked in Jira Service Management. A Splunk dashboard shows the security posture to the committee each month.
+- Accepting any risk the acceptance ladder gives the AO
+- The authorization decision and its conditions
+- Any change to the authorization boundary
+- Changing the CCSD's categorization or tailoring
+- The delegation that lets the PMO ISSE accept the lowest bands
+
+| Forum | Relationship |
+|---|---|
+| The government AO | The committee advises the AO through the ISSM and the PMO ISSE, and records each recommendation as a decision item |
+| Configuration Control Board | Escalates disputes it cannot settle and changes needing a risk acceptance above Low. The committee ratified the board's charter at its first meeting |
+| AI/ML Governance Review Board | Reports its decisions each quarter and escalates conditions past due |
+| SCRM team | Escalates a supplier finding the supplier will not close |
+| Weekly remediation forum | Escalates a deviation from the remediation ranking it cannot approve, under Section 5 of the Risk Management Program Charter |
+| Risk register quarterly review | Reports the register each quarter and escalates what the review cannot settle |
+<!-- steering:end -->
+
+**Thresholds.** Risk follows the risk charter's acceptance-authority table, which governs if this section ever disagrees with it. The committee sets treatment priority and resourcing for any risk, but accepts none. The schedule and cost thresholds are the program manager's own authority within the program's budget.
+
+**Cadence.** It meets monthly. Between meetings, the ISSM brings an item that cannot wait to the chair, who calls an out-of-cycle meeting within two business days. A risk acceptance never waits for a meeting, since it goes straight to its authority under the Risk Acceptance Process (`RK-1.4`).
+
+**Decisions and actions.** Every decision and action item is recorded in Jira Service Management with its owner, due date, and status. Each meeting carries forward every item still open, until it closes. An item that resolves into an accepted risk goes to the Risk Acceptance Process and names the acceptance, so it inherits an expiration date. This log is the Governance Decision/Action Item Tracking that the risk register, the supplier register, the AI/ML Governance Review Board, and the Configuration Control Board name as their escalation path. The check fails on an escalation from any of them with no item, an open item past its due date, or a meeting that drops an open item.
+
+**Posture reporting.** Each meeting opens with the leadership posture dashboard in Splunk. It shows the risk register, the POA&M, compliance status, the AI governance measures, and detection and response, each drawn from the record that owns it rather than recomputed.
 
 ---
 
@@ -266,9 +296,23 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 
 ## Appendix: Reference Data and Live Registers
 
-**Governance Decision/Action Item Log** *(GV-1.4.3)*: Every steering committee decision and action item, with its owner, due date, and status, held in Jira Service Management. It is carried forward to each meeting until closed.
+**Governance Decision/Action Item Log** *(GV-1.4.3)*: Every steering committee decision and action item, with its owner, due date, and status, held in Jira Service Management and exported to the [register](https://github.com/jessestarkey/Kestrel/blob/main/tools/governance/steering.yaml). It is carried forward to each meeting until closed. The four supplier decisions the program manager took as interim chair before the first meeting are entered too, and the first meeting ratified them.
 
-**Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The leadership dashboard in Splunk. It draws on the risk register, the POA&M, compliance status, the AI inventory, and the detection and response metrics.
+<!-- steering-items:start -->
+| Item | Kind | What | Source | Owner | Due | Status |
+|---|---|---|---|---|---|---|
+| GOV-2028-001 | Decision | The aircraft manufacturer will not deliver a flight control firmware SBOM before the 2028 production block | SCRM-4 | Dana Whitfield, program manager | 2027-09-30 | Closed at SC-2028-01 |
+| GOV-2028-002 | Action | The PSO's review of Nozomi Networks' foreign parent with DCSA, which passed its 2028-05-31 date without a result | SCRM-15 | Nadia Okafor, supply chain lead, with the PSO | 2029-03-31 | Open |
+| GOV-2028-003 | Action | Infoblox's answer on a hashed NIOS SBOM, which passed its 2028-06-30 date | SCRM-11 | Nadia Okafor, supply chain lead | 2029-02-28 | Open |
+| GOV-2028-004 | Action | CyberArk and Palo Alto Networks now share a parent, so one company is behind both the firewalls and privileged access | SCRM-16 | Nadia Okafor, supply chain lead | 2029-06-30 | Open |
+| GOV-2028-005 | Decision | Ratify the Configuration Control Board's charter, approved by the program manager in 2027 pending this committee | Governance Program Charter Section 4 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
+| GOV-2028-006 | Decision | Adopt the committee's charter, cadence, and decision tiers, and recommend them to the AO for concurrence | Governance Program Charter Section 3 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
+| GOV-2028-007 | Action | The threat model POA&M item is Delayed after two rebaselines, and the seven platform models it needs are not yet modeled | RISK-2028-003 | Jordan Ellery, PMO ISSE | 2029-02-28 | Open |
+
+Meetings held: SC-2028-01 (DATE-PENDING).
+<!-- steering-items:end -->
+
+**Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.
 
 **Board Decision and Escalation Log** *(GV-1.5.3)*: Every change the Configuration Control Board approved, rejected, or escalated, held in Jira with its rationale and source process. It runs from Phase 1, since the board approves the first rule base and plans. The log is kept at [Configuration Control Board Decision Log](Configuration-Control-Board-Decision-Log).
 
@@ -284,8 +328,8 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 |---|---|---|
 | 1. Policy Framework | The program manager | Approved 2028-05-12, with the KESTREL System Security Policy 1.0 |
 | 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Approved 2027-02-10 |
-| 3. Steering Committee | The program manager, with the AO's concurrence | Pending |
-| 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06. Ratification is due when the steering committee first meets, in Phase 2. |
+| 3. Steering Committee | The program manager, with the AO's concurrence | Approved DATE-PENDING, under [CCB-PENDING](Configuration-Control-Board-Decision-Log) |
+| 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06, and ratified by the steering committee at its first meeting, SC-2028-01 |
 | 5. Policy Exception Authority | The AO, who sets the delegation | Approved 2028-06-30, under [CCB-2027-118](Configuration-Control-Board-Decision-Log) |
 | 6. Zero Trust Maturity and Roadmap | The PMO ISSE, reported to the steering committee | Pending |
 | 7. Rules of Behavior and Acceptable Use | The AO | Approved 2028-06-30, with the KESTREL Rules of Behavior 1.0, under [CCB-2027-118](Configuration-Control-Board-Decision-Log) |

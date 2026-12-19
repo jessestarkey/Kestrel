@@ -75,5 +75,6 @@ These lists look like exception registers but hold something else, so the common
 | `infra/gitlab/secret-detection/settings.yaml` | `push_protection.overrides` | Who may adjudicate a skipped push, not a standing permission |
 | `infra/policy/dependencies/criteria.yaml` | `licenses.accepted` | The licenses the standard allows |
 | `tools/risk/acceptances.yaml` | `acceptances[].extensions` | Risk acceptance extensions, held to the Risk Acceptance Process by its own check |
+| `tools/risk/ranking.yaml` | `deviations` | Times the weekly remediation forum worked an item out of the ranking's order, a record of how work was sequenced rather than a departure from a requirement |
 | `infra/kubernetes/admission/policies/constraints/*` | `spec.parameters.exemptions` | The admission register's entries, mirrored into each constraint and compared by the admission check |
 | `infra/kubernetes/admission/policies/templates/*` | `spec.crd.spec.validation.openAPIV3Schema.properties.exemptions` | The schema of the mirrored entries |

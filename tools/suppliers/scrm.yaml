@@ -1,0 +1,82 @@
+# The Supply Chain Risk Management Plan's own record. GV-3.5.1 to GV-3.5.3, under the
+# SCRM Plan wiki page.
+#
+# The plan is prose, written in Confluence. This file holds what a check can hold it to:
+# the SCRM team by position, how the plan is marked and stored, who receives it and in
+# what form, its review and approval, and every event that could make it wrong, with what
+# the supply chain lead decided. check_scrm.py holds the plan page and this file to each
+# other, to the supplier register, and to the SIP.
+#
+# NOTIONAL: KESTREL is fictional. Names and dates are invented.
+
+owner: Nadia Okafor, supply chain lead
+
+# GV-3.5.1. Positions, never people, so a change of holder needs no revision.
+team:
+  - supply chain lead
+  - contracting officer
+  - program legal counsel
+  - PMO ISSE
+  - ISSM
+  - Platform Team's data center lead
+  - Fleet Operations' operations lead
+  - ML Team lead
+
+# The plan names suppliers, concentrations, and inspection indicators, which together are
+# a targeting aid, so it is held as CUI in a restricted Confluence space.
+handling:
+  marking: CUI
+  space: SCRM, restricted to the SCRM team, the ISSM, the ISSOs, and the PMO ISSE
+  restricted_parts: [The Supplier Register, The Critical Component/Vendor Dependency Map, The Supply Chain Risk Finding Register]
+
+# GV-3.5.2. Who reviews and approves, and who receives the approved plan. A recipient
+# outside the security organization gets a procedural extract with no supplier findings
+# or concentrations in it.
+review:
+  reviewers: [ISSM, PMO ISSE]
+  approver: Configuration Control Board
+  version_for_approval: 1.0
+  approved: DATE-PENDING
+distribution:
+  - { recipient: SCRM team, copy: full }
+  - { recipient: Security Team, copy: full }
+  - { recipient: contracting officer, copy: full }
+  - { recipient: procurement staff, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
+  - { recipient: Platform Team receiving staff, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
+  - { recipient: Fleet Operations logistics and receiving, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
+  - { recipient: ML Team, copy: extract, extract: evidence/GV-3.5.2/procedural-extract.md }
+
+# GV-3.5.3. Annual as a floor, from the approval date. A trigger event is decided within
+# 30 days of the supply chain lead learning of it, either as a revision or as no change
+# with the reason. An event before the plan's first draft was weighed in that draft.
+first_draft: 2026-11-26
+cadence_days: 365
+trigger_window_days: 30
+events:
+  - id: SCRM-T-001
+    date: 2026-02-15
+    event: Palo Alto Networks acquired CyberArk
+    supplier: cyberark
+    decided: 2026-11-26
+    disposition: no change
+    reason: The plan's tiering already moves a supplier when what it can reach grows, and CyberArk's reach did not change. The concentration is a register finding (SCRM-16), not a gap in the plan.
+  - id: SCRM-T-002
+    date: 2026-01-20
+    event: Mitsubishi Electric acquired Nozomi Networks
+    supplier: nozomi
+    decided: 2026-11-26
+    disposition: no change
+    reason: Section 2 already routes a foreign parent to the PSO, and the finding (SCRM-15) tracks the review.
+  - id: SCRM-T-003
+    date: 2024-03-18
+    event: Cisco acquired Splunk
+    supplier: splunk
+    decided: 2026-11-26
+    disposition: no change
+    reason: Splunk was assessed after the acquisition, under its current parent, so nothing in the plan changed.
+  - id: SCRM-T-004
+    date: DATE-PENDING
+    event: The dependency map and supply chain risk assessment start in Phase 2, and the remediation registers and the ranking now carry supplier findings
+    decided: DATE-PENDING
+    disposition: revised
+    reason: Section 4 and the Periodic Review section now feed findings from the registers and the dependency map refresh into each review, under the version going for approval.

@@ -201,29 +201,34 @@ A change that cannot wait goes to the ISSM at once.
 
 **NIST Control Mapping:** PM-4 (partial).
 
-**Takes effect in Phase 2.**
+**Took effect in Phase 2.**
 
-**The ranking.** One ranking in Jira orders remediation across every team. It sorts in this order:
+**What it builds on.** The ranking adds no scale of its own. Each finding arrives already rated by the record that owns it. A vulnerability carries its VPMP tier, which CISA BOD 26-04's decision model sets from exposure, known exploitation, automatability, and technical impact (VPMP Section 2). A directive carries its compliance date (VPMP Section 6). A register risk carries its Section 1 score and its Section 2 tolerance tier, and every asset carries the mission criticality Section 6 gives its processes. The ranking only decides which deadline is worked first.
 
-1. Fixed deadlines from IAVM directives and CYBERCOM orders, earliest first
-2. Known exploited flaws on DMZ, Tier 0, or fleet assets
-3. Everything else, by priority score
+**The ranking.** One ranking in Jira orders remediation across every team, from the service desk's VULN and EXPO queues, the POA&M, and the risk register's treated entries. The [ranking model](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/ranking.yaml) generates the tables below, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/risk/check_ranking.py) fails if the model stops matching the VPMP's tiers or the business impact analysis's ratings.
 
-**Priority score.** The score is the Section 1 risk score, times a criticality weight, divided by an effort factor.
+<!-- ranking:start -->
+| Class | Worked | Rule |
+|---|---|---|
+| 1 | A directive deadline | The finding is named by an open IAVM notice or CYBERCOM order, whose compliance date governs |
+| 2 | Known exploited, where it hurts most | The VPMP tier is 3-day-triage, or the flaw is in CISA's KEV catalog and the asset is public-facing, Tier 0, or fleet equipment |
+| 3 | Everything else | By priority score |
 
 | Input | Values |
 |---|---|
-| Risk score | 1 to 25, from Section 1 |
-| Criticality weight | 3 for a Tier 1 asset, 2 for Tier 2, 1 for Tier 3, from the business impact analysis |
-| Known exploitation | Adds 10 when the flaw is in CISA's catalog or the CSSP reports it exploited |
-| Exposure | Adds 5 when the asset faces the DMZ or the circuits |
+| Base score | A register risk's Section 1 score, or for a vulnerability the floor score of its VPMP tier: `3-day-triage` 20, `3-day` 20, `14-day` 15, `60-day` 8, `next-upgrade` 4 |
+| Tolerance weight | 1 when the base score's rating is carried in its Section 2 tier, 1.5 when it must be treated or accepted, and 2 when it is never carried |
+| Criticality weight | 3 for mission-critical, 2 for mission-essential, 1.5 for mission-support, 1 for administrative |
 | Effort factor | 1 for under a day, 1.5 for under a week, 2 for longer |
 
-A tie goes to the older finding. Effort is in the score because a ranking that ignores it gets worked from the bottom anyway. Fleet work happens only in OT maintenance windows. A fleet item ranked first waits for the next window, while the rest of the ranking is worked in order.
+Priority score = base score × tolerance weight × criticality weight ÷ effort factor. Ties go to the earlier deadline, then the older finding, then the lower record ID. Model version 1.
+<!-- ranking:end -->
 
-**The weekly forum.** The team leads and the ISSM meet each week to work the ranked backlog and assign capacity in the model's order. Any deviation is recorded in Jira, with its reason and who approved it. An unrecorded deviation means the model has been replaced without anyone saying so.
+A vulnerability's base score is the floor of the Section 1 rating its tier corresponds to, so a `14-day` finding enters as High and a `60-day` finding as Moderate. Known exploitation and exposure therefore count once, through the tier, rather than again as bonuses. Effort is in the score because a ranking that ignores it gets worked from the bottom anyway. Fleet work happens only in OT maintenance windows. A fleet item keeps its rank and waits for the next window, while the rest of the ranking is worked in order.
 
-**Recalibration.** The PMO ISSE recalibrates the weights each quarter against the deviation log and what was actually exploited. Recalibration comes sooner if the deviations keep pointing the same way. After any change, the whole backlog is re-ranked, not just new findings.
+**The weekly forum.** The ISSM chairs a weekly forum of the team leads and the PMO ISSE. Each lead states the team's remediation hours for the week, and the forum assigns work in rank order until those hours are spent. Working an item out of order is a deviation, recorded in Jira with the item, its rank, the item it jumped or was deferred behind, the reason, and the approver. The ISSM approves a deviation inside one team's queue. The steering committee approves one that moves capacity between teams or defers a directive or a known exploited item, through its decision log. A deviation that moves a POA&M milestone rebaselines that item under the POA&M procedure, so no second schedule exists. A finding no capacity can reach before its deadline goes to the [Risk Acceptance Process](Risk-Acceptance-Process). Each month the forum reports its deviations, by direction and reason, to the steering committee. An unrecorded deviation means the model has been replaced without anyone saying so.
+
+**Recalibration.** The PMO ISSE recalibrates the model each quarter, first by 2029-03-31. Each recalibration reads the deviation log and the flaws exploited in the wild or against KESTREL that quarter. A weight overridden in the same direction three times since the last recalibration brings the next one forward, within 30 days. A change to Section 1's scales, Section 2's bands, the VPMP's tiers, or Section 6's ratings does the same. Any change raises the model's version, and the whole backlog is re-ranked, so the queue holds one vintage of priority.
 
 ---
 
@@ -317,7 +322,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Approved 2028-03-01 |
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
-| 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Pending |
+| 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Approved DATE-PENDING, under [CCB-PENDING](Configuration-Control-Board-Decision-Log) |
 | 6. Business Impact Analysis Methodology and Impact Ratings | The program manager | Approved 2027-11-19 |
 
 **Circulated To:** every team lead, the Security Team, the steering committee, the intelligence mission leads, Fleet Operations, and IT Operations.
@@ -332,6 +337,6 @@ Each section revises on its own trigger:
 - **Risk appetite:** each year with the steering committee, and when the acceptance record shows a band routinely exceeded
 - **Threat intelligence function:** each year's maturity assessment, and when a source or the analyst changes
 - **Threat landscape:** each monthly brief, and the register as actors change
-- **Ranking model:** each quarter, and when the risk scales or tolerance bands change
+- **Ranking model:** each quarter, and when the risk scales, the tolerance bands, the VPMP's tiers, or the mission criticality ratings change, or when deviations keep pointing one way
 - **Business impact analysis:** each year, and when a process takes on or retires a function
 - **Any section:** a product substitution recorded in the Security Implementation Plan, for any product the section names

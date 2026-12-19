@@ -118,7 +118,7 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 *Traces to ID-1.2.1, ID-1.2.2, ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.1 to ID-2.2.4.*
 
-**Primary authenticators.** Every person authenticates with a hardware certificate, namely the CAC for DoD staff, performers, the CSSP, and penetration testers, and a partner PKI or ECA certificate for partners and vendors. Cloud sign-in uses Microsoft Entra certificate-based authentication, and data center sign-in uses Active Directory smart card logon. No user role has a password path. FIPS 140-3 validated hardware keys, namely YubiKey 5 FIPS Series keys, are used only for the cloud break-glass accounts under Section 11.
+**Primary authenticators.** Every person authenticates with a hardware certificate, namely the CAC for DoD staff, performers, the CSSP, and penetration testers, and a partner PKI or ECA certificate for partners and vendors. Cloud sign-in uses Microsoft Entra certificate-based authentication, and data center sign-in uses Active Directory smart card logon. No user role has a password path. SMS, voice, email, and Microsoft Authenticator are disabled in the tenant, so no weaker method can stand in for the certificate. FIPS 140-3 validated hardware keys, namely YubiKey 5 FIPS Series keys, are used only for the cloud break-glass accounts under Section 11.
 
 **Trusted certificate authorities.** Entra ID accepts a certificate only from an authority in its trust store, which [`external-trust.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/external-trust.yaml) lists with each authority's CRL and the group allowed to use it. DoD PKI authorities serve every user, ECA authorities serve only vendors, and the break-glass CA serves only the break-glass accounts. Entra ID checks each certificate against its authority's CRL and refuses an authority without one. The offline break-glass CA is the one exemption, because a recovery may have lost the server that publishes its CRL. A CAC finds its account by the principal name in the certificate, and an ECA certificate by its subject key identifier. Each vendor certificate therefore signs in one account only.
 
@@ -259,6 +259,7 @@ Each platform's built-in privileged roles are adopted first, and a role is refus
 | Operators | Operator roles and approval rights for AI agent actions | Quarterly | Fleet Operations' operations lead |
 | Partners | Every partner user | Quarterly | Each user's KESTREL sponsor |
 | External parties | CSSP analysts, penetration testers, and vendor engineers | Quarterly | The sponsor named in each agreement or case |
+| VDI host pools | Members of each pool's access package | Quarterly | The approver each pool's access package names |
 | Team members | Analysts, developers, data scientists, and data engineers, including developers' approval of the coding agent's merge requests | Semiannually | Each team's product owner |
 | Workloads and agents | Service accounts, workload identities and their vault grants and Azure roles, the pipeline runners' scopes, and AI agents | Semiannually | Each owning team lead, with the Platform Team for the pipelines |
 | Training platform | Every group and identity reaching the training workspace, its compute, its snapshot and output stores, and the model registry's write permission, from the [training access register](https://github.com/jessestarkey/Kestrel/blob/main/infra/pipeline/training.yaml) | Semiannually | The ML Team lead, with the ISSO |
@@ -352,7 +353,7 @@ People hold no role that reads a vault secret, since the Key Vault role separati
 | Tier 1 | The cloud hub and spokes, every cluster, the data center and alternate site servers, the network fabric, and the security monitoring platform |
 | Tier 2 | VDI desktops and ground control station workstations |
 
-Tier 0 roles may be activated only by the Platform Team's named Tier 0 administrators, for up to one hour. Activation works only from the Windows 11 privileged access workstations in the data center and at the alternate site. Tier 1 roles may be activated by each team's named administrators for that team's own systems, from the platform Azure Virtual Desktop host pool, for up to four hours. Entra Privileged Identity Management activates cloud roles, and CyberArk Privileged Access Manager brokers, vaults, and records every on-premises and fleet session. No privilege is standing.
+Tier 0 roles may be activated only by the Platform Team's named Tier 0 administrators, for up to one hour, and each activation is approved by a second Tier 0 administrator. Activation works only from the Windows 11 privileged access workstations in the data center and at the alternate site. Tier 1 roles may be activated by each team's named administrators for that team's own systems, from the platform Azure Virtual Desktop host pool, for up to four hours. Entra Privileged Identity Management activates cloud roles, and CyberArk Privileged Access Manager brokers, vaults, and records every on-premises and fleet session. No privilege is standing.
 
 **Administrative origin and credential isolation.** Each tier's administrators hold a separate account for that tier. Conditional Access blocks a Tier 0 account's sign-in from any device but a privileged access workstation, and a Tier 1 account's from any device but the platform VDI pool. Each device must be compliant, joined the way its build joins it, and named with its build's prefix, which only the Tier 0 build process assigns. In Active Directory, an enforced authentication policy silo gives Tier 0 accounts a Kerberos ticket only on the PAWs, the Tier 0 servers, and the domain controllers, for at most four hours. Tier 0 accounts are also in Protected Users. The PAWs carry the Windows 11 STIG, no mail client or office suite, a browser limited to administrative sites, and outbound traffic limited to Tier 0 networks, the resolvers, and HTTPS.
 
@@ -371,7 +372,7 @@ Defender for Identity and Splunk alert on delegation granted to an account, a ch
 - Entra PIM for Groups governs the role-assignable administrative groups, and PIM for Azure resources governs Owner, User Access Administrator, and Contributor at the KESTREL management group. Every activation needs a justification and a fresh certificate sign-in, and ends on its own when its window closes.
 - Eligibility lasts at most 90 days, so an assignment the quarterly privileged access review does not renew lapses. An active assignment, made only by a Tier 0 administrator in an emergency, lasts at most 15 days.
 - Each class of built-in account has its own CyberArk safe. Its users connect only through the session manager, which injects the credential and records the session, and they never see the password. The central policy manager rotates the account after each use.
-- The HSM, PKI, backup, and logging safes need a second person: one of the safe's approvers, never one of its users, approves each request first. ISSOs can watch any privileged session live from the PVWA and end it.
+- The HSM, PKI, directory, Tier 0 state, backup, logging, and vendor support safes need a second person: one of the safe's approvers, never one of its users, approves each request first. ISSOs can watch any privileged session live from the PVWA and end it.
 
 CyberArk's Master Policy, which turns on dual control, exclusive one-time access, session isolation, and recording for the whole vault, is not reachable through its REST API. A Tier 0 administrator sets it in the console under a change record, and the quarterly privileged access review confirms each rule against the file. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_privileged.py) confirms the file still matches this section.
 
@@ -527,11 +528,17 @@ Built-in roles not adopted:
 
 ## Compliance Verification Cross-Reference
 
-AMP Compliance Verification (ID-5.2) compares the identity provider's and the privileged access platform's running configuration with this plan each month.
+*Traces to ID-5.2.1 and ID-5.2.2.*
 
-**AMP-to-Configuration Reconciliation record location:** The identity posture dashboard in Splunk, with each month's variance report attached to the ID-5.2 story in Jira.
+AMP Compliance Verification (ID-5.2) holds each value this plan sets three ways: what the plan says, what the repository configures, and what the running systems export. The [determinations](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/amp-reconciliation.yaml) name each value, the sentence that states it here, the file that configures it, and the export that shows it running.
 
-**Open compliance findings tracker:** Jira, with each finding that cannot close within 30 days carried into the POA&M in eMASS.
+**On every change.** The [reconciliation](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/amp_reconcile.py) runs in the Validate infrastructure workflow. It fails when a sentence it relies on leaves this plan, or when this plan and the repository disagree with no open variance recording it.
+
+**Each month.** A Tier 0 administrator runs it against four exports, from a privileged access workstation: ScubaGear's provider settings for Entra ID, the entitlement management assignment policies from Microsoft Graph, the CyberArk safes and their members, and the domain password policy. It compares Conditional Access sessions, PIM activation, approval, and eligibility, the disabled methods, the Global Administrator holders, safe rotation and dual control, domain lockout, and access package reviews. The ground control stations' account settings join when the fleet integrates in Phase 3. The ISSM reads each month's variance report, which is attached to that month's cycle issue in Jira.
+
+**AMP-to-Configuration Reconciliation record location:** Each month's variance report, attached to the ID-5.2 cycle issue in Jira.
+
+**Open compliance findings tracker:** The [variance register](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/amp-variances.yaml). Each variance has a named owner and 30 days to close, by fixing the configuration or by revising this plan through the Configuration Control Board. One still open after 30 days is escalated to the ISSM, who carries it into the POA&M in eMASS or sends it to the Risk Acceptance Process (`RK-1.4`). A check fails on a variance past 30 days with neither.
 
 ---
 

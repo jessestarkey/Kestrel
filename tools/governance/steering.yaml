@@ -1,0 +1,177 @@
+# KESTREL's security steering committee. GV-1.4.1 to GV-1.4.3, under Section 3 of the
+# Governance Program Charter.
+#
+# This file holds the committee's charter terms, its decision authority, and its decision
+# and action log. The log stands in for the committee's Jira Service Management queue, and
+# it is the Governance Decision/Action Item Tracking that the risk register, the supplier
+# register, the AI/ML Governance Review Board, and the Configuration Control Board name as
+# their escalation path. check_steering.py holds the file to the charter, the risk
+# appetite statement, and every register that escalates here, and wiki.py writes the
+# charter's Section 3 tables from it.
+#
+# An item looks like this:
+#   - id: GOV-2028-001
+#     kind: decision                  # decision or action
+#     title: What was decided, or what must be done, in one sentence
+#     source: { kind: supplier, ref: SCRM-4 }   # a source kind below, and the record there
+#     opened: SC-2028-01              # the meeting that opened it, or interim
+#     owner: Dana Whitfield           # a named person, never a team
+#     owner_role: program manager
+#     due: 2029-03-31
+#     status: open                    # open or closed
+#     closed: SC-2028-02              # the meeting that closed it, for closed
+#     outcome: What the committee decided, or what was done
+#     acceptance: ACC-2028-003        # when the item resolves into an accepted risk (RK-1.4)
+#
+# NOTIONAL: KESTREL is fictional. Names, thresholds, and decisions are invented.
+
+# GV-1.4.1. Standing membership by position, so a change of holder needs no change here.
+charter:
+  purpose: Settle what one team or the Configuration Control Board cannot, namely cross-team disputes over security work, risk questions above the board, and schedule conflicts with security work
+  chair: program manager
+  alternate_chair: chief engineer
+  members:
+    - { position: program manager, role: "Chairs the committee and owns the decision" }
+    - { position: chief engineer, role: "Alternate chair, and chairs the Configuration Control Board" }
+    - { position: PMO ISSE, role: "Ties each decision to the SADD and the CCSD, and holds the AO's delegation for the lowest risk bands" }
+    - { position: ISSM, role: "Brings the risk register, the POA&M, and incidents, and advises the AO" }
+    - { position: team leads, role: "Each performer team's lead, who commits the team's capacity" }
+    - { position: intelligence mission leads, role: "Speak for the mission processes and the information they own" }
+  team_leads: [Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Mission Team 1, Mission Team 2, Security Team]
+  # A quorum is the chair or the alternate, the PMO ISSE, the ISSM, and half the team leads.
+  quorum:
+    one_of: [program manager, chief engineer]
+    all_of: [PMO ISSE, ISSM]
+    team_leads_fraction: 0.5
+  # Authorities the AO keeps, which the committee may recommend on but never decides, so
+  # no committee decision has to be unwound later.
+  ao_retains:
+    - Accepting any risk the acceptance ladder gives the AO
+    - The authorization decision and its conditions
+    - Any change to the authorization boundary
+    - Changing the CCSD's categorization or tailoring
+    - The delegation that lets the PMO ISSE accept the lowest bands
+  # The program's other decision forums, and how each relates to the committee.
+  forums:
+    - { forum: The government AO, relationship: "The committee advises the AO through the ISSM and the PMO ISSE, and records each recommendation as a decision item" }
+    - { forum: Configuration Control Board, relationship: "Escalates disputes it cannot settle and changes needing a risk acceptance above Low. The committee ratified the board's charter at its first meeting" }
+    - { forum: AI/ML Governance Review Board, relationship: "Reports its decisions each quarter and escalates conditions past due" }
+    - { forum: SCRM team, relationship: "Escalates a supplier finding the supplier will not close" }
+    - { forum: Weekly remediation forum, relationship: "Escalates a deviation from the remediation ranking it cannot approve, under Section 5 of the Risk Management Program Charter" }
+    - { forum: Risk register quarterly review, relationship: "Reports the register each quarter and escalates what the review cannot settle" }
+
+# GV-1.4.2. The standing cadence, the path between meetings, and the decision tiers.
+cadence:
+  meets: monthly
+  out_of_cycle_business_days: 2
+  between_meetings: The ISSM brings an item that cannot wait to the chair, who calls an out-of-cycle meeting within two business days. A risk acceptance never waits for a meeting, since it goes straight to its authority under the Risk Acceptance Process.
+
+authority:
+  # Risk follows the acceptance ladder in tools/risk/appetite.yaml, which governs on any
+  # conflict. The committee accepts no risk itself.
+  risk:
+    decides: Treatment priority and resourcing for any risk on the register
+    recommends_to_ao: Accepting any risk the ladder gives the AO
+    accepts: none
+  schedule:
+    decides_up_to_days: 30
+    above: Recommended to the AO when the authorization depends on the deliverable, and decided by the committee otherwise
+  cost:
+    # Notional. The program manager's own reprogramming authority within the program's budget.
+    decides_up_to_usd: 250000
+    above: Referred to the program manager's acquisition chain, since the AO decides no funding
+  never_decides:
+    - Accepting risk, which belongs to the AO and the PMO ISSE under the Risk Acceptance Process
+    - Changing the CCSD's categorization or tailoring
+    - Overriding a Certification to Field decision
+
+# Where items come from. Each register named here escalates to this log, and the check
+# confirms each of its escalations has an item.
+sources: [supplier, risk-register, ai-board, ccb, exception, remediation-ranking, threat-brief, charter]
+
+# GV-1.4.3. Meetings, oldest first. Each lists every item still open when it met, so no
+# open item is dropped between meetings.
+meetings:
+  - id: SC-2028-01
+    date: DATE-PENDING
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team, intelligence mission leads]
+    carried: [GOV-2028-001, GOV-2028-002, GOV-2028-003, GOV-2028-004]
+    dashboard: Read the leadership posture dashboard for the month, under GV-1.4.4
+
+items:
+  # Four supplier findings the SCRM team escalated before the committee was chartered. The
+  # program manager decided each as interim chair, and the first meeting ratified them.
+  - id: GOV-2028-001
+    kind: decision
+    title: The aircraft manufacturer will not deliver a flight control firmware SBOM before the 2028 production block
+    source: { kind: supplier, ref: SCRM-4 }
+    opened: interim
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2027-09-30
+    status: closed
+    closed: SC-2028-01
+    outcome: Kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives. Ratified at the first meeting.
+  - id: GOV-2028-002
+    kind: action
+    title: The PSO's review of Nozomi Networks' foreign parent with DCSA, which passed its 2028-05-31 date without a result
+    source: { kind: supplier, ref: SCRM-15 }
+    opened: interim
+    owner: Nadia Okafor
+    owner_role: supply chain lead, with the PSO
+    due: 2029-03-31
+    status: open
+    outcome: The first meeting kept the sensors passive and re-dated the review, and the supply chain lead reports the PSO's progress at each meeting.
+  - id: GOV-2028-003
+    kind: action
+    title: Infoblox's answer on a hashed NIOS SBOM, which passed its 2028-06-30 date
+    source: { kind: supplier, ref: SCRM-11 }
+    opened: interim
+    owner: Nadia Okafor
+    owner_role: supply chain lead
+    due: 2029-02-28
+    status: open
+    outcome: The first meeting kept the hash check at install and the manual SBOM match, and asked the contracting officer to cite the SBOM clause in writing.
+  - id: GOV-2028-004
+    kind: action
+    title: CyberArk and Palo Alto Networks now share a parent, so one company is behind both the firewalls and privileged access
+    source: { kind: supplier, ref: SCRM-16 }
+    opened: interim
+    owner: Nadia Okafor
+    owner_role: supply chain lead
+    due: 2029-06-30
+    status: open
+    outcome: Kept the award. The finding stays open until the dependency map records the concentration's treatment under GV-3.3.2.
+  # The first meeting's own business.
+  - id: GOV-2028-005
+    kind: decision
+    title: Ratify the Configuration Control Board's charter, approved by the program manager in 2027 pending this committee
+    source: { kind: ccb, ref: Governance Program Charter Section 4 }
+    opened: SC-2028-01
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2029-02-28
+    status: closed
+    closed: SC-2028-01
+    outcome: Ratified with no change to membership, cadence, or approval scope.
+  - id: GOV-2028-006
+    kind: decision
+    title: Adopt the committee's charter, cadence, and decision tiers, and recommend them to the AO for concurrence
+    source: { kind: charter, ref: Governance Program Charter Section 3 }
+    opened: SC-2028-01
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2029-02-28
+    status: closed
+    closed: SC-2028-01
+    outcome: Adopted, and sent to the AO through the ISSM for concurrence.
+  - id: GOV-2028-007
+    kind: action
+    title: The threat model POA&M item is Delayed after two rebaselines, and the seven platform models it needs are not yet modeled
+    source: { kind: risk-register, ref: RISK-2028-003 }
+    opened: SC-2028-01
+    owner: Jordan Ellery
+    owner_role: PMO ISSE
+    due: 2029-02-28
+    status: open
+    outcome: The committee moved two ML Team engineers to the models for one sprint. The PMO ISSE reports the count of models still open at each meeting.
