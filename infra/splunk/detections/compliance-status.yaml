@@ -1,0 +1,41 @@
+# Technical control compliance status. CO-1.2.1 and CO-1.2.2, under ConMon Sections 2 and 4
+# and infra/compliance/schedule.yaml.
+#
+# The compliance status job writes one line per asset and baseline each hour, one per rule
+# that newly fails or is resolved, and one per asset with no result inside its window. A
+# newly failing rule goes to the asset's owning team, and only on the transition, so a
+# standing failure already tracked in the finding register raises nothing new. A stale
+# asset goes to the surface's owner, since a scanner that stopped reporting otherwise
+# shows a clean view.
+detections:
+  - name: Compliance rule newly failing
+    description: A rule that passed on an asset's last evaluation now fails, or a rule failing on its first evaluation, against the asset's STIG, benchmark, or policy baseline. The owning team restores the setting or records a disposition in the compliance finding register by the configuration monitoring deadline for its severity. Fleet equipment is corrected only in a maintenance window.
+    search: >-
+      index=azure sourcetype="kestrel:compliance:status" kind=alert
+      | stats latest(transition) AS transition latest(severity) AS finding_severity latest(surface) AS surface values(rule) AS rules count AS rule_count BY asset baseline owner_team
+      | eval owner_queue="asset-owners", kestrel_queue=owner_queue
+    severity: medium
+    security_domain: endpoint
+    queue: owner
+    schedule: "17 * * * *"
+    earliest: -70m
+    suppress_fields: [asset, baseline]
+    drilldown:
+      name: The asset's compliance status over the last week
+      search: index=azure sourcetype="kestrel:compliance:status" asset="$asset$" earliest=-7d
+
+  - name: Compliance result stale
+    description: An asset in the inventory has no compliance result inside its surface's window, so its status view would read clean without being checked. The surface's owner restores the scan or the export, or confirms the asset was retired.
+    search: >-
+      index=azure sourcetype="kestrel:compliance:status" kind=stale
+      | stats latest(last) AS last_result latest(window_hours) AS window_hours BY asset surface owner_team
+      | eval owner_queue="asset-owners", kestrel_queue=owner_queue
+    severity: low
+    security_domain: endpoint
+    queue: owner
+    schedule: "17 */4 * * *"
+    earliest: -4h
+    suppress_fields: [asset, surface]
+    drilldown:
+      name: The asset's compliance results over the last month
+      search: index=azure sourcetype="kestrel:compliance:status" asset="$asset$" earliest=-30d

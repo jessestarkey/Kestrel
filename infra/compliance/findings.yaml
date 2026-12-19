@@ -1,0 +1,33 @@
+# Non-compliant findings from technical control compliance monitoring. CO-1.2.3, under
+# ConMon Section 4.
+#
+# Every rule status.py reports failing on a surface in schedule.yaml is tracked here to a
+# disposition: fixed, deviated, or accepted. This file builds no second plan of action. A
+# finding that will not close by its deadline binds to the POA&M item that owns it, and
+# that item holds the corrective action and milestones. ASD STIG findings in fielded
+# first-party applications are tracked by STIG Risk Tracking instead, in
+# infra/policy/asd-stig/register.yaml.
+#
+# The deadline is the first-seen time plus the fix_within_hours that the configuration
+# monitoring register sets for the finding's severity. check.py holds every entry to
+# these rules.
+#
+# An entry looks like this:
+#   - id: CF-2029-001
+#     asset: dc-app-01                 # as status.py keys it
+#     surface: hosts                   # a surface in schedule.yaml
+#     baseline: xccdf_mil.kestrel_profile_rhel9_stig 0.1.82
+#     rule: the rule identifier in the result
+#     severity: medium                 # high, medium, or low
+#     owner_team: Platform Team
+#     first_seen: 2029-01-05T04:00:00Z
+#     disposition: open                # open, fixed, deviated, or accepted
+#     fixed: { date, verified_by: an ISSO by name, method: rescan }
+#     deviation_ref: hardening-waivers:HW-001   # a register in tools/exceptions/register.yaml and its entry
+#     acceptance: ACC-2029-001         # a granted entry in tools/risk/acceptances.yaml
+#     poam: POAM-2029-001              # an open POA&M item, once it will miss its deadline
+#
+# The register starts empty. The only STIG results so far come from the DI-3.1.2 trial
+# against a container, whose four failures belong to the test host rather than a server
+# KESTREL runs. Each server is tracked here from its first scheduled scan.
+findings: []

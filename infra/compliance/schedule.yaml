@@ -1,0 +1,101 @@
+# KESTREL's technical control compliance monitoring. CO-1.2.1 to CO-1.2.3, under ConMon
+# Sections 2 and 4.
+#
+# The configuration monitoring register (infra/drift/monitoring.yaml) finds departures
+# from each baseline and routes them as they happen. This file adds the compliance view
+# above it. It names every surface KESTREL evaluates, the baseline and tool that evaluate
+# it, how often, and the machine-readable result each evaluation leaves. status.py takes
+# those results into one compliance status store keyed to the asset and its baseline. It
+# flags an asset that has not reported inside its window, and alerts the owner when a rule
+# that passed now fails. findings.yaml then tracks each non-compliant finding to a
+# disposition. check.py holds this file to the ConMon, the baselines, and the inventory.
+#
+# NOTIONAL: KESTREL is fictional.
+
+job:
+  runs: hourly, as the last step of the configuration drift job on the key import host, which already exports the policy states and checklists
+  playbook: infra/ansible/verify-configuration-drift.yml
+  store: /var/lib/kestrel/compliance-status.json
+  result_file: /var/log/kestrel/compliance-status.json
+  sourcetype: "kestrel:compliance:status"
+
+# The machine-readable formats status.py reads. A rendered report is never ingested, since
+# only the raw result carries the rule identifiers a comparison depends on.
+formats:
+  arf: XCCDF 1.2 results inside an ARF file, from an ACAS SCAP audit or an OpenSCAP scan
+  cklb: A STIG Manager checklist export, with the reviews the ISSOs accepted
+  policy-states: Azure Policy compliance states from Azure Resource Graph, compliant and not
+  kube-bench: kube-bench JSON output from each node pool
+  manual: A result the owning team enters by hand after a maintenance window, in the store's own shape
+
+# Each surface, in the order the job runs them. conmon names the row of the ConMon's
+# monitoring frequency table the surface runs under, and frequency repeats that row. window_hours is how long an asset may go without a result
+# before it reads stale, the frequency plus a margin for a run that failed and retried.
+surfaces:
+  - id: cloud
+    what: Every Azure resource in the KESTREL management group
+    tool: Azure Policy, read from Azure Resource Graph, and Defender for Cloud CSPM
+    baseline: infra/policy
+    format: policy-states
+    query: infra/compliance/queries/policy-compliance.kql
+    conmon: Configuration and policy checks in the cloud
+    frequency: Continuous, with results every 24 hours
+    window_hours: 26
+    assets: { types: ['microsoft.*'] }
+    owner: Platform Team
+  - id: containers
+    what: The node pools of every AKS cluster, against the CIS Kubernetes benchmark
+    tool: kube-bench, as a weekly job and on every node image build
+    baseline: infra/landing-zone/modules/aks
+    format: kube-bench
+    conmon: Container and benchmark checks
+    frequency: On every build, and every 24 hours on running clusters
+    window_hours: 26
+    assets: { types: [microsoft.containerservice/managedclusters] }
+    owner: Platform Team
+  - id: hosts
+    what: Every on-premises server, VDI session host, and network device, against its DISA STIGs
+    tool: ACAS authenticated scans with DISA SCAP benchmarks, OpenSCAP where ACAS has no benchmark, and manual reviews for devices no benchmark covers, all reviewed and accepted by the ISSOs in STIG Manager
+    baseline: infra/ansible/roles/stig_rhel9
+    # The DISA SCAP benchmark for each STIG, whose version every result records. A device
+    # class with no benchmark, such as the firewalls, is a manual review under
+    # infra/network/device-baselines.yaml.
+    content: DISA SCAP benchmarks for RHEL 9 and Windows Server 2022
+    # STIG Manager's checklist export is the record, since it holds the ISSOs' accepted
+    # reviews. An OpenSCAP ARF read directly, such as from an image build, lands on the
+    # same surface.
+    format: cklb
+    conmon: Authenticated vulnerability scans of on-premises hosts
+    frequency: Every 7 days
+    window_hours: 192
+    assets: { classes: [rhel-server, windows-server, network-device] }
+    owner: Platform Team
+  - id: fleet
+    what: Aircraft, ground control stations, and fleet OT equipment, against each manufacturer's baseline
+    tool: The manufacturer's baseline check, run by Fleet Operations in a maintenance window
+    baseline: Each manufacturer's baseline, held by Fleet Operations under DI-4.7
+    format: manual
+    conmon: Fleet baseline checks
+    frequency: In each maintenance window, and on each landed aircraft before its next flight
+    # Never scanned in flight, so there is no fixed window. A result is due after every
+    # maintenance window, which Fleet Operations' maintenance records show.
+    window_hours: null
+    assets: { classes: [aircraft, ground-control-station, ot-device] }
+    owner: Fleet Operations
+    # Drift on fleet equipment alerts the owner and stops there. Nothing corrects it
+    # automatically, since its change window is a maintenance window (CO-1.2.2).
+    automated_correction: false
+
+# CO-1.2.2. Who is alerted, and when. A transition alerts the asset's owning team, not the
+# Security Team, which sees every transition in the status view instead.
+alerts:
+  on: [passed-now-fails, new-rule-fails]
+  route_to: owning team
+  detection: Compliance rule newly failing
+
+# CO-1.2.3. How a result's severity sets the remediation deadline. A DISA category maps to
+# the configuration monitoring register's severity, whose fix_within_hours is the deadline.
+severity:
+  high: high
+  medium: medium
+  low: low

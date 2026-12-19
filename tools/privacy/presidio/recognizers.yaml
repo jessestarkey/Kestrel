@@ -1,0 +1,18 @@
+# KESTREL's own Presidio recognizers, added to the predefined ones. DA-1.7.1 and AI-2.3.
+#
+# Presidio has no recognizer for the DoD ID number, the ten-digit identifier on every CAC.
+# Any ten-digit number scores at the release threshold, since a false positive costs one
+# masked number while a miss releases an identifier. Nearby context words raise the score.
+recognizers:
+  - name: DoD ID number recognizer
+    supported_entity: DOD_ID_NUMBER
+    supported_language: en
+    patterns:
+      - name: Ten digits
+        regex: "\\b\\d{10}\\b"
+        score: 0.5
+    context:
+      - EDIPI
+      - DoD ID
+      - DODID
+      - CAC

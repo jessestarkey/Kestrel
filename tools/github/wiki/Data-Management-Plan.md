@@ -155,7 +155,7 @@ It never covers personal accounts, devices KESTREL does not own, or the content 
 
 ## 4. Rights Management and Release Review
 
-*Traces to DA-1.6.1 and DA-1.7.1.*
+*Traces to DA-1.6.1, DA-1.7.1, and DA-1.7.3.*
 
 **Rights by document type.** Purview Information Protection, in KESTREL's Microsoft 365 DoD tenant, wraps documents that leave KESTREL.
 
@@ -165,14 +165,40 @@ It never covers personal accounts, devices KESTREL does not own, or the content 
 | Machine-readable detections released to a partner | No. The partner's systems consume them under the release review and the memorandum of agreement. | Not applicable |
 | Any document inside KESTREL | No. The access policy in Section 1 protects it. | Not applicable |
 
-**Release datasets.** KESTREL releases no datasets outside the program today. Partner products and IL6 baselines are released under their own reviews. A first dataset release needs this plan revised first. It also needs the privacy officer's and the foreign disclosure officer's approval, and a re-identification test.
+**Release datasets.** *Traces to DA-1.7.1.* KESTREL releases no datasets outside the program today. Partner products and IL6 baselines are released under their own reviews. Every CCSD row nonetheless has its release decision in advance, held in [`release.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/release.yaml) and [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/plans.py) into the table below. A row with no technique on record cannot be released, so a new row needs its decision here first. Where a row holds imagery or text of people, it uses the technique the privacy officer approved for dev/test data in the AISP, rather than a second one. Free text, imagery, and geospatial detail are the likeliest paths to re-identification, so each releasable row treats all three.
 
-| Data in a future release | Technique | Utility floor |
-|---|---|---|
-| Identifying text | Removal and masking, with Presidio | Labels, times, and places kept |
-| Imagery with people | Blurring or cropping people, with the person-detection model | Vehicles, equipment, and terrain left clear |
+<!-- release-tiers:start -->
+| CCSD row | Released as a dataset | Data | Technique | Parameters | Utility floor |
+|---|---|---|---|---|---|
+| 1 | Yes | Imagery | Blurring or cropping people, as the AISP sets for imagery copied into dev/test data or a partner release | Every person the person-detection model finds at a confidence of 0.30 or above is blurred with a kernel no face survives, or cropped out. A Data Team reviewer does this until the model is certified in Phase 3 | Vehicles, equipment, and terrain stay clear, and the cloud detection model's mean average precision on the blurred test set stays within 2 points of the unblurred set |
+| 1 | Yes | Collection metadata | Generalization | Sensor position and target coordinates rounded to 0.01 degree, and times to the hour | Region and time of day stay usable for training a partner's detector |
+| 2 | Yes | Detections | Removal and masking | Every detection of the person class is removed, with its image chip | Every vehicle, equipment, and structure detection is kept with its class and confidence |
+| 2 | Yes | Detection coordinates | Generalization | Rounded to 0.01 degree, and times to the hour | Detections can still be grouped by region and day |
+| 3 | Yes | Report text | Removal and masking, as the AISP sets for free-text fields in training records, such as analyst corrections and annotations | Presidio replaces PERSON, EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, and the DoD ID number with the entity type, at a score of 0.5 or above | Labels, timestamps, and object classes are kept, and no more than 1 in 100 sampled records loses a label to a false positive |
+| 3 | Yes | Places named in reports | Generalization | Coordinates and grid references rounded to 0.01 degree, and street addresses removed | Labels, times, and places at district level are kept |
+| 4 | No | All | Not released. Partner releases are products under the foreign disclosure officer's own review, not datasets | Not applicable | Not applicable |
+| 5 | No | All | Not released. Collection requests and mission plans would reveal where and when KESTREL collects | Not applicable | Not applicable |
+| 6 | No | All | Not released. Command and control data is never released, since it protects the command link | Not applicable | Not applicable |
+| 7 | Yes | Training imagery | Blurring or cropping people, as the AISP sets for imagery copied into dev/test data or a partner release | Every person the person-detection model finds at a confidence of 0.30 or above is blurred with a kernel no face survives, or cropped out. A Data Team reviewer does this until the model is certified in Phase 3 | Vehicles, equipment, and terrain stay clear, and the cloud detection model's mean average precision on the blurred test set stays within 2 points of the unblurred set |
+| 7 | Yes | Annotations and corrections | Removal and masking, as the AISP sets for free-text fields in training records, such as analyst corrections and annotations | Presidio replaces PERSON, EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, and the DoD ID number with the entity type, at a score of 0.5 or above | Labels, timestamps, and object classes are kept, and no more than 1 in 100 sampled records loses a label to a false positive |
+| 8 | No | All | Not released. Trained models leave only through Certification to Field and the IL6 baseline review, not as datasets | Not applicable | Not applicable |
+| 9 | No | All | Not released. Source code is released only under the program's own software release process | Not applicable | Not applicable |
+| 10 | No | All | Not released. Signed releases go to the fleet and the IL6 enclave under their own reviews | Not applicable | Not applicable |
+| 11 | No | All | Not released. Configuration baselines would map the boundary for an attacker | Not applicable | Not applicable |
+| 12 | No | All | Not released. Credentials and security configuration are never released | Not applicable | Not applicable |
+| 13 | No | All | Not released. Key material is never released | Not applicable | Not applicable |
+| 14 | No | All | Not released. Security telemetry goes only to the cyber defense service provider, under its agreement | Not applicable | Not applicable |
+| 15 | No | All | Not released. Account records are released only as the Privacy Act and the system of records notice allow, never as a dataset | Not applicable | Not applicable |
+| 16 | Yes | Maintainer names and notes | Removal and masking, as the AISP sets for free-text fields in training records, such as analyst corrections and annotations | Presidio replaces PERSON, EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, and the DoD ID number with the entity type, at a score of 0.5 or above | Labels, timestamps, and object classes are kept, and no more than 1 in 100 sampled records loses a label to a false positive |
+| 16 | Yes | Airframe and part identifiers | Generalization | Tail numbers replaced with a release-specific index, and dates to the month | Failure modes, part types, and flight hours are kept for reliability analysis |
+| 17 | No | All | Not released. A backup copy is released only as its source row allows, never as a copy | Not applicable | Not applicable |
+| 18 | No | All | Not released. Service desk records are not released, since their free text cannot be de-identified with confidence | Not applicable | Not applicable |
+<!-- release-tiers:end -->
 
-The privacy officer's approved techniques already apply to training and test data, as the AISP sets out.
+**Releasing a dataset.** A [release gate](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/release.py) decides each release manifest, and it refuses a release unless six conditions hold. First, every row in the dataset is releasable. Second, the techniques applied are exactly the ones its row sets. Third, the basis for disclosure is recorded, stating why the technique and parameters suffice for this recipient. Fourth, a motivated-intruder re-identification test is filed. Fifth, every record's provenance verified at the partner-release point. Sixth, the privacy officer and the foreign disclosure officer each approved before release. Text is de-identified with Presidio, using the program's own recognizer for the DoD ID number alongside Presidio's own.
+
+**Publicly accessible content.** *Traces to DA-1.7.3.* KESTREL's only public content is its scope listing on the DoD Vulnerability Disclosure Program. The program manager designates the PMO ISSE as the only poster, after the public release, OPSEC, and foreign disclosure briefing. Every item passes the OPSEC program manager's review and the foreign disclosure officer's review before it is posted or changed. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/check_public.py) scans each item for CUI markings, private addresses, internal host names, cloud identifiers, aircraft or payload detail, and the names of program staff. The PMO ISSE rechecks every posted item each year, and removes anything nonpublic found, recording what was removed in the [register](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/public-content.yaml).
+
 
 ---
 

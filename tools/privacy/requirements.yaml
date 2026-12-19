@@ -1,0 +1,202 @@
+# KESTREL's privacy requirements for the ML system. AI-1.2.1 to AI-1.2.3, under AISP
+# Section 1 and the Privacy Program Charter and Policy.
+#
+# The file has four parts. regimes names each body of law or terms that applies to data
+# a model reads. categories names each kind of data a model trains on or takes at
+# inference, with the CCSD rows it holds, the use cases that read it, the authority and
+# purpose that permit the use (PT-2, PT-3), and its de-identification technique (SI-19).
+# requirements numbers what the ML system must satisfy, each tied to its regimes and
+# categories. baseline records the approved version and a digest of the other three
+# parts, so a requirement cannot change without a new approval.
+#
+# check_requirements.py derives which categories hold personal information from the
+# label set and the PIA, and fails when the file disagrees with them or with the use case
+# inventory. plans.py writes AISP Section 1's requirement list and technique table from
+# this file. After an approved change, record the new version and its digest with
+# python tools/privacy/check_requirements.py --digest.
+#
+# NOTIONAL: KESTREL is fictional. Names are invented.
+
+baseline:
+  version: '1.0'
+  digest: 4d73f24221dc8840bd578c6dc8f1695b278949bc474d95a6cc8f3aa35d2cde87
+  approved_by: Configuration Control Board, chaired by the chief engineer
+  decision: CCB-PENDING
+  approved: DATE-PENDING
+  # Each signatory reviewed the set before the board approved it. The privacy officer is
+  # required, since the PT-2 authority determination is theirs to confirm (AI-1.2.3).
+  signatories:
+    - { role: Privacy officer, holder: Mei Hartigan, required: true, confirms: The authority and purpose for each category, and every requirement }
+    - { role: Program legal counsel, holder: Samuel Okafor, required: true, confirms: The authorities each category cites }
+    - { role: ML Team lead, holder: Ingrid Solberg, required: true, confirms: That training and serving can meet each requirement and utility floor }
+    - { role: ISSM, holder: Marcus Oyelaran, required: true, confirms: That each requirement has a verifying outcome in the SIP }
+  # Work measured against the baseline: training set approvals, the training data
+  # controls, privacy-attack testing, and inference-time PII handling all cite this
+  # version. A superseded version stays listed with its digest.
+  history: []
+
+# Who decides an event-driven revision, and what triggers one (AI-1.2.1's ConMon). A
+# trigger opens a review by the privacy officer, and a change returns to the board.
+revision:
+  owner: Privacy officer
+  triggers:
+    - A new data source or feed that a model may read
+    - A new AI use case, or a change in a model's intended use
+    - A new CCSD information type, or a label change on a row in scope
+    - A PIA reassessment that changes a collection a category draws on
+
+regimes:
+  - id: privacy-act
+    name: Privacy Act of 1974, 5 U.S.C. 552a, under DoDI 5400.11
+    applies: Any record about a person, whether or not it is retrieved by identifier
+  - id: e-government-act
+    name: E-Government Act of 2002, Section 208
+    applies: Any category holding personal information, which the PIA must cover
+  - id: cui
+    name: CUI program, 32 CFR Part 2002, under DoDI 5200.48
+    applies: Every category, since all training and inference data is CUI
+  - id: vendor-rights
+    name: Payload vendor data rights terms
+    applies: Any category holding a payload vendor's data
+
+categories:
+  - id: mission-collection
+    name: Raw EO/IR and RF collection, and the training sets drawn from it
+    ccsd_rows: [1, 7]
+    personal: true
+    vendor: true
+    use_cases: [AIUC-001, AIUC-002, AIUC-003]
+    pia_collection: imagery
+    authority: 10 U.S.C. 113, for the mission's collection, as program counsel's finding on the PIA records
+    purpose: Detecting objects for the ISR mission. Training a detection model on the collection serves the same purpose, which the privacy officer recorded as compatible
+    technique: none
+    retained_under: PR-2
+  - id: devtest-imagery
+    name: Imagery copied into dev/test data or a partner release
+    ccsd_rows: [1, 4, 7]
+    personal: true
+    vendor: true
+    use_cases: [AIUC-003]
+    pia_collection: imagery
+    authority: 10 U.S.C. 113
+    purpose: Testing detection models, and releasing products to partners
+    technique: blurring-cropping
+    parameters: Every person the person-detection model finds at a confidence of 0.30 or above is blurred with a kernel no face survives, or cropped out. A Data Team reviewer does this until the model is certified in Phase 3
+    utility_floor: Vehicles, equipment, and terrain stay clear, and the cloud detection model's mean average precision on the blurred test set stays within 2 points of the unblurred set
+    set_with: Data Team, with the ML Team for the person-detection model
+  - id: training-text
+    name: Free-text fields in training records, such as analyst corrections and annotations
+    ccsd_rows: [3, 7]
+    personal: true
+    vendor: false
+    use_cases: [AIUC-001, AIUC-002]
+    authority: 10 U.S.C. 113
+    purpose: Labeling and correcting detections for training
+    # Rows 3 and 7 carry no General Privacy category, but an analyst's note can name a
+    # person, so the category is treated as personal.
+    why_personal: Free text can name a person or quote a contact detail, although the rows carry no privacy category
+    technique: removal-masking
+    parameters: Presidio replaces PERSON, EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, and the DoD ID number with the entity type, at a score of 0.5 or above
+    utility_floor: Labels, timestamps, and object classes are kept, and no more than 1 in 100 sampled records loses a label to a false positive
+    set_with: Data Team, with the ML Team
+  - id: finished-reports
+    name: Finished mission reports indexed for retrieval
+    ccsd_rows: [3]
+    personal: false
+    vendor: false
+    use_cases: [AIUC-004]
+    authority: 10 U.S.C. 113
+    purpose: Answering analyst questions from finished reports
+    technique: none
+  - id: mission-plans
+    name: Collection requests and mission plans
+    ccsd_rows: [5]
+    personal: false
+    vendor: false
+    use_cases: [AIUC-005]
+    authority: 10 U.S.C. 113
+    purpose: Proposing mission plans for an operator to approve
+    technique: none
+  - id: security-telemetry
+    name: Security alerts and the telemetry behind them
+    ccsd_rows: [14]
+    personal: true
+    vendor: false
+    use_cases: [AIUC-006]
+    pia_collection: telemetry
+    authority: 44 U.S.C. 3554
+    purpose: Attributing actions for security monitoring and investigation, the purpose the logon banner states
+    technique: none
+    retained_under: PR-9
+  - id: source-code
+    name: Source code, infrastructure code, and pipeline definitions
+    ccsd_rows: [9]
+    personal: false
+    vendor: false
+    use_cases: [AIUC-007]
+    authority: 10 U.S.C. 113
+    purpose: Proposing code changes for a developer to review
+    technique: none
+  - id: agent-user-notes
+    name: The coding agent's user notes, from Phase 3
+    ccsd_rows: [15]
+    personal: true
+    vendor: false
+    use_cases: [AIUC-007]
+    pia_collection: accounts
+    authority: 5 U.S.C. 301
+    purpose: Recalling one developer's preferences in that developer's own sessions
+    technique: none
+    retained_under: PR-10
+
+requirements:
+  - id: PR-1
+    text: No model is trained to identify, track, or re-identify individuals.
+    regimes: [privacy-act]
+    categories: [mission-collection, devtest-imagery]
+    verified_by: AI-5.6
+  - id: PR-2
+    text: A training set keeps imagery of people only where a detection task needs it.
+    regimes: [privacy-act]
+    categories: [mission-collection]
+    verified_by: AI-2.3
+  - id: PR-3
+    text: The privacy officer approves each new training set's handling, against this baseline's version, before training starts.
+    regimes: [privacy-act, e-government-act]
+    categories: [mission-collection, training-text]
+    verified_by: AI-2.3
+  - id: PR-4
+    text: The person-detection model's recall for people in a frame is at least 99%, with a target of 99.5%, since its misses decide what reaches dev/test data and partner releases.
+    regimes: [privacy-act]
+    categories: [devtest-imagery]
+    verified_by: AI-2.3
+  - id: PR-5
+    text: Removing a person's record later means retraining the model without it, not editing the weights.
+    regimes: [privacy-act]
+    categories: [mission-collection, training-text]
+    verified_by: AI-9.8
+  - id: PR-6
+    text: Payload Vendor A and Vendor B data never share a training set, and a training run reaches vendor data only with that vendor's rights.
+    regimes: [vendor-rights, cui]
+    categories: [mission-collection, devtest-imagery]
+    verified_by: DA-1.2
+  - id: PR-7
+    text: Free-text fields are masked with the technique this baseline sets before a training set is snapshotted.
+    regimes: [privacy-act, cui]
+    categories: [training-text]
+    verified_by: AI-2.3
+  - id: PR-8
+    text: Data collected for one purpose trains or feeds a model for another only after the privacy officer records the two purposes as compatible.
+    regimes: [privacy-act, e-government-act, cui]
+    categories: [mission-collection, devtest-imagery, training-text, security-telemetry, agent-user-notes]
+    verified_by: AI-1.1
+  - id: PR-9
+    text: AI-assisted triage reads account names only to attribute the events in an alert, and its summary never rates or profiles a person.
+    regimes: [privacy-act]
+    categories: [security-telemetry]
+    verified_by: AI-8.8
+  - id: PR-10
+    text: The coding agent recalls a developer's user notes only in that developer's sessions, and deletes them when the account is removed.
+    regimes: [privacy-act]
+    categories: [agent-user-notes]
+    verified_by: AI-8.15
