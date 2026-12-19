@@ -138,7 +138,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's RA-3 (partial) integration claim. Include fields for the source finding and the affected control, and populate the treatment decision from the SP 800-30/SP 800-39 response taxonomy of mitigate, accept, avoid, and transfer/share. Name the intake routes, such as STIG Risk Tracking and the sibling Emerging Technology Risk Assessment, and deduplicate on intake rather than at review.
+    - **Supplemental Guidance:** This activity carries the outcome's RA-3 (partial) integration claim. Include fields for the source finding and the affected control, and populate the treatment decision from the SP 800-30/SP 800-39 response taxonomy of mitigate, accept, avoid, and transfer/share. Name the intake routes, such as STIG Risk Tracking, the sibling Emerging Technology Risk Assessment, and Architecture Risk Tracking, whose threat model risks are entered here rather than in a register of their own. Deduplicate on intake rather than at review.
 
 - **RK-1.3.2: Risk Owner Assignment and Status Tracking**
     - **Description:** Assign every register entry a named individual accountable for its treatment and hold each entry's status current through that owner, rather than through a periodic sweep performed by the security organization on everyone's behalf.

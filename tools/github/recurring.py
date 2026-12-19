@@ -1122,7 +1122,7 @@ CYCLES = {
         'conmon': 'Periodic (Quarterly)',
         'team': 'Program Office (PMO ISSE)',
         'procedure': f'{WIKI}/Application-Security-Plan',
-        'scope': ('Run the architecture risk trend report, escalate each risk past its review date or above tolerance, and feed the accepted design risks to the program risk register.'),
+        'scope': ('Run the design risk trend report on the risk register, and bring each design risk past its review date or above tolerance to the quarterly review of the register for escalation.'),
         'triggers': 'a new accepted design risk or an expiring acceptance',
         'due': [('2029-Q1', '2029-01-01', '2029-03-31')],
     },

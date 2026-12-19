@@ -15,7 +15,7 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Procedure Version | 1.0 |
+| Procedure Version | 1.1 |
 | Date | 2028-09-29 |
 | Prepared By | Marcus Oyelaran, ISSM |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -29,6 +29,7 @@ This procedure sets how KESTREL receives every risk into one register, assigns i
 |---|---|---|---|
 | 0.1 | 2028-09-28 | KESTREL ISSM | Initial procedure for Configuration Control Board review |
 | 1.0 | 2028-09-29 | KESTREL ISSM | Approved by the board |
+| 1.1 | 2028-09-29 | KESTREL ISSM | A design risk from a threat model carries an architecture block, replacing the separate architecture risk register |
 
 ---
 
@@ -42,13 +43,13 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 
 *Traces to RK-1.3.1.*
 
-**What every entry carries.** An entry names the risk in one sentence and the source record it came from. It also carries the SCTM controls the risk bears on, the CCSD rows at risk, the likelihood, impact, and rating under the charter's Section 1, and a treatment. The treatment is one of the four responses in NIST SP 800-30 and SP 800-39: mitigate, accept, avoid, or transfer. Finally, each entry carries a named owner, a review date, a status, and the owner's dated status updates.
+**What every entry carries.** An entry names the risk in one sentence and the source record it came from. It also carries the SCTM controls the risk bears on, the CCSD rows at risk, the likelihood, impact, and rating under the charter's Section 1, and a treatment. The treatment is one of the four responses in NIST SP 800-30 and SP 800-39: mitigate, accept, avoid, or transfer. Finally, each entry carries a named owner, a review date, a status, and the owner's dated status updates. A design risk from a threat model also carries an architecture block: the model, its finding, the affected component, the disposition, and the compensating measures (`AP-5.1`).
 
 **The states.** An entry is open until its treatment is chosen. A mitigated or avoided risk is then treating, an accepted one is accepted, and a transferred one is escalated. An entry is closed once its treatment completes or the risk no longer exists, and a closed entry is never deleted.
 
 **The links.** A mitigated risk links to the POA&M items that answer it. An accepted risk links to its granted acceptance and carries the same score, so the register and the acceptance never disagree.
 
-**Intake.** Each source that finds risk has a named route into the register, so a risk reaches it whoever notices it first. The routes are threat models, the architecture risk register, STIG Risk Tracking, penetration tests, and the SAR. Continuous monitoring, AI certification acceptances, supply chain assessments, emerging technology assessments, and the monthly threat brief have routes too. The POA&M and the Risk Acceptance Process feed the register as well. The ISSM deduplicates at intake: a risk whose source record is already on the register updates that entry rather than opening a second.
+**Intake.** Each source that finds risk has a named route into the register, so a risk reaches it whoever notices it first. The routes are threat models, the design risks threat models accept, STIG Risk Tracking, penetration tests, and the SAR. Continuous monitoring, AI certification acceptances, supply chain assessments, emerging technology assessments, and the monthly threat brief have routes too. The POA&M and the Risk Acceptance Process feed the register as well. The ISSM deduplicates at intake: a risk whose source record is already on the register updates that entry rather than opening a second.
 
 ---
 
@@ -73,7 +74,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2028-09-28):
+**Open entries by rating and age** (as of 2028-09-29):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
@@ -112,9 +113,9 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2028-002 | Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing | poam, POAM-2028-003 | 2 x 3, Low | mitigate | Kendra Voss, ISSO, for the Security Team | POAM-2028-003 | 2029-03-31 | treating |
 | RISK-2028-003 | Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined | poam, POAM-2028-004 | 3 x 3, Moderate | mitigate | Jordan Ellery, PMO ISSE | POAM-2028-004 | 2029-03-31 | treating |
 | RISK-2028-004 | Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing | threat-model, TM-001 | 2 x 3, Low | mitigate | Owen Pritchard, Platform Team lead | POAM-2028-005 | 2029-03-31 | treating |
-| RISK-2028-005 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating | risk-acceptance, ACC-2028-001 | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-001 | 2029-02-28 | accepted |
-| RISK-2028-006 | Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends | risk-acceptance, ACC-2028-002 | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-002 | 2029-03-31 | accepted |
-| RISK-2028-007 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it | risk-acceptance, ACC-2028-003 | 2 x 4, Moderate | accept | Kendra Voss, ISSO, for the Security Team | ACC-2028-003 | 2029-03-31 | accepted |
+| RISK-2028-005 | A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating | architecture-risk, TM-001 stkestrelconfhomeva | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-001 | 2029-02-28 | accepted |
+| RISK-2028-006 | Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends | architecture-risk, TM-001 entra-id | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-002 | 2028-12-31 | accepted |
+| RISK-2028-007 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it | architecture-risk, TM-001 agw-dmz-edge | 2 x 4, Moderate | accept | Kendra Voss, ISSO, for the Security Team | ACC-2028-003 | 2028-09-30 | accepted |
 | RISK-2028-008 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade | risk-acceptance, ACC-2028-004 | 2 x 3, Low | accept | Marisol Vega, IT Operations lead | ACC-2028-004 | 2029-03-31 | accepted |
 <!-- register:end -->
 
@@ -122,7 +123,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 
 ## Approval
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, in [CCB-2027-141](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, in [CCB-2027-141](Configuration-Control-Board-Decision-Log). Version 1.1 was approved in CCB-2027-142.
 
 **Approval Date:** 2028-09-29.
 

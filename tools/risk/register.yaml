@@ -7,6 +7,9 @@
 # review date. It links to its POA&M items and risk acceptances by record ID, since the
 # POA&M lives in eMASS. check_register.py holds every entry to the procedure, and
 # register_report.py writes the register table and the population report on the page.
+# A design risk from a threat model also carries an architecture block, which
+# check_architecture.py holds to the models, and architecture_trend.py reports its
+# movement each quarter (AP-5.1). KESTREL keeps no separate architecture risk register.
 #
 # An entry looks like this:
 #   - id: RISK-2028-001
@@ -24,6 +27,12 @@
 #     escalated: { to: the provider or authority, ref: the record, date }   # only when program_owned is false
 #     poam: [POAM-2028-002]            # for mitigate
 #     acceptance: ACC-2028-001         # for accept
+#     architecture:                    # only for a design risk from a threat model (AP-5.1.1)
+#       threat_model: TM-001           # the model in threat-models/register.yaml
+#       finding: the finding's ID in that model's risk tracking
+#       component: the asset the finding is on, from the finding's ID
+#       disposition: accepted          # accepted, partially-mitigated, or deferred
+#       compensating: from the acceptance   # or a list, for a deferred risk
 #     opened: 2028-09-29
 #     review_date: 2029-03-31
 #     status: treating                 # open, treating, accepted, escalated, or closed
@@ -36,7 +45,7 @@
 # that entry rather than opening a second.
 intake:
   - { route: threat-model, from: Application Threat Modeling and AI Threat Modeling, outcomes: [AP-1.4, AI-1.7], how: "The PMO ISSE carries a finding not fixed by its due date, re-scored under the charter's Section 1" }
-  - { route: architecture-risk, from: Architecture Risk Tracking, outcomes: [AP-5.1], how: Each accepted design risk in the architecture risk register is entered here so the AO sees it }
+  - { route: architecture-risk, from: Architecture Risk Tracking, outcomes: [AP-5.1], how: Each design risk a threat model's gate accepted, partly mitigated, or deferred is entered here with an architecture block, rather than in a register of its own }
   - { route: stig, from: STIG Risk Tracking, outcomes: [AP-5.2], how: A finding held under a deviation past its first review }
   - { route: penetration-test, from: Penetration Testing, outcomes: [AP-3.5], how: Each finding the test report rates Moderate or above }
   - { route: assessment, from: The SCA's Security Assessment Report, outcomes: [RK-1.6], how: Each finding the SAR records, alongside its POA&M item }
@@ -46,7 +55,7 @@ intake:
   - { route: emerging-technology, from: Emerging Technology Risk Assessment, outcomes: [RK-1.9], how: Each risk the assessment of a new technology finds }
   - { route: threat-brief, from: The monthly threat brief, outcomes: [RK-2.2], how: Each new technique with no detection against an asset KESTREL runs }
   - { route: poam, from: The Plan of Action and Milestones, outcomes: [RK-1.8], how: Each item whose weakness poses a risk beyond its own fix, such as a slip against an ATO condition }
-  - { route: risk-acceptance, from: The Risk Acceptance Process, outcomes: [RK-1.4], how: Each granted acceptance, so the register shows what KESTREL carries }
+  - { route: risk-acceptance, from: The Risk Acceptance Process, outcomes: [RK-1.4], how: Each granted acceptance not already entered through another route, so the register shows what KESTREL carries }
 
 # RK-1.3.3. The register is worked each quarter with the owners present. The first review
 # falls in the first quarter of 2029, and each later one within three months of the last.
@@ -132,7 +141,7 @@ risks:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
   - id: RISK-2028-005
     risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
-    source: { route: risk-acceptance, ref: ACC-2028-001 }
+    source: { route: architecture-risk, ref: TM-001 stkestrelconfhomeva }
     controls: [IA-3, AC-3]
     ccsd_rows: [11, 12]
     likelihood: 2
@@ -143,14 +152,21 @@ risks:
     owner_role: Platform Team lead
     program_owned: true
     acceptance: ACC-2028-001
+    architecture:
+      threat_model: TM-001
+      finding: missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
+      component: stkestrelconfhomeva
+      disposition: accepted
+      compensating: from the acceptance
     opened: 2028-09-28
     review_date: 2029-02-28
     status: accepted
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Carried under the acceptance until it expires on 2029-02-28 }
+      - { date: 2028-09-29, by: Owen Pritchard, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142 }
   - id: RISK-2028-006
     risk: Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends
-    source: { route: risk-acceptance, ref: ACC-2028-002 }
+    source: { route: architecture-risk, ref: TM-001 entra-id }
     controls: [SC-23, IA-2]
     ccsd_rows: [11, 12]
     likelihood: 2
@@ -161,14 +177,21 @@ risks:
     owner_role: Platform Team lead
     program_owned: true
     acceptance: ACC-2028-002
+    architecture:
+      threat_model: TM-001
+      finding: missing-token-binding@entra-id
+      component: entra-id
+      disposition: accepted
+      compensating: from the acceptance
     opened: 2028-09-28
-    review_date: 2029-03-31
+    review_date: 2028-12-31
     status: accepted
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Token binding under ID-2.6.6 retires it in Phase 2 }
+      - { date: 2028-09-29, by: Owen Pritchard, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142, and is reviewed by its acceptance's expiry on 2028-12-31 }
   - id: RISK-2028-007
     risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it
-    source: { route: risk-acceptance, ref: ACC-2028-003 }
+    source: { route: architecture-risk, ref: TM-001 agw-dmz-edge }
     controls: [IR-4]
     ccsd_rows: [11, 12]
     likelihood: 2
@@ -179,11 +202,18 @@ risks:
     owner_role: ISSO, for the Security Team
     program_owned: true
     acceptance: ACC-2028-003
+    architecture:
+      threat_model: TM-001
+      finding: undocumented-containment-disposition@agw-dmz-edge
+      component: agw-dmz-edge
+      disposition: accepted
+      compensating: from the acceptance
     opened: 2028-09-28
-    review_date: 2029-03-31
+    review_date: 2028-09-30
     status: accepted
     updates:
       - { date: 2028-09-28, by: Kendra Voss, status: accepted, note: Above the mission data tier's carried bands, so the AO holds it. PLAT-1219 records the disposition }
+      - { date: 2028-09-29, by: Kendra Voss, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142, and is reviewed by its acceptance's expiry on 2028-09-30 }
   - id: RISK-2028-008
     risk: A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade
     source: { route: risk-acceptance, ref: ACC-2028-004 }

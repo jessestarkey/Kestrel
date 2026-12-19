@@ -5,9 +5,9 @@ name: Validate infrastructure
 on:
   push:
     branches: [main]
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/architecture-risks/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   pull_request:
-    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/architecture-risks/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
+    paths: [infra/**, docs/06-ssp/**, tools/oscal/**, tools/ssp/build.py, tools/sctm/**, docs/02-ccsd.md, docs/05-sctm/**, docs/07-poam/**, docs/04-sip/dependencies.json, tools/ccsd/**, tools/inherited/**, tools/interconnections/**, tools/authorization/**, tools/risk/**, tools/suppliers/**, tools/sip/**, tools/cmp/**, tools/requirements/**, tools/dmp/**, tools/media/**, tools/policy/**, tools/contracts/**, tools/provenance/**, tools/cssp/**, tools/evidence/**, tools/contingency/**, tools/exceptions/**, tools/privacy/**, tools/conmon/**, tools/ai/**, tools/ssp/reviews.yaml, tools/ssp/check_reviews.py, tools/ssp/test_check_reviews.py, docs/04-sip/**, tools/ssp/status.json, tools/sctm/dispositions.py, tools/clock.json, tools/github/wiki/Provider-Authorization-Register.md, tools/github/wiki/**, tools/ccb/**, tools/github/pace.py, tools/github/issues.py, tools/github/progress.json, tools/github/state/recurring.json, evidence/**, threat-models/**, tools/threat-models/**, .github/workflows/validate.yml]
   workflow_dispatch:
 
 permissions:
@@ -299,11 +299,11 @@ jobs:
           python3 infra/inventory/check_apis.py
           python3 infra/inventory/test_check_apis.py
           python3 infra/inventory/test_api_discovery.py
-      - name: Check the architecture risk register and trend report
+      - name: Check the design risks in the risk register and their trend report
         run: |
-          python3 tools/architecture-risks/check.py
-          python3 tools/architecture-risks/test_check.py
-          python3 tools/architecture-risks/test_trend.py
+          python3 tools/risk/check_architecture.py
+          python3 tools/risk/test_check_architecture.py
+          python3 tools/risk/test_architecture_trend.py
       - name: Check the media protection procedures
         run: |
           python3 tools/media/check.py
