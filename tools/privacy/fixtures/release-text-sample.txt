@@ -1,0 +1,3 @@
+Correction 4471: relabeled the second vehicle as a fuel truck. Reviewed by analyst Grace Whitmore, reachable at grace.whitmore@example.mil or (703) 555-0142.
+Correction 4472: the figure beside the shelter is a person, not equipment. Escalated per DoD ID 1234567890 for the reviewer on duty.
+Annotation 9031: two trucks and one generator at the depot, observed at 14:05Z.

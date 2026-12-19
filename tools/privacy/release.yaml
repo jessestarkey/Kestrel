@@ -1,0 +1,132 @@
+# De-identification for datasets released outside KESTREL. DA-1.7.1, under DMP Section 4.
+#
+# KESTREL releases no datasets today. Partner products and IL6 baselines leave under their
+# own reviews, not as datasets. This file decides in advance, for every CCSD row, whether
+# a dataset drawn from it may ever be released and, if so, the technique, parameters, and
+# utility floor the release must meet. A row's technique can point to a category in
+# requirements.yaml, so a release uses the technique the privacy officer already approved
+# for dev/test data rather than a second one.
+#
+# release.py check holds this file to the label set and the privacy requirements, and
+# release.py gate decides a release manifest against it. plans.py writes the DMP's
+# release table from the tiers. A row with no tier cannot be released at all, so a new
+# CCSD row needs its decision here first.
+#
+# NOTIONAL: KESTREL is fictional.
+
+# Who must approve every release, besides the gate. The privacy officer decides the
+# technique suffices, and the foreign disclosure officer decides the recipient may have it.
+approvers: [Privacy officer, Foreign disclosure officer]
+
+# Every release also needs a motivated-intruder re-identification test filed under
+# DA-1.7.2's evidence, and provenance verified at the partner-release consumption point.
+reid_test_evidence: evidence/DA-1.7.2/
+consumption_point: partner-release
+
+# How a text field is de-identified. deidentify.py runs Presidio's analyzer on the spaCy
+# model named here, with the program's own recognizers added, and replaces each entity it
+# finds at the threshold or above with its entity type.
+text:
+  model: en_core_web_lg
+  recognizers: tools/privacy/presidio/recognizers.yaml
+  threshold: 0.5
+  # Presidio scores a phone number without nearby context words at 0.4, so a bare number
+  # would pass a 0.5 threshold unmasked. The first trial run showed it, so phone numbers
+  # are taken from 0.3.
+  thresholds: { PHONE_NUMBER: 0.3 }
+  operator: replace
+  entities: [PERSON, EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, IP_ADDRESS, DOD_ID_NUMBER]
+
+tiers:
+  - row: 1
+    releasable: true
+    techniques:
+      - { applies_to: Imagery, as_category: devtest-imagery }
+      - applies_to: Collection metadata
+        technique: generalization
+        parameters: Sensor position and target coordinates rounded to 0.01 degree, and times to the hour
+        utility_floor: Region and time of day stay usable for training a partner's detector
+  - row: 2
+    releasable: true
+    techniques:
+      - applies_to: Detections
+        technique: removal-masking
+        parameters: Every detection of the person class is removed, with its image chip
+        utility_floor: Every vehicle, equipment, and structure detection is kept with its class and confidence
+      - applies_to: Detection coordinates
+        technique: generalization
+        parameters: Rounded to 0.01 degree, and times to the hour
+        utility_floor: Detections can still be grouped by region and day
+  - row: 3
+    releasable: true
+    techniques:
+      - { applies_to: Report text, as_category: training-text }
+      - applies_to: Places named in reports
+        technique: generalization
+        parameters: Coordinates and grid references rounded to 0.01 degree, and street addresses removed
+        utility_floor: Labels, times, and places at district level are kept
+  - row: 4
+    releasable: false
+    reason: Partner releases are products under the foreign disclosure officer's own review, not datasets
+  - row: 5
+    releasable: false
+    reason: Collection requests and mission plans would reveal where and when KESTREL collects
+  - row: 6
+    releasable: false
+    reason: Command and control data is never released, since it protects the command link
+  - row: 7
+    releasable: true
+    techniques:
+      - { applies_to: Training imagery, as_category: devtest-imagery }
+      - { applies_to: Annotations and corrections, as_category: training-text }
+  - row: 8
+    releasable: false
+    reason: Trained models leave only through Certification to Field and the IL6 baseline review, not as datasets
+  - row: 9
+    releasable: false
+    reason: Source code is released only under the program's own software release process
+  - row: 10
+    releasable: false
+    reason: Signed releases go to the fleet and the IL6 enclave under their own reviews
+  - row: 11
+    releasable: false
+    reason: Configuration baselines would map the boundary for an attacker
+  - row: 12
+    releasable: false
+    reason: Credentials and security configuration are never released
+  - row: 13
+    releasable: false
+    reason: Key material is never released
+  - row: 14
+    releasable: false
+    reason: Security telemetry goes only to the cyber defense service provider, under its agreement
+  - row: 15
+    releasable: false
+    reason: Account records are released only as the Privacy Act and the system of records notice allow, never as a dataset
+  - row: 16
+    releasable: true
+    techniques:
+      - { applies_to: Maintainer names and notes, as_category: training-text }
+      - applies_to: Airframe and part identifiers
+        technique: generalization
+        parameters: Tail numbers replaced with a release-specific index, and dates to the month
+        utility_floor: Failure modes, part types, and flight hours are kept for reliability analysis
+  - row: 17
+    releasable: false
+    reason: A backup copy is released only as its source row allows, never as a copy
+  - row: 18
+    releasable: false
+    reason: Service desk records are not released, since their free text cannot be de-identified with confidence
+
+# Each release, once one is made. An entry looks like this:
+#   - id: REL-2029-001
+#     dataset: What is released, in one sentence
+#     recipient: Who receives it
+#     rows: [2]
+#     applied: [{ row: 2, applies_to: Detections, technique: removal-masking, parameters: as the tier sets }]
+#     basis: Why the technique and parameters suffice for this disclosure (SI-19(3))
+#     reid_test: evidence/DA-1.7.2/REL-2029-001.md
+#     provenance: verified
+#     approvals: [{ role: Privacy officer, by: Mei Hartigan, date: 2029-03-01 }, { role: Foreign disclosure officer, by: Victor Alvarado, date: 2029-03-02 }]
+#     released: 2029-03-03
+releases: []

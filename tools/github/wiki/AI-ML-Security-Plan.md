@@ -50,7 +50,7 @@ Before a model is fielded, Certification to Field checks it against this plan. V
 
 ## 1. Use Case Intake and Privacy Requirements
 
-*Traces to AI-1.1.1, AI-1.1.2, AI-1.1.3, AI-1.1.4, AI-1.1.5, AI-1.2.1, and AI-1.2.2.*
+*Traces to AI-1.1.1, AI-1.1.2, AI-1.1.3, AI-1.1.4, AI-1.1.5, AI-1.2.1, AI-1.2.2, and AI-1.2.3.*
 
 **One way in.** Every AI use case and new model enters through the ASP's intake request, with its AI section filled in. So does a materially new use of a fielded model. The AI section names:
 
@@ -80,25 +80,40 @@ The answers are self-reported and unverified. Each option maps onto the tier cri
 
 **The expiry rule.** A platform model's removal review falls no more than 180 days after the board admits it. If no use case is certified on it by then, the board reviews it for removal. The use case inventory's check then fails from the day after the date until the board records a removal or a new date. A model therefore cannot stay in the program without an owner and a use.
 
-**Regimes in scope.** Training and inference data are CUI. Payload vendor data falls under each vendor's data rights terms, so vendor A and B data never share a training set. The Privacy Act applies to any record of a person, though KESTREL's models make no decision about individuals.
+**Regimes in scope.** *Traces to AI-1.2.1.* Training and inference data are CUI. Payload vendor data falls under each vendor's data rights terms, so vendor A and B data never share a training set. The Privacy Act applies to any record of a person, though KESTREL's models make no decision about individuals. The privacy officer derives the requirements below from the label set and the PIA, so a category is personal whenever one of its CCSD rows carries the General Privacy category or draws on a PIA collection.
 
-**Privacy requirements.** Incidental imagery of people is the only personal information in KESTREL's collection.
+**Privacy requirements.** Incidental imagery of people is the main personal information a model reads. The requirements are held in [`requirements.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/requirements.yaml), and the list and table below are [generated](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/plans.py) from it. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/check_requirements.py) fails when a category's personal marking differs from its labels, when an approved use case reads no category, or when a personal category has neither a technique nor a requirement it is kept under.
 
-1. No model is trained to identify, track, or re-identify individuals.
-2. A training set keeps imagery of people only where a detection task needs it.
-3. The privacy officer approves each new training set's handling before training starts.
-4. The person-detection model's recall for people in a frame is at least 99%, with a target of 99.5%. Its misses decide what reaches dev/test data and partner releases.
-5. Removing a person's record later means retraining the model without it, not editing the weights.
+<!-- privacy-requirements:start -->
+1. No model is trained to identify, track, or re-identify individuals. *(Verified under `AI-5.6`.)*
+2. A training set keeps imagery of people only where a detection task needs it. *(Verified under `AI-2.3`.)*
+3. The privacy officer approves each new training set's handling, against this baseline's version, before training starts. *(Verified under `AI-2.3`.)*
+4. The person-detection model's recall for people in a frame is at least 99%, with a target of 99.5%, since its misses decide what reaches dev/test data and partner releases. *(Verified under `AI-2.3`.)*
+5. Removing a person's record later means retraining the model without it, not editing the weights. *(Verified under `AI-9.8`.)*
+6. Payload Vendor A and Vendor B data never share a training set, and a training run reaches vendor data only with that vendor's rights. *(Verified under `DA-1.2`.)*
+7. Free-text fields are masked with the technique this baseline sets before a training set is snapshotted. *(Verified under `AI-2.3`.)*
+8. Data collected for one purpose trains or feeds a model for another only after the privacy officer records the two purposes as compatible. *(Verified under `AI-1.1`.)*
+9. AI-assisted triage reads account names only to attribute the events in an alert, and its summary never rates or profiles a person. *(Verified under `AI-8.8`.)*
+10. The coding agent recalls a developer's user notes only in that developer's sessions, and deletes them when the account is removed. *(Verified under `AI-8.15`.)*
+<!-- privacy-requirements:end -->
 
-**De-identification by data category.**
+**De-identification by data category.** *Traces to AI-1.2.2.* Each category's technique states its parameters and the utility floor the Data Team and the ML Team agreed they can meet. KESTREL uses no differential privacy. Its models do not learn about individuals, and the privacy attacks in Section 3 test that they leak none.
 
-| Data | Technique | Parameters | Utility floor |
-|---|---|---|---|
-| Text fields in training records | Removal and masking, with Presidio | Names, identifiers, and contact details | Labels and timestamps kept |
-| Imagery for dev/test and partner releases | Blurring or cropping people | The person-detection model from Phase 3, a Data Team reviewer before then | Vehicles, equipment, and terrain left clear |
-| Imagery for training detection models | None, kept under requirement 2 | Not applicable | Not applicable |
+<!-- privacy-techniques:start -->
+| Data | CCSD rows | Use cases | Personal | Technique | Parameters | Utility floor |
+|---|---|---|---|---|---|---|
+| Raw EO/IR and RF collection, and the training sets drawn from it | 1, 7 | AIUC-001, AIUC-002, AIUC-003 | Yes | None, kept under requirement 2 | Not applicable | Not applicable |
+| Imagery copied into dev/test data or a partner release | 1, 4, 7 | AIUC-003 | Yes | Blurring or cropping people | Every person the person-detection model finds at a confidence of 0.30 or above is blurred with a kernel no face survives, or cropped out. A Data Team reviewer does this until the model is certified in Phase 3 | Vehicles, equipment, and terrain stay clear, and the cloud detection model's mean average precision on the blurred test set stays within 2 points of the unblurred set |
+| Free-text fields in training records, such as analyst corrections and annotations | 3, 7 | AIUC-001, AIUC-002 | Yes | Removal and masking | Presidio replaces PERSON, EMAIL_ADDRESS, PHONE_NUMBER, US_SSN, and the DoD ID number with the entity type, at a score of 0.5 or above | Labels, timestamps, and object classes are kept, and no more than 1 in 100 sampled records loses a label to a false positive |
+| Finished mission reports indexed for retrieval | 3 | AIUC-004 | No | None | Not applicable | Not applicable |
+| Collection requests and mission plans | 5 | AIUC-005 | No | None | Not applicable | Not applicable |
+| Security alerts and the telemetry behind them | 14 | AIUC-006 | Yes | None, kept under requirement 9 | Not applicable | Not applicable |
+| Source code, infrastructure code, and pipeline definitions | 9 | AIUC-007 | No | None | Not applicable | Not applicable |
+| The coding agent's user notes, from Phase 3 | 15 | AIUC-007 | Yes | None, kept under requirement 10 | Not applicable | Not applicable |
+<!-- privacy-techniques:end -->
 
-KESTREL uses no differential privacy. Its models do not learn about individuals, and the privacy attacks in Section 3 test that they leak none.
+**The baseline.** *Traces to AI-1.2.3.* The privacy officer, program legal counsel, the ML Team lead, and the ISSM each sign the requirement set, and the Configuration Control Board approves it as a numbered baseline. The file records the baseline's version and a SHA-256 digest of its content, and the check fails when the content no longer matches. A changed requirement therefore needs a new approval before training, serving, or data engineering work is measured against it. Training set approvals, the training data privacy controls, and privacy-attack testing each cite the baseline version they were measured against. A new data source, a new use case, a changed model purpose, or a PIA reassessment opens a revision, which the privacy officer leads.
+
 
 ---
 

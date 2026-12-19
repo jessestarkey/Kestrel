@@ -228,6 +228,24 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # The compliance status store's events, from the same host. CO-1.2.1 and CO-1.2.2,
+  # under infra/compliance/schedule.yaml.
+  - id: compliance-status
+    outcome: CO-1.2
+    what: Each asset's compliance status against its baseline, each rule that newly fails or is resolved, and each asset with no result inside its window
+    collected_at: data_center
+    transport: A universal forwarder on the key import host reads the status job's result file
+    index: azure
+    parser: { kind: kestrel-app, sourcetype: "kestrel:compliance:status" }
+    no_cim: Compliance status results fit no CIM data model
+    forward:
+      groups: [key_import]
+      inputs:
+        "monitor:///var/log/kestrel/compliance-status.json": { sourcetype: "kestrel:compliance:status" }
+    # One status line per asset and baseline each hour, a few thousand short lines a day.
+    gb_per_day: 0
+    status: configured
+
   # The weekly orphaned resource job's result for each orphan, from the same host. DI-2.3.2,
   # under infra/inventory/orphans.yaml.
   - id: orphaned-resources

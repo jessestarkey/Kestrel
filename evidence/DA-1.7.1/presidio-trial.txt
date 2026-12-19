@@ -1,0 +1,15 @@
+# Presidio trial, DA-1.7.1
+
+Presidio 2.2.366, spaCy en_core_web_lg 3.8.0, python:3.12-slim. Input: tools/privacy/fixtures/release-text-sample.txt
+
+## Entity scores for the phone number lines
+
+reachable at grace.whitmore@example.mil or 555-201-3344. [('EMAIL_ADDRESS', 1.0), ('UK_NHS', 1.0), ('URL', 0.5), ('PHONE_NUMBER', 0.4)]
+reachable at grace.whitmore@example.mil or (703) 555-0142. [('EMAIL_ADDRESS', 1.0), ('URL', 0.5), ('PHONE_NUMBER', 0.4)]
+call (703) 555-0142 [('PHONE_NUMBER', 0.4)]
+
+## Output with the phone threshold at 0.3
+
+Correction 4471: relabeled the second vehicle as a fuel truck. Reviewed by analyst <PERSON>, reachable at <EMAIL_ADDRESS> or <PHONE_NUMBER>.
+Correction 4472: the figure beside the shelter is a person, not equipment. Escalated per DoD ID <DOD_ID_NUMBER> for the reviewer on duty.
+Annotation 9031: two trucks and one generator at the depot, observed at 14:05Z.

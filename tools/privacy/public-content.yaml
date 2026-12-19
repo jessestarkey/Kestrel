@@ -1,0 +1,51 @@
+# KESTREL's publicly accessible content. DA-1.7.3, under DMP Section 4.
+#
+# KESTREL publishes almost nothing. The only public content is its scope listing on the
+# DoD Vulnerability Disclosure Program, which DC3 runs. This register names who may post,
+# what each posted item is, the reviews it passed before posting, and its yearly recheck.
+# check_public.py holds the register to those rules and scans each item's text for
+# nonpublic information before and after it is posted.
+#
+# NOTIONAL: KESTREL is fictional. Names other than the program's standing roles are invented.
+
+# Who may post. Only a designated poster who has taken the briefing may post or change an
+# item, and the program manager designates each one.
+posters:
+  - name: Jordan Ellery
+    role: PMO ISSE
+    designated_by: Dana Whitfield, program manager
+    designated: DATE-PENDING
+    briefing: Public release, OPSEC, and foreign disclosure briefing, given by the OPSEC program manager
+    briefed: DATE-PENDING
+
+# The reviews every item passes before it is posted, and again before a change to it.
+reviews_required:
+  opsec: OPSEC program manager, Nadia Kowalczyk
+  foreign-disclosure: Foreign disclosure officer, Victor Alvarado
+
+# How often each posted item is rechecked, and the patterns the scan treats as nonpublic.
+recheck_months: 12
+nonpublic:
+  - { name: CUI or dissemination marking, regex: '\b(CUI|NOFORN|FEDCON|REL TO|FOUO)\b' }
+  - { name: Private address, regex: '\b(10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b' }
+  - { name: Internal host name, regex: '\b[a-z0-9-]+(\.[a-z0-9-]+)*\.kestrel\.mil\b' }
+  - { name: Cloud identifier, regex: '\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b' }
+  - { name: CCSD row or information type, regex: '\bCCSD\b' }
+  - { name: Aircraft or payload detail, regex: '\b(tail number|datalink|payload vendor|EO/IR|RF collection)\b' }
+# The names of the program's people are also nonpublic. The scan reads them from the
+# appointment register and the AI/ML Governance Review Board's members.
+
+items:
+  - id: PUB-001
+    title: KESTREL's scope listing on the DoD Vulnerability Disclosure Program
+    system: DoD Vulnerability Disclosure Program, run by DC3
+    content: tools/privacy/public/vdp-listing.md
+    poster: Jordan Ellery
+    reviews:
+      - { kind: opsec, by: Nadia Kowalczyk, date: DATE-PENDING, result: cleared }
+      - { kind: foreign-disclosure, by: Victor Alvarado, date: DATE-PENDING, result: cleared }
+    # Posted when the Vulnerability Disclosure Program enrolls KESTREL's endpoints. Until
+    # then the item is cleared but not public, and has no recheck due.
+    posted: null
+    rechecks: []
+    removed: []

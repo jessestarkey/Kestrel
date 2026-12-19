@@ -1,0 +1,204 @@
+# KESTREL's risk register. RK-1.3.1 to RK-1.3.3, under the Risk Register wiki page.
+#
+# This file stands in for the export of the risk register's Jira project. The ISSM keeps
+# one register that receives risks from every source the intake routes below name. Each
+# entry carries a named owner, a score under Section 1 of the Risk Management Program
+# Charter, a treatment from the NIST SP 800-30 and SP 800-39 response taxonomy, and a
+# review date. It links to its POA&M items and risk acceptances by record ID, since the
+# POA&M lives in eMASS. check_register.py holds every entry to the procedure, and
+# register_report.py writes the register table and the population report on the page.
+#
+# An entry looks like this:
+#   - id: RISK-2028-001
+#     risk: What could happen, in one sentence
+#     source: { route: poam, ref: POAM-2028-002 }   # an intake route below, and the record there
+#     controls: [CP-7]                 # controls in the SCTM the risk bears on
+#     ccsd_rows: [11]                  # the information types at risk, which set the tolerance tier
+#     likelihood: 2                    # Section 1's scales
+#     impact: 4
+#     rating: Moderate                 # Section 1's rating of likelihood x impact
+#     treatment: mitigate              # mitigate, accept, avoid, or transfer
+#     owner: Owen Pritchard            # a named person, never a team
+#     owner_role: Platform Team lead
+#     program_owned: true              # false for a supplier or inherited weakness, which is escalated
+#     escalated: { to: the provider or authority, ref: the record, date }   # only when program_owned is false
+#     poam: [POAM-2028-002]            # for mitigate
+#     acceptance: ACC-2028-001         # for accept
+#     opened: 2028-09-29
+#     review_date: 2029-03-31
+#     status: treating                 # open, treating, accepted, escalated, or closed
+#     updates: [{ date, by: the owner, status, note }]
+#
+# NOTIONAL: KESTREL is fictional. Names are invented.
+
+# RK-1.3.1. Every source that finds risk, and how it reaches the register. Deduplication
+# happens at intake: an entry whose source record is already on the register updates
+# that entry rather than opening a second.
+intake:
+  - { route: threat-model, from: Application Threat Modeling and AI Threat Modeling, outcomes: [AP-1.4, AI-1.7], how: "The PMO ISSE carries a finding not fixed by its due date, re-scored under the charter's Section 1" }
+  - { route: architecture-risk, from: Architecture Risk Tracking, outcomes: [AP-5.1], how: Each accepted design risk in the architecture risk register is entered here so the AO sees it }
+  - { route: stig, from: STIG Risk Tracking, outcomes: [AP-5.2], how: A finding held under a deviation past its first review }
+  - { route: penetration-test, from: Penetration Testing, outcomes: [AP-3.5], how: Each finding the test report rates Moderate or above }
+  - { route: assessment, from: The SCA's Security Assessment Report, outcomes: [RK-1.6], how: Each finding the SAR records, alongside its POA&M item }
+  - { route: continuous-monitoring, from: Automated Technical Control Compliance Monitoring and the Continuous Monitoring Plan, outcomes: [CO-1.2, CO-2.1], how: A finding deviated or accepted rather than fixed, and each threshold breach }
+  - { route: ai-certification, from: The Risk Acceptance and Approval Log, outcomes: [AI-6.4], how: Each residual risk accepted at Certification to Field }
+  - { route: supply-chain, from: Supply Chain Risk Assessment and AI/ML Vendor/Model Risk Assessment, outcomes: [GV-3.3, GV-4.6], how: Each supplier risk the SCRM Plan scores Moderate or above }
+  - { route: emerging-technology, from: Emerging Technology Risk Assessment, outcomes: [RK-1.9], how: Each risk the assessment of a new technology finds }
+  - { route: threat-brief, from: The monthly threat brief, outcomes: [RK-2.2], how: Each new technique with no detection against an asset KESTREL runs }
+  - { route: poam, from: The Plan of Action and Milestones, outcomes: [RK-1.8], how: Each item whose weakness poses a risk beyond its own fix, such as a slip against an ATO condition }
+  - { route: risk-acceptance, from: The Risk Acceptance Process, outcomes: [RK-1.4], how: Each granted acceptance, so the register shows what KESTREL carries }
+
+# RK-1.3.3. The register is worked each quarter with the owners present. The first review
+# falls in the first quarter of 2029, and each later one within three months of the last.
+review:
+  cadence_months: 3
+  first_due: 2029-03-31
+  reported_to: [Steering committee, ISSM]
+  escalation: Governance Decision/Action Item Tracking, under GV-1.4
+reviews: []
+
+risks:
+  - id: RISK-2028-001
+    risk: US Gov Arizona lacks the GitLab and Artifactory backups, a circuit path, and the OpenTofu state, so a loss of the primary region could not be recovered within the contingency plan's objectives
+    source: { route: poam, ref: POAM-2028-002 }
+    controls: [CP-7, CP-10]
+    ccsd_rows: [9, 11]
+    likelihood: 2
+    impact: 4
+    rating: Moderate
+    treatment: mitigate
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    poam: [POAM-2028-002]
+    opened: DATE-PENDING
+    review_date: 2029-03-31
+    status: treating
+    updates:
+      - { date: DATE-PENDING, by: Owen Pritchard, status: treating, note: Entered from the POA&M because the slip puts ATO condition C2 at risk. The backup milestone is due 2028-09-30 }
+  - id: RISK-2028-002
+    risk: Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing
+    source: { route: poam, ref: POAM-2028-003 }
+    controls: [SC-13]
+    ccsd_rows: [12, 14]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: mitigate
+    owner: Kendra Voss
+    owner_role: ISSO, for the Security Team
+    program_owned: true
+    poam: [POAM-2028-003]
+    opened: DATE-PENDING
+    review_date: 2029-03-31
+    status: treating
+    updates:
+      - { date: DATE-PENDING, by: Kendra Voss, status: treating, note: The estate scan that names each module is due 2028-10-12 }
+  - id: RISK-2028-003
+    risk: Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined
+    source: { route: poam, ref: POAM-2028-004 }
+    controls: [SA-15, RA-3]
+    ccsd_rows: [9, 11]
+    likelihood: 3
+    impact: 3
+    rating: Moderate
+    treatment: mitigate
+    owner: Jordan Ellery
+    owner_role: PMO ISSE
+    program_owned: true
+    poam: [POAM-2028-004]
+    opened: DATE-PENDING
+    review_date: 2029-03-31
+    status: treating
+    updates:
+      - { date: DATE-PENDING, by: Jordan Ellery, status: treating, note: The POA&M item is Delayed after two rebaselines. The seven platform models are due 2028-10-31 }
+  - id: RISK-2028-004
+    risk: Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing
+    source: { route: threat-model, ref: TM-001 }
+    controls: [SA-15, RA-3]
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: mitigate
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    poam: [POAM-2028-005]
+    opened: DATE-PENDING
+    review_date: 2029-03-31
+    status: treating
+    updates:
+      - { date: DATE-PENDING, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
+  - id: RISK-2028-005
+    risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
+    source: { route: risk-acceptance, ref: ACC-2028-001 }
+    controls: [IA-3, AC-3]
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: accept
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    acceptance: ACC-2028-001
+    opened: DATE-PENDING
+    review_date: 2029-02-28
+    status: accepted
+    updates:
+      - { date: DATE-PENDING, by: Owen Pritchard, status: accepted, note: Carried under the acceptance until it expires on 2029-02-28 }
+  - id: RISK-2028-006
+    risk: Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends
+    source: { route: risk-acceptance, ref: ACC-2028-002 }
+    controls: [SC-23, IA-2]
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: accept
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    acceptance: ACC-2028-002
+    opened: DATE-PENDING
+    review_date: 2029-03-31
+    status: accepted
+    updates:
+      - { date: DATE-PENDING, by: Owen Pritchard, status: accepted, note: Token binding under ID-2.6.6 retires it in Phase 2 }
+  - id: RISK-2028-007
+    risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it
+    source: { route: risk-acceptance, ref: ACC-2028-003 }
+    controls: [IR-4]
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 4
+    rating: Moderate
+    treatment: accept
+    owner: Kendra Voss
+    owner_role: ISSO, for the Security Team
+    program_owned: true
+    acceptance: ACC-2028-003
+    opened: DATE-PENDING
+    review_date: 2029-03-31
+    status: accepted
+    updates:
+      - { date: DATE-PENDING, by: Kendra Voss, status: accepted, note: Above the mission data tier's carried bands, so the AO holds it. PLAT-1219 records the disposition }
+  - id: RISK-2028-008
+    risk: A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade
+    source: { route: risk-acceptance, ref: ACC-2028-004 }
+    controls: [SA-22, SI-2]
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: accept
+    owner: Marisol Vega
+    owner_role: IT Operations lead
+    program_owned: true
+    acceptance: ACC-2028-004
+    opened: DATE-PENDING
+    review_date: 2029-03-31
+    status: accepted
+    updates:
+      - { date: DATE-PENDING, by: Marisol Vega, status: accepted, note: The Ansible Automation Platform upgrade retires it }

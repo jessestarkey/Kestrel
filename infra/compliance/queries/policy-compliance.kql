@@ -1,0 +1,19 @@
+// Every Azure Policy state in KESTREL's subscriptions, compliant or not. CO-1.2.1.
+// The drift job's policy-states query returns only non-compliant states, which is enough
+// to find a departure. The compliance store also needs the passing states, so status.py
+// can tell a rule that newly fails from one that has always failed.
+policyresources
+| where type =~ 'microsoft.policyinsights/policystates'
+| where properties.complianceState in~ ('Compliant', 'NonCompliant')
+| join kind=inner (
+    resourcecontainers
+    | where type == 'microsoft.resources/subscriptions'
+    | where properties.managementGroupAncestorsChain has 'kestrel'
+    | project subscriptionId
+  ) on subscriptionId
+| project resourceId = tolower(tostring(properties.resourceId)),
+    resourceType = tolower(tostring(properties.resourceType)),
+    complianceState = tostring(properties.complianceState),
+    policyDefinitionId = tostring(properties.policyDefinitionId),
+    policyAssignmentId = tostring(properties.policyAssignmentId),
+    timestamp = tostring(properties.timestamp)
