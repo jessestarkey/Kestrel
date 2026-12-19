@@ -44,8 +44,8 @@ items:
     reviews:
       - { kind: opsec, by: Nadia Kowalczyk, date: DATE-PENDING, result: cleared }
       - { kind: foreign-disclosure, by: Victor Alvarado, date: DATE-PENDING, result: cleared }
-    # Posted when the Vulnerability Disclosure Program enrolls KESTREL's endpoints. Until
-    # then the item is cleared but not public, and has no recheck due.
-    posted: null
+    # Posted when DC3 enrolled KESTREL in the Vulnerability Disclosure Program, recorded
+    # in the AP-5.10.1 evidence. Its first yearly recheck follows twelve months later.
+    posted: DATE-PENDING
     rechecks: []
     removed: []

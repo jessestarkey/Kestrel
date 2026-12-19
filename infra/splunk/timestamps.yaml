@@ -64,6 +64,7 @@ sources:
   vault-network: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   endpoint-posture: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   configuration-drift: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
+  compliance-status: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   orphaned-resources: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   certificate-authorities: { zone: utc, granularity: subsecond }
   vault-alerts: { zone: utc, granularity: subsecond }
