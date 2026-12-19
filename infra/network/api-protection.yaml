@@ -18,8 +18,10 @@
 # and the check accepts no other mode until an API needs one.
 # check_api_protection.py tests this file, the schemas, the policies, and the edge root.
 #
-# This file is the runtime API inventory until AP-5.7 builds its own, which then takes
-# over the apis list below.
+# The runtime API inventory, infra/inventory/apis.yaml, holds every API KESTREL exposes,
+# with its owner, information types, and authentication (AP-5.7). This file keeps only
+# the gateway's protection settings for the APIs it publishes, and check_apis.py holds
+# each one to its inventory entry.
 
 gateway:
   name: apim-kestrel-dmz

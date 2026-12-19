@@ -1,0 +1,34 @@
+# One accepted adversarial review finding. AP-2.10.4, under ASP Section 4.
+#
+# Copy this file to <id>.yaml when a reviewer's note settles a finding as a ticket, and
+# fill it in as the work is done. The ticket in the APPSEC project carries the same ID.
+# infra/gitlab/check_adversarial_review.py holds each record to these rules:
+#   (1) It names its merge request, the criterion it was found under, the application's
+#       record in infra/inventory/applications.yaml, a severity, an owning team, and a
+#       ticket.
+#   (2) Its due date is the VPMP's. The tier comes from the decision model in
+#       infra/vpmp/tiers.yaml, with kev false, and moves up one tier for an application
+#       whose mission criticality the VPMP lists. The clock starts when it was opened.
+#   (3) It closes only on a re-review. A designated reviewer, not the person who wrote
+#       the fix, re-reads the fixed code on or after the fix and records it as verified.
+#       A developer's assertion never closes it. A finding the program carries instead
+#       closes on a granted acceptance under the Risk Acceptance Process.
+#
+# NOTIONAL: KESTREL is fictional, so this template holds placeholders only.
+
+id: ARF-2028-001
+merge_request: kestrel/mt1/portal!1         # the merge request the review was on
+criterion: AR-1
+application: analyst-assistant               # the key in infra/inventory/applications.yaml
+severity: High                               # Critical, High, Medium, or Low
+summary: What an attacker could do, in one sentence
+owner: Mission Team 1
+ticket: APPSEC-1
+opened: 2028-01-01
+exposure: { exposed: false, automatable: false, total: true }   # the VPMP's decision inputs
+tier: 14-day                                 # 60-day, moved up for a mission-essential application
+due: 2028-01-15
+fix: { date: 2028-01-01, by: the developer who wrote the fix, change: kestrel/mt1/portal!2 }
+re_review: { date: 2028-01-01, by: a designated reviewer, result: verified }   # verified, or not-fixed
+accepted: null                               # or the granted acceptance's ID
+closed: 2028-01-01

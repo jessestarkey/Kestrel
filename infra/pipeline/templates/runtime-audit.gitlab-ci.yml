@@ -1,5 +1,5 @@
 # The daily runtime audit of every production cluster, on the infrastructure project's
-# nightly schedule. AP-2.14.2, AP-5.3.1, AP-5.3.2, AP-5.5.1, AP-5.5.2, and AP-5.8.1.
+# nightly schedule. AP-2.14.2, AP-5.3.1, AP-5.3.2, AP-5.5.1, AP-5.5.2, AP-5.7.1, and AP-5.8.1.
 #
 # runtime-export reads each cluster's pods, namespaces, and SecretProviderClasses, its
 # spoke vault's secret list, and the vault's last reads, signed in with the release
@@ -14,6 +14,8 @@
 #                          register, with image-secret-scan's Trivy scan of every running
 #                          image's layers
 #   lineage-report         each running image's base lineage, and stale bases
+#   api-discovery          every API route answering at the edge, the gateway, or the mesh,
+#                          against the runtime API inventory (AP-5.7.1), once for all spokes
 #
 # Each report fails its job when it finds anything, and Splunk keeps these jobs' events
 # and alerts on a failure or a missed run (infra/splunk/detections/runtime-audit.yaml).
@@ -118,4 +120,22 @@ lineage-report:
   artifacts:
     when: always
     paths: [lineage-report.md, lineage-alerts.json]
+    expire_in: 1 year
+
+api-discovery:
+  extends: .azure-workload-identity
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $RUNTIME_AUDIT == "true"
+  script:
+    # The edge, gateway, and mesh access logs, from the security workspace, compared with
+    # infra/inventory/apis.yaml. AP-5.7.1.
+    - export LAW_ID=8d2f4c61-3b7e-4a95-b0c2-6e1f9a7d5c34
+    - python3.12 infra/inventory/api_discovery.py export observed-apis.json
+    - python3.12 infra/inventory/api_discovery.py compare observed-apis.json --findings api-findings.json
+  artifacts:
+    when: always
+    paths: [observed-apis.json, api-findings.json]
     expire_in: 1 year

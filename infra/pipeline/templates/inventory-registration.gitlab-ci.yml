@@ -43,6 +43,9 @@ include:
     - test -n "$ASSETS_KEY" || { echo "name the application's Assets key in ASSETS_KEY"; exit 1; }
     - export JIRA_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod jira-assets-release)"
     - export RELEASE_VERSION="$CI_COMMIT_TAG" IMAGE="$(cat image-ref.txt)"
+    # AP-2.9.1. Every provider-hosted service the configuration names must be in the
+    # external service inventory for this application before it is fielded.
+    - python3.12 infra/pipeline/scripts/external_services_gate.py "$ASSETS_KEY" "${DEPLOY_CONFIG:-deploy}"
     - python3.12 infra/pipeline/scripts/register_release.py "$ASSETS_KEY"
     - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
     - IMAGE_PATH="${IMAGE#artifactory.kestrel.mil/}"; IMAGE_PATH="${IMAGE_PATH%@*}"

@@ -31,7 +31,7 @@ errors = []
 
 # (1) CODEOWNERS' sensitive paths, from the Security Team's section.
 co = open(os.path.join(INFRA, 'gitlab', 'CODEOWNERS'), encoding='utf-8').read()
-section = co.split('[Security Team review]', 1)[1].split('\n', 1)[1]
+section = co.split('[Security Team review]', 1)[1].split('\n', 1)[1].split('\n[', 1)[0]  # up to the next section, such as Adversarial review
 owned = {l.strip() for l in section.splitlines() if l.strip() and not l.startswith(('#', '['))}
 controls = set(spec['elements'].get('controls', []))
 for p in sorted(owned - controls):

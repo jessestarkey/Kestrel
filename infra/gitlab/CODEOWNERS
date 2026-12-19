@@ -112,3 +112,51 @@ AGENTS.md
 /.claude/
 .mcp.json
 /.github/copilot-instructions.md
+
+[Adversarial review][1] @kestrel/adversarial-reviewers
+# High-risk changes, AP-2.10.2. Each path is a criterion in
+# infra/pipeline/scripts/adversarial-review.yaml, which check_adversarial_review.py holds
+# this section to. A designated reviewer from outside the authoring team approves, under
+# ASP Section 4.
+# AR-1: Authentication, authorization, or session handling
+auth/
+authz/
+session/
+auth.py
+auth.go
+auth.ts
+authz.py
+authz.go
+session.py
+session.go
+# AR-2: Cryptography or key use
+crypto/
+crypto.py
+crypto.go
+crypto.ts
+keys/
+signing/
+# AR-3: Partner release logic
+release/
+releasability/
+partner/
+disclosure/
+# AR-4: The code that keeps payload vendor A and B data apart
+vendor_split/
+vendor-split/
+payload_vendor/
+# AR-5: Any tool an AI agent can call, or an agent's instructions and tool configuration
+agent_tools/
+mcp/
+prompts/
+CLAUDE.md
+AGENTS.md
+.mcp.json
+/.claude/
+/.cursor/
+# AR-6: A new trust boundary, external interface, or parser of untrusted input
+openapi.yaml
+openapi.json
+*.proto
+*.graphql
+parsers/

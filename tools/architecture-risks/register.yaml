@@ -1,0 +1,73 @@
+# KESTREL's architecture risk register. AP-5.1.1 and AP-5.1.2, under ASP Section 2.
+#
+# This file stands in for the Jira register of design risks. A design risk is a threat
+# model finding the design gate did not close by a mitigation in the design: one the AO
+# or the PMO ISSE accepted (accepted), one accepted while its design fix is partly in
+# (partially-mitigated), or one the gate returned to wait for a decision (deferred).
+# Each entry points at its threat model finding and its acceptance rather than restating
+# them, and carries the affected component, its owner, the rationale for carrying it,
+# the compensating measures, and the date it is next reviewed.
+#
+# An entry changes when a new model or a design change touches its finding, when its
+# acceptance is reviewed, extended, or expires, and on its review date. It is never
+# deleted. A closed entry keeps the date and the reason it closed.
+#
+# Each entry feeds the program's risk register (RK-1.3) through feed(), so the AO sees
+# every accepted design risk there as well. check.py holds this file to the threat
+# models and the acceptance register, and trend.py writes the quarterly movement report.
+#
+# An entry looks like this:
+#   - id: ARK-2028-001
+#     threat_model: TM-001                 # the model in threat-models/register.yaml
+#     finding: the finding's ID in that model's risk tracking
+#     component: the asset the finding is on, from the finding's ID
+#     disposition: accepted                # accepted, partially-mitigated, or deferred
+#     acceptance: ACC-2028-001             # its entry in tools/risk/acceptances.yaml, unless deferred
+#     owner: Platform Team
+#     rationale: Why the program carries it, in a sentence
+#     compensating: from the acceptance    # or a list, for a deferred entry
+#     review_by: 2029-02-28                # never after the acceptance's expiry
+#     opened: 2028-03-27
+#     closed: null                         # or { date, reason }
+#
+# NOTIONAL: KESTREL is fictional, so these entries are invented to show the register.
+
+entries:
+  - id: ARK-2028-001
+    threat_model: TM-001
+    finding: missing-authentication@pe-stkestrelconfhomeva>file-share@pe-stkestrelconfhomeva@stkestrelconfhomeva
+    component: stkestrelconfhomeva
+    disposition: accepted
+    acceptance: ACC-2028-001
+    owner: Platform Team
+    rationale: Azure Files NFS supports no client authentication, and Confluence's shared home needs NFS
+    compensating: from the acceptance
+    review_by: 2029-02-15
+    opened: 2028-03-27
+    closed: null
+
+  - id: ARK-2028-002
+    threat_model: TM-001
+    finding: missing-token-binding@entra-id
+    component: entra-id
+    disposition: accepted
+    acceptance: ACC-2028-002
+    owner: Platform Team
+    rationale: Confluence cannot bind its session to the device until token binding arrives in Phase 2
+    compensating: from the acceptance
+    review_by: 2028-12-31
+    opened: 2028-03-27
+    closed: null
+
+  - id: ARK-2028-003
+    threat_model: TM-001
+    finding: undocumented-containment-disposition@agw-dmz-edge
+    component: agw-dmz-edge
+    disposition: accepted
+    acceptance: ACC-2028-003
+    owner: Security Team
+    rationale: The gateway's containment disposition waits for PLAT-1219, and IRP Section 5 holds every cloud quarantine for approval meanwhile
+    compensating: from the acceptance
+    review_by: 2028-09-30
+    opened: 2028-03-27
+    closed: null

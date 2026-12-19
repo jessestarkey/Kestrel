@@ -1,0 +1,82 @@
+# IDE security plugins for KESTREL work. AP-2.1.1 and AP-2.1.3, under ASP Section 3.
+#
+# Developers write KESTREL code on the performer's laptops, which the performer manages
+# under the interconnection security agreement (KESTREL-ISA-2027-03). The performer
+# agreement therefore requires the plugins below, and the performer's device management
+# installs them and writes vscode-settings.json, so no developer installs or configures
+# them by hand and coverage can be measured. The plugins aid the developer, while the
+# pipeline's scans stay the authoritative check. No plugin may send KESTREL code outside
+# the boundary. check_ide.py holds this file to the coding standard's approved languages,
+# the SAST coverage, and the settings file.
+
+# The development environment the program supports. Selection is by language and
+# framework coverage first, as the SADD requires.
+environments:
+  - name: Visual Studio Code
+    minimum_version: '1.96'     # the first with the AllowedExtensions policy
+    settings: vscode-settings.json
+    distributed_by: The performer's device management, under the performer agreement
+
+# Environments considered and not supported, with the reason.
+not_supported:
+  - name: JetBrains IDEs
+    reason: SonarQube for IDE covers the same languages there, but its telemetry setting could not be confirmed from Sonar's documentation, so the program supports one environment until it can
+
+plugins:
+  - name: SonarQube for IDE
+    extension: SonarSource.sonarlint-vscode
+    version: recorded at each rollout from the Artifactory mirror
+    mode: standalone              # never connected mode, which would bind it to a server
+    sends_code: false             # standalone analysis runs on the laptop
+    # The languages it analyzes in standalone mode, from Sonar's rules page, and what
+    # each needs on the laptop.
+    languages:
+      Go: {}
+      Python: {}
+      TypeScript: {}
+      Java: { needs: Red Hat Language Support for Java, 0.56.0 or later }
+      C: { needs: a compile_commands.json, named in sonarlint.pathToCompileCommands }
+      C++: { needs: a compile_commands.json, named in sonarlint.pathToCompileCommands }
+    secrets: true
+    source: https://docs.sonarsource.com/sonarqube-for-vs-code/using/rules/
+
+  # The Java analyzer needs this language server. It analyzes nothing itself.
+  - name: Language Support for Java by Red Hat
+    extension: redhat.java
+    version: 0.56.0 or later, recorded at each rollout
+    mode: standalone
+    sends_code: false
+    languages: {}
+    secrets: false
+    source: https://docs.sonarsource.com/sonarqube-for-vs-code/getting-started/requirements/
+
+# The language extensions developers may also install, one per approved language. Each
+# edits and builds locally, and none is a security plugin. Every extension the settings
+# allow is a plugin above or one of these.
+language_support:
+  Go: golang.go
+  Python: ms-python.python
+  Rust: rust-lang.rust-analyzer
+  C: ms-vscode.cpptools
+  C++: ms-vscode.cpptools
+  TypeScript: dbaeumer.vscode-eslint
+  Java: redhat.java
+
+# Approved languages no selected plugin analyzes, and the pipeline scan that covers each.
+pipeline_only:
+  Rust: SonarQube for IDE has no Rust analyzer, so Rust is checked by Clippy in the native build template and by GitLab Advanced SAST
+
+# Candidates evaluated and not selected.
+rejected:
+  - name: Cloud-analyzed IDE scanners
+    reason: Their analysis uploads source code to the vendor's service, which the boundary forbids
+  - name: Cloud-hosted AI coding assistants
+    reason: They send code and prompts outside the boundary. Developers use the program's coding agent instead (AP-2.1.4)
+
+# How a developer settles an inline finding. AP-2.1.3.
+triage:
+  dispositions: [fixed, false-positive, not-applicable]
+  record: .kestrel/ide-dismissals.yaml
+  # A rule dismissed by this many developers, across projects, in a quarter goes to the
+  # Security Team's quarterly SAST baseline review (infra/policy/sast/baseline.yaml).
+  tuning_threshold_developers: 3
