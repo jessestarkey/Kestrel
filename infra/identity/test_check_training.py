@@ -16,7 +16,7 @@ CASES = {
                                            '    where: Joint Knowledge Online\n    before: role\n    cycle_months: 12\n    topics: [CUI'),
     'a baseline every two years': ('    before: account\n    cycle_months: 12\n    topics: [CUI', '    before: account\n    cycle_months: 24\n    topics: [CUI'),
     'an AT-2 topic left out': ('[insider threat indicators, social engineering, social mining,', '[social engineering, social mining,'),
-    'a briefing that teaches no reporting': ('    topics: [reporting a suspected incident or spill, reporting insider threat indicators to the PSO, reporting suspicious communications, reporting anomalous system behavior]',
+    'a briefing that teaches no reporting': ('    topics: [reporting a suspected incident or spill, reporting insider threat indicators to the PSO, reporting suspicious communications, reporting anomalous system behavior, reporting AI output that breaks the responsible AI policy]',
                                              '    topics: [the program mission]'),
     # (2)
     'a bundle with no curriculum or reason': ('  - { bundle: program-office, reason: Program Office staff hold no technical access beyond shared reports and the service desk }\n', ''),

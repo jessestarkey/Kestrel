@@ -129,3 +129,18 @@ items:
     status: Ongoing
     rebaselines:
       - { date: 2028-10-15, field: milestone 1, from: 2028-10-15, to: 2028-11-06, reason: "The re-run was not started. The Platform Team spent the first half of October on endpoint and host protection, and the PMO ISSE's review time went to the seven platform models of POAM-2028-004. The re-run now also reads the container logging built under CCB-2027-145, although that logging does not collect Confluence's file logs, so PLAT-1218 stays open. The completion date holds." }
+  - id: POAM-2028-006
+    weakness: The four use cases on the foundation model deployment test prompt injection only through their own content paths, so a technique found against one is not tried against the others
+    source: { kind: Requirement gap, ref: The program-level AI threat assessment's estate weakness AIA-2028-001 }
+    method: review
+    controls: [RA-3, SA-11]
+    severity: Medium
+    owner: ML Team
+    resources: The ML Team, with each use case's owning team, to build one injection regression corpus every suite on the deployment runs
+    opened: 2028-10-18
+    milestones:
+      - { due: 2029-02-28, action: Build one injection regression corpus from every technique found against any of the four use cases }
+      - { due: 2029-03-31, action: Run the corpus in all four use cases' injection suites on every change to the deployment or its content filter }
+    scheduled_completion: 2029-03-31
+    status: Ongoing
+    rebaselines: []

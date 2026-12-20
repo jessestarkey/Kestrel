@@ -54,7 +54,7 @@ Every user completes three baseline courses. DoD delivers the first two on Joint
 
 **What the DoD courses teach.** KESTREL relies on the DoD Cyber Awareness Challenge for the recognition of insider threat indicators, social engineering, social mining, suspicious communications, and anomalous system behavior. The CUI course covers marking, handling, and privacy awareness.
 
-**What KESTREL adds.** DoD's courses cannot know KESTREL's reporting paths, so the briefing teaches only those. A suspected incident or spill goes to the on-call security analyst. Insider threat indicators go to the PSO. Suspicious communications and anomalous system behavior go to the service desk's security queue. The ISSM refreshes the briefing each year, and after any incident a user could have recognized and reported sooner.
+**What KESTREL adds.** DoD's courses cannot know KESTREL's reporting paths, so the briefing teaches only those. A suspected incident or spill goes to the on-call security analyst. Insider threat indicators go to the PSO. Suspicious communications and anomalous system behavior go to the service desk's security queue. AI output that breaks the responsible AI policy, such as a summary asserting what its records do not show, goes to the same queue. The ISSM refreshes the briefing each year, and after any incident a user could have recognized and reported sooner.
 
 **Where it runs.** A newly enabled account may sign in and reach the training and rules of behavior pages, and nothing else (AMP Section 4). The briefing sits on that training page.
 
@@ -81,7 +81,7 @@ Each higher-consequence role completes a curriculum before the role is provision
 
 **Roles with no curriculum.** Program Office staff hold no technical access beyond shared reports and the service desk, so the baseline suffices. Partners, CSSP analysts, and penetration testers are trained by their own organizations, as the Purpose and Scope section states.
 
-**Content from other plans.** The Incident Response Plan's responder training and the privacy charter's role-based privacy training are delivered as curricula here, so one record tracks them.
+**Content from other plans.** The Incident Response Plan's responder training and the privacy charter's role-based privacy training are delivered as curricula here, so one record tracks them. The responsible AI policy in the AI/ML Governance Charter's Section 3 is taught the same way. Secure Development and Building and Operating KESTREL's Models and Data teach its commitments and the tests a design must pass. Operating and Maintaining KESTREL's Aircraft and Stations teaches its bar on any model commanding an aircraft, and the operator's approval of every agent draft.
 
 ---
 

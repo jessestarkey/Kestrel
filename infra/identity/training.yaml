@@ -79,7 +79,7 @@ courses:
     where: Confluence training page
     before: role
     cycle_months: 12
-    topics: [reporting a suspected incident or spill, reporting insider threat indicators to the PSO, reporting suspicious communications, reporting anomalous system behavior]
+    topics: [reporting a suspected incident or spill, reporting insider threat indicators to the PSO, reporting suspicious communications, reporting anomalous system behavior, reporting AI output that breaks the responsible AI policy]
 
 # The role-based curricula (GV-2.3.3). Each applies to entitlement bundles from
 # entitlements.yaml, to privileged tiers from roles.yaml, or to both. A curriculum is
@@ -108,7 +108,7 @@ curricula:
     title: Secure Development on the KESTREL Pipeline
     owner: Platform Team
     applies_to: { bundles: [developer, data-scientist] }
-    content: [the pipeline gates and what each refuses, secret handling, dependency intake, the coding agent's limits]
+    content: [the pipeline gates and what each refuses, secret handling, dependency intake, the coding agent's limits, the responsible AI policy's commitments and the tests a design must pass]
     before: role
     cycle_months: 12
     ready_by_phase: 1
@@ -117,7 +117,7 @@ curricula:
     title: Building and Operating KESTREL's Models and Data
     owner: ML Team
     applies_to: { bundles: [data-scientist, data-engineer] }
-    content: [training data provenance and poisoning, the bar on identifying individuals, model release limits, curated zone handling]
+    content: [training data provenance and poisoning, the bar on identifying individuals, model release limits, curated zone handling, the responsible AI policy's commitments and the tests a design must pass]
     before: role
     cycle_months: 12
     ready_by_phase: 1
@@ -153,7 +153,7 @@ curricula:
     title: Operating and Maintaining KESTREL's Aircraft and Stations
     owner: Fleet Operations
     applies_to: { bundles: [uas-operator, ot-maintainer] }
-    content: [the ground station enclave's rules, datalink key handling, removable media at the stations, reporting an aircraft or station anomaly]
+    content: [the ground station enclave's rules, datalink key handling, removable media at the stations, reporting an aircraft or station anomaly, the responsible AI policy's bar on any model commanding an aircraft and the operator's approval of every agent draft]
     before: role
     cycle_months: 12
     ready_by_phase: 1

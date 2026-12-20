@@ -1,0 +1,81 @@
+# Detections over the ML source repositories: training scripts, feature pipelines, and
+# exported notebooks. AI-3.4.2, under AISP Section 6.
+#
+# The records come from GitLab's audit event stream. GitLab streams a Git operation on a
+# project without keeping it in its own database, so the stream is the only record of
+# who cloned or fetched this code. The groups are those in infra/gitlab/ml-source.yaml,
+# and check_ml_source.py confirms each search covers every one. The event type names
+# are GitLab's, and are confirmed against the first events the stream delivers.
+detections:
+  # Bulk cloning. One person fetching many of the class's repositories in an hour is
+  # the usual first step in taking a copy of the whole method.
+  - name: Bulk clone of ML source repositories
+    description: One account cloned, fetched, or downloaded three or more ML source repositories within an hour. Confirm with the account's holder and the ML Team lead that the work called for it, and open an incident under the IRP if it did not.
+    search: >-
+      index=app sourcetype="gitlab:audit" event_type IN ("repository_git_operation", "repository_download_operation")
+      (entity_path="kestrel/ml-team/*")
+      | stats dc(entity_path) AS repositories values(entity_path) AS projects BY author_name
+      | where repositories>=3
+    severity: high
+    security_domain: access
+    schedule: "0 * * * *"
+    earliest: -1h
+    suppress_fields: [author_name]
+    drilldown:
+      name: The account's GitLab audit events over the last day
+      search: index=app sourcetype="gitlab:audit" author_name="$author_name$" earliest=-24h
+
+  # Archives and exports. A project export or archive download takes the whole
+  # repository in one file, which the class's work never needs.
+  - name: Archive or export of an ML source repository
+    description: Someone exported an ML source project or downloaded its repository as an archive. The ML Team works from clones inside its VDI pool and workspaces, so confirm the reason with the ML Team lead.
+    search: >-
+      index=app sourcetype="gitlab:audit" event_type IN ("project_export_created", "project_export_file_download_started", "repository_download_operation")
+      (entity_path="kestrel/ml-team/*")
+      | stats count values(event_type) AS event_type BY author_name entity_path
+    severity: medium
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [author_name, entity_path]
+    drilldown:
+      name: The project's audit events over the last day
+      search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" earliest=-24h
+
+  # A repository opened beyond its group: wider visibility, a share with another group,
+  # a member added directly, or a group lock turned off.
+  - name: ML source repository opened beyond its group
+    description: An ML source project or its group changed visibility, was shared with another group, gained a member outside the group's bundles, or had a sharing or membership lock turned off. Restore the setting in infra/gitlab/ml-source.yaml and find out who made the change and why.
+    search: >-
+      index=app sourcetype="gitlab:audit" event_type IN ("project_visibility_level_updated", "group_visibility_level_updated", "project_group_link_created", "member_created", "group_shared_with_group_lock_updated", "group_membership_lock_updated")
+      (entity_path="kestrel/ml-team" OR entity_path="kestrel/ml-team/*")
+      | stats count values(event_type) AS event_type values(author_name) AS author_name BY entity_path
+    severity: high
+    security_domain: access
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [entity_path]
+    drilldown:
+      name: The project's or group's audit events over the last day
+      search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" earliest=-24h
+
+  # The pattern the SADD names as the strongest signal: an account fetching a repository
+  # it has not touched in 90 days. A departure makes it urgent, and the analyst checks
+  # the account's personnel record for a recorded separation date.
+  - name: Long-untouched ML source repository fetched
+    description: An account cloned or fetched an ML source repository it had not touched in the previous 90 days. Check the account's personnel record for a recorded separation, and confirm the work with the ML Team lead. A fetch shortly before a departure goes to incident response under the IRP.
+    search: >-
+      index=app sourcetype="gitlab:audit" event_type="repository_git_operation" earliest=-91d
+      (entity_path="kestrel/ml-team/*")
+      | eval recent=if(_time>=relative_time(now(), "-1d"), 1, 0)
+      | stats max(recent) AS fetched_today min(_time) AS first_seen BY author_name entity_path
+      | where fetched_today=1 AND first_seen>=relative_time(now(), "-1d")
+      | join type=inner author_name [ search index=app sourcetype="gitlab:audit" event_type="repository_git_operation" earliest=-91d latest=-1d (entity_path="kestrel/ml-team/*") | stats count BY author_name | fields author_name ]
+    severity: medium
+    security_domain: access
+    schedule: "15 6 * * *"
+    earliest: -91d
+    suppress_fields: [author_name, entity_path]
+    drilldown:
+      name: The account's GitLab audit events over the last 90 days
+      search: index=app sourcetype="gitlab:audit" author_name="$author_name$" earliest=-90d

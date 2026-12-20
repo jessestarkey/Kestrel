@@ -74,13 +74,13 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 **The report.** Each review reports the population's shape to the steering committee and the ISSM, rather than a list of open entries. The steering committee also sees the report at each monthly meeting. The report shows aging by rating band, the load on each owner, and every entry above its tolerance tier's carried bands with how it is held.
 
 <!-- report:start -->
-**Open entries by rating and age** (as of 2028-10-15):
+**Open entries by rating and age** (as of 2028-10-18):
 
 | Rating | Under 90 days | 90 to 179 days | 180 days or more |
 |---|---|---|---|
 | Very High | 0 | 0 | 0 |
 | High | 0 | 0 | 0 |
-| Moderate | 2 | 0 | 0 |
+| Moderate | 3 | 0 | 0 |
 | Low | 6 | 0 | 0 |
 | Very Low | 0 | 0 | 0 |
 
@@ -88,6 +88,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 
 | Owner | Treating | Accepted | Escalated or open | Highest rating |
 |---|---|---|---|---|
+| Ingrid Solberg | 1 | 0 | 0 | Moderate |
 | Jordan Ellery | 1 | 0 | 0 | Moderate |
 | Kendra Voss | 1 | 0 | 0 | Low |
 | Marisol Vega | 0 | 1 | 0 | Low |
@@ -99,6 +100,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 |---|---|---|---|
 | RISK-2028-001 | Moderate | Mission data | Treated |
 | RISK-2028-003 | Moderate | Mission data | Treated |
+| RISK-2028-010 | Moderate | Mission data | Treated |
 <!-- report:end -->
 
 ---
@@ -117,6 +119,7 @@ The register holds every risk KESTREL knows of, whatever found it and wherever i
 | RISK-2028-007 | The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it | architecture-risk, TM-001 agw-dmz-edge | 2 x 4, Moderate | accept | Kendra Voss, ISSO, for the Security Team | ACC-2028-003 | 2028-09-30 | closed |
 | RISK-2028-008 | A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade | risk-acceptance, ACC-2028-004 | 2 x 3, Low | accept | Marisol Vega, IT Operations lead | ACC-2028-004 | 2029-03-31 | accepted |
 | RISK-2028-009 | A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it | risk-acceptance, ACC-2028-005 | 2 x 3, Low | accept | Owen Pritchard, Platform Team lead | ACC-2028-005 | 2029-03-31 | accepted |
+| RISK-2028-010 | An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path | ai-threat-assessment, AIA-2028-001 | 3 x 4, Moderate | mitigate | Ingrid Solberg, ML Team lead | POAM-2028-006 | 2029-03-31 | treating |
 <!-- register:end -->
 
 ---

@@ -123,6 +123,31 @@ use_cases:
     status: approved
     decision: AIRB-2027-001
     intake: ai-alert-triage
+    # GV-4.7. A use case a security function relies on carries its assistant scope, which
+    # the charter's Section 7 shows and check_assistants.py holds.
+    assistant:
+      function: Alert triage in the Security Team's Security Triage queue, under IRP Section 2
+      in_use: false
+      reads: [the fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it]
+      produces: [a summary of the finding that cites the event behind each claim, a suggested next query for the analyst]
+      may_not: [close a finding, suppress a finding, change a finding's severity, declare or close an incident, run or approve a SOAR action]
+      decisions: { owner: the analyst on duty, kept: [every disposition, every escalation and declaration, every containment request] }
+      citation: Every claim cites the identifier of an event attached to the finding. tools/ai/citations.py marks a claim with no such citation unverified before the analyst sees it.
+      boundary:
+        model: foundation
+        accredited: Azure OpenAI in Azure Government at IL5, which may receive CUI
+        ccsd_rows: [14]
+        never: [anything from the IL6 side, raw collection, or credentials and key material in an event]
+      fallback:
+        procedure: The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant
+        exercise_due: 2029-03-31
+        exercised: null
+      sampling:
+        cadence: Periodic (Quarterly)
+        team: Security Team
+        sample: 50
+        miss_max_pct: 5
+        unsupported_max_pct: 2
   - id: AIUC-007
     name: Coding agent
     sponsor: Engineering lead

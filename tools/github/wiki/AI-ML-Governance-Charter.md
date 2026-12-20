@@ -8,7 +8,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 
 **NIST Control Mapping:** None for the charter as a whole. It bundles the AI/ML governance outcomes for the board and the teams that bring it use cases. Each section carries its own mapping.
 
-> **When each section takes effect.** Sections 1 and 4 take effect in late Phase 1, so the board can approve the first use cases before training. Until the responsible AI policy in Section 3 is issued, the board judges use cases against the AISP. Sections 2, 3, 5, 6, 7, and 8 take effect in Phase 2.
+> **When each section takes effect.** Sections 1 and 4 take effect in late Phase 1, so the board can approve the first use cases before training. Sections 2, 3, 5, 6, 7, and 8 take effect in Phase 2. Since Section 3 was approved, the board judges each use case against the responsible AI policy as well as the AISP.
 
 ---
 
@@ -100,39 +100,82 @@ The Azure check runs the Resource Graph query in `tools/ai/discovery.kql`. Each 
 
 ## 2. Program-Level AI Threat Assessment
 
-*Traces to GV-4.2.1 and GV-4.2.2.*
+*Traces to GV-4.2.1, GV-4.2.2, and GV-4.2.3.*
 
-**NIST Control Mapping:** None for the architecture baseline, and RA-3 (partial) for the ranking.
+**NIST Control Mapping:** None for the architecture baseline or its review, and RA-3 (partial) for the ranking.
 
-**Takes effect in Phase 2.**
+**Architecture baseline.** Each year the PMO ISSE maps KESTREL's whole AI estate as one architecture. The map is composed from the seven use cases' Threagile models, which are drawn from the program libraries and so from the system description, rather than drawn a second time. It covers trust zones, the interfaces that cross a site or leave the boundary, and the paths between models, use cases, and agents. It includes both agents and every use case on the foundation model. [`ai_assessment.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/threat-models/ai_assessment.py) writes it to [`ai-estate.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/ai-estate.yaml), and the PMO ISSE records the reviewed map's digest in [`ai-assessment.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/ai-assessment.yaml). A new use case, model, data path, or interface changes the digest, so the check fails until the baseline is reviewed again. The table below lists the assets more than one use case relies on, since a weakness in one of them reaches every use case behind it.
 
-**Architecture baseline.** Each year the PMO ISSE maps KESTREL's whole AI estate as one architecture in Threagile, kept as YAML in GitLab. The map covers trust zones, external interfaces, and the paths between models, use cases, and agents. It includes both agents and every use case on the foundation model. It is drawn from the SADD. It is updated whenever the SADD records a material change, such as a new use case, data path, or interface.
+<!-- ai-estate:start -->
+| Shared asset | Use cases that rely on it |
+|---|---|
+| analyst-portal-mt1-prod | AIUC-002, AIUC-004 |
+| foundation-model | AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| gitlab-runners-plat-prod | AIUC-001, AIUC-002, AIUC-003 |
+| ground-control-stations | AIUC-001, AIUC-005 |
+| kestrel-user-browser | AIUC-004, AIUC-005 |
+| law-kestrel-security | AIUC-001, AIUC-002, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| mission-data-lake | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005 |
+| model-training-cluster | AIUC-001, AIUC-002 |
+| security-monitoring-platform | AIUC-003, AIUC-006 |
+| **Estate** | 7 use cases in 28 trust zones across 3 sites, with 13 interfaces that cross a site or leave the boundary |
+<!-- ai-estate:end -->
 
-**Ranking.** The PMO ISSE ranks the MITRE ATLAS techniques that matter most across that map. Each technique is scored for likelihood and impact under the risk charter's method, not by how many findings it has. The program's custom Threagile image carries the AI risk rules, each citing its ATLAS techniques. The ranking uses each model's threat model and red team findings rather than repeating them. It goes to the board and to the ML and mission teams, and it feeds each model's threat model.
+**Ranking.** The PMO ISSE scores each attack class in the AI threat taxonomy for likelihood and impact on the Risk Management Program Charter's Section 1 scales. The classes group the custom Threagile image's AI rules, each citing its MITRE ATLAS techniques. A class is ranked by likelihood and impact across the estate, not by how many findings it has. The evidence beside each score comes from every AI threat model's reviewed gate snapshot and from the risk register, so the ranking uses each model's findings rather than repeating them. Red team findings join it once Red Teaming (`AI-5.7`) runs its first exercise. The table below is generated from the assessment, highest first.
+
+<!-- ai-ranking:start -->
+| Rank | Attack class | Likelihood | Impact | Rating | Findings across the models | Use cases |
+|---|---|---|---|---|---|---|
+| 1 | Direct and indirect prompt injection and jailbreak | 4 | 4 | High | 9 high | AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| 2 | Model supply chain compromise | 3 | 5 | High | 3 critical, 6 high, 1 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-007 |
+| 3 | Tool misuse and unexpected code execution | 3 | 4 | Moderate | 2 critical, 3 high | AIUC-005, AIUC-007 |
+| 4 | Overreliance and unsafe actuation from a wrong output | 3 | 4 | Moderate | 6 high, 1 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-005 |
+| 5 | Training data and model poisoning | 3 | 4 | Moderate | 3 high, 1 elevated, 1 medium | AIUC-001, AIUC-002, AIUC-004 |
+| 6 | Adversarial examples and evasion | 4 | 3 | Moderate | 3 high, 1 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004 |
+| 7 | Output handling and disclosure through the model | 3 | 3 | Moderate | 32 high, 3 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| 8 | Model extraction and exfiltration, including capture of an aircraft's model | 2 | 4 | Moderate | 4 high | AIUC-001, AIUC-002 |
+| 9 | Privilege compromise through delegation | 2 | 4 | Moderate | 2 high | AIUC-005, AIUC-007 |
+| 10 | Membership and attribute inference, and training data reconstruction | 2 | 3 | Low | 3 high, 2 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-007 |
+| 11 | Agent memory and context poisoning | 2 | 3 | Low | 1 high, 1 elevated | AIUC-007 |
+| 12 | Denial of AI service, cost harvesting, and ungoverned operational change | 3 | 2 | Low | 1 high, 11 elevated | AIUC-001, AIUC-002, AIUC-003, AIUC-004, AIUC-005, AIUC-006, AIUC-007 |
+| 13 | Rogue and cascading agents | 1 | 3 | Very Low | None | None |
+<!-- ai-ranking:end -->
+
+**Estate-wide weaknesses.** The PMO ISSE then looks for weaknesses that matter only across the whole estate. Each one is entered in the program risk register under its own ID, rather than kept as a separate list. The first assessment found one. Four use cases share the foundation model deployment and its content filter, yet each tests prompt injection only through its own content path. It is RISK-2028-010, treated under POAM-2028-006 with one injection corpus every suite on the deployment runs.
+
+**Review and delivery.** The ISSO reviews each assessment, and the board then decides it. The ranking goes to three places. First, it is an input to the risk appetite statement's next review, under that statement's threat change trigger. Second, AISP Section 4 takes it as the priority weighting for each model's threat model and red team scope, which it orders but never reduces. Third, Authorization Package Compilation (`GV-5.8`) links this section and the assessment file into the AO's package as the program-level AI risk assessment. A check in the validation workflow fails if any of these is missing, or if the ranking is more than a year old.
 
 ---
 
 ## 3. Responsible AI Policy and Principles
 
-*Traces to GV-4.3.1 and GV-4.3.2.*
+*Traces to GV-4.3.1, GV-4.3.2, GV-4.3.3, and GV-4.7.2.*
 
 **NIST Control Mapping:** None. The SABER declines a mapping for this outcome, since its principles sit above any one control.
 
-**Takes effect in Phase 2.** Until then, the board judges use cases against the AISP.
+KESTREL adopts the DoD AI ethical principles: responsible, equitable, traceable, reliable, and governable. The chief engineer drafted the policy with the intelligence mission leads, program legal counsel, and the privacy officer. Each principle is written below as one or more commitments, and each commitment states the test a reviewer applies to reject a design or a proposal. The policy covers fairness, disclosure of AI's part in a decision, accountability for a model's output, and safety and human oversight. The [policy register](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/principles.yaml) holds the commitments, and the table below is generated from it.
 
-KESTREL adopts the DoD AI ethical principles. Each is written below as a commitment a reviewer can test a design against, mapped to the outcomes that enforce it.
+**Principle-to-control mapping.** Each commitment maps to the SADD outcomes that enforce it, and the Built column shows how many of those the board shows Done. A commitment no outcome can enforce maps to an owned gap instead, so it surfaces rather than standing as a claim. The mapping is run again whenever the policy or the SADD's AI outcomes change. A check in the validation workflow fails until it is.
 
-| Principle | KESTREL's commitment | Enforced by |
-|---|---|---|
-| Responsible | Every use case has a named sponsor, and every model a named owner in the ML Team | AI Use Case Intake and Onboarding (`AI-1.1`), Model Registration and Inventory Logging (`AI-6.7`) |
-| Equitable | Each detection model's recall in every tested condition stays within 10 points of its overall recall. Conditions include terrain, lighting, weather, and sensor type. | Out-of-Distribution Robustness Testing (`AI-5.5`), Model Deployment Risk Threshold Evaluation (`AI-6.5`) |
-| Traceable | Analysts can see when AI contributed to a product, and every certified model traces to its data and code | Model Card Generation (`AI-5.8`), Dataset Lineage and Version Control (`AI-2.4`), AI-BOM Generation (`AI-4.15`) |
-| Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them triggers re-certification | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) |
-| Governable | No model commands an aircraft. A person approves every AI agent action affecting a flight. Every model can be withdrawn at once. | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), Rollback/Kill-Switch Mechanism (`AI-8.14`) |
+<!-- ai-principles:start -->
+| Principle | KESTREL's commitment | Test a reviewer applies | Enforced by | Built |
+|---|---|---|---|---|
+| Responsible | Every use case has a named sponsor and every model a named owner, who answer for its output | Reject a use case whose intake names a team rather than a person as sponsor, or a model with no owner in its Assets record | AI Use Case Intake and Onboarding (`AI-1.1`), AI/ML Use Case Inventory (`GV-4.1`), Model Registration and Inventory Logging (`AI-6.7`) | 2 of 3 |
+| Responsible | AI assistance in security work informs a decision but never makes or approves one, a named person owns each decision it informs, and every claim it makes links to its source record | Reject an assistant whose scope lets its output close, suppress, or approve anything, or whose output carries a claim with no source record | AI Assistance in Security Functions (`GV-4.7`) | 0 of 1 |
+| Equitable | Each detection model's recall in every tested condition stays within 10 points of its overall recall, across terrain, lighting, weather, and sensor type | Reject a certification whose robustness report lacks a condition or shows a gap of more than 10 points | Out-of-Distribution Robustness Testing (`AI-5.5`), Model Deployment Risk Threshold Evaluation (`AI-6.5`) | 0 of 2 |
+| Equitable | No model decides anything about an individual person, so no model is evaluated for disparate performance across groups of people | Reject a use case whose output names, scores, or ranks a person | Open gap: Disparate performance across groups of people | Nothing to build |
+| Traceable | Analysts and product consumers can see when AI contributed to a product, and how | Reject a product path that carries model output to a report or release without its AI marking | Model Card Generation (`AI-5.8`), Open gap: AI contribution marking on products | 0 of 1 |
+| Traceable | Every certified model traces to the data, code, and base model it was built from | Reject a certification whose AI-BOM or lineage record does not resolve to registered snapshots and a cataloged base | Dataset Lineage and Version Control (`AI-2.4`), AI-BOM Generation (`AI-4.15`), Model Registration and Inventory Logging (`AI-6.7`) | 2 of 3 |
+| Traceable | People an automated decision affects are told of it where KESTREL makes such a decision | Reject a use case that decides about a person outside the ISR mission without a notice path | Open gap: Disclosure to people an automated decision affects | Nothing to build |
+| Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification | Reject a deployment with no certified thresholds or no drift alert against them | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) | 0 of 2 |
+| Governable | No model commands an aircraft, and a person approves every AI agent action that affects a flight | Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), AI Agent Identities (`ID-3.3`) | 0 of 3 |
+| Governable | Every model can be withdrawn at once, and its use case keeps a manual way to work without it | Reject a fielding with no tested kill switch or no manual procedure for the work the model supports | Rollback/Kill-Switch Mechanism (`AI-8.14`), AI Assistance in Security Functions (`GV-4.7`) | 0 of 2 |
+| Governable | The approval gates a person holds over AI actions are judged sufficient by the board each year | Reject a use case that acts if the board's last sufficiency judgment is more than a year old | Open gap: Documented human oversight | Nothing to build |
+<!-- ai-principles:end -->
 
-Evaluating performance across groups of people has no outcome to map to, since KESTREL's models do not decide about individuals. Section 5 records it as an open gap rather than forcing a fit.
+The first mapping found one gap of its own. No SADD outcome marks a report or release that AI contributed to, so the disclosure commitment rests partly on model cards. The ML Team lead owns the gap, and the PMO ISSE raises an outcome for it with the next SADD revision. The other gaps are the ones Section 5 already holds.
 
-The policy is part of every user's training on JKO.
+**Publication and awareness.** The policy is published as this section, through the policy framework's AI/ML Governance Charter entry, and the Configuration Control Board approves each version. It reaches the people it binds through their role-based curricula, not a one-time briefing. Secure Development on the KESTREL Pipeline and Building and Operating KESTREL's Models and Data teach its commitments to developers, data scientists, and data engineers. Operating and Maintaining KESTREL's Aircraft and Stations teaches operators its limits on agents. Every user learns in the KESTREL Security Reporting Briefing how to report AI output that breaks it. Mission leads who propose use cases meet it at intake, where the board tests each proposal against it.
 
 > **Privacy.** This policy does not restate the privacy policy. KESTREL's program-wide privacy position lives there. This section covers only what AI adds on top.
 
@@ -258,31 +301,37 @@ Any supplier risk KESTREL chooses to carry goes through Risk Acceptance Process 
 
 **NIST Control Mapping:** None. Its source outcome declines RA-3, AC-4, and SA-9, which other outcomes hold.
 
-**Takes effect in Phase 2.** Until then, the conditions the board set when it approved each assistant apply.
+This section covers the AI KESTREL uses for its own security work, as distinct from mission AI. Each assistant is a use case in Section 1, decided by the board, so this section adds only the terms that apply because a security function relies on it. A use case the ISSM sponsors is a security use case, and it carries an assistant scope in the inventory. The table below is generated from those scopes.
 
-This section covers the AI KESTREL uses for its own security work, as distinct from mission AI. Each assistant is a use case in Section 1, decided by the board, so this section adds only the terms that apply because a security function relies on it.
+<!-- ai-assistants:start -->
+| Assistant | Use case | May read | May produce | Never | Decisions a person keeps | Model and data boundary | Fallback |
+|---|---|---|---|---|---|---|---|
+| AI-assisted alert triage | AIUC-006, decided under AIRB-2027-001 | The fields of a Splunk Enterprise Security finding, the raw events SOAR attaches to it | A summary of the finding that cites the event behind each claim, a suggested next query for the analyst | Close a finding, suppress a finding, change a finding's severity, declare or close an incident, run or approve a SOAR action | Every disposition, every escalation and declaration, every containment request, by the analyst on duty | Azure OpenAI in Azure Government at IL5, which may receive CUI, receiving CCSD row 14 and never anything from the IL6 side, raw collection, or credentials and key material in an event | The analyst triages from the finding and its drilldown under IRP Section 2, as the queue ran before the assistant |
+<!-- ai-assistants:end -->
 
-| Assistant | Use case | May read | May produce | Decisions a person keeps | Model and data boundary | Fallback |
-|---|---|---|---|---|---|---|
-| AI-assisted alert triage | AIUC-006, decided under AIRB-2027-001 | Splunk alerts and the events behind them | A summary of each alert that cites the events it used | Every response, by the analyst on duty | Azure OpenAI in Azure Government at IL5, which may receive CUI but nothing from the IL6 side | The analyst triages from the alert and its events under the Incident Response Plan |
+**Which assistants are listed.** Today only AI-assisted alert triage is listed. The coding agent is a development use case that the engineering lead sponsors. When a developer uses it to draft a security fix, the developer owns the merge request and the pipeline's scans stay the authoritative check, so Section 1's terms already govern it. The analyst assistant serves mission analysts, not a security function.
 
-**Decision rule.** An assistant's output informs a security decision but never makes or approves one. A named person owns each decision, and every claim in the output links to its source record. A claim with no source record is treated as unverified, however plausible it reads.
+**Decision rule.** An assistant's output informs a security decision but never makes or approves one. A named person owns each decision, and every claim in the output links to its source record. A claim with no source record is treated as unverified, however plausible it reads. The responsible AI policy in Section 3 carries this rule as a commitment, and each activity that uses an assistant names it rather than restating it. For alert triage, [`citations.py`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/citations.py) runs on every summary before SOAR attaches it to the finding. It opens the summary with the decision rule and marks any claim that cites no event on the finding as unverified.
 
-**Accuracy.** Each quarter, the Security Team samples 50 of an assistant's outputs against an analyst's own review of the same records. The board withdraws the assistant if it misses what the analyst found in more than 5 percent of the sample, or asserts something the records do not support in more than 2 percent. The sample is repeated after any change of model version, since the provider can change the model behind a stable endpoint.
+**Data boundary.** An assistant receives only data its model is accredited to handle. Its scope names the CCSD rows it sends, and the vendor API register must permit each row for its use case. Alert triage sends alert fields, row 14, and never anything from the IL6 side.
 
-**Further assistants.** The SADD schedules the other AI-assisted security activities for Phase 4, from detection rule drafting to POA&M review. Each enters through AI use case intake and gains a row here before anyone relies on it.
+**Fallback.** Each assistant's function keeps a manual procedure for when the assistant is withdrawn or unavailable. The Security Team exercises it before the assistant's first use, and each year after, since a queue that has only ever run with the assistant may no longer know how to run without it. Alert triage's first exercise is due by 2029-03-31.
+
+**Accuracy.** Each quarter, the Security Team samples 50 of an assistant's outputs against an analyst's own review of the same records, and records the result in [`assistant-samples.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/tools/ai/assistant-samples.yaml). The board withdraws the assistant if it misses what the analyst found in more than 5 percent of the sample, or asserts something the records do not support in more than 2 percent. The sample is repeated after any change of model version, since the provider can change the model behind a stable endpoint. The rates go to the board's posture report in Section 8. A check in the validation workflow fails on a missing quarter, a sample drawn on an older model version, or a breach with no withdrawal decision.
+
+**Further assistants.** The SADD schedules the other AI-assisted security activities for Phase 4, from detection rule drafting to POA&M review. Each enters through AI use case intake and gains a scope here before anyone relies on it.
 
 ---
 
 ## 8. AI/ML Governance Posture Report
 
-*Traces to GV-4.4.4, AI-6.7.1, AI-6.7.2, and GV-4.6.3.*
+*Traces to GV-4.4.4, AI-6.7.1, AI-6.7.2, GV-4.6.3, and GV-4.7.4.*
 
 **NIST Control Mapping:** PM-6 (partial).
 
 **In effect from Phase 2.** The tables below are generated on every change from the registers that own each figure, so this section is the AI/ML estate's governance record, and it recomputes nothing. Each quarter the PMO ISSE exports the section with the demo clock's date (`tools/ai/posture.py`). The dated record lets the AO and the steering committee read it without access to any register, and it also feeds the leadership posture dashboard.
 
-The measures come from four sources. First, use cases and tiers come from the inventory in Section 1. Second, decisions, conditions, and escalations come from the board's decision record in Section 4. Third, supplier tiers come from Section 6. Fourth, the regulatory gaps come from Section 5.
+The measures come from six sources. First, use cases and tiers come from the inventory in Section 1. Second, decisions, conditions, and escalations come from the board's decision record in Section 4. Third, supplier tiers come from Section 6. Fourth, the regulatory gaps come from Section 5. Fifth, the classes rated High come from the threat ranking in Section 2. Sixth, each security assistant's last accuracy sample comes from Section 7.
 
 <!-- ai-posture-measures:start -->
 | Measure | Value |
@@ -296,6 +345,8 @@ The measures come from four sources. First, use cases and tiers come from the in
 | AI suppliers by tier | High 1, Moderate 2, Low 0 |
 | Open AI supplier findings | Not yet tracked, since Section 6's tiers are still proposed |
 | Open regulatory gaps | 3, all permanent, in Section 5 |
+| AI threat classes rated High | prompt-injection, supply-chain, from the ranking of 2028-10-18 |
+| Security assistant accuracy | AIUC-006 not yet sampled, not yet in use |
 <!-- ai-posture-measures:end -->
 
 **Model inventory.** Each model's governance fields come from its Assets record, which Model Registration and Inventory Logging completes at certification. Vendor-hosted models are listed here until GV-4.6.3 registers them. Technical fields, such as artifact digests and training runs, stay in the model registry.
@@ -318,7 +369,7 @@ The measures come from four sources. First, use cases and tiers come from the in
 
 **AI/ML Vendor/Model Risk Escalation and Remediation Register** *(GV-4.6.2)*: Every AI supplier finding, with its severity, treatment, owner, and target date, held in Jira.
 
-**MITRE ATLAS Program-Level Threat Ranking** *(GV-4.2.2)*: The current ranking from Section 2, held in Confluence. The first is due in Phase 2.
+**MITRE ATLAS Program-Level Threat Ranking** *(GV-4.2.2)*: The current ranking from Section 2, held in Confluence. [`ai-assessment.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/threat-models/ai-assessment.yaml) stands in for it.
 
 **AI/ML Use Case Inventory** *(GV-4.1.1 and GV-4.1.3)*: The live inventory, held as a Jira project from Phase 1. Section 1 shows it as of this version.
 
@@ -331,12 +382,12 @@ The requirement-to-outcome traceability record (`GV-4.5.2`) is the AI Regulatory
 | Section | Approved by | Status |
 |---|---|---|
 | 1. Use Case Inventory and Risk Tiering | The board's chair | Approved 2027-12-11 by Ruth Castellanos, chief engineer, as recorded in CCB-2027-058 |
-| 2. Program-Level AI Threat Assessment | The ISSM | Pending |
-| 3. Responsible AI Policy and Principles | The Configuration Control Board, as a standard under the Governance Program Charter | Pending |
+| 2. Program-Level AI Threat Assessment | The ISSM | Approved DATE-PENDING by Marcus Oyelaran, ISSM, after the board's AIRB-2028-003, as recorded in CCB-PENDING |
+| 3. Responsible AI Policy and Principles | The Configuration Control Board, as a standard under the Governance Program Charter | Approved DATE-PENDING by the Configuration Control Board, as recorded in CCB-PENDING |
 | 4. AI/ML Governance Review Board | The program manager, who charters the board for the program office | Approved 2027-12-13 by Dana Whitfield, program manager, as recorded in CCB-2027-059 |
 | 5. AI/ML Regulatory and Framework Mapping | The ISSM | Pending |
 | 6. AI/ML Vendor/Model Risk Tiering | The ISSM, with any accepted risk routed through RK-1.4 | Pending |
-| 7. AI Assistance in Security Functions | The board's chair, with the ISSM | Pending |
+| 7. AI Assistance in Security Functions | The board's chair, with the ISSM | Approved DATE-PENDING by Ruth Castellanos, chief engineer, with Marcus Oyelaran, ISSM, as recorded in CCB-PENDING |
 | 8. AI/ML Governance Posture Report | The AO, as its reader | Pending |
 
 **Circulated To:** the board, the intelligence mission leads, program legal counsel, the privacy officer, the ML Team, the mission teams, Fleet Operations, and the steering committee.

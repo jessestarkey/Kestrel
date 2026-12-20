@@ -1,0 +1,158 @@
+# KESTREL's program-level AI threat assessment. GV-4.2.1 to GV-4.2.3, under the AI/ML
+# Governance Charter's Section 2.
+#
+# tools/threat-models/ai_assessment.py composes the whole AI estate into one map,
+# threat-models/ai-estate.yaml, from the seven AI use case threat models, and writes the
+# ranking evidence beside it from their reviewed gate snapshots and the risk register.
+# This file holds what the PMO ISSE decides on top of that: the reviewed baseline, the
+# score of each attack class, the weaknesses that only show across the whole estate, and
+# the review and distribution of the result. The same script checks it.
+#
+# The scores use the Risk Management Program Charter's Section 1 scales, so a class lands
+# in the same bands as a register entry. A class is ranked by likelihood and impact across
+# the estate, never by how many findings the models raised for it.
+#
+# NOTIONAL: KESTREL is fictional, so these scores and dates are invented.
+
+# GV-4.2.1. The map's digest when the PMO ISSE last reviewed it against the SADD. A new
+# use case, model, data path, or interface changes the digest, and the check fails until
+# the baseline is reviewed again. The baseline is also reviewed each year.
+baseline:
+  digest: 66243e357119ffb4872b7c53b304722152804a7beefb00b367ae32f10b3da692
+  reviewed: 2028-10-18
+  by: Jordan Ellery, PMO ISSE
+  note: >-
+    The first baseline. It holds seven use cases in 28 trust zones across three sites, and
+    13 interfaces that cross a site or leave the boundary. Nine assets serve more than one
+    use case. The foundation model deployment serves four, and the mission data lake five.
+
+# GV-4.2.2. Every class in threat-models/ai-taxonomy.yaml, highest first. The check
+# holds the order to score and then impact.
+ranking:
+  assessed: 2028-10-18
+  by: Jordan Ellery, PMO ISSE
+  classes:
+    - class: prompt-injection
+      likelihood: 4
+      impact: 4
+      rating: High
+      rationale: >-
+        Four use cases send one foundation model deployment content an adversary can shape:
+        alerts built from attacker traffic, collection-derived reports, and third-party code.
+        A technique that works through one content path is likely to work through the others,
+        and the mission-planning agent's drafts reach an operator who approves flights.
+    - class: supply-chain
+      likelihood: 3
+      impact: 5
+      rating: High
+      rationale: >-
+        Every first-party model starts from a public backbone, and the three detection models
+        share the pipeline runners that build and stage them. A backdoored base or a
+        compromised runner reaches the onboard model, which runs on an aircraft.
+    - class: tool-misuse
+      likelihood: 3
+      impact: 4
+      rating: Moderate
+      rationale: >-
+        Both agents call tools, and the coding agent runs code in its sandbox. The operator
+        approval queue and the sandbox's lack of any credential hold the impact below a flight,
+        and the two critical findings sit on those boundaries.
+    - class: consequence
+      likelihood: 3
+      impact: 4
+      rating: Moderate
+      rationale: >-
+        A wrong onboard cue reaches an operator in flight, and a missed person reaches a
+        partner release. A person reviews or gates each one, so the impact stops short of a
+        flight-safety event.
+    - class: poisoning
+      likelihood: 3
+      impact: 4
+      rating: Moderate
+      rationale: >-
+        The detection models train on collection an adversary can shape, and the training
+        cluster serves two of them. The ingest gate and the poisoning screen hold likelihood
+        to occasional.
+    - class: evasion
+      likelihood: 4
+      impact: 3
+      rating: Moderate
+      rationale: >-
+        Camouflage and deception against overhead sensors are routine, so evasion is likely.
+        Analysts review every cloud detection, which holds the impact to a degraded product.
+    - class: disclosure
+      likelihood: 3
+      impact: 3
+      rating: Moderate
+      rationale: >-
+        Disclosure raised more findings than any other class, mostly the same output handling
+        finding on each model interface. Each output stays inside the boundary at CUI, so the
+        count does not raise the rank.
+    - class: extraction
+      likelihood: 2
+      impact: 4
+      rating: Moderate
+      rationale: >-
+        Capture of an aircraft could yield the onboard model, although its trusted execution
+        environment and zeroization stand in the way. Only authenticated internal callers reach
+        the cloud models.
+    - class: privilege-compromise
+      likelihood: 2
+      impact: 4
+      rating: Moderate
+      rationale: >-
+        Both agents act for the requesting user with narrowing scope and no credential in the
+        model's context. A delegation flaw could still let an agent act beyond its user.
+    - class: inference
+      likelihood: 2
+      impact: 3
+      rating: Low
+      rationale: >-
+        Only authenticated internal callers reach the model interfaces, and no model is
+        trained on records of individuals, so reconstruction yields little beyond CUI.
+    - class: memory-poisoning
+      likelihood: 2
+      impact: 3
+      rating: Low
+      rationale: >-
+        Only the coding agent keeps memory, and it stays turned off until OPA authorizes every
+        write under the board's condition on AIRB-2027-004.
+    - class: operations
+      likelihood: 3
+      impact: 2
+      rating: Low
+      rationale: >-
+        Denial of the foundation model stops four use cases at once. Each keeps a manual path,
+        so an outage costs time rather than a mission product.
+    - class: rogue-agents
+      likelihood: 1
+      impact: 3
+      rating: Very Low
+      rationale: >-
+        No model raised a finding. KESTREL's two agents start no sub-agents and exchange no
+        messages, so the class stays ranked for the day that changes.
+
+# Weaknesses that matter only across the estate. Each is entered in the program risk
+# register (tools/risk/register.yaml) under its own ID, rather than kept here as a list.
+estate_weaknesses:
+  - id: AIA-2028-001
+    weakness: >-
+      An injection technique found against one use case on the foundation model deployment
+      is tested only in that use case's suite, while the other three share the same
+      deployment and content filter configuration.
+    classes: [prompt-injection]
+    assets: [foundation-model, mission-data-lake]
+    risk: RISK-2028-010
+
+# GV-4.2.3. Review by the ISSO, decision by the review board, and delivery. The ranking
+# reaches the risk appetite statement's next review as a threat-picture input, and the
+# AISP's Section 4 takes it as the priority weighting for each model's threat model and
+# red team scope.
+review:
+  isso: Priya Raman
+  isso_date: 2028-10-18
+  board: AIRB-2028-003
+  delivered_to:
+    - { to: Risk Appetite and Tolerance Definition (RK-1.2), how: "An input to the appetite statement's next review, under its threat change trigger" }
+    - { to: AI Threat Modeling (AI-1.7) and Red Teaming (AI-5.7), how: "The priority weighting in AISP Section 4, which orders each model's test scope without reducing it" }
+    - { to: Authorization Package Compilation (GV-5.8), how: "The charter's Section 2 and this file are linked from the package as the program-level AI risk assessment" }

@@ -1,0 +1,69 @@
+# The ML source artifact class: training scripts, feature pipelines, and exported
+# notebooks. AI-3.4.1 and AI-3.4.2, under AISP Section 6.
+#
+# This code shows how KESTREL's models are built, so it is protected as its own class
+# rather than as ordinary source. Each repository sits in its owning team's GitLab group,
+# and only the entitlement bundles listed for that group may hold a role there.
+# check_ml_source.py holds this file to the non-privileged access model, the group
+# settings GitLab enforces, the encryption policy and keys, and the Splunk detections in
+# infra/splunk/detections/ml-source.yaml.
+#
+# NOTIONAL: KESTREL is fictional. The project names are invented, and the group settings
+# stand in for the values the Platform Team sets through the GitLab Groups API.
+
+# The group settings that keep each repository inside its group. The names are GitLab's
+# Groups API attributes. prevent_forking_outside_group is set on the top-level kestrel
+# group, since GitLab applies it there and subgroups inherit it.
+top_level:
+  group: kestrel
+  prevent_forking_outside_group: true
+
+groups:
+  - path: kestrel/ml-team
+    visibility: private
+    share_with_group_lock: true
+    membership_lock: true
+    # The only bundles that may hold a role on the group, from
+    # infra/identity/non-privileged.yaml. The developer bundle reaches it only through
+    # its ML Team group.
+    population:
+      - { bundle: data-scientist, role: Developer }
+      - { bundle: developer, team: ML Team, role: Developer }
+
+# Each repository of the class, the kind of artifact it holds, and the models it builds,
+# by their keys in tools/ai/use-cases.yaml.
+projects:
+  - { path: kestrel/ml-team/detection-training, holds: training scripts, models: [onboard-detection, cloud-detection] }
+  - { path: kestrel/ml-team/feature-pipelines, holds: feature pipelines, models: [onboard-detection, cloud-detection] }
+  - { path: kestrel/ml-team/notebooks, holds: exported notebooks, models: [onboard-detection, cloud-detection] }
+  - { path: kestrel/ml-team/person-detection-training, holds: training scripts, models: [person-detection] }
+
+# AI-3.4.1. Where copies of this code are held, and what encrypts each at rest. Default
+# Data at Rest Encryption (DA-2.4) and the KMP hold the encryption itself. This list
+# confirms that every place a copy lands falls under it.
+copies:
+  - where: GitLab's repository storage in Platform Prod
+    encrypted_by: { initiative: kestrel-encryption-at-rest, note: Denies any virtual machine without encryption at the host and any disk without a customer-managed key }
+  - where: Working copies on the developer and ML VDI pools' session hosts
+    encrypted_by: { key: vdi/desktop-disks }
+  - where: Working copies in the experimentation workspaces (AI-3.1)
+    encrypted_by: { key: ml-devtest/aks-disks }
+  - where: Clones on performer laptops, which hold code but never mission data
+    encrypted_by: { performer: "The performer's CMMC Level 2 controls, which protect every source clone on its laptops" }
+
+# AI-3.4.1. The semi-annual review of who holds a role on each group, against the
+# bundles above. The first review falls in the first half of 2029.
+review:
+  cadence: Periodic (Semi-Annual)
+  team: Platform Team, with the Security Team
+  first_due: 2029-03-31
+  reviews: []
+
+# AI-3.4.2. The patterns the Splunk detections watch for on these repositories, each by
+# its detection's name.
+monitoring:
+  detections:
+    - Bulk clone of ML source repositories
+    - Archive or export of an ML source repository
+    - ML source repository opened beyond its group
+    - Long-untouched ML source repository fetched

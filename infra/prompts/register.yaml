@@ -1,0 +1,106 @@
+# KESTREL's system prompt inventory. AI-8.10.1 and AI-8.10.2, under AISP Section 7.
+#
+# Every system prompt in production use is one entry. It extends its use case's record in
+# the AI/ML use case inventory (tools/ai/use-cases.yaml) and names the application record
+# of the service that sends it, so a prompt is found from its model, its use case, or its
+# service. The prompt text lives in the use case's repository under prompts/, versioned
+# with the release, and the .md files beside this register stand in for those
+# repositories. check.py holds the rules.
+#
+# Each version records who asked for it and why, the ISSO who signed it off, and the
+# Configuration Control Board's decision, since a change to a prompt's roles or limits
+# goes to the board under the CMP. An emergency version records its justification and
+# the ISSO's retrospective review within two business days, as the CMP's emergency path
+# requires. A rollback restores the previous version's file from its repository's
+# history and records itself as a new version.
+#
+# NOTIONAL: KESTREL is fictional, so these dates and decisions are invented.
+
+prompts:
+  - id: PRM-001
+    use_case: AIUC-006
+    application: alert-triage
+    model: foundation
+    file: alert-triage.md
+    repository_path: prompts/system.md
+    owner: Security Team
+    author: Tomás Herrera
+    purpose: Has the foundation model summarize one finding for the analyst on duty, citing an event for each claim
+    isso: Tomás Herrera
+    rollback_hours: 4
+    versions:
+      - version: 1
+        digest: 3064e1868cfe733bb904a86e31af84c804f1fc7e03b7aae48161afafea5bc5f6
+        requested_by: Marcus Oyelaran
+        rationale: The first prompt, written to the assistant scope in the AI/ML Governance Charter's Section 7
+        approved_by: Tomás Herrera
+        date: 2028-10-18
+        board: CCB-PENDING
+  - id: PRM-002
+    use_case: AIUC-004
+    application: analyst-assistant
+    model: foundation
+    file: analyst-assistant.md
+    repository_path: prompts/system.md
+    owner: Mission Team 1
+    author: Mission Team 1's mission lead
+    purpose: Has the foundation model answer an analyst's question only from the retrieved reports, citing each one with its release marking
+    isso: Priya Raman
+    rollback_hours: 4
+    versions:
+      - version: 1
+        digest: c1a34c77731879f2d2af23586ad9fedd6576ff8356256f70ea0b25ddefff6ec8
+        requested_by: Mission Team 1's mission lead
+        rationale: The first prompt, meeting the board's condition on AIRB-2027-003 that every answer cites the finished reports it drew on
+        approved_by: Priya Raman
+        date: 2028-10-18
+        board: CCB-PENDING
+  - id: PRM-003
+    use_case: AIUC-005
+    application: mission-planning-agent
+    model: foundation
+    file: mission-planning-agent.md
+    repository_path: prompts/system.md
+    owner: Mission Team 2
+    author: Mission Team 2's mission lead
+    purpose: Has the foundation model draft flight and collection plans inside the approved areas, only as drafts for the operator approval queue
+    isso: Priya Raman
+    rollback_hours: 4
+    versions:
+      - version: 1
+        digest: e19769be439c70d73997076448a3b6526bf44b961f6cc129e43272175d07909e
+        requested_by: Mission Team 2's mission lead
+        rationale: The first prompt, written to the agent's identity scope and the operator approval queue
+        approved_by: Priya Raman
+        date: 2028-10-18
+        board: CCB-PENDING
+  - id: PRM-004
+    use_case: AIUC-007
+    application: coding-agent
+    model: foundation
+    file: coding-agent.md
+    repository_path: prompts/kestrel-instructions.md
+    owner: Platform Team
+    author: Owen Pritchard
+    purpose: KESTREL's instructions ahead of the agent framework's own system prompt, holding the agent to merge requests, its sandbox, and the developer's review
+    isso: Priya Raman
+    rollback_hours: 4
+    versions:
+      - version: 1
+        digest: b15b3ad31fd11db12df51b2a1f336ed0aa320a42a7405d7d3ec93e85ffb27d64
+        requested_by: Owen Pritchard
+        rationale: The first instructions, written to the coding agent's sandbox and broker design
+        approved_by: Priya Raman
+        date: 2028-10-18
+        board: CCB-PENDING
+
+# AI-8.10.1. Discovery outreach to every team that owns an AI application on the
+# foundation model, and what it found. The ISSO repeats it when a new use case on a
+# foundation model is approved. The coding agent's framework carries its own system
+# prompt, which is pinned with the framework's release in the approved component
+# catalog, so this inventory holds only KESTREL's instructions ahead of it.
+discovery:
+  date: 2028-10-18
+  by: Priya Raman
+  asked: [Security, Mission Team 1, Mission Team 2, Platform]
+  found: Four prompts, one per use case on the foundation model, each in its repository's prompts/ folder. None was fielded outside the pipeline.

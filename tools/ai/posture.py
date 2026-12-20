@@ -6,6 +6,11 @@ The report draws every figure from the register that owns it and recomputes none
                                  tools/ai/board.yaml (Review Board Decision Tracking)
   supplier tiers                 the charter's Section 6 table (Vendor/Model Risk Tiering)
   regulatory gaps                the charter's Section 5 gap table (Regulatory Mapping)
+  the AI threat ranking          threat-models/ai-assessment.yaml (Program-Level AI Threat
+                                 Assessment)
+  security assistant accuracy    tools/ai/assistant-samples.yaml, against each assistant's
+                                 thresholds in use-cases.yaml (AI Assistance in Security
+                                 Functions)
   the model inventory            infra/inventory/applications.yaml, the Assets model
                                  records Model Registration and Inventory Logging completes
 build.py writes the tables into the charter's Section 8 on every change. Each quarter
@@ -28,6 +33,7 @@ def load():
     y = lambda *p: yaml.safe_load(open(os.path.join(ROOT, *p), encoding='utf-8'))
     return {'use_cases': y('tools', 'ai', 'use-cases.yaml'), 'board': y('tools', 'ai', 'board.yaml'),
             'inventory': y('infra', 'inventory', 'applications.yaml'),
+            'assessment': y('threat-models', 'ai-assessment.yaml'), 'samples': y('tools', 'ai', 'assistant-samples.yaml'),
             'charter': open(CHARTER, encoding='utf-8').read().replace('\r\n', '\n')}
 
 
@@ -59,8 +65,30 @@ def measures(src):
         ('AI suppliers by tier', ', '.join(f"{t} {sum(r[3] == t for r in suppliers)}" for t in TIERS)),
         ('Open AI supplier findings', "Not yet tracked, since Section 6's tiers are still proposed"),
         ('Open regulatory gaps', f"{len(gaps)}, all permanent, in Section 5"),
+        ('AI threat classes rated High', ', '.join(r['class'] for r in src['assessment']['ranking']['classes'] if r['rating'] in ('High', 'Very High'))
+         + f", from the ranking of {src['assessment']['ranking']['assessed']}"),
+        ('Security assistant accuracy', assistants(uc, src['samples'].get('samples') or [])),
     ]
     return ['| Measure | Value |', '|---|---|'] + [f'| {a} | {b} |' for a, b in rows]
+
+
+def assistants(uc, samples):
+    """Each security assistant's last sample, or that it is not yet in use."""
+    out = []
+    for u in uc:
+        a = u.get('assistant')
+        if not a:
+            continue
+        mine = sorted((s for s in samples if s.get('use_case') == u['id'] and not s.get('not_in_use')), key=lambda s: str(s.get('drawn')))
+        if not mine:
+            out.append(f"{u['id']} not yet sampled" + ('' if a.get('in_use') else ', not yet in use'))
+            continue
+        items = mine[-1].get('items') or []
+        n = len(items) or 1
+        miss = 100 * sum(bool(i.get('missed')) for i in items) / n
+        unsup = 100 * sum(bool(i.get('unsupported')) for i in items) / n
+        out.append(f"{u['id']} in {mine[-1]['quarter']}: {miss:.0f} percent missed, {unsup:.0f} percent unsupported")
+    return '. '.join(out) or 'No security assistant is in use'
 
 
 def models(src):

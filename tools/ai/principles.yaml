@@ -1,0 +1,124 @@
+# KESTREL's responsible AI policy and its principle-to-control mapping. GV-4.3.1 to
+# GV-4.3.3, under the AI/ML Governance Charter's Section 3.
+#
+# KESTREL adopts the five DoD AI ethical principles. Each commitment below is written so a
+# reviewer can reject a specific proposal with it: it names what is required and the test
+# a reviewer applies. Each maps to the SADD outcomes that enforce it, or to an owned gap
+# in the AI regulatory mapping (regulatory.yaml) when no outcome can. check_principles.py
+# holds the rules, and build.py writes the charter's Section 3 table from this file, with
+# how much of each commitment's enforcement the board shows as built.
+#
+# NOTIONAL: KESTREL is fictional, so the thresholds and dates are invented.
+
+# The policy as approved. It is a standard under the policy framework (the aigov document
+# in tools/policy/framework.yaml), so the Configuration Control Board approves it and it
+# is reviewed each year under the Governance Program Charter's document lifecycle.
+policy:
+  version: '1.0'
+  drafted_by: Ruth Castellanos, chief engineer, with the intelligence mission leads, program legal counsel, and the privacy officer
+  approved_by: Configuration Control Board
+  approved: 2028-10-18
+  review_due: 2029-10-18
+  page: AI-ML-Governance-Charter
+  section: 3. Responsible AI Policy and Principles
+
+principles: [Responsible, Equitable, Traceable, Reliable, Governable]
+
+# Each commitment: the principle it carries out, what KESTREL commits to, the test a
+# reviewer applies to a design or a proposal, and the outcomes that enforce it. A
+# commitment no outcome can enforce names its gap in regulatory.yaml instead.
+commitments:
+  - id: RAI-1
+    principle: Responsible
+    topic: accountability
+    commitment: Every use case has a named sponsor and every model a named owner, who answer for its output
+    test: Reject a use case whose intake names a team rather than a person as sponsor, or a model with no owner in its Assets record
+    enforced_by: [AI-1.1, GV-4.1, AI-6.7]
+  - id: RAI-2
+    principle: Responsible
+    topic: accountability
+    commitment: AI assistance in security work informs a decision but never makes or approves one, a named person owns each decision it informs, and every claim it makes links to its source record
+    test: Reject an assistant whose scope lets its output close, suppress, or approve anything, or whose output carries a claim with no source record
+    enforced_by: [GV-4.7]
+  - id: RAI-3
+    principle: Equitable
+    topic: fairness
+    commitment: Each detection model's recall in every tested condition stays within 10 points of its overall recall, across terrain, lighting, weather, and sensor type
+    test: Reject a certification whose robustness report lacks a condition or shows a gap of more than 10 points
+    enforced_by: [AI-5.5, AI-6.5]
+  - id: RAI-4
+    principle: Equitable
+    topic: fairness
+    commitment: No model decides anything about an individual person, so no model is evaluated for disparate performance across groups of people
+    test: Reject a use case whose output names, scores, or ranks a person
+    gap: disparate-performance
+  - id: RAI-5
+    principle: Traceable
+    topic: disclosure
+    commitment: Analysts and product consumers can see when AI contributed to a product, and how
+    test: Reject a product path that carries model output to a report or release without its AI marking
+    enforced_by: [AI-5.8]
+    gap: ai-marking
+  - id: RAI-6
+    principle: Traceable
+    topic: disclosure
+    commitment: Every certified model traces to the data, code, and base model it was built from
+    test: Reject a certification whose AI-BOM or lineage record does not resolve to registered snapshots and a cataloged base
+    enforced_by: [AI-2.4, AI-4.15, AI-6.7]
+  - id: RAI-7
+    principle: Traceable
+    topic: disclosure
+    commitment: People an automated decision affects are told of it where KESTREL makes such a decision
+    test: Reject a use case that decides about a person outside the ISR mission without a notice path
+    gap: disclosure
+  - id: RAI-8
+    principle: Reliable
+    topic: safety
+    commitment: Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification
+    test: Reject a deployment with no certified thresholds or no drift alert against them
+    enforced_by: [AI-6.5, AI-9.1]
+  - id: RAI-9
+    principle: Governable
+    topic: human oversight
+    commitment: No model commands an aircraft, and a person approves every AI agent action that affects a flight
+    test: Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue
+    enforced_by: [AI-1.8, AI-8.7, ID-3.3]
+  - id: RAI-10
+    principle: Governable
+    topic: human oversight
+    commitment: Every model can be withdrawn at once, and its use case keeps a manual way to work without it
+    test: Reject a fielding with no tested kill switch or no manual procedure for the work the model supports
+    enforced_by: [AI-8.14, GV-4.7]
+  - id: RAI-11
+    principle: Governable
+    topic: human oversight
+    commitment: The approval gates a person holds over AI actions are judged sufficient by the board each year
+    test: Reject a use case that acts if the board's last sufficiency judgment is more than a year old
+    gap: human-oversight
+
+# Gaps the mapping found that the AI regulatory mapping does not already hold. Each names
+# its owner and KESTREL's position, and the owner re-records it each year.
+gaps:
+  - id: ai-marking
+    title: AI contribution marking on products
+    owner: ML Team lead
+    position: >-
+      No SADD outcome marks a report or release that AI contributed to. Model Card
+      Generation describes each model, but not each product, so the commitment is held
+      partly. The PMO ISSE raises an outcome for it with the next SADD revision.
+    recorded: 2028-10-18
+
+# GV-4.3.2. The mapping as last run. The check fails when the policy version changes, or
+# when the SADD's AI and AI governance outcomes change, until the mapping is run again.
+mapping:
+  run: 2028-10-18
+  by: Jordan Ellery, PMO ISSE
+  policy_version: '1.0'
+  outcomes_digest: bf285c3bc7c13d45868bdf70bcd7902dda71549f827b856fcc473fd431f82ca6
+
+# GV-4.3.3. Where the policy is published and how it reaches the people it binds. The
+# check confirms each curriculum and briefing named here carries it.
+publication:
+  repository: The policy framework's aigov document, published as the AI/ML Governance Charter page
+  curricula: [secure-development, model-and-data, control-system-operation]
+  briefing: kestrel-reporting
