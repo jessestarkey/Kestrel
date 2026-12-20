@@ -17,8 +17,8 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.10 |
-| Date | 2028-09-11 |
+| Charter Version | 0.11 |
+| Date | 2028-11-06 |
 | Prepared By | PMO ISSE, with the chief engineer as board chair, the privacy officer, program legal counsel, the ML Team lead, and the intelligence mission leads |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 1.0 |
@@ -39,6 +39,7 @@ This charter governs use cases. The AI/ML Security Plan (AISP) governs how model
 | 0.8 | 2028-07-18 | PMO ISSE | Linked each use case to the model versions it runs on in Section 1 |
 | 0.9 | 2028-08-05 | PMO ISSE | Added the generated security posture tables to Section 8 |
 | 0.10 | 2028-09-11 | PMO ISSE | Mapped Section 5 to the AI regulatory requirements and added the quarterly regulatory watch |
+| 0.11 | 2028-11-06 | PMO ISSE | Approved Section 2, the AI threat assessment, Section 3, the responsible AI policy, and Section 7, AI assistance in security functions |
 
 ---
 
@@ -161,7 +162,7 @@ KESTREL adopts the DoD AI ethical principles: responsible, equitable, traceable,
 | Principle | KESTREL's commitment | Test a reviewer applies | Enforced by | Built |
 |---|---|---|---|---|
 | Responsible | Every use case has a named sponsor and every model a named owner, who answer for its output | Reject a use case whose intake names a team rather than a person as sponsor, or a model with no owner in its Assets record | AI Use Case Intake and Onboarding (`AI-1.1`), AI/ML Use Case Inventory (`GV-4.1`), Model Registration and Inventory Logging (`AI-6.7`) | 2 of 3 |
-| Responsible | AI assistance in security work informs a decision but never makes or approves one, a named person owns each decision it informs, and every claim it makes links to its source record | Reject an assistant whose scope lets its output close, suppress, or approve anything, or whose output carries a claim with no source record | AI Assistance in Security Functions (`GV-4.7`) | 0 of 1 |
+| Responsible | AI assistance in security work informs a decision but never makes or approves one, a named person owns each decision it informs, and every claim it makes links to its source record | Reject an assistant whose scope lets its output close, suppress, or approve anything, or whose output carries a claim with no source record | AI Assistance in Security Functions (`GV-4.7`) | 1 of 1 |
 | Equitable | Each detection model's recall in every tested condition stays within 10 points of its overall recall, across terrain, lighting, weather, and sensor type | Reject a certification whose robustness report lacks a condition or shows a gap of more than 10 points | Out-of-Distribution Robustness Testing (`AI-5.5`), Model Deployment Risk Threshold Evaluation (`AI-6.5`) | 0 of 2 |
 | Equitable | No model decides anything about an individual person, so no model is evaluated for disparate performance across groups of people | Reject a use case whose output names, scores, or ranks a person | Open gap: Disparate performance across groups of people | Nothing to build |
 | Traceable | Analysts and product consumers can see when AI contributed to a product, and how | Reject a product path that carries model output to a report or release without its AI marking | Model Card Generation (`AI-5.8`), Open gap: AI contribution marking on products | 0 of 1 |
@@ -169,7 +170,7 @@ KESTREL adopts the DoD AI ethical principles: responsible, equitable, traceable,
 | Traceable | People an automated decision affects are told of it where KESTREL makes such a decision | Reject a use case that decides about a person outside the ISR mission without a notice path | Open gap: Disclosure to people an automated decision affects | Nothing to build |
 | Reliable | Each model meets its use case's certified thresholds in production, and drift beyond them sends it back to certification | Reject a deployment with no certified thresholds or no drift alert against them | Model Deployment Risk Threshold Evaluation (`AI-6.5`), Model Drift Detection and Alerting (`AI-9.1`) | 0 of 2 |
 | Governable | No model commands an aircraft, and a person approves every AI agent action that affects a flight | Reject a design with any path from a model or agent to a flight control, payload, or station other than the operator approval queue | OT and Safety-Critical AI Governance (`AI-1.8`), Agentic Tool-Call/Action Output Validation (`AI-8.7`), AI Agent Identities (`ID-3.3`) | 0 of 3 |
-| Governable | Every model can be withdrawn at once, and its use case keeps a manual way to work without it | Reject a fielding with no tested kill switch or no manual procedure for the work the model supports | Rollback/Kill-Switch Mechanism (`AI-8.14`), AI Assistance in Security Functions (`GV-4.7`) | 0 of 2 |
+| Governable | Every model can be withdrawn at once, and its use case keeps a manual way to work without it | Reject a fielding with no tested kill switch or no manual procedure for the work the model supports | Rollback/Kill-Switch Mechanism (`AI-8.14`), AI Assistance in Security Functions (`GV-4.7`) | 1 of 2 |
 | Governable | The approval gates a person holds over AI actions are judged sufficient by the board each year | Reject a use case that acts if the board's last sufficiency judgment is more than a year old | Open gap: Documented human oversight | Nothing to build |
 <!-- ai-principles:end -->
 
@@ -382,12 +383,12 @@ The requirement-to-outcome traceability record (`GV-4.5.2`) is the AI Regulatory
 | Section | Approved by | Status |
 |---|---|---|
 | 1. Use Case Inventory and Risk Tiering | The board's chair | Approved 2027-12-11 by Ruth Castellanos, chief engineer, as recorded in CCB-2027-058 |
-| 2. Program-Level AI Threat Assessment | The ISSM | Approved DATE-PENDING by Marcus Oyelaran, ISSM, after the board's AIRB-2028-003, as recorded in CCB-PENDING |
-| 3. Responsible AI Policy and Principles | The Configuration Control Board, as a standard under the Governance Program Charter | Approved DATE-PENDING by the Configuration Control Board, as recorded in CCB-PENDING |
+| 2. Program-Level AI Threat Assessment | The ISSM | Approved 2028-11-06 by Marcus Oyelaran, ISSM, after the board's AIRB-2028-003, as recorded in [CCB-2027-148](Configuration-Control-Board-Decision-Log) |
+| 3. Responsible AI Policy and Principles | The Configuration Control Board, as a standard under the Governance Program Charter | Approved 2028-11-06 by the Configuration Control Board, as recorded in [CCB-2027-148](Configuration-Control-Board-Decision-Log) |
 | 4. AI/ML Governance Review Board | The program manager, who charters the board for the program office | Approved 2027-12-13 by Dana Whitfield, program manager, as recorded in CCB-2027-059 |
 | 5. AI/ML Regulatory and Framework Mapping | The ISSM | Pending |
 | 6. AI/ML Vendor/Model Risk Tiering | The ISSM, with any accepted risk routed through RK-1.4 | Pending |
-| 7. AI Assistance in Security Functions | The board's chair, with the ISSM | Approved DATE-PENDING by Ruth Castellanos, chief engineer, with Marcus Oyelaran, ISSM, as recorded in CCB-PENDING |
+| 7. AI Assistance in Security Functions | The board's chair, with the ISSM | Approved 2028-11-06 by Ruth Castellanos, chief engineer, with Marcus Oyelaran, ISSM, as recorded in [CCB-2027-148](Configuration-Control-Board-Decision-Log) |
 | 8. AI/ML Governance Posture Report | The AO, as its reader | Pending |
 
 **Circulated To:** the board, the intelligence mission leads, program legal counsel, the privacy officer, the ML Team, the mission teams, Fleet Operations, and the steering committee.

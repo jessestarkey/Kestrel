@@ -19,8 +19,8 @@ decisions:
     requested_by: ML lead Ingrid Solberg
     decision: approved
     deciders: [Privacy officer, Intelligence mission leads for both zones]
-    decided: DATE-PENDING
-    decision_record: CCB-PENDING
+    decided: 2028-11-05
+    decision_record: CCB-2027-150
     environment: ml-devtest
     rows: [7]
     # The controls the approval relies on. Each must be one the environment enforces.

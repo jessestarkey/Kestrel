@@ -391,7 +391,7 @@ wifi: none in the boundary
 # 2028-05-12, three months after their 2028-02-01 date had passed. None could close yet,
 # since each waits on a supplier, a provider, or the first deployment, so each was
 # re-dated three months out. The PMO ISSE reviewed M1 to M12 again against the CNSA 2.0
-# transition plan (transition.yaml, DA-3.2.2) on DATE-PENDING. Each still waits on the
+# transition plan (transition.yaml, DA-3.2.2) on 2028-11-05. Each still waits on the
 # supplier, provider, or change its plan step names, so each is next reviewed by
 # 2029-03-01, with the KMP's annual review.
 mitigations:

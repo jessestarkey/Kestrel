@@ -15,8 +15,8 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| DMP Version | 1.7 |
-| Date | 2028-09-29 |
+| DMP Version | 1.8 |
+| Date | 2028-11-06 |
 | Prepared By | Data Team lead, with the intelligence mission leads for retention and the privacy officer for personal information |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -36,6 +36,7 @@ This plan sets what data KESTREL holds, how each kind is labeled and protected, 
 | 1.5 | 2028-08-24 | Data Team lead | Added data service threat detection, its thresholds, and its investigation to Section 2 |
 | 1.6 | 2028-09-11 | Data Team lead | Added provenance verification at each point of use to Section 2 |
 | 1.7 | 2028-09-29 | Data Team lead | Added release tiers, dataset release, and publicly accessible content to Section 4 |
+| 1.8 | 2028-11-06 | Data Team lead | Added the decision service, enforcement paths, attribute feeds, and movement rules to Section 1, and test data and live data use to Section 5 |
 
 ---
 

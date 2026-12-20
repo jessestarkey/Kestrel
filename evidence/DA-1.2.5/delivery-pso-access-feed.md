@@ -6,7 +6,7 @@
 |---|---|
 | Party | The PSO, who keeps each person's access record |
 | Delivered | A daily access eligibility extract, and an event for each suspension, withdrawal, debriefing, or restoration (notional) |
-| Delivery date | DATE-PENDING |
+| Delivery date | 2028-11-05 |
 | Received by | Data Team lead |
 | Unblocks | DA-1.2.5 |
 

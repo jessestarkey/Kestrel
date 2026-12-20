@@ -87,6 +87,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: Entered from the POA&M because the slip puts ATO condition C2 at risk. The backup milestone is due 2028-09-30 }
       - { date: 2028-09-30, by: Owen Pritchard, status: treating, note: The backup milestone slipped a second time, to 2028-11-15, and the ISSM escalated it to the government AO. Condition C2's 2028-12-31 date holds }
+      - { date: 2028-10-30, by: Owen Pritchard, status: treating, note: "No change this month. The backup milestone falls on 2028-11-15, and the Platform Team starts the GitLab and Artifactory backup jobs on 2028-11-01 after a month on endpoint response. The ISSM judged a third slip likely at the October POA&M review. Condition C2's 2028-12-31 date holds" }
   - id: RISK-2028-002
     risk: Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing
     source: { route: poam, ref: POAM-2028-003 }
@@ -124,6 +125,7 @@ risks:
     status: treating
     updates:
       - { date: 2028-09-28, by: Jordan Ellery, status: treating, note: The POA&M item is Delayed after two rebaselines. The seven platform models are due 2028-10-31 }
+      - { date: 2028-10-31, by: Jordan Ellery, status: treating, note: "The seven platform models missed 2028-10-31, the item's third slip. Their milestone moved to 2028-12-15 and the three tool models to 2028-12-31. GOV-2028-011 gives the gate reviews first call on the PMO ISSE's time, and the ISSM reported the slip to the government AO" }
   - id: RISK-2028-004
     risk: Sixteen accepted Confluence threat model findings passed their due dates with no recorded fix, so the controls they called for may still be missing
     source: { route: threat-model, ref: TM-001 }
@@ -168,6 +170,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Carried under the acceptance until it expires on 2029-02-28 }
       - { date: 2028-09-29, by: Owen Pritchard, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142 }
+      - { date: 2028-10-30, by: Owen Pritchard, status: accepted, note: "No change. ACC-2028-001's compensating measures hold until it expires on 2029-02-28. The Confluence model's re-run under POAM-2028-005, due 2028-11-06, checks the finding again" }
   - id: RISK-2028-006
     risk: Confluence's session cookie is not bound to the device that signed in, so a stolen cookie works from another host until the session ends
     source: { route: architecture-risk, ref: TM-001 entra-id }
@@ -193,6 +196,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: accepted, note: Token binding under ID-2.6.6 retires it in Phase 2 }
       - { date: 2028-09-29, by: Owen Pritchard, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142, and is reviewed by its acceptance's expiry on 2028-12-31 }
+      - { date: 2028-10-30, by: Owen Pritchard, status: accepted, note: "No change. Token binding under ID-2.6.6 is not built, so the owner decides by 2028-12-01 whether to fix it or request a renewal before ACC-2028-002 expires on 2028-12-31" }
   - id: RISK-2028-007
     risk: The DMZ gateway has no recorded containment disposition, so an analyst could quarantine it without knowing it cuts every user off from the applications behind it
     source: { route: architecture-risk, ref: TM-001 agw-dmz-edge }
@@ -237,6 +241,7 @@ risks:
     status: accepted
     updates:
       - { date: 2028-09-28, by: Marisol Vega, status: accepted, note: The Ansible Automation Platform upgrade retires it }
+      - { date: 2028-10-29, by: Marisol Vega, status: accepted, note: "No change. Red Hat's supported release for the controller version is still in test, so the upgrade has not started. ACC-2028-004 expires on 2028-12-31, and a third extension would be a finding about the program" }
   - id: RISK-2028-009
     risk: A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it
     source: { route: risk-acceptance, ref: ACC-2028-005 }

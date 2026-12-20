@@ -15,8 +15,8 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| KMP Version | 1.6 |
-| Date | 2028-08-24 |
+| KMP Version | 1.7 |
+| Date | 2028-11-06 |
 | Prepared By | The Platform Team's Tier 0 administrators, with Fleet Operations for the datalink key procedures, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -48,6 +48,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 | 1.4 | 2028-07-18 | KESTREL Tier 0 administrators, with the PMO ISSE | The first annual review. Added the non-compliant cryptography scan to Section 1, pointed Section 3 to the escrow register and runbook, and added the certificate inventory and dashboard to Section 4. Corrected stale counts and traces |
 | 1.5 | 2028-08-05 | KESTREL Tier 0 administrators, with the PMO ISSE | Added Always Encrypted and the confidential computing evaluation to Section 2, and the hub decryption authorities to Section 4 |
 | 1.6 | 2028-08-24 | KESTREL Tier 0 administrators, with the PMO ISSE | Added model artifact signing to Section 3 |
+| 1.7 | 2028-11-06 | KESTREL Tier 0 administrators, with the PMO ISSE | Dated the CNSA 2.0 transition with waves and milestones in Section 1, and added weak cryptography detection |
 
 ---
 
@@ -63,7 +64,7 @@ KESTREL protects no classified information. NSA-approved Type 1 cryptography sit
 
 *Traces to DA-2.2.1 to DA-2.2.3, DA-3.1.1, DA-3.1.2, and DA-3.2.1 to DA-3.2.3.*
 
-**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes. Each entry in the cryptographic inventory names the module it runs on, so the two files together record which algorithms each system uses through which module. Seven uses run on a module the repository does not yet record, and each is an open finding of the estate scan below, due 2028-10-12.
+**Modules.** KESTREL uses only FIPS 140-3 validated modules. The nShield HSMs, Key Vault Premium's HSM-backed keys, and the datalink crypto modules must be validated at Level 3. The module inventory, in the repository's [`infra/crypto/fips-modules.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/fips-modules.yaml), lists every module KESTREL relies on, with its required level, the systems that depend on it, and the operating state that keeps it inside its validation. Each module's CMVP certificate number and validated version are recorded there when it is procured, and rechecked whenever its validation status changes. Each entry in the cryptographic inventory names the module it runs on, so the two files together record which algorithms each system uses through which module. Seven uses run on a module the repository does not yet record, and each is an open finding of the estate scan below, due 2028-11-15.
 
 **Algorithms.** KESTREL is a national security system, so it uses the CNSA algorithms CNSSP 15 requires.
 
@@ -125,7 +126,7 @@ The category deadlines are NSA's CNSA 2.0 timeline, which the PMO ISSE confirms 
 | PQC-3 | 2030-12-31 | The ML-DSA-87 root and issuing authorities are in service, and the network equipment uses CNSA 2.0 exclusively |
 | PQC-4 | 2033-12-31 | Every use uses CNSA 2.0 exclusively, or is isolated and carried as a mitigation with an AO waiver |
 
-A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_transition.py) in the Validate infrastructure workflow fails when an inventory entry has no step, a target falls after its deadline, a gate names no known provider item or supplier, or a milestone or mitigation review passes on the clock. A missed milestone revises this section. The PMO ISSE reviews the plan each year with the inventory, next by 2029-11-03.
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_transition.py) in the Validate infrastructure workflow fails when an inventory entry has no step, or a target falls after its deadline. It also fails when a gate names no known provider item or supplier, or a milestone or mitigation review passes on the clock. A missed milestone revises this section. The PMO ISSE reviews the plan each year with the inventory, next by 2029-11-03.
 
 Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-approved exception or AO waiver.
 

@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-5.6](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-11-06, on the demo clock |
+| Story | [AP-5.6](https://github.com/jessestarkey/Kestrel/issues/660) |
+| Issue | [#662](https://github.com/jessestarkey/Kestrel/issues/662) |
 | Performed by | Platform Team, with the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-149](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None of its own, since the aggregation carries the outcome's RA-5(6) and RA-5(10) mappings |
 
 ## What Was Done
@@ -29,6 +29,6 @@ A ticket keeps the tier the tiering job set, and a first-party finding is tiered
 
 ## How It Was Verified
 
-- The findings test confirms the order is exactly the enterprise ranking's order, and that the run carries no weights of its own.
+- The findings test confirms the order matches the enterprise ranking's order, and that the run carries no weights of its own.
 - It confirms a ticket keeps its tier, a first-party finding is tiered on the VPMP table, and a host takes criticality from the Assets export.
 - The view check confirms every lookup and index the dashboard reads is defined.

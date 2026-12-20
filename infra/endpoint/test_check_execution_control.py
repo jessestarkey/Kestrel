@@ -25,7 +25,7 @@ CASES = {
     'Windows scan paths on a RHEL group': ('role', '  veeam_backup_servers: [C:\\Program Files\\Veeam]', '  veeam_hardened_repositories: [C:\\Program Files\\Veeam]', 'not a Windows group'),
     'removable storage allowed in the VDI image': ('vdi', "Name = 'Deny_All'; Value = 1", "Name = 'Deny_All'; Value = 0", 'removable storage must be denied'),
     'USB storage loading on RHEL': ('role', 'execution_control_rhel_blocked_modules: [usb-storage, bluetooth,', 'execution_control_rhel_blocked_modules: [bluetooth,', 'RHEL must block USB storage'),
-    'an exception with no approval': ('baseline', '      approval: CCB-PENDING\n', '', 'its approval'),
+    'an exception with no approval': ('baseline', '      approval: CCB-2027-147\n', '', 'its approval'),
     'the camera left on for servers': ('role', 'name: AllowCamera, data: 0,', 'name: AllowCamera, data: 1,', 'AllowCamera: the execution_control role'),
     'the microphone left on in the VDI image': ('vdi', "Name = 'LetAppsAccessMicrophone'; Value = 2", "Name = 'LetAppsAccessMicrophone'; Value = 1", 'LetAppsAccessMicrophone: the VDI image'),
     'an Edge extension the baseline never approved': ('role', 'execution_control_edge_extensions: []', 'execution_control_edge_extensions: [abcdefghijklmnopabcdefghijklmnop]', 'exactly the approved Edge extensions'),

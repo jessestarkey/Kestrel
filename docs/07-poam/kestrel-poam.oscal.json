@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-10-18T00:00:00Z",
-      "version": "2028-10-18",
+      "last-modified": "2028-11-06T00:00:00Z",
+      "version": "2028-11-06",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -235,7 +235,7 @@
         "description": "Ten products in the threat model register passed or will pass their model due dates unmodeled, so they run without a reviewed design gate",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Security Team.",
         "status": "open",
-        "deadline": "2028-11-30T00:00:00Z",
+        "deadline": "2028-12-31T00:00:00Z",
         "remediations": [
           {
             "uuid": "fb297c54-2b4f-50f2-864e-213b149c2382",
@@ -249,7 +249,7 @@
                 "title": "Model the seven platform products due 2028-04-30 and review their gates",
                 "timing": {
                   "on-date": {
-                    "date": "2028-10-31T00:00:00Z"
+                    "date": "2028-12-15T00:00:00Z"
                   }
                 }
               },
@@ -259,7 +259,7 @@
                 "title": "Model GitLab",
                 "timing": {
                   "on-date": {
-                    "date": "2028-11-30T00:00:00Z"
+                    "date": "2028-12-31T00:00:00Z"
                   }
                 }
               }

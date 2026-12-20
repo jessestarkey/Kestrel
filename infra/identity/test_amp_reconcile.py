@@ -148,19 +148,19 @@ try:
     sound = copy.deepcopy(VAR)
     for v in sound['variances']:
         v.update(found=d(-5), closed=d(-2))
-    new = {'id': 'AMPV-2028-005', 'determination': 'AMP-R-11', 'found': d(-3), 'run': 'monthly', 'kind': 'drift',
+    new = {'id': f"AMPV-2028-{len(sound['variances']) + 1:03d}", 'determination': 'AMP-R-11', 'found': d(-3), 'run': 'monthly', 'kind': 'drift',
            'finding': 'the lockout threshold is 5, not 3', 'owner': 'Owen Pritchard', 'status': 'open'}
     sound['variances'].append(new)
     if vrun(VAR).returncode != 0 or vrun(sound).returncode != 0:
         failures.append('the committed or dated register fails the variance check')
     reg_cases = {
-        'a team as owner': (lambda r: r['variances'][4].update(owner='Platform Team'), 'named person'),
-        'an unknown determination': (lambda r: r['variances'][4].update(determination='AMP-R-99'), 'reconciliation lacks'),
-        'open past the threshold': (lambda r: r['variances'][4].update(found=d(-45)), 'without escalation'),
-        'escalated early': (lambda r: r['variances'][4].update(status='escalated', escalated={'date': d(-1), 'poam': 'POAM-2028-002'}), 'escalation is dated'),
-        'escalated to a missing POA&M item': (lambda r: r['variances'][4].update(found=d(-45), status='escalated', escalated={'date': d(-5), 'poam': 'POAM-1999-001'}), 'escalation is dated'),
+        'a team as owner': (lambda r: r['variances'][-1].update(owner='Platform Team'), 'named person'),
+        'an unknown determination': (lambda r: r['variances'][-1].update(determination='AMP-R-99'), 'reconciliation lacks'),
+        'open past the threshold': (lambda r: r['variances'][-1].update(found=d(-45)), 'without escalation'),
+        'escalated early': (lambda r: r['variances'][-1].update(status='escalated', escalated={'date': d(-1), 'poam': 'POAM-2028-002'}), 'escalation is dated'),
+        'escalated to a missing POA&M item': (lambda r: r['variances'][-1].update(found=d(-45), status='escalated', escalated={'date': d(-5), 'poam': 'POAM-1999-001'}), 'escalation is dated'),
         'closed with no remediation': (lambda r: r['variances'][0].pop('remediation'), 'says what closed it'),
-        'out of sequence': (lambda r: r['variances'][4].update(id='AMPV-2028-009'), 'out of sequence'),
+        'out of sequence': (lambda r: r['variances'][-1].update(id='AMPV-2028-009'), 'out of sequence'),
     }
     for name, (break_it, expect) in reg_cases.items():
         r = copy.deepcopy(sound)
@@ -169,7 +169,7 @@ try:
         if res.returncode == 0 or expect not in res.stdout:
             failures.append(f'{name}: not rejected as expected ({res.stdout.strip()[:200]})')
     good = copy.deepcopy(sound)
-    good['variances'][4].update(found=d(-45), status='escalated', escalated={'date': d(-5), 'poam': 'POAM-2028-002'})
+    good['variances'][-1].update(found=d(-45), status='escalated', escalated={'date': d(-5), 'poam': 'POAM-2028-002'})
     if vrun(good).returncode != 0:
         failures.append('a variance escalated after the threshold to a real POA&M item is rejected')
     rep = os.path.join(TMP, 'report.md')

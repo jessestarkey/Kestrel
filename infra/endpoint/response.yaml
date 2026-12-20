@@ -117,7 +117,7 @@ actions:
     isolation_type: Full
     keeps: The device's connection to the Defender for Endpoint service, so live response, scans, and release still reach it
     # Microsoft lifts an isolation on its own after seven days. The release check raises
-    # an isolation at six days, so the Security Team renews or releases it deliberately.
+    # an isolation at six days, so the Security Team renews or releases it by choice.
     auto_release_days: 7
     alert_after_days: 6
     release_when:

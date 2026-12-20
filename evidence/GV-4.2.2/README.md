@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-4.2](STORY-PENDING) |
-| Issue | [ISSUE-PENDING](ISSUE-PENDING) |
+| As of | 2028-11-06, on the demo clock |
+| Story | [GV-4.2](https://github.com/jessestarkey/Kestrel/issues/1424) |
+| Issue | [#1426](https://github.com/jessestarkey/Kestrel/issues/1426) |
 | Performed by | Jordan Ellery, PMO ISSE, with the ML Team and the Security Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-148](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | RA-3 (partial) |
 
 ## What Was Done

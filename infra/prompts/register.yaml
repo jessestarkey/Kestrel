@@ -35,7 +35,7 @@ prompts:
         rationale: The first prompt, written to the assistant scope in the AI/ML Governance Charter's Section 7
         approved_by: Tomás Herrera
         date: 2028-10-18
-        board: CCB-PENDING
+        board: CCB-2027-148
   - id: PRM-002
     use_case: AIUC-004
     application: analyst-assistant
@@ -54,7 +54,7 @@ prompts:
         rationale: The first prompt, meeting the board's condition on AIRB-2027-003 that every answer cites the finished reports it drew on
         approved_by: Priya Raman
         date: 2028-10-18
-        board: CCB-PENDING
+        board: CCB-2027-148
   - id: PRM-003
     use_case: AIUC-005
     application: mission-planning-agent
@@ -73,7 +73,7 @@ prompts:
         rationale: The first prompt, written to the agent's identity scope and the operator approval queue
         approved_by: Priya Raman
         date: 2028-10-18
-        board: CCB-PENDING
+        board: CCB-2027-148
   - id: PRM-004
     use_case: AIUC-007
     application: coding-agent
@@ -92,7 +92,7 @@ prompts:
         rationale: The first instructions, written to the coding agent's sandbox and broker design
         approved_by: Priya Raman
         date: 2028-10-18
-        board: CCB-PENDING
+        board: CCB-2027-148
 
 # AI-8.10.1. Discovery outreach to every team that owns an AI application on the
 # foundation model, and what it found. The ISSO repeats it when a new use case on a

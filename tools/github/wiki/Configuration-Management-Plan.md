@@ -15,8 +15,8 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| CMP Version | 1.9 |
-| Date | 2028-10-18 |
+| CMP Version | 1.10 |
+| Date | 2028-11-06 |
 | Prepared By | Platform Team lead, with Fleet Operations for the OT and legacy sections and IT Operations for maintenance, reviewed by the Security Team |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 1.0 |
@@ -60,6 +60,7 @@ This plan sets how KESTREL's components are built, changed, hardened, protected,
 | 1.7 | 2028-09-11 | Platform Team lead, with the Security Team | Added the retention of alert records to Section 13 |
 | 1.8 | 2028-09-29 | Platform Team lead, with the Security Team | Added time drift monitoring and timestamp formats to Section 15 |
 | 1.9 | 2028-10-18 | Platform Team lead, with the Security Team | Added the host firewall baseline to Section 6, host protection, custom indicators, unmanaged devices, and container and upload protection to Section 7, and the data service classes to Section 13 |
+| 1.10 | 2028-11-06 | Platform Team lead, with the Security Team | Added device groups, isolation, device and file response, attack surface reduction, and device, application, and extension control to Section 7, and security groups, flow monitoring, segmentation drift, and segmentation testing to Section 8 |
 
 ---
 
@@ -498,7 +499,7 @@ A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/check_
 
 **Segmentation drift.** Every night, the `network-drift-segmentation` job reads each spoke's network security group and each production cluster's network policies, read-only. It [compares](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segmentation_drift.py) them with the rules the baseline generates. The job fails on a rule nobody approved, a rule admitting more than it was approved for, or a deny or default-deny policy that is gone. Splunk raises the failure as it does the firewall and fabric drift scan.
 
-**Segmentation testing.** Twice a year the Platform Team, with the Security Team, places a probe in each source group and runs the [segmentation tests](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segmentation_probe.py) in `segments.yaml`. They try every path that must stay closed, covering the vendor split both ways, dev/test to each production mission and ML spoke, and data egress to an outside listener from every spoke and mission data segment. A path counts as refused only when the connection times out, since a host that refuses the connection proves the path is open. Each open path becomes a POA&M item, and its rule or topology defect is fixed through the change process. A check confirms that the rule base allows none of the paths, so an open path is always a defect.
+**Segmentation testing.** Twice a year the Platform Team, with the Security Team, places a probe in each source group and runs the [segmentation tests](https://github.com/jessestarkey/Kestrel/blob/main/infra/network/segmentation_probe.py) in `segments.yaml`. They try every path that must stay closed, covering the vendor split both ways and dev/test to each production mission and ML spoke. They also try data egress to an outside listener from every spoke and mission data segment. A path counts as refused only when the connection times out, since a host that refuses the connection proves the path is open. Each open path becomes a POA&M item, and its rule or topology defect is fixed through the change process. A check confirms that the rule base allows none of the paths, so an open path is always a defect.
 
 **Out-of-band management.** Each site's management interfaces sit on their own network, cabled apart from the production data planes and reachable only from the privileged access platform's session hosts. Their logs leave one way only. Flow F43 carries syslog over TLS from these networks and the cloud hub's management subnet to the data center's Splunk forwarders, and the segment check rejects any other destination.
 
@@ -923,7 +924,7 @@ Each item below is living data that a system loads or checks, kept where its too
 
 **Circulated To:** the Platform Team, IT Operations, Fleet Operations, the Security Team, every team lead, and the CSSP.
 
-**Approval Date:** 2028-10-18.
+**Approval Date:** 2028-11-06.
 
 **Stored In:** KESTREL's Confluence, in the governance space, which only KESTREL's staff and the CSSP can read. The page's version history is the record of each revision.
 

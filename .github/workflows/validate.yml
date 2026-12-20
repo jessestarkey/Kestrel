@@ -229,6 +229,12 @@ jobs:
           python3 infra/endpoint/test_unmanaged.py
           python3 infra/endpoint/check_upload_scanning.py
           python3 infra/endpoint/test_check_upload_scanning.py
+          python3 infra/endpoint/check_response.py
+          python3 infra/endpoint/test_check_response.py
+          python3 infra/endpoint/test_isolation_guard.py
+          python3 infra/endpoint/test_response_actions.py
+          python3 infra/endpoint/check_execution_control.py
+          python3 infra/endpoint/test_check_execution_control.py
       - name: Check the continuous monitoring plan against its sources
         run: |
           python3 tools/conmon/check.py
@@ -264,6 +270,18 @@ jobs:
           python3 tools/ai/test_suspend.py
           python3 tools/ai/check_abuse_cases.py
           python3 tools/ai/test_check_abuse_cases.py
+      - name: Check AI governance
+        run: |
+          python3 tools/threat-models/ai_assessment.py --check
+          python3 tools/threat-models/test_ai_assessment.py
+          python3 tools/ai/check_principles.py
+          python3 tools/ai/test_check_principles.py
+          python3 tools/ai/check_assistants.py
+          python3 tools/ai/test_check_assistants.py
+          python3 infra/prompts/check.py
+          python3 infra/prompts/test_check.py
+          python3 infra/gitlab/check_ml_source.py
+          python3 infra/gitlab/test_check_ml_source.py
       - name: Check the SSP and ConMon plan reviews
         run: |
           python3 tools/ssp/check_reviews.py
@@ -304,6 +322,8 @@ jobs:
           python3 tools/privacy/check_requirements.py
           python3 tools/privacy/test_check_requirements.py
           python3 tools/privacy/release.py check
+          python3 tools/privacy/testdata.py check
+          python3 tools/privacy/test_testdata.py
           python3 tools/privacy/test_release.py
           python3 tools/privacy/check_public.py
           python3 tools/privacy/test_check_public.py
@@ -400,6 +420,17 @@ jobs:
           python3 infra/identity/check_roles.py
           python3 infra/identity/test_check_roles.py
           python3 infra/identity/build_roles.py --check
+      - name: Check service authentication
+        run: |
+          python3 infra/identity/check_service_authentication.py
+          python3 infra/identity/test_check_service_authentication.py
+      - name: Check attribute-based access enforcement
+        run: |
+          python3 infra/access/check.py
+          python3 infra/access/test_check.py
+          python3 infra/access/test_pep.py
+          python3 infra/access/test_attribute_sync.py
+          python3 infra/access/render_estate.py --check
       - name: Reconcile the AMP with the identity configuration
         run: |
           python3 infra/identity/amp_reconcile.py --check
@@ -645,6 +676,18 @@ jobs:
           python3 infra/pipeline/scripts/test_bundle_manifest.py
           python3 infra/pipeline/check_bundle.py
           python3 infra/pipeline/test_check_bundle.py
+      - name: Check the DAST targets and API security tests
+        run: |
+          python3 infra/pipeline/check_app_testing.py
+          python3 infra/pipeline/test_check_app_testing.py
+          python3 infra/pipeline/scripts/test_app_testing_scripts.py
+      - name: Check rollback, progressive delivery, and feature flags
+        run: |
+          python3 infra/pipeline/check_delivery.py
+          python3 infra/pipeline/test_check_delivery.py
+      - name: Test the unified vulnerability findings run
+        run: |
+          python3 infra/findings/test_findings.py
       - name: Check the dependency review criteria
         run: |
           python3 infra/policy/dependencies/check.py
@@ -710,6 +753,8 @@ jobs:
           python3 infra/images/test_check.py
       - name: Validate the cluster baseline manifests
         run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/baseline
+      - name: Validate the policy decision point manifests
+        run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary /k/pdp
       - name: Validate the cluster-wide policies against the Cilium schema
         run: docker run --rm -v "$PWD/infra/kubernetes:/k" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' /k/cluster
       - name: Validate the certificate manifests against the cert-manager and Istio schemas
@@ -752,6 +797,11 @@ jobs:
           python3 infra/network/build_flows.py --check
           python3 infra/network/check_flows.py
           python3 infra/network/test_check_flows.py
+          python3 infra/network/check_grouping.py
+          python3 infra/network/test_check_grouping.py
+          python3 infra/network/test_segmentation_drift.py
+          python3 infra/network/segmentation_probe.py --check
+          python3 infra/network/test_segmentation_probe.py
       - name: Check the PPS baseline against the rule base
         run: |
           python3 infra/network/check_ppsm.py
@@ -784,6 +834,9 @@ jobs:
           python3 infra/crypto/pki/test_check_estate.py
           python3 infra/crypto/check_noncompliance.py
           python3 infra/crypto/test_noncompliance.py
+          python3 infra/crypto/check_transition.py
+          python3 infra/crypto/test_check_transition.py
+          python3 infra/crypto/test_weak_crypto.py
       - name: Check single sign-on
         run: |
           python3 infra/identity/check_sso.py
@@ -1092,6 +1145,12 @@ jobs:
         working-directory: infra/ansible
       - name: Test the Defender for Endpoint settings
         run: ansible-playbook tests/defender-endpoint-settings.yml
+        working-directory: infra/ansible
+      - name: Test the execution control settings
+        run: ansible-playbook tests/execution-control-settings.yml
+        working-directory: infra/ansible
+      - name: Test the policy decision point settings
+        run: ansible-playbook tests/pdp-settings.yml
         working-directory: infra/ansible
       - name: Test the certificate authority settings
         run: ansible-playbook tests/adcs-authority-settings.yml

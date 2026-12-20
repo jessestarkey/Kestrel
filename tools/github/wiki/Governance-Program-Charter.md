@@ -311,8 +311,10 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 | GOV-2028-007 | Action | The threat model POA&M item is Delayed after two rebaselines, and the seven platform models it needs are not yet modeled | RISK-2028-003 | Jordan Ellery, PMO ISSE | 2029-02-28 | Open |
 | GOV-2028-008 | Action | The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built | AIRB-2027-003 | Ingrid Solberg, ML Team lead, with Mission Team 1's mission lead | 2029-03-31 | Open |
 | GOV-2028-009 | Action | The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built | AIRB-2027-004 | Owen Pritchard, Platform Team lead | 2029-03-31 | Open |
+| GOV-2028-010 | Decision | Renew the east-west threat prevention alert window a third time, past its 2028-10-31 end, since an exception renewed once comes here before it is renewed again | threat-prevention CCB-2027-097 | Kendra Voss, ISSO, Security Team | 2029-01-31 | Closed at SC-2028-02 |
+| GOV-2028-011 | Decision | The threat model POA&M item will miss its 2028-10-31 milestone, its third slip, since the PMO ISSE's review time keeps going to board packages | RISK-2028-003 | Dana Whitfield, program manager | 2028-12-15 | Closed at SC-2028-02 |
 
-Meetings held: SC-2028-01 (2028-10-06).
+Meetings held: SC-2028-01 (2028-10-06), SC-2028-02 (2028-10-30).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.

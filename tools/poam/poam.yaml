@@ -98,10 +98,11 @@ items:
     resources: The Platform Team and each product's owner to build the models on the register's engine, and the PMO ISSE for each design gate review
     opened: 2028-04-28
     milestones:
-      - { due: 2028-10-31, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
-      - { due: 2028-11-30, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
-    scheduled_completion: 2028-11-30
-    # The completion date moved, so the item is Delayed (RK-1.8.2, 2028-06 review).
+      - { due: 2028-12-15, action: Model the seven platform products due 2028-04-30 and review their gates, TM-012 to TM-018 }
+      - { due: 2028-12-31, action: Model GitLab, Artifactory, and Dependency-Track and review their gates, TM-002 to TM-004 }
+    scheduled_completion: 2028-12-31
+    # The completion date moved, so the item is Delayed (RK-1.8.2, 2028-06 review). The
+    # third slip, at the 2028-10 review, was reported to the government AO.
     status: Delayed
     rebaselines:
       - { date: 2028-06-30, field: milestone 1, from: 2028-06-30, to: 2028-09-30, reason: "No model of GitLab, Artifactory, or Dependency-Track was started, since the PMO ISSE spent June on the board packages for CCB-2027-109 to CCB-2027-119 and on SIP 1.1 and 1.2. The three models now follow the seven platform models, so the PMO ISSE reviews one design gate at a time." }
@@ -109,6 +110,9 @@ items:
       - { date: 2028-08-31, field: milestone 1, from: 2028-08-31, to: 2028-10-31, reason: "None of the seven platform models was started. The PMO ISSE spent August on the AI design gate follow-up and the board packages for CCB-2027-126 to CCB-2027-133." }
       - { date: 2028-08-31, field: milestone 2, from: 2028-09-30, to: 2028-11-30, reason: "The GitLab, Artifactory, and Dependency-Track models still follow the seven platform models, one design gate at a time." }
       - { date: 2028-08-31, field: scheduled_completion, from: 2028-09-30, to: 2028-11-30, reason: "The second milestone ends the item, so its completion date moves with it." }
+      - { date: 2028-10-31, field: milestone 1, from: 2028-10-31, to: 2028-12-15, reason: "None of the seven platform models reached the register. The two ML Team engineers the steering committee lent for one sprint drafted inputs for TM-012 to TM-014, but no gate was reviewed, since the PMO ISSE's review time went to the board packages for CCB-2027-147 to CCB-2027-150. The PMO ISSE escalated the slip to the ISSM on 2028-10-31, and GOV-2028-011 gives the gate reviews first call on that time until 2028-12-15. This is the item's third slip, so the ISSM reported it to the government AO." }
+      - { date: 2028-10-31, field: milestone 2, from: 2028-11-30, to: 2028-12-31, reason: "The GitLab, Artifactory, and Dependency-Track models still follow the seven platform models, one design gate at a time." }
+      - { date: 2028-10-31, field: scheduled_completion, from: 2028-11-30, to: 2028-12-31, reason: "The second milestone ends the item, so its completion date moves with it. The item cannot keep 2028-11-30, since its first milestone now falls after that date." }
   - id: POAM-2028-005
     # Widened at the 2028-09 review to carry PLAT-1218 and PLAT-1220, which passed their
     # 2028-09-30 due dates. PLAT-1219 was done on 2028-09-30 and is not part of the item.

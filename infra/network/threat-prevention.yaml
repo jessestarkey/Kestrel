@@ -79,15 +79,17 @@ modes:
     promote_after_days: 30
     approver: Security Team (ISSO, Kendra Voss)
     # No component carried traffic by the end of the first window, so the paths raised no
-    # alerts to tune. The approver extended the window on 2028-04-24 to 2028-07-31 under
-    # CCB-2027-097's open condition. At that date the mission workloads still carried no
-    # traffic between spokes, so the approver extended it again, with this record.
+    # alerts to tune. The approver extended the window on 2028-04-24 to 2028-07-31, and on
+    # 2028-07-31 to 2028-10-31, under CCB-2027-097's open condition. A third renewal goes
+    # to the steering committee under Governance Program Charter Section 5, which decided
+    # it as GOV-2028-010 before the window ended.
     extension:
       decision: CCB-2027-097
-      recorded: 2028-07-31
+      committee: GOV-2028-010
+      recorded: 2028-10-30
       by: Security Team (ISSO, Kendra Voss)
-      until: 2028-10-31
-      reason: The mission workloads carried no traffic between spokes by 2028-07-31, so the paths still raised no alerts to tune. The 30 days run once they do, and promotion is due by 2028-10-31.
+      until: 2029-01-31
+      reason: The mission workloads still carried no traffic between spokes by 2028-10-30, so the paths raised no alerts to tune. Blocking waits on a tuning baseline, which the first quarterly tuning review sets by 2028-12-31, so promotion is due by 2029-01-31.
 
 # Signature tuning (NE-3.2.5), under CMP Section 11. A signature that fires on known-good
 # behavior is narrowed to exempt the specific addresses involved, through the profile's

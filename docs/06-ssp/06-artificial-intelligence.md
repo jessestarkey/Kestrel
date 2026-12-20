@@ -62,7 +62,7 @@ Data scientists experiment inside the boundary, in isolated workspaces that keep
 
 Each workspace sees only the data its line of work needs. A grant names a de-identified or subset working copy, which keeps the handling requirements of the snapshot it came from. A raw store is granted only with a recorded need and the ML Team lead's approval. The ML Team lead re-attests every grant each quarter, and a grant not re-attested is removed. Today three workspaces hold four grants, one of them on a raw store for a label noise study.
 
-The code behind the experiments is protected like any other source. Training scripts and feature-engineering code live in ML Team repositories that only its members can read. Clones on performer laptops fall under the same performer controls as other source code, and mission data is worked on only inside the workspaces, never on a laptop.
+The code behind the experiments is protected as its own class. Training scripts, feature pipelines, and exported notebooks live in four repositories in the ML Team's private GitLab group. Only the data scientist bundle and the ML Team's developer group hold a role there. The group's locks stop sharing with another group or adding a member project by project, and forks cannot leave the top-level group. GitLab's storage, the VDI session hosts, and the workspaces are encrypted under the program's keys. Clones on performer laptops fall under the performer's own controls, and mission data is worked on only inside the workspaces. Splunk watches GitLab's audit stream for bulk cloning, exports, a repository opened beyond its group, and a fetch of a long-untouched repository. A check fails when the access model grants the group to anyone else or a lock is off.
 
 Every run is also tracked well enough to reproduce. Azure Machine Learning's MLflow tracking records each training job's hyperparameters and metrics. The signing job then assembles a run record with the code revision, dependency lock, image digest, dataset snapshots, base model, and who launched it. The record is signed with the model, and a checkpoint without a complete run record cannot be signed or promoted. Sampled reproduction of past runs starts in Phase 4.
 
@@ -73,7 +73,7 @@ A checkpoint a researcher wants to reuse or share is promoted through a merge re
 | AI-3.1: Secure Experimentation Environment | Currently Does | SA-3(1), SC-39, AC-6 | [AI-3.1](../04-sip/06-artificial-intelligence.md#ai-31-secure-experimentation-environment) |  |
 | AI-3.2: Experiment Tracking and Reproducibility | Partially Does | CM-2(2), SA-15 | [AI-3.2](../04-sip/06-artificial-intelligence.md#ai-32-experiment-tracking-and-reproducibility) |  |
 | AI-3.3: Signed/Hashed Reference Models | Currently Does | CM-14, SI-7(15) | [AI-3.3](../04-sip/06-artificial-intelligence.md#ai-33-signedhashed-reference-models) |  |
-| AI-3.4: Training Script and Feature-Engineering IP Protection | Planned | AC-3, SI-4 | [AI-3.4](../04-sip/06-artificial-intelligence.md#ai-34-training-script-and-feature-engineering-ip-protection) |  |
+| AI-3.4: Training Script and Feature-Engineering IP Protection | Currently Does | AC-3, SI-4 | [AI-3.4](../04-sip/06-artificial-intelligence.md#ai-34-training-script-and-feature-engineering-ip-protection) |  |
 
 ## AI-4: Development and Continuous Integration
 
@@ -220,7 +220,7 @@ Outputs are checked on the way back. Detection outputs are checked against their
 
 Content is governed by policy as well. Azure OpenAI's content filters and LLM Guard check every language model input and output against KESTREL's use policy. ISR content trips the default violence filter, so the program applies to Microsoft for modified filtering. If Microsoft declines, refused requests are queued for an analyst to review. A custom check also catches classification markings above what KESTREL may hold, blocking the content and reporting a possible spill at once.
 
-Every system prompt lives in its use case's GitLab repository and is versioned with the release. Changes are reviewed like code and deployed only through the pipeline, and a change to a prompt's role or limits triggers jailbreak and injection re-testing.
+Every system prompt lives under prompts/ in its use case's GitLab repository and is versioned with the release. The system prompt inventory lists four today, one for each use case on the foundation model, with its owner, author, purpose, and a four-hour rollback time. CODEOWNERS holds the folder, so a change needs the Platform Team's and the Security Team's approval, and deploys only through the pipeline. Each version records who asked for it, why, the ISSO who signed it off, and the Configuration Control Board's decision. An emergency version gets the ISSO's review within two business days. A check fails when a prompt differs from its last approved version, or when a file that looks like a prompt sits outside the inventory. A change to a prompt's role or limits triggers jailbreak and injection re-testing.
 
 The analyst assistant draws on reports through retrieval. From Phase 3, Azure AI Search indexes only the shared report zone, under customer-managed keys, and tags each document by source and release markings. Retrieval enforces the requesting user's entitlements, so a report restricted from a partner never reaches that user's context. IL6 releases are marked in the prompt as untrusted content. Presidio scans prompts and inference logs for personal information and redacts it from the logs. Inference logs follow the privacy officer's retention schedule, and the provider keeps nothing.
 
@@ -249,7 +249,7 @@ Several of these protections depend on decisions or tools that are not fully in 
 | AI-8.7: Agentic Tool-Call/Action Output Validation | Planned | SI-15, AC-4, AC-3(2), SC-39, AC-25 | [AI-8.7](../04-sip/06-artificial-intelligence.md#ai-87-agentic-tool-callaction-output-validation) |  |
 | AI-8.8: Inference-Time PII Handling | Planned | SI-12(1), SI-19 | [AI-8.8](../04-sip/06-artificial-intelligence.md#ai-88-inference-time-pii-handling) |  |
 | AI-8.9: Content Filtering | Planned | SI-15 | [AI-8.9](../04-sip/06-artificial-intelligence.md#ai-89-content-filtering) |  |
-| AI-8.10: System Prompt Governance | Planned | CM-3, CM-2(2), CM-4 | [AI-8.10](../04-sip/06-artificial-intelligence.md#ai-810-system-prompt-governance) |  |
+| AI-8.10: System Prompt Governance | Partially Does | CM-3, CM-2(2), CM-4 | [AI-8.10](../04-sip/06-artificial-intelligence.md#ai-810-system-prompt-governance) |  |
 | AI-8.11: Model Artifact Encryption and Watermarking | Planned | SC-28(1) | [AI-8.11](../04-sip/06-artificial-intelligence.md#ai-811-model-artifact-encryption-and-watermarking) |  |
 | AI-8.12: On-Device Extraction Resistance | Planned | SC-39(1) | [AI-8.12](../04-sip/06-artificial-intelligence.md#ai-812-on-device-extraction-resistance) |  |
 | AI-8.13: Offline/Air-Gapped Model Integrity Verification | Currently Does | SI-7(6) | [AI-8.13](../04-sip/06-artificial-intelligence.md#ai-813-offlineair-gapped-model-integrity-verification) |  |

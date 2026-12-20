@@ -167,7 +167,7 @@ verification:
   /infra/gitlab/: [Check the sensitive paths and branch protection, Check secret scanning]
   /infra/jira/: [Check the application intake request type, Check Dependency-Track and its fielded vulnerability tickets, Check the AI use case inventory and review board, Check the threat model libraries and register, Check the application and model inventory]
   /infra/vpmp/: [Check Dependency-Track and its fielded vulnerability tickets, Check the application intake request type, Check the VPMP against its sources, Lint the container base images, Check the compute baselines, Check the device and storage baselines]
-  /infra/findings/: [Check the security monitoring platform, Check the VPMP against its sources]
+  /infra/findings/: [Check the security monitoring platform, Check the VPMP against its sources, Test the unified vulnerability findings run]
   /infra/artifactory/: [Check the package sources, Test the Artifactory repositories]
   /infra/xray/: [Check the dependency review criteria, Test the Xray dependency review policies]
   /infra/kubernetes/: [Check the approved-flow baseline, Check image signing and admission, Check the runtime baseline, Test the admission rules with Gatekeeper's own engine, Check Dependency-Track and its fielded vulnerability tickets, Test Dependency-Track's rendered pods against the admission rules, Check Confluence's deployment]

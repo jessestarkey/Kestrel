@@ -22,7 +22,9 @@ def d(days):
 
 
 def dated(s):
-    s['meetings'][0]['date'] = d(-5)
+    for m in s['meetings']:
+        if m.get('date') == 'DATE-PENDING':
+            m['date'] = d(-5)
     return s
 
 
@@ -31,7 +33,8 @@ def item(s, iid):
 
 
 def second_meeting(s, carried):
-    s['meetings'].append({'id': 'SC-2028-02', 'date': d(-1), 'present': list(s['meetings'][0]['present']), 'carried': carried})
+    s['meetings'].append({'id': f"SC-2028-{len(s['meetings']) + 1:02d}", 'date': d(-1), 'present': list(s['meetings'][0]['present']),
+                          'carried': carried})
 
 
 CASES = {

@@ -53,7 +53,7 @@ CASES = {
     'a team as owner': lambda r: risk(r, 'RISK-2028-001').update(owner='Platform Team'),
     'a status kept by someone else': lambda r: risk(r, 'RISK-2028-002')['updates'].append({'date': d(-1), 'by': 'Marcus Oyelaran', 'status': 'treating', 'note': 'Swept'}),
     'a supplier risk assigned rather than escalated': lambda r: risk(r, 'RISK-2028-004').update(program_owned=False),
-    'an owner silent for 35 days': lambda r: risk(r, 'RISK-2028-003')['updates'][0].update(date=d(-36)),
+    'an owner silent for 35 days': lambda r: [u.update(date=d(-36)) for u in risk(r, 'RISK-2028-003')['updates']],
     'a review date passed': lambda r: risk(r, 'RISK-2028-006').update(review_date=d(-1)),
     'a status the owner did not record': lambda r: risk(r, 'RISK-2028-001').update(status='open'),
     'a first review past due': lambda r: (r.update(reviews=[]), r['review'].update(first_due=d(-1))),

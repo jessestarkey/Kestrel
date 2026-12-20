@@ -21,8 +21,9 @@
 #     closed: 2028-10-17
 #     escalated: { date, poam: POAM-..., or acceptance: ACC-... }   # for escalated
 #
-# NOTIONAL: KESTREL is fictional. Names are invented. The four entries below are real: the
-# first run of the reconciliation found each one in this repository.
+# NOTIONAL: KESTREL is fictional. Names are invented. The first four entries below are real:
+# the first run of the reconciliation found each one in this repository. AMPV-2028-005 is
+# a notional sample from the first monthly run against the live exports.
 threshold_days: 30
 variances:
   - id: AMPV-2028-001
@@ -65,3 +66,13 @@ variances:
     status: closed
     remediation: AMP Section 6 now lists the VDI host pool campaign
     closed: 2028-10-18
+  - id: AMPV-2028-005
+    determination: AMP-R-12
+    found: 2028-10-31
+    run: monthly
+    kind: drift
+    finding: The vendor VDI pool's access package had no quarterly review, since the package was edited by hand in the portal when its approver changed on 2028-10-20, and the edit dropped the review
+    owner: Lena Marsh
+    status: closed
+    remediation: The Entra root was applied again from the pipeline, which restored the quarterly review, and an assignment policy export taken after the apply matched the repository
+    closed: 2028-11-01

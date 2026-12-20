@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.13 |
-| Date | 2028-10-18 |
+| AMP Version | 2.14 |
+| Date | 2028-11-06 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -56,6 +56,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.11 | 2028-08-24 | KESTREL ISSM | Added exposed secret handling to Section 3, and the training platform access review to Section 6 |
 | 2.12 | 2028-09-11 | KESTREL ISSM | Added physical access convergence to Section 4, tiering violation alerts to Section 10, and the backup approval role to the role catalog |
 | 2.13 | 2028-10-18 | KESTREL ISSM | Corrected Sections 2, 6, and 10 to match the configuration, closing AMPV-2028-001 to 004, and rewrote the compliance verification cross-reference |
+| 2.14 | 2028-11-06 | KESTREL ISSM | Added service authentication to Section 2, and the Defender XDR responder roles to the role catalog |
 
 ---
 

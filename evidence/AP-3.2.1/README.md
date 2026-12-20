@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [AP-3.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-11-06, on the demo clock |
+| Story | [AP-3.2](https://github.com/jessestarkey/Kestrel/issues/598) |
+| Issue | [#599](https://github.com/jessestarkey/Kestrel/issues/599) |
 | Performed by | Platform Team, with each mission team (Priya Raman, ISSO) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-149](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SA-11 (partial), SA-11(8) (partial), RA-5 (partial) |
 
 ## What Was Done
@@ -31,6 +31,6 @@ The shared DAST template pulls GitLab's analyzer through Artifactory and scans e
 
 ## How It Was Verified
 
-- The testing check confirms every edge application in the WAF register has a target or a reason, each scanned in its team's stage by its team's runner, with a passive candidate depth and active release and scheduled depths.
+- The testing check confirms every edge application in the WAF register has a target or a reason. Each is scanned in its team's stage by its team's runner, passively on a candidate and actively at release and on schedule.
 - Its test rejects 30 broken copies, among them a target in production, an active scan on every candidate, and DAST pulled from GitLab's own registry.
 - The script test confirms a release scan runs active checks, a candidate scan is passive, and sign-out paths are excluded.

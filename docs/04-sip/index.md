@@ -98,19 +98,19 @@ Each record's status is its story's status on the board, from the board snapshot
 
 | Pillar | Focus Area | Records | Activities | Not Started | In Progress | Blocked | Delivered |
 |---|---|---|---|---|---|---|---|
-| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 5 | 5 | 0 | 22 |
-| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 6 | 2 | 0 | 21 |
-| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 7 | 1 | 0 | 20 |
-| Protect | [AP: Application](05-application.md) | 55 | 152 | 10 | 3 | 0 | 42 |
-| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 44 | 2 | 0 | 34 |
-| Protect | [DA: Data](07-data.md) | 27 | 83 | 3 | 2 | 0 | 22 |
+| Protect | [ID: Identity](02-identity.md) | 32 | 141 | 4 | 5 | 0 | 23 |
+| Protect | [DI: Device and Infrastructure](03-device-and-infrastructure.md) | 29 | 113 | 4 | 3 | 0 | 22 |
+| Protect | [NE: Network and Environment](04-network-and-environment.md) | 28 | 125 | 7 | 0 | 0 | 21 |
+| Protect | [AP: Application](05-application.md) | 55 | 152 | 5 | 4 | 0 | 46 |
+| Protect | [AI: Artificial Intelligence](06-artificial-intelligence.md) | 80 | 187 | 42 | 3 | 0 | 35 |
+| Protect | [DA: Data](07-data.md) | 27 | 83 | 3 | 0 | 0 | 24 |
 | Operate | [DE: Detection](08-detection.md) | 20 | 97 | 10 | 1 | 0 | 9 |
 | Operate | [RS: Response](09-response.md) | 20 | 62 | 11 | 4 | 0 | 5 |
 | Operate | [RC: Recovery](10-recovery.md) | 16 | 41 | 4 | 0 | 0 | 12 |
-| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 7 | 6 | 0 | 21 |
+| Manage | [GV: Governance](11-governance.md) | 34 | 123 | 4 | 6 | 0 | 24 |
 | Manage | [RK: Risk](12-risk.md) | 14 | 45 | 6 | 2 | 0 | 6 |
 | Manage | [CO: Compliance](13-compliance.md) | 10 | 35 | 6 | 1 | 0 | 3 |
-| | **Total** | **365** | **1204** | **119** | **29** | **0** | **217** |
+| | **Total** | **365** | **1204** | **106** | **29** | **0** | **230** |
 
 ---
 

@@ -68,7 +68,7 @@ device_control:
     - host: The media intake station in the data center's media intake room
       allows: Reading encrypted government media, with every write to removable media denied
       reason: Government-furnished prior collection arrives only on encrypted media (F28), and the intake job scans and labels each file before it reaches a zone
-      approval: CCB-PENDING
+      approval: CCB-2027-147
   exception_path: A request is a change under CMP Section 2, and the Security Team must approve it
 
 # DI-5.1.4. Cameras and microphones. No KESTREL host needs either.

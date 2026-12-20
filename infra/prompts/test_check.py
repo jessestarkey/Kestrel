@@ -22,7 +22,7 @@ CASES = {
     'a prompt outside prompts/': ([('    repository_path: prompts/kestrel-instructions.md', '    repository_path: AGENTS.md')], None, '(2)'),
     'a prompt changed without approval': ([], ('alert-triage.md', 'You have no tools, and you take no action.', 'You may close findings that look benign.'), '(3)'),
     'a version approved by its requester': ([('        requested_by: Owen Pritchard\n        rationale: The first instructions', '        requested_by: Priya Raman\n        rationale: The first instructions')], None, '(4)'),
-    'a version with no board decision': ([('        board: CCB-PENDING\n  - id: PRM-002', '        board: none\n  - id: PRM-002')], None, '(4)'),
+    'a version with no board decision': ([('        board: CCB-2027-148\n  - id: PRM-002', '        board: none\n  - id: PRM-002')], None, '(4)'),
     'an emergency with no retrospective': ([('        approved_by: Tomás Herrera\n', '        approved_by: Tomás Herrera\n        emergency: true\n        justification: An injection seen in production\n')], None, '(4)'),
     'an emergency reviewed too late': ([('        approved_by: Tomás Herrera\n', '        approved_by: Tomás Herrera\n        emergency: true\n        justification: An injection seen in production\n'
                                          '        retrospective: { by: Priya Raman, date: 2099-01-01 }\n')], None, '(4)'),

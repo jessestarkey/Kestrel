@@ -97,6 +97,11 @@ meetings:
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team, intelligence mission leads]
     carried: [GOV-2028-001, GOV-2028-002, GOV-2028-003, GOV-2028-004]
     dashboard: Read the leadership posture dashboard for the month, under GV-1.4.4
+  - id: SC-2028-02
+    date: 2028-10-30
+    present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Data Team, ML Team, Mission Team 1, Security Team]
+    carried: [GOV-2028-002, GOV-2028-003, GOV-2028-004, GOV-2028-007, GOV-2028-008, GOV-2028-009]
+    dashboard: Read the leadership posture dashboard and the remediation forum's first monthly report, which recorded no deviation
 
 items:
   # Four supplier findings the SCRM team escalated before the committee was chartered. The
@@ -174,7 +179,7 @@ items:
     owner_role: PMO ISSE
     due: 2029-02-28
     status: open
-    outcome: The committee moved two ML Team engineers to the models for one sprint. The PMO ISSE reports the count of models still open at each meeting.
+    outcome: The committee moved two ML Team engineers to the models for one sprint. The PMO ISSE reports the count of models still open at each meeting. At SC-2028-02 all ten were still open, so the milestone for the seven platform models moved to 2028-12-15 under GOV-2028-011.
   - id: GOV-2028-008
     kind: action
     title: The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built
@@ -195,3 +200,26 @@ items:
     due: 2029-03-31
     status: open
     outcome: The committee kept the agent's memory turned off until OPA authorizes every write, and re-dated the condition to 2029-03-31. The Platform Team lead reports its progress at each meeting.
+  # The second meeting's own business.
+  - id: GOV-2028-010
+    kind: decision
+    title: Renew the east-west threat prevention alert window a third time, past its 2028-10-31 end, since an exception renewed once comes here before it is renewed again
+    source: { kind: exception, ref: threat-prevention CCB-2027-097 }
+    opened: SC-2028-02
+    owner: Kendra Voss
+    owner_role: ISSO, Security Team
+    due: 2029-01-31
+    status: closed
+    closed: SC-2028-02
+    outcome: Renewed to 2029-01-31 and no further. The mission workloads carry no traffic between spokes, so the paths have raised no alerts to tune. Promotion follows the first quarterly tuning review, due 2028-12-31, and another renewal would go to the AO through the ISSM as a risk acceptance.
+  - id: GOV-2028-011
+    kind: decision
+    title: The threat model POA&M item will miss its 2028-10-31 milestone, its third slip, since the PMO ISSE's review time keeps going to board packages
+    source: { kind: risk-register, ref: RISK-2028-003 }
+    opened: SC-2028-02
+    owner: Dana Whitfield
+    owner_role: program manager
+    due: 2028-12-15
+    status: closed
+    closed: SC-2028-02
+    outcome: The seven platform design gate reviews take first call on the PMO ISSE's time until 2028-12-15, ahead of any board package after the 2028-11-06 meeting, and the chief engineer drafts those packages meanwhile. The milestone moves to 2028-12-15, and the ISSM reports the third slip to the AO.
