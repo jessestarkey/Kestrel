@@ -56,6 +56,7 @@ intake:
   - { route: threat-brief, from: The monthly threat brief, outcomes: [RK-2.2], how: Each new technique with no detection against an asset KESTREL runs }
   - { route: poam, from: The Plan of Action and Milestones, outcomes: [RK-1.8], how: Each item whose weakness poses a risk beyond its own fix, such as a slip against an ATO condition }
   - { route: risk-acceptance, from: The Risk Acceptance Process, outcomes: [RK-1.4], how: Each granted acceptance not already entered through another route, so the register shows what KESTREL carries }
+  - { route: ai-threat-assessment, from: Program-Level AI Threat Assessment, outcomes: [GV-4.2], how: Each weakness that only shows across the whole AI estate, under its ID in threat-models/ai-assessment.yaml }
 
 # RK-1.3.3. The register is worked each quarter with the owners present. The first review
 # falls in the first quarter of 2029, and each later one within three months of the last.
@@ -254,3 +255,21 @@ risks:
     status: accepted
     updates:
       - { date: 2028-10-06, by: Owen Pritchard, status: accepted, note: The move to the next Windows 11 Enterprise annual release retires it, due 2028-11-30 }
+  - id: RISK-2028-010
+    risk: An injection technique found against one use case on the shared foundation model deployment could succeed against the other three, since each use case's suite tests only its own content path
+    source: { route: ai-threat-assessment, ref: AIA-2028-001 }
+    controls: [RA-3, SA-11]
+    ccsd_rows: [3, 5, 9, 14]
+    likelihood: 3
+    impact: 4
+    rating: Moderate
+    treatment: mitigate
+    owner: Ingrid Solberg
+    owner_role: ML Team lead
+    program_owned: true
+    poam: [POAM-2028-006]
+    opened: 2028-10-18
+    review_date: 2029-03-31
+    status: treating
+    updates:
+      - { date: 2028-10-18, by: Ingrid Solberg, status: treating, note: Entered from the first program-level AI threat assessment. The shared injection corpus follows the prompt injection test suites in Phase 3 }

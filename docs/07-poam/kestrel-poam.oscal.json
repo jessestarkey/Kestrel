@@ -75,6 +75,18 @@
           "finding"
         ],
         "collected": "2028-08-31T00:00:00Z"
+      },
+      {
+        "uuid": "e0da8c45-a8ab-5850-97e1-b0fd2d9a041a",
+        "title": "POAM-2028-006: how the weakness was found",
+        "description": "Found by review from Requirement gap, The program-level AI threat assessment's estate weakness AIA-2028-001.",
+        "methods": [
+          "EXAMINE"
+        ],
+        "types": [
+          "finding"
+        ],
+        "collected": "2028-10-18T00:00:00Z"
       }
     ],
     "risks": [
@@ -302,6 +314,49 @@
             "observation-uuid": "a7ad8f16-8277-5715-9125-216110b4fa3c"
           }
         ]
+      },
+      {
+        "uuid": "1ffb85bb-88d6-5216-b7f6-facb9eb4dbe1",
+        "title": "POAM-2028-006",
+        "description": "The four use cases on the foundation model deployment test prompt injection only through their own content paths, so a technique found against one is not tried against the others",
+        "statement": "Affects RA-3, SA-11. Severity Medium on the VPMP's scale. Owner: ML Team.",
+        "status": "open",
+        "deadline": "2029-03-31T00:00:00Z",
+        "remediations": [
+          {
+            "uuid": "d2dab89b-d60f-5a97-a875-658dd0aa9b95",
+            "lifecycle": "planned",
+            "title": "POAM-2028-006 remediation",
+            "description": "The ML Team, with each use case's owning team, to build one injection regression corpus every suite on the deployment runs",
+            "tasks": [
+              {
+                "uuid": "56de5d8a-e699-5d00-85f3-929c60a82b6b",
+                "type": "milestone",
+                "title": "Build one injection regression corpus from every technique found against any of the four use cases",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-02-28T00:00:00Z"
+                  }
+                }
+              },
+              {
+                "uuid": "d439726d-9b2e-5bf3-afcd-459f259c7852",
+                "type": "milestone",
+                "title": "Run the corpus in all four use cases' injection suites on every change to the deployment or its content filter",
+                "timing": {
+                  "on-date": {
+                    "date": "2029-03-31T00:00:00Z"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "e0da8c45-a8ab-5850-97e1-b0fd2d9a041a"
+          }
+        ]
       }
     ],
     "poam-items": [
@@ -407,6 +462,27 @@
         "related-risks": [
           {
             "risk-uuid": "03c8038f-fc74-594e-8ed3-2c611f71ab26"
+          }
+        ]
+      },
+      {
+        "uuid": "8efe59c3-d516-596b-bf73-9cddffc9f6f1",
+        "title": "POAM-2028-006",
+        "description": "The four use cases on the foundation model deployment test prompt injection only through their own content paths, so a technique found against one is not tried against the others",
+        "props": [
+          {
+            "name": "POAM-ID",
+            "value": "POAM-2028-006"
+          }
+        ],
+        "related-observations": [
+          {
+            "observation-uuid": "e0da8c45-a8ab-5850-97e1-b0fd2d9a041a"
+          }
+        ],
+        "related-risks": [
+          {
+            "risk-uuid": "1ffb85bb-88d6-5216-b7f6-facb9eb4dbe1"
           }
         ]
       }

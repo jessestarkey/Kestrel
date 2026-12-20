@@ -1,0 +1,26 @@
+# Accuracy samples for each AI assistant a security function uses. GV-4.7.4, under the
+# AI/ML Governance Charter's Section 7.
+#
+# Each quarter the Security Team draws the sample size the assistant's scope sets in
+# use-cases.yaml from its outputs, and an analyst reviews the same records without the
+# assistant. Each item records whether the assistant missed something the analyst found,
+# and whether it asserted something the records do not support. check_assistants.py
+# computes the two rates, compares them with the scope's thresholds, and fails when an
+# assistant over a threshold has not been withdrawn by the board. The sample is drawn
+# again after any change of model version, since the provider can change the model behind
+# a stable endpoint.
+#
+# A sample looks like this:
+#   - use_case: AIUC-006
+#     quarter: 2029-Q1
+#     drawn: 2029-03-10
+#     model_version: the deployment's model version the outputs came from
+#     reviewer: an analyst by name
+#     items:
+#       - { finding: the notable event ID, missed: false, unsupported: false }
+#     withdrawn: the board decision that withdrew it, when either rate passed its threshold
+#
+# A quarter with the assistant not yet in use records not_in_use: true and no items.
+#
+# NOTIONAL: KESTREL is fictional.
+samples: []

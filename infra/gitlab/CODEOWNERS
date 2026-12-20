@@ -62,6 +62,8 @@ AGENTS.md
 /.claude/
 .mcp.json
 /.github/copilot-instructions.md
+# System prompts, which the ISSO signs off, AI-8.10.2
+/prompts/
 
 [Security Team review][1] @kestrel/security-reviewers
 # Pipeline definitions and templates
@@ -112,6 +114,8 @@ AGENTS.md
 /.claude/
 .mcp.json
 /.github/copilot-instructions.md
+# System prompts, which the ISSO signs off, AI-8.10.2
+/prompts/
 
 [Adversarial review][1] @kestrel/adversarial-reviewers
 # High-risk changes, AP-2.10.2. Each path is a criterion in

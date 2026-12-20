@@ -162,3 +162,16 @@ selection_decisions:
     present: [chair, pmo-isse, privacy, counsel, ml-lead]
     outcome: approved
     records: [detection@1, person-detection@1, embedding@1, foundation@1]
+
+# The board's decisions on the program-level AI threat assessment, under the charter's
+# Section 2. GV-4.2.3. Each comes after the ISSO's review, and names the assessment and
+# the ranking it accepted. Quorum is the catalog decisions' quorum, and
+# tools/threat-models/ai_assessment.py holds each to the assessment.
+assessment_decisions:
+  # The first assessment, with its ranking and one estate-wide weakness, RISK-2028-010.
+  - id: AIRB-2028-003
+    received: 2028-10-18
+    date: 2028-10-18
+    present: [chair, pmo-isse, privacy, counsel, ml-lead]
+    outcome: approved
+    assessment: threat-models/ai-assessment.yaml

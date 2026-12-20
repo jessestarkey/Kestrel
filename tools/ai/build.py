@@ -1,9 +1,12 @@
-"""Write the AI/ML Governance Charter's generated tables. GV-4.1.1, GV-4.4.1, and GV-4.4.4.
+"""Write the AI/ML Governance Charter's generated tables. GV-4.1.1, GV-4.2, GV-4.3, GV-4.4.1, GV-4.4.4, and GV-4.7.1.
 
 The inventory table sits in the charter's Section 1 and lists every use case that is not
 retired, with its tier and the date its reassessment falls due, from use-cases.yaml. The
-roster table sits in Section 4 and lists the board's standing members, from board.yaml.
-The posture tables sit in Section 8, from posture.py, which draws on every register.
+shared asset and ranking tables sit in Section 2, from tools/threat-models/ai_assessment.py.
+The policy table sits in Section 3, from principles.yaml. The roster table sits in Section
+4 and lists the board's standing members, from board.yaml. The assistant table sits in
+Section 7, from use-cases.yaml. The posture tables sit in Section 8, from posture.py,
+which draws on every register.
 
 Run from the repository root: python tools/ai/build.py
 With --check, it fails if a committed table differs from what it would write.
@@ -16,6 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHARTER = os.path.join(ROOT, 'tools', 'github', 'wiki', 'AI-ML-Governance-Charter.md')
 MARKERS = {'inventory': ('<!-- ai-use-cases:start -->', '<!-- ai-use-cases:end -->'),
+           'ai-estate': ('<!-- ai-estate:start -->', '<!-- ai-estate:end -->'),
+           'ai-ranking': ('<!-- ai-ranking:start -->', '<!-- ai-ranking:end -->'),
+           'ai-principles': ('<!-- ai-principles:start -->', '<!-- ai-principles:end -->'),
+           'ai-assistants': ('<!-- ai-assistants:start -->', '<!-- ai-assistants:end -->'),
            'roster': ('<!-- ai-board:start -->', '<!-- ai-board:end -->'),
            'posture-measures': ('<!-- ai-posture-measures:start -->', '<!-- ai-posture-measures:end -->'),
            'posture-models': ('<!-- ai-posture-models:start -->', '<!-- ai-posture-models:end -->')}
@@ -45,6 +52,17 @@ for m in board['members']:
 sys.path.insert(0, HERE)
 import posture  # noqa: E402
 tables.update(posture.tables())
+# Section 2's shared asset and ranking tables, from the program-level AI threat
+# assessment. GV-4.2.1 and GV-4.2.2.
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'threat-models'))
+import ai_assessment  # noqa: E402
+tables.update(ai_assessment.tables())
+# Section 3's policy table, from the responsible AI policy register. GV-4.3.1 and GV-4.3.2.
+import check_principles  # noqa: E402
+tables['ai-principles'] = check_principles.table()
+# Section 7's assistant table, from each assistant's scope in use-cases.yaml. GV-4.7.1.
+import check_assistants  # noqa: E402
+tables['ai-assistants'] = check_assistants.table()
 
 charter = open(CHARTER, encoding='utf-8').read()
 new = charter

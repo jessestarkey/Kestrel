@@ -104,6 +104,7 @@ elements:
     - /.claude/
     - .mcp.json
     - /.github/copilot-instructions.md
+    - /prompts/
 
 # Classes the Configuration Control Board approved in advance. A merge request in a
 # standing class is classified by the job alone, and the merge request is its record.
