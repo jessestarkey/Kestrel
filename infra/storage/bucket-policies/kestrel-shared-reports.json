@@ -29,9 +29,14 @@
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports/mission-team-1/*",
         "arn:aws:s3:::kestrel-shared-reports"
-      ]
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": "mission-team-1/*"
+        }
+      }
     },
     {
       "Sid": "mt2-workloads-write",
@@ -46,9 +51,14 @@
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::kestrel-shared-reports/*",
+        "arn:aws:s3:::kestrel-shared-reports/mission-team-2/*",
         "arn:aws:s3:::kestrel-shared-reports"
-      ]
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": "mission-team-2/*"
+        }
+      }
     },
     {
       "Sid": "data-team-write",

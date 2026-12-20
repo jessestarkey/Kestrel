@@ -16,9 +16,10 @@
 # Configuration Control Board, and the change passes the fixed access cases (DA-1.2.4)
 # before it deploys (DMP Section 1).
 
-version: 1.0.0
+version: 1.1.0
 changes:
   - { version: 1.0.0, change: The first schema, from DMP Section 1, adding affiliation and citizenship for the dissemination controls, and the source feed for provenance }
+  - { version: 1.1.0, change: "Added access eligibility from the PSO's access record (DA-1.2.5), and the backup action, so the backup service's read of every zone is a decision the policy makes (DA-1.2.3)" }
 
 subject:
   team:
@@ -49,6 +50,15 @@ subject:
     values: ISO 3166-1 alpha-3 code
     source: The partner sponsorship record, for a partner client only
     phase: 3
+  # DA-1.2.5. KESTREL holds no classified information, so it has no clearance level or
+  # compartment to read. This is the PSO's record that the person's investigation is
+  # favorably adjudicated and their KESTREL access briefing is current. The PSO's record
+  # reaches the directory as an event (infra/policy/abac/attribute-feeds.yaml), so a
+  # suspension stops the next request rather than waiting for the account to be disabled.
+  eligibility:
+    title: Access eligibility
+    values: [eligible, suspended, withdrawn]
+    source: "The PSO's access record, from the person's adjudicated investigation and current KESTREL access briefing"
 
 resource:
   info_type:
@@ -78,7 +88,7 @@ resource:
 
 action:
   title: Action
-  values: [read, write, export, release, train]
+  values: [read, write, export, release, train, backup]
 
 environment:
   segment:

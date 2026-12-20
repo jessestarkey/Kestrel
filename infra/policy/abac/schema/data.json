@@ -21,7 +21,8 @@
       "write",
       "export",
       "release",
-      "train"
+      "train",
+      "backup"
     ],
     "environment.segment": [
       "alt-backup",
@@ -128,6 +129,11 @@
       "vendor",
       "partner"
     ],
+    "subject.eligibility": [
+      "eligible",
+      "suspended",
+      "withdrawn"
+    ],
     "subject.role": [
       "analyst",
       "operator",
@@ -151,5 +157,5 @@
       "Payload Vendor B"
     ]
   },
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

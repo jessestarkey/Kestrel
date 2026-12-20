@@ -1,0 +1,79 @@
+# How each subject attribute reaches the policy decision service, and how fast a withdrawal
+# reaches it. DA-1.2.5, under DMP Section 1.
+#
+# KESTREL holds no classified information (CCSD Section 6), so it has no clearance level,
+# sensitive compartmented information, or special access program to read. The SABER's
+# three subject attributes map to KESTREL as follows. Clearance is access eligibility,
+# the PSO's record that the person's investigation is favorably adjudicated and their
+# KESTREL access briefing is current. Compartment is payload vendor rights, which the
+# design enforces like a compartment. Need-to-know is team, since a team's zone holds only
+# that team's mission data.
+#
+# Each attribute is written to one directory attribute on the person's account, which
+# Entra ID issues as a token claim and the enforcement points pass to the decision
+# service. attribute_sync.py decides each change from its source's events and daily
+# extract. A withdrawal acts within withdraw_within_hours of its source event, rather than
+# waiting for the account to be disabled, since a token already issued outlives a disable.
+# check.py holds this file to the attribute schema and the personnel feeds.
+#
+# NOTIONAL: KESTREL is fictional. The extension attribute numbers are invented.
+
+attributes:
+  team:
+    record: The personnel feeds' team field, from each person's mission assignment
+    owner: Each organization's personnel office, under the personnel feeds
+    carried_in: Active Directory team groups, synchronized to Entra ID
+    events: The personnel feeds' termination and reassignment events
+    withdraw_within_hours: 4
+    reconcile: daily
+  role:
+    record: The access request that granted the role, approved under the AMP
+    owner: The ISSOs, under the AMP
+    carried_in: Active Directory role groups, synchronized to Entra ID
+    events: The service desk's access removal requests
+    withdraw_within_hours: 4
+    reconcile: daily
+  affiliation:
+    record: The personnel feeds' affiliation field
+    owner: Each organization's personnel office, under the personnel feeds
+    carried_in: extensionAttribute1, the affiliation mark
+    events: The personnel feeds' termination events
+    withdraw_within_hours: 4
+    reconcile: daily
+  citizenship:
+    record: The personnel feeds' citizenship field
+    owner: Each organization's personnel office, under the personnel feeds
+    carried_in: extensionAttribute3, the citizenship mark
+    events: The personnel feeds' change events
+    withdraw_within_hours: 4
+    reconcile: daily
+  eligibility:
+    record: The PSO's access record, from the person's adjudicated investigation and KESTREL access briefing
+    owner: The PSO
+    carried_in: extensionAttribute9
+    # The PSO sends an event for a suspension, a withdrawal, or a debriefing, and a full
+    # extract each day. The PSO's feed is a new outside delivery (see
+    # evidence/DA-1.2.5/delivery-pso-access-feed.md).
+    events: The PSO's suspension, withdrawal, and debriefing events
+    withdraw_within_hours: 4
+    reconcile: daily
+  vendor_rights:
+    record: Each person's signed payload vendor agreements, in the Data Team's catalog
+    owner: The Data Team lead
+    carried_in: Active Directory groups KESTREL-DAT-Vendor-A and KESTREL-DAT-Vendor-B, synchronized to Entra ID
+    events: An agreement's end, and the PSO's debriefing events, since a debriefing ends every agreement
+    withdraw_within_hours: 4
+    reconcile: daily
+  partner_nation:
+    record: The partner sponsorship record
+    owner: The foreign disclosure officer
+    carried_in: The partner identity provider's nation claim, through the partner trust
+    events: The sponsorship's end
+    withdraw_within_hours: 4
+    reconcile: daily
+    phase: 3
+
+# A daily extract that would withdraw more than this share of eligible people stops
+# instead, since a truncated extract looks the same, as the personnel sync does.
+halt_share: 0.10
+halt_minimum: 5

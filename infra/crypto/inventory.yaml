@@ -390,7 +390,10 @@ wifi: none in the boundary
 # date, and the whole inventory each year. The Platform Team reviewed M1 to M10 on
 # 2028-05-12, three months after their 2028-02-01 date had passed. None could close yet,
 # since each waits on a supplier, a provider, or the first deployment, so each was
-# re-dated three months out.
+# re-dated three months out. The PMO ISSE reviewed M1 to M12 again against the CNSA 2.0
+# transition plan (transition.yaml, DA-3.2.2) on DATE-PENDING. Each still waits on the
+# supplier, provider, or change its plan step names, so each is next reviewed by
+# 2029-03-01, with the KMP's annual review.
 mitigations:
   - id: M1
     entry: edge-tls-analysts
@@ -398,84 +401,84 @@ mitigations:
     algorithm: TLS_AES_128_GCM_SHA256, which the gateway always offers under TLS 1.3, and key exchange groups the provider chooses
     mission_criticality: mission-support
     path: The weak-crypto detection flags any session that negotiates AES-128. Provider item appgw-tls13-suites asks Microsoft for configurable TLS 1.3 suites and groups.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M2
     entry: edge-tls-partner
     product: Azure Application Gateway WAF v2
     algorithm: TLS 1.2, with a curve the provider chooses
     mission_criticality: mission-support
     path: Move each partner to TLS 1.3 as it confirms support, under its memorandum of agreement, and record each move here.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M3
     entry: cac-credentials
     product: DoD Common Access Card
     algorithm: RSA-2048, below CNSA 1.0's 3072-bit minimum, which the advisory allows for legacy support
     mission_criticality: mission-critical
     path: Inherited from DoD PKI. Provider item dod-pki-cnsa2 tracks DoD PKI's move to CNSA 2.0 credentials.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M4
     entry: mesh-ca
     product: Istio on AKS
     algorithm: Istio's default key exchange groups, not yet recorded
     mission_criticality: mission-critical
     path: Record the mesh's TLS settings, and limit key exchange to P-384 if the defaults include other curves.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M5
     entry: fleet-signing
     product: Entrust nShield 5 HSMs
     algorithm: The fleet signing key's algorithm, not yet recorded
     mission_criticality: mission-critical
     path: Record the key's algorithm at its next rotation, and plan its move to LMS or ML-DSA-87 with the aircraft manufacturer before 2030.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M6
     entry: rhel-ssh
     product: OpenSSH on RHEL 9
     algorithm: Key exchange curves other than P-384 that the FIPS crypto policy allows
     mission_criticality: mission-critical
     path: Closed for SSH by DA-2.3.2's KESTREL-CNSA crypto policy module, with three STIG deviations for the narrower lists. OpenSSL's TLS on RHEL stays under the FIPS policy until finding CF-2028-008 in noncompliance.yaml extends the module to it.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M7
     entry: datalinks
     product: The datalinks' crypto modules
     algorithm: Not yet recorded
     mission_criticality: mission-critical
     path: Fleet Operations records each module's algorithms from its manufacturer, and asks the advisory's vendor readiness questions.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M8
     entry: dnssec
     product: Infoblox NIOS, and DoD's parent zone
     algorithm: ECDSA P-384 on KESTREL's own zone, and the parent zone's not yet recorded
     mission_criticality: mission-support
     path: Record the parent zone's signing algorithm with DoD's parent zone operator, and follow DNSSEC's post-quantum standards as they are published.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M9
     entry: ipsec-circuits
     product: Palo Alto VM-Series and PA-Series
     algorithm: The IKE peer authentication method, not yet recorded
     mission_criticality: mission-critical
     path: Record it in hybrid-connectivity.yaml, using program PKI certificates on ECDSA P-384 rather than a pre-shared key.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M10
     entry: advisory-feeds
     product: GitHub Apps
     algorithm: RSA-2048, the only key GitHub issues for an App, below CNSA 1.0's 3072-bit minimum
     mission_criticality: mission-support
     path: The key only signs requests for public advisory data and protects no KESTREL data. It stays in Platform Prod's vault, rotates yearly, and moves to a stronger key when GitHub offers one.
-    review_by: 2028-08-12
+    review_by: 2029-03-01
   - id: M11
     entry: backup-encryption
     product: Veeam Backup & Replication
     algorithm: RSA-OAEP with SHA-1, the only padding Veeam asks its key manager for
     mission_criticality: mission-critical
     path: The data itself is AES-256, and every copy also sits under its store's own encryption. Ask Veeam the advisory's vendor readiness questions, and move each job to a stronger wrap when Veeam supports one.
-    review_by: 2028-08-01
+    review_by: 2029-03-01
   - id: M12
     entry: windows-rdp
     product: Remote Desktop Services on Windows Server 2022
     algorithm: Schannel's default TLS 1.2 suites with AES-128 and its default curve order with P-256
     mission_criticality: mission-critical
     path: RDP is reached only through CyberArk's session manager inside the data center, and NLA over TLS with a program PKI certificate is enforced. Set the SSL cipher suite order and ECC curve order policies to KMP Section 1's suites and P-384, tested against the Windows Server 2022 STIG first.
-    review_by: 2028-09-01
+    review_by: 2029-03-01
   - id: M13
     entry: tls-inspection
     product: PAN-OS SSL Forward Proxy

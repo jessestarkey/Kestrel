@@ -51,7 +51,7 @@ This DMP covers every kind of data inside KESTREL's boundary, as the CCSD's 18 i
 
 *Traces to DA-1.2.1.*
 
-One policy, in the OPA policy decision service, decides data access from these attributes. No access policy may reference an attribute that is not listed here. The schema is kept in [`infra/catalog/attributes.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/attributes.yaml), at version 1.0.0, with each attribute's permitted values and its one authoritative source. The tables below follow it, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/check_attributes.py) in the Validate infrastructure workflow fails when they differ, or when the policy reads an attribute the schema does not define.
+One policy, in the OPA policy decision service, decides data access from these attributes. No access policy may reference an attribute that is not listed here. The schema is kept in [`infra/catalog/attributes.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/attributes.yaml), at version 1.1.0, with each attribute's permitted values and its one authoritative source. The tables below follow it, and a [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/catalog/check_attributes.py) in the Validate infrastructure workflow fails when they differ, or when the policy reads an attribute the schema does not define.
 
 **Subject attributes.**
 
@@ -62,6 +62,7 @@ One policy, in the OPA policy decision service, decides data access from these a
 | Payload vendor rights | Vendor A, Vendor B, both, or none | The Data Team's catalog, from each person's signed vendor agreements |
 | Affiliation | Government, performer, CSSP, penetration tester, vendor, or partner | The personnel feeds, carried as the account's affiliation mark |
 | Citizenship | An ISO 3166-1 alpha-3 country code | The personnel feeds, carried as the account's citizenship mark |
+| Access eligibility | Eligible, suspended, or withdrawn | The PSO's access record, from the person's adjudicated investigation and current KESTREL access briefing |
 | Partner nation | One partner nation, for a partner client only | The partner sponsorship record |
 
 **Resource attributes.**
@@ -76,13 +77,21 @@ One policy, in the OPA policy decision service, decides data access from these a
 | Provenance | Verified or unverified | The provenance ledger |
 | Source feed | A feed in the source register | The ingest gate, from the source register |
 
-**Action attributes.** Read, write, export, release, and train.
+**Action attributes.** Read, write, export, release, train, and backup. KESTREL holds no classified information, so no clearance level or compartment attribute exists. Access eligibility stands in for clearance, payload vendor rights for compartments, and team for need-to-know.
 
 **Environment attributes.** The origin segment, meaning the spoke or segment the request comes from, named by the network telemetry register (`infra/splunk/network.yaml`). The second is whether the request arrives from a KESTREL VDI pool.
 
 **Classification to attributes.** *Traces to DA-1.2.4.* Each resource attribute is read from one label in the label set, so the policy decides on the same value the record is marked with. Each dissemination control becomes a rule no grant can override. NOFORN admits only United States citizens, by the citizenship attribute. FEDCON admits only government staff and the performer, by affiliation. REL TO admits United States citizens and the partner nations it names. A record under a payload vendor's terms reaches only a subject holding that vendor's rights, and a record without verified provenance never trains a model, leaves KESTREL, or reaches a partner. A missing label or a value the schema does not admit is refused.
 
-**Testing the policy.** The policy and its fixed access cases live in [`infra/policy/abac`](https://github.com/jessestarkey/Kestrel/tree/main/infra/policy/abac). The cases deny before they allow, with at least one deny case for every dissemination control, each payload vendor, and unverified provenance. They run on every change to the policy, the schema, or the label set, in the same OPA release the decision service will run. From Phase 2 they also run against the deployed decision service before a policy bundle is promoted (`DA-1.2.2`).
+**Testing the policy.** The policy and its fixed access cases live in [`infra/policy/abac`](https://github.com/jessestarkey/Kestrel/tree/main/infra/policy/abac). The cases deny before they allow, with at least one deny case for every dissemination control, each payload vendor, and unverified provenance. They run on every change to the policy, the schema, or the label set, in the same OPA release the decision service will run.
+
+**The decision service.** *Traces to DA-1.2.2.* The policy runs as a signed bundle on OPA replicas, two in each production cluster and one on each data center application host. A replica answers only callers on its own side of the circuit, inside its cluster or on its host's loopback, so a circuit outage stops neither side. The bundle ships with each signed release, over F5 in the cloud and F35 on premises, and each replica verifies its ES384 signature before it loads it. Enforcement points call the replica through a [client](https://github.com/jessestarkey/Kestrel/blob/main/infra/access/pep.py) that fails closed: a timeout, an error, or an answer without an allow is a deny. Every decision is logged to Splunk through each side's existing log path. Before a bundle is promoted, the promotion job sends the fixed probe cases to the deployed replicas, denials first, and stops the release on any mismatch.
+
+**Enforcement on every path.** *Traces to DA-1.2.3.* The [enforcement register](https://github.com/jessestarkey/Kestrel/blob/main/infra/access/enforcement.yaml) lists every path to a store holding rows 1 to 5 or 7, and the point that enforces the policy on it. Jobs, the training workspace, and the applications ask the decision service. Principals with direct S3 credentials meet StorageGRID bucket policies instead. A conformance test asks the policy whether it would grant each bucket grant for every representative record in the zone, so a bucket policy cannot grant more than the policy would. Paths whose applications arrive in later phases are listed with their phase, so none is added without a point.
+
+**Attribute feeds.** *Traces to DA-1.2.5.* Each subject attribute arrives from its one source by a [feed](https://github.com/jessestarkey/Kestrel/blob/main/infra/access/attribute-feeds.yaml) that applies a withdrawal within four hours and reconciles daily. A suspension, a withdrawal, a debriefing, or the end of a vendor agreement withdraws the attribute, and an attribute missing from the source counts as withdrawn. A feed that would withdraw more than a tenth of its holders at once halts for a person to review it, since that is more often a broken source than a real event. The PSO's access feed is the PSO's delivery, recorded under the activity's evidence.
+
+**Movement and aggregation.** *Traces to DA-1.2.6.* Data moves between zones only along a named flow in the [separation register](https://github.com/jessestarkey/Kestrel/blob/main/infra/access/separation.yaml), and the policy denies any other movement. Each flow names the rows it may carry, the provenance it needs, and where it lands. The policy also refuses a movement that would join Vendor A and Vendor B data. Three aggregation rules send a combination to a person before it is made: both vendors' data, collection with mission plans, and mission plans with released intelligence. The OPSEC officer owns the aggregation rules, which are Notional until confirmed.
 
 **The payload vendor split.** Vendor A and Vendor B data are kept apart like compartments. A person, a workload, or a training run reaches vendor data only with matching vendor rights.
 
@@ -279,6 +288,19 @@ Incident evidence follows the IRP's retention terms. A litigation hold, an inves
 <!-- minimization:end -->
 
 A new purpose, or a new kind of personal information, is a revision to this plan before any collection starts.
+
+**Test data in lower environments.** *Traces to AP-3.1.1 and AP-3.1.2.* Dev, test, and stage clusters run on sanitized or synthetic data, under the [test data register](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/testdata.yaml). The Data Team builds each sanitized set inside the owning team's zone, so the vendor split holds, and it reaches that team's dev/test spoke only over F23. Each field is treated by its class, and the privacy officer approves each technique once:
+
+| Field class | Treatment |
+|---|---|
+| Identifiers | Replaced by a keyed HMAC-SHA-384 token, so a value keeps one token in every table and joins still work |
+| Free text | Run through the same Presidio settings that de-identify released datasets |
+| Times and locations | Generated from the column's own distribution, since a shifted value is easy to undo |
+| Frames that may show a person | Blurred or cropped first, as the privacy baseline requires, or refused |
+
+A field the set does not classify never leaves the zone. Each set is rebuilt weekly, so it follows schema changes. The Platform dev/test spoke uses synthetic data only.
+
+Live data enters a preproduction environment only under a recorded approval in the [live data register](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/live-data.yaml). A request arrives as a Live Data Use Request in the service desk. The ISSO confirms the receiving environment's controls, and the privacy officer and the owning zone's intelligence mission lead decide it. An approval names the data, the environment and the controls it relies on, the retention, and the disposal of the data and every derived copy. It expires within a year, and the ISSO verifies disposal before the record closes. Refusals are recorded too. ML Dev/Test is the one standing approval, LDA-2028-001, for the training data F18 releases. A [check](https://github.com/jessestarkey/Kestrel/blob/main/tools/privacy/testdata.py) fails when a dev/test spoke has no entry, a set is built outside its team's zone, or an approval relies on a control its environment lacks or has expired.
 
 **Encryption by label, from Phase 2.** Every algorithm is AES-256, which CNSA 2.0 allows. The KMP sets the key ownership for each.
 

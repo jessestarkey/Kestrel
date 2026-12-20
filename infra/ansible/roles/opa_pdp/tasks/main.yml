@@ -1,0 +1,40 @@
+---
+- name: Confirm the decision service listens only on loopback
+  ansible.builtin.assert:
+    that:
+      - opa_pdp_addr is match('^127\.0\.0\.1:')
+      - opa_pdp_diagnostic_addr is match('^127\.0\.0\.1:')
+    fail_msg: The data center replica answers only jobs on its own host.
+
+- name: Create the service account the decision service runs as
+  ansible.builtin.user:
+    name: "{{ opa_pdp_user }}"
+    system: true
+    shell: /sbin/nologin
+    create_home: false
+
+- name: Install OPA, checked against the release's published checksum
+  ansible.builtin.get_url:
+    url: "{{ opa_pdp_url }}"
+    dest: /usr/local/bin/opa
+    checksum: "sha256:{{ opa_pdp_sha256 }}"
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart the decision service
+
+- name: Write the decision service's unit
+  ansible.builtin.template:
+    src: kestrel-pdp.service.j2
+    dest: /etc/systemd/system/kestrel-pdp.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart the decision service
+
+- name: Start the decision service at boot
+  ansible.builtin.systemd_service:
+    name: kestrel-pdp
+    enabled: true
+    state: started
+    daemon_reload: true

@@ -1,0 +1,31 @@
+# Decisions on live data in a preproduction environment. AP-3.1.2, under DMP Section 5.
+#
+# No live or operational data enters a dev/test spoke without a recorded approval here,
+# and every refusal is recorded too, so the workflow shows what it turned down. A request
+# arrives as a Live Data Use Request in the service desk. The privacy officer and the
+# owning zone's intelligence mission lead decide it together, after the ISSO confirms the
+# receiving environment's controls against testdata.yaml. An approval names the data
+# classes, the environment and the controls it actually enforces, an expiry no more than
+# a year out, the retention, and the disposal that ends it, including derived copies.
+# When an approval expires, the owning team disposes of the data and every copy, and the
+# ISSO verifies the disposal before the record closes. testdata.py check holds this file
+# to testdata.yaml, the CCSD rows, and the clock.
+#
+# NOTIONAL: KESTREL is fictional. The decision date is filled in from the board's decision.
+
+decisions:
+  - id: LDA-2028-001
+    request: ML Dev/Test holds training data released under F18, which is live mission data, for training runs and experimentation
+    requested_by: ML lead Ingrid Solberg
+    decision: approved
+    deciders: [Privacy officer, Intelligence mission leads for both zones]
+    decided: DATE-PENDING
+    decision_record: CCB-PENDING
+    environment: ml-devtest
+    rows: [7]
+    # The controls the approval relies on. Each must be one the environment enforces.
+    relies_on: [customer-managed keys, private endpoints only, no route to a prod spoke, per-researcher workspace isolation, the training access list, 120-day workspace end]
+    expires: 2029-10-31
+    retention: Snapshots follow the DMP's row 7 schedule, and a workspace's copies end with the workspace, at most 120 days after it opens
+    disposal: The ML Team deletes the snapshots, checkpoints, and notebook copies drawn from released data, and the ISSO confirms the deletion from the storage inventory and the workspace register
+    derived_copies: Checkpoints and notebook outputs are derived copies, deleted with the data unless a signed model release keeps them

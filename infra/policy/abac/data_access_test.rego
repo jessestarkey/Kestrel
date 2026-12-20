@@ -11,8 +11,9 @@ import rego.v1
 
 import data.kestrel.data_access
 
-# A Mission Team 1 analyst, a United States citizen with Payload Vendor A rights.
-analyst := {"team": "Mission Team 1", "role": "analyst", "affiliation": "government", "citizenship": "USA", "vendor_rights": ["Payload Vendor A"]}
+# A Mission Team 1 analyst the PSO records as eligible, a United States citizen with
+# Payload Vendor A rights.
+analyst := {"eligibility": "eligible", "team": "Mission Team 1", "role": "analyst", "affiliation": "government", "citizenship": "USA", "vendor_rights": ["Payload Vendor A"]}
 
 # A Mission Team 1 record under Vendor A's terms, NOFORN, with verified provenance.
 labels := {
@@ -50,7 +51,7 @@ test_deny_fedcon_to_a_partner if {
 
 test_deny_rel_to_a_nation_it_does_not_name if {
 	r := object.union(labels, {"kestrel-dissemination": "REL TO USA, GBR", "kestrel-info-type": "4", "kestrel-vendor": "none"})
-	denied(req({"team": "Mission Team 1", "role": "analyst", "affiliation": "partner", "citizenship": "AUS", "partner_nation": "AUS"}, r, "read"))
+	denied(req({"eligibility": "eligible", "team": "Mission Team 1", "role": "analyst", "affiliation": "partner", "citizenship": "AUS", "partner_nation": "AUS"}, r, "read"))
 }
 
 test_deny_vendor_a_data_without_vendor_a_rights if {
@@ -117,6 +118,26 @@ test_deny_an_empty_request if {
 	denied({})
 }
 
+test_deny_a_subject_the_pso_suspended if {
+	denied(req(object.union(analyst, {"eligibility": "suspended"}), labels, "read"))
+}
+
+test_deny_a_subject_the_pso_withdrew if {
+	denied(req(object.union(analyst, {"eligibility": "withdrawn"}), labels, "read"))
+}
+
+test_deny_a_subject_with_no_eligibility_record if {
+	denied(req(object.remove(analyst, ["eligibility"]), labels, "read"))
+}
+
+test_deny_a_backup_by_a_team_other_than_the_platform_team if {
+	denied(req(analyst, labels, "backup"))
+}
+
+test_deny_a_backup_of_vendor_data_without_its_rights if {
+	denied(req(object.union(analyst, {"team": "Platform Team", "role": "administrator", "vendor_rights": []}), labels, "backup"))
+}
+
 # Allow cases, each the narrowest grant that should hold.
 
 test_allow_the_owning_team_reads_its_vendor_data if {
@@ -130,7 +151,7 @@ test_allow_any_team_reads_a_finished_report if {
 
 test_allow_a_named_partner_reads_released_intelligence if {
 	r := object.union(labels, {"kestrel-dissemination": "REL TO USA, GBR", "kestrel-info-type": "4", "kestrel-vendor": "none"})
-	data_access.allow with input as req({"team": "Mission Team 1", "role": "analyst", "affiliation": "partner", "citizenship": "GBR", "partner_nation": "GBR"}, r, "read")
+	data_access.allow with input as req({"eligibility": "eligible", "team": "Mission Team 1", "role": "analyst", "affiliation": "partner", "citizenship": "GBR", "partner_nation": "GBR"}, r, "read")
 }
 
 test_allow_the_owner_releases_rel_to_information if {
@@ -145,11 +166,27 @@ test_allow_the_ml_team_trains_on_verified_released_data if {
 
 test_allow_a_performer_reads_fedcon_information if {
 	r := object.union(labels, {"kestrel-dissemination": "FEDCON", "kestrel-info-type": "9", "kestrel-owner": "Platform Team", "kestrel-vendor": "none"})
-	data_access.allow with input as req({"team": "Platform Team", "role": "engineer", "affiliation": "performer", "citizenship": "USA"}, r, "read")
+	data_access.allow with input as req({"eligibility": "eligible", "team": "Platform Team", "role": "engineer", "affiliation": "performer", "citizenship": "USA"}, r, "read")
 }
 
 test_the_decision_names_every_reason if {
 	d := data_access.decision with input as req(object.union(analyst, {"citizenship": "GBR", "vendor_rights": []}), labels, "read")
 	not d.allow
 	count(d.reasons) == 2
+}
+
+test_allow_the_backup_service_copies_vendor_data if {
+	backup := object.union(analyst, {"team": "Platform Team", "role": "administrator", "vendor_rights": ["Payload Vendor A", "Payload Vendor B"]})
+	data_access.allow with input as req(backup, labels, "backup")
+}
+
+test_an_unverified_read_carries_the_flag_obligation if {
+	d := data_access.decision with input as req(analyst, object.union(labels, {"kestrel-provenance": "unverified"}), "read")
+	d.allow
+	d.obligations == {"flag-unverified-provenance"}
+}
+
+test_a_verified_read_carries_no_obligation if {
+	d := data_access.decision with input as req(analyst, labels, "read")
+	count(d.obligations) == 0
 }

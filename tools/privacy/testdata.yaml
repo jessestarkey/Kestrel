@@ -1,0 +1,67 @@
+# Test data for KESTREL's lower environments. AP-3.1.1, under DMP Section 5.
+#
+# Dev, test, and stage clusters run in the dev/test spokes, on synthetic or sanitized
+# data and never on live mission data. The one exception is ML Dev/Test, which holds live
+# training data under an approval in live-data.yaml (AP-3.1.2). Each sanitized set is
+# built inside its own team's data lake zone, so the payload vendor split holds, and it
+# reaches that team's dev/test spoke only over F23. testdata.py builds a set from a zone
+# extract: it tokenizes identifiers, runs free text through the release text settings,
+# generates low-entropy fields from their distribution, and blurs or crops people as the
+# privacy baseline sets. testdata.py check holds this file to the spokes, the store
+# register, the privacy baseline, the live data approvals, and the clock.
+#
+# NOTIONAL: KESTREL is fictional. Field names are the planned schemas'.
+
+# How each kind of sensitive field is treated. A technique either points to the privacy
+# baseline (requirements.yaml) or release.yaml's text settings, so the privacy officer
+# approves it once, or is one of testdata.py's own:
+#   tokenize   HMAC-SHA-384 under the set's key, so a value maps to the same token in every
+#              table and joins still work, while the original cannot be read back
+#   generate   drawn at random from the column's own histogram, so the distribution holds
+#              but no row keeps its value. Low-entropy fields such as times and locations
+#              are generated rather than transformed, since a shifted value is easy to undo
+field_classes:
+  identifier: { technique: tokenize, examples: track, mission, emitter, and person identifiers }
+  free-text: { technique: release-text, examples: analyst notes and corrections }
+  time: { technique: generate, bin: day, examples: detection and capture times }
+  location: { technique: generate, bin: 0.1 degree, examples: latitude and longitude }
+  person-imagery: { technique: devtest-imagery, examples: frames that may show a person }
+
+# Each dev/test spoke, where its data comes from, and the controls it actually enforces,
+# which a live data approval is conditioned on.
+environments:
+  mt1-devtest:
+    team: Mission Team 1
+    source: sanitized
+    controls: [customer-managed keys, private endpoints only, no route to a prod spoke, the other team unreachable, workload identity, Defender for Storage]
+  mt2-devtest:
+    team: Mission Team 2
+    source: sanitized
+    controls: [customer-managed keys, private endpoints only, no route to a prod spoke, the other team unreachable, workload identity, Defender for Storage]
+  plat-devtest:
+    team: Platform Team
+    source: synthetic
+    controls: [customer-managed keys, private endpoints only, no route to a prod spoke, workload identity]
+  ml-devtest:
+    team: ML Team
+    source: live
+    approval: LDA-2028-001
+    controls: [customer-managed keys, private endpoints only, no route to a prod spoke, workload identity, Defender for Storage, per-researcher workspace isolation, the training access list, 120-day workspace end]
+
+# Each sanitized set. zone is where it is built, flow how it reaches the spoke, and fields
+# each field's class. A set is rebuilt on its schedule, so it follows schema changes.
+sets:
+  - id: mt1-analyst-portal
+    environment: mt1-devtest
+    zone: kestrel-mt1-data-lake
+    flow: F23
+    rows: [2, 3]
+    schedule: weekly
+    fields: { track_id: identifier, mission_id: identifier, analyst_id: identifier, detected_at: time, latitude: location, longitude: location, notes: free-text, frame: person-imagery }
+  - id: mt2-signals-workbench
+    environment: mt2-devtest
+    zone: kestrel-mt2-data-lake
+    flow: F23
+    rows: [1, 2, 3]
+    schedule: weekly
+    fields: { emitter_id: identifier, mission_id: identifier, analyst_id: identifier, captured_at: time, latitude: location, longitude: location, notes: free-text }

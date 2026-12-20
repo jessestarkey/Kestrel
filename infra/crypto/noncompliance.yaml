@@ -8,8 +8,10 @@
 #   remediate   the owner brings the use into the baseline by its due date
 #   mitigation  the use cannot be fixed yet, so it joins the cryptographic inventory's
 #               mitigations (inventory.yaml), each with its own review date
-# check_noncompliance.py holds this file to the inventory, the module inventory, and the
-# clock, and fails on a use the scan found that no finding covers.
+# A finding's seen_as names the hosts the weak cryptography detections report it under,
+# which weak_crypto.py reads (DA-3.2.4). check_noncompliance.py holds this file to the
+# inventory, the module inventory, and the clock, and fails on a use the scan found that
+# no finding covers.
 #
 # NOTIONAL: KESTREL is fictional. The first estate scan's results are Notional.
 
@@ -149,6 +151,9 @@ findings:
     found: 2028-07-14
     disposition: mitigation
     mitigation: M1
+    # The hosts the weak cryptography detections report this use under, as detection:host,
+    # so weak_crypto.py counts an edge hit as a check on M1 rather than a new use. DA-3.2.4.
+    seen_as: ["edge:*.kestrel.mil"]
   - id: CF-2028-010
     target: Windows servers' RDP listeners
     rule: tls-suite

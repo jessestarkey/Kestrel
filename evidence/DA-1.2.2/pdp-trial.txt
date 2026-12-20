@@ -1,0 +1,20 @@
+Signed bundle trial of the data access decision service. DA-1.2.2.
+
+Run on the developer workstation with Docker, OPA 1.4.2 (openpolicyagent/opa:1.4.2-static,
+index digest sha256:3c995dc8a59f6ddfd92eb7404d2f7ff9fe71cd025d9251199957a8a6afbfd76e).
+The signing key was a throwaway ES384 key made for the trial and deleted after it. The
+production key is the policy bundle key, which never leaves the HSM-backed signing service.
+
+1. Built the bundle from infra/policy/abac without its tests, signed with ES384:
+   opa build -b src --signing-key key.pem --signing-alg ES384 -o bundle.tar.gz
+2. Ran a replica with the manifest's arguments:
+   opa run --server --bundle --verification-key=pub.pem --verification-key-id=kestrel-policy-bundle
+     --signing-alg=ES384 --set=decision_logs.console=true bundle.tar.gz
+3. Sent the eight promotion probes with infra/access/promote.py, denials first.
+   Result: probe mismatches: []
+4. Counted decision log entries on standard output.
+   Result: 8, one for each probe.
+5. Started a second replica with a key that did not sign the bundle.
+   Result: error: load error: bundle /w/bundle.tar.gz: failed to verify message:
+   failed to verify signature using ecdsa
+   The replica refused to start, so an unsigned or foreign bundle never serves decisions.

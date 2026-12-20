@@ -1,0 +1,585 @@
+{
+  "aggregation": [
+    {
+      "id": "AGG-1",
+      "reviewer": "Both zones' intelligence mission leads",
+      "when": [
+        {
+          "vendor": "Payload Vendor A"
+        },
+        {
+          "vendor": "Payload Vendor B"
+        }
+      ],
+      "why": "A product fusing both vendors' collection falls under both vendors' data rights terms, which neither zone's owner can waive alone"
+    },
+    {
+      "id": "AGG-2",
+      "reviewer": "The OPSEC officer",
+      "when": [
+        {
+          "info_type": "5"
+        },
+        {
+          "info_type": "1"
+        }
+      ],
+      "why": "A mission plan joined to the collection it produced reveals collection patterns, which the Operations Security category protects"
+    },
+    {
+      "id": "AGG-3",
+      "reviewer": "The OPSEC officer, with the foreign disclosure officer",
+      "when": [
+        {
+          "info_type": "5"
+        },
+        {
+          "info_type": "4"
+        }
+      ],
+      "why": "Released intelligence joined to the plan behind it would disclose planning to a partner nation"
+    }
+  ],
+  "flows": [
+    {
+      "from": [
+        "kestrel-mt1-data-lake",
+        "kestrel-mt2-data-lake"
+      ],
+      "id": "F18",
+      "lands_under": "raw/",
+      "provenance": "verified",
+      "rows": [
+        "7"
+      ],
+      "to": "kestrel-ml-training",
+      "why": "Data each zone's owner has released for training, carried out by the Data Team"
+    },
+    {
+      "from": [
+        "kestrel-mt1-data-lake",
+        "kestrel-mt2-data-lake"
+      ],
+      "id": "report-publication",
+      "lands_under": "own-team",
+      "provenance": "verified",
+      "rows": [
+        "3",
+        "4"
+      ],
+      "to": "kestrel-shared-reports",
+      "why": "A team publishes its finished reports under its own prefix, where every team may read them"
+    }
+  ],
+  "principals": {
+    "backup-service": {
+      "actions": {
+        "read": "backup",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "administrator",
+        "team": "Platform Team",
+        "vendor_rights": [
+          "Payload Vendor A",
+          "Payload Vendor B"
+        ]
+      }
+    },
+    "catalog-scan": {
+      "actions": {
+        "read": "read",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "auditor",
+        "team": "Data Team",
+        "vendor_rights": [
+          "Payload Vendor A",
+          "Payload Vendor B"
+        ]
+      }
+    },
+    "data-team": {
+      "actions": {
+        "read": "read",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "engineer",
+        "team": "Data Team",
+        "vendor_rights": [
+          "Payload Vendor A",
+          "Payload Vendor B"
+        ]
+      }
+    },
+    "ml-training": {
+      "actions": {
+        "read": "read",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "engineer",
+        "team": "ML Team",
+        "vendor_rights": [
+          "Payload Vendor A",
+          "Payload Vendor B"
+        ]
+      }
+    },
+    "mt1-workloads": {
+      "actions": {
+        "read": "read",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "engineer",
+        "team": "Mission Team 1",
+        "vendor_rights": [
+          "Payload Vendor A"
+        ]
+      }
+    },
+    "mt2-workloads": {
+      "actions": {
+        "read": "read",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "engineer",
+        "team": "Mission Team 2",
+        "vendor_rights": [
+          "Payload Vendor B"
+        ]
+      }
+    },
+    "report-readers": {
+      "actions": {
+        "read": "read",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "analyst",
+        "team": "Security Team",
+        "vendor_rights": []
+      }
+    },
+    "training-raw": {
+      "actions": {
+        "read": "read",
+        "released": "train",
+        "write": "write"
+      },
+      "subject": {
+        "affiliation": "government",
+        "citizenship": "USA",
+        "eligibility": "eligible",
+        "role": "engineer",
+        "team": "Data Team",
+        "vendor_rights": [
+          "Payload Vendor A",
+          "Payload Vendor B"
+        ]
+      }
+    }
+  },
+  "zones": {
+    "kestrel-ml-training": {
+      "grants": [
+        {
+          "access": "read",
+          "prefix": "lakefs/",
+          "principal": "ml-training"
+        },
+        {
+          "access": "write",
+          "prefix": "lakefs/",
+          "principal": "data-team"
+        },
+        {
+          "access": "write",
+          "prefix": "raw/",
+          "principal": "training-raw"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "catalog-scan"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "backup-service"
+        }
+      ],
+      "records": [
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "7",
+            "kestrel-owner": "ML Team",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor A"
+          },
+          "prefix": "lakefs/"
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "7",
+            "kestrel-owner": "ML Team",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor B"
+          },
+          "prefix": "lakefs/"
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "7",
+            "kestrel-owner": "Data Team",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor A"
+          },
+          "prefix": "raw/"
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "7",
+            "kestrel-owner": "Data Team",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor B"
+          },
+          "prefix": "raw/"
+        }
+      ],
+      "rows": [
+        "7"
+      ],
+      "segment": "dc-ml-training-zone",
+      "team_prefixes": {
+        "Data Team": "raw/",
+        "ML Team": "lakefs/"
+      },
+      "vendor": "none"
+    },
+    "kestrel-mt1-data-lake": {
+      "grants": [
+        {
+          "access": "write",
+          "prefix": "",
+          "principal": "mt1-workloads"
+        },
+        {
+          "access": "write",
+          "prefix": "",
+          "principal": "data-team"
+        },
+        {
+          "access": "released",
+          "prefix": "released-for-training/",
+          "principal": "ml-training"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "catalog-scan"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "backup-service"
+        }
+      ],
+      "records": [
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "1",
+            "kestrel-owner": "Mission Team 1",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor A"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "2",
+            "kestrel-owner": "Mission Team 1",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor A"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "3",
+            "kestrel-owner": "Mission Team 1",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor A"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "5",
+            "kestrel-owner": "Mission Team 1",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor A"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "7",
+            "kestrel-owner": "Mission Team 1",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor A"
+          },
+          "prefix": "released-for-training/"
+        }
+      ],
+      "rows": [
+        "1",
+        "2",
+        "3",
+        "5"
+      ],
+      "segment": "dc-mt1-data-lake",
+      "team_prefixes": {
+        "Mission Team 1": "released-for-training/"
+      },
+      "vendor": "Payload Vendor A"
+    },
+    "kestrel-mt2-data-lake": {
+      "grants": [
+        {
+          "access": "write",
+          "prefix": "",
+          "principal": "mt2-workloads"
+        },
+        {
+          "access": "write",
+          "prefix": "",
+          "principal": "data-team"
+        },
+        {
+          "access": "released",
+          "prefix": "released-for-training/",
+          "principal": "ml-training"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "catalog-scan"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "backup-service"
+        }
+      ],
+      "records": [
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "1",
+            "kestrel-owner": "Mission Team 2",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor B"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "2",
+            "kestrel-owner": "Mission Team 2",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor B"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "3",
+            "kestrel-owner": "Mission Team 2",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor B"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "5",
+            "kestrel-owner": "Mission Team 2",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor B"
+          },
+          "prefix": ""
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "7",
+            "kestrel-owner": "Mission Team 2",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "Payload Vendor B"
+          },
+          "prefix": "released-for-training/"
+        }
+      ],
+      "rows": [
+        "1",
+        "2",
+        "3",
+        "5"
+      ],
+      "segment": "dc-mt2-data-lake",
+      "team_prefixes": {
+        "Mission Team 2": "released-for-training/"
+      },
+      "vendor": "Payload Vendor B"
+    },
+    "kestrel-shared-reports": {
+      "grants": [
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "report-readers"
+        },
+        {
+          "access": "write",
+          "prefix": "mission-team-1/",
+          "principal": "mt1-workloads"
+        },
+        {
+          "access": "write",
+          "prefix": "mission-team-2/",
+          "principal": "mt2-workloads"
+        },
+        {
+          "access": "write",
+          "prefix": "",
+          "principal": "data-team"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "catalog-scan"
+        },
+        {
+          "access": "read",
+          "prefix": "",
+          "principal": "backup-service"
+        }
+      ],
+      "records": [
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "3",
+            "kestrel-owner": "Mission Team 1",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "none"
+          },
+          "prefix": "mission-team-1/"
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "REL TO USA, GBR",
+            "kestrel-info-type": "4",
+            "kestrel-owner": "Mission Team 1",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "none"
+          },
+          "prefix": "mission-team-1/"
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "NOFORN",
+            "kestrel-info-type": "3",
+            "kestrel-owner": "Mission Team 2",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "none"
+          },
+          "prefix": "mission-team-2/"
+        },
+        {
+          "labels": {
+            "kestrel-cui-category": "General Intelligence",
+            "kestrel-dissemination": "REL TO USA, GBR",
+            "kestrel-info-type": "4",
+            "kestrel-owner": "Mission Team 2",
+            "kestrel-provenance": "verified",
+            "kestrel-vendor": "none"
+          },
+          "prefix": "mission-team-2/"
+        }
+      ],
+      "rows": [
+        "3",
+        "4"
+      ],
+      "segment": "dc-shared-reports",
+      "team_prefixes": {
+        "Mission Team 1": "mission-team-1/",
+        "Mission Team 2": "mission-team-2/"
+      },
+      "vendor": "none"
+    }
+  }
+}

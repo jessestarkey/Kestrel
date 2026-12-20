@@ -14,7 +14,7 @@ SRC = {'attributes.yaml': os.path.join(HERE, 'attributes.yaml'),
        'abac/schema/data.json': os.path.join(ROOT, 'infra', 'policy', 'abac', 'schema', 'data.json'),
        'dmp.md': os.path.join(ROOT, 'tools', 'github', 'wiki', 'Data-Management-Plan.md')}
 CASES = {
-    'a version its change log does not record': ('attributes.yaml', 'version: 1.0.0\n', 'version: 1.1.0\n'),
+    'a version its change log does not record': ('attributes.yaml', 'version: 1.1.0\n', 'version: 1.2.0\n'),
     'an attribute with no source': ('attributes.yaml', '    source: The partner sponsorship record, for a partner client only\n', ''),
     'a feed field the feeds do not send': ('attributes.yaml', '    feed_field: citizenship\n', '    feed_field: nationality\n'),
     'a resource attribute reading a missing label': ('attributes.yaml', '    label: kestrel-vendor\n', '    label: kestrel-payload\n'),
@@ -25,7 +25,7 @@ CASES = {
     'no deny case for Vendor B': ('abac/data_access_test.rego', 'test_deny_vendor_b_data_without_vendor_b_rights', 'test_deny_second_vendor'),
     'a deny case after an allow case': ('abac/data_access_test.rego', 'test_allow_any_team_reads_a_finished_report', 'test_deny_late_case'),
     'a DMP without the citizenship attribute': ('dmp.md', '| Citizenship | An ISO 3166-1 alpha-3 country code |', '| Nationality | An ISO 3166-1 alpha-3 country code |'),
-    'a DMP stating no schema version': ('dmp.md', 'at version 1.0.0,', 'at its current version,'),
+    'a DMP stating no schema version': ('dmp.md', 'at version 1.1.0,', 'at its current version,'),
 }
 
 failed = []

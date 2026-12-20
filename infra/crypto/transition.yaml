@@ -1,0 +1,87 @@
+# KESTREL's dated transition to CNSA 2.0. DA-3.2.2, under KMP Section 1.
+#
+# The cryptographic inventory (inventory.yaml) says where KESTREL uses quantum-vulnerable
+# public-key cryptography. This file sequences each of those uses: its CNSA 2.0 equipment
+# category and that category's deadline, the wave KMP Section 1 puts it in, a target date,
+# and the dependency that gates it. Within a wave, a use protecting data that must stay
+# confidential for years moves first, since recorded traffic can be decrypted later.
+# Symmetric and hashing upgrades run on their own track below, so the public-key moves do
+# not hold them back. check_transition.py holds this file to the inventory, the provider
+# and supplier registers, the KMP, and the clock.
+#
+# The category dates are NSA's CNSA 2.0 timeline (Cybersecurity Advisory "Announcing the
+# Commercial National Security Algorithm Suite 2.0", September 2022). New national
+# security system acquisitions must support CNSA 2.0 from 2027-01-01 under CNSSP 15
+# (March 2025). The PMO ISSE confirms the dates against NSA's CNSA 2.0 FAQ of October
+# 2026, which advisory PP-26-4956 cites, at the plan's first annual review.
+#
+# NOTIONAL: KESTREL is fictional. Target dates are the program's planning dates.
+
+# Each category's "support and prefer" year and the date by which it must use CNSA 2.0
+# exclusively.
+categories:
+  signing: { name: Software and firmware signing, prefer_by: 2025, exclusive_by: 2030-12-31 }
+  web-cloud: { name: Web browsers, servers, and cloud services, prefer_by: 2025, exclusive_by: 2033-12-31 }
+  networking: { name: Traditional networking equipment, such as VPNs and routers, prefer_by: 2026, exclusive_by: 2030-12-31 }
+  operating-systems: { name: Operating systems, prefer_by: 2027, exclusive_by: 2033-12-31 }
+  niche: { name: Niche equipment, such as constrained devices and large public-key infrastructure systems, prefer_by: 2030, exclusive_by: 2033-12-31 }
+  custom-legacy: { name: Custom applications and legacy equipment, updated or replaced, prefer_by: 2033, exclusive_by: 2033-12-31 }
+
+# The waves, in KMP Section 1's order. Each starts no earlier than the one before it, but a
+# later wave's category may have an earlier deadline, so its steps may finish first.
+waves:
+  1: { name: Code signing and firmware signing, starts: 2029-01-01 }
+  2: { name: "The program PKI's roots, issuing authorities, and the certificates and keys under them", starts: 2029-04-01 }
+  3: { name: "The datalinks, gated by the datalink crypto modules' manufacturer", starts: 2029-07-01 }
+  4: { name: Network equipment, such as the firewalls, the IPsec tunnels, and DNS, starts: 2029-07-01 }
+  5: { name: "TLS on KESTREL's own services, then provider endpoints as the provider supports them", starts: 2029-10-01 }
+
+# One step per inventory entry. gate is what the step waits on: a provider item in
+# tools/inherited/providers.yaml, a supplier in tools/suppliers/suppliers.yaml, an outside
+# service with no KESTREL contract, or the program itself. hybrid is true where a hybrid
+# key exchange bridges the move, under IETF RFC 10024.
+steps:
+  - { entry: release-signing, category: signing, wave: 1, target: 2029-12-31, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-DSA-87 or LMS }
+  - { entry: devtest-signing, category: signing, wave: 1, target: 2029-12-31, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-DSA-87 or LMS }
+  - { entry: fleet-signing, category: signing, wave: 1, target: 2029-06-30, gate: { supplier: aircraft-manufacturer }, hybrid: false, to: LMS, which the aircraft's verifiers can check in firmware }
+  - { entry: pipeline-template-signing, category: signing, wave: 1, target: 2029-12-31, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87 or LMS }
+  - { entry: pki-root, category: niche, wave: 2, target: 2030-06-30, gate: { supplier: entrust }, hybrid: false, to: An ML-DSA-87 root beside the RSA-4096 root, cross-signed until every relying party trusts it }
+  - { entry: provenance-ledger, category: custom-legacy, wave: 2, target: 2030-06-30, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87, re-signing the chain's head under the new key }
+  - { entry: pki-issuing, category: niche, wave: 2, target: 2030-12-31, gate: { supplier: entrust }, hybrid: false, to: ML-DSA-87 issuing authorities under the new root }
+  - { entry: customer-managed-keys, category: web-cloud, wave: 2, target: 2031-06-30, gate: { provider: keyvault-pqc-signing }, hybrid: false, to: ML-KEM-1024 or AES key wrap of customer keys }
+  - { entry: backup-encryption, category: custom-legacy, wave: 2, target: 2031-06-30, gate: { supplier: veeam }, hybrid: false, to: ML-KEM-1024 key wrap with SHA-384 OAEP in the interim }
+  - { entry: workload-certs, category: niche, wave: 2, target: 2031-12-31, gate: { supplier: keyfactor }, hybrid: false, to: ML-DSA-87 workload certificates }
+  - { entry: mesh-ca, category: web-cloud, wave: 2, target: 2031-12-31, gate: { provider: istio-addon }, hybrid: true, to: An ML-DSA-87 intermediate, with hybrid ML-KEM-1024 key exchange in the mesh }
+  - { entry: cac-credentials, category: niche, wave: 2, target: 2033-12-31, gate: { provider: dod-pki-cnsa2 }, hybrid: false, to: CNSA 2.0 credentials when DoD PKI issues them }
+  - { entry: datalinks, category: niche, wave: 3, target: 2031-12-31, gate: { supplier: aircraft-manufacturer }, hybrid: true, to: ML-KEM-1024 key establishment in the datalink crypto modules }
+  - { entry: ipsec-circuits, category: networking, wave: 4, target: 2030-06-30, gate: { supplier: palo-alto }, hybrid: true, to: ML-KEM-1024 in IKEv2, alongside the P-384 exchange }
+  - { entry: tls-inspection, category: networking, wave: 4, target: 2030-12-31, gate: { supplier: palo-alto }, hybrid: true, to: Hybrid ML-KEM-1024 on the KESTREL-facing leg, and whatever each outside service offers beyond it }
+  - { entry: syslog-senders, category: networking, wave: 4, target: 2030-12-31, gate: { supplier: palo-alto }, hybrid: true, to: TLS 1.3 with hybrid ML-KEM-1024, once Infoblox ships it too }
+  - { entry: dnssec, category: networking, wave: 4, target: 2030-12-31, gate: { supplier: infoblox }, hybrid: false, to: A post-quantum DNSSEC algorithm once the IETF standardizes one }
+  - { entry: splunk-forwarding, category: web-cloud, wave: 5, target: 2032-06-30, gate: { supplier: splunk }, hybrid: true, to: TLS 1.3 with hybrid ML-KEM-1024 }
+  - { entry: edge-tls-partner, category: web-cloud, wave: 5, target: 2031-12-31, gate: { provider: appgw-tls13-suites }, hybrid: true, to: TLS 1.3 with hybrid ML-KEM-1024, as each partner nation supports it }
+  - { entry: edge-tls-analysts, category: web-cloud, wave: 5, target: 2032-06-30, gate: { provider: appgw-tls13-suites }, hybrid: true, to: TLS 1.3 with hybrid ML-KEM-1024 }
+  - { entry: rhel-ssh, category: operating-systems, wave: 5, target: 2032-06-30, gate: { supplier: red-hat }, hybrid: true, to: An ML-KEM-1024 SSH key exchange in the KESTREL-CNSA crypto policy }
+  - { entry: windows-rdp, category: operating-systems, wave: 5, target: 2033-06-30, gate: { supplier: microsoft }, hybrid: true, to: TLS 1.3 with ML-KEM through Schannel }
+  - { entry: entra-sign-in, category: web-cloud, wave: 5, target: 2033-12-31, gate: { provider: azure-pa }, hybrid: true, to: The provider's CNSA 2.0 sign-in endpoints }
+  - { entry: paas-endpoints, category: web-cloud, wave: 5, target: 2033-12-31, gate: { provider: azure-pa }, hybrid: true, to: The provider's CNSA 2.0 service endpoints }
+  - { entry: advisory-feeds, category: web-cloud, wave: 5, target: 2033-12-31, gate: { outside: "GitHub, NVD, and OSV" }, hybrid: false, to: Whatever the public services offer, since the feeds carry only public data }
+
+# Symmetric and hashing upgrades, on their own track. Each takes a use already below
+# KMP Section 1's AES-256 and SHA-384 floor up to it. mitigation names the inventory's
+# record of the gap.
+symmetric:
+  - { entry: edge-tls-analysts, mitigation: M1, from: TLS_AES_128_GCM_SHA256, to: TLS_AES_256_GCM_SHA384 only, target: 2029-06-30, gate: { provider: appgw-tls13-suites } }
+  - { entry: windows-rdp, mitigation: M12, from: AES-128 suites and P-256, to: KMP Section 1's suites on P-384, target: 2029-03-31, gate: { program: Platform Team } }
+  - { entry: backup-encryption, mitigation: M11, from: RSA-OAEP with SHA-1, to: RSA-OAEP with SHA-384, target: 2029-12-31, gate: { supplier: veeam } }
+  - { entry: tls-inspection, mitigation: M13, from: AES-128-GCM and SHA-256 suites, to: AES-256-GCM with SHA-384 only, target: 2029-06-30, gate: { program: Platform Team } }
+
+# Plan milestones. Each is reviewed on its date, and a missed one revises the KMP.
+milestones:
+  - { id: PQC-1, by: 2029-03-31, what: Every supplier gating a step has answered the post-quantum readiness questions in the SCRM Plan }
+  - { id: PQC-2, by: 2029-12-31, what: Every software and firmware signing key has moved, a year before the 2030 deadline }
+  - { id: PQC-3, by: 2030-12-31, what: The ML-DSA-87 root and issuing authorities are in service, and the network equipment uses CNSA 2.0 exclusively }
+  - { id: PQC-4, by: 2033-12-31, what: Every use in the inventory uses CNSA 2.0 exclusively, or is isolated and carried as a mitigation with an AO waiver }
+
+# The next review of the whole plan, with the inventory's annual review.
+next_review: 2029-11-03

@@ -1,0 +1,49 @@
+# Compartment separation and flow enforcement. DA-1.2.6, under DMP Section 1.
+#
+# KESTREL holds no classified information, so movement between classification levels
+# goes only through the cross domain solution, never through this policy. Inside the
+# boundary, the payload vendor split is a compartment, each zone admits only the CCSD rows
+# the store register lists for it, and the training zone admits a record only over F18.
+# The flow policy (infra/policy/abac/data_flow.rego) applies these as rules no user or
+# data owner can override. A flow that breaks one is denied, and an aggregate the
+# classification guidance names is held for review. Every job that moves a record between
+# zones asks it first, through the same decision service and pep.py.
+#
+# NOTIONAL: KESTREL is fictional. The aggregation rules are the program's reading of its
+# CUI and OPSEC guidance, and the OPSEC officer confirms them (see the evidence record).
+
+# The only flows between zones. Any other move between two zones is denied. Each names
+# its system description flow, the zones, the prefix it lands under, and the conditions
+# the policy holds it to.
+flows:
+  - id: F18
+    from: [kestrel-mt1-data-lake, kestrel-mt2-data-lake]
+    to: kestrel-ml-training
+    lands_under: raw/
+    rows: [7]
+    provenance: verified
+    why: Data each zone's owner has released for training, carried out by the Data Team
+  - id: report-publication
+    from: [kestrel-mt1-data-lake, kestrel-mt2-data-lake]
+    to: kestrel-shared-reports
+    lands_under: own-team
+    rows: [3, 4]
+    provenance: verified
+    why: A team publishes its finished reports under its own prefix, where every team may read them
+
+# Aggregates the classification guidance names. A product that combines records matching
+# every condition in a rule is held for the reviewer, who approves or refuses it in the
+# service desk. Each rule's conditions are label values.
+aggregation:
+  - id: AGG-1
+    when: [{ vendor: Payload Vendor A }, { vendor: Payload Vendor B }]
+    reviewer: Both zones' intelligence mission leads
+    why: A product fusing both vendors' collection falls under both vendors' data rights terms, which neither zone's owner can waive alone
+  - id: AGG-2
+    when: [{ info_type: "5" }, { info_type: "1" }]
+    reviewer: The OPSEC officer
+    why: A mission plan joined to the collection it produced reveals collection patterns, which the Operations Security category protects
+  - id: AGG-3
+    when: [{ info_type: "5" }, { info_type: "4" }]
+    reviewer: The OPSEC officer, with the foreign disclosure officer
+    why: Released intelligence joined to the plan behind it would disclose planning to a partner nation

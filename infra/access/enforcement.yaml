@@ -1,0 +1,155 @@
+# Where KESTREL decides and enforces data access. DA-1.2.2 and DA-1.2.3, under DMP
+# Section 1.
+#
+# The file has four parts. decision_points places the OPA policy decision service, with
+# replicas on each side of the circuit. paths lists every way a person or workload reaches
+# a store that holds mission data, the enforcement point on that path, and the decision
+# point it asks. principals gives each StorageGRID group the subject attributes it acts
+# with, and zones gives each data lake zone's representative records, so the bucket
+# conformance test can ask the policy whether every bucket grant is one it would make.
+# check.py holds this file to the store register, the consumers, the storage baselines,
+# the attribute schema, and the decision point manifests. render_estate.py writes the
+# policy's copy of principals and zones to infra/policy/abac/estate/data.json.
+#
+# NOTIONAL: KESTREL is fictional. Hosts and clusters are named as the repository names them.
+
+# The CCSD rows the attribute policy governs: collection, products, reports, released
+# intelligence, mission plans, and training data. A store holding any of these rows needs
+# an enforcement path, or a reason it is reached by no network path.
+scope_rows: [1, 2, 3, 4, 5, 7]
+
+# DA-1.2.2. Each replica runs the same signed bundle and answers only callers on its own
+# side, so a circuit outage stops neither side's decisions. The bundle is not pulled: it
+# ships with each signed release, as a ConfigMap over F5 in the cloud and as a file over
+# F35 on premises, so a replica never reaches out for policy. A replica
+# listens only inside its cluster or on its host's loopback, so no new network flow is
+# needed. Enforcement points fail closed: a timeout, an error, or an answer without an
+# allow is a deny (pep.py).
+decision_points:
+  bundle:
+    # Artifactory keeps each signed bundle as a release artifact. Replicas receive it with
+    # the release rather than fetching it.
+    artifact: artifactory.kestrel.mil/policy-bundles/kestrel-data-access
+    delivered_with: { cloud: F5, on-premises: F35 }
+    # The bundle is signed at release by the policy pipeline with the policy bundle key,
+    # and every replica verifies it before activating it.
+    signing_key: kestrel-policy-bundle
+    signing_algorithm: ES384
+  decision_path: /v1/data/kestrel/data_access/decision
+  timeout_ms: 250
+  fail_mode: closed
+  # Decision logs go to standard output, which reaches Splunk through each side's
+  # existing log path: Container Insights for the clusters and the universal forwarder's
+  # journal input for the hosts.
+  decision_logs: console
+  sides:
+    cloud:
+      manifest: infra/kubernetes/pdp/pdp.yaml
+      clusters: [mt1-prod, mt2-prod, ml-prod, plat-prod]
+      replicas_per_cluster: 2
+      logs_reach_splunk_through: clusters
+    on-premises:
+      playbook: infra/ansible/deploy-pdp.yml
+      role: infra/ansible/roles/opa_pdp
+      hosts: app_hosts
+      logs_reach_splunk_through: linux-hosts
+
+# DA-1.2.3. Every access path to an in-scope store. kind is how the path enforces:
+#   pdp-call       the application or job asks its side's replica through pep.py
+#   bucket-policy  StorageGRID enforces a bucket policy the conformance test holds to the
+#                  same policy, for principals with direct S3 credentials
+# status is built when the enforcement point exists, or the phase its application joins.
+# consumers names the provenance points in infra/catalog/consumers.yaml on the path.
+paths:
+  - id: zone-direct-credentials
+    path: Every group StorageGRID admits to a data lake zone, with its own S3 credentials
+    stores: [kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-ml-training, kestrel-shared-reports]
+    kind: bucket-policy
+    side: on-premises
+    status: built
+  - id: zone-jobs
+    path: The Data Team's ingest, curation, release, and sanitizing jobs on the data center application hosts
+    stores: [kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-ml-training, kestrel-shared-reports]
+    kind: pdp-call
+    side: on-premises
+    consumers: [training-snapshots, cds-transfer, federated-aggregation]
+    status: built
+  - id: analyst-portal
+    path: The analyst portal and the signals workbench, for every read of a record or report
+    stores: [portal-database, kestrel-mt1-data-lake, kestrel-mt2-data-lake, kestrel-shared-reports]
+    kind: pdp-call
+    side: cloud
+    consumers: [analyst-workbenches]
+    status: phase 2
+  - id: partner-api
+    path: The partner API's release service, behind API Management, before a product leaves for a partner nation
+    stores: [kestrel-shared-reports]
+    kind: pdp-call
+    side: cloud
+    consumers: [partner-releases]
+    status: phase 3
+  - id: report-retrieval
+    path: The report index's retrieval service, which asks for each passage before it reaches a prompt or an analyst
+    stores: [report-index, foundation-model]
+    kind: pdp-call
+    side: cloud
+    consumers: [report-index]
+    status: phase 2
+  - id: training-workspace
+    path: Training jobs and workspaces in ML Dev/Test, which read only snapshots the snapshot job admitted
+    stores: [aml-training]
+    kind: pdp-call
+    side: on-premises
+    status: built
+  - id: mission-planning-agent
+    path: The mission-planning agent's tool gateway, for each collection request or plan it reads
+    stores: [aci-agent-tools]
+    kind: pdp-call
+    side: cloud
+    status: phase 3
+
+# In-scope stores no network path reaches. The attribute policy cannot sit on them, so the
+# controls named here hold them instead.
+outside_paths:
+  - store: fleet-storage-modules
+    why: The aircraft's storage modules are read only at a ground control station and the IT/OT DMZ, under the Media Protection Procedures
+  - store: prior-collection
+    why: Prior collection is read only at the media intake station, which no other KESTREL system connects to, and it reaches a zone over F28 through the zone jobs
+
+# The subject attributes each StorageGRID group acts with. A workload acts with its owning
+# team's attributes. Data Team groups hold both vendors' rights, since the Data Team
+# curates every zone under both vendors' agreements. The backup service holds both too,
+# and its read is a backup, the one action its team may take.
+principals:
+  mt1-workloads: { team: Mission Team 1, role: engineer, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [Payload Vendor A] }
+  mt2-workloads: { team: Mission Team 2, role: engineer, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [Payload Vendor B] }
+  data-team: { team: Data Team, role: engineer, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [Payload Vendor A, Payload Vendor B] }
+  ml-training: { team: ML Team, role: engineer, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [Payload Vendor A, Payload Vendor B] }
+  training-raw: { team: Data Team, role: engineer, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [Payload Vendor A, Payload Vendor B] }
+  # Readers come from every team, so the test reads as a team that owns no report.
+  report-readers: { team: Security Team, role: analyst, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [] }
+  catalog-scan: { team: Data Team, role: auditor, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [Payload Vendor A, Payload Vendor B] }
+  backup-service: { team: Platform Team, role: administrator, affiliation: government, citizenship: USA, eligibility: eligible, vendor_rights: [Payload Vendor A, Payload Vendor B], actions: { read: backup } }
+
+# The policy action each storage access level stands for, unless a principal overrides it.
+access_actions: { read: read, write: write, released: train }
+
+# Each zone's representative records, by prefix. owner and vendor label every record under
+# the prefix, and rows gives the CCSD rows it holds, each taking its row's default
+# dissemination control from labels.yaml. A whole-bucket grant is tested against every
+# prefix, and a prefix grant against its own.
+zones:
+  kestrel-mt1-data-lake:
+    - { prefix: "", owner: Mission Team 1, vendor: Payload Vendor A, rows: [1, 2, 3, 5] }
+    - { prefix: released-for-training/, owner: Mission Team 1, vendor: Payload Vendor A, rows: [7] }
+  kestrel-mt2-data-lake:
+    - { prefix: "", owner: Mission Team 2, vendor: Payload Vendor B, rows: [1, 2, 3, 5] }
+    - { prefix: released-for-training/, owner: Mission Team 2, vendor: Payload Vendor B, rows: [7] }
+  kestrel-ml-training:
+    - { prefix: lakefs/, owner: ML Team, vendor: Payload Vendor A, rows: [7] }
+    - { prefix: lakefs/, owner: ML Team, vendor: Payload Vendor B, rows: [7] }
+    - { prefix: raw/, owner: Data Team, vendor: Payload Vendor A, rows: [7] }
+    - { prefix: raw/, owner: Data Team, vendor: Payload Vendor B, rows: [7] }
+  kestrel-shared-reports:
+    - { prefix: mission-team-1/, owner: Mission Team 1, vendor: none, rows: [3, 4] }
+    - { prefix: mission-team-2/, owner: Mission Team 2, vendor: none, rows: [3, 4] }
