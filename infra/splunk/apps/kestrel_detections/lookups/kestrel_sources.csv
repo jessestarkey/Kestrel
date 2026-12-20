@@ -25,6 +25,7 @@ vault-alerts,alerts,(any),0,configured
 secret-expiry,azure,kestrel:secret:expiry,0,configured
 backup-jobs,backup,(any),0,configured
 backup-runs,backup,kestrel:backup:run,0,configured
+findings,app,kestrel:finding,0,configured
 cross-domain-transfers,app,kestrel:cds:provider,0,"Waits on the transfer gateway, built in Phase 3, and the provider's feed under KESTREL-ISA-2027-02"
 cross-domain-transfers,app,kestrel:cds:transfer,0,"Waits on the transfer gateway, built in Phase 3, and the provider's feed under KESTREL-ISA-2027-02"
 source-control,app,gitlab:audit,1,configured

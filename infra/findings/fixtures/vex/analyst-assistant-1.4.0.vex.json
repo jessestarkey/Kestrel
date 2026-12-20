@@ -1,0 +1,8 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "components": [{"bom-ref": "requests", "name": "requests", "purl": "pkg:pypi/requests@2.33.0"}],
+  "vulnerabilities": [
+    {"id": "CVE-2028-4202", "analysis": {"state": "not_affected", "justification": "code_not_reachable", "detail": "The assistant never sets the redirect header the flaw needs. Notional."}, "affects": [{"ref": "requests"}]}
+  ]
+}

@@ -397,6 +397,21 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # The findings run's merged, ranked findings, one record per open or resolved finding and
+  # one summary each day. AP-5.6.1, under ASP Section 5. The Unified Vulnerability
+  # Dashboard reads them.
+  - id: findings
+    outcome: AP-5.6
+    what: Each open or newly resolved finding across GitLab's vulnerability report, the VULN and EXPO tickets, and Dependency-Track's VEX, with its sources, VPMP tier, rank, deadline, and exposure path, and the run's summary
+    collected_at: cloud
+    transport: The findings run posts its records to the HTTP Event Collector on the heavy forwarders over F10, with a token from Platform Prod's vault
+    index: app
+    parser: { kind: kestrel-app, sourcetype: "kestrel:finding" }
+    no_cim: The CIM Vulnerabilities model describes one scanner's result per host, not a merged and ranked finding, so the scanners' own records keep that model
+    # A few thousand short records a day, which rounds to nothing against the license.
+    gb_per_day: 0
+    status: configured
+
   # NE-2.10.5. The transfer gateway logs every check and disposition it makes, and the
   # cross domain service provider sends the guard's record of each transfer under the
   # interconnection agreement. Both carry the transfer and request IDs, so one search joins

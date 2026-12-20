@@ -1,0 +1,6 @@
+[
+  {"key": "VULN-601", "source": "dependency-track", "summary": "[Dependency-Track] [PORTFOLIO] [HIGH] New high vulnerability identified: CVE-2028-4101 in analyst-assistant 1.4.0", "application": "analyst-assistant", "project": "kestrel/mt1/analyst-assistant", "component": "pkg:pypi/jinja2@3.1.9", "cve": "CVE-2028-4101", "severity": "High", "labels": ["vpmp-14-day", "cvss-high", "exposure-internal", "mission-essential"], "tier": "14-day", "opened": "2028-10-01", "due": "2028-10-15", "status": "Open"},
+  {"key": "VULN-405", "source": "acas", "summary": "CVE-2028-1300 on dc-splunk-idx-01", "asset": "dc-splunk-idx-01", "cve": "CVE-2028-1300", "severity": "High", "labels": ["vpmp-14-day"], "tier": "14-day", "opened": "2028-03-20", "due": "2028-04-03", "status": "Open", "owner": "Security Team"},
+  {"key": "VULN-402", "source": "acas", "summary": "CVE-2028-1187 on dc-app-02", "asset": "dc-app-02", "cve": "CVE-2028-1187", "severity": "High", "labels": ["vpmp-60-day"], "tier": "60-day", "opened": "2028-03-01", "due": "2028-04-30", "status": "Done"},
+  {"key": "VULN-420", "source": "stig-risk-tracking", "summary": "RHEL-09-255040 open on dc-app-01", "asset": "dc-app-01", "severity": "Medium", "labels": ["vpmp-60-day"], "tier": "60-day", "opened": "2028-10-10", "due": "2028-12-09", "status": "Open", "owner": "Platform Team"}
+]

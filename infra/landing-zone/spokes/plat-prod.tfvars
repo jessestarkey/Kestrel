@@ -70,6 +70,7 @@ held_secrets = {
   confluence-license          = "Confluence Data Center's license key"
   confluence-publisher-token  = "The plan publisher account's Confluence personal access token, replaced before its 90 days run out"
   splunk-hec-backup-token     = "The HTTP Event Collector token the shared home backup job posts its run summaries with, limited to the backup index"
+  splunk-hec-findings-token   = "The HTTP Event Collector token the findings run posts its ranked findings with, limited to the app index"
 }
 
 # Workload grants on this vault come from infra/identity/workloads.yaml.

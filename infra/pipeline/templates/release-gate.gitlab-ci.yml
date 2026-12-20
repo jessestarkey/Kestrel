@@ -17,8 +17,14 @@
 # reads the findings dismissed in GitLab's vulnerability report, which their own gates
 # already decided, with the read_api group token the release runner holds. SCAN_REPORTS
 # names each scan job and its report, and the template default covers the program's
-# standard scans, including the ASD STIG scan. A team that adds DAST or API fuzzing adds
-# those jobs here.
+# standard scans, including the ASD STIG scan. An application with a DAST target or a
+# tested API adds each scan job's report to SCAN_REPORTS, and needs each DAST coverage job
+# and its api-tests job, so a scan that lost its session or a failed API case stops the
+# release first (dast.gitlab-ci.yml and api-security.gitlab-ci.yml).
+#
+# The feature-flag-gate job checks the project's feature flags under
+# infra/gitlab/feature-flags.yaml before the gate runs. AP-4.6.3. A security-relevant flag
+# served at run time, or a flag past its retirement date, stops the release there.
 #
 #   include:
 #     - project: platform/pipeline-templates
@@ -40,9 +46,20 @@
 #       - container-gate
 #       - container-hardening-gate
 #       - runtime-baseline-stage
+#       - feature-flag-gate
+#       - { job: dast-mt1-analyst, artifacts: false }
+#       - dast-coverage-mt1-analyst
+#       - api-tests
 #       - verify-provenance
 #       - verify-sbom
-#     variables: { INTAKE_RECORD: portal }
+#     variables:
+#       INTAKE_RECORD: portal
+#       SCAN_REPORTS: >-
+#         semgrep-sast:gl-sast-report.json kics-iac-sast:gl-sast-report.json
+#         gemnasium-dependency_scanning:gl-dependency-scanning-report.json
+#         container_scanning:gl-container-scanning-report.json
+#         secret_detection:gl-secret-detection-report.json asd-stig-scan:gl-asd-stig-report.json
+#         dast-unauthenticated:gl-dast-report.json dast-mt1-analyst:gl-dast-report.json
 #   release-sign:    { extends: .sign-image, needs: [build, release-gate], variables: { SIGNING_KEY: $RELEASE_SIGNING_KEY } }
 #   assemble-bundle: { extends: .assemble-bundle, needs: [build, release-gate, release-sign] }
 
@@ -77,3 +94,14 @@
     when: always
     paths: ["$BUNDLE_DIR/release-decision.json"]
     expire_in: 1 year
+
+# AP-4.6.3. Every release checks its project's feature flags before the gate.
+.feature-flag-gate:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  allow_failure: false
+  script:
+    - python3.12 infra/pipeline/scripts/feature_flags.py .kestrel/feature-flags.yaml

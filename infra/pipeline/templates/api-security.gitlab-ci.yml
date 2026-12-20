@@ -1,0 +1,86 @@
+# API security testing of every API with a published schema, in stage. AP-3.4.1 to
+# AP-3.4.4, under ASP Section 5.
+#
+# The project's stages must include dast, after deploy.
+#
+# Each API is the one its runtime API inventory entry declares (infra/inventory/apis.yaml),
+# and infra/pipeline/api-tests.yaml adds its stage target, scan identities, limit, object
+# fixtures, and abuse sequences. Two jobs test it after it deploys to stage:
+#   - .api-fuzz runs GitLab API Fuzzing from the API's schema, its analyzer pulled through
+#     Artifactory, signed in as the API's allowed scan identity. It exercises every
+#     declared operation and parameter, at the profile api-tests.yaml names.
+#   - .api-tests runs api_tests.py, which calls the service directly rather than through
+#     the WAF. It checks that undeclared methods and retired versions do not answer, that
+#     every route refuses an anonymous caller and every denied identity, that an object is
+#     refused to an identity that does not own it, that calls above the limit are
+#     throttled without leaking detail, that injection payloads reach no interpreter, and
+#     that each abuse sequence is refused where it should be.
+# Both sign in the way the DAST profiles do: the job's GitLab ID token is exchanged for
+# each scan identity's stage access token, so no password or client secret is stored.
+#
+# The release gate reads the fuzzing report on a release tag, and needs the api-tests job,
+# so a failed case stops the release before the gate runs. Volume tests run only in
+# stage, on the release tag and the weekly schedule, never against production.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: api-security.gitlab-ci.yml
+#   api-prepare: { extends: .api-prepare, needs: [deploy-stage], variables: { API: planning-agent-drafts } }
+#   api-fuzz:    { extends: .api-fuzz, needs: [api-prepare], variables: { FUZZAPI_OPENAPI: openapi.yaml } }
+#   api-tests:   { extends: .api-tests, needs: [deploy-stage], variables: { API: planning-agent-drafts } }
+
+include:
+  - template: Security/API-Fuzzing.gitlab-ci.yml
+
+variables:
+  SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
+  FUZZAPI_VERSION: "5"
+
+# The template's own job tests nothing until an API configures it.
+apifuzzer_fuzz:
+  rules:
+    - when: never
+
+.api-rules:
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $DAST_SCHEDULE == "true"
+
+.api-prepare:
+  extends: .api-rules
+  stage: dast
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  id_tokens:
+    STAGE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  script:
+    - test -n "$API" || { echo "name the API's inventory entry in API"; exit 1; }
+    - python3.12 infra/pipeline/scripts/api_profile.py "$API" > api.env
+    - set -a; . ./api.env; set +a
+    - export STAGE_ACCESS_TOKEN=$(STAGE_ID_TOKEN="$STAGE_ID_TOKEN" python3.12 infra/pipeline/scripts/stage_token.py "$SCAN_CLIENT_ID" "$SCAN_AUDIENCE")
+    - printf 'FUZZAPI_OVERRIDES_ENV={"headers":{"Authorization":"Bearer %s"}}\n' "$STAGE_ACCESS_TOKEN" >> api.env
+  artifacts:
+    access: none
+    expire_in: 1 hour
+    reports:
+      dotenv: api.env
+
+.api-fuzz:
+  extends: [apifuzzer_fuzz, .api-rules]
+  allow_failure: false
+
+.api-tests:
+  extends: .api-rules
+  stage: dast
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  id_tokens:
+    STAGE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  script:
+    - test -n "$API" || { echo "name the API's inventory entry in API"; exit 1; }
+    - python3.12 infra/pipeline/scripts/api_tests.py "$API" --out api-tests-report.json
+  artifacts:
+    when: always
+    paths: [api-tests-report.json]
+    expire_in: 1 year

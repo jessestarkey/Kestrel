@@ -1,6 +1,6 @@
 # Detections over Certification to Field's own controls: branch protection, approvals,
 # release bundle integrity, and the pipeline's credentials. AP-4.1.1, AP-4.2.2, AP-4.3.1,
-# AP-4.3.2, and AP-2.25.2.
+# AP-4.3.2, AP-2.25.2, and AP-4.6.3.
 #
 # The records come from GitLab's audit event stream and from the job events the heavy
 # forwarders keep, in infra/splunk/render.py's KEPT_JOBS. Every index hashes its records,
@@ -141,3 +141,21 @@ detections:
     drilldown:
       name: The scan's runs over the last week
       search: index=app sourcetype="gitlab:job" build_name="$build_name$" earliest=-7d
+
+  # AP-4.6.3. A runtime feature flag was created, changed, or deleted. A runtime flag may
+  # switch only behavior that is not security relevant, under infra/gitlab/feature-flags.yaml,
+  # and GitLab lets any Developer change one, so each change goes to the owning team.
+  - name: Runtime feature flag changed
+    description: GitLab recorded a runtime feature flag created, updated, or deleted. Confirm with the owning team that the flag is declared in the project's .kestrel/feature-flags.yaml as a runtime flag and switches nothing security relevant. A security-relevant switch belongs in release configuration under review.
+    search: >-
+      index=app sourcetype="gitlab:audit"
+      event_type IN ("feature_flag_created", "feature_flag_updated", "feature_flag_deleted")
+      | stats count values(event_type) AS event_type values(target_details) AS flag values(author_name) AS author_name BY entity_path
+    severity: medium
+    security_domain: audit
+    schedule: "*/15 * * * *"
+    earliest: -15m
+    suppress_fields: [entity_path]
+    drilldown:
+      name: The project's feature flag changes over the last week
+      search: index=app sourcetype="gitlab:audit" entity_path="$entity_path$" event_type="feature_flag_*" earliest=-7d

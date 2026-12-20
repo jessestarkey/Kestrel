@@ -1,0 +1,87 @@
+# Dynamic application security testing of every user-facing application in stage.
+# AP-3.2.1 and AP-3.2.3, under ASP Section 5.
+#
+# Each application scans its candidate build once unauthenticated and once for each role
+# in infra/pipeline/dast.yaml. Three jobs make one scan:
+#   - .dast-prepare writes the scan's variables from dast.yaml for the pipeline's depth,
+#     a bounded passive scan on a merge to the default branch, and a full active scan on
+#     a release tag or the weekly schedule. For an authenticated profile it also
+#     exchanges the job's GitLab ID token for the scan identity's stage access token, so
+#     no password or client secret is stored. Its dotenv report holds the token for the
+#     scan job, so no user may download it, and it expires within the hour.
+#   - .dast-scan runs GitLab DAST, its analyzer pulled through Artifactory, with the
+#     token sent only to the target's host.
+#   - .dast-coverage fails when an authenticated scan never reached its role's canary
+#     path or was sent back to sign in, since such a scan tested only the anonymous views.
+#
+# The release gate reads each scan's report on a release tag and needs each coverage
+# job, so a release whose authenticated scan lapsed never reaches the gate. Findings above
+# the ASP's threshold block Certification to Field there. The Security Team triages each
+# finding under ASP Section 5's DAST finding triage.
+#
+# The project's stages must include dast, after deploy.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: dast.gitlab-ci.yml
+#   dast-prepare-unauthenticated: { extends: .dast-prepare, needs: [deploy-stage], variables: { DAST_APPLICATION: analyst-portal, DAST_PROFILE: unauthenticated } }
+#   dast-unauthenticated:         { extends: .dast-scan, needs: [dast-prepare-unauthenticated] }
+#   dast-prepare-mt1-analyst:     { extends: .dast-prepare, needs: [deploy-stage], variables: { DAST_APPLICATION: analyst-portal, DAST_PROFILE: mt1-analyst } }
+#   dast-mt1-analyst:             { extends: .dast-scan, needs: [dast-prepare-mt1-analyst] }
+#   dast-coverage-mt1-analyst:    { extends: .dast-coverage, needs: [dast-prepare-mt1-analyst, dast-mt1-analyst] }
+
+include:
+  - template: Security/DAST.gitlab-ci.yml
+
+variables:
+  SECURE_ANALYZERS_PREFIX: artifactory.kestrel.mil/gitlab/security-products
+  DAST_VERSION: "5"
+
+# The template's own job scans nothing until a profile configures it.
+dast:
+  rules:
+    - when: never
+
+.dast-rules:
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $DAST_SCHEDULE == "true"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+.dast-prepare:
+  extends: .dast-rules
+  stage: dast
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  id_tokens:
+    STAGE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  script:
+    - test -n "$DAST_APPLICATION" && test -n "$DAST_PROFILE"
+    - DEPTH=candidate
+    - if [ -n "$CI_COMMIT_TAG" ]; then DEPTH=release; fi
+    - if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then DEPTH=scheduled; fi
+    - python3.12 infra/pipeline/scripts/dast_profile.py "$DAST_APPLICATION" "$DAST_PROFILE" "$DEPTH" > dast.env
+    - set -a; . ./dast.env; set +a
+    - |
+      if [ "$DAST_PROFILE" != "unauthenticated" ]; then
+        export STAGE_ACCESS_TOKEN=$(STAGE_ID_TOKEN="$STAGE_ID_TOKEN" python3.12 infra/pipeline/scripts/stage_token.py "$SCAN_CLIENT_ID" "$SCAN_AUDIENCE")
+        echo "DAST_REQUEST_HEADERS=Authorization: Bearer $STAGE_ACCESS_TOKEN" >> dast.env
+      fi
+  artifacts:
+    access: none
+    expire_in: 1 hour
+    reports:
+      dotenv: dast.env
+
+.dast-scan:
+  extends: [dast, .dast-rules]
+  allow_failure: false
+
+.dast-coverage:
+  extends: .dast-rules
+  stage: dast
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  script:
+    - test -n "$DAST_CANARY" || { echo "coverage applies to an authenticated profile"; exit 1; }
+    - python3.12 infra/pipeline/scripts/dast_coverage.py gl-dast-report.json "$DAST_APPLICATION" "$DAST_CANARY"
