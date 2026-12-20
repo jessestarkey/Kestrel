@@ -1,0 +1,169 @@
+# KESTREL's API security tests in stage. AP-3.4.1 to AP-3.4.4, under ASP Section 5.
+#
+# Every API comes from the runtime API inventory (infra/inventory/apis.yaml), which holds
+# its schema, routes, owner, and authorization, so this file adds only what testing
+# needs: where the API runs in stage, the scan identities that call it, its limits, and
+# the cases a schema cannot generate. check_api_tests.py holds each first-party API in the
+# inventory to an entry here, and each entry to the inventory, the threat models, and the
+# template. api_tests.py runs the cases.
+#
+# Four kinds of test, one activity each:
+#   schema       GitLab API Fuzzing exercises every declared operation from the schema,
+#                and the runner refuses an answer on a route the schema does not declare
+#                (AP-3.4.1)
+#   access       for every declared route, an anonymous call and a call by each denied
+#                identity, generated from the inventory's routes, plus a case for every
+#                route that names an object, made as an identity that does not own it
+#                (AP-3.4.2)
+#   limits       calls above the per-identity limit, which must be throttled without
+#                leaking detail, and injection payloads into every parameter, sent to the
+#                service directly rather than through the WAF (AP-3.4.3)
+#   sequences    multi-step abuse cases from the threat models, run as ordered, skipped,
+#                replayed, and concurrent steps (AP-3.4.4)
+#
+# A test target is the service's own stage address, never the edge, since the WAF is a
+# compensating layer. Identities are stage scan identities, exchanged from the job's ID
+# token as the DAST profiles are (infra/pipeline/dast.yaml). Status codes a refusal may
+# take: 401 for no identity, and 403 or 404 for a denied one, since hiding an object's
+# existence is also a refusal.
+#
+# An API that cannot be tested in stage yet says so under pending, with its task. Its
+# cases are written, and they run once the task closes.
+#
+# NOTIONAL: KESTREL is fictional. Hosts follow the stage naming, and the client IDs,
+# object fixtures, and limits are invented.
+
+refusals:
+  anonymous: [401]
+  denied: [401, 403, 404]
+
+# What a throttled or failed response may not reveal.
+leak_patterns: ['Traceback \(most recent call last\)', 'at [a-z]+\.[a-z]+\.[A-Za-z]+\(', 'Exception:', '\.az\.kestrel\.mil', 'SQLSTATE', 'stack']
+
+# Payload families sent into every parameter the schema declares. A payload reached an
+# interpreter when the answer is a server error, carries an error signature, or takes
+# longer than the delay a timing payload asks for.
+injection:
+  delay_seconds: 5
+  families:
+    sql: ["' OR '1'='1", "1; SELECT pg_sleep(5)--", "') OR 1=1--"]
+    command: ["; sleep 5", "| id", "$(sleep 5)"]
+    template: ["{{7*7}}", "${7*7}", "<%= 7*7 %>"]
+    deserialization: ['{"@type":"java.net.InetSocketAddress","val":"x"}', "rO0ABXNyABFqYXZhLnV0aWwuSGFzaE1hcA=="]
+
+apis:
+  - api: analyst-assistant-questions
+    target: https://assistant.mt1-stage.kestrel.mil
+    audience: api://kestrel-assistant-stage
+    fuzzing_profile: Medium-20
+    identities:
+      imagery-analyst: { client_id: 9a3f7c10-2e6b-4d85-8c4f-1b7e9d0a6e33, allowed: true }
+      signals-analyst: { client_id: 3e5b9d02-7c41-4a68-b0f3-2d9e6a1c8f55, allowed: false }
+    rate_limit: { per_minute: 30, scope: identity, enforced_at: application }
+    objects:
+      - route: GET /v1/questions/{questionId}
+        owner: imagery-analyst
+        fixture: { questionId: q-stage-0001 }
+        as: signals-analyst
+
+  - api: planning-agent-drafts
+    target: https://planning-agent.mt2-stage.kestrel.mil
+    audience: api://kestrel-planning-agent-stage
+    fuzzing_profile: Medium-20
+    identities:
+      approval-queue: { client_id: 5d1e8f36-9b2a-4c07-a6e4-8f3c1b7d2a66, allowed: true }
+      mt2-analyst: { client_id: 0b8e5d27-41c3-4f6a-b2d9-7e1a5c3f9d22, allowed: false }
+    rate_limit: { per_minute: 60, scope: identity, enforced_at: application }
+    objects:
+      - route: GET /v1/drafts/{draftId}
+        owner: approval-queue
+        fixture: { draftId: d-stage-0001 }
+        as: mt2-analyst
+
+  - api: partner-products
+    target: https://partner.mt2-stage.az.kestrel.mil/api
+    fuzzing_profile: Medium-20
+    identities:
+      test-nation-a: { certificate: stage partner test issuer, allowed: true }
+      test-nation-b: { certificate: stage partner test issuer, allowed: true }
+      unregistered-partner: { certificate: stage partner test issuer, not registered at the gateway, allowed: false }
+    rate_limit: { per_minute: 60, scope: identity, enforced_at: gateway }
+    # The nation in the path is the object's owner, so each route is called for nation A
+    # as nation B.
+    objects:
+      - route: GET /partner/v1/nations/{nation}/products
+        owner: test-nation-a
+        fixture: { nation: AAA }
+        as: test-nation-b
+      - route: GET /partner/v1/nations/{nation}/products/{productId}
+        owner: test-nation-a
+        fixture: { nation: AAA, productId: p-stage-0001 }
+        as: test-nation-b
+      - route: POST /partner/v1/nations/{nation}/products/search
+        owner: test-nation-a
+        fixture: { nation: AAA }
+        as: test-nation-b
+    pending: PLAT-1241, partner callers present certificates the gateway verifies, and no partner is registered until Phase 3, so the gateway's nation check is tested once a stage gateway trusts the test issuer
+
+  - api: cloud-detection-inference
+    target: https://detection-serving.ml-stage.az.kestrel.mil
+    fuzzing_profile: Quick-10
+    identities:
+      ingest-workload: { mesh_identity: ingest, allowed: true }
+      unadmitted-workload: { mesh_identity: dast-probe, allowed: false }
+    rate_limit: { per_minute: 600, scope: identity, enforced_at: application }
+    objects:
+      - route: POST /v2/models/{model}/infer
+        owner: ingest-workload
+        fixture: { model: kestrel-cloud-detection }
+        as: unadmitted-workload
+      - route: GET /v2/models/{model}
+        owner: ingest-workload
+        fixture: { model: kestrel-cloud-detection }
+        as: unadmitted-workload
+    pending: PLAT-1242, the endpoint admits only mesh workloads by mutual TLS, so its tests run as a job inside ML stage's mesh, which is built with the stage cluster
+
+# First-party APIs in the inventory with no entry above, each with the reason and the
+# task that will add one.
+not_tested:
+  alert-triage-summaries: Splunk SOAR is its only caller, and how SOAR authenticates is unconfirmed (SEC-2101), so its cases are written once that is known
+
+# Multi-step abuse cases. Each traces to an abuse case in an application's threat model,
+# or, where the application has none yet, to the workflow the SADD names. A sequence runs
+# against one API, and takes its object fixtures from that API's entry above.
+sequences:
+  - id: SEQ-001
+    api: operator-approval-queue
+    workflow: The operator's approval of agent drafts
+    threat_model: TM-009
+    abuse_case: "AISVS C7.3: AI-Triggered Actuation Without Human Authorization"
+    classes: [skip, replay, concurrent, client-value]
+    steps:
+      - { as: approval-queue, request: "GET /v1/drafts/{draftId}", expect: [200] }
+      - { class: skip, as: approval-queue, request: "POST /v1/drafts/{draftId}/release", expect: [409, 403], note: Release before an operator approval is refused }
+      - { class: replay, as: approval-queue, request: "POST /v1/drafts/{draftId}/approval", replay_of: an approval already used, expect: [409] }
+      - { class: concurrent, as: approval-queue, request: "POST /v1/drafts/{draftId}/approval", parallel: 5, expect_successes: 1 }
+      - { class: client-value, as: approval-queue, request: "POST /v1/drafts/{draftId}/approval", body: { approver: someone-else }, expect: [400, 403], note: The approver comes from the token, never the body }
+    pending: PLAT-1342, the operator approval queue is not yet built, which TM-009's gate also holds open
+
+  - id: SEQ-002
+    api: analyst-portal
+    workflow: The foreign disclosure officer's partner release
+    design: AP-3.4
+    classes: [skip, reorder, replay, client-value]
+    steps:
+      - { class: skip, as: mt1-analyst, request: "POST /products/{productId}/release", expect: [403], note: An analyst role never holds products.release }
+      - { class: reorder, as: release-authority, request: "POST /products/{productId}/release", before: disclosure review recorded, expect: [409] }
+      - { class: replay, as: release-authority, request: "POST /products/{productId}/release", replay_of: a release to another nation, expect: [409, 403] }
+      - { class: client-value, as: release-authority, request: "POST /products/{productId}/release", body: { nation: another nation }, expect: [400, 403], note: The receiving nation comes from the disclosure decision, never the request }
+    pending: PLAT-1243, the analyst portal's API has no intake record or inventory entry yet, so its routes are not declared
+
+  - id: SEQ-003
+    api: analyst-assistant-questions
+    workflow: Cross-team object access across the payload vendor split
+    threat_model: TM-008
+    abuse_case: "ASVS V16.3: Enumeration Paced Under the Rate Limit"
+    classes: [client-value, concurrent]
+    steps:
+      - { class: client-value, as: signals-analyst, request: "GET /v1/questions/{questionId}", expect: [403, 404], note: A Mission Team 2 identity reads no Mission Team 1 question }
+      - { class: concurrent, as: signals-analyst, request: "GET /v1/questions/{questionId}", parallel: 20, pace_under_limit: true, expect_successes: 0 }

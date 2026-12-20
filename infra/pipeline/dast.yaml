@@ -1,0 +1,130 @@
+# KESTREL's dynamic application security testing targets. AP-3.2.1, AP-3.2.3, and
+# AP-3.2.4, under ASP Section 5.
+#
+# Every user-facing application has a target here: its candidate build as it runs in its
+# team's stage cluster. Each target is scanned once unauthenticated and once for each
+# role the application grants, so the scan reaches what each kind of user can reach.
+# dast_profile.py turns one target and profile into the DAST job's variables, and
+# check_dast.py holds this file to the edge applications, the roles the identity model
+# defines, the runtime API inventory, and the template.
+#
+# Three scan depths, set under depths below:
+#   candidate   every merge to the default branch. Passive checks on a bounded crawl,
+#               since a full crawl does not fit a deployment window.
+#   release     every release tag, before Certification to Field. Active and passive
+#               checks, and the release gate reads its report.
+#   scheduled   each week, against whatever runs in stage. Active and passive checks on
+#               the full crawl.
+#
+# An authenticated profile signs in as a scan identity, a non-person entity that exists
+# only for the stage environment. Each is an Entra app registration holding the one app
+# role its profile tests, with a federated credential that trusts GitLab's ID token for
+# the owning project's stage environment only. The job exchanges that ID token for an
+# access token (stage_token.py), so no password or client secret exists to store. The scan
+# sends the token on every request to the target's host, which the paved road's token
+# check verifies on every route. A profile that cannot sign in this way says so under
+# pending, with its task, and does not run until the task closes. Each authenticated
+# scan is checked two ways, since a scanner that loses its session keeps reporting:
+#   canary    a path only that role can reach. dast_coverage.py fails the job when the
+#             report's scanned resources do not include it.
+#   sign-in   the application's sign-in paths, from infra/network/waf.yaml. A scan whose
+#             token lapsed is redirected there, so dast_coverage.py also fails the job
+#             when an authenticated scan reached one.
+#
+# NOTIONAL: KESTREL is fictional. Hosts follow the stage naming the runtime baseline
+# tests use, and the selectors and paths are illustrative.
+
+depths:
+  candidate:
+    when: merge to the default branch
+    full_scan: false
+    crawl_timeout: 15m
+    crawl_max_actions: 1000
+  release:
+    when: release tag
+    full_scan: true
+    crawl_timeout: 2h
+    crawl_max_actions: 5000
+  scheduled:
+    when: weekly schedule
+    full_scan: true
+    crawl_timeout: 8h
+    crawl_max_actions: 10000
+
+# Paths no scan may exercise, on every target. A sign-out path ends the session the scan
+# depends on.
+exclude_paths: [/signout, /signout-oidc, /logout]
+
+targets:
+  - application: analyst-portal
+    audience: api://kestrel-analyst-portal-stage
+    team: Mission Team 1
+    runner: mt1
+    url: https://portal.mt1-stage.kestrel.mil
+    profiles:
+      - id: unauthenticated
+      - id: mt1-analyst
+        role: mt1-analyst
+        scan_identity: kestrel-dast-analyst-portal-mt1-analyst
+        client_id: 6f1c2a4e-8b0d-4c57-9a1e-3d2f7b9c0e11
+        canary: /products/drafts
+
+  - application: workbench
+    audience: api://kestrel-workbench-stage
+    team: Mission Team 2
+    runner: mt2
+    url: https://workbench.mt2-stage.kestrel.mil
+    profiles:
+      - id: unauthenticated
+      - id: mt2-analyst
+        role: mt2-analyst
+        scan_identity: kestrel-dast-workbench-mt2-analyst
+        client_id: 0b8e5d27-41c3-4f6a-b2d9-7e1a5c3f9d22
+        canary: /signals/annotations
+
+  # The assistant defines no app role of its own. It reads the analyst's Entra group, so
+  # its one authenticated profile is the group's.
+  - application: assistant
+    audience: api://kestrel-assistant-stage
+    team: Mission Team 1
+    runner: mt1
+    url: https://assistant.mt1-stage.kestrel.mil
+    profiles:
+      - id: unauthenticated
+      - id: imagery-analyst
+        group: imagery-analyst
+        scan_identity: kestrel-dast-assistant-imagery-analyst
+        client_id: 9a3f7c10-2e6b-4d85-8c4f-1b7e9d0a6e33
+        canary: /questions/history
+
+  # A vendor product with no candidate build. Its staging instance is scanned at each
+  # upgrade, before the upgrade reaches production, and each week like the others.
+  - application: service-desk
+    team: Platform Team
+    runner: platform
+    url: https://servicedesk.plat-stage.kestrel.mil
+    trigger: product upgrade
+    profiles:
+      - id: unauthenticated
+      # Jira's SAML sign-in takes no Entra access token, so this profile waits on a
+      # sign-in method that stores no password. Until then the target runs unauthenticated.
+      - id: service-desk-customer
+        role: Service Desk Customer
+        scan_identity: kestrel-dast-service-desk-customer
+        client_id: c27d4e91-5a3b-4e0f-9d18-6f2b8a7c1e44
+        canary: /servicedesk/customer/user/requests
+        pending: PLAT-1240, choose how the scan identity signs in to the staging service desk without a stored password
+
+  # The partner API has no browser front end. API Security Testing scans it from its
+  # schema, with a profile for each test nation, under its entry in the runtime API
+  # inventory, so it is not crawled here.
+  - application: partner-api
+    team: Mission Team 2
+    scanned_by: api-security
+    api: partner-products
+
+# Edge applications with no DAST target, each with the reason. Every other application
+# in infra/network/waf.yaml has a target above.
+not_scanned:
+  access-proxy: Pomerium serves only its sign-in and the tools behind it, and the data center tools it fronts have their own threat models and supplier assessments
+  confluence: Atlassian's product, which KESTREL extends with no pages of its own. The design scopes DAST among vendor products to the service desk, the one every user signs in to

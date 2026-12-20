@@ -80,8 +80,9 @@ disqualifying:
     sbom: sbom-statement.json
   # Upstream gates whose failure stops the pipeline before this gate runs. The gate
   # template needs each of these jobs, and GitLab starts it only when all have passed.
-  # runtime-baseline-stage is the pre-deployment runtime baseline check (AP-4.4.2).
-  gate_jobs: [container-gate, container-hardening-gate, runtime-baseline-stage]
+  # runtime-baseline-stage is the pre-deployment runtime baseline check (AP-4.4.2), and
+  # feature-flag-gate the feature flag check (AP-4.6.3).
+  gate_jobs: [container-gate, container-hardening-gate, runtime-baseline-stage, feature-flag-gate]
   # Conditions no override may cover, since each means the release is not what was
   # built and scanned, or exposes a credential.
   never_overridden: [secrets, evidence, gate_jobs]

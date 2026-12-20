@@ -1,0 +1,75 @@
+# Progressive delivery to every production spoke. AP-4.6.2, under ASP Section 5.
+#
+# A new release runs beside the fielded one as the canary, and the Istio mesh splits each
+# service's traffic between them by weight. The release widens one step at a time, and
+# only while every promotion criterion holds for the canary. When a criterion fails, the
+# release aborts on its own: the weight returns to the fielded release and the canary is
+# scaled to zero. That is the same reversal a rollback makes (AP-4.6.1), since the fielded
+# release is the rollback target while a canary runs. progressive.py applies these rules,
+# and check_progressive.py holds this file to them.
+#
+# Security signals are named explicitly, since a broken authorization check produces no
+# errors or latency. Each compares the canary with the fielded release over the same
+# window, so a change in the traffic itself does not abort a release.
+#
+# NOTIONAL: KESTREL is fictional. The thresholds are invented planning figures.
+
+# Each step's canary weight, in percent, and how long it bakes before the criteria are
+# read. The last step is the whole of the traffic and ends the rollout.
+steps:
+  - { weight: 5, bake_minutes: 20 }
+  - { weight: 25, bake_minutes: 20 }
+  - { weight: 50, bake_minutes: 20 }
+  - { weight: 100, bake_minutes: 0 }
+
+# A step with fewer canary requests than this cannot show a signal, so it bakes once more
+# for the same time. A second thin window aborts, since a release that cannot be judged is
+# not promoted.
+minimum_requests: 200
+thin_windows_allowed: 1
+
+# Each criterion is a rate over the canary's requests in the window. A criterion fails
+# when the canary's rate exceeds both its floor and the fielded release's rate times the
+# ratio. A count criterion fails on any event at all.
+criteria:
+  - id: authentication-failures
+    kind: security
+    what: Requests refused for a missing or invalid token, status 401
+    floor: 0.02
+    ratio: 2
+  - id: authorization-denials
+    kind: security
+    what: Requests refused by an authorization check, status 403, and authorization denials the shared logging library records
+    floor: 0.01
+    ratio: 2
+  - id: authorization-grants-to-denied-roles
+    kind: security
+    what: Requests the shared logging library records as served to a role the application's role model does not grant for that route
+    count: true
+  - id: runtime-protection-events
+    kind: security
+    what: Attacks Contrast Protect blocked or reported in the canary
+    count: true
+    from_phase: 4
+  - id: server-errors
+    kind: health
+    what: Responses with status 500 or above
+    floor: 0.01
+    ratio: 1.5
+  - id: error-signatures
+    kind: health
+    what: Log records carrying an error signature the owning team designated in its release, such as a failed signature check or a refused token audience
+    count: true
+
+# Where the counts come from. The Istio sidecars' access logs reach the k8s index as
+# container output (ContainerName istio-proxy), with each response code and the workload's
+# version label, and the shared logging library records each authorization decision with
+# the release that made it (DE-2.4). Contrast Protect's events join in Phase 4.
+sources:
+  requests: index=k8s ContainerName="istio-proxy", by the version label
+  decisions: index=app sourcetype="kestrel:app", by the release field
+  runtime_protection: Contrast Protect's events in Splunk, from Phase 4
+
+# What an abort does, in order. The same steps return a fielded release to its prior
+# release under the rollback path.
+abort: [weight 0 to the canary in the VirtualService, scale the canary to zero, record the abort with the failed criterion in the release's change record]

@@ -63,3 +63,76 @@ variables:
   script:
     - cosign verify-blob --key "$RELEASE_SIGNING_PUBLIC_KEY" --insecure-ignore-tlog --bundle release-manifest.sigstore.json release-manifest.json
     - python3.12 infra/pipeline/scripts/bundle_manifest.py verify release-manifest.json "$BUNDLE_DIR" --tag "$CI_COMMIT_TAG"
+
+# Progressive delivery to a production spoke. AP-4.6.2, under ASP Section 5.
+#
+# The deployment job applies the verified bundle as the canary, beside the fielded release,
+# and progressive.py widens it through the steps in infra/pipeline/progressive.yaml while
+# every promotion criterion holds, security signals included. A failed criterion aborts the
+# rollout: the weight returns to the fielded release, the canary scales to zero, and the
+# job fails. The Splunk token is the release runner's read-only search token.
+#
+#   deploy-mt1-prod:
+#     extends: .progressive-deploy
+#     needs: [assemble-bundle, verify-bundle-mt1-prod]
+#     variables: { NAMESPACE: analyst-portal, SERVICE: portal, CANARY: candidate, FIELDED: fielded }
+.progressive-deploy:
+  extends: .verify-bundle
+  variables:
+    SPLUNK_URL: https://splunk-sh.plat-prod.az.kestrel.mil:8089
+  script:
+    - !reference [.verify-bundle, script]
+    - kubectl apply -f "$BUNDLE_DIR/k8s"
+    - export SPLUNK_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod splunk-stage-probe-token)"
+    - >
+      python3.12 infra/pipeline/scripts/progressive.py --namespace "$NAMESPACE" --service "$SERVICE"
+      --canary "$CANARY" --fielded "$FIELDED" --release "$CI_COMMIT_TAG"
+
+# Rollback to the previous certified release. AP-4.6.1, under ASP Section 5.
+#
+# One action: the owning team runs the project's pipeline from the web with ROLLBACK_TO set
+# to the release tag to return to. The job fetches that tag's signed bundle, verifies its
+# signature and every member as a deployment would, and verifies the image's release
+# signature and its provenance and SBOM attestations. rollback_gate.py then refuses a
+# target that is not a certified release, whose certification was revoked, or that
+# today's release risk model would stop without an override in force. Only then does the
+# job apply the target bundle as one set, so the release returns whole. The decision is
+# kept with the job for the change record.
+#
+#   rollback-mt1-prod:
+#     extends: .rollback
+#     variables: { ASSETS_KEY: KAPP-120, NAMESPACE: analyst-portal }
+.rollback:
+  stage: deploy
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" && $ROLLBACK_TO
+  allow_failure: false
+  id_tokens:
+    JFROG_OIDC_TOKEN:
+      aud: https://artifactory.kestrel.mil
+  script:
+    - test -n "$ASSETS_KEY" && test -n "$NAMESPACE" || { echo "name the application's Assets key and namespace"; exit 1; }
+    - export PIPELINE_GUARD_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-guard-token)"
+    - |
+      curl -sf -H "PRIVATE-TOKEN: $PIPELINE_GUARD_TOKEN" -o target.zip "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/$ROLLBACK_TO/download?job=assemble-bundle"
+    - unzip -q target.zip
+    - cosign verify-blob --bundle release-manifest.sigstore.json --key "$RELEASE_SIGNING_PUBLIC_KEY" --insecure-ignore-tlog release-manifest.json
+    - python3.12 infra/pipeline/scripts/bundle_manifest.py verify release-manifest.json "$BUNDLE_DIR" --tag "$ROLLBACK_TO"
+    - IMAGE=$(jq -r '.images[0]' release-manifest.json)
+    - cosign verify --key "$RELEASE_SIGNING_PUBLIC_KEY" --insecure-ignore-tlog "$IMAGE" > signature.json
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type slsaprovenance1 "$IMAGE" | head -n 1 | jq -r '.payload' | base64 -d > provenance-statement.json
+    - cosign verify-attestation --key infra/crypto/signing/devtest-signing.pub --insecure-ignore-tlog --type cyclonedx "$IMAGE" | head -n 1 | jq -r '.payload' | base64 -d > sbom-statement.json
+    - jf config add kestrel --url https://artifactory.kestrel.mil --oidc-provider-name gitlab --oidc-provider-type GenericOidc --oidc-token-id "$JFROG_OIDC_TOKEN" --interactive=false
+    - |
+      jf rt curl -XPOST /api/search/aql -H "Content-Type: text/plain" -d "items.find({\"sha256\": \"${IMAGE##*sha256:}\"}).include(\"path\", \"created\", \"sha256\", \"property\")" | jq '.results' > aql.json
+    - >
+      python3.12 infra/pipeline/scripts/rollback_gate.py --app "$ASSETS_KEY" --project "$CI_PROJECT_PATH" --target "$ROLLBACK_TO"
+      --image "$IMAGE" --items aql.json --apps infra/inventory/applications.yaml --decision "$BUNDLE_DIR/release-decision.json"
+      --out rollback-decision.json
+    - kubectl -n "$NAMESPACE" apply -f "$BUNDLE_DIR/k8s"
+  artifacts:
+    when: always
+    paths: [rollback-decision.json]
+    expire_in: 1 year

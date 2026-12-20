@@ -1,0 +1,48 @@
+# KESTREL's feature flag change control. AP-4.6.3, under ASP Section 5.
+#
+# Every project that uses feature flags declares each one in .kestrel/feature-flags.yaml,
+# in the form below, and the file sits under the Security Team's code owner review. A flag
+# reaches an application in one of two ways:
+#   release-config   the flag's value is in the file, and the release bundle carries it to
+#                    the application as configuration. Changing it in production is a
+#                    merge request, its reviews, and a signed release, like the code it
+#                    switches.
+#   gitlab           GitLab's feature flags serve the flag at run time. GitLab lets any
+#                    Developer change one, and the release in use offers no setting to
+#                    narrow that, so a runtime flag may switch only behavior that is not
+#                    security relevant.
+# A flag is security relevant when it switches any behavior in the categories below. It
+# must then use release-config. feature_flags.py checks a project's file, and the release
+# gate needs its feature-flag-gate job, so a release whose file breaks a rule never
+# reaches the gate. GitLab's audit events record every runtime flag created, changed, or
+# deleted, and Splunk reports each to the owning team (infra/splunk/detections/
+# pipeline-governance.yaml).
+#
+# A flag is temporary. Each names the date it is retired, at most 180 days after it is
+# added, and a release that still carries a flag past that date fails the gate until the
+# flag is removed or its date is renewed through review.
+#
+# A project file looks like this:
+#   flags:
+#     - name: strict-citation-check
+#       owner: Mission Team 1
+#       mechanism: release-config
+#       security_relevant: true
+#       category: validation
+#       switches: Refuses an answer whose citations do not resolve to an entitled report
+#       added: 2029-01-10
+#       retire_by: 2029-06-30
+#       value: true                # release-config only
+
+categories:
+  authorization: Who may call what, or see which objects
+  validation: What input or output is accepted
+  cryptography: Algorithms, keys, certificates, or TLS settings
+  logging: What is recorded or sent to Splunk
+  rate-limits: Throttles, quotas, or limits
+  diagnostics: Debug output, verbose errors, or test endpoints
+  authentication: How a caller proves who it is
+
+mechanisms: [release-config, gitlab]
+max_days: 180
+file: .kestrel/feature-flags.yaml

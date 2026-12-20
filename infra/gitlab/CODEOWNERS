@@ -39,6 +39,9 @@
 /infra/gitlab/
 /infra/jira/
 /infra/vpmp/
+/infra/findings/
+# Feature flags, which switch security behavior like code, AP-4.6.3
+/.kestrel/feature-flags.yaml
 # Secret detection rules and the pre-commit hook, AP-2.4
 /.gitleaks.toml
 /.pre-commit-config.yaml
@@ -89,6 +92,9 @@ AGENTS.md
 /infra/gitlab/
 /infra/jira/
 /infra/vpmp/
+/infra/findings/
+# Feature flags, which switch security behavior like code, AP-4.6.3
+/.kestrel/feature-flags.yaml
 # Secret detection rules and the pre-commit hook, AP-2.4
 /.gitleaks.toml
 /.pre-commit-config.yaml

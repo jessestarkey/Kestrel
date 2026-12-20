@@ -18,7 +18,7 @@ CASES = {
     'checked against a key outside the repository': ('RELEASE_SIGNING_PUBLIC_KEY: infra/crypto/signing/release-signing.pub', 'RELEASE_SIGNING_PUBLIC_KEY: /tmp/release.pub'),
     'members checked before the signature': (VERIFY + '    - python3.12 infra/pipeline/scripts/bundle_manifest.py verify release-manifest.json "$BUNDLE_DIR" --tag "$CI_COMMIT_TAG"\n',
                                              '    - python3.12 infra/pipeline/scripts/bundle_manifest.py verify release-manifest.json "$BUNDLE_DIR" --tag "$CI_COMMIT_TAG"\n' + VERIFY),
-    'a verification failure allowed': ('  allow_failure: false\n', '  allow_failure: true\n'),
+    'a verification failure allowed': ('  allow_failure: false\n  script:\n', '  allow_failure: true\n  script:\n'),
     'a failed member check passed over': ('--tag "$CI_COMMIT_TAG"\n', '--tag "$CI_COMMIT_TAG" || true\n'),
     'any tag accepted at deployment': ('verify release-manifest.json "$BUNDLE_DIR" --tag "$CI_COMMIT_TAG"', 'verify release-manifest.json "$BUNDLE_DIR" --tag "$MANIFEST_TAG"'),
 }

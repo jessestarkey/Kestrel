@@ -1,0 +1,95 @@
+# The findings jobs, on the infrastructure project's nightly schedule. AP-5.6.1 to AP-5.6.3,
+# under ASP Section 5.
+#
+# findings-run reads every open finding from the three stores that already hold them:
+# GitLab's vulnerability report, the service desk's VULN and EXPO tickets, and each
+# fielded release's VEX in Dependency-Track. infra/findings/aggregate.py merges, correlates,
+# and ranks them, and compares the run with the previous day's. The job posts the run's
+# events to Splunk, where the Unified Vulnerability Dashboard reads them, and keeps the run
+# as an artifact for 400 days, so a month-old run is always there to compare against.
+#
+# findings-monthly-report runs on a second schedule, at 07:00 UTC on the first of each
+# month, with FINDINGS_REPORT set to monthly. infra/findings/report.py writes the portfolio
+# report from the previous month's last run, compared with the month before's, and one cut
+# for each owning team. The portfolio report goes to the PMO ISSE, the ISSM, and the
+# government AO's staff from the job's artifacts. Each team's cut opens as a confidential
+# issue in that team's findings project, so only its members read it.
+#
+# The jobs run on the Platform Team's runner, whose identity alone may read the tokens.
+# The CISA KEV catalog is read from the same address the VPMP tiering job reads it. Host
+# criticality waits on a read of the Assets export (PLAT-1244), so until then a host
+# finding takes the highest criticality weight and is flagged on the dashboard.
+#
+# Every token reads, except the Event Collector token, which may write only to the app
+# index, and the drift ticket token, which may only open issues at the Reporter role.
+# Dependency-Track is read as the findings-reader account, which may only view, and which
+# trusts only this project's scheduled pipelines on its protected default branch.
+#
+#   include:
+#     - project: platform/pipeline-templates
+#       ref: v1.0.0
+#       file: findings.gitlab-ci.yml
+
+include:
+  - project: platform/pipeline-templates
+    ref: v1.0.0
+    file: azure-workload-identity.gitlab-ci.yml
+
+.findings:
+  extends: .azure-workload-identity
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [platform]
+  variables:
+    DTRACK_URL: https://dtrack.plat-prod.az.kestrel.mil
+    SPLUNK_HEC_URL: https://dc-splunk-hf-01.kestrel.mil:8088/services/collector/raw?sourcetype=kestrel:finding&index=app
+
+findings-run:
+  extends: .findings
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $FINDINGS_REPORT != "monthly"
+  id_tokens:
+    DTRACK_ID_TOKEN:
+      aud: https://dtrack.plat-prod.az.kestrel.mil
+  script:
+    - export GOVERNANCE_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-governance-token)"
+    - export SWEEP_JIRA_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod jira-secret-sweep-token)"
+    - export SPLUNK_HEC_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod splunk-hec-findings-token)"
+    - >
+      export ACCESS_TOKEN=$(curl -sSf --cacert "$KESTREL_ROOT_CA" -X POST "$DTRACK_URL/api/v2/oauth/token"
+      --data-urlencode "grant_type=urn:ietf:params:oauth:grant-type:token-exchange"
+      --data-urlencode "subject_token_type=urn:ietf:params:oauth:token-type:jwt"
+      --data-urlencode "subject_token=$DTRACK_ID_TOKEN"
+      --data-urlencode "workload_identity_provider=kestrel-gitlab"
+      --data-urlencode "service_account=findings-reader" | jq -r .access_token)
+    - python3.12 infra/findings/collect.py gitlab gitlab.json
+    - python3.12 infra/findings/collect.py tickets tickets.json
+    - python3.12 infra/findings/collect.py vex vex
+    - python3.12 infra/findings/collect.py run "$(date -u +%Y-%m)" previous.json
+    - curl -sSf -o kev.json https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    - >
+      python3.12 infra/findings/aggregate.py --gitlab gitlab.json --tickets tickets.json --vex vex --kev kev.json
+      --previous previous.json --out findings-run.json --events findings-events.jsonl
+    - python3.12 infra/findings/collect.py post findings-events.jsonl
+  artifacts:
+    when: on_success
+    access: developer
+    paths: [findings-run.json]
+    expire_in: 400 days
+
+findings-monthly-report:
+  extends: .findings
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $FINDINGS_REPORT == "monthly"
+  script:
+    - export GOVERNANCE_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-governance-token)"
+    - export DRIFT_TICKET_TOKEN="$(python3.12 infra/pipeline/scripts/vault_secret.py kv-kestrel-plat-prod gitlab-drift-ticket-token)"
+    - python3.12 infra/findings/collect.py run "$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)" current.json
+    - python3.12 infra/findings/collect.py run "$(date -u -d "$(date -u +%Y-%m-01) -32 days" +%Y-%m)" previous.json
+    - python3.12 infra/findings/report.py current.json previous.json --out findings-report
+    - python3.12 infra/findings/collect.py deliver findings-report
+  artifacts:
+    when: on_success
+    access: developer
+    paths: [findings-report/portfolio.md]
+    expire_in: 3 years

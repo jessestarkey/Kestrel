@@ -42,6 +42,18 @@ enrichment:
     condition: 'claims.ref_type == "tag" && claims.ref_protected == "true"'
   project_tag: candidate
 
+# The findings run reads each fielded release's VEX for the Unified Vulnerability Dashboard
+# (AP-5.6.1), under a third account that may only view. It signs in through the same
+# provider, and only the infrastructure project's scheduled pipelines on its protected
+# default branch match.
+findings:
+  service_account:
+    name: findings-reader
+    permissions: [VIEW_PORTFOLIO, VIEW_VULNERABILITY]
+  binding:
+    subject: "project_path:platform/infrastructure:ref_type:branch:ref:main"
+    condition: 'claims.pipeline_source == "schedule" && claims.ref_protected == "true"'
+
 # Each new vulnerability in a fielded release opens a ticket in the service desk's
 # vulnerability project, through the service desk account whose token the vault keeps.
 notifications:
