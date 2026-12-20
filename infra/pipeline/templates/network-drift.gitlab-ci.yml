@@ -19,6 +19,12 @@
 # through infra/network/ppsm_validate.py, which reads the rules from the plan's prior
 # state. A deployed boundary crossing no entry registers fails the job as well. NE-2.12.3.
 #
+# network-drift-segmentation compares what each spoke and cluster enforces inside its
+# segment with the approved-flow baseline. segmentation_export.py reads every spoke's
+# network security group and each production cluster's network policies, read-only, and
+# infra/network/segmentation_drift.py fails the job on any rule that admits more than
+# flows.yaml approves, or any deny or default-deny policy that is gone. NE-1.5.5.
+#
 #   include:
 #     - project: platform/pipeline-templates
 #       ref: v1.0.0
@@ -58,4 +64,23 @@ network-drift:
   artifacts:
     when: always
     paths: [network-drift.json, ppsm-validation.json]
+    expire_in: 1 year
+
+network-drift-segmentation:
+  extends: .azure-workload-identity
+  stage: test
+  image: artifactory.kestrel.mil/platform/build-base:2028.01.1
+  tags: [release]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    # Each production cluster's API server variables, as the runtime audit uses them.
+    - python3.12 infra/pipeline/scripts/segmentation_export.py segmentation
+    - >-
+      python3.12 infra/network/segmentation_drift.py --nsgs segmentation/nsgs.json
+      $(for f in segmentation/policies-*.json; do s=${f#segmentation/policies-}; echo "--policies ${s%.json}=$f"; done)
+      --report segmentation-drift.json
+  artifacts:
+    when: always
+    paths: [segmentation-drift.json]
     expire_in: 1 year

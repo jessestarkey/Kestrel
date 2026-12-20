@@ -68,6 +68,7 @@ sources:
     confirm: Artifactory's webhook payload carries no event time, so Splunk stamps each record at receipt, within a second of the event
   vault-network: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   endpoint-posture: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
+  endpoint-response: { zone: utc, granularity: second, flagged: Machine actions are minutes apart and the job writes each run's findings together, so no two records need ordering within a second }
   configuration-drift: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   compliance-status: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }
   orphaned-resources: { zone: utc, granularity: second, flagged: One result per scheduled run, so no two records need ordering within a second }

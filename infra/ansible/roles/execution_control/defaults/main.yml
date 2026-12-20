@@ -1,0 +1,74 @@
+---
+# What may run and what may connect on every KESTREL host. DI-5.1.2 to DI-5.1.5, under
+# infra/endpoint/execution-control.yaml and CMP Section 7. Attack surface reduction
+# (DI-5.1.1) lives in the defender_endpoint role, beside the rules it already applies.
+
+# DI-5.1.3. Allow-listing audits in Phase 2 and enforces by Phase 3. audit logs what the
+# policy would block, and enforce blocks it. The change to enforce is a change record
+# under CMP Section 2, made one host class at a time.
+execution_control_mode: audit
+
+# DI-5.1.3. App Control for Business on Windows. The base policy is Microsoft's
+# DefaultWindows example, which allows Windows, Microsoft-signed code, and the Store, and
+# each host adds publisher rules for the signed software under these paths. A file whose
+# publisher is not trusted falls back to its hash. The policy ID is fixed, so a rebuild
+# replaces the policy rather than adding a second one.
+execution_control_wdac_policy_id: "{A8C5E1F2-4B3D-4E6A-9C7B-2D1F0E3A5B6C}"
+execution_control_wdac_example: C:\Windows\schemas\CodeIntegrity\ExamplePolicies\DefaultWindows_Audit.xml
+execution_control_wdac_dir: C:\kestrel\appcontrol
+execution_control_wdac_scan_paths:
+  privileged_access_workstations: [C:\Program Files\CyberArk]
+  cyberark_pvwa: [C:\CyberArk, C:\Program Files (x86)\CyberArk]
+  cyberark_vaults: [D:\Program Files (x86)\PrivateArk]
+  veeam_backup_servers: [C:\Program Files\Veeam]
+  configmgr_site_servers: [C:\Program Files\Microsoft Configuration Manager]
+  certificate_authorities: [C:\Program Files\nCipher]
+  domain_controllers: []
+  adfs_servers: []
+  directory_sync_servers: [C:\Program Files\Microsoft Azure AD Sync, C:\Program Files\Microsoft Azure Active Directory Connect]
+
+# DI-5.1.3. fapolicyd on RHEL. The package's rules allow what the RPM database trusts and
+# deny every other execution with an audit record. Software not installed from an RPM is
+# trusted by its path here, and fapolicyd records each file's hash when the trust is built.
+execution_control_fapolicyd_trust:
+  hsm_clients: [/opt/nfast/bin, /opt/nfast/sbin]
+  key_import: [/opt/nfast/bin, /opt/nfast/sbin]
+  splunk_indexers: [/opt/splunk/bin]
+  splunk_search_heads: [/opt/splunk/bin]
+  splunk_cluster_manager: [/opt/splunk/bin]
+  splunk_deployment_server: [/opt/splunk/bin]
+  splunk_heavy_forwarders: [/opt/splunk/bin]
+
+# DI-5.1.2 and DI-5.1.4. Windows policy values, each the registry value behind its Group
+# Policy or policy CSP setting.
+execution_control_windows_policy:
+  # Removable storage: every class denied, the setting behind "All Removable Storage
+  # classes: Deny all access". The media intake station is the one exception.
+  - { activity: DI-5.1.2, path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\RemovableStorageDevices, name: Deny_All, data: 1, type: dword }
+  # Cameras and microphones: the camera is off, and no app may reach either.
+  - { activity: DI-5.1.4, path: HKLM:\SOFTWARE\Policies\Microsoft\Camera, name: AllowCamera, data: 0, type: dword }
+  - { activity: DI-5.1.4, path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy, name: LetAppsAccessCamera, data: 2, type: dword }
+  - { activity: DI-5.1.4, path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy, name: LetAppsAccessMicrophone, data: 2, type: dword }
+  - { activity: DI-5.1.4, path: HKLM:\SOFTWARE\Policies\Microsoft\Edge, name: VideoCaptureAllowed, data: 0, type: dword }
+  - { activity: DI-5.1.4, path: HKLM:\SOFTWARE\Policies\Microsoft\Edge, name: AudioCaptureAllowed, data: 0, type: dword }
+
+# DI-5.1.2. Bluetooth is off on every Windows host, since no KESTREL host pairs a device.
+execution_control_windows_disabled_services: [bthserv]
+
+# DI-5.1.5. Edge installs only the extensions listed, by extension ID, and blocks every
+# other. The list starts empty, and each entry comes from an approval in
+# infra/endpoint/execution-control.yaml.
+execution_control_edge_extensions: []
+
+# DI-5.1.2. Kernel modules RHEL never loads: USB storage and Bluetooth, which the RHEL 9
+# STIG also disables, and FireWire and Thunderbolt, which no KESTREL server uses.
+execution_control_rhel_blocked_modules: [usb-storage, bluetooth, btusb, firewire-core, thunderbolt]
+
+# The paths for this host, from every inventory group it is in.
+execution_control_groups: "{{ group_names | default([]) }}"
+execution_control_rhel_trusted_paths: >-
+  {{ execution_control_fapolicyd_trust | dict2items | selectattr('key', 'in', execution_control_groups)
+     | map(attribute='value') | flatten | unique | sort }}
+execution_control_wdac_paths: >-
+  {{ execution_control_wdac_scan_paths | dict2items | selectattr('key', 'in', execution_control_groups)
+     | map(attribute='value') | flatten | unique | sort }}

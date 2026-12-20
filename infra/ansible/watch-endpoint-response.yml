@@ -1,0 +1,55 @@
+---
+# Records every endpoint response action, and the ones that break the response baseline.
+# DI-5.5.3 to DI-5.5.5, under infra/endpoint/response.yaml and IRP Section 5.
+#
+# Ansible Automation Platform runs this hourly on the key import host, beside the
+# unmanaged device job, with the same Defender for Endpoint API credential. It exports the
+# last eight days of machine actions, which covers Microsoft's seven-day automatic release,
+# and every machine's device group, then response_actions.py writes one line per action
+# and per finding to a file the host's universal forwarder sends to Splunk. The credential
+# comes from Ansible Automation Platform: mde_api_token, a read-only token.
+- name: Record endpoint response actions
+  hosts: key_import
+  gather_facts: false
+  vars:
+    endpoint_dir: "{{ playbook_dir }}/../endpoint"
+    work_dir: /var/lib/kestrel/endpoint-response
+    result_file: /var/log/kestrel/endpoint-response.json
+    # The GCC High and DoD API host Microsoft documents for Defender for Endpoint.
+    mde_api: https://api-gov.securitycenter.microsoft.us
+    since: "{{ '%Y-%m-%dT%H:%M:%SZ' | strftime(now(utc=true).timestamp() - 8 * 86400) }}"
+  tasks:
+    - name: Make the work and result directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0750"
+      loop: ["{{ work_dir }}", "{{ result_file | dirname }}"]
+
+    - name: Export the machine actions of the last eight days
+      ansible.builtin.uri:
+        url: "{{ mde_api }}/api/machineactions?$filter=creationDateTimeUtc+gt+{{ since }}"
+        headers: { Authorization: "Bearer {{ mde_api_token }}" }
+        dest: "{{ work_dir }}/actions.json"
+        mode: "0640"
+      no_log: true
+
+    - name: Export every machine's device group and tags
+      ansible.builtin.uri:
+        url: "{{ mde_api }}/api/machines"
+        headers: { Authorization: "Bearer {{ mde_api_token }}" }
+        dest: "{{ work_dir }}/machines.json"
+        mode: "0640"
+      no_log: true
+
+    - name: Record each action and each finding
+      ansible.builtin.command:
+        argv:
+          - python3
+          - "{{ endpoint_dir }}/response_actions.py"
+          - "{{ result_file }}"
+          - --actions
+          - "{{ work_dir }}/actions.json"
+          - --machines
+          - "{{ work_dir }}/machines.json"
+      changed_when: false

@@ -1,0 +1,52 @@
+---
+# Renders the execution and device control settings without a host, and checks them.
+# DI-5.1.2 to DI-5.1.5, under infra/endpoint/execution-control.yaml.
+# Run from infra/ansible: ansible-playbook tests/execution-control-settings.yml
+- name: Check the execution and device control settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/execution_control/defaults/main.yml
+  vars:
+    modprobe: "{{ lookup('ansible.builtin.template', '../roles/execution_control/templates/kestrel-device-control.conf.j2') }}"
+  tasks:
+    - name: RHEL never loads USB storage or Bluetooth
+      ansible.builtin.assert:
+        that:
+          - "'install usb-storage /bin/false' in modprobe"
+          - "'blacklist usb-storage' in modprobe"
+          - "'install bluetooth /bin/false' in modprobe"
+
+    - name: Compute an HSM client's trusted paths
+      vars:
+        execution_control_groups: [rhel9, hsm_clients]
+      ansible.builtin.set_fact:
+        hsm_paths: "{{ execution_control_rhel_trusted_paths }}"
+
+    - name: An HSM client trusts the nShield software and nothing else outside its RPMs
+      ansible.builtin.assert:
+        that: hsm_paths == ['/opt/nfast/bin', '/opt/nfast/sbin']
+
+    - name: Compute a DNS server's trusted paths
+      vars:
+        execution_control_groups: [rhel9, datacenter]
+      ansible.builtin.set_fact:
+        dns_paths: "{{ execution_control_rhel_trusted_paths }}"
+
+    - name: A DNS server trusts only its RPMs
+      ansible.builtin.assert:
+        that: dns_paths == []
+
+    - name: Allow-listing audits in Phase 2, and Edge allows no extension yet
+      ansible.builtin.assert:
+        that:
+          - execution_control_mode == 'audit'
+          - execution_control_edge_extensions == []
+
+    - name: Removable storage is denied, and cameras and microphones are off
+      ansible.builtin.assert:
+        that:
+          - (execution_control_windows_policy | selectattr('name', 'equalto', 'Deny_All') | map(attribute='data') | list) == [1]
+          - (execution_control_windows_policy | selectattr('name', 'equalto', 'AllowCamera') | map(attribute='data') | list) == [0]
+          - (execution_control_windows_policy | selectattr('name', 'equalto', 'LetAppsAccessMicrophone') | map(attribute='data') | list) == [2]

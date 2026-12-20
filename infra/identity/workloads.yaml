@@ -452,3 +452,93 @@ service_accounts:
     - { name: svc-assets-resource-graph, application: jira, secret: assets-resource-graph-token, purpose: Discovery writes cloud resources and their tags from Azure Resource Graph into the KESTREL Inventory schema }
     - { name: svc-assets-defender, application: jira, secret: assets-defender-token, purpose: Discovery writes on-premises servers and workstations from the Defender for Endpoint device inventory into the KESTREL Inventory schema }
     - { name: svc-assets-apic, application: jira, secret: assets-apic-token, purpose: Discovery writes data center fabric endpoints from the APIC into the KESTREL Inventory schema }
+
+# How every KESTREL service proves itself and authenticates its callers. ID-3.4.1 to
+# ID-3.4.3, under AMP Section 2.
+#
+# The rule for every class of service, wherever KESTREL grows: a service presents a
+# certificate from the authority its class names and accepts nothing in plaintext, and a
+# connection between two of KESTREL's own workloads is mutual TLS, with each end trusting
+# only the program's authorities. Provider-managed services authenticate the identities
+# above by workload identity, and user-facing edge services present a DoD PKI
+# certificate. A connection that cannot meet the rule is an exception, with its reason,
+# what stands in for it, and when it is reviewed. check_service_authentication.py holds
+# this section to the Kubernetes manifests, the Splunk platform, the API inventory, the
+# edge, the certificate profiles, and the AMP. Authority and profile ids are those in
+# infra/crypto/pki/certificate-profiles.yaml.
+service_authentication:
+  # ID-3.4.2. The trust anchors each kind of service accepts a client certificate from.
+  trust:
+    internal:
+      anchors: [kestrel-root-ca]
+      note: Internal services accept only certificates that chain to the program root, through the issuing authorities and the mesh authority under it
+    partner_api:
+      anchors: [kestrel-root-ca, partner-pkis, eca]
+      note: The partner API also accepts the partner and ECA issuers on External PKI Trust and Sponsorship's list (external-trust.yaml), each scoped to partner systems. Partner anchors join in Phase 3 with each memorandum of agreement
+      status: planned
+    edge_server: dod-pki
+
+  # ID-3.4.1 and ID-3.4.3. Each class of service connection.
+  #   server       the certificate profile or authority the service presents
+  #   client_auth  mtls, workload-identity, or user
+  #   enforced_by  the file that enforces it and text the file must hold
+  classes:
+    - id: mesh
+      what: Every workload in every AKS cluster, calling another workload through the Istio mesh, including the feedback endpoints that accept IL6 products
+      examples: [analyst-portal, report-index, feedback-endpoint, planning-agent, partner-api]
+      server: mesh-workload
+      client_auth: mtls
+      trust: internal
+      enforced_by:
+        - { file: infra/kubernetes/baseline/namespace.yaml, text: "mode: STRICT" }
+    - id: datacenter-services
+      what: Services in the data center and at the alternate site that call each other, such as forwarders sending to indexers and indexers replicating
+      examples: [Splunk forwarders and indexers]
+      server: workload-tls
+      client_auth: mtls
+      trust: internal
+      enforced_by:
+        - { file: infra/splunk/platform.yaml, text: "require_client_cert: true" }
+        - { file: infra/splunk/platform.yaml, text: "verify_server_cert: true" }
+    - id: cross-circuit
+      what: Workloads in the cloud calling services in the data center over the circuits, and the reverse
+      examples: [the pipeline runners deploying to the data center, the partner API reading the Mission Team 2 data lake]
+      server: workload-tls
+      client_auth: mtls
+      trust: internal
+      enforced_by:
+        - { file: infra/kubernetes/certificates/cluster-issuer.yaml, text: "caBundleConfigMapName: kestrel-root-ca" }
+    - id: provider-managed
+      what: Azure services KESTREL calls, such as Key Vault, storage, and the AI services, which present Microsoft's certificates and authenticate the caller by its Entra token
+      examples: [Key Vault, storage accounts, Azure Machine Learning]
+      server: provider
+      client_auth: workload-identity
+      trust: provider
+      enforced_by:
+        - { file: infra/identity/workloads.yaml, text: "aks-workload-identity:" }
+    - id: edge
+      what: User-facing services at the DMZ edge, reached by browsers and partner systems
+      examples: [confluence.kestrel.mil, partner-api.kestrel.mil]
+      server: dod-pki
+      client_auth: user
+      trust: edge_server
+      enforced_by:
+        - { file: infra/landing-zone/edge/main.tf, text: "min_protocol_version = \"TLSv1_2\"" }
+
+  # Connections that do not meet the rule. Each names what stands in for mutual TLS and is
+  # reviewed each year with the AMP, or sooner if the reason goes away.
+  without_mtls:
+    - connection: The DMZ Application Gateway to each spoke's internal ingress gateway
+      server: workload-tls
+      instead_of: mtls
+      reason: Application Gateway re-encrypts to the backend and verifies its program PKI certificate, but KESTREL does not configure it to present a client certificate to a backend
+      compensating: The internal ingress gateways accept traffic only from the DMZ spoke's gateway subnet, and the hub firewalls carry only the edge's mapped flows
+      enforced_by: { file: infra/kubernetes/certificates/confluence.yaml, text: "mode: SIMPLE" }
+      review: When Microsoft supports backend client certificates for Application Gateway in Azure Government
+    - connection: Network devices sending syslog to the heavy forwarders over TLS
+      server: workload-tls
+      instead_of: mtls
+      reason: The listeners accept the firewalls', fabric's, and appliances' syslog over TLS without a client certificate, since not every sender can present one
+      compensating: Each listener accepts only its senders' management networks, and the hub firewalls carry only those flows
+      enforced_by: { file: infra/splunk/render.py, text: "The senders present no client certificate" }
+      review: At each sender's next firmware change, so a sender that can present a program PKI certificate is moved to mutual TLS

@@ -1,0 +1,5 @@
+# Managed by the execution_control role. DI-5.1.2, under infra/endpoint/execution-control.yaml.
+{% for m in execution_control_rhel_blocked_modules %}
+install {{ m }} /bin/false
+blacklist {{ m }}
+{% endfor %}

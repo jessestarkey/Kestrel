@@ -1,13 +1,15 @@
-# Network configuration drift. NE-1.1.4, under CMP Section 8.
+# Network configuration drift. NE-1.1.4 and NE-1.5.5, under CMP Section 8.
 #
 # The network-drift job plans Panorama's shared rule base and the ACI fabric's policy
 # against the live devices every night, and fails on any difference from the repository.
 # The heavy forwarders keep its job events (render.py's KEPT_JOBS). A failed run means a
 # device no longer matches the approved baseline, and a missing run means nothing is
 # checking. GitLab names a matrix job with its variable, as network-drift: [network/aci].
+# network-drift-segmentation compares the spokes' network security groups and the
+# clusters' network policies with flows.yaml, under the same detections.
 detections:
   - name: Firewall or fabric configuration drifted
-    description: The nightly drift scan found a firewall or fabric setting that differs from the approved rule base or fabric policy, or a deployed rule that opens a boundary crossing the PPS baseline does not register (NE-2.12.3). The Platform Team reverts the device through the change process, or merges the change if it was approved, and the job's reports name each resource and each unregistered crossing. An unregistered crossing also goes to the Security Team, which registers it or has the rule removed.
+    description: The nightly drift scan found a firewall or fabric setting that differs from the approved rule base or fabric policy, a network security group or network policy that admits more than flows.yaml approves (NE-1.5.5), or a deployed rule that opens a boundary crossing the PPS baseline does not register (NE-2.12.3). The Platform Team reverts the device through the change process, or merges the change if it was approved, and the job's reports name each resource and each unregistered crossing. An unregistered crossing also goes to the Security Team, which registers it or has the rule removed.
     search: >-
       index=app sourcetype="gitlab:job" object_kind=build build_name="network-drift*" build_status=failed
       | stats latest(build_status_changed_at) AS failed_at values(build_name) AS roots BY project_name pipeline_id
@@ -21,14 +23,14 @@ detections:
       search: index=app sourcetype="gitlab:job" build_name="network-drift*" earliest=-7d
 
   - name: Network drift scan stale
-    description: No network drift scan has succeeded for both network roots in more than 26 hours, so nothing is confirming that the firewalls and fabric match their approved baseline.
+    description: No network drift scan has succeeded for both network roots and the segmentation scan in more than 26 hours, so nothing is confirming that the firewalls, fabric, network security groups, and network policies match their approved baseline.
     search: >-
       | makeresults
       | append [ search index=app sourcetype="gitlab:job" object_kind=build build_name="network-drift*" build_status=success earliest=-7d
       | stats max(_time) AS last_success BY build_name ]
       | stats min(last_success) AS last_success dc(build_name) AS roots
       | eval age_hours=round((now() - coalesce(last_success, 0)) / 3600, 1)
-      | where age_hours > 26 OR roots < 2
+      | where age_hours > 26 OR roots < 3
       | table last_success roots age_hours
     severity: medium
     security_domain: audit

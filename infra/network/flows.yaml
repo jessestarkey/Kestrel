@@ -55,6 +55,39 @@ platform_rules:
   application_gateway:
     - { name: gateway-manager, source: GatewayManager, ports: [tcp/65200-65535] }
 
+# Security groups. NE-1.5.3, under CMP Section 8.
+#
+# Every rule in this file and the rule base names a group, never an address, so a rule
+# keeps its meaning as workloads come and go. A group is one of four things. A spoke's
+# subnet holds one tier of one spoke, and its sensitivity is the spoke's tags. A namespace
+# holds one app, and its labels give its team, environment, and payload vendor. An ACI
+# endpoint group is one data center segment from segments.yaml. A rule base address or
+# dynamic list names a segment or a set of outside hosts. build_flows.py resolves each
+# group to its addresses only when it writes the NSG rules and network policies.
+# check_grouping.py fails a new subnet with no tier, a namespace missing a label, or a
+# rule or policy that names an address no group resolves to.
+grouping:
+  tiers:
+    edge: { tier: presentation, holds: The DMZ's Application Gateway }
+    apim: { tier: presentation, holds: API Management's gateway }
+    vdi-brokers: { tier: presentation, holds: The VDI connection brokers and gateways }
+    cds-gateway: { tier: presentation, holds: The cross domain solution's cloud side }
+    pool-platform: { tier: user, holds: The platform engineers' session hosts }
+    pool-developer: { tier: user, holds: The developers' session hosts }
+    pool-ml: { tier: user, holds: The ML engineers' session hosts }
+    pool-cssp: { tier: user, holds: The CSSP analysts' session hosts }
+    pool-vendor: { tier: user, holds: The vendor session hosts, separated from every other pool }
+    image-build: { tier: build, holds: The VDI image build hosts }
+    aks: { tier: application, holds: A cluster's nodes and its pods }
+    workloads: { tier: application, holds: Virtual machines a spoke runs outside its cluster }
+    training: { tier: application, holds: Azure Machine Learning's training compute }
+    agent-tools: { tier: application, holds: The planning agent's tool containers }
+    dns: { tier: infrastructure, holds: The cloud DNS resolvers }
+    private-endpoints: { tier: data, holds: The private endpoints of a spoke's vaults, stores, and databases }
+  spoke_tags: [owner-team, environment, classification]
+  namespace_labels: [kestrel.mil/team, kestrel.mil/environment, kestrel.mil/app]
+  vendor_label: kestrel.mil/payload-vendor
+
 # Each spoke: its team, its environment, which subnet holds an Application Gateway, the
 # flows between its subnets, and the apps in its cluster. serves names the system
 # description component a flow or app belongs to.

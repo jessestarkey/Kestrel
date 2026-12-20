@@ -36,3 +36,12 @@
           ansible.windows.win_file:
             path: C:\Windows\Temp\WindowsDefenderATPOnboardingScript.cmd
             state: absent
+
+# DI-5.5.3 to DI-5.5.5. The tag places the host in its Defender device group. Windows
+# reads one tag from this value and syncs it daily.
+- name: Tag the host with its Defender device group
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows Advanced Threat Protection\DeviceTagging
+    name: Group
+    data: "{{ defender_endpoint_device_tag | trim }}"
+    type: string

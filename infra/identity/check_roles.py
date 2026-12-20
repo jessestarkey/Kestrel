@@ -31,7 +31,8 @@ The rules:
       refuses, and names the ones it leaves out. A Splunk role imports no other role and
       writes to named apps only, and a SOAR role runs only playbooks in named
       repositories and edits no playbook code. A custom role is held by a group or by a
-      named pipeline, never both. ID-4.1.2.
+      named pipeline, never both. A Defender role changes no setting or role and reaches
+      named device groups only. ID-4.1.2.
 
 Run from the repository root: python infra/identity/check_roles.py [register]
 """
@@ -169,6 +170,7 @@ for g in groups:
 REFUSED = {
     'splunk': {'admin_all_objects', 'edit_roles', 'edit_user', 'change_authentication', 'delete_by_keyword', 'can_delete', 'rest_apps_management', 'edit_server', 'restart_splunkd', 'install_apps'},
     'soar': {'Playbooks Edit', 'Playbooks Edit Code', 'Playbooks Delete', 'Assets Edit', 'Assets Delete', 'Apps Edit', 'Administration'},
+    'defender': {'Authorization (Manage)', 'Core security settings (Manage)', 'Detection tuning (Manage)', 'System settings (Manage)'},
 }
 gaps = {gap['need']: gap for gap in reg.get('gaps', [])}
 for need, gap in gaps.items():
@@ -191,6 +193,9 @@ for key, c in custom.items():
         given = {f'{obj} {p}' for obj, ps in c.get('permissions', {}).items() for p in ps}
         if given & REFUSED['soar'] or not c.get('repositories') or '*' in c['repositories']:
             errors.append(f'{key}: a SOAR custom role runs playbooks from named repositories only and edits no playbook')
+    if platform == 'defender':
+        if set(c.get('permissions', [])) & REFUSED['defender'] or not c.get('device_groups'):
+            errors.append(f'{key}: a Defender custom role changes no setting and reaches named device groups only')
     holders = [g['group'] for g in groups if key in g['roles']]
     if bool(holders) == bool(c.get('held_by')):
         errors.append(f'{key}: is held by a group or by a named pipeline, never both or neither')

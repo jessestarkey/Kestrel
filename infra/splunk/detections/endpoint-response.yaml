@@ -1,0 +1,66 @@
+# Detections for endpoint response. DI-5.5.3 to DI-5.5.5, under infra/endpoint/response.yaml
+# and IRP Section 5.
+#
+# The hourly endpoint response job on the key import host exports Defender for Endpoint's
+# machine actions and machines, and response_actions.py writes one line per action and
+# one per finding. Each run repeats the last eight days of actions, so a search counts an
+# action once by its id.
+detections:
+  - name: Response action on a Tier 0 host outside the Tier 0 administrators
+    description: Someone other than a Tier 0 administrator account took a response action on a host in the Tier 0 device group or in Ungrouped devices. Only the Tier 0 administrators act there, from a privileged access workstation, so the role scoping has failed or a playbook reached Tier 0. The ISSM reviews the action with the Tier 0 administrators at once. DI-5.5.3 to DI-5.5.5.
+    search: >-
+      index=os sourcetype="kestrel:endpoint:response" kind=finding finding="tier0-action"
+      | stats count min(_time) AS first max(_time) AS last values(type) AS actions values(requestor) AS requestors BY host device_group
+    severity: critical
+    security_domain: access
+    schedule: "10 * * * *"
+    earliest: -2h
+    suppress_fields: [host]
+    drilldown:
+      name: The host's response actions over the last week
+      search: index=os sourcetype="kestrel:endpoint:response" kind=action host="$host$" earliest=-7d | dedup id
+
+  - name: Host isolation nearing automatic release
+    description: A host has been isolated for six days or more. Microsoft releases an isolation on its own after seven, so the incident lead either confirms the release criteria in CMP Section 7 and releases it, or isolates it again before Microsoft does. DI-5.5.4.
+    search: >-
+      index=os sourcetype="kestrel:endpoint:response" kind=finding finding="isolation-ageing"
+      | stats latest(isolated_days) AS isolated_days latest(releases_in_days) AS releases_in_days latest(requestor) AS isolated_by BY host
+    severity: high
+    security_domain: endpoint
+    schedule: "15 * * * *"
+    earliest: -2h
+    suppress_fields: [host]
+    drilldown:
+      name: The host's isolations and releases over the last two weeks
+      search: index=os sourcetype="kestrel:endpoint:response" kind=action host="$host$" type IN ("Isolate", "Unisolate") earliest=-14d | dedup id
+
+  - name: Onboarded host outside the response device groups
+    description: An onboarded host sits in Ungrouped devices or in a device group the response baseline does not have, so its GROUP tag is missing or wrong. Ungrouped devices are treated as Tier 0, so the EDR Responders cannot act on the host until the Platform Team re-runs onboarding to tag it. DI-5.5.3 to DI-5.5.5.
+    search: >-
+      index=os sourcetype="kestrel:endpoint:response" kind=finding finding IN ("ungrouped", "unknown-group")
+      | stats latest(_time) AS last values(device_group) AS device_group values(tags) AS tags BY host finding
+    severity: medium
+    security_domain: endpoint
+    schedule: "20 */4 * * *"
+    earliest: -4h
+    suppress_fields: [host]
+    drilldown:
+      name: The host's response records over the last week
+      search: index=os sourcetype="kestrel:endpoint:response" host="$host$" earliest=-7d
+
+  - name: Endpoint response job stale
+    description: The hourly endpoint response job has not recorded a run in three hours, so response actions on hosts and ageing isolations are going unwatched. The Platform Team restores the job in Ansible Automation Platform. DI-5.5.4.
+    search: >-
+      | makeresults
+      | append [ search index=os sourcetype="kestrel:endpoint:response" kind=run earliest=-24h | stats max(_time) AS last_run ]
+      | stats max(last_run) AS last_run
+      | eval age_hours=round((now() - coalesce(last_run, 0)) / 3600, 1)
+      | where age_hours > 3
+    severity: medium
+    security_domain: audit
+    schedule: "40 * * * *"
+    earliest: -24h
+    suppress_fields: [last_run]
+    drilldown:
+      name: The job's runs over the last day
+      search: index=os sourcetype="kestrel:endpoint:response" kind=run earliest=-24h

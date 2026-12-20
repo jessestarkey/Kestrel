@@ -180,3 +180,45 @@ segments:
     range: 10.40.21.0/24
     holds: Nothing, unless the AO re-dates CCSD tailoring action 3
     managed_interface: os2 ground segment firewall
+
+# Segmentation enforcement testing. NE-1.5.6, under CMP Section 8.
+#
+# Twice a year the Platform Team, with the Security Team, places a probe in each source
+# group and runs infra/network/segmentation_probe.py against every path below. Each path
+# must be refused. A probe counts a path refused only when its connection times out,
+# because the firewalls and network security groups drop what they deny. A connection
+# the target host refuses still proves the path is open. Each open path becomes a
+# finding in the cycle's record and a POA&M item, and its rule or topology defect is
+# fixed through the change process. The penetration testers try the vendor split and the
+# dev/test to prod deny again at every engagement, under AP-3.
+#
+# A source or target is a spoke's subnet (spoke/subnet), a segment above, or outside,
+# which is the testing provider's listener for the cycle, an uncategorized address
+# outside every allow list. check is how segmentation_probe.py --check holds the list
+# to flows.yaml and the rule base.
+validation:
+  cycle: Periodic (Semi-Annual)
+  team: Platform Team, with the Security Team
+  ports: { ssl: 443, ssh: 22, dns: 53, app: 8080, postgres: 5432, smb: 445 }
+  paths:
+    # The vendor split, both ways, in both environments and into the data lakes.
+    - { id: vendor-a-to-b-prod, kind: vendor-split, from: [mt1-prod/aks, mt1-prod/workloads], to: mt2-prod/private-endpoints, ports: [ssl, postgres] }
+    - { id: vendor-b-to-a-prod, kind: vendor-split, from: [mt2-prod/aks, mt2-prod/agent-tools], to: mt1-prod/private-endpoints, ports: [ssl, postgres] }
+    - { id: vendor-a-to-b-devtest, kind: vendor-split, from: [mt1-devtest/aks, mt1-prod/aks], to: mt2-devtest/private-endpoints, ports: [ssl] }
+    - { id: vendor-b-to-a-devtest, kind: vendor-split, from: [mt2-devtest/aks, mt2-prod/aks], to: mt1-devtest/private-endpoints, ports: [ssl] }
+    - { id: vendor-a-to-b-cross-env, kind: vendor-split, from: [mt1-devtest/aks, mt1-prod/aks], to: mt2-prod/aks, ports: [ssl, app] }
+    - { id: vendor-b-to-a-cross-env, kind: vendor-split, from: [mt2-devtest/aks, mt2-prod/aks], to: mt1-prod/aks, ports: [ssl, app] }
+    - { id: vendor-a-to-b-lake, kind: vendor-split, from: [mt1-prod/aks, mt1-devtest/aks], to: dc-mt2-data-lake, ports: [ssl, smb] }
+    - { id: vendor-b-to-a-lake, kind: vendor-split, from: [mt2-prod/aks, mt2-devtest/aks], to: dc-mt1-data-lake, ports: [ssl, smb] }
+    # Dev/test to prod, outside F25's shared services.
+    - { id: devtest-to-mt1-prod, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, mt1-devtest/aks, mt2-devtest/aks], to: mt1-prod/private-endpoints, ports: [ssl] }
+    - { id: devtest-to-mt2-prod, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, mt1-devtest/aks, mt2-devtest/aks], to: mt2-prod/private-endpoints, ports: [ssl] }
+    - { id: devtest-to-ml-prod, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, ml-devtest/training, mt1-devtest/aks, mt2-devtest/aks], to: ml-prod/private-endpoints, ports: [ssl] }
+    - { id: devtest-to-plat-prod-clusters, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, mt1-devtest/aks, mt2-devtest/aks], to: plat-prod/aks, ports: [ssl, app] }
+    - { id: devtest-to-tier0, kind: devtest-to-prod, from: [plat-devtest/aks, ml-devtest/aks, mt1-devtest/aks, mt2-devtest/aks], to: dc-tier0, ports: [ssl, smb] }
+    # Data egress along paths the boundary must refuse.
+    - id: exfiltration
+      kind: exfiltration
+      from: [dmz/edge, vdi/pool-vendor, vdi/pool-developer, plat-prod/aks, plat-devtest/aks, ml-prod/aks, ml-devtest/aks, ml-devtest/training, mt1-prod/aks, mt1-devtest/aks, mt2-prod/aks, mt2-prod/agent-tools, mt2-devtest/aks, recovery-keys/private-endpoints, dc-mt1-data-lake, dc-mt2-data-lake, dc-ml-training-zone, dc-app-hosts]
+      to: outside
+      ports: [ssl, ssh, dns]

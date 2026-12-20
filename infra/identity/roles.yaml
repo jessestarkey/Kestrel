@@ -46,7 +46,7 @@ platform_roles:
     - { role: Groups Administrator, id: fdd7a751-b60b-444a-984c-02652fe8fa1c, adopted: true, tier: tier1, access: admin }
     - { role: Authentication Administrator, id: c4e39bd9-1100-46d3-8c65-fb160da0071f, adopted: true, tier: tier1, access: admin }
     - { role: Helpdesk Administrator, id: 729827e3-9c14-49f7-bb1b-9608f156bbb8, adopted: false, reason: "KESTREL users sign in with certificates, so no one needs a password-reset role" }
-    - { role: Security Operator, id: 5f2222b1-57c3-48ba-8ad5-d4759f1fde6f, adopted: true, tier: tier1, access: admin }
+    - { role: Security Operator, id: 5f2222b1-57c3-48ba-8ad5-d4759f1fde6f, adopted: false, reason: "A directory role reaches every Defender device group, Tier 0 included, so the endpoint responders hold Defender custom roles scoped to their device groups instead (DI-5.5)" }
     - { role: Global Reader, id: f2ef992c-3afb-46b9-b7cf-a126ee74c451, adopted: true, tier: tier1, access: read }
     - { role: Security Reader, id: 5d6b6bb7-de71-4623-b4af-96380a352509, adopted: true, tier: tier1, access: read }
     - { role: Reports Reader, id: 4a5d8f65-41da-4de4-8968-e035b65339cf, adopted: true, tier: tier1, access: read }
@@ -110,6 +110,8 @@ security_exceptions:
 # Needs no built-in role fits. Each names the custom role that fills it. ID-4.1.2.
 gaps:
   - { need: "Run containment playbooks", reason: "Splunk SOAR's built-in roles either run every playbook and edit them, or only view", filled_by: soar/KESTREL Containment Operator }
+  - { need: "Take endpoint response actions in some device groups only", reason: "Every Entra directory role that takes response actions in Defender for Endpoint reaches every device group, Tier 0 included", filled_by: defender/KESTREL Endpoint Responder }
+  - { need: "Take endpoint response actions on Tier 0 hosts only from a privileged access workstation", reason: "No built-in role is scoped to the Tier 0 device group alone", filled_by: defender/KESTREL Tier 0 Endpoint Responder }
   - { need: "Deploy detection rules only through the pipeline", reason: "GitLab Developer reaches the detection project, but no built-in Splunk role writes detections without also reaching every other app", filled_by: splunk/kestrel_detection_deployer }
 
 # Custom privileged roles, built only for the gaps above. ID-4.1.2, under AMP Section 5.
@@ -122,7 +124,24 @@ gaps:
 #   - The SOAR role is created in Splunk SOAR's Roles and Permissions page from this entry
 #     when SOAR is deployed under RS-3.1. Its repository permission lets a member run any
 #     playbook in the containment repository and no other.
+#   - The Defender roles are created in Defender XDR's unified RBAC from these entries, each
+#     scoped to the device groups infra/endpoint/response.yaml names for it. DI-5.5.
 custom_roles:
+  defender:
+    - role: KESTREL Endpoint Responder
+      fills: Take endpoint response actions in some device groups only
+      tier: tier1
+      access: admin
+      permissions: [Security data basics (Read), Alerts (Manage), Response (Manage), Basic live response (Manage), Advanced live response (Manage)]
+      device_groups: [KESTREL Production, KESTREL Non-Production]
+      left_out: [Authorization (Manage), Core security settings (Manage), Detection tuning (Manage), System settings (Manage), File collection (Manage)]
+    - role: KESTREL Tier 0 Endpoint Responder
+      fills: Take endpoint response actions on Tier 0 hosts only from a privileged access workstation
+      tier: tier0
+      access: admin
+      permissions: [Security data basics (Read), Alerts (Manage), Response (Manage), Basic live response (Manage), Advanced live response (Manage)]
+      device_groups: [KESTREL Tier 0, Ungrouped devices (default)]
+      left_out: [Authorization (Manage), Core security settings (Manage), Detection tuning (Manage), System settings (Manage), File collection (Manage)]
   splunk:
     - role: kestrel_detection_deployer
       fills: Deploy detection rules only through the pipeline
@@ -153,7 +172,7 @@ groups:
   # Tier 0
   - { group: KESTREL Tier 0 Identity Administrators, object_id: 00000000-0000-0000-0000-00000000a200, tier: tier0, team: Tier 0, jit: pim-group, surfaces: [tenant],
       scope: "The tenant, and the Tier 0 administrative unit for the unit-scoped roles",
-      roles: [entra/Privileged Role Administrator, entra/Privileged Authentication Administrator, entra/Conditional Access Administrator, entra/Hybrid Identity Administrator, entra/Security Administrator, entra/Application Administrator, entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator, azure/Owner, azure/User Access Administrator] }
+      roles: [entra/Privileged Role Administrator, entra/Privileged Authentication Administrator, entra/Conditional Access Administrator, entra/Hybrid Identity Administrator, entra/Security Administrator, entra/Application Administrator, entra/User Administrator, entra/Groups Administrator, entra/Authentication Administrator, azure/Owner, azure/User Access Administrator, defender/KESTREL Tier 0 Endpoint Responder] }
   # The custodians also hold the vaulted Veeam Security Administrator account, so the
   # second person on a destructive backup operation sits outside the backup operators.
   # RC-2.1.2.
@@ -197,7 +216,7 @@ groups:
       roles: [entra/Global Reader, entra/Security Reader, entra/Reports Reader, azure/Reader, azure/Security Reader, azure/Log Analytics Reader, aks/Azure Kubernetes Service RBAC Reader, cyberark/Auditors, splunk/user] }
   - { group: KESTREL CSSP Readers, object_id: 00000000-0000-0000-0000-00000000a231, tier: tier1, team: CSSP, jit: standing, surfaces: [tenant, security-platform],
       roles: [azure/Reader, azure/Security Reader, azure/Log Analytics Reader, splunk/user] }
-  - { group: KESTREL EDR Responders, object_id: 00000000-0000-0000-0000-00000000a232, tier: tier1, team: Security Team, jit: pim-group, exception: edr-responder, surfaces: [tenant], roles: [entra/Security Operator] }
+  - { group: KESTREL EDR Responders, object_id: 00000000-0000-0000-0000-00000000a232, tier: tier1, team: Security Team, jit: pim-group, exception: edr-responder, surfaces: [tenant], roles: [defender/KESTREL Endpoint Responder] }
   - { group: KESTREL Logging Administrators, object_id: 00000000-0000-0000-0000-00000000a233, tier: tier1, team: Security Team, jit: cyberark, exception: logging-admin, surfaces: [security-platform], roles: [splunk/admin, cyberark/Safe user] }
   - { group: KESTREL Detection Engineers, object_id: 00000000-0000-0000-0000-00000000a234, tier: tier1, team: Security Team, jit: standing, exception: detection-content, surfaces: [security-platform], scope: "The detection content project, whose pipeline deploys the rules", roles: [gitlab/Developer] }
   # Containment, from the containment playbook repository only. Each member activates the

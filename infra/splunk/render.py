@@ -399,6 +399,7 @@ def render():
              'kestrel:inventory:orphans': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:mdatp:health': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'kestrel:endpoint:discovery': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
+             'kestrel:endpoint:response': {'KV_MODE': 'json', 'SHOULD_LINEMERGE': 'false', 'TIME_PREFIX': '"time": "', 'TIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ'},
              'nshield:audit': {'SHOULD_LINEMERGE': 'false'},
              # Artifactory's webhook events. DE-2.3.3. The payload carries no time, so each
              # record takes the time the collector receives it.
@@ -520,12 +521,23 @@ def render():
     rows = sorted({(e['direction'], e['protocol'], int(e['port'])) for e in ppsm['entries'] if e['boundary'] != 'circuits'})
     files['kestrel_detections/lookups/kestrel_ppsm.csv'] = 'direction,transport,dest_port,registered\n' + ''.join(
         f'{d},{t},{p},yes\n' for d, t, p in rows)
+    # Every allow rule the segmentation enforces, which the unused rule detection reads:
+    # each spoke's network security group rules and the hub firewalls' rule base. NE-1.5.4,
+    # from infra/network/nsg-rules.yaml and rulebase.yaml.
+    net = os.path.join(HERE, '..', 'network')
+    nsg = yaml.safe_load(open(os.path.join(net, 'nsg-rules.yaml'), encoding='utf-8'))
+    rules = sorted({(f'nsg-{sp}', r['name']) for sp, rs in nsg.items() for r in rs
+                    if r.get('access', 'Allow') == 'Allow' and r.get('cites') != 'platform'})
+    rules += sorted(('panorama', r['name']) for r in yaml.safe_load(open(os.path.join(net, 'rulebase.yaml'), encoding='utf-8'))['rules']
+                    if r.get('action') == 'allow')
+    files['kestrel_detections/lookups/kestrel_segmentation_rules.csv'] = 'device,rule,approved\n' + ''.join(f'{d},{r},yes\n' for d, r in rules)
     files['kestrel_detections/default/transforms.conf'] = HEAD + stanza('kestrel_backup_jobs', {'filename': 'kestrel_backup_jobs.csv'}) + stanza(
         'kestrel_npe_grants', {'filename': 'kestrel_npe_grants.csv'}) + stanza(
         'kestrel_endpoint_subnets', {'filename': 'kestrel_endpoint_subnets.csv', 'match_type': 'CIDR(cidr)'}) + stanza(
         'kestrel_ot_devices', {'filename': 'kestrel_ot_devices.csv'}) + stanza(
         'kestrel_ppsm', {'filename': 'kestrel_ppsm.csv'}) + stanza(
-        'kestrel_tier0_hosts', {'filename': 'kestrel_tier0_hosts.csv', 'match_type': 'WILDCARD(host)', 'max_matches': 1})
+        'kestrel_tier0_hosts', {'filename': 'kestrel_tier0_hosts.csv', 'match_type': 'WILDCARD(host)', 'max_matches': 1}) + stanza(
+        'kestrel_segmentation_rules', {'filename': 'kestrel_segmentation_rules.csv'})
 
     # Reports, dashboards, and the lookups the network and data detections read, from
     # views.py. NE-3.1.2, NE-3.5.2, DE-2.6.2, DE-2.7.4, DE-2.7.5, and DA-1.4.2.

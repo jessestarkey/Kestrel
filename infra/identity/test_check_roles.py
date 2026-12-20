@@ -10,7 +10,8 @@ ORIG = open(os.path.join(HERE, 'roles.yaml'), encoding='utf-8').read()
 CASES = {
     'a refused role with no reason': ('adopted: false, reason: "Application Administrator already covers app registrations, so a second overlapping role adds nothing" }', 'adopted: false }'),
     'an adopted role with a malformed ID': ('id: e8611ab8-c189-46e8-94e1-60213ab1f814', 'id: e8611ab8'),
-    'a group holding a refused role': ('roles: [entra/Security Operator] }', 'roles: [entra/Security Operator, entra/Global Administrator] }'),
+    'a group holding a refused role': ('roles: [defender/KESTREL Endpoint Responder] }', 'roles: [defender/KESTREL Endpoint Responder, entra/Global Administrator] }'),
+    'a Defender role changing tamper protection': ('permissions: [Security data basics (Read), Alerts (Manage), Response (Manage), Basic live response (Manage), Advanced live response (Manage)]\n      device_groups: [KESTREL Production', 'permissions: [Security data basics (Read), Core security settings (Manage)]\n      device_groups: [KESTREL Production'),
     'an adopted role no group holds': ('aks/Azure Kubernetes Service RBAC Reader, cyberark/Auditors', 'cyberark/Auditors'),
     'the ground segment with no administrator': ('jit: cyberark, surfaces: [ground-segment], roles: [cyberark/Safe user] }', 'jit: cyberark, surfaces: [datacenter], roles: [cyberark/Safe user] }'),
     'a team administering another team\'s spoke': ('surfaces: ["spoke:mt1-prod", "spoke:mt1-devtest"]', 'surfaces: ["spoke:mt1-prod", "spoke:mt2-devtest"]'),

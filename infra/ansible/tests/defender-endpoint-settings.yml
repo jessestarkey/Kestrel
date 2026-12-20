@@ -12,7 +12,18 @@
     template: ../roles/defender_endpoint/templates/mdatp_managed.json.j2
     server: "{{ lookup('ansible.builtin.template', template) | from_json }}"
     vendor: "{{ lookup('ansible.builtin.template', template, template_vars={'kestrel_payload_vendor': true}) | from_json }}"
+    hsm_client: "{{ lookup('ansible.builtin.template', template, template_vars={'defender_endpoint_groups': ['rhel9', 'hsm_clients']}) | from_json }}"
+    devtest_vars: { defender_endpoint_groups: [rhel9], kestrel_environment: devtest }
+    devtest: "{{ lookup('ansible.builtin.template', template, template_vars=devtest_vars) | from_json }}"
   tasks:
+    # DI-5.5.3 to DI-5.5.5, under infra/endpoint/response.yaml.
+    - name: Each host carries the GROUP tag of its Defender device group
+      ansible.builtin.assert:
+        that:
+          - "server.edr.tags == [{'key': 'GROUP', 'value': 'KESTREL-PROD'}]"
+          - "hsm_client.edr.tags == [{'key': 'GROUP', 'value': 'KESTREL-T0'}]"
+          - "devtest.edr.tags == [{'key': 'GROUP', 'value': 'KESTREL-NONPROD'}]"
+
     - name: A server runs the engine in real time with behavior monitoring
       ansible.builtin.assert:
         that:

@@ -27,20 +27,15 @@ tenant:
   # Windows host, and Microsoft offers Linux only an audit mode, on by default. The Tier 0
   # administrators own the setting through Security Administrator, and a change needs a
   # change record the Security Team approves (CMP Sections 2 and 7). Any other group whose
-  # role can change it is listed with the reason it still can.
+  # role can change it is listed with the reason it still can. None is today: the
+  # endpoint responders hold a Defender custom role that leaves out Core security
+  # settings (response.yaml), in place of Security Operator.
   tamper_protection:
     windows: on
     linux: audit
     owner: KESTREL Tier 0 Identity Administrators
     change_approval: Security Team
-    interim_holders:
-      - group: KESTREL EDR Responders
-        role: entra/Security Operator
-        reason: >-
-          Microsoft grants Security Operator the core security settings permission that
-          changes tamper protection. A Defender unified RBAC role for the responders,
-          without that permission, replaces it under ID-4.1.2. Until then the tamper
-          protection detection in Splunk raises a finding on any change.
+    interim_holders: []
 
   # DI-5.4.9. Device discovery from the onboarded hosts, which finds devices on their
   # networks that carry no sensor. Standard discovery probes as well as listens. Networks

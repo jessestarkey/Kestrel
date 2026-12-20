@@ -1,0 +1,30 @@
+---
+# Applies allow-listing, device control, camera and microphone control, and the browser
+# extension allowlist. DI-5.1.2 to DI-5.1.5, under infra/endpoint/execution-control.yaml.
+# Run from infra/ansible: ansible-playbook set-execution-control.yml
+#
+# Each server and privileged access workstation the sensor reaches takes it when
+# provisioned and after each change to the register, and the role picks its tasks by
+# operating system. The VDI image applies the same Windows settings in
+# images/vdi/harden-vdi.ps1, since that image is not built with Ansible.
+- name: Apply execution and device control
+  hosts:
+    - rhel9
+    - domain_controllers
+    - adfs_servers
+    - directory_sync_servers
+    - hsm_clients
+    - privileged_access_workstations
+    - configmgr_site_servers
+    - cyberark_pvwa
+    - cyberark_vaults
+    - veeam_backup_servers
+    - splunk_search_heads
+    - splunk_cluster_manager
+    - splunk_indexers
+    - splunk_deployment_server
+    - splunk_heavy_forwarders
+    - postgresql_servers
+  become: "{{ ansible_connection | default('ssh') != 'psrp' }}"
+  roles:
+    - execution_control
