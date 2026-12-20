@@ -17,8 +17,8 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.11 |
-| Date | 2028-09-11 |
+| Charter Version | 0.12 |
+| Date | 2028-10-18 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, the intelligence mission leads, and Fleet Operations' operations lead |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -40,6 +40,7 @@ The risk register, the Security Assessment Plan, the SAR, the RAR, and the POA&M
 | 0.9 | 2028-07-18 | PMO ISSE | Replaced the worked examples and the training paragraph in Section 1 |
 | 0.10 | 2028-08-05 | PMO ISSE | Recorded the full business impact analysis and its review in Section 6 |
 | 0.11 | 2028-09-11 | PMO ISSE | Added the threat intelligence program and its analyst function to Section 3 |
+| 0.12 | 2028-10-18 | PMO ISSE | Approved Section 5, the remediation ranking model, built on the VPMP tiers, with its weekly forum and quarterly recalibration |
 
 ---
 
@@ -322,7 +323,7 @@ If the entitled role is unavailable, the request waits, as Section 2 sets out.
 | 2. Risk Appetite, Tolerance, and Acceptance-Authority Tiering | The AO | Approved 2028-03-01 |
 | 3. Threat Intelligence Program Charter | The ISSM | Pending |
 | 4. Threat Landscape Monitoring and Reporting | The ISSM, reported to the steering committee | Pending |
-| 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Approved DATE-PENDING, under [CCB-PENDING](Configuration-Control-Board-Decision-Log) |
+| 5. Enterprise Remediation Ranking Model | The PMO ISSE, with the weekly forum | Approved 2028-10-18, under [CCB-2027-146](Configuration-Control-Board-Decision-Log) |
 | 6. Business Impact Analysis Methodology and Impact Ratings | The program manager | Approved 2027-11-19 |
 
 **Circulated To:** every team lead, the Security Team, the steering committee, the intelligence mission leads, Fleet Operations, and IT Operations.

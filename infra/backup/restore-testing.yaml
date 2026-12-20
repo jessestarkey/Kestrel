@@ -51,6 +51,9 @@ fleet:
 # One year of quarters. Every quarter samples each objective. A quarter that opens after
 # the demo clock may name a system still planned, and the quarter's cycle fails if it is
 # not in place by then. full marks the yearly full restores.
+# 2028-Q4 opened with no 7d system in place, since the dev/test spokes, the training zone,
+# and the vulnerability scanners are all still planned, so it samples no 7d system. The
+# dev/test spokes are restored in 2029-Q3 instead.
 quarters:
   - quarter: 2028-Q4
     opens: 2028-10-01
@@ -60,7 +63,6 @@ quarters:
       - { system: Documentation platform, kind: sample, procedure: Restoring Confluence's database and shared home }
       - { system: Data center fabric controller, kind: sample, procedure: Importing the fabric's configuration export }
       - { system: Edge services, kind: sample, procedure: Rebuilding the DMZ edge from code }
-      - { system: Dev/test spokes, kind: sample, procedure: Rebuilding a dev/test spoke and its snapshots }
   - quarter: 2029-Q1
     opens: 2029-01-01
     samples:

@@ -85,6 +85,7 @@ risks:
     status: treating
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: Entered from the POA&M because the slip puts ATO condition C2 at risk. The backup milestone is due 2028-09-30 }
+      - { date: 2028-09-30, by: Owen Pritchard, status: treating, note: The backup milestone slipped a second time, to 2028-11-15, and the ISSM escalated it to the government AO. Condition C2's 2028-12-31 date holds }
   - id: RISK-2028-002
     risk: Six cryptographic uses name no validated module, so a weak implementation could protect CUI without KESTREL knowing
     source: { route: poam, ref: POAM-2028-003 }
@@ -103,6 +104,7 @@ risks:
     status: treating
     updates:
       - { date: 2028-09-28, by: Kendra Voss, status: treating, note: The estate scan that names each module is due 2028-10-12 }
+      - { date: 2028-10-12, by: Kendra Voss, status: treating, note: No product confirmation arrived, so the milestone and findings CF-2028-001 to CF-2028-008 moved to 2028-11-15. The completion date holds }
   - id: RISK-2028-003
     risk: Ten products run without a reviewed threat model, so a design flaw in any of them could reach production unexamined
     source: { route: poam, ref: POAM-2028-004 }
@@ -139,6 +141,7 @@ risks:
     status: treating
     updates:
       - { date: 2028-09-28, by: Owen Pritchard, status: treating, note: The model is re-run against the controls built since March by 2028-10-15 }
+      - { date: 2028-10-15, by: Owen Pritchard, status: treating, note: The re-run moved to 2028-11-06. POAM-2028-005 now also carries PLAT-1218 and PLAT-1220, which passed 2028-09-30, and still completes by 2028-11-30 }
   - id: RISK-2028-005
     risk: A host that reaches the Confluence shared home's private endpoint can mount the NFS share without authenticating
     source: { route: architecture-risk, ref: TM-001 stkestrelconfhomeva }
@@ -214,7 +217,7 @@ risks:
     updates:
       - { date: 2028-09-28, by: Kendra Voss, status: accepted, note: Above the mission data tier's carried bands, so the AO holds it. PLAT-1219 records the disposition }
       - { date: 2028-09-29, by: Kendra Voss, status: accepted, note: Now carries the Confluence threat model's design detail, under CCB-2027-142, and is reviewed by its acceptance's expiry on 2028-09-30 }
-      - { date: DATE-PENDING, by: Kendra Voss, status: closed, note: PLAT-1219 recorded the gateway's disposition as prohibited in IRP Section 5 and on its Assets record. The AO closed ACC-2028-003, and the threat model marks the finding mitigated }
+      - { date: 2028-09-30, by: Kendra Voss, status: closed, note: PLAT-1219 recorded the gateway's disposition as prohibited in IRP Section 5 and on its Assets record. The AO closed ACC-2028-003, and the threat model marks the finding mitigated }
   - id: RISK-2028-008
     risk: A vulnerability found in PostgreSQL 15 after its end of life gets no community fix, so the automation controller's database could stay exposed until the upgrade
     source: { route: risk-acceptance, ref: ACC-2028-004 }
@@ -233,3 +236,21 @@ risks:
     status: accepted
     updates:
       - { date: 2028-09-28, by: Marisol Vega, status: accepted, note: The Ansible Automation Platform upgrade retires it }
+  - id: RISK-2028-009
+    risk: A Windows vulnerability published after 25H2's end of support gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it
+    source: { route: risk-acceptance, ref: ACC-2028-005 }
+    controls: [SA-22, SI-2]
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    treatment: accept
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    program_owned: true
+    acceptance: ACC-2028-005
+    opened: 2028-10-06
+    review_date: 2029-03-31
+    status: accepted
+    updates:
+      - { date: 2028-10-06, by: Owen Pritchard, status: accepted, note: The move to the next Windows 11 Enterprise annual release retires it, due 2028-11-30 }

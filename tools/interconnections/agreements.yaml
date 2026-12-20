@@ -66,9 +66,11 @@ agreements:
     notification: Each side tells the other of a compromise affecting released data within 24 hours.
     signatories: [Dana Whitfield, Partner Nation A's designated official (Notional)]
     status: drafted
-    # Moved from 2028-06-10 on 2028-06-30. The partner has not countersigned, and the partner
-    # reader role is still pending, so the gate below keeps every partner user out meanwhile.
-    needed_by: 2028-09-30
+    # Moved from 2028-06-10 on 2028-06-30, and again from 2028-09-30 on 2028-09-30. The partner
+    # has not countersigned, since its national legal review of the release terms is still open
+    # (Notional). Dana Whitfield raised it with the partner's designated official, and the gate
+    # below keeps every partner user out meanwhile.
+    needed_by: 2028-12-31
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation A can sign in, until the MOA is signed.
 
@@ -88,9 +90,11 @@ agreements:
     notification: Each side tells the other of a compromise affecting released data within 24 hours.
     signatories: [Dana Whitfield, Partner Nation B's designated official (Notional)]
     status: drafted
-    # Moved from 2028-06-10 on 2028-06-30. The partner has not countersigned, and the partner
-    # reader role is still pending, so the gate below keeps every partner user out meanwhile.
-    needed_by: 2028-09-30
+    # Moved from 2028-06-10 on 2028-06-30, and again from 2028-09-30 on 2028-09-30. The partner
+    # has not countersigned, since its national legal review of the release terms is still open
+    # (Notional). Dana Whitfield raised it with the partner's designated official, and the gate
+    # below keeps every partner user out meanwhile.
+    needed_by: 2028-12-31
     owner: Program Office, with the foreign disclosure officer
     gate: The partner's root certificate stays out of the edge's trust store, so no one from Partner Nation B can sign in, until the MOA is signed.
 

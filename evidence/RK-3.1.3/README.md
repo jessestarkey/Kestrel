@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-3.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [RK-3.1](https://github.com/jessestarkey/Kestrel/issues/1556) |
+| Issue | [#1559](https://github.com/jessestarkey/Kestrel/issues/1559) |
 | Performed by | Program Office (PMO ISSE) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-4 (partial) |
 
 ## What Was Done
@@ -26,4 +26,4 @@ The PMO ISSE recalibrates the model each quarter, first by 2029-03-31. Each reca
 
 ## How It Was Verified
 
-- The check fails when a recalibration is overdue, a record omits what it read, a change does not raise the version and re-rank the backlog, or three deviations in one direction go 30 days without a recalibration. Its test rejects each, with dates built from the demo clock.
+- The check fails when a recalibration is overdue, a record omits what it read, or a change does not raise the version and re-rank the backlog. It also fails when three deviations in one direction go 30 days without a recalibration. Its test rejects each, with dates built from the demo clock.

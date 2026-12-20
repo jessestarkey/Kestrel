@@ -5,7 +5,8 @@ The rules:
       cryptographic inventory entry it concerns, a severity, the date it was found, and a
       disposition of remediate or mitigation.
   (2) A remediation names its owner and action, and is due no later than its severity
-      allows. An open remediation past its due date on the clock fails.
+      allows, unless an open POA&M item carries it past that limit. An open remediation
+      past its due date on the clock fails.
   (3) A mitigation names a mitigation in the inventory for the same entry, so the use
       joins the inventory's reviewed exception population.
   (4) Every inventory entry whose module is unidentified has an open module finding, and
@@ -36,6 +37,8 @@ clock = dt.date.fromisoformat(json.load(open(os.path.join(ROOT, 'tools', 'clock.
 entries = {e['id']: e for e in inv['entries']}
 mitigations = {m['id']: m for m in inv.get('mitigations') or []}
 due_days = reg.get('due_days') or {}
+# A remediation that misses its severity's limit goes on the POA&M, which then owns its date.
+poam = {i['id'] for i in load('tools', 'poam', 'poam.yaml')['items'] if i.get('status') != 'Completed'}
 errors = []
 
 
@@ -64,7 +67,7 @@ for f in findings:
             errors.append(f'{where}: a remediation names its owner, its action, and its due date')
             continue
         limit = day(f['found']) + dt.timedelta(days=due_days[f['severity']])
-        if day(f['due']) > limit:
+        if day(f['due']) > limit and f.get('poam') not in poam:
             errors.append(f'{where}: is due {f["due"]}, later than its {f["severity"]} severity allows ({limit})')
         if not closed and day(f['due']) < clock:
             errors.append(f'{where}: its remediation was due {f["due"]} and is still open')

@@ -17,8 +17,8 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| IRP Version | 1.6 |
-| Date | 2028-09-29 |
+| IRP Version | 1.7 |
+| Date | 2028-10-18 |
 | Prepared By | KESTREL ISSM, with Fleet Operations, the ML Team, the CSSP, the PSO, and program counsel |
 | Approved By | Configuration Control Board, chaired by the chief engineer, for the interim IRP |
 | Source SADD Version | 1.0 |
@@ -38,6 +38,7 @@ This plan governs how KESTREL responds to an adversary, from declaring an incide
 | 1.4 | 2028-08-24 | KESTREL ISSM | Added data service threat findings to Section 2 |
 | 1.5 | 2028-09-11 | KESTREL ISSM | Recorded the first annual review. Added business impact ratings, the lost aircraft type, and the response runbooks to Section 2, and CSSP advisories and assistance to Section 8 |
 | 1.6 | 2028-09-29 | KESTREL ISSM | Added provider security contacts to Section 3, the actions taken before an analyst reads a finding to Section 5, and exercises and the improvement register to Section 7 |
+| 1.7 | 2028-10-18 | KESTREL ISSM | Rewrote declaring an incident and added investigating an incident to Section 2, and added the asset containment dispositions to Section 5 |
 
 **Handling.** This plan would help an adversary who obtained it, since it names who acts, how fast, and through which channels. It is marked CUI and kept in a restricted space in KESTREL's Confluence, readable only by the circulation list under Approval and editable only by the ISSM and the ISSOs. Printed copies are not made. Confluence's audit log records every view and change, and a copy exported for the CSSP travels only over the encrypted channel in its service agreement.
 
@@ -129,7 +130,7 @@ The record opens with the source findings, their entities, and the discovered ti
 
 The incident record is the master for state, owner, and closure. The ES notable, the SOAR container, the Defender for Cloud finding, and the Defender XDR incident carry its key and follow it in both directions. A platform that closes its copy first is noted on the record, which stays open. The enclave's analyst copies state across by hand at each shift handover, since no connection crosses that boundary.
 
-**Investigating an incident.** *Traces to RS-2.2.1 to RS-2.2.3.* Findings that name one entity inside their severity's suppression window join one record, and a repeat of one detection raises the record's count rather than opening another. A Defender XDR or Defender for Cloud incident with matching entities joins the open record as well. Only the incident lead splits a record. Responders investigate from the KESTREL Investigation Workbench in Splunk Enterprise Security, which shows an entity's records from every index on one UTC clock and what it reached. Each runbook names the [query sets](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/investigation.yaml) it opens first, and each query also runs from the search bar as a macro. A result set that a finding or decision rests on is exported with its search text and job ID to the incident's folder in the evidence store, and its SHA-256 hash goes on the record under Section 4. Where the default logging cannot answer a question, the incident lead asks the component's owner to raise it, which the owner does within 60 minutes. The owner returns it to baseline at closure, and a record with a raise still open cannot close. A raise on a fleet or ground segment system goes to the vendor through Fleet Operations, who must concur.
+**Investigating an incident.** *Traces to RS-2.2.1 to RS-2.2.3.* Findings that name one entity inside their severity's suppression window join one record, and a repeat of one detection raises the record's count rather than opening another. A Defender XDR or Defender for Cloud incident with matching entities joins the open record as well. Only the incident lead splits a record. Responders investigate from the KESTREL Investigation Workbench in Splunk Enterprise Security, which shows an entity's records from every index on one UTC clock and what it reached. Each runbook names the [query sets](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/investigation.yaml) it opens first, and each query also runs from the search bar as a macro. A result set that a finding or decision rests on is exported with its search text and job ID to the incident's folder in the evidence store. Its SHA-256 hash goes on the record under Section 4. Where the default logging cannot answer a question, the incident lead asks the component's owner to raise it, which the owner does within 60 minutes. The owner returns it to baseline at closure, and a record with a raise still open cannot close. A raise on a fleet or ground segment system goes to the vendor through Fleet Operations, who must concur.
 
 **Network and OT anomalies.** The CSSP triages a network or OT anomaly first. Platform Team network engineers adjudicate IT anomalies, and Fleet Operations' OT maintainers adjudicate ground segment ones. The adjudicator saves the Corelight or Nozomi capture to the incident record before the sensor buffer rolls. An anomaly becomes an incident when any of these holds:
 

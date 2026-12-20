@@ -223,7 +223,7 @@ SI-8 is not a gap. The AO removed it in CCSD tailoring action 1, and its one own
 
 **Approved By:** The KESTREL AO approved version 1.0 on 2027-10-16 as KESTREL's design basis, after approving CCSD version 1.1 the same day. The ISSM and the chief engineer reviewed it first.
 
-**Next Review:** 2028-10-16, a year after approval.
+**Next Review:** 2029-10-16. The first annual review was held on 2028-10-16, a year after approval (GV-5.1.3).
 
 **Review Cadence:** Annually, and whenever a revision trigger below occurs.
 

@@ -13,8 +13,8 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AMP Version | 2.12 |
-| Date | 2028-09-11 |
+| AMP Version | 2.13 |
+| Date | 2028-10-18 |
 | Prepared By | KESTREL ISSM, with the Platform Team's Tier 0 administrators and IT Operations |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
 | Source SADD Version | 0.4 |
@@ -55,6 +55,7 @@ This plan consolidates KESTREL's identity assurance levels, authentication and s
 | 2.10 | 2028-08-05 | KESTREL ISSM | Added OT device credentials and the aircraft station certificate profile to Section 3, and the custom privileged roles to Section 5 |
 | 2.11 | 2028-08-24 | KESTREL ISSM | Added exposed secret handling to Section 3, and the training platform access review to Section 6 |
 | 2.12 | 2028-09-11 | KESTREL ISSM | Added physical access convergence to Section 4, tiering violation alerts to Section 10, and the backup approval role to the role catalog |
+| 2.13 | 2028-10-18 | KESTREL ISSM | Corrected Sections 2, 6, and 10 to match the configuration, closing AMPV-2028-001 to 004, and rewrote the compliance verification cross-reference |
 
 ---
 
@@ -534,7 +535,7 @@ AMP Compliance Verification (ID-5.2) holds each value this plan sets three ways:
 
 **On every change.** The [reconciliation](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/amp_reconcile.py) runs in the Validate infrastructure workflow. It fails when a sentence it relies on leaves this plan, or when this plan and the repository disagree with no open variance recording it.
 
-**Each month.** A Tier 0 administrator runs it against four exports, from a privileged access workstation: ScubaGear's provider settings for Entra ID, the entitlement management assignment policies from Microsoft Graph, the CyberArk safes and their members, and the domain password policy. It compares Conditional Access sessions, PIM activation, approval, and eligibility, the disabled methods, the Global Administrator holders, safe rotation and dual control, domain lockout, and access package reviews. The ground control stations' account settings join when the fleet integrates in Phase 3. The ISSM reads each month's variance report, which is attached to that month's cycle issue in Jira.
+**Each month.** A Tier 0 administrator runs it from a privileged access workstation against four exports. They are ScubaGear's provider settings for Entra ID, the entitlement management assignment policies from Microsoft Graph, the CyberArk safes and their members, and the domain password policy. It compares Conditional Access sessions, PIM activation, approval, and eligibility, the disabled methods, the Global Administrator holders, safe rotation and dual control, domain lockout, and access package reviews. The ground control stations' account settings join when the fleet integrates in Phase 3. The ISSM reads each month's variance report, which is attached to that month's cycle issue in Jira.
 
 **AMP-to-Configuration Reconciliation record location:** Each month's variance report, attached to the ID-5.2 cycle issue in Jira.
 

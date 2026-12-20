@@ -53,11 +53,11 @@ person_review:
 # opened in Jira Service Management, so its record ID is filled in once the ISSM scores it.
 residuals:
   - what: Personal details in free text that Presidio scores below its threshold, such as a misspelled name
-    acceptance_request: RACC-PENDING
+    acceptance_request: SEC-2140
   - what: People in imagery a reviewer misses, until the model's recall target is shown
-    acceptance_request: RACC-PENDING
+    acceptance_request: SEC-2141
   - what: Audio, which KESTREL does not collect today, so no technique is set for it
-    acceptance_request: RACC-PENDING
+    acceptance_request: SEC-2142
 
 # AI-2.3.2. The raw staging prefix in the ML training zone holds frames waiting for person
 # review, before any transformation. Only the group below reads or writes it, and the

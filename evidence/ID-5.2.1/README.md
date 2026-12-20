@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-5.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [ID-5.2](https://github.com/jessestarkey/Kestrel/issues/176) |
+| Issue | [#177](https://github.com/jessestarkey/Kestrel/issues/177) |
 | Performed by | Security Team (ISSM), with the Platform Team (Tier 0 administrators) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CA-7 (partial) |
 
 ## What Was Done
@@ -31,4 +31,4 @@ The first run found four places where the AMP said less than the configuration e
 ## How It Was Verified
 
 - The test builds exports that match the repository in each tool's shape and confirms a live run finds nothing. It then catches each of 13 drifts, such as a longer sign-in frequency, a third Global Administrator, dual control removed, and a missing export. It also confirms a stale AMP sentence and an unrecorded disagreement fail the change check.
-- Verified against vendor documentation: ScubaGear's AAD provider export keys (`conditional_access_policies`, `privileged_roles` with `Rules`, `authentication_method`, `privileged_users`) from its source, Microsoft Graph's `signInFrequency` and `persistentBrowser` session controls, and the PIM rule IDs and fields from Microsoft Learn. The CyberArk Safes and Safe Members field names, the Graph assignment policy `reviewSettings` shape, the Global Administrator role names in ScubaGear's `privileged_users`, and the lockout properties of `Get-ADDefaultDomainPasswordPolicy` could not be confirmed from documentation and are confirmed on the first live run.
+- Verified against vendor documentation: ScubaGear's AAD provider export keys (`conditional_access_policies`, `privileged_roles` with `Rules`, `authentication_method`, `privileged_users`) from its source, Microsoft Graph's `signInFrequency` and `persistentBrowser` session controls, and the PIM rule IDs and fields from Microsoft Learn. The CyberArk Safes and Safe Members field names, the Graph assignment policy `reviewSettings` shape, the Global Administrator role names in ScubaGear's `privileged_users`, and the lockout properties of `Get-ADDefaultDomainPasswordPolicy` could not be confirmed from documentation. Each is confirmed on the first live run.

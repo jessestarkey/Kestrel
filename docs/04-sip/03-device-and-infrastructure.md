@@ -704,7 +704,7 @@
 
 **Contracting / Procurement Reference:** [C01](index.md#6-contracting-and-procurement-cross-references), [C02](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 
@@ -737,7 +737,7 @@
 
 **Contracting / Procurement Reference:** [C02](index.md#6-contracting-and-procurement-cross-references), [C21](index.md#6-contracting-and-procurement-cross-references)
 
-**Status:** In Progress
+**Status:** Delivered
 
 **Activity-Level Metadata:**
 

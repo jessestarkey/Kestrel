@@ -292,7 +292,7 @@ The measures come from four sources. First, use cases and tiers come from the in
 | Board decision backlog | 0 use cases awaiting a decision |
 | Board conditions | 10 open of 10, the earliest due 2028-09-30 |
 | Threat model conditions | 0 open of 7 |
-| Escalations to the steering committee | 0 |
+| Escalations to the steering committee | 2 |
 | AI suppliers by tier | High 1, Moderate 2, Low 0 |
 | Open AI supplier findings | Not yet tracked, since Section 6's tiers are still proposed |
 | Open regulatory gaps | 3, all permanent, in Section 5 |

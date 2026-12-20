@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Extracted from | KESTREL SCRM, the version the Configuration Control Board approves under CCB-PENDING |
+| Extracted from | KESTREL SCRM, the version the Configuration Control Board approves under [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Owner | Supply chain lead |
 | Issued to | Procurement staff, the Platform Team's receiving staff, Fleet Operations' logistics and receiving staff, and the ML Team |
 | Classification / Handling | CUI |

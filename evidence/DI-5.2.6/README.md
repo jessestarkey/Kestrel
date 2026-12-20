@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DI-5.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [DI-5.2](https://github.com/jessestarkey/Kestrel/issues/282) |
+| Issue | [#1656](https://github.com/jessestarkey/Kestrel/issues/1656) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-143](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SI-3 (partial) |
 
 ## What Was Done
@@ -45,5 +45,5 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The upload scanning check fails if a fielded application is missing, if a scanning entry names no engine or says nothing about an infected file, if an in-place scanner is not in its code, or if a notional one gives no reason.
+- The upload scanning check fails if a fielded application is missing, or if a scanning entry names no engine or says nothing about an infected file. It also fails if an in-place scanner is not in its code, or if a notional one gives no reason.
 - Its test proves each of those, and the spoke test confirms on-upload scanning with result tags under a cap.

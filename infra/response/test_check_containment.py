@@ -57,11 +57,11 @@ try:
         r = subprocess.run([sys.executable, CHECK, reg_path, irp_path], capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
-    code, out = run(json.loads(json.dumps(BASE)), IRP)
+    code, out = run(json.loads(json.dumps(BASE, default=str)), IRP)
     if code:
         failed.append('the register: ' + out)
     for name, (edit, irp_edit, expect) in CASES.items():
-        reg, irp = json.loads(json.dumps(BASE)), IRP
+        reg, irp = json.loads(json.dumps(BASE, default=str)), IRP
         if edit:
             edit(reg)
         if irp_edit:

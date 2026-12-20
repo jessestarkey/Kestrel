@@ -175,6 +175,7 @@ criteria:
     source: CCSD tailoring action 6, reviewed each year with the privileged access review
     intake: true
     due: 2028-10-16
+    reached: On 2028-10-16 the ISSM and the PMO ISSE reviewed the action with the 2028-Q3 break-glass test. Every custodian and alternate still holds the role, every seal and custody log in both safes was intact, and the government AO was notified that the action stays approved. The next review falls on 2029-10-16.
   - id: authorization-end
     kind: elapsed interval
     text: The interim authorization to test reaching its end date

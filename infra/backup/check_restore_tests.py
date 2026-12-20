@@ -4,7 +4,7 @@ The strategy's rules:
   (1) Every sampled system is in the coverage baseline and not a gap. A quarter that has
       opened by the demo clock samples only systems in place.
   (2) Every quarter samples each recovery objective, and the year's quarters are
-      consecutive.
+      consecutive. A quarter that has opened skips an objective with no system in place.
   (3) Across the year, every system at the 4h objective is restored at least once, every
       service export in place is restored at least once, and each yearly full restore is
       held. A fleet capture is sampled only from the fleet workstream's start, by Fleet
@@ -56,8 +56,11 @@ for i, q in enumerate(quarters):
             if opens < day(fleet['from']) or smp.get('performer') != fleet.get('performer'):
                 errors.append(f'(3) {qn}: a fleet capture is restored only from {fleet.get("from")}, by {fleet.get("performer")}')
         seen.add(str(s['recovery_objective']))
+    # A quarter already open cannot restore what is not built, so it samples only the
+    # objectives that have a system in place. A later quarter samples every objective.
+    live = {str(s['recovery_objective']) for s in systems.values() if s.get('status') == 'in-place'}
     for o in OBJECTIVES:
-        if o not in seen:
+        if o not in seen and (opens > clock or o in live):
             errors.append(f'(2) {qn}: samples nothing at the {o} objective')
     if i and (opens - day(quarters[i - 1]['opens'])).days not in range(89, 93):
         errors.append(f'(2) {qn}: does not follow the quarter before it')
@@ -122,6 +125,6 @@ for path in records:
 if errors:
     print('\n'.join(errors))
     sys.exit(1)
-print(f'{len(quarters)} quarters from {quarters[0]["quarter"]}, each sampling every objective, restoring all '
+print(f'{len(quarters)} quarters from {quarters[0]["quarter"]}, each sampling every objective with a system in place, restoring all '
       f'{sum(1 for s in systems.values() if str(s["recovery_objective"]) == "4h")} systems at the 4h objective and every export in a year, '
       f'and {len(records)} quarterly records checked')

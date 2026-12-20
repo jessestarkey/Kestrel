@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-3.5](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [GV-3.5](https://github.com/jessestarkey/Kestrel/issues/1414) |
+| Issue | [#1417](https://github.com/jessestarkey/Kestrel/issues/1417) |
 | Performed by | Program Office (supply chain lead) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SR-2 (full) |
 
 ## What Was Done
@@ -28,4 +28,4 @@ The record holds four trigger events. Three are ownership changes the supplier r
 
 ## How It Was Verified
 
-- The check fails when the annual review is overdue, a trigger event has no disposition or reason, an event was decided outside its window or left undecided, or a supplier the register records under a new parent has no trigger event. Its test rejects each.
+- The check fails when the annual review is overdue, a trigger event has no disposition or reason, or an event was decided outside its window or left undecided. It also fails when a supplier the register records under a new parent has no trigger event. Its test rejects each.

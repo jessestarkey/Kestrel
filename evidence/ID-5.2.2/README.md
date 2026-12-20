@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [ID-5.2](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [ID-5.2](https://github.com/jessestarkey/Kestrel/issues/176) |
+| Issue | [#178](https://github.com/jessestarkey/Kestrel/issues/178) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | CA-7 (partial) |
 
 ## What Was Done
@@ -27,5 +27,5 @@ The four variances from the first run are closed. In each, the configuration was
 
 ## How It Was Verified
 
-- The check fails on a variance owned by a team, naming an unknown determination, open past 30 days, escalated before 30 days or to a POA&M item that does not exist, or closed with no remediation. It also fails on a report variance the register lacks. The reconciliation's test rejects each.
+- The check fails on a variance owned by a team, naming an unknown determination, or open past 30 days. It also fails on one escalated before 30 days or to a POA&M item that does not exist, or closed with no remediation. It also fails on a report variance the register lacks. The reconciliation's test rejects each.
 - Every identity check that reads the AMP still passes on the revised sections.

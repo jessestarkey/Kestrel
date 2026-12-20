@@ -3,8 +3,8 @@
     "uuid": "8c25d1b6-3ff4-5c2c-b74a-8b0689ca7ad8",
     "metadata": {
       "title": "KESTREL Plan of Action and Milestones",
-      "last-modified": "2028-09-29T00:00:00Z",
-      "version": "2028-09-29",
+      "last-modified": "2028-10-18T00:00:00Z",
+      "version": "2028-10-18",
       "oscal-version": "1.1.2",
       "remarks": "Notional. Built from tools/poam/poam.yaml by tools/poam/oscal.py."
     },
@@ -67,7 +67,7 @@
       {
         "uuid": "a7ad8f16-8277-5715-9125-216110b4fa3c",
         "title": "POAM-2028-005: how the weakness was found",
-        "description": "Found by review from Continuous monitoring, RK-1.8.2 2028-08 review.",
+        "description": "Found by review from Continuous monitoring, RK-1.8.2 2028-08 and 2028-09 reviews.",
         "methods": [
           "EXAMINE"
         ],
@@ -141,7 +141,7 @@
                 "title": "Back up GitLab and Artifactory to the immutable store and copy each root's OpenTofu state to Arizona",
                 "timing": {
                   "on-date": {
-                    "date": "2028-09-30T00:00:00Z"
+                    "date": "2028-11-15T00:00:00Z"
                   }
                 }
               },
@@ -151,7 +151,7 @@
                 "title": "Define the Arizona hub and the circuit path to it in code",
                 "timing": {
                   "on-date": {
-                    "date": "2028-10-31T00:00:00Z"
+                    "date": "2028-11-30T00:00:00Z"
                   }
                 }
               },
@@ -194,7 +194,7 @@
                 "title": "Run the DA-3.1.3 estate scan and name each use's module and certificate",
                 "timing": {
                   "on-date": {
-                    "date": "2028-10-12T00:00:00Z"
+                    "date": "2028-11-15T00:00:00Z"
                   }
                 }
               },
@@ -204,7 +204,7 @@
                 "title": "Replace or reconfigure any use that has no validated module",
                 "timing": {
                   "on-date": {
-                    "date": "2028-11-30T00:00:00Z"
+                    "date": "2028-12-15T00:00:00Z"
                   }
                 }
               }
@@ -263,7 +263,7 @@
       {
         "uuid": "03c8038f-fc74-594e-8ed3-2c611f71ab26",
         "title": "POAM-2028-005",
-        "description": "Sixteen accepted findings from the Confluence threat model, PLAT-1201 to PLAT-1217, passed their 2028-03-31 due dates with no recorded fix",
+        "description": "Eighteen accepted findings from the Confluence threat model passed their due dates with no recorded fix. PLAT-1201 to PLAT-1217 passed on 2028-03-31, and PLAT-1218 (Confluence's file logs need a log shipper) and PLAT-1220 (the first IRP tabletop with a Confluence scenario) on 2028-09-30",
         "statement": "Affects SA-15, RA-3. Severity Medium on the VPMP's scale. Owner: Platform Team.",
         "status": "open",
         "deadline": "2028-11-30T00:00:00Z",
@@ -272,7 +272,7 @@
             "uuid": "8e962e7c-c27c-5cf8-afd8-afc711fc4831",
             "lifecycle": "planned",
             "title": "POAM-2028-005 remediation",
-            "description": "The Platform Team, with the Data Team and the Security Team for their items, and the PMO ISSE to review the model's risk tracking",
+            "description": "The Platform Team, with the Data Team and the Security Team for their items, including the log shipper for PLAT-1218 and the Security Team's tabletop for PLAT-1220, and the PMO ISSE to review the model's risk tracking",
             "tasks": [
               {
                 "uuid": "f801f358-38dd-574f-aa84-f4ca10e89654",
@@ -280,7 +280,7 @@
                 "title": "Re-run the Confluence model against the controls built since March and mark each finding mitigated or still open",
                 "timing": {
                   "on-date": {
-                    "date": "2028-10-15T00:00:00Z"
+                    "date": "2028-11-06T00:00:00Z"
                   }
                 }
               },
@@ -392,7 +392,7 @@
       {
         "uuid": "eb83e5b1-ee73-5b2f-8d55-e5bea06ccec7",
         "title": "POAM-2028-005",
-        "description": "Sixteen accepted findings from the Confluence threat model, PLAT-1201 to PLAT-1217, passed their 2028-03-31 due dates with no recorded fix",
+        "description": "Eighteen accepted findings from the Confluence threat model passed their due dates with no recorded fix. PLAT-1201 to PLAT-1217 passed on 2028-03-31, and PLAT-1218 (Confluence's file logs need a log shipper) and PLAT-1220 (the first IRP tabletop with a Confluence scenario) on 2028-09-30",
         "props": [
           {
             "name": "POAM-ID",

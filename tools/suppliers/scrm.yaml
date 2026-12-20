@@ -36,7 +36,7 @@ review:
   reviewers: [ISSM, PMO ISSE]
   approver: Configuration Control Board
   version_for_approval: 1.0
-  approved: DATE-PENDING
+  approved: 2028-10-18
 distribution:
   - { recipient: SCRM team, copy: full }
   - { recipient: Security Team, copy: full }
@@ -75,8 +75,8 @@ events:
     disposition: no change
     reason: Splunk was assessed after the acquisition, under its current parent, so nothing in the plan changed.
   - id: SCRM-T-004
-    date: DATE-PENDING
+    date: 2028-10-06
     event: The dependency map and supply chain risk assessment start in Phase 2, and the remediation registers and the ranking now carry supplier findings
-    decided: DATE-PENDING
+    decided: 2028-10-18
     disposition: revised
     reason: Section 4 and the Periodic Review section now feed findings from the registers and the dependency map refresh into each review, under the version going for approval.

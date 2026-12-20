@@ -1,0 +1,193 @@
+# The first semiannual recertification of every non-person entity. ID-3.2.6, under AMP
+# Section 6. NOTIONAL: the attestations are invented to show what a closed campaign holds.
+# Every entity passed both tests, so none was disabled.
+campaign: 2028-H2
+opened: 2028-08-31
+completed: 2028-09-29
+entities:
+  - entity: runner-platform
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-data
+    attester: Hannah Okafor
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-ml
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-mt1
+    attester: Daniel Reyes
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-mt2
+    attester: Simone Achterberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-release
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: runner-landing-zone
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: "Its two infrequent grants were confirmed against the last root applied, and stay listed as infrequent."
+  - entity: dependency-track
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: vpmp-tiering
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: exposure-intake
+    attester: Marcus Oyelaran
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: confluence
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: confluence-backup
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: secret-rotator
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: edge-gateway
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: ml-training
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: ws-ingrid-solberg
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: "Kept while its holder works in the training zone. A workspace identity goes when its holder leaves the ML Team."
+  - entity: ws-ana-ruiz
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: "Kept while its holder works in the training zone. A workspace identity goes when its holder leaves the ML Team."
+  - entity: ws-sam-whitaker
+    attester: Ingrid Solberg
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: "Kept while its holder works in the training zone. A workspace identity goes when its holder leaves the ML Team."
+  - entity: gmsa-adfs
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-ansible-pam
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-keyfactor
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-adsync-connector
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-veeam-ansible
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-kestrel-export
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-ansible-wapi
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-apic-ldap
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-panos-ldap
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-dtrack
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-assets-resource-graph
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-assets-defender
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""
+  - entity: svc-assets-apic
+    attester: Owen Pritchard
+    owner_named: true
+    purpose_valid: true
+    decision: keep
+    note: ""

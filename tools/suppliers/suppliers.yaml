@@ -372,10 +372,15 @@ suppliers:
     foci: None reported
     evidence: [CMMC Level 2 certificate]
     checks: {sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}
-    assessments: [2027-10-04]
+    # Reassessed 2028-10-03: the questionnaire answered again with no ownership change. The CMMC Level 2
+    # certificate is still in force, the testers who hold mission data and keys during a campaign were
+    # re-vetted by the PSO, the SPRS score is unchanged, and no exclusion was found.
+    assessments: [2027-10-04, 2028-10-03]
+    rechecks:
+      - {assessment: 2028-10-03, sprs: 110, sprs_checked: 2028-10-02, exclusions_checked: 2028-10-02}
     decision: proceed
     awarded: 2027-11-08
-    next_reassessment: 2028-10-04
+    next_reassessment: 2029-10-03
     findings: []
 
   trellix:
@@ -403,12 +408,15 @@ suppliers:
     foci: None reported
     evidence: [CMMC Level 2 certificate]
     checks: {sprs: 110, sprs_checked: 2026-10-01, exclusions_checked: 2026-10-01}
-    assessments: [2026-10-05, 2027-10-04]
+    # Reassessed 2028-10-04: the questionnaire answered again with no ownership change. The CMMC Level 2
+    # certificate is still in force, the SPRS score is unchanged, and no exclusion was found.
+    assessments: [2026-10-05, 2027-10-04, 2028-10-04]
     rechecks:
       - {assessment: 2027-10-04, sprs: 110, sprs_checked: 2027-10-01, exclusions_checked: 2027-10-01}
+      - {assessment: 2028-10-04, sprs: 110, sprs_checked: 2028-10-02, exclusions_checked: 2028-10-02}
     decision: proceed
     awarded: 2026-10-30
-    next_reassessment: 2028-10-04
+    next_reassessment: 2029-10-04
     findings: []
 
   atlassian:
@@ -479,7 +487,7 @@ suppliers:
         state: open
         jira: SCRM-11
         escalated: 2028-03-31
-        decision: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding, now due 2028-06-30. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand.
+        decision: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding. The answer passed its 2028-06-30 date, and the committee's first meeting re-dated it to 2029-02-28 under GOV-2028-003. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand.
 
   nozomi:
     name: Nozomi Networks
@@ -504,7 +512,7 @@ suppliers:
         state: open
         jira: SCRM-15
         escalated: 2028-02-29
-        decision: The steering committee kept the award while the PSO finishes the review with DCSA, now due 2028-05-31. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory.
+        decision: The steering committee kept the award while the PSO finishes the review with DCSA. The review passed its 2028-05-31 date, and the committee's first meeting re-dated it to 2029-03-31 under GOV-2028-002. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory.
 
   corelight:
     name: Corelight

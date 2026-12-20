@@ -51,9 +51,9 @@ Screening has a known limit. It finds statistical anomalies and labels that disa
 
 | Outcome | Status | Controls | SIP Record | Details |
 |---|---|---|---|---|
-| AI-2.1: Data Poisoning Prevention and Detection | Planned | SI-7(1), SI-7(5), SI-10(5) | [AI-2.1](../04-sip/06-artificial-intelligence.md#ai-21-data-poisoning-prevention-and-detection) |  |
+| AI-2.1: Data Poisoning Prevention and Detection | Currently Does | SI-7(1), SI-7(5), SI-10(5) | [AI-2.1](../04-sip/06-artificial-intelligence.md#ai-21-data-poisoning-prevention-and-detection) |  |
 | AI-2.2: Label Integrity Verification | Currently Does | SI-10, SR-6 | [AI-2.2](../04-sip/06-artificial-intelligence.md#ai-22-label-integrity-verification) |  |
-| AI-2.3: Training Data Privacy Controls | Planned | AC-3(11), SI-19, SI-19(4), SI-19(6) | [AI-2.3](../04-sip/06-artificial-intelligence.md#ai-23-training-data-privacy-controls) |  |
+| AI-2.3: Training Data Privacy Controls | Currently Does | AC-3(11), SI-19, SI-19(4), SI-19(6) | [AI-2.3](../04-sip/06-artificial-intelligence.md#ai-23-training-data-privacy-controls) |  |
 | AI-2.4: Dataset Lineage and Version Control | Currently Does | AU-10(1), AU-10(2) | [AI-2.4](../04-sip/06-artificial-intelligence.md#ai-24-dataset-lineage-and-version-control) |  |
 
 ## AI-3: Experimentation
@@ -118,15 +118,15 @@ Finally, the training platform is watched. Every training job's submission, conf
 | AI-4.7: Model Artifact Malware/Unsafe-Deserialization Scanning | Currently Does | SI-3, SI-10(5) | [AI-4.7](../04-sip/06-artificial-intelligence.md#ai-47-model-artifact-malwareunsafe-deserialization-scanning) |  |
 | AI-4.8: Training Infrastructure IaC Scanning | Currently Does | CM-6(1) | [AI-4.8](../04-sip/06-artificial-intelligence.md#ai-48-training-infrastructure-iac-scanning) | AISP [Section 6](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#6-training-infrastructure-configuration) |
 | AI-4.9: Training Pipeline Fuzz Testing | Currently Does | SA-11(8) | [AI-4.9](../04-sip/06-artificial-intelligence.md#ai-49-training-pipeline-fuzz-testing) |  |
-| AI-4.10: Training Pipeline API/Interface Testing | Planned | SA-11(6) | [AI-4.10](../04-sip/06-artificial-intelligence.md#ai-410-training-pipeline-apiinterface-testing) |  |
-| AI-4.11: Training Pipeline Misuse/Abuse Case Testing | Planned | SA-11(2) | [AI-4.11](../04-sip/06-artificial-intelligence.md#ai-411-training-pipeline-misuseabuse-case-testing) | AISP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#4-ai-threat-modeling-and-abuse-scenarios) |
+| AI-4.10: Training Pipeline API/Interface Testing | Currently Does | SA-11(6) | [AI-4.10](../04-sip/06-artificial-intelligence.md#ai-410-training-pipeline-apiinterface-testing) |  |
+| AI-4.11: Training Pipeline Misuse/Abuse Case Testing | Currently Does | SA-11(2) | [AI-4.11](../04-sip/06-artificial-intelligence.md#ai-411-training-pipeline-misuseabuse-case-testing) | AISP [Section 4](https://github.com/jessestarkey/Kestrel/wiki/AI-ML-Security-Plan#4-ai-threat-modeling-and-abuse-scenarios) |
 | AI-4.12: Signed/Verified Training Pipeline Definitions | Currently Does | CM-14, SA-10 | [AI-4.12](../04-sip/06-artificial-intelligence.md#ai-412-signedverified-training-pipeline-definitions) |  |
 | AI-4.13: Reproducibility Controls | Currently Does | CM-2(2), SI-7(1) | [AI-4.13](../04-sip/06-artificial-intelligence.md#ai-413-reproducibility-controls) |  |
 | AI-4.14: Training Artifact Signing | Currently Does | CM-14, SI-7(15) | [AI-4.14](../04-sip/06-artificial-intelligence.md#ai-414-training-artifact-signing) |  |
 | AI-4.15: AI-BOM Generation | Currently Does | SR-4, SR-4(1) | [AI-4.15](../04-sip/06-artificial-intelligence.md#ai-415-ai-bom-generation) |  |
-| AI-4.16: Training Job Audit Logging | Planned | AU-9(3), AU-12 | [AI-4.16](../04-sip/06-artificial-intelligence.md#ai-416-training-job-audit-logging) |  |
-| AI-4.17: Privileged Config Change Alerting | Planned | CM-3(1), CM-3(4) | [AI-4.17](../04-sip/06-artificial-intelligence.md#ai-417-privileged-config-change-alerting) |  |
-| AI-4.18: Hyperparameter Change Alerting | Planned | CM-6(1), CM-6(2) | [AI-4.18](../04-sip/06-artificial-intelligence.md#ai-418-hyperparameter-change-alerting) |  |
+| AI-4.16: Training Job Audit Logging | Currently Does | AU-9(3), AU-12 | [AI-4.16](../04-sip/06-artificial-intelligence.md#ai-416-training-job-audit-logging) |  |
+| AI-4.17: Privileged Config Change Alerting | Currently Does | CM-3(1), CM-3(4) | [AI-4.17](../04-sip/06-artificial-intelligence.md#ai-417-privileged-config-change-alerting) |  |
+| AI-4.18: Hyperparameter Change Alerting | Currently Does | CM-6(1), CM-6(2) | [AI-4.18](../04-sip/06-artificial-intelligence.md#ai-418-hyperparameter-change-alerting) |  |
 | AI-4.19: Training Credential Secrets Management | Currently Does | IA-5(6), IA-5(7) | [AI-4.19](../04-sip/06-artificial-intelligence.md#ai-419-training-credential-secrets-management) |  |
 
 ## AI-5: Validation and Continuous Delivery

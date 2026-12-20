@@ -690,7 +690,7 @@
 **Activities:**
 
 - **RK-3.1.1: Enterprise Remediation Ranking Model**
-    - **Description:** Define the ranking function that orders remediation work across the program from the finding's score on the risk methodology, its tolerance band, the mission criticality the business impact analysis assigned the affected process, and the effort the fix requires, and state how ties are broken.
+    - **Description:** Define the ranking function that orders remediation work across the program, starting each vulnerability from its remediation tier and every other finding from its risk score and tolerance band, then ordering by the mission criticality of the affected process and the effort the fix requires, and state how ties are broken.
     - **Control Type:** Documentation
     - **Cross-Cutting Discipline:** None
     - **Maturity Model:** Level 2 (Recommended, strengthens ATO posture)
@@ -698,7 +698,7 @@
     - **Level of Effort:** Moderate
     - **Cost:** One-Time: Low; Recurring: Low
     - **Time Estimation:** Short-term (1–3 months)
-    - **Supplemental Guidance:** This activity carries the outcome's PM-4 (partial) mapping. Take scores from Risk Assessment Methodology, bands from Risk Appetite and Tolerance Definition, and criticality from the sibling Business Impact Analysis (BIA). Include effort, and state the tie-break.
+    - **Supplemental Guidance:** This activity carries the outcome's PM-4 (partial) mapping. Take each vulnerability's tier from Risk-Based Prioritization Criteria, and do not weigh its exposure or its Known Exploited Vulnerabilities status again, since the tier already counts both. Take other findings' scores from Risk Assessment Methodology, bands from Risk Appetite and Tolerance Definition, and criticality from the sibling Business Impact Analysis (BIA). Include effort, and state the tie-break.
 
 - **RK-3.1.2: Cross-Team Remediation Prioritization Workflow**
     - **Description:** Run the recurring forum in which the ranked backlog is worked across teams, allocating the program's remediation capacity against the model's order and recording every deviation from it with the reason and the authority that approved it.

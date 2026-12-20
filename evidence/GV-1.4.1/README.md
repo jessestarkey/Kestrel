@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-1.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [GV-1.4](https://github.com/jessestarkey/Kestrel/issues/1360) |
+| Issue | [#1361](https://github.com/jessestarkey/Kestrel/issues/1361) |
 | Performed by | Program Office (program manager) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-29 (partial) |
 
 ## What Was Done
 
-The steering committee now has a charter, held as data so the charter and its tables cannot differ. It states the committee's purpose and its standing membership by position: the program manager in the chair, the chief engineer as alternate, the PMO ISSE, the ISSM, the eight team leads, and the intelligence mission leads. A quorum needs the chair or the alternate, the PMO ISSE, the ISSM, and half the team leads.
+The steering committee now has a charter, held as data so the charter and its tables cannot differ. It states the committee's purpose and its standing membership by position. The program manager chairs, with the chief engineer as alternate, and the PMO ISSE, the ISSM, the eight team leads, and the intelligence mission leads sit as members. A quorum needs the chair or the alternate, the PMO ISSE, the ISSM, and half the team leads.
 
 The charter names five authorities the AO keeps, so the committee never decides something that would later have to be unwound. These are accepting AO-level risk, the authorization decision, the boundary, the CCSD's categorization and tailoring, and the PMO ISSE's delegation. It also names the committee's relationship to six other forums: the AO, the Configuration Control Board, the AI/ML Governance Review Board, the SCRM team, the weekly remediation forum, and the risk register's quarterly review. At its first meeting, the committee adopted the charter and sent it to the AO for concurrence, and ratified the Configuration Control Board's 2027 charter.
 

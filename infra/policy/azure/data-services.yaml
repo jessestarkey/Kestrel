@@ -12,7 +12,7 @@
 #
 # Four rules decide a class's entries:
 #   (1) Every managed service in infra/network/service-integration.yaml that holds data is
-#       an instance of exactly one class. The rest are listed under not_data_services.
+#       an instance of one class. The rest are listed under not_data_services.
 #   (2) A type with no definition and no module is either not_adopted, so the first one
 #       created fails the quarterly enumeration and the check, or has no audit stream at
 #       all and is listed under no_audit_stream with its compensating record.

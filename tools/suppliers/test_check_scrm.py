@@ -24,8 +24,9 @@ def d(days):
 def sound():
     r = copy.deepcopy(BASE)
     r['review']['approved'] = d(-1)
-    ev = next(e for e in r['events'] if e['decided'] == 'DATE-PENDING')
-    ev.update(date=d(-10), decided=d(-2))
+    ev = next((e for e in r['events'] if e['decided'] == 'DATE-PENDING'), None)
+    if ev:
+        ev.update(date=d(-10), decided=d(-2))
     return r
 
 

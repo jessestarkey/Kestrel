@@ -15,8 +15,8 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| SCRM Version | 0.5 |
-| Date | 2028-06-03 |
+| SCRM Version | 1.0 |
+| Date | 2028-10-18 |
 | Prepared By | Supply chain lead, with the SCRM team |
 | Reviewed By | ISSM and PMO ISSE |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -33,6 +33,7 @@ This plan sets who KESTREL buys from, what it requires of them, and how it check
 | 0.3 | 2027-11-03 | Supply chain lead, with the PMO ISSE | Added the post-quantum readiness questions to Section 3, under NSA advisory PP-26-4956 |
 | 0.4 | 2028-01-02 | Supply chain lead, with the PMO ISSE | Placed every contracted supplier in a tier, added carried encrypted traffic to Tier 2, and pointed Section 2 and the appendix to the Supplier Register |
 | 0.5 | 2028-06-03 | Supply chain lead, with the PMO ISSE | Cited the system security policy, and rewrote Section 3 around the clause library, the CMMC rule, flow-down, compliance monitoring, and CUI. Rewrote Section 5 around authorized channels, provenance evidence, and inspection at receipt |
+| 1.0 | 2028-10-18 | Supply chain lead, with the PMO ISSE | Added the supply chain risk strategy as Section 7, marking and storage, and the periodic review, and approved by the board |
 
 ---
 
@@ -259,11 +260,11 @@ Each item below is living data kept where the team works with it.
 
 **Reviewed By:** The ISSM and the PMO ISSE, against the SADD's supply chain outcomes, the Supplier Register, and the Contract Security Register.
 
-**Approved By:** The Configuration Control Board, chaired by the chief engineer, under [CCB-PENDING](Configuration-Control-Board-Decision-Log).
+**Approved By:** The Configuration Control Board, chaired by the chief engineer, in [CCB-2027-146](Configuration-Control-Board-Decision-Log).
 
 **Circulated To:** the SCRM team, the Security Team, and the contracting officer receive the full plan. Procurement staff, the Platform Team's receiving staff, Fleet Operations' logistics and receiving staff, and the ML Team receive the procedural extract. It holds the sourcing rules, the inspection indicators, the suspect part steps, the disposal methods, and the clause sets a contract must carry, with no supplier findings or concentrations.
 
-**Approval Date:** DATE-PENDING.
+**Approval Date:** 2028-10-18.
 
 ---
 

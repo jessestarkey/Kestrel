@@ -128,6 +128,7 @@ This plan records what KESTREL actually does for each outcome its SADD selected,
 | 0.99 | 2028-08-24 | KESTREL ISSM | Recorded the third Phase 2 batch: configuration monitoring, pipeline and registry reports, training infrastructure controls, and network and data detection |
 | 0.100 | 2028-09-11 | KESTREL ISSM | Recorded the fourth Phase 2 batch: response runbooks and the Contingency Plan, AI threat modeling and regulatory mapping, cross domain transfers and backup resilience, and evidence collection |
 | 0.101 | 2028-09-29 | KESTREL ISSM | Recorded the fifth Phase 2 batch: SIEM automation and response readiness, AI model and data integrity, application security reviews and inventories, and privacy, compliance monitoring, and the risk register |
+| 0.102 | 2028-10-18 | KESTREL ISSM | Recorded the sixth Phase 2 batch: endpoint protection, training data integrity, container and data service logging, incident handling, and the steering committee, SCRM plan, ranking, and AMP checks |
 
 ---
 

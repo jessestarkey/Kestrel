@@ -107,7 +107,11 @@ gaps:
     finding: The KVM hosts and the Veeam repository servers were bought with no hardware supplier in the supplier register and no contract in the Security Implementation Plan. Their in-service inspection passed, but the next purchase needs an assessed supplier and an authorized channel.
     owner: Supply chain lead
     jira: SCRM-17
-    due: 2028-09-30
+    # Moved from 2028-09-30 on 2028-09-30, the date CCB-2027-111 set. The Program Office has
+    # not awarded a hardware contract, since the contracting officer is still confirming which
+    # resellers the server manufacturer authorizes (Notional). No server purchase is planned
+    # before 2029, so no hardware is bought outside an assessed channel meanwhile.
+    due: 2028-12-31
 
 # Purchases outside the approved channels, for a sole-source or obsolete part. Each needs
 # the SCRM team's approval, a risk acceptance under RK-1.4, and heightened inspection.

@@ -13,8 +13,8 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| Charter Version | 0.6 |
-| Date | 2028-07-18 |
+| Charter Version | 0.7 |
+| Date | 2028-10-18 |
 | Prepared By | PMO ISSE, with the ISSM, the program manager, and the chief engineer |
 | Approved By | Each section's own authority, as listed under Approval |
 | Source SADD Version | 0.5 |
@@ -31,6 +31,7 @@ This charter sets out how KESTREL is governed. It covers KESTREL's policies, its
 | 0.4 | 2028-06-03 | PMO ISSE | Recorded the program manager's approval of Section 1 with the KESTREL System Security Policy 1.0, set its scope, and generated the standards table from the policy framework |
 | 0.5 | 2028-06-30 | PMO ISSE | Set the policy lifecycle in Section 1, rewrote Section 5 around the exception register, and moved the rules of behavior to their own page in Section 7. The AO approved Sections 5 and 7 |
 | 0.6 | 2028-07-18 | PMO ISSE | Expanded policy retirement and supersession in Section 1 |
+| 0.7 | 2028-10-18 | PMO ISSE | Approved Section 3, the steering committee, with its membership, decision authority, decision log, and posture dashboard |
 
 ---
 
@@ -166,7 +167,7 @@ Every letter follows the [Appointment Letter Template](Appointment-Letter-Templa
 | Team leads | Each performer team's lead, who commits the team's capacity |
 | Intelligence mission leads | Speak for the mission processes and the information they own |
 
-**Quorum.** The program manager or the chief engineer as alternate, plus the PMO ISSE and the ISSM, and at least half of the 8 team leads (Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Mission Team 1, Mission Team 2, Security Team).
+**Quorum.** The program manager or the chief engineer as alternate, plus the PMO ISSE and the ISSM. It also needs at least half of the 8 team leads (Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Mission Team 1, Mission Team 2, Security Team).
 
 | Matter | The committee decides | It recommends or refers | It may never |
 |---|---|---|---|
@@ -308,8 +309,10 @@ The approver is never the team whose delivery the requirement blocks. No excepti
 | GOV-2028-005 | Decision | Ratify the Configuration Control Board's charter, approved by the program manager in 2027 pending this committee | Governance Program Charter Section 4 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
 | GOV-2028-006 | Decision | Adopt the committee's charter, cadence, and decision tiers, and recommend them to the AO for concurrence | Governance Program Charter Section 3 | Dana Whitfield, program manager | 2029-02-28 | Closed at SC-2028-01 |
 | GOV-2028-007 | Action | The threat model POA&M item is Delayed after two rebaselines, and the seven platform models it needs are not yet modeled | RISK-2028-003 | Jordan Ellery, PMO ISSE | 2029-02-28 | Open |
+| GOV-2028-008 | Action | The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built | AIRB-2027-003 | Ingrid Solberg, ML Team lead, with Mission Team 1's mission lead | 2029-03-31 | Open |
+| GOV-2028-009 | Action | The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built | AIRB-2027-004 | Owen Pritchard, Platform Team lead | 2029-03-31 | Open |
 
-Meetings held: SC-2028-01 (DATE-PENDING).
+Meetings held: SC-2028-01 (2028-10-06).
 <!-- steering-items:end -->
 
 **Security Program Metrics/Posture Dashboard** *(GV-1.4.4)*: The [leadership posture dashboard](https://github.com/jessestarkey/Kestrel/blob/main/infra/splunk/dashboards/leadership-posture.yaml) in Splunk. It reads the risk register, the POA&M, the compliance status store, the AI/ML Governance Posture Report's measures, the detection queue, and this log, and recomputes none of them.
@@ -328,7 +331,7 @@ Meetings held: SC-2028-01 (DATE-PENDING).
 |---|---|---|
 | 1. Policy Framework | The program manager | Approved 2028-05-12, with the KESTREL System Security Policy 1.0 |
 | 2. Roles, Responsibilities, and Appointments | The program manager, with the ISSM for the register | Approved 2027-02-10 |
-| 3. Steering Committee | The program manager, with the AO's concurrence | Approved DATE-PENDING, under [CCB-PENDING](Configuration-Control-Board-Decision-Log) |
+| 3. Steering Committee | The program manager, with the AO's concurrence | Approved 2028-10-18, under [CCB-2027-146](Configuration-Control-Board-Decision-Log) |
 | 4. Configuration Control Board | The program manager, ratified by the steering committee at its first meeting | Approved 2027-01-06, and ratified by the steering committee at its first meeting, SC-2028-01 |
 | 5. Policy Exception Authority | The AO, who sets the delegation | Approved 2028-06-30, under [CCB-2027-118](Configuration-Control-Board-Decision-Log) |
 | 6. Zero Trust Maturity and Roadmap | The PMO ISSE, reported to the steering committee | Pending |

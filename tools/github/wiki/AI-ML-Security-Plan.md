@@ -15,8 +15,8 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | Field | Value |
 |---|---|
 | Program / System Name | KESTREL |
-| AISP Version | 1.6 |
-| Date | 2028-09-29 |
+| AISP Version | 1.7 |
+| Date | 2028-10-18 |
 | Prepared By | ML Team lead, with the mission teams for their use cases and the PMO ISSE for Section 3 |
 | Reviewed By | Marcus Oyelaran, ISSM, and the AI/ML Governance Review Board |
 | Approved By | Configuration Control Board, chaired by the chief engineer |
@@ -38,6 +38,7 @@ This plan sets how KESTREL's models and AI use cases are taken in, chosen, teste
 | 1.4 | 2028-08-24 | ML Team lead, with the PMO ISSE | Added rule TR-10 and the training environment, access, network, and model artifact controls to Section 6 |
 | 1.5 | 2028-09-11 | ML Team lead, with the PMO ISSE | Recorded the first annual review. Added platform model expiry to Section 1, selection evidence and the catalog lifecycle to Section 2, the AI threat taxonomy and design gate to Section 4, and experiment tracking to Section 6 |
 | 1.6 | 2028-09-29 | ML Team lead, with the PMO ISSE | Added the privacy requirements baseline to Section 1, outside model APIs to Section 2, the robustness register to Section 3, and model provenance, reference models, annotations, snapshots, and offline packages to Section 6 |
+| 1.7 | 2028-10-18 | ML Team lead, with the PMO ISSE | Added three insider abuse cases to Section 4, and training data trust, the poisoning screen, quarantine and retraining, training data privacy, platform interface tests, training audit, privileged change alerting, and hyperparameter changes to Section 6 |
 
 ---
 

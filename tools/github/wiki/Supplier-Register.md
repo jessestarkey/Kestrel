@@ -27,8 +27,8 @@ This register records every commercial supplier, the tier its reach puts it in, 
 | Palo Alto Networks | C08 | Mission data, security configuration | 1 | Proceed | 2027-05-24 | 2029-04-20 |
 | Payload Vendor A | C27 | Fleet, mission data | 1 | Proceed | 2027-03-08 | 2029-01-25 |
 | Payload Vendor B | C27 | Fleet, mission data | 1 | Proceed with conditions | 2027-03-08 | 2029-01-25 |
-| The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2028-10-04 |
-| The performer | Prime contract | Fleet, mission data, keys, builds | 1 | Proceed | 2026-10-30 | 2028-10-04 |
+| The penetration testing provider | C28 | Mission data, keys | 1 | Proceed | 2027-11-08 | 2029-10-03 |
+| The performer | Prime contract | Fleet, mission data, keys, builds | 1 | Proceed | 2026-10-30 | 2029-10-04 |
 | Pomerium | C22 | Mission data | 1 | Proceed with conditions | 2027-09-20 | 2029-08-15 |
 | Red Hat | C21 | Mission data, builds | 1 | Proceed | 2027-04-12 | 2029-03-08 |
 | Trellix | C32 | Mission data | 1 | Not yet assessed | Not yet | Before award, Supply chain lead |
@@ -76,8 +76,8 @@ The register records what each supplier reports about its ownership as a tiering
 | The aircraft, ground control station, and launch equipment manufacturer | SCRM-4 (High): The manufacturer would not deliver an SBOM for the flight control firmware before the 2028 production block. Escalated 2027-08-19: The steering committee kept the award and required each firmware image's hash to be checked against the manufacturer's signed release list at receipt, until the SBOM arrives with the 2028 block. | Supply chain lead | 2027-09-30 | Closed, compensating control |
 | Payload Vendor B | Condition: Complete the subtier supplier list, which omitted the sensor firmware house | Supply chain lead | 2027-09-30 | Met |
 | Payload Vendor B | SCRM-7 (High): The subtier supplier list omitted the company that writes the sensor firmware. | Supply chain lead | 2027-09-30 | Closed, vendor fix |
-| Infoblox | SCRM-11 (Moderate): The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed. Escalated 2028-03-31: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding, now due 2028-06-30. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand. | Supply chain lead | 2028-03-31 | Open |
-| Nozomi Networks | SCRM-15 (Moderate): The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites. Escalated 2028-02-29: The steering committee kept the award while the PSO finishes the review with DCSA, now due 2028-05-31. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory. | PSO | 2028-02-29 | Open |
+| Infoblox | SCRM-11 (Moderate): The NIOS SBOM arrived as SPDX 2.2 with no component hashes, so Dependency-Track cannot match it to what was installed. Escalated 2028-03-31: The steering committee kept the award while Infoblox's answer on a hashed SBOM is outstanding. The answer passed its 2028-06-30 date, and the committee's first meeting re-dated it to 2029-02-28 under GOV-2028-003. Until then, each NIOS release is installed only after its image hash matches Infoblox's signed release list, and the supply chain lead matches its SBOM to the installed packages by hand. | Supply chain lead | 2028-03-31 | Open |
+| Nozomi Networks | SCRM-15 (Moderate): The foreign parent has not yet been reviewed by the PSO, and the sensors see OT traffic at the launch and recovery sites. Escalated 2028-02-29: The steering committee kept the award while the PSO finishes the review with DCSA. The review passed its 2028-05-31 date, and the committee's first meeting re-dated it to 2029-03-31 under GOV-2028-002. Until then the sensors stay passive, with no outbound connection, and take updates only through Artifactory. | PSO | 2028-02-29 | Open |
 
 ## Third-Party Applications
 

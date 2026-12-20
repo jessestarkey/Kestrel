@@ -5,16 +5,16 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [GV-1.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [GV-1.4](https://github.com/jessestarkey/Kestrel/issues/1360) |
+| Issue | [#1364](https://github.com/jessestarkey/Kestrel/issues/1364) |
 | Performed by | Program Office (program manager) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-6 (partial) |
 
 ## What Was Done
 
-The steering committee opens each meeting with a leadership posture dashboard in Splunk. It reports what other records decide and recomputes none of them. It shows the risk register by rating and tolerance tier, risks past review, the POA&M by status and severity, delayed or rebaselined items, compliance status by surface from the status store's events, open critical and high findings, the AI/ML Governance Posture Report's measures, and the committee's open items.
+The steering committee opens each meeting with a leadership posture dashboard in Splunk. It reports what other records decide and recomputes none of them. It shows the risk register by rating and tolerance tier, risks past review, the POA&M by status and severity, and delayed or rebaselined items. It also shows compliance status by surface from the status store's events, open critical and high findings, the AI/ML Governance Posture Report's measures, and the committee's open items.
 
 The register, the POA&M, and the committee's log reach Splunk as lookups render.py builds from their files. The AI measures come from the posture report's own builder, so the dashboard and the report cannot differ. The Risk and Compliance focus areas' own posture dashboards are not built yet. When they are, each replaces its panel's source rather than adding a second answer. The view lists every risk KESTREL carries, so it is limited to Splunk's administrators and the Security Team's and the CSSP's readers.
 

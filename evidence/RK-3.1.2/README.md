@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [RK-3.1](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [RK-3.1](https://github.com/jessestarkey/Kestrel/issues/1556) |
+| Issue | [#1558](https://github.com/jessestarkey/Kestrel/issues/1558) |
 | Performed by | Security Team (ISSM) |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-146](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | PM-4 (partial) |
 
 ## What Was Done
@@ -28,4 +28,4 @@ Working an item out of order is a deviation, recorded with the item, its rank, t
 
 ## How It Was Verified
 
-- The check fails on a deviation missing its reason, approved by the wrong authority for its scope, citing a committee item the log lacks or a POA&M item that does not exist, or dated after the clock. Its test rejects each.
+- The check fails on a deviation missing its reason or approved by the wrong authority for its scope. It also fails on one citing a committee item the log lacks or a POA&M item that does not exist, or dated after the clock. Its test rejects each.

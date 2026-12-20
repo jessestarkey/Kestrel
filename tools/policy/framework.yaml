@@ -198,8 +198,10 @@ documents:
     locations: all
     populations: all
     # Version 0.2 dates from 2026-11-26 and had no yearly review before the cadence was
-    # set, so its first review is scheduled rather than counted as overdue. GV-2.1.2.
-    review_due: 2028-09-29
+    # set, so its first review was scheduled for 2028-09-29. The privacy officer held it on
+    # 2028-09-27 under the GV-2.1.2 2028 cycle and found no change needed, so the next review
+    # falls a year later. GV-2.1.2.
+    review_due: 2029-09-27
   aigov:
     title: AI/ML Governance Charter, including the responsible AI policy
     tier: standard

@@ -93,7 +93,7 @@ sources: [supplier, risk-register, ai-board, ccb, exception, remediation-ranking
 # open item is dropped between meetings.
 meetings:
   - id: SC-2028-01
-    date: DATE-PENDING
+    date: 2028-10-06
     present: [program manager, chief engineer, PMO ISSE, ISSM, Platform Team, IT Operations, Fleet Operations, Data Team, ML Team, Security Team, intelligence mission leads]
     carried: [GOV-2028-001, GOV-2028-002, GOV-2028-003, GOV-2028-004]
     dashboard: Read the leadership posture dashboard for the month, under GV-1.4.4
@@ -175,3 +175,23 @@ items:
     due: 2029-02-28
     status: open
     outcome: The committee moved two ML Team engineers to the models for one sprint. The PMO ISSE reports the count of models still open at each meeting.
+  - id: GOV-2028-008
+    kind: action
+    title: The analyst assistant's two board conditions passed 2028-09-30 unmet, since the foundation model deployment they are tested on is not built
+    source: { kind: ai-board, ref: AIRB-2027-003 }
+    opened: SC-2028-01
+    owner: Ingrid Solberg
+    owner_role: ML Team lead, with Mission Team 1's mission lead
+    due: 2029-03-31
+    status: open
+    outcome: The committee kept the assistant from first use until both conditions are met and tested, and re-dated them to 2029-03-31. The ML Team lead reports their progress at each meeting.
+  - id: GOV-2028-009
+    kind: action
+    title: The coding agent's board condition on OPA-authorized memory writes passed 2028-09-30 unmet, since the memory store and its policy are not built
+    source: { kind: ai-board, ref: AIRB-2027-004 }
+    opened: SC-2028-01
+    owner: Owen Pritchard
+    owner_role: Platform Team lead
+    due: 2029-03-31
+    status: open
+    outcome: The committee kept the agent's memory turned off until OPA authorizes every write, and re-dated the condition to 2029-03-31. The Platform Team lead reports its progress at each meeting.

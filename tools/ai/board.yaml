@@ -141,7 +141,15 @@ catalog_decisions:
 
 # Each escalation names the decision, the date, what was escalated, and what the steering
 # committee decided.
-escalations: []
+escalations:
+  - decision: AIRB-2027-003
+    date: 2028-10-02
+    what: Both conditions on the analyst assistant, citing finished reports and sending no raw collection or imagery of people to the foundation model, passed 2028-09-30 unmet, because the foundation model deployment is not yet built and neither could be tested
+    outcome: The steering committee, at SC-2028-01 on 2028-10-06, kept the assistant from first use until both conditions are met, and re-dated them to 2029-03-31 under GOV-2028-008
+  - decision: AIRB-2027-004
+    date: 2028-10-02
+    what: The coding agent's condition that OPA authorizes every memory write passed 2028-09-30 unmet, because the memory store and its OPA policy are not yet built
+    outcome: The steering committee, at SC-2028-01 on 2028-10-06, kept the agent's memory turned off until the condition is met, and re-dated it to 2029-03-31 under GOV-2028-009
 
 # The board's approvals of model selection records, AISP Section 2. AI-1.3.3. Each names
 # the records it approved, by model and version. Quorum is the catalog decisions' quorum,

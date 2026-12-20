@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DI-5.3](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [DI-5.3](https://github.com/jessestarkey/Kestrel/issues/288) |
+| Issue | [#291](https://github.com/jessestarkey/Kestrel/issues/291) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-143](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | SC-7(12) (partial) |
 
 ## What Was Done
@@ -36,5 +36,5 @@ Items to confirm on a live system:
 
 ## How It Was Verified
 
-- The host protection check fails if a group opens a port its asset type does not offer, names an asset type or inventory group that does not exist, or if an agentable host is in no firewall group of its own system or outside the playbook.
+- The host protection check fails if a group opens a port its asset type does not offer, or names an asset type or inventory group that does not exist. It also fails if an agentable host is in no firewall group of its own system or outside the playbook.
 - Its test proves each of those and a default zone that allows inbound. The settings playbook test computes the ports for a Splunk indexer, an issuing authority, and a workstation.

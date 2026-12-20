@@ -24,7 +24,7 @@ def section(s):
     out += [f"| {m['position'][0].upper() + m['position'][1:]} | {m['role']} |" for m in c['members']]
     q = c['quorum']
     out += ['', f"**Quorum.** The {q['one_of'][0]} or the {q['one_of'][1]} as alternate, plus the "
-            f"{' and the '.join(q['all_of'])}, and at least half of the {len(c['team_leads'])} team leads "
+            f"{' and the '.join(q['all_of'])}. It also needs at least half of the {len(c['team_leads'])} team leads "
             f"({', '.join(c['team_leads'])}).", '',
             '| Matter | The committee decides | It recommends or refers | It may never |', '|---|---|---|---|',
             f"| Risk | {a['risk']['decides']} | {a['risk']['recommends_to_ao']}, under the risk charter's acceptance-authority table | "

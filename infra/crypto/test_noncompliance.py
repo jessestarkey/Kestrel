@@ -48,19 +48,20 @@ for name, (o, rule) in BAD.items():
         failed.append(f'{name}: expected rule {rule}, got {N.violations(o, b, mods)}')
 
 CHECK = os.path.join(HERE, 'check_noncompliance.py')
-FILES = ['infra/crypto/noncompliance.yaml', 'infra/crypto/inventory.yaml', 'tools/github/wiki/Key-Management-Plan.md', 'tools/clock.json']
+FILES = ['infra/crypto/noncompliance.yaml', 'infra/crypto/inventory.yaml', 'tools/github/wiki/Key-Management-Plan.md', 'tools/clock.json', 'tools/poam/poam.yaml']
 REG = 'infra/crypto/noncompliance.yaml'
 CASES = {
     'a rule the scan does not raise': (REG, 'rule: tls-group', 'rule: tls-weak', 'a known rule'),
     'an entry the inventory lacks': (REG, 'inventory: splunk-forwarding', 'inventory: splunk', 'an inventory entry'),
-    'a remediation later than its severity allows': (REG, '    owner: Security\n    due: 2028-10-12', '    owner: Security\n    due: 2028-12-31', 'later than its Moderate severity allows'),
+    'a remediation later than its severity allows': (REG, '    due: 2028-11-15\n    poam: POAM-2028-003\n    action: Record whether Splunk', '    due: 2028-11-15\n    action: Record whether Splunk', 'later than its Moderate severity allows'),
+    'a POA&M item that does not exist': (REG, '    poam: POAM-2028-003\n    action: Record whether Splunk', '    poam: POAM-2028-099\n    action: Record whether Splunk', 'later than its Moderate severity allows'),
     'a remediation with no owner': (REG, '    owner: Security\n', '', 'names its owner'),
     'a mitigation the inventory lacks': (REG, 'mitigation: M12', 'mitigation: M99', 'does not hold'),
     'a mitigation for another entry': (REG, 'mitigation: M10', 'mitigation: M11', 'not advisory-feeds'),
     'no disposition': (REG, '    disposition: mitigation\n    mitigation: M1', '    disposition: accepted\n    mitigation: M1', 'must be remediate or mitigation'),
     'an unidentified module with no finding': (REG, '    rule: module-unlisted\n    inventory: workload-certs', '    rule: tls-group\n    inventory: workload-certs', 'with no open finding'),
     'a closed finding with no record': (REG, '  - id: CF-2028-006\n', '  - id: CF-2028-006\n    status: closed\n', 'says when and how'),
-    'an overdue remediation': ('tools/clock.json', '"as_of": "2028-06-30"', '"as_of": "2028-10-13"', 'is still open'),
+    'an overdue remediation': ('tools/clock.json', '"as_of": "2028-06-30"', '"as_of": "2028-11-16"', 'is still open'),
     'a KMP that does not name the register': ('tools/github/wiki/Key-Management-Plan.md', '[`infra/crypto/noncompliance.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/noncompliance.yaml)', 'the register', 'KMP Section 1'),
 }
 

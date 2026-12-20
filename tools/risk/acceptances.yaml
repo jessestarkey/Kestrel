@@ -128,7 +128,7 @@ acceptances:
     reviews:
       - { date: 2028-06-27, by: AO, decision: extend, note: Re-scored 2 x 4 Moderate. PLAT-1219 was not done, since the Security Team spent the quarter on the CSSP annex and the VDI pools. IRP Section 5 still holds every cloud quarantine for approval }
       - { date: 2028-09-26, by: AO, decision: continue, note: Re-scored 2 x 4 Moderate. PLAT-1219 is still due on 2028-09-30, the expiry, and no second extension is granted. If it is not done by then the acceptance expires and the gap becomes a finding }
-      - { date: DATE-PENDING, by: AO, decision: close, note: PLAT-1219 is done. IRP Section 5 and the gateway's Assets record give its disposition as prohibited, with the WAF block or listener removal used instead, so the condition is fixed and the threat model finding is mitigated }
+      - { date: 2028-09-30, by: AO, decision: close, note: PLAT-1219 is done. IRP Section 5 and the gateway's Assets record give its disposition as prohibited, with the WAF block or listener removal used instead, so the condition is fixed and the threat model finding is mitigated }
     extensions:
       - { date: 2028-06-27, by: AO, expires: 2028-09-30, reason: PLAT-1219 moved to 2028-09-30. A second extension would be a finding about the program }
     reopened: null
@@ -164,4 +164,32 @@ acceptances:
     extensions:
       - { date: 2028-06-27, by: PMO ISSE, expires: 2028-09-30, reason: The Ansible Automation Platform upgrade moved to 2028-09-30 under CMP Section 2. A second extension goes to the AO }
       - { date: 2028-09-26, by: AO, expires: 2028-12-31, reason: The upgrade moved to 2028-12-31 under CMP Section 2. A third extension would be a finding about the program }
+    reopened: null
+  - id: ACC-2028-005
+    request: RACC-5
+    source:
+      kind: Other
+      ref: DI-2.3.3 refresh forecast
+      finding: Windows 11 Enterprise version 25H2
+      file: infra/inventory/refresh.yaml
+    risk: A Windows vulnerability published after 25H2's end of support on 2028-10-11 gets no fix for the privileged access workstations, so an administrator's workstation could stay exposed until the new baseline reaches it.
+    owner: Platform Team
+    blocks: Platform Team
+    ccsd_rows: [11, 12]
+    likelihood: 2
+    impact: 3
+    rating: Low
+    scored_by: Marcus Oyelaran
+    compensating:
+      - The workstations reach only administrative sites in Edge and the management segments, with no general web browsing or email
+      - Defender for Endpoint runs on each workstation in blocking mode, with tamper protection on
+      - App Control for Business allows only the software the baseline lists
+    ends_when: The privileged access workstations move to the next Windows 11 Enterprise annual release, due 2028-11-30 under CMP Section 2.
+    requested: 2028-10-04
+    granted_by: PMO ISSE
+    decided: 2028-10-06
+    expires: 2028-12-15
+    status: granted
+    reviews: []
+    extensions: []
     reopened: null

@@ -816,7 +816,7 @@ risk_tracking:
       and enrichment copies it onto each incident record. PLAT-1219 closed, and ACC-2028-003
       closed with it.
     ticket: PLAT-1219
-    date: DATE-PENDING
+    date: 2028-09-30
     checked_by: Jordan Ellery
 
   undocumented-containment-disposition@*:
@@ -827,7 +827,7 @@ risk_tracking:
       one. The owning teams and the Security Team agreed them, and each is on the asset's
       Assets record, from infra/response/containment.yaml. PLAT-1219 closed.
     ticket: PLAT-1219
-    date: DATE-PENDING
+    date: 2028-09-30
     checked_by: Jordan Ellery
 
   untested-incident-response-plan:

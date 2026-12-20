@@ -45,7 +45,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Security
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Record whether Splunk runs in FIPS mode and which validated module it uses, add the module to fips-modules.yaml, and enable FIPS mode if it is off
   - id: CF-2028-002
     target: Infoblox NIOS syslog over STCP
@@ -55,7 +58,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Record NIOS's FIPS mode and its validated module, and add the module to fips-modules.yaml
   - id: CF-2028-003
     target: Infoblox NIOS DNSSEC signing
@@ -65,7 +71,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Record the module NIOS signs zones with, which is likely the one CF-2028-002 records for the same appliance, and confirm its algorithm list
   - id: CF-2028-004
     target: Dependency-Track's outbound TLS and GitHub App signing
@@ -75,7 +84,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Record the Java runtime's security provider in the container and its FIPS state on the FIPS-enabled nodes, and add the module it uses
   - id: CF-2028-005
     target: Istio mesh gateways and sidecars
@@ -85,7 +97,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Record the TLS library the AKS mesh add-on's proxies use and whether it runs a validated build, which Microsoft's add-on pages do not state
   - id: CF-2028-006
     target: cert-manager's requests to Keyfactor
@@ -95,7 +110,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Record the build of cert-manager the clusters run and its cryptographic library, and choose a validated build if the upstream one is not
   - id: CF-2028-007
     target: Entrust KeyControl nodes dc-kc-01 and alt-kc-01
@@ -105,7 +123,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Record KeyControl's FIPS mode and validated module, and add it to fips-modules.yaml
   - id: CF-2028-008
     target: RHEL 9 services that take TLS through the system's OpenSSL, outside SSH
@@ -115,7 +136,10 @@ findings:
     found: 2028-07-14
     disposition: remediate
     owner: Platform
-    due: 2028-10-12
+    # Moved from 2028-10-12 on 2028-10-12 with POAM-2028-003, past the Moderate limit,
+    # since no product confirmation had arrived.
+    due: 2028-11-15
+    poam: POAM-2028-003
     action: Extend the KESTREL-CNSA crypto policy module from SSH to OpenSSL and GnuTLS, so TLS on RHEL offers only P-384 and the KMP's suites, as mitigation M6 left open
   - id: CF-2028-009
     target: Analyst-facing applications at the DMZ edge

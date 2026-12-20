@@ -15,7 +15,7 @@ providers:
     authorization: DoD IL5 provisional authorization from DISA, in US Gov Virginia and US Gov Arizona
     granted: 2024-03-18
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     crm: { version: 2027.2, integrated: 2027-07-14 }
     evidence: The provisional authorization letter and the IL5 audit scope list, from the provider's compliance portal
 
@@ -25,7 +25,7 @@ providers:
     authorization: DoD IL5 provisional authorization from DISA
     granted: 2023-11-02
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     crm: { version: 2027.1, integrated: 2027-07-14 }
     evidence: The provisional authorization letter, from the provider's compliance portal
 
@@ -33,10 +33,10 @@ providers:
     name: DISA
     kind: DoD enterprise service
     authorization: The Boundary Cloud Access Point's and DISN's authorizations to operate, under DISA's AO
-    granted: 2025-09-30
-    expires: 2028-09-30
+    granted: 2028-09-26
+    expires: 2031-09-26
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     crm: { version: 2025.3, integrated: 2027-07-10 }
     evidence: DISA's authorization status in eMASS, and the BCAP connection approval
 
@@ -47,7 +47,7 @@ providers:
     granted: 2028-04-03
     expires: 2031-04-03
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     evidence: DoD PKI's authorization status in eMASS
 
   cssp:
@@ -57,7 +57,7 @@ providers:
     granted: 2026-05-01
     expires: 2029-05-01
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     crm: { version: 2026.1, integrated: 2027-07-12 }
     evidence: The CSSP's certification letter, the signed service agreement, and its KESTREL annex, recorded in tools/cssp/agreement.yaml
 
@@ -68,7 +68,7 @@ providers:
     granted: 2026-02-20
     expires: 2029-02-20
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     crm: { version: 2026.2, integrated: 2027-07-12 }
     evidence: The solution's accreditation letter and its Baseline List entry
 
@@ -79,7 +79,7 @@ providers:
     granted: 2026-01-10
     expires: 2029-01-10
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     evidence: The facility accreditation for the alternate site, and the PSO's appointment
 
   dod:
@@ -87,7 +87,7 @@ providers:
     kind: policy
     authorization: Relied on by DoD issuance, not by a system authorization
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     evidence: The DoD issuances the SCTM cites for each control
 
   privacy:
@@ -95,7 +95,7 @@ providers:
     kind: policy
     authorization: The component privacy program and its DoD-wide systems of records notices
     status: current
-    last_verified: 2028-07-07
+    last_verified: 2028-10-07
     evidence: The component's privacy program page and the cited SORNs
 
 # Specific things KESTREL's design needs a provider to confirm, beyond its authorization.
@@ -142,9 +142,9 @@ open_items:
     status: open
     needed_by: 2028-07-01
     owner: ML Team, with the ISSM
-    chased: 2028-07-07
-    follow_up: 2028-10-07
-    interim: No GPU training cluster is built, so no model is trained in the cloud meanwhile. AI-4.1's job gate, entry point, and scale-down rule are built and tested in the repository, and are confirmed on the first cluster. Microsoft had not answered by the needed-by date. When the ISSM chased through Azure Government support on 2028-07-07, it gave no date for either the isolation answer or the quota, and the next follow-up is 2028-10-07.
+    chased: 2028-10-07
+    follow_up: 2029-01-05
+    interim: No GPU training cluster is built, so no model is trained in the cloud meanwhile. AI-4.1's job gate, entry point, and scale-down rule are built and tested in the repository, and are confirmed on the first cluster. Microsoft had not answered by the needed-by date. When the ISSM chased through Azure Government support on 2028-07-07 and again on 2028-10-07, it gave no date for either the isolation answer or the quota, and the next follow-up is 2029-01-05.
     fallback: Move training to on-premises GPU servers through a security impact analysis and the Configuration Control Board, as the SIP's tailoring for AI-4.1 sets out.
 
   - id: dedicated-hosts
@@ -164,9 +164,9 @@ open_items:
     status: open
     needed_by: 2027-12-15
     owner: Platform Team
-    chased: 2028-06-30
-    follow_up: 2028-09-30
-    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed. Microsoft had not confirmed the features by the second chase on 2028-01-29, or by the third on 2028-05-12, which ran two weeks after its follow-up date. It gave none again when chased on 2028-06-30, and the next follow-up is 2028-09-30.
+    chased: 2028-09-30
+    follow_up: 2028-12-29
+    interim: Workload egress already passes the hub firewall, which filters it by FQDN. The pod-level FQDN policies are a second layer, and the clusters run without them until this is confirmed. Microsoft had not confirmed the features by the second chase on 2028-01-29, or by the third on 2028-05-12, which ran two weeks after its follow-up date. It gave none again when chased on 2028-06-30 or on 2028-09-30, and the next follow-up is 2028-12-29.
     fallback: Enforce FQDN egress only at the hub firewall, and take the lost pod-level layer through Risk Acceptance Process (RK-1.4).
 
   - id: appgw-tls13-suites
@@ -176,9 +176,9 @@ open_items:
     status: open
     needed_by: 2028-02-01
     owner: Platform Team
-    chased: 2028-06-30
-    follow_up: 2028-09-30
-    interim: The edge negotiates TLS 1.3 everywhere but the partner API, and Application Gateway always offers TLS_AES_128_GCM_SHA256 there. The KMP and the cryptographic inventory record the gap, and every TLS 1.2 listener takes only CNSA suites on P-384. Microsoft gave no date for configurable TLS 1.3 suites when the Platform Team chased on the due date, and still gave none when it chased again on 2028-05-12, two weeks after its follow-up date. It gave none again when chased on 2028-06-30, and the next follow-up is 2028-09-30.
+    chased: 2028-09-30
+    follow_up: 2028-12-29
+    interim: The edge negotiates TLS 1.3 everywhere but the partner API, and Application Gateway always offers TLS_AES_128_GCM_SHA256 there. The KMP and the cryptographic inventory record the gap, and every TLS 1.2 listener takes only CNSA suites on P-384. Microsoft gave no date for configurable TLS 1.3 suites when the Platform Team chased on the due date, and still gave none when it chased again on 2028-05-12, two weeks after its follow-up date. It gave none again when chased on 2028-06-30 or on 2028-09-30, and the next follow-up is 2028-12-29.
     fallback: Accept the AES-128 suite at the edge through Risk Acceptance Process (RK-1.4) until Microsoft adds it, since AES-128 is still approved outside CNSA 2.0's 2030 deadline, and revisit at the PQC migration's next milestone.
 
   - id: keyvault-pqc-signing
@@ -196,9 +196,9 @@ open_items:
     status: open
     needed_by: 2028-06-30
     owner: Platform Team (Tier 0 administrators)
-    chased: 2028-07-07
-    follow_up: 2028-10-07
-    interim: Every CAC keeps its RSA-2048 certificates under mitigation M3 in the cryptographic inventory, since KESTREL cannot issue CAC credentials itself. The CAC step of KMP Section 1's transition sequence stays undated. DoD PKI gave no schedule by the needed-by date, or when the Tier 0 administrators chased through DISA's PKI support on 2028-07-07, and the next follow-up is 2028-10-07.
+    chased: 2028-10-07
+    follow_up: 2029-01-05
+    interim: Every CAC keeps its RSA-2048 certificates under mitigation M3 in the cryptographic inventory, since KESTREL cannot issue CAC credentials itself. The CAC step of KMP Section 1's transition sequence stays undated. DoD PKI gave no schedule by the needed-by date, or when the Tier 0 administrators chased through DISA's PKI support on 2028-07-07 and 2028-10-07, and the next follow-up is 2029-01-05.
     fallback: Carry the CAC step without a date under mitigation M3, and ask the AO for a waiver for the inherited credentials, the route KMP Section 1 gives a contract that cannot carry CNSA 2.0 support.
 
   - id: avd-dedicated-hosts
@@ -250,6 +250,10 @@ open_items:
     status: open
     needed_by: 2028-10-01
     owner: PMO ISSE
+    chased: 2028-10-07
+    follow_up: 2029-01-05
+    interim: AI-8.9 stays in the backlog, so no ISR use case runs on the foundation model deployment with modified filters. The deployment keeps Microsoft's default content filters, and LLM Guard and Presidio are tested in stage behind them. Microsoft had not decided the application by the needed-by date, and gave no date when the PMO ISSE chased through Azure Government support on 2028-10-07.
+    fallback: Keep the default content filters, and send any ISR prompt the default filters block to the AI/ML Governance Review Board as a use case change, under a security impact analysis.
 
   - id: defender-ai
     provider: azure
@@ -258,6 +262,10 @@ open_items:
     status: open
     needed_by: 2028-10-01
     owner: Security Team
+    chased: 2028-10-07
+    follow_up: 2029-01-05
+    interim: The AI detection rules in Splunk are the only detection on the foundation model deployment, as DE-1's SSP narrative discloses. Microsoft had not offered Defender for AI Services at IL5 by the needed-by date, and gave no date when the Security Team chased through Azure Government support on 2028-10-07.
+    fallback: Drop Defender for AI Services from DE-1.1 through the Configuration Control Board, and keep the Splunk AI rules and the PyRIT and garak emulation as the deployment's detection.
 
   - id: trusted-launch-dedicated-hosts
     provider: azure

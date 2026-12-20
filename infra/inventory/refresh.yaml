@@ -43,9 +43,18 @@ platforms:
     refresh:
       to: The next Windows 11 Enterprise annual release, built as a new VDI golden image and PAW baseline
       starts: 2028-06-01
-      completes: 2028-09-15
+      completes: 2028-11-30
       owner: Platform Team
       record: The image's build in infra/images/vdi and a change under CMP Section 2
+    # The refresh was due by 2028-09-15 and slipped, since the new image waited on the
+    # endpoint and host protection baseline built in September (DI-5.2 to DI-5.4). The
+    # privileged access workstations run 25H2 past its end of support until the new
+    # baseline reaches them, under risk acceptance ACC-2028-005. The VDI host pools are
+    # not yet built, so they start on the new release.
+    kept_past_support:
+      by: ACC-2028-005
+      offsetting: [The workstations reach only administrative sites and the management segments, Defender for Endpoint runs on each one in blocking mode with tamper protection, App Control for Business allows only the software the baseline lists]
+      until: 2028-12-15
 
   - platform: PostgreSQL 15
     assets: Ansible Automation Platform's database, dc-aapdb-01

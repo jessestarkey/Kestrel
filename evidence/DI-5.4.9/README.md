@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | Status | Done |
-| As of | CLOCK-PENDING, on the demo clock |
-| Story | [DI-5.4](https://github.com/jessestarkey/Kestrel/issues/STORY-PENDING) |
-| Issue | [#ISSUE-PENDING](https://github.com/jessestarkey/Kestrel/issues/ISSUE-PENDING) |
+| As of | 2028-10-18, on the demo clock |
+| Story | [DI-5.4](https://github.com/jessestarkey/Kestrel/issues/293) |
+| Issue | [#302](https://github.com/jessestarkey/Kestrel/issues/302) |
 | Performed by | Platform Team |
-| Approved by | Configuration Control Board, [CCB-PENDING](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
+| Approved by | Configuration Control Board, [CCB-2027-143](https://github.com/jessestarkey/Kestrel/wiki/Configuration-Control-Board-Decision-Log) |
 | Controls supported | None, since this activity feeds the existing discovery and network access control claims rather than re-claiming them |
 
 ## What Was Done
@@ -39,4 +39,4 @@ Items to confirm on a live system:
 ## How It Was Verified
 
 - The coverage check fails if discovery runs in basic mode, if a segment is neither monitored nor excluded, if one is placed twice, or if an exclusion gives no reason.
-- The reconciliation test sorts seven devices, among them a domain controller with no sensor, a management controller matched by address, and an unknown laptop, and confirms the result file holds only the findings and a run line.
+- The reconciliation test sorts seven devices, among them a domain controller with no sensor, a management controller matched by address, and an unknown laptop. It confirms the result file holds only the findings and a run line.
