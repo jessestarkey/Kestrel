@@ -1,0 +1,64 @@
+# Segmentation flow monitoring. NE-1.5.4, under CMP Section 8.
+#
+# Traffic analytics writes each spoke's VNet flow log to the security workspace, naming
+# the network security group rule that admitted or denied each flow (AclRule), and the hub
+# firewalls log the rule base rule that matched each session. render.py writes every
+# approved allow rule into kestrel_segmentation_rules from nsg-rules.yaml and
+# rulebase.yaml. These detections compare the two: traffic admitted by a rule the
+# baseline does not hold, flows the segmentation keeps denying inside the boundary, and
+# allow rules nothing has used for 90 days. The Platform Team works each result as a
+# ticket, narrowing or removing a rule through flows.yaml and the change process.
+detections:
+  - name: Traffic admitted by a rule outside the segmentation baseline
+    description: A spoke's network security group or a hub firewall admitted traffic under an allow rule that nsg-rules.yaml and the rule base do not hold, so someone added a rule outside the pipeline. The Platform Team removes it through the change process unless an approved change explains it, and the segmentation drift scan names it the next night. NE-1.5.4 and NE-1.5.5.
+    search: >-
+      (index=network sourcetype="mscs:azure:eventhub" Type="NTANetAnalytics" FlowStatus="A") OR (index=pan sourcetype="pan:traffic" action="allowed")
+      | eval device=if(sourcetype="pan:traffic", "panorama", "nsg-" . replace(mvindex(split(AclGroup, "/"), -1), "^nsg-", ""))
+      | eval rule=if(sourcetype="pan:traffic", rule, replace(AclRule, "^(UserRule_|DefaultRule_)", ""))
+      | where isnotnull(rule) AND rule!="" AND NOT match(AclRule, "^DefaultRule_") AND rule!="intrazone-default"
+      | lookup kestrel_segmentation_rules device rule OUTPUT approved
+      | where isnull(approved) AND NOT match(rule, "^(azure-load-balancer|gateway-manager|aks-)")
+      | stats count values(SrcIp) AS sources values(src_ip) AS fw_sources BY device rule
+    severity: high
+    security_domain: network
+    schedule: "20 * * * *"
+    earliest: -1h
+    suppress_fields: [device, rule]
+    drilldown:
+      name: Traffic under the rule over the last day
+      search: (index=network Type=NTANetAnalytics AclRule="*$rule$") OR (index=pan sourcetype="pan:traffic" rule="$rule$") earliest=-24h
+
+  - name: Flows repeatedly denied inside the boundary
+    description: A spoke's network security group denied the same internal source to the same destination and port more than 20 times in an hour. Either a workload needs a flow nobody mapped, which its team requests under CMP Section 8, or something is trying to move between segments, which the Security Team treats as a possible incident under the IRP. NE-1.5.4.
+    search: >-
+      index=network sourcetype="mscs:azure:eventhub" Type="NTANetAnalytics" FlowStatus="D" FlowType IN ("IntraVNet", "InterVNet")
+      | stats sum(DeniedInFlows) AS denied values(AclRule) AS rules BY SrcSubnet DestSubnet DestPort L4Protocol
+      | where denied > 20
+    severity: medium
+    security_domain: network
+    schedule: "25 * * * *"
+    earliest: -1h
+    suppress_fields: [SrcSubnet, DestSubnet, DestPort]
+    drilldown:
+      name: Flows between the two subnets over the last day
+      search: index=network Type=NTANetAnalytics SrcSubnet="$SrcSubnet$" DestSubnet="$DestSubnet$" earliest=-24h
+
+  - name: Segmentation allow rules unused for 90 days
+    description: An allow rule in a spoke's network security group or the hub firewalls' rule base has carried no traffic for 90 days. The Platform Team asks the owning team whether the flow is still needed, and removes the rule from flows.yaml or the rule base through the change process if it is not. NE-1.5.4.
+    search: >-
+      | inputlookup kestrel_segmentation_rules
+      | join type=left device rule
+        [ search (index=network sourcetype="mscs:azure:eventhub" Type="NTANetAnalytics" FlowStatus="A") OR (index=pan sourcetype="pan:traffic" action="allowed") earliest=-90d
+        | eval device=if(sourcetype="pan:traffic", "panorama", "nsg-" . replace(mvindex(split(AclGroup, "/"), -1), "^nsg-", ""))
+        | eval rule=if(sourcetype="pan:traffic", rule, replace(AclRule, "^(UserRule_|DefaultRule_)", ""))
+        | stats max(_time) AS last_used BY device rule ]
+      | where isnull(last_used)
+      | table device rule
+    severity: low
+    security_domain: network
+    schedule: "0 7 * * 1"
+    earliest: -90d
+    suppress_fields: [device, rule]
+    drilldown:
+      name: The rule's approved form
+      search: "| inputlookup kestrel_segmentation_rules where device=\"$device$\" rule=\"$rule$\""

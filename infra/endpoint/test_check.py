@@ -12,7 +12,8 @@ RB = os.path.join(ROOT, 'infra', 'network', 'rulebase.yaml')
 DE = os.path.join(ROOT, 'infra', 'ansible', 'roles', 'defender_endpoint', 'defaults', 'main.yml')
 ORIG = {'baseline': open(os.path.join(HERE, 'coverage.yaml'), encoding='utf-8').read(),
         'rulebase': open(RB, encoding='utf-8').read(),
-        'defender': open(DE, encoding='utf-8').read()}
+        'defender': open(DE, encoding='utf-8').read(),
+        'roles': open(os.path.join(ROOT, 'infra', 'identity', 'roles.yaml'), encoding='utf-8').read()}
 # Each case is (file, text to replace, its replacement, a phrase the failure must contain).
 CASES = {
     'a host in no class': ('baseline', '    groups: [infoblox_grid_master]\n', '', 'in no class or exclusion'),
@@ -62,7 +63,7 @@ CASES = {
     'Windows verification skipping tamper protection': ('defender', '  - IsTamperProtected\n', '', 'verification must check tamper protection'),
     'a tamper protection owner outside Tier 0': ('baseline', '    owner: KESTREL Tier 0 Identity Administrators', '    owner: KESTREL Platform Cloud Administrators', 'must be a Tier 0 group'),
     'a change without the Security Team': ('baseline', '    change_approval: Security Team', '    change_approval: Platform Team', "Security Team's approval"),
-    'another group able to change it unrecorded': ('baseline', '      - group: KESTREL EDR Responders\n', '      - group: KESTREL EDR Responder\n', 'interim holder with a reason'),
+    'another group able to change it unrecorded': ('roles', 'roles: [defender/KESTREL Endpoint Responder] }', 'roles: [entra/Security Operator] }', 'interim holder with a reason'),
     'a verification that misses hosts': ('baseline', 'verification: infra/ansible/verify-endpoint-protection.yml', 'verification: infra/ansible/watch-file-integrity.yml', 'differently from onboarding'),
     'an exclusion with nothing covering it': ('baseline', "    covered_by: The management controller baseline under DI-3.2.5, on the out-of-band networks\n", '', 'what covers it'),
 }
@@ -71,10 +72,10 @@ failed = []
 for name, (which, old, new, expect) in CASES.items():
     assert ORIG[which].count(old) == 1, f'{name}: the case no longer matches its file'
     with tempfile.TemporaryDirectory() as tmp:
-        base, rb, de = os.path.join(tmp, 'coverage.yaml'), os.path.join(tmp, 'rulebase.yaml'), os.path.join(tmp, 'defender.yml')
-        for path, key in ((base, 'baseline'), (rb, 'rulebase'), (de, 'defender')):
+        base, rb, de, ro = (os.path.join(tmp, f) for f in ('coverage.yaml', 'rulebase.yaml', 'defender.yml', 'roles.yaml'))
+        for path, key in ((base, 'baseline'), (rb, 'rulebase'), (de, 'defender'), (ro, 'roles')):
             open(path, 'w', encoding='utf-8').write(ORIG[key].replace(old, new) if key == which else ORIG[key])
-        env = dict(os.environ, ENDPOINT_RULEBASE=rb, ENDPOINT_DEFENDER=de)
+        env = dict(os.environ, ENDPOINT_RULEBASE=rb, ENDPOINT_DEFENDER=de, ENDPOINT_ROLES=ro)
         r = subprocess.run([sys.executable, check, base], capture_output=True, text=True, env=env)
     ok = r.returncode != 0 and expect in r.stdout
     failed += [] if ok else [name]

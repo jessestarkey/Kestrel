@@ -3,4 +3,6 @@
 {%- set engine = defender_endpoint_linux_settings.antivirusEngine | combine({
       'enforcementLevel': defender_endpoint_payload_vendor_enforcement if passive else defender_endpoint_enforcement,
       'behaviorMonitoring': 'disabled' if passive else defender_endpoint_linux_settings.antivirusEngine.behaviorMonitoring}) -%}
-{{ defender_endpoint_linux_settings | combine({'antivirusEngine': engine}) | to_nice_json(indent=2) }}
+{#- DI-5.5.3 to DI-5.5.5. The GROUP tag places the host in its Defender device group. -#}
+{%- set edr = {'tags': [{'key': 'GROUP', 'value': defender_endpoint_device_tag | trim}]} -%}
+{{ defender_endpoint_linux_settings | combine({'antivirusEngine': engine, 'edr': edr}) | to_nice_json(indent=2) }}

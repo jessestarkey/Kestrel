@@ -1,0 +1,171 @@
+# KESTREL's endpoint response baseline. DI-5.5.1 and DI-5.5.3 to DI-5.5.5, under CMP
+# Section 7 and IRP Section 5.
+#
+# The Security Team takes response actions on hosts in Defender XDR, in the Microsoft 365
+# DoD tenant the sensors onboard to (coverage.yaml). This file holds five things:
+#   xdr            which detection sources Defender XDR correlates into one incident, and
+#                  how the rest join the same incident record
+#   device_groups  the Defender device groups, ranked, each with its tag, its automation
+#                  level, the role that acts in it, and whether a playbook may isolate there
+#   roles          the Defender unified RBAC custom roles that carry the response actions
+#   actions        each response action, the operating systems it works on, and its rules
+#   library        the approved live response scripts, held in response-scripts/
+# The tenant holds the device groups, roles, and settings, so the quarterly configuration
+# review confirms each against this file. check_response.py holds the file to the
+# coverage baseline, the defender_endpoint role, the identity baseline, the containment
+# register, and the IRP. isolation_guard.py reads it before any playbook isolates a host.
+#
+# Microsoft facts below are from its Defender for Endpoint documentation: device groups,
+# device tags, the response action pages, live response, and the isolate API.
+
+portal: https://security.apps.mil
+api: https://api-gov.securitycenter.microsoft.us
+
+# DI-5.5.1. Defender XDR correlates the sources it receives into one incident. Sources it
+# does not receive are correlated in Splunk Enterprise Security, and the incident record
+# in Jira Service Management joins both, under IRP Section 2. joins names how a Defender
+# XDR incident reaches the record (infra/splunk/automation.yaml).
+xdr:
+  incident_view: Defender XDR incidents, joined to the incident record by matching entities
+  joins: defender-xdr
+  sources:
+    - { source: endpoint, product: Defender for Endpoint, correlates_in: defender-xdr, splunk_source: platform-alerts }
+    - { source: identity, product: Defender for Identity, correlates_in: defender-xdr, splunk_source: platform-alerts }
+    - { source: cloud identity, product: Entra ID Protection, correlates_in: defender-xdr, splunk_source: platform-alerts }
+    - source: cloud
+      product: Defender for Cloud
+      correlates_in: splunk-es
+      splunk_source: vault-alerts
+      reason: Defender for Cloud in Azure Government does not connect to a DoD tenant's Defender XDR (CCB-2027-075), so its alerts reach Splunk through continuous export and join the record there
+    - source: network
+      product: Panorama, Corelight, and VNet flow analytics
+      correlates_in: splunk-es
+      splunk_source: firewalls
+      reason: Defender XDR takes no third-party network telemetry, so Splunk Enterprise Security correlates network findings with the endpoint and identity alerts it also receives
+
+# Device groups, by rank. Microsoft places a device in the highest-ranked group whose rule
+# it matches, and every device that matches none in Ungrouped devices, whose rank cannot
+# change. Each group matches on the GROUP tag the defender_endpoint role sets.
+#   automation  the automated investigation remediation level, by Microsoft's name
+#   role        the custom role that acts in the group, and the group that holds it
+#   playbook    how a Splunk SOAR playbook may isolate a host here: automatic, approval,
+#               or prohibited, as the IRP Section 5 row named beside it allows
+device_groups:
+  - name: KESTREL Tier 0
+    rank: 1
+    tag: KESTREL-T0
+    holds: Every host in a Tier 0 class of the coverage baseline
+    automation: No automated response
+    role: KESTREL Tier 0 Endpoint Responder
+    playbook: prohibited
+    reason: The Tier 0 administrators act here only from a privileged access workstation, at the Security Team's direction, so no playbook, CSSP run, or automated investigation reaches Tier 0
+  - name: KESTREL Production
+    rank: 2
+    tag: KESTREL-PROD
+    holds: Every other onboarded server and workstation, and the VDI session hosts when their pools are built
+    automation: Semi - require approval for all folders
+    role: KESTREL Endpoint Responder
+    playbook: approval
+    irp_row: Isolate a production host with Defender XDR
+  - name: KESTREL Non-Production
+    rank: 3
+    tag: KESTREL-NONPROD
+    holds: Any onboarded host whose kestrel_environment is not prod. None is onboarded today, since every dev/test workload runs on AKS
+    automation: Full - remediate threats automatically
+    role: KESTREL Endpoint Responder
+    playbook: automatic
+    irp_row: Isolate a host outside production with Defender XDR
+  - name: Ungrouped devices (default)
+    tag: none
+    holds: Nothing. A device here carries no tag, which is a coverage defect the Platform Team fixes
+    automation: No automated response
+    role: KESTREL Tier 0 Endpoint Responder
+    playbook: prohibited
+    reason: A device with no tag cannot be known to sit outside Tier 0, so it is treated as Tier 0 until it is tagged
+
+# Defender unified RBAC custom roles, created in the portal from these entries. Each is
+# scoped to the device groups named and assigned to one Entra group. The Entra directory
+# roles stay off every responder, since a directory role reaches every device group.
+roles:
+  - name: KESTREL Endpoint Responder
+    group: KESTREL EDR Responders
+    device_groups: [KESTREL Production, KESTREL Non-Production]
+    permissions: [Security data basics (Read), Alerts (Manage), Response (Manage), Basic live response (Manage), Advanced live response (Manage)]
+    left_out: [Authorization (Manage), Core security settings (Manage), Detection tuning (Manage), System settings (Manage), File collection (Manage)]
+  - name: KESTREL Tier 0 Endpoint Responder
+    group: KESTREL Tier 0 Identity Administrators
+    device_groups: [KESTREL Tier 0, Ungrouped devices (default)]
+    permissions: [Security data basics (Read), Alerts (Manage), Response (Manage), Basic live response (Manage), Advanced live response (Manage)]
+    left_out: [Authorization (Manage), Core security settings (Manage), Detection tuning (Manage), System settings (Manage), File collection (Manage)]
+
+# The service principal Splunk SOAR uses for isolation. Microsoft scopes a user's token to
+# device groups, but not an application permission, so isolation_guard.py refuses Tier 0
+# and ungrouped hosts before the playbook calls the API.
+playbook_identity:
+  app: KESTREL SOAR Endpoint Containment
+  permissions: [Machine.Read.All, Machine.Isolate]
+  guard: infra/endpoint/isolation_guard.py
+
+# Each response action, by Microsoft's name. os lists where Microsoft supports it among the
+# coverage baseline's systems. activity names the SABER activity it carries.
+actions:
+  isolate:
+    activity: DI-5.5.4
+    os: [windows, rhel]
+    portal: Isolate device
+    api: Isolate
+    isolation_type: Full
+    keeps: The device's connection to the Defender for Endpoint service, so live response, scans, and release still reach it
+    # Microsoft lifts an isolation on its own after seven days. The release check raises
+    # an isolation at six days, so the Security Team renews or releases it deliberately.
+    auto_release_days: 7
+    alert_after_days: 6
+    release_when:
+      - The incident lead confirms eradication on the incident record
+      - A full antivirus scan run after eradication comes back clean
+      - The host's owning team agrees it may rejoin the network
+  device_remediation:
+    activity: DI-5.5.3
+    os: [windows, rhel]
+    portal: Initiate live response session
+    how: Live response remediate for a process, file, or registry key, or run for an approved library script
+    rules:
+      - Only scripts in the library run, and unsigned script execution stays off
+      - Every command is logged in the session's command log, which the responder saves to the incident record before closing the session
+      - A remediation that changes a host's configuration also opens the change record CMP Section 2 requires for an emergency change
+  file_quarantine:
+    activity: DI-5.5.5
+    os: [windows]
+    portal: Stop and quarantine file
+    api: StopAndQuarantineFile
+    how: Stops the process and quarantines the file on every Windows device that saw it in the last 30 days, up to 1,000 devices
+    other_os: On RHEL, a file hash indicator in indicators.yaml blocks the file wherever it runs, and live response remediate removes copies already present
+    then: Add a file hash indicator to indicators.yaml, so the file stays blocked after the 30-day window
+  file_restore:
+    activity: DI-5.5.5
+    os: [windows, rhel]
+    how: On Windows, the restore-quarantined-file library script runs MpCmdRun.exe -Restore for the file on each device. On RHEL, users may not restore a threat, so the owning team reinstalls the file from its package or backup
+    rules:
+      - A restore needs the incident lead's false positive decision on the incident record
+      - The Security Team adds an allow indicator for the hash, and tunes the detection, before restoring
+
+# DI-5.5.3. The live response library. Each script is in response-scripts/, signed with
+# the program's code signing certificate before upload, and below the 5 MB default library
+# limit in Microsoft's US Government clouds. Names use only letters, digits, -, _, and .
+library:
+  - name: kestrel-remove-persistence.ps1
+    os: windows
+    does: Removes one named scheduled task, service, or Run key value that an incident confirmed as persistence, and reports what it removed
+  - name: kestrel-remove-persistence.sh
+    os: rhel
+    does: Removes one named systemd unit, cron entry, or authorized_keys line that an incident confirmed as persistence, and reports what it removed
+  - name: kestrel-restore-quarantined-file.ps1
+    os: windows
+    does: Restores one quarantined threat by name from the Defender quarantine after a false positive decision, and reports the result
+
+# DI-5.5.4 and DI-5.5.5. The tenant's advanced features, confirmed each quarter.
+settings:
+  live_response: on
+  live_response_for_servers: on
+  live_response_unsigned_scripts: off
+  automated_investigation: on

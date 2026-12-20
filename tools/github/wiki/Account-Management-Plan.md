@@ -117,7 +117,7 @@ The structure is held as code. The OU tree is the [`ad_structure`](https://githu
 
 ## 2. Authentication Policy
 
-*Traces to ID-1.2.1, ID-1.2.2, ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, and ID-2.2.1 to ID-2.2.4.*
+*Traces to ID-1.2.1, ID-1.2.2, ID-1.4.2, ID-2.1.1, ID-2.1.4, ID-2.1.5, ID-2.1.6, ID-2.1.8, ID-2.2.1 to ID-2.2.4, and ID-3.4.1 to ID-3.4.3.*
 
 **Primary authenticators.** Every person authenticates with a hardware certificate, namely the CAC for DoD staff, performers, the CSSP, and penetration testers, and a partner PKI or ECA certificate for partners and vendors. Cloud sign-in uses Microsoft Entra certificate-based authentication, and data center sign-in uses Active Directory smart card logon. No user role has a password path. SMS, voice, email, and Microsoft Authenticator are disabled in the tenant, so no weaker method can stand in for the certificate. FIPS 140-3 validated hardware keys, namely YubiKey 5 FIPS Series keys, are used only for the cloud break-glass accounts under Section 11.
 
@@ -154,6 +154,16 @@ The CAC itself locks after three incorrect PINs and is unlocked at a CAC PIN res
 
 **The policy as code.** This section's authenticators, assurance levels, and limits are held in [`authentication.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/authentication.yaml). The Entra root builds a hardware certificate strength for each population from it, restricted to the certificate policy OIDs its PKI asserts. Each strength is required by a Conditional Access policy, together with acceptance of the DoD notice and consent banner, and legacy authentication is blocked. The break-glass accounts are excluded from every policy. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/check_authentication.py) confirms the file still matches this section, including the table above.
 
+
+**Service authentication.** Every KESTREL service presents a certificate and accepts nothing in plaintext, and two of KESTREL's own workloads talk only by mutual TLS. The `service_authentication` section of the [non-person entity inventory](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/workloads.yaml) names, for each class of service, the certificate it presents, how it authenticates callers, and the anchors it trusts. Its rules are as follows:
+
+- **Inside the clusters.** Every workload namespace requires STRICT mutual TLS with a mesh certificate, issued under the program root, so the feedback endpoints that accept IL6 products authenticate their callers the same way.
+- **In the data center and across the circuits.** Services present Keyfactor-issued program PKI certificates, and the forwarders and indexers require each other's certificates.
+- **Trust.** Internal services trust the program root alone. The partner API will also trust the partner and ECA issuers on the trust list above, scoped to partner systems, when partners join in Phase 3.
+- **Provider services.** Azure services authenticate KESTREL's callers by workload identity under Section 4's non-person rules, never by a stored secret.
+- **The edge.** User-facing services present DoD PKI server certificates that browsers and partner systems already trust.
+
+Two connections fall short of mutual TLS, and the rules record why and what stands in. The edge gateway re-encrypts to each spoke's internal ingress gateway without a client certificate, and network devices send syslog over TLS without one. A check fails if a namespace relaxes mutual TLS, an API authenticates by a method no class allows, or an exception loses its reason.
 
 **Tenant hardening.** The Entra ID tenant is held to CISA's SCuBA secure configuration baseline for Microsoft Entra ID. [`tenant-baseline.yaml`](https://github.com/jessestarkey/Kestrel/blob/main/infra/identity/tenant-baseline.yaml) records how KESTREL meets each of its policies, why a policy does not apply, or which outcome will meet it. The Entra root builds the settings: phone and mailbox sign-in methods are disabled, only administrators register applications, and guests see only their own directory objects. ScubaGear reads the live tenant each quarter, and any difference from the file is a finding.
 
@@ -472,7 +482,7 @@ A display name reads "prefix surname, given name". The prefixes are CTR for perf
 <!-- roles:start -->
 | Group | Tier | Team | Surfaces | Activation | Roles |
 |---|---|---|---|---|---|
-| KESTREL Tier 0 Identity Administrators | Tier 0 | Tier 0 | tenant | PIM for Groups | entra: Privileged Role Administrator, entra: Privileged Authentication Administrator, entra: Conditional Access Administrator, entra: Hybrid Identity Administrator, entra: Security Administrator, entra: Application Administrator, entra: User Administrator, entra: Groups Administrator, entra: Authentication Administrator, azure: Owner, azure: User Access Administrator |
+| KESTREL Tier 0 Identity Administrators | Tier 0 | Tier 0 | tenant | PIM for Groups | entra: Privileged Role Administrator, entra: Privileged Authentication Administrator, entra: Conditional Access Administrator, entra: Hybrid Identity Administrator, entra: Security Administrator, entra: Application Administrator, entra: User Administrator, entra: Groups Administrator, entra: Authentication Administrator, azure: Owner, azure: User Access Administrator, defender: KESTREL Tier 0 Endpoint Responder |
 | KESTREL Tier 0 Key Custodians | Tier 0 | Tier 0 | pki-hsm, vault, backup | CyberArk checkout | cyberark: Safe user, cyberark: Vault Admins, veeam: Veeam Security Administrator |
 | KESTREL HSM Custodians | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
 | KESTREL PKI Officers | Tier 0 | Approvers | pki-hsm | Standing | cyberark: Safe approver |
@@ -496,7 +506,7 @@ A display name reads "prefix surname, given name". The prefixes are CTR for perf
 | KESTREL Fleet Operations Leads | Tier 1 | Approvers | ground-segment | Standing | cyberark: Safe approver |
 | KESTREL Security Readers | Tier 1 | Security Team | tenant, vault, security-platform | Standing | entra: Global Reader, entra: Security Reader, entra: Reports Reader, azure: Reader, azure: Security Reader, azure: Log Analytics Reader, aks: Azure Kubernetes Service RBAC Reader, cyberark: Auditors, splunk: user |
 | KESTREL CSSP Readers | Tier 1 | CSSP | tenant, security-platform | Standing | azure: Reader, azure: Security Reader, azure: Log Analytics Reader, splunk: user |
-| KESTREL EDR Responders | Tier 1 | Security Team | tenant | PIM for Groups | entra: Security Operator |
+| KESTREL EDR Responders | Tier 1 | Security Team | tenant | PIM for Groups | defender: KESTREL Endpoint Responder |
 | KESTREL Logging Administrators | Tier 1 | Security Team | security-platform | CyberArk checkout | splunk: admin, cyberark: Safe user |
 | KESTREL Detection Engineers | Tier 1 | Security Team | security-platform | Standing | gitlab: Developer |
 | KESTREL Containment Operators | Tier 1 | Security Team | security-platform | PIM for Groups | soar: KESTREL Containment Operator |
@@ -506,6 +516,8 @@ Custom privileged roles (ID-4.1.2):
 
 | Platform | Role | Fills | Holds | Leaves out |
 |---|---|---|---|---|
+| Defender XDR | KESTREL Endpoint Responder | Take endpoint response actions in some device groups only | Security data basics (Read), Alerts (Manage), Response (Manage), Basic live response (Manage), Advanced live response (Manage), in KESTREL Production, KESTREL Non-Production only | Authorization (Manage), Core security settings (Manage), Detection tuning (Manage), System settings (Manage), File collection (Manage) |
+| Defender XDR | KESTREL Tier 0 Endpoint Responder | Take endpoint response actions on Tier 0 hosts only from a privileged access workstation | Security data basics (Read), Alerts (Manage), Response (Manage), Basic live response (Manage), Advanced live response (Manage), in KESTREL Tier 0, Ungrouped devices (default) only | Authorization (Manage), Core security settings (Manage), Detection tuning (Manage), System settings (Manage), File collection (Manage) |
 | Splunk | kestrel_detection_deployer | Deploy detection rules only through the pipeline | edit_correlationsearches, schedule_search, writing only to kestrel_detections | admin_all_objects, edit_roles, edit_user, change_authentication, delete_by_keyword, can_delete, rest_apps_management, edit_server, restart_splunkd, install_apps |
 | Splunk SOAR | KESTREL Containment Operator | Run containment playbooks | Playbooks (View, Execute), Events (View, Edit), Cases (View, Edit), in kestrel-containment only | Playbooks Edit, Playbooks Edit Code, Playbooks Delete, Assets Edit, Assets Delete, Apps Edit, Administration |
 
@@ -516,6 +528,7 @@ Built-in roles not adopted:
 | Entra ID | Global Administrator | Held permanently only by the two break-glass accounts, AMP Section 11, and never by a group |
 | Entra ID | Cloud Application Administrator | Application Administrator already covers app registrations, so a second overlapping role adds nothing |
 | Entra ID | Helpdesk Administrator | KESTREL users sign in with certificates, so no one needs a password-reset role |
+| Entra ID | Security Operator | A directory role reaches every Defender device group, Tier 0 included, so the endpoint responders hold Defender custom roles scoped to their device groups instead (DI-5.5) |
 | Azure | Role Based Access Control Administrator | Granting Azure roles stays with Tier 0 through User Access Administrator |
 | Azure | Security Admin | Owner, held only by the Tier 0 group, already covers Defender for Cloud settings, so a second write role is not needed |
 | AKS | Azure Kubernetes Service Cluster Admin Role | It lists the cluster's local admin credential, and every cluster has local accounts disabled |

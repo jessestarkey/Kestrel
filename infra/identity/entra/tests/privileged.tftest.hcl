@@ -132,7 +132,7 @@ run "directory_roles_follow_the_baseline" {
     error_message = "IT Operations holds its roles only within the administrative units, never tenant-wide."
   }
   assert {
-    condition     = contains(keys(azuread_directory_role_assignment.tenant), "KESTREL EDR Responders|Security Operator")
-    error_message = "The endpoint responders hold Security Operator, their stated exception."
+    condition     = alltrue([for k, v in azuread_directory_role_assignment.tenant : !startswith(k, "KESTREL EDR Responders|")])
+    error_message = "The endpoint responders hold no directory role, which would reach every Defender device group. Their Defender custom role is scoped to theirs (DI-5.5)."
   }
 }

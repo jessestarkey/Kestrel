@@ -53,7 +53,8 @@ base = yaml.safe_load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HE
 rb = yaml.safe_load(open(os.environ.get('ENDPOINT_RULEBASE') or os.path.join(INFRA, 'network', 'rulebase.yaml'), encoding='utf-8'))
 inv = yaml.safe_load(open(os.path.join(ANS, 'inventories', 'datacenter', 'hosts.yml'), encoding='utf-8'))
 priv = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'privileged.yaml'), encoding='utf-8'))
-roles = yaml.safe_load(open(os.path.join(INFRA, 'identity', 'roles.yaml'), encoding='utf-8'))
+# The test points ENDPOINT_ROLES at an edited copy of the identity baseline.
+roles = yaml.safe_load(open(os.environ.get('ENDPOINT_ROLES') or os.path.join(INFRA, 'identity', 'roles.yaml'), encoding='utf-8'))
 # The test points ENDPOINT_DEFENDER at an edited copy of the sensor role's defaults.
 DEFENDER = os.environ.get('ENDPOINT_DEFENDER') or os.path.join(ANS, 'roles', 'defender_endpoint', 'defaults', 'main.yml')
 errors = []

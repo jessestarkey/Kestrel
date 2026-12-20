@@ -54,6 +54,26 @@ foreach ($limit in @(
 }
 Set-ItemProperty -Path $rds -Name fResetBroken -Value 1 -Type DWord
 
+# Device control, cameras and microphones, and extensions, the same values the
+# execution_control role sets on servers. DI-5.1.2, DI-5.1.4, and DI-5.1.5, under
+# infra/endpoint/execution-control.yaml. Edge's extension allowlist starts empty, and VS
+# Code allows only the extensions infra/endpoint/ide/vscode-settings.json approves.
+foreach ($p in @(
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\RemovableStorageDevices'; Name = 'Deny_All'; Value = 1 },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Camera'; Name = 'AllowCamera'; Value = 0 },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'; Name = 'LetAppsAccessCamera'; Value = 2 },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'; Name = 'LetAppsAccessMicrophone'; Value = 2 },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'; Name = 'VideoCaptureAllowed'; Value = 0 },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'; Name = 'AudioCaptureAllowed'; Value = 0 })) {
+    New-Item -Path $p.Path -Force | Out-Null
+    Set-ItemProperty -Path $p.Path -Name $p.Name -Value $p.Value -Type DWord
+}
+New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallBlocklist' -Force | Out-Null
+Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallBlocklist' -Name '1' -Value '*' -Type String
+New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\VSCode' -Force | Out-Null
+Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\VSCode' -Name 'AllowedExtensions' -Value '{"SonarSource.sonarlint-vscode":true,"redhat.java":true,"golang.go":true,"ms-python.python":true,"rust-lang.rust-analyzer":true,"ms-vscode.cpptools":true,"dbaeumer.vscode-eslint":true}' -Type String
+Set-Service -Name bthserv -StartupType Disabled -ErrorAction SilentlyContinue
+
 New-Item -Path 'HKLM:\SOFTWARE\KESTREL' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\KESTREL' -Name ImageVersion -Value "vdi-win11 $ImageVersion"
 Remove-Item -Path $dir -Recurse -Force

@@ -313,6 +313,24 @@ sources:
     gb_per_day: 0
     status: configured
 
+  # Every Defender for Endpoint response action, and each one that breaks the response
+  # baseline. DI-5.5.3 to DI-5.5.5, under infra/endpoint/response.yaml.
+  - id: endpoint-response
+    outcome: DI-5.5
+    what: Each Defender for Endpoint machine action, such as an isolation, a file quarantine, a scan, or a live response session, with its device group and requestor, and each action, ageing isolation, or untagged host that breaks the response baseline
+    collected_at: data_center
+    transport: A universal forwarder on the key import host reads the hourly job's result file
+    index: os
+    parser: { kind: kestrel-app, sourcetype: "kestrel:endpoint:response" }
+    no_cim: Response action records fit no CIM data model
+    forward:
+      groups: [key_import]
+      inputs:
+        "monitor:///var/log/kestrel/endpoint-response.json": { sourcetype: "kestrel:endpoint:response" }
+    # Each run repeats the last eight days of actions, a few hundred short lines an hour.
+    gb_per_day: 0
+    status: configured
+
   # Each online issuing authority's Certification Services audit events, and the Keyfactor
   # Command alerts its event logger handler writes to the same hosts' Application log.
   # DA-3.9.1 and DA-3.9.3, under infra/crypto/pki/monitoring.yaml.
