@@ -1,0 +1,38 @@
+---
+# Checks what the opa_pdp role writes, without a host. DA-1.2.2.
+# Run from infra/ansible: ansible-playbook tests/pdp-settings.yml
+- name: Check the decision service settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/opa_pdp/defaults/main.yml
+  vars:
+    enforcement: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../access/enforcement.yaml') | from_yaml }}"
+    play: "{{ lookup('ansible.builtin.file', playbook_dir + '/../deploy-pdp.yml') | from_yaml }}"
+    ansible_managed: managed
+  tasks:
+    - name: Render the unit
+      ansible.builtin.set_fact:
+        unit: "{{ lookup('ansible.builtin.template', playbook_dir + '/../roles/opa_pdp/templates/kestrel-pdp.service.j2') }}"
+
+    - name: The unit verifies the signed bundle with the key and algorithm the register names
+      ansible.builtin.assert:
+        that:
+          - "'--verification-key-id=' + enforcement.decision_points.bundle.signing_key in unit"
+          - "'--signing-alg=' + enforcement.decision_points.bundle.signing_algorithm in unit"
+          - "'--bundle ' in unit"
+          - "'--set=decision_logs.console=true' in unit"
+
+    - name: The replica listens only on loopback, on the hosts the register names
+      ansible.builtin.assert:
+        that:
+          - "'--addr=127.0.0.1:' in unit"
+          - "'--diagnostic-addr=127.0.0.1:' in unit"
+          - play[0].hosts == enforcement.decision_points.sides['on-premises'].hosts
+
+    - name: OPA is the release the clusters and the policy tests run
+      ansible.builtin.assert:
+        that:
+          - opa_pdp_version in opa_pdp_url
+          - opa_pdp_sha256 | length == 64

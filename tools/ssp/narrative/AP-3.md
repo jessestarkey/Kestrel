@@ -1,6 +1,8 @@
 Before a release reaches production, it will be tested against the running application, not only its code. DAST, API fuzzing, ASD STIG checks, and fuzzing exercise each candidate in stage, and independent penetration testers test the whole system each year.
 
-Testing never uses live mission data. The mission teams' dev, test, and stage clusters run on synthetic or sanitized data. Each set is sanitized inside its own team's zone, so the payload vendor split holds, and then reaches that team's dev/test spoke over F23. Presidio removes identifying text.
+Testing never uses live mission data. The mission teams' dev, test, and stage clusters run on synthetic or sanitized data. Each set is sanitized inside its own team's zone, so the payload vendor split holds, and then reaches that team's dev/test spoke over F23. Each field is treated by its class. Identifiers become keyed tokens that keep joins working, Presidio removes identifying text, and times and locations are generated from each column's distribution rather than shifted. A field a set does not classify never leaves the zone, and each set is rebuilt weekly to follow schema changes. The Platform dev/test spoke uses synthetic data only.
+
+Live data enters a lower environment only under a recorded approval. The privacy officer and the owning intelligence mission lead decide each request, after the ISSO confirms the receiving environment's controls. An approval expires within a year, names the controls it relies on, and ends with a disposal the ISSO verifies, including derived copies. Refusals are recorded too. ML Dev/Test holds the one standing approval, for the training data F18 releases.
 
 People in imagery need more care. Until the person-detection model is certified in Phase 3, a Data Team reviewer blurs or crops people by hand. After that, the model runs as a batch job in each zone's sanitizing pipeline.
 

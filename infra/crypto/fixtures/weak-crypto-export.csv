@@ -1,0 +1,4 @@
+detection,host,server_name,version,cipher,curve,kex
+edge,portal.kestrel.mil,,TLSv1.3,TLS_AES_128_GCM_SHA256,,
+tls,10.10.4.51,dc-app-01.kestrel.mil,TLSv12,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,secp256r1,
+ssh,10.10.4.52,,,,,curve25519-sha256

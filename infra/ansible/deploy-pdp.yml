@@ -1,0 +1,9 @@
+---
+# Runs the data access policy decision service on each data center application host.
+# DA-1.2.2, under infra/access/enforcement.yaml.
+# Run from infra/ansible: ansible-playbook -i inventories/datacenter deploy-pdp.yml
+- name: Run the data access policy decision service
+  hosts: app_hosts
+  become: true
+  roles:
+    - opa_pdp

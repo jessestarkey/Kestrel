@@ -6,7 +6,7 @@ This plan governs the algorithms, keys, certificates, and vaults that protect KE
 
 **NIST Control Mapping:** SC-1 (partial), held through DA-3.13.
 
-> **CNSA 2.0 transition.** This plan is approved in Phase 1. NSA's advisory PP-26-4956 moved the cryptographic inventory into Phase 1, and it now exists. The PMO ISSE adds the full dated transition sequence to Section 1 in Phase 2. Until then, Section 1 records the order, the deadlines already known, and the advisory's immediate actions.
+> **CNSA 2.0 transition.** This plan is approved in Phase 1. NSA's advisory PP-26-4956 moved the cryptographic inventory into Phase 1, and Section 1 now carries the dated transition plan built from it in Phase 2.
 
 ---
 
@@ -106,15 +106,28 @@ A check in the Validate infrastructure workflow fails on an open remediation pas
 
 **Exceptions.** A service that cannot meet this baseline and is not a mitigation needs an exception under the exception process (`GV-2.2`). The exception names the service, the gap, the compensating measure, and an end date.
 
-**CNSA 2.0 transition.** The cryptographic inventory records every use of quantum-vulnerable public-key cryptography. The transition follows this order:
+**CNSA 2.0 transition.** *Traces to DA-3.2.2.* The cryptographic inventory records every use of quantum-vulnerable public-key cryptography, and the [transition plan](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/transition.yaml) in `infra/crypto/transition.yaml` dates each one. The plan gives every use its CNSA 2.0 equipment category, a target date no later than that category's deadline, and the provider item or supplier that gates it. The transition runs in five waves, each starting no earlier than the one before:
 
-1. Code signing and firmware signing, which must use CNSA 2.0 exclusively by 2030. That covers the Key Vault release signing keys and the fleet signing key.
-2. The program PKI's roots and issuing authorities.
-3. The datalinks, gated by the datalink crypto modules' manufacturer.
-4. Network equipment, such as the Palo Alto firewalls and the IPsec tunnels, as vendors ship support.
-5. TLS on KESTREL's own services, then provider endpoints as the provider supports them.
+| Wave | Covers | Starts | Category deadlines that bind it |
+|---|---|---|---|
+| 1 | Code signing and firmware signing: the Key Vault release and dev/test keys, the fleet key, and the pipeline template key | 2029-01-01 | Signing, exclusively CNSA 2.0 by 2030 |
+| 2 | The program PKI's root and issuing authorities, then the certificates and wrapping keys under them, and the CAC as DoD PKI allows | 2029-04-01 | Niche equipment and custom applications, by 2033 |
+| 3 | The datalinks, gated by the datalink crypto modules' manufacturer | 2029-07-01 | Niche equipment, by 2033 |
+| 4 | Network equipment: the IPsec tunnels, TLS inspection, the syslog senders, and DNSSEC | 2029-07-01 | Networking equipment, by 2030 |
+| 5 | TLS on KESTREL's own services and SSH and RDP, then provider endpoints as the provider supports them | 2029-10-01 | Web and cloud services and operating systems, by 2033 |
 
-Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-approved exception or AO waiver. The PMO ISSE adds the dated sequence and each step's vendor dependency in Phase 2.
+The category deadlines are NSA's CNSA 2.0 timeline, which the PMO ISSE confirms against NSA's October 2026 FAQ at the plan's first review. Within a wave, a use that protects data needing years of confidentiality moves before one that does not, since recorded traffic can be decrypted later. Most steps wait on a supplier, so each supplier that gates a step answers the post-quantum readiness questions in the SCRM Plan first. Where a product offers hybrid key exchange before pure ML-KEM-1024, the step uses it as a bridge, and plans for the larger certificates and handshakes it brings. Symmetric and hashing upgrades run on a separate track, so the move from AES-128 and SHA-1 to AES-256 and SHA-384 does not wait for any public-key step. The plan has four milestones:
+
+| Milestone | By | What it means |
+|---|---|---|
+| PQC-1 | 2029-03-31 | Every supplier gating a step has answered the readiness questions |
+| PQC-2 | 2029-12-31 | Every software and firmware signing key has moved, a year before the 2030 deadline |
+| PQC-3 | 2030-12-31 | The ML-DSA-87 root and issuing authorities are in service, and the network equipment uses CNSA 2.0 exclusively |
+| PQC-4 | 2033-12-31 | Every use uses CNSA 2.0 exclusively, or is isolated and carried as a mitigation with an AO waiver |
+
+A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_transition.py) in the Validate infrastructure workflow fails when an inventory entry has no step, a target falls after its deadline, a gate names no known provider item or supplier, or a milestone or mitigation review passes on the clock. A missed milestone revises this section. The PMO ISSE reviews the plan each year with the inventory, next by 2029-11-03.
+
+Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-approved exception or AO waiver.
 
 **Cryptographic inventory.** The [cryptographic inventory](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/inventory.yaml) records each place KESTREL uses public-key cryptography. For each one it gives the protocol, product, owner, and algorithms, and where it stands against CNSA 1.0 and 2.0. It also flags what is long-lived, mission critical, internet facing, or widely depended on, and names the path to CNSA 2.0. A use that cannot yet meet CNSA 1.0, or whose algorithms are not yet recorded, has a mitigation with its criticality, path, and review date. A [check](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/check_inventory.py) confirms the inventory matches what the repository builds. The Platform Team reviews the whole inventory each year.
 
@@ -127,7 +140,15 @@ Every contract signed from 2027-01-01 requires CNSA 2.0 support, or an NSA-appro
 | 3. Stand up PQC certificate authorities and roots of trust | The root is RSA-4096 and the issuing authorities RSA-3072, within the advisory's base sizes. A post-quantum root waits on AD CS and the nShield HSMs supporting ML-DSA-87 |
 | 4. Replace or reconfigure certificates, PKI, and code signing | Each certificate and signing key has an owner, and each signing key's move to ML-DSA-87 or LMS is recorded with the 2030 deadline |
 | 5. Update software and firmware to enable post-quantum algorithms | Each entry names its update path, and vendors answer the post-quantum readiness questions in the SCRM Plan |
-| 6. Triage what cannot be upgraded, and detect weak cryptography live | The inventory's mitigations, and Splunk detections that flag TLS and SSH sessions below the CNSA baseline |
+| 6. Triage what cannot be upgraded, and detect weak cryptography live | The inventory's mitigations, and Splunk detections that flag TLS and SSH sessions below the CNSA baseline on the wire and at the edge, fed back weekly as below |
+
+**Weak cryptography detection.** *Traces to DA-3.2.4.* Four Splunk detections flag sessions below the baseline in this section's tables. Three read the Corelight sensors' TLS, SSH, and connection records, and one reads Application Gateway's access log, which records the version and suite each edge client negotiated. Each week the Security Team exports the hits and runs a [triage script](https://github.com/jessestarkey/Kestrel/blob/main/infra/crypto/weak_crypto.py), which turns each hit into an estate scan observation. A hit sorts into one of three results:
+
+1. **Check.** An open finding names the host, and its mitigation still describes what the wire shows, which confirms the mitigation.
+2. **Drift.** A finding names the host, but its mitigation no longer describes the algorithm seen, so the owner reviews the mitigation.
+3. **New.** No finding covers the hit, so it becomes a finding in the non-compliance register, and a new inventory entry where no entry holds the system.
+
+The detections also watch systems the inventory has not yet reached, which is where a new entry most often comes from.
 
 **Crypto-agility requirements.** Every design keeps its algorithms changeable without redesign:
 
@@ -429,7 +450,7 @@ Every credential that authenticates a remote or management session is managed, a
 - A change to the approved algorithm baseline
 - A change to a key tier, the HSMs, or the program PKI
 - A new class of data, or a managed service that cannot take a customer-managed key
-- A CNSA 2.0 transition milestone, including the dated transition sequence Section 1 awaits
+- A CNSA 2.0 transition milestone met or missed, or a change to a supplier's post-quantum roadmap that moves a step
 - A finding of the estate scan that changes the baseline, or a mitigation that closes
 - A lost aircraft or a key compromise that tested this plan
 - A change to a governing requirement, such as CNSSP 15

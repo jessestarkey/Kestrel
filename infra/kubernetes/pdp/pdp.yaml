@@ -1,0 +1,173 @@
+# The data access policy decision service, one per cluster that hosts an enforcement
+# point. DA-1.2.2, under infra/access/enforcement.yaml and DMP Section 1.
+#
+# OPA 1.4.2 runs the signed policy bundle the release pipeline delivers with each release
+# under F5, as two ConfigMaps: the bundle, and the public half of the policy bundle key.
+# OPA verifies the bundle's ES384 signature before it serves a decision, and refuses to
+# start on a bundle that does not verify. It pulls nothing at run time, so no new flow is
+# needed. Only namespaces labeled as enforcement points reach it, over the mesh's mutual
+# TLS. Each decision is logged to standard output, which Container Insights carries to
+# Splunk's k8s index. An enforcement point that gets no answer within 250 ms denies.
+# The namespace starts from infra/kubernetes/baseline/namespace.yaml.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kestrel-pdp
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    istio.io/rev: asm-1-30
+    kestrel.mil/team: data-team
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: kestrel-pdp
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-cluster-dns
+  namespace: kestrel-pdp
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# Only an enforcement point's namespace may ask for a decision. DA-1.2.3.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-enforcement-points
+  namespace: kestrel-pdp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kestrel-pdp
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kestrel.mil/data-access-pep: "true"
+      ports:
+        - { protocol: TCP, port: 8181 }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kestrel-pdp
+  namespace: kestrel-pdp
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kestrel-pdp
+  namespace: kestrel-pdp
+  labels:
+    app.kubernetes.io/name: kestrel-pdp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kestrel-pdp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kestrel-pdp
+    spec:
+      serviceAccountName: kestrel-pdp
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      # The two replicas land on different nodes, so one node's loss leaves an answer.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: kestrel-pdp
+      containers:
+        - name: opa
+          image: artifactory.kestrel.mil/dockerhub/openpolicyagent/opa:1.4.2-static@sha256:3c995dc8a59f6ddfd92eb7404d2f7ff9fe71cd025d9251199957a8a6afbfd76e
+          args:
+            - run
+            - --server
+            - --addr=0.0.0.0:8181
+            - --diagnostic-addr=0.0.0.0:8282
+            - --bundle
+            - --verification-key=/keys/kestrel-policy-bundle.pem
+            - --verification-key-id=kestrel-policy-bundle
+            - --signing-alg=ES384
+            - --set=decision_logs.console=true
+            - /bundle/kestrel-data-access.tar.gz
+          ports:
+            - { name: http, containerPort: 8181 }
+            - { name: diagnostics, containerPort: 8282 }
+          readinessProbe:
+            httpGet: { path: /health, port: 8282 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8282 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: bundle, mountPath: /bundle, readOnly: true }
+            - { name: keys, mountPath: /keys, readOnly: true }
+      volumes:
+        - name: bundle
+          configMap:
+            name: kestrel-pdp-bundle
+        - name: keys
+          configMap:
+            name: kestrel-pdp-keys
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kestrel-pdp
+  namespace: kestrel-pdp
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kestrel-pdp
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kestrel-pdp
+  namespace: kestrel-pdp
+spec:
+  selector:
+    app.kubernetes.io/name: kestrel-pdp
+  ports:
+    - { name: http, port: 8181, targetPort: 8181 }

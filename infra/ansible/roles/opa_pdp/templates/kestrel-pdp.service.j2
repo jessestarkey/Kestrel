@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+# The data access policy decision service. DA-1.2.2.
+[Unit]
+Description=KESTREL data access policy decision service
+After=network-online.target
+
+[Service]
+User={{ opa_pdp_user }}
+ExecStart=/usr/local/bin/opa run --server --addr={{ opa_pdp_addr }} --diagnostic-addr={{ opa_pdp_diagnostic_addr }} --bundle --verification-key={{ opa_pdp_verification_key }} --verification-key-id={{ opa_pdp_key_id }} --signing-alg={{ opa_pdp_signing_alg }} --set=decision_logs.console=true {{ opa_pdp_bundle }}
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

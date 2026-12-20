@@ -130,10 +130,12 @@ on_premises_storage:
         - { principal: backup-service, access: read }
     - segment: dc-shared-reports
       bucket: kestrel-shared-reports
+      # DA-1.2.3. Each team writes only under its own prefix, so one team's workloads cannot
+      # overwrite another's reports, which the data access policy would refuse.
       grants:
         - { principal: report-readers, access: read }
-        - { principal: mt1-workloads, access: write }
-        - { principal: mt2-workloads, access: write }
+        - { principal: mt1-workloads, access: write, prefix: mission-team-1/ }
+        - { principal: mt2-workloads, access: write, prefix: mission-team-2/ }
         - { principal: data-team, access: write }
         - { principal: catalog-scan, access: read }
         - { principal: backup-service, access: read }

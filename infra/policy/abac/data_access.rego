@@ -1,12 +1,13 @@
 # KESTREL's data access policy, deciding each request from subject, resource, action, and
-# environment attributes. DA-1.2.1 and DA-1.2.4, under DMP Section 1.
+# environment attributes. DA-1.2.1, DA-1.2.4, and DA-1.2.5, under DMP Section 1.
 #
 # The input carries the subject's attributes from the identity provider, the record's
 # labels as written at ingest, and the action. data.schema, rendered from
 # infra/catalog/attributes.yaml, maps each label key to its resource attribute and lists
 # every attribute's permitted values. A request is allowed only when no rule denies it and
 # one grant admits it, so a missing label, an unknown value, or a case no grant covers is
-# refused. The policy decision service in Phase 2 (DA-1.2.2) runs this same policy.
+# refused. The policy decision service (DA-1.2.2, infra/access/enforcement.yaml) runs this
+# same policy as a signed bundle.
 package kestrel.data_access
 
 import rego.v1
@@ -57,6 +58,12 @@ deny contains sprintf("%v is not an action the schema admits", [input.action]) i
 deny contains sprintf("the subject's %v is missing or not a value the schema admits", [attr]) if {
 	some attr in ["team", "role", "affiliation"]
 	not object.get(subject, attr, "") in schema.values[sprintf("subject.%v", [attr])]
+}
+
+# DA-1.2.5. Only a person the PSO records as eligible reaches any record, whatever else
+# they hold. A suspension or withdrawal takes effect on the next request.
+deny contains "the PSO does not record the subject as eligible for KESTREL access" if {
+	object.get(subject, "eligibility", "") != "eligible"
 }
 
 deny contains "NOFORN information goes to United States citizens only" if {
@@ -118,6 +125,13 @@ grant if {
 	resource.info_type == "7"
 }
 
+# The Platform Team's backup service copies every zone for recovery and uses no content.
+# It still meets every rule above, so it holds both vendors' rights (DA-1.2.3).
+grant if {
+	input.action == "backup"
+	subject.team == "Platform Team"
+}
+
 default allow := false
 
 allow if {
@@ -125,4 +139,13 @@ allow if {
 	grant
 }
 
-decision := {"allow": allow, "reasons": deny, "schema_version": schema.version}
+# Obligations the enforcement point must carry out with an allow (DA-1.2.2). A read of a
+# record without verified provenance is allowed, since stopping an analyst's read has an
+# availability cost, but the workbench or report index must flag the record.
+obligations contains "flag-unverified-provenance" if {
+	allow
+	input.action == "read"
+	provenance != "verified"
+}
+
+decision := {"allow": allow, "reasons": deny, "obligations": obligations, "schema_version": schema.version}

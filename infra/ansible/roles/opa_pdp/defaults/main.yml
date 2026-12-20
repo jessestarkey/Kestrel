@@ -1,0 +1,25 @@
+---
+# The data access policy decision service on the data center application hosts. DA-1.2.2,
+# under infra/access/enforcement.yaml.
+#
+# The data center's side of the circuit runs its own replica, so the Data Team's jobs
+# decide without the circuit. OPA runs the same signed bundle the clusters run, which
+# the release pipeline delivers to each host under F35. It listens only on loopback, so
+# only jobs on the same host ask it, and no network flow is added.
+
+# OPA's static Linux build, from Artifactory's GitHub releases remote. The checksum is
+# the one the v1.4.2 release publishes for opa_linux_amd64_static.
+opa_pdp_version: "1.4.2"
+opa_pdp_url: https://artifactory.kestrel.mil/artifactory/github-releases/open-policy-agent/opa/releases/download/v1.4.2/opa_linux_amd64_static
+opa_pdp_sha256: 2c0ccdbbe0b8e2a5d12d9c42d92f1f34f494ffb32d1f3c4ddc36101be637d66f
+
+opa_pdp_user: kestrel-pdp
+opa_pdp_addr: 127.0.0.1:8181
+opa_pdp_diagnostic_addr: 127.0.0.1:8282
+
+# Where the release pipeline places the signed bundle and the policy bundle key's public
+# half. OPA refuses to start on a bundle whose ES384 signature does not verify.
+opa_pdp_bundle: /opt/kestrel/pdp/kestrel-data-access.tar.gz
+opa_pdp_verification_key: /opt/kestrel/pdp/kestrel-policy-bundle.pem
+opa_pdp_key_id: kestrel-policy-bundle
+opa_pdp_signing_alg: ES384

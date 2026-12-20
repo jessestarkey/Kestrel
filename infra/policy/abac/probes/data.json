@@ -1,0 +1,219 @@
+[
+  {
+    "id": "deny-noforn-foreign",
+    "input": {
+      "subject": {
+        "eligibility": "eligible",
+        "team": "Mission Team 1",
+        "role": "analyst",
+        "affiliation": "government",
+        "citizenship": "GBR",
+        "vendor_rights": [
+          "Payload Vendor A"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "2",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "Mission Team 1",
+          "kestrel-vendor": "Payload Vendor A",
+          "kestrel-provenance": "verified"
+        }
+      },
+      "action": "read"
+    },
+    "allow": false
+  },
+  {
+    "id": "deny-vendor-split",
+    "input": {
+      "subject": {
+        "eligibility": "eligible",
+        "team": "Mission Team 1",
+        "role": "analyst",
+        "affiliation": "government",
+        "citizenship": "USA",
+        "vendor_rights": [
+          "Payload Vendor B"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "2",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "Mission Team 1",
+          "kestrel-vendor": "Payload Vendor A",
+          "kestrel-provenance": "verified"
+        }
+      },
+      "action": "read"
+    },
+    "allow": false
+  },
+  {
+    "id": "deny-suspended",
+    "input": {
+      "subject": {
+        "eligibility": "suspended",
+        "team": "Mission Team 1",
+        "role": "analyst",
+        "affiliation": "government",
+        "citizenship": "USA",
+        "vendor_rights": [
+          "Payload Vendor A"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "2",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "Mission Team 1",
+          "kestrel-vendor": "Payload Vendor A",
+          "kestrel-provenance": "verified"
+        }
+      },
+      "action": "read"
+    },
+    "allow": false
+  },
+  {
+    "id": "deny-unverified-training",
+    "input": {
+      "subject": {
+        "eligibility": "eligible",
+        "team": "ML Team",
+        "role": "analyst",
+        "affiliation": "government",
+        "citizenship": "USA",
+        "vendor_rights": [
+          "Payload Vendor A"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "7",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "ML Team",
+          "kestrel-vendor": "Payload Vendor A",
+          "kestrel-provenance": "unverified"
+        }
+      },
+      "action": "train"
+    },
+    "allow": false
+  },
+  {
+    "id": "deny-unknown-action",
+    "input": {
+      "subject": {
+        "eligibility": "eligible",
+        "team": "Mission Team 1",
+        "role": "analyst",
+        "affiliation": "government",
+        "citizenship": "USA",
+        "vendor_rights": [
+          "Payload Vendor A"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "2",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "Mission Team 1",
+          "kestrel-vendor": "Payload Vendor A",
+          "kestrel-provenance": "verified"
+        }
+      },
+      "action": "delete"
+    },
+    "allow": false
+  },
+  {
+    "id": "allow-owner-read",
+    "input": {
+      "subject": {
+        "eligibility": "eligible",
+        "team": "Mission Team 1",
+        "role": "analyst",
+        "affiliation": "government",
+        "citizenship": "USA",
+        "vendor_rights": [
+          "Payload Vendor A"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "2",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "Mission Team 1",
+          "kestrel-vendor": "Payload Vendor A",
+          "kestrel-provenance": "verified"
+        }
+      },
+      "action": "read"
+    },
+    "allow": true
+  },
+  {
+    "id": "allow-cross-team-report",
+    "input": {
+      "subject": {
+        "eligibility": "eligible",
+        "team": "Mission Team 1",
+        "role": "analyst",
+        "affiliation": "government",
+        "citizenship": "USA",
+        "vendor_rights": [
+          "Payload Vendor A"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "3",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "Mission Team 2",
+          "kestrel-vendor": "none",
+          "kestrel-provenance": "verified"
+        }
+      },
+      "action": "read"
+    },
+    "allow": true
+  },
+  {
+    "id": "allow-backup",
+    "input": {
+      "subject": {
+        "eligibility": "eligible",
+        "team": "Platform Team",
+        "role": "administrator",
+        "affiliation": "government",
+        "citizenship": "USA",
+        "vendor_rights": [
+          "Payload Vendor A",
+          "Payload Vendor B"
+        ]
+      },
+      "resource": {
+        "labels": {
+          "kestrel-info-type": "2",
+          "kestrel-cui-category": "General Intelligence",
+          "kestrel-dissemination": "NOFORN",
+          "kestrel-owner": "Mission Team 1",
+          "kestrel-vendor": "Payload Vendor A",
+          "kestrel-provenance": "verified"
+        }
+      },
+      "action": "backup"
+    },
+    "allow": true
+  }
+]

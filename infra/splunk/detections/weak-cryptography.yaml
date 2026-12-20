@@ -1,11 +1,15 @@
-# Live detection of weak cryptography still in use. DA-3.2.1, under NSA advisory
-# PP-26-4956, action 6, and plaintext connections to KESTREL's services, DA-2.2.3.
+# Live detection of weak cryptography still in use. DA-3.2.1 and DA-3.2.4, under NSA
+# advisory PP-26-4956, action 6, and plaintext connections to KESTREL's services, DA-2.2.3.
 #
 # The Corelight sensors record every TLS and SSH handshake they see. These detections
 # flag any session that negotiates something below the KMP's CNSA baseline, so the
 # cryptographic inventory's mitigations can be checked against live traffic and new
 # weak uses found. Field names are Zeek's, as Corelight's ssl and ssh records carry them,
 # and are confirmed against the Corelight add-on's extractions when it is installed.
+# Application Gateway's own access log adds the client-side view of every edge session,
+# from its SslProtocol and SslCipher columns. infra/crypto/weak_crypto.py turns each
+# week's hits into scan observations, so every hit becomes a new inventory finding or a
+# check on an existing mitigation (DA-3.2.4).
 detections:
   - name: TLS session below the CNSA baseline
     description: A TLS session negotiated a protocol version, cipher suite, or key exchange curve outside the KMP's CNSA baseline. The cryptographic inventory either lists it as a mitigation, such as the edge's AES-128 suite, or it is a new weak use to remediate.
@@ -53,3 +57,19 @@ detections:
     drilldown:
       name: The service's plaintext connections over the last day
       search: index=corelight sourcetype=corelight_conn id.resp_h="$id.resp_h$" id.resp_p="$id.resp_p$" earliest=-24h
+
+  - name: Edge TLS session below the CNSA baseline
+    description: Application Gateway recorded a client session that negotiated a TLS version or cipher suite outside the KMP's CNSA baseline. The edge's TLS 1.3 AES-128 suite is mitigation M1 and the partner API's TLS 1.2 is M2, so a hit outside those names a client or listener the cryptographic inventory does not yet hold.
+    search: >-
+      index=edge Type=AGWAccessLogs isnotnull(SslProtocol)
+      | where NOT SslProtocol IN ("TLSv1.2", "TLSv1.3")
+          OR NOT SslCipher IN ("TLS_AES_256_GCM_SHA384", "ECDHE-ECDSA-AES256-GCM-SHA384", "ECDHE-RSA-AES256-GCM-SHA384", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384")
+      | stats count dc(ClientIp) AS clients values(SslProtocol) AS version values(SslCipher) AS cipher BY Host
+    severity: low
+    security_domain: network
+    schedule: "15 * * * *"
+    earliest: -1h
+    suppress_fields: [Host]
+    drilldown:
+      name: The host's edge sessions over the last day
+      search: index=edge Type=AGWAccessLogs Host="$Host$" earliest=-24h
